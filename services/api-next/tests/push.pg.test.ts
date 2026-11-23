@@ -280,6 +280,50 @@ test('PUSH-01 durable prompt sends once per registered device and concurrent wor
     'accepted',
   );
 });
+for (const retry of [false, true]) {
+  test(`confirmed journeys awaiting a bus suppress ${retry ? 'retrying' : 'new'} prompts`, async (t) => {
+    let sends = 0;
+    const f = await fixture(t, {
+      send: async () => {
+        sends++;
+        throw new PushSendError(true);
+      },
+    });
+    if (retry) assert.equal((await f.push.drain()).retried, 1);
+    const confirmed = await f.membership.command(
+      f.actor,
+      'decideReservation',
+      undefined,
+      { travelDate: f.day, direction: 'outbound', decision: 'confirm' },
+      randomUUID(),
+    );
+    assert.equal((confirmed.body as any).data.reservation.status, 'pending');
+    assert.equal((confirmed.body as any).data.reservation.journeyConfirmed, true);
+    // A newly registered device must not receive a new copy of the old ask.
+    await f.account.handle(
+      f.actor,
+      'registerDevice',
+      { platform: 'android', token: 'after-confirmation-token' },
+      undefined,
+      randomUUID(),
+    );
+    await f.owner.query(
+      "UPDATE app.push_deliveries SET next_attempt_at=clock_timestamp()-interval '1 second'",
+    );
+    assert.deepEqual(await f.push.drain(), {
+      considered: retry ? 1 : 0,
+      accepted: 0,
+      cancelled: retry ? 1 : 0,
+      failed: 0,
+      retried: 0,
+    });
+    assert.equal(sends, retry ? 1 : 0);
+    assert.equal(
+      (await f.owner.query('SELECT count(*)::int n FROM app.push_deliveries')).rows[0].n,
+      retry ? 1 : 0,
+    );
+  });
+}
 test('PUSH-02 retry uses stable notification identity; only explicit unregistered tokens are revoked', async (t) => {
   const ids: string[] = [];
   let attempt = 0;

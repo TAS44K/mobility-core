@@ -205,6 +205,92 @@ async function offeredFixture(t: TestContext, futureService = false) {
   return { ...f, verify, request, offerInput, join, offer, accept, start, end };
 }
 
+test('JOURNEY-OFFER: expired unallocated journeys release directional allowances before booking', async (t) => {
+  const f = await offeredFixture(t);
+  await f.verify();
+  const application = await f.join();
+  await f.offer(application.id);
+  const purchase = expectStatus(await f.accept(application.id), 201);
+  const attempt = (
+    await f.owner.query('SELECT * FROM app.payment_attempts WHERE purchase_id=$1', [purchase.id])
+  ).rows[0];
+  await f.financial.fulfill({
+    reference: attempt.reference,
+    environment: 'test',
+    amountPesewas: 7000,
+    currency: 'GHS',
+    transactionId: randomUUID(),
+    paidAt: new Date(),
+    channel: null,
+    feesPesewas: 0,
+  });
+  const period = await f.period(purchase.id);
+  const days: string[] = [];
+  for (let ms = Date.parse(f.start); ms < Date.parse(f.end); ms += 86400000) {
+    const day = new Date(ms);
+    if (f.request.travelDays.includes(day.getUTCDay() || 7))
+      days.push(day.toISOString().slice(0, 10));
+  }
+  const extra = new Date(Date.parse(days[0]!) + 14 * 86400000).toISOString().slice(0, 10);
+  await f.owner.query('UPDATE app.billing_periods SET effective_ends_at=$2 WHERE id=$1', [
+    period.id,
+    new Date(Date.parse(extra) + 7 * 86400000),
+  ]);
+  for (const day of [...days, extra])
+    await f.owner.query(
+      `INSERT INTO app.trips(schedule_id,departure_id,pattern_version_id,service_date,scheduled_at)
+       SELECT id,departure_id,pattern_version_id,$2::date,$2::date+local_departure
+       FROM app.service_schedules WHERE id=$1`,
+      [f.input.legs[0]!.scheduleId, day],
+    );
+  const confirm = async (day: string) =>
+    (
+      await f.membership.command(
+        f.actor,
+        'decideReservation',
+        undefined,
+        { travelDate: day, direction: 'outbound', decision: 'confirm' },
+        randomUUID(),
+      )
+    ).body as any;
+  f.setMembershipClock(new Date(f.start));
+  const waiting = [];
+  for (const day of days) waiting.push((await confirm(day)).data.reservation);
+  assert.ok(waiting.every((r) => r.status === 'pending' && r.journeyConfirmed));
+  const balance = async () =>
+    (
+      await f.owner.query(
+        "SELECT granted,charged,held FROM app.offer_ride_balances($1) WHERE direction='outbound'",
+        [period.id],
+      )
+    ).rows[0];
+  assert.deepEqual(await balance(), { granted: days.length, charged: 0, held: days.length });
+  await assert.rejects(confirm(extra), /No rides remain for this direction/);
+  f.setMembershipClock(new Date(Date.parse(days[0]!) + 86400000));
+  assert.equal((await confirm(extra)).data.reservation.journeyConfirmed, true);
+  assert.deepEqual(
+    (
+      await f.owner.query('SELECT status,journey_confirmed FROM app.reservations WHERE id=$1', [
+        waiting[0].id,
+      ])
+    ).rows[0],
+    { status: 'unseated', journey_confirmed: false },
+  );
+  assert.deepEqual(await balance(), { granted: days.length, charged: 0, held: days.length });
+  assert.equal(
+    (await f.owner.query('SELECT count(*)::int n FROM app.reservation_charges')).rows[0].n,
+    0,
+  );
+  // Expiring one hold does not weaken the database's remaining allowance guard.
+  await assert.rejects(
+    f.owner.query(
+      "UPDATE app.reservations SET status='pending',journey_confirmed=true WHERE id=$1",
+      [waiting[0].id],
+    ),
+    /journey_rides_exhausted/,
+  );
+});
+
 test('OFFER-01 phone verification and Ops offer are required; checkout freezes exact terms once', async (t) => {
   const f = await offeredFixture(t);
   const direct = await f.call('POST', '/v1/me/purchases', { payload: f.input });

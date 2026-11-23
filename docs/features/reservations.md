@@ -27,6 +27,12 @@ charge a ride. Declining releases the hold. Defaults still act only on unanswere
 requests and can reserve a seat or mark overflow unseated; they skip journeys
 already explicitly confirmed. Operator cancellation does not charge.
 
+Unallocated confirmations expire after their Accra service day. The next rider
+membership read or command marks them unseated and releases their holds before
+checking either total rides or the offer's directional allowance. Expiry does
+not charge a ride and does not release allocated seats. Queued confirmation
+pushes recheck the journey decision and stop once the rider has confirmed.
+
 The commuter app shows **Journey confirmed** while waiting, without provisional
 bus details, tracking or a boarding pass. Driver manifests contain allocated
 riders only. Ops manifests also show confirmed journeys awaiting allocation for

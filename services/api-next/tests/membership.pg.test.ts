@@ -9,6 +9,7 @@ import { migrate, grantRuntime } from '../src/db/migrate.js';
 import { MembershipService } from '../src/membership/service.js';
 import type { MembershipOperation } from '../src/membership/service.js';
 import { FinancialFoundation } from '../src/payments/foundation.js';
+import { priceTerms } from '../src/payments/terms.js';
 import { TransportError } from '../src/transport/errors.js';
 import type { Actor, Body, Outcome } from '../src/transport/service.js';
 import { createTransportApp } from '../src/http/app.js';
@@ -674,8 +675,16 @@ test('RES-13: paying before 21:00 leaves the ask to the evening batch', async (t
   assert.equal((await f.owner.query('SELECT count(*)::int n FROM app.reservations')).rows[0].n, 0);
 });
 
-async function fixture(t: TestContext) {
-  const f = await setup(t);
+async function fixture(t: TestContext, ridesGranted = 44) {
+  const f = await setup(t, {
+    quote: async () =>
+      priceTerms({
+        farePesewas: 600,
+        ridesGranted,
+        priceMultiplierBp: 10000,
+        conversionRatePesewas: 45,
+      }),
+  });
   await f.owner.query('INSERT INTO app.test_fin_sessions VALUES ($1,true)', [f.adminId]);
   const admin = { userId: f.adminId, sessionId: f.adminId };
   let now = new Date(at);
@@ -1458,3 +1467,56 @@ test('JOURNEY-07: opposing bus switches lock runs in a common order', async (t) 
   const done = await results;
   assert.equal(done.filter((r) => r.status === 'fulfilled').length, 2, JSON.stringify(done));
 });
+
+for (const access of ['booking', 'read'] as const) {
+  test(`JOURNEY-08: ${access} expires yesterday's unallocated hold without charging the last ride`, async (t) => {
+    const f = await fixture(t, 1);
+    await f.buy();
+    const first = await f.trip();
+    await f.owner.query('UPDATE app.trips SET vehicle_id=NULL WHERE id=$1', [first.id]);
+    const waiting = await f.reserve();
+    assert.equal(waiting.reservation.status, 'pending');
+    assert.equal(waiting.reservation.journeyConfirmed, true);
+    await f.trip(1, '2026-01-03');
+    const next = () =>
+      f.command('decideReservation', {
+        travelDate: '2026-01-03',
+        direction: 'outbound',
+        decision: 'confirm',
+      });
+    // The hold is still valid through the end of its Accra service day.
+    f.setNow('2026-01-02T23:59:59Z');
+    await assert.rejects(next(), code('rides_unavailable'));
+    f.setNow('2026-01-03T00:00:00Z');
+    if (access === 'read') {
+      const detail = data(
+        await f.membership.read(f.actor, 'getReservation', {}, waiting.reservation.id),
+      );
+      assert.equal(detail.reservation.status, 'unseated');
+      assert.equal(detail.reservation.journeyConfirmed, false);
+    }
+    const booked = await next();
+    assert.equal(booked.reservation.status, 'reserved');
+    assert.deepEqual(
+      (
+        await f.owner.query('SELECT status,journey_confirmed FROM app.reservations WHERE id=$1', [
+          waiting.reservation.id,
+        ])
+      ).rows[0],
+      { status: 'unseated', journey_confirmed: false },
+    );
+    assert.equal(
+      (await f.owner.query('SELECT count(*)::int n FROM app.reservation_charges')).rows[0].n,
+      0,
+    );
+    assert.equal(
+      (await f.owner.query('SELECT sum(delta_rides)::int n FROM app.ride_entries')).rows[0].n,
+      1,
+    );
+    f.setNow('2026-01-04T00:00:00Z');
+    const detail = data(
+      await f.membership.read(f.actor, 'getReservation', {}, booked.reservation.id),
+    );
+    assert.equal(detail.reservation.status, 'reserved', 'allocated seats still need settlement');
+  });
+}

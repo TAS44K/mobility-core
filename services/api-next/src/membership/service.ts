@@ -125,6 +125,16 @@ export class MembershipService {
     )
       fail(404, 'not_found', 'Rider not found.');
   }
+  private async expireUnallocatedJourneys(c: PoolClient, userId: string) {
+    // Caller holds the rider lock. Release yesterday's unfulfilled intent before
+    // either total-ride or offered-direction allowance checks. Today's and
+    // future holds remain valid; allocated seats still require normal settlement.
+    await c.query(
+      `UPDATE app.reservations SET status='unseated',journey_confirmed=false
+       WHERE user_id=$1 AND status='pending' AND journey_confirmed AND service_date<$2::date`,
+      [userId, date(this.now())],
+    );
+  }
   private async period(c: PoolClient, userId: string) {
     await c.query('SELECT app.settle_personal_pauses($1)', [userId]);
     const b = (
@@ -588,6 +598,7 @@ export class MembershipService {
       }
       if (parentUserId && id(parentUserId) !== userId)
         fail(404, 'not_found', 'Restriction not found.');
+      if (!ops(op) || op === 'allocateReservation') await this.expireUnallocatedJourneys(c, userId);
       // Foreign rider resources are refused before receipt lookup or If-Match.
       if (
         op === 'rateReservation' &&
@@ -1359,6 +1370,7 @@ export class MembershipService {
     return this.tx(async (c) => {
       if (!ops(op)) await this.lockUser(c, actor.userId);
       await this.authorize(c, actor, op);
+      if (!ops(op)) await this.expireUnallocatedJourneys(c, actor.userId);
       if (op === 'getPersonalPause') {
         await c.query('SELECT app.settle_personal_pauses($1)', [actor.userId]);
         const row = (
