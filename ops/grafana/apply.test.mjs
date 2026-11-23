@@ -18,7 +18,16 @@ async function apply(t, { flags = [], existing = null, readStatus = 200 } = {}) 
     if (req.url === '/api/datasources')
       return reply(200, [{ type: 'prometheus', uid: 'test-prom', name: 'test-prom' }]);
     if (req.url === '/api/folders/trotxi') return reply(200, {});
-    if (req.url === '/api/dashboards/db') return reply(200, { url: `/d/${body.dashboard.uid}` });
+    if (req.url === '/api/dashboards/db') {
+      // Staging already owns this title in the shared folder. Grafana rejects a
+      // second dashboard with that title, even when overwrite is requested.
+      if (
+        body.dashboard.uid !== 'trotxi-api-health' &&
+        body.dashboard.title === 'Trotxi API health'
+      )
+        return reply(412, { status: 'name-exists' });
+      return reply(200, { url: `/d/${body.dashboard.uid}` });
+    }
     if (req.method === 'GET') return reply(existing === null ? 404 : readStatus, existing);
     return reply(200, {});
   });
@@ -59,6 +68,7 @@ test('new production alerts are paused and do not overwrite the staging dashboar
   assert.ok(group.rules.every((rule) => !rule.data[0].model.expr.includes('$job')));
   const dashboard = result.writes.find((write) => write.body?.dashboard).body.dashboard;
   assert.equal(dashboard.uid, 'trotxi-api-health-production');
+  assert.equal(dashboard.title, 'Trotxi API health (production)');
   assert.ok(group.rules.every((rule) => rule.annotations.dashboardUId === dashboard.uid));
   assert.equal(JSON.parse(result.output).pausedRules, 12);
 });
@@ -107,5 +117,9 @@ test('conflicting activation flags are rejected without writes', async (t) => {
 test('failed state reads cannot silently activate or replace an alert group', async (t) => {
   const result = await apply(t, { flags: production, existing: {}, readStatus: 403 });
   assert.notEqual(result.code, 0);
+  assert.match(
+    result.errors,
+    /GET \/api\/v1\/provisioning\/folder\/trotxi\/rule-groups\/trotxi-api-production → 403/,
+  );
   assert.equal(groupWrite(result), undefined);
 });

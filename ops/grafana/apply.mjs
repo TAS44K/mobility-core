@@ -81,7 +81,10 @@ const dashboard = JSON.parse(
   await readFile(new URL('./dashboards/trotxi-api-health.json', import.meta.url), 'utf8'),
 );
 // Preserve the existing staging link; production must not overwrite its default view.
-if (environment !== 'staging') dashboard.uid = `${dashboard.uid}-${environment}`;
+if (environment !== 'staging') {
+  dashboard.uid = `${dashboard.uid}-${environment}`;
+  dashboard.title = `${dashboard.title} (${environment})`;
+}
 for (const variable of dashboard.templating.list) {
   if (variable.name === 'datasource')
     variable.current = { text: prometheus.name, value: prometheus.uid };
