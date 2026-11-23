@@ -9,6 +9,7 @@ import { migrate, grantRuntime } from '../src/db/migrate.js';
 import { MembershipService } from '../src/membership/service.js';
 import type { MembershipOperation } from '../src/membership/service.js';
 import { FinancialFoundation } from '../src/payments/foundation.js';
+import { priceTerms } from '../src/payments/terms.js';
 import { TransportError } from '../src/transport/errors.js';
 import type { Actor, Body, Outcome } from '../src/transport/service.js';
 import { createTransportApp } from '../src/http/app.js';
@@ -674,8 +675,16 @@ test('RES-13: paying before 21:00 leaves the ask to the evening batch', async (t
   assert.equal((await f.owner.query('SELECT count(*)::int n FROM app.reservations')).rows[0].n, 0);
 });
 
-async function fixture(t: TestContext) {
-  const f = await setup(t);
+async function fixture(t: TestContext, ridesGranted = 44) {
+  const f = await setup(t, {
+    quote: async () =>
+      priceTerms({
+        farePesewas: 600,
+        ridesGranted,
+        priceMultiplierBp: 10000,
+        conversionRatePesewas: 45,
+      }),
+  });
   await f.owner.query('INSERT INTO app.test_fin_sessions VALUES ($1,true)', [f.adminId]);
   const admin = { userId: f.adminId, sessionId: f.adminId };
   let now = new Date(at);
@@ -1009,7 +1018,7 @@ test('COM-08/09: foreign withdrawal, self approval, invalid legs and revoked rep
     code('unauthenticated'),
   );
 });
-test('RES-01/02: concurrent last-seat confirmation holds one seat, re-confirm does not consume capacity', async (t) => {
+test('RES-01/02: concurrent confirmations allocate one seat and retain the other journey for Ops', async (t) => {
   const f = await fixture(t);
   await f.buy();
   await f.buy(f.other);
@@ -1025,13 +1034,16 @@ test('RES-01/02: concurrent last-seat confirmation holds one seat, re-confirm do
     blocker.release();
   }
   const out = await results;
-  assert.equal(out.filter((r) => r.status === 'fulfilled').length, 1);
-  const row = (await f.owner.query('SELECT * FROM app.reservations')).rows[0];
+  assert.equal(out.filter((r) => r.status === 'fulfilled').length, 2);
+  const rows = (await f.owner.query('SELECT * FROM app.reservations')).rows;
+  assert.equal(rows.filter((r) => r.status === 'reserved').length, 1);
+  assert.equal(rows.filter((r) => r.status === 'pending' && r.journey_confirmed).length, 1);
+  const row = rows.find((r) => r.status === 'reserved')!;
   const actor = row.user_id === f.actor.userId ? f.actor : f.other;
   const next = await f.reserve(actor);
   assert.equal(next.reservation.id, row.id);
   assert.equal(next.pass, null);
-  assert.equal((await f.owner.query('SELECT count(*)::int n FROM app.reservations')).rows[0].n, 1);
+  assert.equal((await f.owner.query('SELECT count(*)::int n FROM app.reservations')).rows[0].n, 2);
 });
 test('RES-03: decline needs no coverage or rides and can be re-answered after purchase', async (t) => {
   const f = await fixture(t);
@@ -1222,3 +1234,320 @@ test('COM-12: HTTP contract exposes commuter membership and ops edit tokens; no 
     400,
   );
 });
+
+test('JOURNEY-01: unassigned bus accepts a confirmed journey, repeated confirmation holds one ride', async (t) => {
+  const f = await httpFixture(t);
+  await f.buy();
+  const trip = await f.trip();
+  await f.owner.query('UPDATE app.trips SET vehicle_id=NULL,assigned_driver_id=NULL WHERE id=$1', [
+    trip.id,
+  ]);
+  const first = await f.reserve();
+  assert.equal(first.reservation.status, 'pending');
+  assert.equal(first.reservation.journeyConfirmed, true);
+  assert.equal(first.pass, null);
+  const next = await f.reserve();
+  assert.equal(next.reservation.id, first.reservation.id);
+  assert.equal(next.reservation.journeyConfirmed, true);
+  assert.equal((await f.owner.query('SELECT count(*)::int n FROM app.reservations')).rows[0].n, 1);
+  assert.equal(
+    (await f.owner.query('SELECT count(*)::int n FROM app.reservation_charges')).rows[0].n,
+    0,
+  );
+  const defaults = data(
+    await f.membership.maintenance(f.admin, 'runReservationDefaults', {
+      travelDate: '2026-01-02',
+      direction: 'outbound',
+      limit: 100,
+    }),
+  );
+  assert.equal(
+    defaults.considered,
+    0,
+    'defaults must not repeatedly retry an already-confirmed journey',
+  );
+});
+
+test('JOURNEY-02: Ops allocates overflow to a second bus, with authorization, capacity and replay checks', async (t) => {
+  const f = await httpFixture(t);
+  await f.buy();
+  await f.buy(f.other);
+  const firstBus = await f.trip(1);
+  const seated = await f.reserve();
+  assert.equal(seated.reservation.status, 'reserved');
+  const waiting = await f.reserve(f.other);
+  assert.equal(waiting.reservation.journeyConfirmed, true);
+  assert.equal(waiting.reservation.status, 'pending');
+  const path = `/v1/ops/reservations/${waiting.reservation.id}/allocation`;
+  const send = (tripId: string, headers = f.adminHeaders, key = randomUUID()) =>
+    f.app.inject({
+      method: 'POST',
+      url: path,
+      headers: { ...headers, 'idempotency-key': key },
+      payload: { tripId },
+    });
+  const denied = await send(firstBus.id, {
+    ...f.adminHeaders,
+    authorization: f.rider.authorization,
+  });
+  assert.equal(denied.statusCode, 403, denied.body);
+  assert.equal(
+    (await send(firstBus.id)).statusCode,
+    409,
+    'a full bus cannot take another allocated seat',
+  );
+  const vehicle = (
+    await f.owner.query(
+      "INSERT INTO app.vehicles(plate,capacity) VALUES ('EXTRA-BUS',1) RETURNING id",
+    )
+  ).rows[0].id;
+  const second = (
+    await f.owner.query(
+      `INSERT INTO app.trips(schedule_id,departure_id,pattern_version_id,service_date,scheduled_at,run_number,vehicle_id)
+    SELECT schedule_id,departure_id,pattern_version_id,service_date,scheduled_at,2,$2 FROM app.trips WHERE id=$1 RETURNING *`,
+      [firstBus.id, vehicle],
+    )
+  ).rows[0];
+  const key = randomUUID();
+  const allocated = await send(second.id, f.adminHeaders, key);
+  assert.equal(allocated.statusCode, 200, allocated.body);
+  assert.equal(allocated.json().data.reservation.tripId, second.id);
+  assert.equal(allocated.json().data.reservation.status, 'reserved');
+  assert.equal((await send(second.id, f.adminHeaders, key)).statusCode, 200);
+  assert.equal(
+    (await send(firstBus.id, f.adminHeaders, key)).json().error.code,
+    'idempotency_conflict',
+  );
+  assert.equal(
+    (
+      await f.owner.query(
+        "SELECT count(*)::int n FROM app.membership_commands WHERE operation='allocateReservation'",
+      )
+    ).rows[0].n,
+    1,
+  );
+  assert.equal(
+    (await f.owner.query('SELECT count(*)::int n FROM app.reservation_charges')).rows[0].n,
+    0,
+  );
+});
+
+test('JOURNEY-03: two waiting riders racing for one allocated seat retain both confirmations', async (t) => {
+  const f = await fixture(t);
+  await f.buy();
+  await f.buy(f.other);
+  const trip = await f.trip(1);
+  await f.owner.query('UPDATE app.trips SET vehicle_id=NULL WHERE id=$1', [trip.id]);
+  const a = await f.reserve(),
+    b = await f.reserve(f.other);
+  await f.owner.query('UPDATE app.trips SET vehicle_id=$2 WHERE id=$1', [trip.id, trip.vehicle_id]);
+  const allocations = await Promise.allSettled(
+    [a, b].map((row) =>
+      f.command('allocateReservation', { tripId: trip.id }, row.reservation.id, undefined, f.admin),
+    ),
+  );
+  assert.equal(allocations.filter((r) => r.status === 'fulfilled').length, 1);
+  const rows = (await f.owner.query('SELECT status,journey_confirmed FROM app.reservations')).rows;
+  assert.equal(rows.filter((r) => r.status === 'reserved').length, 1);
+  assert.equal(rows.filter((r) => r.status === 'pending' && r.journey_confirmed).length, 1);
+});
+
+test('JOURNEY-05: waiting demand survives cancellation of only one bus run', async (t) => {
+  const f = await fixture(t);
+  await f.buy();
+  await f.buy(f.other);
+  const first = await f.trip(1);
+  await f.reserve();
+  const waiting = await f.reserve(f.other);
+  const second = (
+    await f.owner.query(
+      `INSERT INTO app.trips(schedule_id,departure_id,pattern_version_id,service_date,scheduled_at,run_number,vehicle_id)
+    SELECT schedule_id,departure_id,pattern_version_id,service_date,scheduled_at,2,vehicle_id FROM app.trips WHERE id=$1 RETURNING *`,
+      [first.id],
+    )
+  ).rows[0];
+  const c = await f.owner.connect();
+  try {
+    await c.query('BEGIN');
+    await c.query('SELECT id FROM app.trips WHERE id=$1 FOR UPDATE', [first.id]);
+    await f.membership.coordinateReservations(c, {
+      operation: 'cancelTrip',
+      before: first,
+      input: { reason: 'This bus is unavailable' },
+    } as any);
+    await c.query("UPDATE app.trips SET status='cancelled' WHERE id=$1", [first.id]);
+    await c.query('COMMIT');
+  } catch (e) {
+    await c.query('ROLLBACK');
+    throw e;
+  } finally {
+    c.release();
+  }
+  const row = (
+    await f.owner.query('SELECT status,journey_confirmed FROM app.reservations WHERE id=$1', [
+      waiting.reservation.id,
+    ])
+  ).rows[0];
+  assert.equal(row.status, 'pending', JSON.stringify(row));
+  await f.command(
+    'allocateReservation',
+    { tripId: second.id },
+    waiting.reservation.id,
+    undefined,
+    f.admin,
+  );
+});
+
+test('JOURNEY-06: waiting detail does not identify a full bus as assigned', async (t) => {
+  const f = await httpFixture(t);
+  await f.buy();
+  await f.buy(f.other);
+  const bus = await f.trip(1);
+  await f.reserve();
+  const waiting = await f.reserve(f.other);
+  const detail = await f.get(`/v1/me/reservations/${waiting.reservation.id}`, f.otherHeaders);
+  assert.equal(detail.data.reservation.status, 'pending');
+  assert.equal(
+    detail.data.trip.vehiclePlate,
+    null,
+    `Waiting rider was given full bus ${detail.data.trip.vehiclePlate}`,
+  );
+});
+
+test('JOURNEY-07: opposing bus switches lock runs in a common order', async (t) => {
+  const f = await fixture(t);
+  await f.buy();
+  await f.buy(f.other);
+  const first = await f.trip(1);
+  await f.reserve();
+  const vehicle = (
+    await f.owner.query(
+      "INSERT INTO app.vehicles(plate,capacity) VALUES ('LOCK-ORDER-BUS',1) RETURNING id",
+    )
+  ).rows[0].id;
+  const second = (
+    await f.owner.query(
+      `INSERT INTO app.trips(schedule_id,departure_id,pattern_version_id,service_date,scheduled_at,run_number,vehicle_id)
+    SELECT schedule_id,departure_id,pattern_version_id,service_date,scheduled_at,2,$2 FROM app.trips WHERE id=$1 RETURNING *`,
+      [first.id, vehicle],
+    )
+  ).rows[0];
+  await f.command(
+    'decideReservation',
+    { travelDate: '2026-01-02', direction: 'outbound', decision: 'confirm', tripId: second.id },
+    undefined,
+    undefined,
+    f.other,
+  );
+  const blocker = await f.owner.connect();
+  await blocker.query('BEGIN');
+  await blocker.query('SELECT id FROM app.trips WHERE id=$1 FOR UPDATE', [
+    [first.id, second.id].sort()[0],
+  ]);
+  const results = Promise.allSettled(
+    [
+      [f.actor, second.id],
+      [f.other, first.id],
+    ].map(([actor, tripId]) =>
+      f.command(
+        'decideReservation',
+        { travelDate: '2026-01-02', direction: 'outbound', decision: 'confirm', tripId } as Body,
+        undefined,
+        undefined,
+        actor as Actor,
+      ),
+    ),
+  );
+  try {
+    await f.waiters(2);
+  } finally {
+    await blocker.query('COMMIT');
+    blocker.release();
+  }
+  const done = await results;
+  assert.equal(done.filter((r) => r.status === 'fulfilled').length, 2, JSON.stringify(done));
+});
+
+for (const access of ['booking', 'read', 'default'] as const) {
+  test(`JOURNEY-08: ${access} expires yesterday's unallocated hold without charging the last ride`, async (t) => {
+    const f = await fixture(t, 1);
+    await f.buy();
+    const first = await f.trip();
+    await f.owner.query('UPDATE app.trips SET vehicle_id=NULL WHERE id=$1', [first.id]);
+    const waiting = await f.reserve();
+    assert.equal(waiting.reservation.status, 'pending');
+    assert.equal(waiting.reservation.journeyConfirmed, true);
+    await f.trip(1, '2026-01-03');
+    const next = () =>
+      f.command('decideReservation', {
+        travelDate: '2026-01-03',
+        direction: 'outbound',
+        decision: 'confirm',
+      });
+    // The hold is still valid through the end of its Accra service day.
+    f.setNow('2026-01-02T23:59:59Z');
+    await assert.rejects(next(), code('rides_unavailable'));
+    if (access === 'default')
+      assert.equal(
+        data(
+          await f.membership.maintenance(f.admin, 'runAskDispatch', {
+            travelDate: '2026-01-03',
+            direction: 'outbound',
+          }),
+        ).succeeded,
+        1,
+      );
+    f.setNow('2026-01-03T00:00:00Z');
+    if (access === 'read') {
+      const detail = data(
+        await f.membership.read(f.actor, 'getReservation', {}, waiting.reservation.id),
+      );
+      assert.equal(detail.reservation.status, 'unseated');
+      assert.equal(detail.reservation.journeyConfirmed, false);
+    }
+    const booked =
+      access === 'default'
+        ? await (async () => {
+            assert.equal(
+              data(
+                await f.membership.maintenance(f.admin, 'runReservationDefaults', {
+                  travelDate: '2026-01-03',
+                  direction: 'outbound',
+                }),
+              ).succeeded,
+              1,
+            );
+            return {
+              reservation: (
+                await f.owner.query(
+                  "SELECT id,status FROM app.reservations WHERE user_id=$1 AND service_date='2026-01-03'",
+                  [f.actor.userId],
+                )
+              ).rows[0],
+            };
+          })()
+        : await next();
+    assert.equal(booked.reservation.status, 'reserved');
+    assert.deepEqual(
+      (
+        await f.owner.query('SELECT status,journey_confirmed FROM app.reservations WHERE id=$1', [
+          waiting.reservation.id,
+        ])
+      ).rows[0],
+      { status: 'unseated', journey_confirmed: false },
+    );
+    assert.equal(
+      (await f.owner.query('SELECT count(*)::int n FROM app.reservation_charges')).rows[0].n,
+      0,
+    );
+    assert.equal(
+      (await f.owner.query('SELECT sum(delta_rides)::int n FROM app.ride_entries')).rows[0].n,
+      1,
+    );
+    f.setNow('2026-01-04T00:00:00Z');
+    const detail = data(
+      await f.membership.read(f.actor, 'getReservation', {}, booked.reservation.id),
+    );
+    assert.equal(detail.reservation.status, 'reserved', 'allocated seats still need settlement');
+  });
+}

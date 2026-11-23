@@ -86,7 +86,7 @@ void main() {
           contains('/v1/me/reservations/reserved'),
         );
         expect(
-          find.text('Your seat is confirmed for this departure.'),
+          find.text('Your journey is confirmed for this departure.'),
           findsOneWidget,
         );
         expect(find.byType(CircularProgressIndicator), findsNothing);
@@ -107,7 +107,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(
-          find.text('Your seat is confirmed for this departure.'),
+          find.text('Your journey is confirmed for this departure.'),
           findsOneWidget,
         );
         expect(

@@ -17,6 +17,7 @@ Name | Type | Description | Notes
 **pickupOccurrenceId** | **String** |  |
 **dropoffOccurrenceId** | **String** |  |
 **source_** | **String** |  |
+**journeyConfirmed** | **bool** | Travel is confirmed; pending status means Ops has not allocated a bus seat yet. | [optional]
 **createdAt** | [**DateTime**](DateTime.md) |  |
 **updatedAt** | [**DateTime**](DateTime.md) |  |
 **version** | **int** |  |

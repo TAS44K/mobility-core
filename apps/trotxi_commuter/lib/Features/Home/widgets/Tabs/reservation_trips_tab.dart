@@ -380,6 +380,7 @@ class _ReservationTripsTabState extends State<ReservationTripsTab> {
     final outcome = tripOutcomeOf(
       reservation.status,
       tripStatus: reservation.tripStatus?.name,
+      journeyConfirmed: reservation.journeyConfirmed == true,
     );
 
     return Material(
@@ -521,6 +522,7 @@ class _ReservationTripsTabState extends State<ReservationTripsTab> {
     final outcome = tripOutcomeOf(
       reservation.status,
       tripStatus: reservation.tripStatus?.name,
+      journeyConfirmed: reservation.journeyConfirmed == true,
     );
     final date = reservation.travelDate.toDateTime();
 

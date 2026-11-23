@@ -88,6 +88,7 @@ Class | Method | HTTP request | Description
 [*DriverOwnApi*](doc/DriverOwnApi.md) | [**reportIncident**](doc/DriverOwnApi.md#reportincident) | **POST** /v1/driver/incidents | report Incident
 [*DriverOwnApi*](doc/DriverOwnApi.md) | [**withdrawDriverRequest**](doc/DriverOwnApi.md#withdrawdriverrequest) | **POST** /v1/driver/requests/{id}/withdraw | withdraw Driver Request
 [*LiveEligibleApi*](doc/LiveEligibleApi.md) | [**getLiveTrip**](doc/LiveEligibleApi.md#getlivetrip) | **GET** /v1/trips/{id}/live | get Live Trip
+[*OpsApi*](doc/OpsApi.md) | [**allocateReservation**](doc/OpsApi.md#allocatereservation) | **POST** /v1/ops/reservations/{id}/allocation | allocate Reservation
 [*OpsApi*](doc/OpsApi.md) | [**assignTrip**](doc/OpsApi.md#assigntrip) | **PUT** /v1/ops/trips/{id}/assignment | assign Trip
 [*OpsApi*](doc/OpsApi.md) | [**cancelOperatorInvitation**](doc/OpsApi.md#canceloperatorinvitation) | **POST** /v1/ops/team/invitations/{id}/cancel | cancel Operator Invitation
 [*OpsApi*](doc/OpsApi.md) | [**cancelTrip**](doc/OpsApi.md#canceltrip) | **POST** /v1/ops/trips/{id}/cancel | cancel Trip
@@ -519,6 +520,7 @@ Class | Method | HTTP request | Description
  - [RefundInitiationInput](doc/RefundInitiationInput.md)
  - [RefundInitiationResponse](doc/RefundInitiationResponse.md)
  - [Reservation](doc/Reservation.md)
+ - [ReservationAllocationInput](doc/ReservationAllocationInput.md)
  - [ReservationDecision](doc/ReservationDecision.md)
  - [ReservationDecisionResult](doc/ReservationDecisionResult.md)
  - [ReservationDecisionResultPass](doc/ReservationDecisionResultPass.md)

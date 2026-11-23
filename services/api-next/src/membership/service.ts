@@ -27,6 +27,7 @@ export const membershipOperations = [
   'getReservation',
   'rateReservation',
   'decideReservation',
+  'allocateReservation',
   'createAccountRestriction',
   'releaseAccountRestriction',
   'runAskDispatch',
@@ -77,6 +78,7 @@ const ops = (op: string) =>
     'runAskDispatch',
     'runReservationDefaults',
     'runPersonalPauseResumes',
+    'allocateReservation',
   ].includes(op);
 
 export class MembershipService {
@@ -122,6 +124,16 @@ export class MembershipService {
       ).rowCount
     )
       fail(404, 'not_found', 'Rider not found.');
+  }
+  private async expireUnallocatedJourneys(c: PoolClient, userId: string) {
+    // Caller holds the rider lock. Release yesterday's unfulfilled intent before
+    // either total-ride or offered-direction allowance checks. Today's and
+    // future holds remain valid; allocated seats still require normal settlement.
+    await c.query(
+      `UPDATE app.reservations SET status='unseated',journey_confirmed=false
+       WHERE user_id=$1 AND status='pending' AND journey_confirmed AND service_date<$2::date`,
+      [userId, date(this.now())],
+    );
   }
   private async period(c: PoolClient, userId: string) {
     await c.query('SELECT app.settle_personal_pauses($1)', [userId]);
@@ -365,7 +377,7 @@ export class MembershipService {
           'Riders have already boarded this trip. Start and complete it instead of cancelling.',
         );
       await c.query(
-        "UPDATE app.reservations SET status='operator_cancelled' WHERE trip_id=$1 AND status IN ('reserved','pending','unseated')",
+        "UPDATE app.reservations SET status='operator_cancelled' WHERE trip_id=$1 AND (status IN ('reserved','unseated') OR (status='pending' AND NOT journey_confirmed))",
         [t.id],
       );
       return;
@@ -466,6 +478,8 @@ export class MembershipService {
       direction: r.direction,
       status: r.status,
       source: r.source,
+      journeyConfirmed:
+        r.journey_confirmed || ['reserved', 'boarded', 'no_show'].includes(r.status),
       pickupOccurrenceId: r.pickup_occurrence_id,
       dropoffOccurrenceId: r.dropoff_occurrence_id,
       ...audit(r),
@@ -503,7 +517,7 @@ export class MembershipService {
       return this.restrictionView(
         (await c.query('SELECT * FROM app.account_restrictions WHERE id=$1', [resource])).rows[0],
       );
-    if (op === 'decideReservation')
+    if (op === 'decideReservation' || op === 'allocateReservation')
       return {
         reservation: this.reservationView(
           (await c.query('SELECT * FROM app.reservations WHERE id=$1', [resource])).rows[0],
@@ -568,10 +582,16 @@ export class MembershipService {
         userId = (
           await c.query('SELECT user_id FROM app.account_restrictions WHERE id=$1', [scope])
         ).rows[0]?.user_id;
+      if (op === 'allocateReservation')
+        userId = (await c.query('SELECT user_id FROM app.reservations WHERE id=$1', [scope]))
+          .rows[0]?.user_id;
       if (
-        ['decideCommuteRequest', 'createAccountRestriction', 'releaseAccountRestriction'].includes(
-          op,
-        )
+        [
+          'decideCommuteRequest',
+          'createAccountRestriction',
+          'releaseAccountRestriction',
+          'allocateReservation',
+        ].includes(op)
       ) {
         if (!userId) fail(404, 'not_found', 'Resource not found.');
         await this.lockUser(c, userId);
@@ -785,6 +805,38 @@ export class MembershipService {
       return target;
     }
     if (op === 'decideReservation') return this.reserve(c, actor, input);
+    if (op === 'allocateReservation') {
+      const r = (await c.query('SELECT * FROM app.reservations WHERE id=$1', [target])).rows[0];
+      if (!r || r.status !== 'pending' || !r.journey_confirmed)
+        fail(
+          409,
+          'journey_not_waiting',
+          'Only confirmed journeys waiting for a bus can be allocated.',
+        );
+      const trip = (await c.query('SELECT * FROM app.trips WHERE id=$1', [id(input.tripId)]))
+        .rows[0];
+      if (
+        !trip ||
+        trip.schedule_id !== r.schedule_id ||
+        dayString(trip.service_date) !== dayString(r.service_date)
+      )
+        fail(
+          409,
+          'allocation_mismatch',
+          'Choose a bus run for the same scheduled journey and service date.',
+        );
+      return this.reserve(
+        c,
+        { userId: r.user_id, sessionId: actor.sessionId },
+        {
+          travelDate: dayString(r.service_date),
+          direction: r.direction,
+          decision: 'confirm',
+          tripId: trip.id,
+        },
+        'allocation',
+      );
+    }
     const r = (await c.query('SELECT * FROM app.commute_requests WHERE id=$1 FOR UPDATE', [target]))
       .rows[0];
     if (!r) fail(404, 'not_found', 'Request not found.');
@@ -928,12 +980,13 @@ export class MembershipService {
     c: PoolClient,
     actor: Actor,
     input: Body,
-    mode: 'confirmation' | 'ask' | 'default' = 'confirmation',
+    mode: 'confirmation' | 'ask' | 'default' | 'allocation' = 'confirmation',
   ): Promise<string> {
     const day = String(input.travelDate),
       direction = String(input.direction),
       now = this.now();
     if (day < date(now)) fail(409, 'service_day_past', 'Cannot change a past service day.');
+    await this.expireUnallocatedJourneys(c, actor.userId);
     // Period before trip locks for acquisition. Decline needs no funding lock.
     const funding =
       input.decision === 'decline'
@@ -953,7 +1006,30 @@ export class MembershipService {
     ).rows[0];
     if (old && ['boarded', 'no_show'].includes(old.status))
       fail(409, 'reservation_terminal', 'This service has already settled.');
-    if (old?.trip_id) {
+    if (old?.trip_id && input.tripId) {
+      await c.query('SELECT id FROM app.trips WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE', [
+        [old.trip_id, id(input.tripId)],
+      ]);
+    }
+    if (mode === 'allocation' && old?.trip_id) {
+      const current = (
+        await c.query(
+          'SELECT status,journey_confirmed FROM app.reservations WHERE id=$1 FOR UPDATE',
+          [old.id],
+        )
+      ).rows[0];
+      if (current?.status !== 'pending' || !current.journey_confirmed)
+        fail(
+          409,
+          'journey_not_waiting',
+          'This journey is no longer waiting for allocation. Refresh the manifest.',
+        );
+    }
+    if (
+      old?.trip_id &&
+      mode !== 'allocation' &&
+      !(old.status === 'pending' && old.journey_confirmed)
+    ) {
       const trip = (await c.query('SELECT * FROM app.trips WHERE id=$1 FOR UPDATE', [old.trip_id]))
         .rows[0];
       if (trip.status !== 'scheduled' || trip.scheduled_at <= now)
@@ -962,7 +1038,7 @@ export class MembershipService {
     if (input.decision === 'decline') {
       if (old) {
         await c.query(
-          "UPDATE app.reservations SET status='declined',source='confirmation' WHERE id=$1",
+          "UPDATE app.reservations SET status='declined',source='confirmation',journey_confirmed=false WHERE id=$1",
           [old.id],
         );
         return old.id;
@@ -986,7 +1062,11 @@ export class MembershipService {
           direction,
         ])
       ).rows[0];
-      const alreadyHeld = old?.period_id === b.id && old?.status === 'reserved' ? 1 : 0;
+      const alreadyHeld =
+        old?.period_id === b.id &&
+        (old?.status === 'reserved' || (old?.status === 'pending' && old?.journey_confirmed))
+          ? 1
+          : 0;
       if (!balance || balance.granted - balance.charged - balance.held + alreadyHeld <= 0)
         fail(409, 'journey_rides_exhausted', 'No rides remain for this direction.');
     }
@@ -1001,13 +1081,22 @@ export class MembershipService {
     if (!leg) fail(409, 'commute_unavailable', 'No effective commute for this date.');
     const trips = (
       await c.query(
-        'SELECT * FROM app.trips WHERE schedule_id=$1 AND service_date=$2 AND ($3::uuid IS NULL OR id=$3) ORDER BY id FOR UPDATE',
-        [leg.schedule_id, day, input.tripId ? id(input.tripId) : null],
+        'SELECT * FROM app.trips WHERE schedule_id=$1 AND service_date=$2 AND ($3::uuid IS NULL OR id=$3) AND status=$4 ORDER BY run_number,id LIMIT 1 FOR UPDATE',
+        [
+          leg.schedule_id,
+          day,
+          input.tripId
+            ? id(input.tripId)
+            : old?.status === 'pending' && old?.journey_confirmed
+              ? null
+              : (old?.trip_id ?? null),
+          'scheduled',
+        ],
       )
     ).rows;
     const t = trips[0];
     if (
-      trips.length !== 1 ||
+      !trips.length ||
       t.status !== 'scheduled' ||
       t.scheduled_at <= now ||
       t.scheduled_at < b.starts_at ||
@@ -1025,7 +1114,7 @@ export class MembershipService {
     const held = Number(
       (
         await c.query(
-          "SELECT count(*) AS n FROM app.reservations WHERE period_id=$1 AND status='reserved' AND id<>$2",
+          "SELECT count(*) AS n FROM app.reservations WHERE period_id=$1 AND (status='reserved' OR (status='pending' AND journey_confirmed)) AND id<>$2",
           [b.id, old?.id ?? randomUUID()],
         )
       ).rows[0].n,
@@ -1045,21 +1134,49 @@ export class MembershipService {
       leg.pickup_occurrence_id,
       leg.dropoff_occurrence_id,
       mode === 'ask' ? 'pending' : 'reserved',
-      mode === 'confirmation' ? 'confirmation' : 'default',
+      mode === 'ask'
+        ? 'default'
+        : mode === 'allocation'
+          ? (old?.source ?? 'confirmation')
+          : mode === 'confirmation'
+            ? 'confirmation'
+            : 'default',
+      mode !== 'ask',
     ];
-    if (old) {
-      await c.query(
-        "UPDATE app.reservations SET period_id=$4,assignment_id=$5,selection_id=$6,trip_id=$7,schedule_id=$8,pattern_version_id=$9,pickup_occurrence_id=$10,dropoff_occurrence_id=$11,status=$12,source=$13 WHERE user_id=$1 AND service_date=$2 AND direction=$3 AND status<>'operator_cancelled'",
-        values,
-      );
-      return old.id;
-    }
-    return (
-      await c.query(
-        'INSERT INTO app.reservations(user_id,service_date,direction,period_id,assignment_id,selection_id,trip_id,schedule_id,pattern_version_id,pickup_occurrence_id,dropoff_occurrence_id,status,source) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING id',
-        values,
+    const write = async () => {
+      if (old) {
+        await c.query(
+          "UPDATE app.reservations SET period_id=$4,assignment_id=$5,selection_id=$6,trip_id=$7,schedule_id=$8,pattern_version_id=$9,pickup_occurrence_id=$10,dropoff_occurrence_id=$11,status=$12,source=$13,journey_confirmed=$14 WHERE user_id=$1 AND service_date=$2 AND direction=$3 AND status<>'operator_cancelled'",
+          values,
+        );
+        return old.id;
+      }
+      return (
+        await c.query(
+          'INSERT INTO app.reservations(user_id,service_date,direction,period_id,assignment_id,selection_id,trip_id,schedule_id,pattern_version_id,pickup_occurrence_id,dropoff_occurrence_id,status,source,journey_confirmed) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING id',
+          values,
+        )
+      ).rows[0].id;
+    };
+    if (mode === 'ask' || mode === 'allocation' || mode === 'default') return write();
+    // A full or unassigned bus defers seat allocation, never the rider's confirmation.
+    await c.query('SAVEPOINT journey_seat');
+    try {
+      const rid = await write();
+      await c.query('RELEASE SAVEPOINT journey_seat');
+      return rid;
+    } catch (e) {
+      await c.query('ROLLBACK TO SAVEPOINT journey_seat');
+      if (
+        (e as { code?: string; message?: string }).code !== '23514' ||
+        (e as Error).message !== 'reservation_capacity'
       )
-    ).rows[0].id;
+        throw e;
+      values[11] = 'pending';
+      const rid = await write();
+      await c.query('RELEASE SAVEPOINT journey_seat');
+      return rid;
+    }
   }
   /**
    * Riders the evening ask should reach for one service day and direction:
@@ -1078,7 +1195,7 @@ export class MembershipService {
   ): Promise<{ id: string }[]> {
     return (
       await c.query(
-        `SELECT b.user_id AS id FROM app.billing_periods b JOIN app.memberships m ON m.id=b.membership_id AND m.lifecycle='open'
+        `SELECT DISTINCT b.user_id AS id FROM app.billing_periods b JOIN app.memberships m ON m.id=b.membership_id AND m.lifecycle='open'
         JOIN app.purchases purchase ON purchase.id=b.purchase_id
         JOIN app.users u ON u.id=b.user_id AND u.deleted_at IS NULL
         JOIN app.commute_assignments a ON a.period_id=b.id AND a.effective_from<=$1 AND (a.effective_to IS NULL OR $1<a.effective_to)
@@ -1159,7 +1276,7 @@ export class MembershipService {
         return (
           await c.query(
             `SELECT r.user_id AS id FROM app.reservations r JOIN app.commute_selections s ON s.id=r.selection_id
-        WHERE r.service_date=$1 AND r.direction=$2 AND r.status='pending' AND ($3::uuid IS NULL OR s.route_id=$3) ORDER BY r.created_at,r.id LIMIT $4`,
+        WHERE r.service_date=$1 AND r.direction=$2 AND r.status='pending' AND NOT r.journey_confirmed AND ($3::uuid IS NULL OR s.route_id=$3) ORDER BY r.created_at,r.id LIMIT $4`,
             [day, input.direction, input.routeId ?? null, limit],
           )
         ).rows;
@@ -1184,7 +1301,11 @@ export class MembershipService {
             )
           ).rows[0];
           if (op === 'runAskDispatch' && current) return false;
-          if (op === 'runReservationDefaults' && current?.status !== 'pending') return false;
+          if (
+            op === 'runReservationDefaults' &&
+            (current?.status !== 'pending' || current.journey_confirmed)
+          )
+            return false;
           await c.query('SAVEPOINT booking');
           try {
             const reservation = await this.reserve(
@@ -1249,6 +1370,7 @@ export class MembershipService {
     return this.tx(async (c) => {
       if (!ops(op)) await this.lockUser(c, actor.userId);
       await this.authorize(c, actor, op);
+      if (!ops(op)) await this.expireUnallocatedJourneys(c, actor.userId);
       if (op === 'getPersonalPause') {
         await c.query('SELECT app.settle_personal_pauses($1)', [actor.userId]);
         const row = (
@@ -1329,8 +1451,14 @@ export class MembershipService {
                       id: row.detail_trip_id,
                       scheduledAt: iso(row.trip_scheduled_at),
                       status: row.trip_status,
-                      vehicleLabel: row.vehicle_label,
-                      vehiclePlate: row.vehicle_plate,
+                      vehicleLabel:
+                        row.status === 'pending' && row.journey_confirmed
+                          ? null
+                          : row.vehicle_label,
+                      vehiclePlate:
+                        row.status === 'pending' && row.journey_confirmed
+                          ? null
+                          : row.vehicle_plate,
                     },
               pickupStop: stop('pickup'),
               dropoffStop: stop('dropoff'),

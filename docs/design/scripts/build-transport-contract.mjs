@@ -70,6 +70,7 @@ const selected = new Set([
   'getReservation',
   'rateReservation',
   'decideReservation',
+  'allocateReservation',
   'createAccountRestriction',
   'releaseAccountRestriction',
   'receivePaystackWebhook',

@@ -14,6 +14,7 @@ part 'manifest_rider.g.dart';
 /// Properties:
 /// * [reservationId]
 /// * [displayName]
+/// * [journeyConfirmed]
 /// * [avatarUrl]
 /// * [status]
 /// * [pickupOccurrenceId]
@@ -26,6 +27,9 @@ abstract class ManifestRider
 
   @BuiltValueField(wireName: r'displayName')
   String get displayName;
+
+  @BuiltValueField(wireName: r'journeyConfirmed')
+  bool? get journeyConfirmed;
 
   @BuiltValueField(wireName: r'avatarUrl')
   String? get avatarUrl;
@@ -75,6 +79,13 @@ class _$ManifestRiderSerializer implements PrimitiveSerializer<ManifestRider> {
       object.displayName,
       specifiedType: const FullType(String),
     );
+    if (object.journeyConfirmed != null) {
+      yield r'journeyConfirmed';
+      yield serializers.serialize(
+        object.journeyConfirmed,
+        specifiedType: const FullType(bool),
+      );
+    }
     yield r'avatarUrl';
     yield object.avatarUrl == null
         ? null
@@ -135,6 +146,13 @@ class _$ManifestRiderSerializer implements PrimitiveSerializer<ManifestRider> {
             specifiedType: const FullType(String),
           ) as String;
           result.displayName = valueDes;
+          break;
+        case r'journeyConfirmed':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(bool),
+          ) as bool;
+          result.journeyConfirmed = valueDes;
           break;
         case r'avatarUrl':
           final valueDes = serializers.deserialize(

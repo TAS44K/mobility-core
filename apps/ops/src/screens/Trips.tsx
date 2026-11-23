@@ -46,7 +46,11 @@ export function Trips() {
       ? requestedDirection
       : 'all';
   const [selected, setSelected] = useState<Trip | null>(null);
-  const [mode, setMode] = useState<'create' | 'assign' | 'reschedule' | 'cancel' | null>(null);
+  const [mode, setMode] = useState<
+    'create' | 'assign' | 'reschedule' | 'cancel' | 'allocate' | null
+  >(null);
+  const [allocationId, setAllocationId] = useState('');
+  const [runNumber, setRunNumber] = useState(1);
   const [fromDate, setFromDate] = useState(dateFromUrl ?? defaults.fromDate);
   const [toDate, setToDate] = useState(dateFromUrl ?? defaults.toDate);
   const [direction, setDirection] = useState<'all' | 'outbound' | 'return'>(directionFromUrl);
@@ -217,6 +221,7 @@ export function Trips() {
   const showQueue = query.loading || needsAssignment.length > 0;
 
   const openCreate = () => {
+    setRunNumber(1);
     setScheduleId('');
     setServiceDate(defaults.fromDate);
     setScheduledAt('');
@@ -402,7 +407,9 @@ export function Trips() {
                   return (
                     <tr key={trip.id} className={selected?.id === trip.id ? 'selected-row' : ''}>
                       <td>
-                        <strong>{trip.serviceDate}</strong>
+                        <strong>
+                          {trip.serviceDate} · Bus run {trip.runNumber ?? 1}
+                        </strong>
                         <div className="muted">{when(trip.scheduledAt)}</div>
                       </td>
                       <td>{trip.direction}</td>
@@ -432,7 +439,8 @@ export function Trips() {
             <div>
               <span className="eyebrow">Trip detail</span>
               <h2>
-                {selected.direction} · {when(selected.scheduledAt)}
+                {selected.direction} · {when(selected.scheduledAt)} · Bus run{' '}
+                {selected.runNumber ?? 1}
               </h2>
             </div>
             <Button appearance="subtle" onClick={() => setSelected(null)}>
@@ -509,7 +517,25 @@ export function Trips() {
                             ?.name ?? 'Stop unavailable'}
                         </small>
                       </div>
-                      <StatusBadge value={rider.status} />
+                      <StatusBadge
+                        value={
+                          rider.status === 'pending' && rider.journeyConfirmed
+                            ? 'Journey confirmed'
+                            : rider.status
+                        }
+                      />
+                      {rider.status === 'pending' && rider.journeyConfirmed && (
+                        <Button
+                          size="small"
+                          disabled={!selected.vehicleId || selected.status !== 'scheduled'}
+                          onClick={() => {
+                            setAllocationId(rider.reservationId);
+                            setMode('allocate');
+                          }}
+                        >
+                          Allocate to this bus
+                        </Button>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -578,9 +604,11 @@ export function Trips() {
             ? 'Create trip'
             : mode === 'assign'
               ? 'Assign trip'
-              : mode === 'reschedule'
-                ? 'Reschedule trip'
-                : 'Cancel trip'
+              : mode === 'allocate'
+                ? 'Allocate confirmed journey'
+                : mode === 'reschedule'
+                  ? 'Reschedule trip'
+                  : 'Cancel trip'
         }
         confirmLabel={mode === 'cancel' ? 'Cancel trip' : mode === 'create' ? 'Create' : 'Save'}
         danger={mode === 'cancel'}
@@ -588,9 +616,16 @@ export function Trips() {
         onConfirm={async () => {
           const key = crypto.randomUUID();
           if (mode === 'create') {
+            if (!Number.isInteger(runNumber) || runNumber < 1 || runNumber > 100)
+              throw new Error('Enter a bus run number from 1 to 100.');
             const response = await session.client.POST('/v1/ops/trips', {
               params: { header: { ...opsHeaders, 'Idempotency-Key': key } },
-              body: { scheduleId, serviceDate, scheduledAt: accraLocalToIso(scheduledAt) },
+              body: {
+                scheduleId,
+                serviceDate,
+                scheduledAt: accraLocalToIso(scheduledAt),
+                runNumber,
+              },
             });
             if (response.error) throw new Error(response.error.error.message);
           } else if (selected) {
@@ -599,7 +634,19 @@ export function Trips() {
               'Idempotency-Key': key,
               'If-Match': selected.editToken,
             };
-            if (mode === 'assign') {
+            if (mode === 'allocate') {
+              const response = await session.client.POST('/v1/ops/reservations/{id}/allocation', {
+                params: {
+                  path: { id: allocationId },
+                  header: { ...opsHeaders, 'Idempotency-Key': key },
+                },
+                body: { tripId: selected.id },
+              });
+              if (response.error) throw new Error(response.error.error.message);
+              manifestQuery.retry();
+              setMode(null);
+              return;
+            } else if (mode === 'assign') {
               const response = await session.client.PUT('/v1/ops/trips/{id}/assignment', {
                 params: { path: { id: selected.id }, header },
                 body: { driverId: driverId || null, vehicleId: vehicleId || null },
@@ -626,6 +673,21 @@ export function Trips() {
       >
         {mode === 'create' && (
           <>
+            <label>
+              Bus run number
+              <input
+                type="number"
+                min="1"
+                max="100"
+                step="1"
+                value={runNumber}
+                onChange={(event) => setRunNumber(Number(event.target.value))}
+              />
+            </label>
+            <p className="dialog-note">
+              Use run 2, 3 and onward to provision extra buses for the same departure. Riders can
+              confirm before a bus is assigned.
+            </p>
             <label>
               Schedule
               <select
@@ -660,6 +722,12 @@ export function Trips() {
               />
             </label>
           </>
+        )}
+        {mode === 'allocate' && (
+          <p>
+            Allocate this confirmed journey to {selected?.vehiclePlate ?? 'the selected bus'}.
+            Subscription eligibility and available seats are checked when you save.
+          </p>
         )}
         {mode === 'assign' && (
           <>

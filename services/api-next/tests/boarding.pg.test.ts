@@ -707,9 +707,13 @@ test('BRD-17: 014 to 015 upgrade preserves funded reservations and recorded migr
     '051_terms_acceptance.sql',
     '052_terms_audiences.sql',
     '053_security_lifecycle.sql',
+    '054_journey_confirmation.sql',
   ]);
   await grantRuntime(f.owner, f.role);
-  assert.deepEqual((await f.owner.query('SELECT * FROM app.reservations')).rows, before);
+  assert.deepEqual(
+    (await f.owner.query('SELECT * FROM app.reservations')).rows,
+    before.map((row) => ({ ...row, journey_confirmed: false })),
+  );
   assert.deepEqual(
     (
       await f.owner.query(
@@ -1074,4 +1078,26 @@ test('BRD-28: a trip that never started cannot debit absent riders, and a trip t
     'scheduled',
   );
   assert.equal((await f.counts()).debits, 1);
+});
+
+test('JOURNEY-04: confirmed travel without a bus has no boarding pass or driver-manifest entry', async (t) => {
+  const f = await fixture(t);
+  await f.buy();
+  const trip = await f.trip();
+  await f.owner.query('UPDATE app.trips SET vehicle_id=NULL WHERE id=$1', [trip.id]);
+  const r = await f.reserve();
+  assert.equal(r.status, 'pending');
+  assert.equal(r.journeyConfirmed, true);
+  await f.request('POST', `/v1/me/reservations/${r.id}/pass`, undefined, 'rider', 409);
+  const ops = await f.request('GET', `/v1/ops/trips/${trip.id}/manifest`, undefined, 'ops');
+  assert.equal(ops.data.riders.length, 1);
+  assert.equal(ops.data.riders[0].journeyConfirmed, true);
+  const driver = await f.request(
+    'GET',
+    `/v1/driver/trips/${trip.id}/manifest`,
+    undefined,
+    'driver',
+  );
+  assert.equal(driver.data.riders.length, 0);
+  assert.equal((await f.counts()).charges, 0);
 });

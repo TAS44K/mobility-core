@@ -32,15 +32,14 @@ const BOARD = `
   ),
   counts AS (
     SELECT r.trip_id,
-      count(*) FILTER (WHERE r.status IN ('reserved','boarded','no_show'))::int AS confirmed,
+      count(*) FILTER (WHERE r.status IN ('reserved','boarded','no_show') OR (r.status='pending' AND r.journey_confirmed))::int AS confirmed,
       count(*) FILTER (WHERE r.status = 'boarded')::int AS boarded,
       count(*) FILTER (WHERE r.status = 'no_show')::int AS no_show,
       count(*) FILTER (WHERE r.status = 'reserved')::int AS reserved
     FROM app.reservations r
     JOIN windowed w ON w.id = r.trip_id
-    -- Every count below already sits inside these statuses. Saying so lets the
-    -- planner use reservations_trip_seats, which is partial on exactly them.
-    WHERE r.status IN ('reserved', 'boarded', 'no_show')
+    -- Include confirmed travel awaiting bus allocation in dispatch demand.
+    WHERE r.status IN ('reserved', 'boarded', 'no_show') OR (r.status='pending' AND r.journey_confirmed)
     GROUP BY r.trip_id
   )
   SELECT w.id, w.scheduled_at, w.status,

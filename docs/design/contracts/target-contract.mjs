@@ -895,6 +895,10 @@ named(
     pickupOccurrenceId: id.nullable(),
     dropoffOccurrenceId: id.nullable(),
     source: z.enum(['confirmation', 'default']),
+    journeyConfirmed: z
+      .boolean()
+      .optional()
+      .describe('Travel is confirmed; pending status means Ops has not allocated a bus seat yet.'),
     ...audit,
   }),
 );
@@ -960,7 +964,7 @@ named(
     id,
     departureId: id,
     serviceDate: date,
-    runNumber: z.literal(1),
+    runNumber: z.int().min(1).max(100),
     routeId: id,
     patternId: id,
     patternVersionId: id,
@@ -1002,11 +1006,12 @@ named(
     serviceDate: date,
     // Optional on the wire as well as at runtime; emitted OpenAPI must not
     // require a property whose omission is deliberately defaulted by Zod.
-    runNumber: z.literal(1).default(1).optional(),
+    runNumber: z.int().min(1).max(100).default(1).optional(),
     scheduledAt: instant,
   }),
 );
 named('TripEdit', obj({ scheduledAt: instant }));
+named('ReservationAllocationInput', obj({ tripId: id }));
 named('TripAssignment', obj({ driverId: id.nullable(), vehicleId: id.nullable() }));
 named('ReasonInput', obj({ reason: note }));
 named('RiderErasureInput', obj({ reason: text(2000), confirmAccountId: id }));
@@ -1067,6 +1072,7 @@ named(
   obj({
     reservationId: id,
     displayName: text(),
+    journeyConfirmed: z.boolean().optional(),
     avatarUrl: z.url().nullable(),
     status: schemas.Reservation.shape.status,
     pickupOccurrenceId: id,
@@ -2189,6 +2195,12 @@ for (const [path, type, input] of [
 }
 list('/v1/ops/trips', 'listOpsTrips', 'OpsTrip');
 get('/v1/ops/trips/{id}/manifest', 'getOpsManifest', 'Manifest', { sensitive: true });
+post(
+  '/v1/ops/reservations/{id}/allocation',
+  'allocateReservation',
+  'ReservationAllocationInput',
+  'ReservationDecisionResult',
+);
 post('/v1/ops/trips', 'createTrip', 'TripInput', 'OpsTrip', { status: 201 });
 edit('patch', '/v1/ops/trips/{id}', 'rescheduleTrip', 'TripEdit', 'OpsTrip');
 edit('put', '/v1/ops/trips/{id}/assignment', 'assignTrip', 'TripAssignment', 'OpsTrip');

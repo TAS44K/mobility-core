@@ -109,6 +109,7 @@ class _ConfirmRidePageState extends State<ConfirmRidePage> {
 
   bool _canConfirm(wire.ReservationDetail detail) =>
       detail.reservation.status == wire.ReservationStatusEnum.pending &&
+      detail.reservation.journeyConfirmed != true &&
       detail.trip?.status != wire.ReservationDetailTripStatusEnum.cancelled &&
       detail.trip?.status != wire.ReservationDetailTripStatusEnum.completed;
 
@@ -195,7 +196,7 @@ class _ConfirmRidePageState extends State<ConfirmRidePage> {
                         ),
                         const SizedBox(height: 8),
                         const Text(
-                          'Seat availability and your plan are checked when you confirm.',
+                          'Confirm that you will travel. Trotxi will arrange your bus; your subscription coverage is checked when you confirm.',
                           style: AppTypography.caption,
                         ),
                       ],
@@ -213,10 +214,11 @@ class _ConfirmRidePageState extends State<ConfirmRidePage> {
                     )
                   else
                     _field(
-                      'Reservation updated',
-                      detail.reservation.status ==
-                              wire.ReservationStatusEnum.reserved
-                          ? 'Your seat is already confirmed.'
+                      'Journey updated',
+                      detail.reservation.journeyConfirmed == true ||
+                              detail.reservation.status ==
+                                  wire.ReservationStatusEnum.reserved
+                          ? 'Your journey is already confirmed. Bus details will follow.'
                           : 'This ride is no longer awaiting confirmation.',
                     ),
                 ],

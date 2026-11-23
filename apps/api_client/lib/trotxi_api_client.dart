@@ -285,6 +285,7 @@ export 'package:trotxi_api_client/src/model/refund_initiation_collection_respons
 export 'package:trotxi_api_client/src/model/refund_initiation_input.dart';
 export 'package:trotxi_api_client/src/model/refund_initiation_response.dart';
 export 'package:trotxi_api_client/src/model/reservation.dart';
+export 'package:trotxi_api_client/src/model/reservation_allocation_input.dart';
 export 'package:trotxi_api_client/src/model/reservation_decision.dart';
 export 'package:trotxi_api_client/src/model/reservation_decision_result.dart';
 export 'package:trotxi_api_client/src/model/reservation_decision_result_pass.dart';

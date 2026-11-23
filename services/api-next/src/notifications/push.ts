@@ -32,7 +32,7 @@ export class PushNotifications {
       SELECT r.id,d.id,r.user_id FROM app.reservation_prompts p JOIN app.reservations r ON r.id=p.reservation_id
       JOIN app.trips t ON t.id=r.trip_id JOIN app.push_devices d ON d.user_id=r.user_id AND d.revoked_at IS NULL
       JOIN app.users u ON u.id=r.user_id AND u.deleted_at IS NULL
-      WHERE r.status='pending' AND t.status='scheduled' AND t.scheduled_at>clock_timestamp()
+      WHERE r.status='pending' AND NOT r.journey_confirmed AND t.status='scheduled' AND t.scheduled_at>clock_timestamp()
         AND NOT EXISTS(SELECT 1 FROM app.push_deliveries n WHERE n.reservation_id=r.id AND n.device_id=d.id)
       ORDER BY p.created_at,r.id,d.id LIMIT $1 ON CONFLICT DO NOTHING`,
       [limit],
@@ -92,7 +92,7 @@ export class PushNotifications {
               await c.query(
                 `SELECT r.id FROM app.reservations r JOIN app.trips t ON t.id=r.trip_id
           JOIN app.billing_periods b ON b.id=r.period_id JOIN app.users u ON u.id=r.user_id
-          WHERE r.id=$1 AND r.user_id=$2 AND u.deleted_at IS NULL AND r.status='pending'
+          WHERE r.id=$1 AND r.user_id=$2 AND u.deleted_at IS NULL AND r.status='pending' AND NOT r.journey_confirmed
             AND t.status='scheduled' AND t.scheduled_at>clock_timestamp() AND b.state='open'
             AND NOT app.personal_pause_blocks(b.id,r.service_date::timestamp AT TIME ZONE 'Africa/Accra')
             AND NOT EXISTS(SELECT 1 FROM app.membership_pauses p WHERE p.period_id=b.id AND p.ended_at IS NULL)

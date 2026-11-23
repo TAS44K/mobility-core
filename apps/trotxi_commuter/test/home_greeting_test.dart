@@ -85,7 +85,7 @@ void main() {
           boarded ? findsOneWidget : findsNothing,
         );
         expect(
-          find.text('Your seat is confirmed for this departure.'),
+          find.text('Your journey is confirmed for this departure.'),
           boarded ? findsNothing : findsOneWidget,
         );
         await tester.pumpWidget(const SizedBox());

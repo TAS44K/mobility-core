@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:trotxi_client/commuter_trip_tracking.dart';
 import 'package:trotxi_client/trotxi_client.dart' as wire;
 import 'package:trotxi_commuter/Features/Home/widgets/Trips/confirm_ride_page.dart';
+import 'package:trotxi_commuter/Features/Home/widgets/Trips/trip_details_page.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Trips/ride_journey_cards.dart';
 import 'package:trotxi_commuter/core/config/theme/app_theme.dart';
 import 'figma_home_test.dart'
@@ -84,6 +85,51 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+  testWidgets(
+    'confirmed journey awaiting a bus is not presented as awaiting rider confirmation',
+    (tester) async {
+      final f = fixture();
+      f.reply = (_) => jsonResponse({
+        'data': {
+          ...journeyDetail(),
+          'reservation': {
+            ...reservation(status: 'pending', days: 1),
+            'journeyConfirmed': true,
+          },
+        },
+      });
+      await open(tester, ConfirmRidePage(client: f.api, reservationId: 'seat'));
+      expect(find.text('Confirm ride'), findsNothing);
+      expect(
+        find.textContaining('journey is already confirmed'),
+        findsOneWidget,
+      );
+      expect(f.requests.where((r) => r.method == 'POST'), isEmpty);
+    },
+  );
+
+  testWidgets(
+    'journey awaiting allocation has no provisional vehicle, pass or tracking action',
+    (tester) async {
+      final f = fixture();
+      f.reply = (_) => jsonResponse({
+        'data': {
+          ...journeyDetail(),
+          'reservation': {
+            ...reservation(status: 'pending', days: 1),
+            'journeyConfirmed': true,
+          },
+        },
+      });
+      await open(tester, TripDetailsPage(client: f.api, reservationId: 'seat'));
+      expect(find.text('Vehicle & boarding'), findsNothing);
+      expect(find.text('Boarding pass'), findsNothing);
+      expect(find.text('Track trip'), findsNothing);
+      expect(find.text('Review and confirm ride'), findsNothing);
+      expect(find.textContaining('once your bus is assigned'), findsOneWidget);
+    },
+  );
 
   testWidgets(
     'review is read-only and confirmation uses the reviewed day and return leg',

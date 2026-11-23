@@ -6,23 +6,6 @@ part of 'ops_trip.dart';
 // BuiltValueGenerator
 // **************************************************************************
 
-const OpsTripRunNumberEnum _$opsTripRunNumberEnum_number1 =
-    const OpsTripRunNumberEnum._('number1');
-
-OpsTripRunNumberEnum _$opsTripRunNumberEnumValueOf(String name) {
-  switch (name) {
-    case 'number1':
-      return _$opsTripRunNumberEnum_number1;
-    default:
-      throw ArgumentError(name);
-  }
-}
-
-final BuiltSet<OpsTripRunNumberEnum> _$opsTripRunNumberEnumValues =
-    BuiltSet<OpsTripRunNumberEnum>(const <OpsTripRunNumberEnum>[
-  _$opsTripRunNumberEnum_number1,
-]);
-
 const OpsTripDirectionEnum _$opsTripDirectionEnum_outbound =
     const OpsTripDirectionEnum._('outbound');
 const OpsTripDirectionEnum _$opsTripDirectionEnum_return_ =
@@ -77,38 +60,10 @@ final BuiltSet<OpsTripStatusEnum> _$opsTripStatusEnumValues =
   _$opsTripStatusEnum_cancelled,
 ]);
 
-Serializer<OpsTripRunNumberEnum> _$opsTripRunNumberEnumSerializer =
-    _$OpsTripRunNumberEnumSerializer();
 Serializer<OpsTripDirectionEnum> _$opsTripDirectionEnumSerializer =
     _$OpsTripDirectionEnumSerializer();
 Serializer<OpsTripStatusEnum> _$opsTripStatusEnumSerializer =
     _$OpsTripStatusEnumSerializer();
-
-class _$OpsTripRunNumberEnumSerializer
-    implements PrimitiveSerializer<OpsTripRunNumberEnum> {
-  static const Map<String, Object> _toWire = const <String, Object>{
-    'number1': 1,
-  };
-  static const Map<Object, String> _fromWire = const <Object, String>{
-    1: 'number1',
-  };
-
-  @override
-  final Iterable<Type> types = const <Type>[OpsTripRunNumberEnum];
-  @override
-  final String wireName = 'OpsTripRunNumberEnum';
-
-  @override
-  Object serialize(Serializers serializers, OpsTripRunNumberEnum object,
-          {FullType specifiedType = FullType.unspecified}) =>
-      _toWire[object.name] ?? object.name;
-
-  @override
-  OpsTripRunNumberEnum deserialize(Serializers serializers, Object serialized,
-          {FullType specifiedType = FullType.unspecified}) =>
-      OpsTripRunNumberEnum.valueOf(
-          _fromWire[serialized] ?? (serialized is String ? serialized : ''));
-}
 
 class _$OpsTripDirectionEnumSerializer
     implements PrimitiveSerializer<OpsTripDirectionEnum> {
@@ -178,7 +133,7 @@ class _$OpsTrip extends OpsTrip {
   @override
   final Date serviceDate;
   @override
-  final OpsTripRunNumberEnum runNumber;
+  final int runNumber;
   @override
   final String routeId;
   @override
@@ -351,10 +306,9 @@ class OpsTripBuilder implements Builder<OpsTrip, OpsTripBuilder> {
   Date? get serviceDate => _$this._serviceDate;
   set serviceDate(Date? serviceDate) => _$this._serviceDate = serviceDate;
 
-  OpsTripRunNumberEnum? _runNumber;
-  OpsTripRunNumberEnum? get runNumber => _$this._runNumber;
-  set runNumber(OpsTripRunNumberEnum? runNumber) =>
-      _$this._runNumber = runNumber;
+  int? _runNumber;
+  int? get runNumber => _$this._runNumber;
+  set runNumber(int? runNumber) => _$this._runNumber = runNumber;
 
   String? _routeId;
   String? get routeId => _$this._routeId;

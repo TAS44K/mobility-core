@@ -9,6 +9,7 @@ All URIs are relative to *https://trotxi-api-staging.onrender.com*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**allocateReservation**](OpsApi.md#allocatereservation) | **POST** /v1/ops/reservations/{id}/allocation | allocate Reservation
 [**assignTrip**](OpsApi.md#assigntrip) | **PUT** /v1/ops/trips/{id}/assignment | assign Trip
 [**cancelOperatorInvitation**](OpsApi.md#canceloperatorinvitation) | **POST** /v1/ops/team/invitations/{id}/cancel | cancel Operator Invitation
 [**cancelTrip**](OpsApi.md#canceltrip) | **POST** /v1/ops/trips/{id}/cancel | cancel Trip
@@ -86,6 +87,58 @@ Method | HTTP request | Description
 [**updateRoute**](OpsApi.md#updateroute) | **PATCH** /v1/ops/routes/{id} | update Route
 [**updateStop**](OpsApi.md#updatestop) | **PATCH** /v1/ops/stops/{id} | update Stop
 [**updateVehicle**](OpsApi.md#updatevehicle) | **PATCH** /v1/ops/vehicles/{id} | update Vehicle
+
+
+# **allocateReservation**
+> ReservationDecisionResultResponse allocateReservation(id, idempotencyKey, xTrotxiClient, xTrotxiBuild, reservationAllocationInput, xTrotxiPlatform)
+
+allocate Reservation
+
+### Example
+```dart
+import 'package:trotxi_api_client/api.dart';
+
+final api = TrotxiApiClient().getOpsApi();
+final String id = id_example; // String |
+final String idempotencyKey = idempotencyKey_example; // String | Caller + operation + target scoped; payload mismatch = 409. Never log secrets.
+final String xTrotxiClient = ops; // String | Compatibility metadata only, never grants a role.
+final int xTrotxiBuild = 1; // int | Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+final ReservationAllocationInput reservationAllocationInput = ; // ReservationAllocationInput |
+final String xTrotxiPlatform = xTrotxiPlatform_example; // String | Required for commuter/driver, absent for ops/worker.
+
+try {
+    final response = api.allocateReservation(id, idempotencyKey, xTrotxiClient, xTrotxiBuild, reservationAllocationInput, xTrotxiPlatform);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling OpsApi->allocateReservation: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **id** | **String**|  |
+ **idempotencyKey** | **String**| Caller + operation + target scoped; payload mismatch = 409. Never log secrets. |
+ **xTrotxiClient** | **String**| Compatibility metadata only, never grants a role. |
+ **xTrotxiBuild** | **int**| Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable. | [default to 1]
+ **reservationAllocationInput** | [**ReservationAllocationInput**](ReservationAllocationInput.md)|  |
+ **xTrotxiPlatform** | **String**| Required for commuter/driver, absent for ops/worker. | [optional]
+
+### Return type
+
+[**ReservationDecisionResultResponse**](ReservationDecisionResultResponse.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 
 # **eraseCommuter**

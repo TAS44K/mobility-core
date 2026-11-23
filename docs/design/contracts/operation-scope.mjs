@@ -2,6 +2,12 @@
 // Deferred operations remain documented proposals, not stage-3 commitments.
 export const operationScope = [
   [
+    'allocateReservation',
+    'post-cutover',
+    'Ops allocates an already-confirmed journey to a provisioned bus run, with current subscription and physical seat checks',
+    'Rider confirmation records travel intent; trip crew assignment cannot move one rider between bus runs.',
+  ],
+  [
     'rateReservation',
     'post-cutover',
     'Riders can submit one private one-to-five-star rating for a boarded, completed trip',

@@ -6,59 +6,13 @@ part of 'trip_input.dart';
 // BuiltValueGenerator
 // **************************************************************************
 
-const TripInputRunNumberEnum _$tripInputRunNumberEnum_number1 =
-    const TripInputRunNumberEnum._('number1');
-
-TripInputRunNumberEnum _$tripInputRunNumberEnumValueOf(String name) {
-  switch (name) {
-    case 'number1':
-      return _$tripInputRunNumberEnum_number1;
-    default:
-      throw ArgumentError(name);
-  }
-}
-
-final BuiltSet<TripInputRunNumberEnum> _$tripInputRunNumberEnumValues =
-    BuiltSet<TripInputRunNumberEnum>(const <TripInputRunNumberEnum>[
-  _$tripInputRunNumberEnum_number1,
-]);
-
-Serializer<TripInputRunNumberEnum> _$tripInputRunNumberEnumSerializer =
-    _$TripInputRunNumberEnumSerializer();
-
-class _$TripInputRunNumberEnumSerializer
-    implements PrimitiveSerializer<TripInputRunNumberEnum> {
-  static const Map<String, Object> _toWire = const <String, Object>{
-    'number1': 1,
-  };
-  static const Map<Object, String> _fromWire = const <Object, String>{
-    1: 'number1',
-  };
-
-  @override
-  final Iterable<Type> types = const <Type>[TripInputRunNumberEnum];
-  @override
-  final String wireName = 'TripInputRunNumberEnum';
-
-  @override
-  Object serialize(Serializers serializers, TripInputRunNumberEnum object,
-          {FullType specifiedType = FullType.unspecified}) =>
-      _toWire[object.name] ?? object.name;
-
-  @override
-  TripInputRunNumberEnum deserialize(Serializers serializers, Object serialized,
-          {FullType specifiedType = FullType.unspecified}) =>
-      TripInputRunNumberEnum.valueOf(
-          _fromWire[serialized] ?? (serialized is String ? serialized : ''));
-}
-
 class _$TripInput extends TripInput {
   @override
   final String scheduleId;
   @override
   final Date serviceDate;
   @override
-  final TripInputRunNumberEnum? runNumber;
+  final int? runNumber;
   @override
   final DateTime scheduledAt;
 
@@ -121,10 +75,9 @@ class TripInputBuilder implements Builder<TripInput, TripInputBuilder> {
   Date? get serviceDate => _$this._serviceDate;
   set serviceDate(Date? serviceDate) => _$this._serviceDate = serviceDate;
 
-  TripInputRunNumberEnum? _runNumber;
-  TripInputRunNumberEnum? get runNumber => _$this._runNumber;
-  set runNumber(TripInputRunNumberEnum? runNumber) =>
-      _$this._runNumber = runNumber;
+  int? _runNumber;
+  int? get runNumber => _$this._runNumber;
+  set runNumber(int? runNumber) => _$this._runNumber = runNumber;
 
   DateTime? _scheduledAt;
   DateTime? get scheduledAt => _$this._scheduledAt;

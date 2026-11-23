@@ -6,23 +6,6 @@ part of 'driver_trip.dart';
 // BuiltValueGenerator
 // **************************************************************************
 
-const DriverTripRunNumberEnum _$driverTripRunNumberEnum_number1 =
-    const DriverTripRunNumberEnum._('number1');
-
-DriverTripRunNumberEnum _$driverTripRunNumberEnumValueOf(String name) {
-  switch (name) {
-    case 'number1':
-      return _$driverTripRunNumberEnum_number1;
-    default:
-      throw ArgumentError(name);
-  }
-}
-
-final BuiltSet<DriverTripRunNumberEnum> _$driverTripRunNumberEnumValues =
-    BuiltSet<DriverTripRunNumberEnum>(const <DriverTripRunNumberEnum>[
-  _$driverTripRunNumberEnum_number1,
-]);
-
 const DriverTripDirectionEnum _$driverTripDirectionEnum_outbound =
     const DriverTripDirectionEnum._('outbound');
 const DriverTripDirectionEnum _$driverTripDirectionEnum_return_ =
@@ -77,39 +60,10 @@ final BuiltSet<DriverTripStatusEnum> _$driverTripStatusEnumValues =
   _$driverTripStatusEnum_cancelled,
 ]);
 
-Serializer<DriverTripRunNumberEnum> _$driverTripRunNumberEnumSerializer =
-    _$DriverTripRunNumberEnumSerializer();
 Serializer<DriverTripDirectionEnum> _$driverTripDirectionEnumSerializer =
     _$DriverTripDirectionEnumSerializer();
 Serializer<DriverTripStatusEnum> _$driverTripStatusEnumSerializer =
     _$DriverTripStatusEnumSerializer();
-
-class _$DriverTripRunNumberEnumSerializer
-    implements PrimitiveSerializer<DriverTripRunNumberEnum> {
-  static const Map<String, Object> _toWire = const <String, Object>{
-    'number1': 1,
-  };
-  static const Map<Object, String> _fromWire = const <Object, String>{
-    1: 'number1',
-  };
-
-  @override
-  final Iterable<Type> types = const <Type>[DriverTripRunNumberEnum];
-  @override
-  final String wireName = 'DriverTripRunNumberEnum';
-
-  @override
-  Object serialize(Serializers serializers, DriverTripRunNumberEnum object,
-          {FullType specifiedType = FullType.unspecified}) =>
-      _toWire[object.name] ?? object.name;
-
-  @override
-  DriverTripRunNumberEnum deserialize(
-          Serializers serializers, Object serialized,
-          {FullType specifiedType = FullType.unspecified}) =>
-      DriverTripRunNumberEnum.valueOf(
-          _fromWire[serialized] ?? (serialized is String ? serialized : ''));
-}
 
 class _$DriverTripDirectionEnumSerializer
     implements PrimitiveSerializer<DriverTripDirectionEnum> {
@@ -180,7 +134,7 @@ class _$DriverTrip extends DriverTrip {
   @override
   final Date serviceDate;
   @override
-  final DriverTripRunNumberEnum runNumber;
+  final int runNumber;
   @override
   final String routeId;
   @override
@@ -335,10 +289,9 @@ class DriverTripBuilder implements Builder<DriverTrip, DriverTripBuilder> {
   Date? get serviceDate => _$this._serviceDate;
   set serviceDate(Date? serviceDate) => _$this._serviceDate = serviceDate;
 
-  DriverTripRunNumberEnum? _runNumber;
-  DriverTripRunNumberEnum? get runNumber => _$this._runNumber;
-  set runNumber(DriverTripRunNumberEnum? runNumber) =>
-      _$this._runNumber = runNumber;
+  int? _runNumber;
+  int? get runNumber => _$this._runNumber;
+  set runNumber(int? runNumber) => _$this._runNumber = runNumber;
 
   String? _routeId;
   String? get routeId => _$this._routeId;

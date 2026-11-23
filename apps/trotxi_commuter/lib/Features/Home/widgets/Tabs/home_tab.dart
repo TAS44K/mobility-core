@@ -306,7 +306,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
   Widget _buildGreetingHeader(RideLifecycleState? state) {
     final colors = context.appColors;
     final subtitle = switch (state) {
-      RideReserved() => 'Your seat is confirmed for this departure.',
+      RideReserved() => 'Your journey is confirmed for this departure.',
       RideBoarded() => 'You are on your way.',
       RideCompleted() => 'Your commute is complete.',
       _ => 'Your commute at a glance.',
@@ -398,7 +398,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
           ),
       ],
 
-      RideReserved(:final etaPhase, :final reservationId) => [
+      RideReserved(:final etaPhase, :final reservationId, :final tripId) => [
         if (ref
                 .watch(homeReservationDetailProvider)
                 .asData
@@ -413,6 +413,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
             reservationId == null
                 ? null
                 : ref.watch(homeReservationDetailProvider).asData?.value,
+            seatAllocated: tripId != null,
           ),
       ],
 
@@ -522,7 +523,8 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
         .asData
         ?.value;
     if (upcoming != null &&
-        upcoming.status == wire.ReservationStatusEnum.pending) {
+        upcoming.status == wire.ReservationStatusEnum.pending &&
+        upcoming.journeyConfirmed != true) {
       return _buildReviewCard(
         upcoming.id,
         ref.watch(homeUpcomingDetailProvider(widget.client)).asData?.value,
@@ -639,7 +641,11 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
     );
   }
 
-  Widget _buildReservedCard(EtaPhase etaPhase, wire.ReservationDetail? detail) {
+  Widget _buildReservedCard(
+    EtaPhase etaPhase,
+    wire.ReservationDetail? detail, {
+    bool seatAllocated = true,
+  }) {
     final colors = context.appColors;
     final departure = detail?.trip?.scheduledAt;
     final etaLabel = etaPhase.eta == null
@@ -660,7 +666,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
           LayoutBuilder(
             builder: (context, constraints) {
               final title = Text(
-                'Your seat is reserved',
+                'Your journey is confirmed',
                 style: TextStyle(
                   color: colors.onSurfaceStrong,
                   fontSize: 17,
@@ -761,28 +767,33 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
             ),
           ],
           const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              onPressed: _onShowBoardingPass,
-              style: FilledButton.styleFrom(
-                backgroundColor: colors.actionPrimaryDefault,
-                foregroundColor: colors.actionOnPrimary,
-                padding: const EdgeInsets.symmetric(
-                  vertical: 14,
-                  horizontal: 12,
+          if (!seatAllocated)
+            const Text(
+              'Your journey is confirmed. Bus details and your boarding pass will follow.',
+            )
+          else
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: _onShowBoardingPass,
+                style: FilledButton.styleFrom(
+                  backgroundColor: colors.actionPrimaryDefault,
+                  foregroundColor: colors.actionOnPrimary,
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 14,
+                    horizontal: 12,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                 ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                icon: const Icon(Icons.qr_code_2_rounded, size: 20),
+                label: const Text(
+                  'View boarding pass',
+                  textAlign: TextAlign.center,
                 ),
-              ),
-              icon: const Icon(Icons.qr_code_2_rounded, size: 20),
-              label: const Text(
-                'View boarding pass',
-                textAlign: TextAlign.center,
               ),
             ),
-          ),
         ],
       ),
     );
@@ -796,7 +807,11 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
     };
     final detail = ref.watch(homeReservationDetailProvider).asData?.value;
     if (tripId == null) {
-      return _buildReservedCard(const EtaPhase(isEstimated: true), detail);
+      return _buildReservedCard(
+        const EtaPhase(isEstimated: true),
+        detail,
+        seatAllocated: false,
+      );
     }
     return TripTrackingPage(
       key: ValueKey('home-tracking-$tripId'),

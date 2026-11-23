@@ -14366,6 +14366,128 @@
         "x-existing-endpoint-assessment": "The driver manifest is scoped to the assigned driver and cannot be called from the Ops website; the trip list contains counts but no rider identities or pickup stops."
       }
     },
+    "/v1/ops/reservations/{id}/allocation": {
+      "post": {
+        "operationId": "allocateReservation",
+        "summary": "allocate Reservation",
+        "tags": ["ops"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Caller + operation + target scoped; payload mismatch = 409. Never log secrets."
+          },
+          {
+            "name": "X-Trotxi-Client",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["commuter", "driver", "ops", "worker"]
+            },
+            "description": "Compatibility metadata only, never grants a role.",
+            "example": "ops"
+          },
+          {
+            "name": "X-Trotxi-Build",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "description": "Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.",
+            "example": 1
+          },
+          {
+            "name": "X-Trotxi-Platform",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["ios", "android"]
+            },
+            "description": "Required for commuter/driver, absent for ops/worker."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReservationAllocationInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservationDecisionResultResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "426": {
+            "$ref": "#/components/responses/Error426"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-authorization": "ops",
+        "x-retry": "idempotency_key",
+        "x-sensitive": false,
+        "x-requirement": "Ops allocates an already-confirmed journey to a provisioned bus run, with current subscription and physical seat checks",
+        "x-existing-endpoint-assessment": "Rider confirmation records travel intent; trip crew assignment cannot move one rider between bus runs."
+      }
+    },
     "/v1/ops/trips/{id}": {
       "patch": {
         "operationId": "rescheduleTrip",
@@ -24107,7 +24229,8 @@
           },
           "runNumber": {
             "type": "integer",
-            "enum": [1]
+            "minimum": 1,
+            "maximum": 100
           },
           "routeId": {
             "type": "string",
@@ -25036,6 +25159,9 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 200
+          },
+          "journeyConfirmed": {
+            "type": "boolean"
           },
           "avatarUrl": {
             "nullable": true,
@@ -27441,7 +27567,8 @@
           },
           "runNumber": {
             "type": "integer",
-            "enum": [1]
+            "minimum": 1,
+            "maximum": 100
           },
           "routeId": {
             "type": "string",
@@ -29689,6 +29816,10 @@
             "type": "string",
             "enum": ["confirmation", "default"]
           },
+          "journeyConfirmed": {
+            "description": "Travel is confirmed; pending status means Ops has not allocated a bus seat yet.",
+            "type": "boolean"
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time",
@@ -29718,6 +29849,18 @@
           "updatedAt",
           "version"
         ],
+        "additionalProperties": false
+      },
+      "ReservationAllocationInput": {
+        "type": "object",
+        "properties": {
+          "tripId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": ["tripId"],
         "additionalProperties": false
       },
       "ReservationDecision": {
@@ -31502,7 +31645,8 @@
           },
           "runNumber": {
             "type": "integer",
-            "enum": [1]
+            "minimum": 1,
+            "maximum": 100
           },
           "routeId": {
             "type": "string",
@@ -31622,8 +31766,10 @@
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
           },
           "runNumber": {
+            "default": 1,
             "type": "integer",
-            "enum": [1]
+            "minimum": 1,
+            "maximum": 100
           },
           "scheduledAt": {
             "type": "string",

@@ -4,7 +4,6 @@
 
 // ignore_for_file: unused_element
 import 'package:trotxi_api_client/src/model/date.dart';
-import 'package:built_collection/built_collection.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -26,8 +25,7 @@ abstract class TripInput implements Built<TripInput, TripInputBuilder> {
   Date get serviceDate;
 
   @BuiltValueField(wireName: r'runNumber')
-  TripInputRunNumberEnum? get runNumber;
-  // enum runNumberEnum {  1,  };
+  int? get runNumber;
 
   @BuiltValueField(wireName: r'scheduledAt')
   DateTime get scheduledAt;
@@ -37,7 +35,7 @@ abstract class TripInput implements Built<TripInput, TripInputBuilder> {
   factory TripInput([void updates(TripInputBuilder b)]) = _$TripInput;
 
   @BuiltValueHook(initializeBuilder: true)
-  static void _defaults(TripInputBuilder b) => b;
+  static void _defaults(TripInputBuilder b) => b..runNumber = 1;
 
   @BuiltValueSerializer(custom: true)
   static Serializer<TripInput> get serializer => _$TripInputSerializer();
@@ -69,7 +67,7 @@ class _$TripInputSerializer implements PrimitiveSerializer<TripInput> {
       yield r'runNumber';
       yield serializers.serialize(
         object.runNumber,
-        specifiedType: const FullType(TripInputRunNumberEnum),
+        specifiedType: const FullType(int),
       );
     }
     yield r'scheduledAt';
@@ -119,8 +117,8 @@ class _$TripInputSerializer implements PrimitiveSerializer<TripInput> {
         case r'runNumber':
           final valueDes = serializers.deserialize(
             value,
-            specifiedType: const FullType(TripInputRunNumberEnum),
-          ) as TripInputRunNumberEnum;
+            specifiedType: const FullType(int),
+          ) as int;
           result.runNumber = valueDes;
           break;
         case r'scheduledAt':
@@ -157,20 +155,4 @@ class _$TripInputSerializer implements PrimitiveSerializer<TripInput> {
     );
     return result.build();
   }
-}
-
-class TripInputRunNumberEnum extends EnumClass {
-  @BuiltValueEnumConst(wireNumber: 1)
-  static const TripInputRunNumberEnum number1 =
-      _$tripInputRunNumberEnum_number1;
-
-  static Serializer<TripInputRunNumberEnum> get serializer =>
-      _$tripInputRunNumberEnumSerializer;
-
-  const TripInputRunNumberEnum._(String name) : super(name);
-
-  static BuiltSet<TripInputRunNumberEnum> get values =>
-      _$tripInputRunNumberEnumValues;
-  static TripInputRunNumberEnum valueOf(String name) =>
-      _$tripInputRunNumberEnumValueOf(name);
 }

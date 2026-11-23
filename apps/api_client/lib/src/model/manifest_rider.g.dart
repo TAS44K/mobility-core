@@ -101,6 +101,8 @@ class _$ManifestRider extends ManifestRider {
   @override
   final String displayName;
   @override
+  final bool? journeyConfirmed;
+  @override
   final String? avatarUrl;
   @override
   final ManifestRiderStatusEnum status;
@@ -115,6 +117,7 @@ class _$ManifestRider extends ManifestRider {
   _$ManifestRider._(
       {required this.reservationId,
       required this.displayName,
+      this.journeyConfirmed,
       this.avatarUrl,
       required this.status,
       required this.pickupOccurrenceId,
@@ -133,6 +136,7 @@ class _$ManifestRider extends ManifestRider {
     return other is ManifestRider &&
         reservationId == other.reservationId &&
         displayName == other.displayName &&
+        journeyConfirmed == other.journeyConfirmed &&
         avatarUrl == other.avatarUrl &&
         status == other.status &&
         pickupOccurrenceId == other.pickupOccurrenceId &&
@@ -144,6 +148,7 @@ class _$ManifestRider extends ManifestRider {
     var _$hash = 0;
     _$hash = $jc(_$hash, reservationId.hashCode);
     _$hash = $jc(_$hash, displayName.hashCode);
+    _$hash = $jc(_$hash, journeyConfirmed.hashCode);
     _$hash = $jc(_$hash, avatarUrl.hashCode);
     _$hash = $jc(_$hash, status.hashCode);
     _$hash = $jc(_$hash, pickupOccurrenceId.hashCode);
@@ -157,6 +162,7 @@ class _$ManifestRider extends ManifestRider {
     return (newBuiltValueToStringHelper(r'ManifestRider')
           ..add('reservationId', reservationId)
           ..add('displayName', displayName)
+          ..add('journeyConfirmed', journeyConfirmed)
           ..add('avatarUrl', avatarUrl)
           ..add('status', status)
           ..add('pickupOccurrenceId', pickupOccurrenceId)
@@ -177,6 +183,11 @@ class ManifestRiderBuilder
   String? _displayName;
   String? get displayName => _$this._displayName;
   set displayName(String? displayName) => _$this._displayName = displayName;
+
+  bool? _journeyConfirmed;
+  bool? get journeyConfirmed => _$this._journeyConfirmed;
+  set journeyConfirmed(bool? journeyConfirmed) =>
+      _$this._journeyConfirmed = journeyConfirmed;
 
   String? _avatarUrl;
   String? get avatarUrl => _$this._avatarUrl;
@@ -205,6 +216,7 @@ class ManifestRiderBuilder
     if ($v != null) {
       _reservationId = $v.reservationId;
       _displayName = $v.displayName;
+      _journeyConfirmed = $v.journeyConfirmed;
       _avatarUrl = $v.avatarUrl;
       _status = $v.status;
       _pickupOccurrenceId = $v.pickupOccurrenceId;
@@ -234,6 +246,7 @@ class ManifestRiderBuilder
               reservationId, r'ManifestRider', 'reservationId'),
           displayName: BuiltValueNullFieldError.checkNotNull(
               displayName, r'ManifestRider', 'displayName'),
+          journeyConfirmed: journeyConfirmed,
           avatarUrl: avatarUrl,
           status: BuiltValueNullFieldError.checkNotNull(
               status, r'ManifestRider', 'status'),

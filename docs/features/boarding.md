@@ -13,6 +13,10 @@ photo-manifest selection. All methods converge on one transactional settlement.
 - No-show: `POST /v1/driver/trips/{id}/reservations/{reservationId}/no-show`.
 - Ops manifest: `GET /v1/ops/trips/{id}/manifest`.
 
+A confirmed journey awaiting bus allocation is not eligible for a boarding pass.
+Ops must allocate it to an available seat first. Waiting journeys appear only
+in the Ops manifest, not the driver manifest.
+
 Passes are reservation-bound and short-lived. The server validates proofs,
 ownership, current assignment, trip and funded-reservation state. Code attempts
 have a durable budget. A photo URL is resolved from private account storage,

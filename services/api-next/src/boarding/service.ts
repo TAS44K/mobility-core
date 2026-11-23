@@ -204,8 +204,10 @@ export class BoardingService {
       const rows = (
         await c.query(
           `SELECT r.*,u.display_name,u.avatar_object_key FROM app.reservations r JOIN app.users u ON u.id=r.user_id
-        WHERE r.trip_id=$1 AND r.status IN ('reserved','boarded','no_show') AND u.deleted_at IS NULL ORDER BY r.id LIMIT 501`,
-          [trip.id],
+        WHERE ((r.trip_id=$1 AND r.status IN ('reserved','boarded','no_show')) OR
+          ($2::boolean AND r.status='pending' AND r.journey_confirmed AND r.schedule_id=$3 AND r.service_date=$4))
+          AND u.deleted_at IS NULL ORDER BY r.created_at,r.id LIMIT 501`,
+          [trip.id, op === 'getOpsManifest', trip.schedule_id, trip.service_date],
         )
       ).rows;
       if (rows.length > 500)
@@ -223,6 +225,8 @@ export class BoardingService {
           avatarUrl: null,
           objectKey: r.avatar_object_key,
           status: r.status,
+          journeyConfirmed:
+            r.journey_confirmed || ['reserved', 'boarded', 'no_show'].includes(r.status),
           pickupOccurrenceId: r.pickup_occurrence_id,
           dropoffOccurrenceId: r.dropoff_occurrence_id,
         })),
