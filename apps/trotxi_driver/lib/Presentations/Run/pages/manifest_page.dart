@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:trotxi_driver/Presentations/Boarding/pages/board_by_code_page.dart';
+import 'package:trotxi_driver/Presentations/Boarding/pages/scan_page.dart';
 import 'package:trotxi_driver/Presentations/Run/widgets/rider_row.dart';
 import 'package:trotxi_driver/core/config/theme/app_colors.dart';
 import 'package:trotxi_driver/core/config/theme/app_radii.dart';
@@ -67,11 +68,36 @@ class _ManifestPageState extends State<ManifestPage> {
           ),
           const SizedBox(height: AppSpacing.space16),
 
+          Wrap(
+            spacing: AppSpacing.space12,
+            runSpacing: AppSpacing.space8,
+            children: [
+              FilledButton.icon(
+                onPressed: () => _openBoarding(context, controller, scan: true),
+                icon: const Icon(Icons.qr_code_scanner),
+                label: const Text('Scan pass'),
+              ),
+              OutlinedButton.icon(
+                onPressed: () =>
+                    _openBoarding(context, controller, scan: false),
+                icon: const Icon(Icons.dialpad),
+                label: const Text('Enter code'),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          Text(
+            'Scan a pass or enter a code to identify and board the rider.',
+            style: AppTypography.bodySmall.copyWith(
+              color: colors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.space16),
           TextField(
             controller: _searchController,
             onChanged: (value) => setState(() => _query = value),
             decoration: InputDecoration(
-              hintText: 'Search passenger by name or boarding code',
+              hintText: 'Search passenger by name',
               prefixIcon: Icon(Icons.search, color: colors.textSecondary),
               filled: true,
               fillColor: colors.surface,
@@ -135,6 +161,27 @@ class _ManifestPageState extends State<ManifestPage> {
               const SizedBox(height: AppSpacing.space8),
             ],
         ],
+      ),
+    );
+  }
+
+  void _openBoarding(
+    BuildContext context,
+    RunController controller, {
+    required bool scan,
+  }) {
+    final runId = controller.currentRun.id;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ChangeNotifierProvider.value(
+          value: controller,
+          child: scan
+              ? Scaffold(
+                  appBar: AppBar(title: const Text('Board passengers')),
+                  body: SafeArea(child: ScanPage(runId: runId)),
+                )
+              : BoardByCodePage(runId: runId),
+        ),
       ),
     );
   }

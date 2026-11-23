@@ -775,7 +775,14 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
-                onPressed: _onShowBoardingPass,
+                onPressed: detail == null
+                    ? _onShowBoardingPass
+                    : () => _openRidePage(
+                        PassTab(
+                          client: widget.client,
+                          initialReservationId: detail.reservation.id,
+                        ),
+                      ),
                 style: FilledButton.styleFrom(
                   backgroundColor: colors.actionPrimaryDefault,
                   foregroundColor: colors.actionOnPrimary,
@@ -789,7 +796,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                 ),
                 icon: const Icon(Icons.qr_code_2_rounded, size: 20),
                 label: const Text(
-                  'View boarding pass',
+                  'Show boarding pass',
                   textAlign: TextAlign.center,
                 ),
               ),

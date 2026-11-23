@@ -95,7 +95,13 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
           _selectedId = widget.initialReservationId;
         }
         if (!_seats.any((r) => r.id == _selectedId)) _selectedId = null;
-        // Even one seat is explicitly chosen, so the rider sees which day/leg this proof authorizes.
+        // A trip-specific link wins. Only skip selection when there is exactly
+        // one departure and no requested trip, keeping multiple legs explicit.
+        if (_selectedId == null &&
+            widget.initialReservationId == null &&
+            _seats.length == 1) {
+          _selectedId = _seats.single.id;
+        }
         _loading = false;
       });
       if (_selectedId != null) await _fetchPass();
@@ -178,10 +184,8 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
         padding: const EdgeInsets.all(24),
         child: Column(
           children: [
-            Text('Ready to board.', style: AppTypography.heading2),
-            const SizedBox(height: 8),
             Text(
-              'Choose your departure, then show your pass when you board.',
+              'Show this pass to your driver when you board.',
               style: AppTypography.bodySmall.copyWith(
                 color: context.appColors.textSecondary,
               ),
@@ -224,6 +228,7 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
                 loading: _loading,
                 error: _error,
                 passUrl: _passUrl,
+                boardingCode: _boardingCode,
                 expiresAt: _expiresAt,
                 remaining: _remaining,
                 onRetry: _fetchPass,
@@ -236,8 +241,6 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
               onPressed: _loadSeats,
               child: const Text('Refresh reservations'),
             ),
-            if (_boardingCode != null && _passUrl != null)
-              _PassFooter(code: _boardingCode!),
           ],
         ),
       ),
@@ -251,13 +254,14 @@ class _PassCard extends StatelessWidget {
     required this.loading,
     required this.error,
     required this.passUrl,
+    required this.boardingCode,
     required this.expiresAt,
     required this.remaining,
     required this.onRetry,
   });
   final bool loading;
   final Object? error;
-  final String? passUrl;
+  final String? passUrl, boardingCode;
   final DateTime? expiresAt;
   final Duration remaining;
   final VoidCallback onRetry;
@@ -271,7 +275,7 @@ class _PassCard extends StatelessWidget {
       width: double.infinity,
       constraints: const BoxConstraints(maxWidth: 448),
       margin: const EdgeInsets.only(top: 16),
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: colors.surfaceElevated,
         borderRadius: BorderRadius.circular(24),
@@ -318,9 +322,13 @@ class _PassCard extends StatelessWidget {
                 letterSpacing: 1,
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 12),
             BoardingQr(data: passUrl!),
-            const SizedBox(height: 20),
+            if (boardingCode != null) ...[
+              const SizedBox(height: 12),
+              _DailyPinCard(key: ValueKey(boardingCode), code: boardingCode!),
+            ],
+            const SizedBox(height: 12),
             Text(
               'Refreshes automatically',
               style: AppTypography.bodySmall.copyWith(
@@ -373,28 +381,6 @@ class BoardingQr extends StatelessWidget {
   );
 }
 
-class _PassFooter extends StatelessWidget {
-  const _PassFooter({required this.code});
-  final String code;
-  @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: 448),
-    child: Column(
-      children: [
-        const SizedBox(height: 8),
-        _DailyPinCard(key: ValueKey(code), code: code),
-        const SizedBox(height: 16),
-        Text(
-          'Keep your boarding pass private.',
-          style: AppTypography.caption.copyWith(
-            color: context.appColors.textSecondary,
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
 /// Mask the returned boarding code until explicitly revealed.
 class _DailyPinCard extends StatefulWidget {
   const _DailyPinCard({super.key, required this.code});
@@ -413,7 +399,7 @@ class _DailyPinCardState extends State<_DailyPinCard> {
         : List.filled(widget.code.length, '•').join(' ');
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: colors.surfaceElevated,
         border: Border.all(color: colors.borderSubtle),

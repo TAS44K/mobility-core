@@ -198,7 +198,10 @@ class _DriverShellState extends State<DriverShell> {
       value: run,
       child: switch (_tab) {
         DriverTab.trip => RunPage(run: leading!),
-        DriverTab.scan => ScanPage(runId: leading!.id),
+        DriverTab.scan => ScanPage(
+          key: ValueKey('scan-${leading!.id}'),
+          runId: leading.id,
+        ),
         _ => const ManifestPage(),
       },
     );

@@ -87,6 +87,33 @@ void main() {
   }
 
   testWidgets(
+    'home exposes a labeled boarding pass action only before boarding',
+    (tester) async {
+      var opened = 0;
+      Widget journey(bool boarded) => Scaffold(
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: LiveRideJourney(
+            boarded: boarded,
+            detail: null,
+            snapshot: null,
+            map: null,
+            onBoardingPass: () => opened++,
+            onExpand: () {},
+          ),
+        ),
+      );
+      await open(tester, journey(false), dark: true, width: 320, scale: 2);
+      await tester.ensureVisible(find.text('Show boarding pass'));
+      await tester.tap(find.text('Show boarding pass'));
+      expect(opened, 1);
+      expect(tester.takeException(), isNull);
+      await open(tester, journey(true));
+      expect(find.text('Show boarding pass'), findsNothing);
+    },
+  );
+
+  testWidgets(
     'confirmed journey awaiting a bus is not presented as awaiting rider confirmation',
     (tester) async {
       final f = fixture();

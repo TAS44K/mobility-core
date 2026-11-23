@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:trotxi_driver/Presentations/Boarding/models/scan_result.dart';
 import 'package:trotxi_driver/Presentations/Boarding/pages/scan_page.dart';
+import 'package:trotxi_driver/Presentations/Boarding/pages/board_by_code_page.dart';
+import 'package:trotxi_driver/Presentations/Run/pages/manifest_page.dart';
 import 'package:trotxi_driver/core/config/theme/app_theme.dart';
 import 'package:trotxi_driver/core/state/run_controller.dart';
 import 'package:trotxi_driver/data/trips_repository.dart';
@@ -10,7 +13,9 @@ import 'package:trotxi_driver/data/trips_repository.dart';
 class _Trips implements TripsRepository {
   String? scannedPass;
   String? scannedRunId;
-  int manifestReads = 0;
+  int manifestReads = 0, boardingCalls = 0;
+  String? typedCode;
+  BoardingOutcome outcome = BoardingOutcome.ok;
 
   @override
   Future<List<ManifestRider>> manifest(String runId) async {
@@ -43,13 +48,28 @@ class _Trips implements TripsRepository {
     required String pass,
     required String runId,
   }) async {
+    boardingCalls++;
     scannedPass = pass;
     scannedRunId = runId;
-    return const BoardingResult(
-      outcome: BoardingOutcome.ok,
-      riderName: 'Ama Owusu',
-      reservationId: 'rider-1',
-      deducted: true,
+    return BoardingResult(
+      outcome: outcome,
+      reservationId: 'reservation-1',
+      deducted: outcome == BoardingOutcome.ok,
+    );
+  }
+
+  @override
+  Future<BoardingResult> boardByCodeOnRun({
+    required String runId,
+    required String code,
+  }) async {
+    boardingCalls++;
+    scannedRunId = runId;
+    typedCode = code;
+    return BoardingResult(
+      outcome: outcome,
+      reservationId: 'reservation-1',
+      deducted: outcome == BoardingOutcome.ok,
     );
   }
 
@@ -88,7 +108,10 @@ void main() {
               runId: 'trip-1',
               scannerBuilder: (_, onCode) => Center(
                 child: ElevatedButton(
-                  onPressed: () => onCode('signed-pass-123'),
+                  onPressed: () {
+                    onCode('signed-pass-123');
+                    onCode('signed-pass-123');
+                  },
                   child: const Text('Emit QR'),
                 ),
               ),
@@ -102,6 +125,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(trips.scannedPass, 'signed-pass-123');
+    expect(trips.boardingCalls, 1);
     expect(trips.scannedRunId, 'trip-1');
     expect(trips.manifestReads, 2);
     expect(controller.detail.valueOrNull?.boarded, 1);
@@ -113,4 +137,97 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     controller.dispose();
   });
+  for (final outcome in [BoardingOutcome.ok, BoardingOutcome.alreadyBoarded]) {
+    testWidgets(
+      'code identifies the returned rider without selecting a row: $outcome',
+      (tester) async {
+        final trips = _Trips()..outcome = outcome;
+        final controller = RunController(
+          trips: trips,
+          run: DriverRun(
+            id: 'trip-1',
+            routeId: 'route-1',
+            routeName: 'Circle to Madina',
+            scheduledAt: DateTime.utc(2026, 9, 13),
+            status: RunStatus.active,
+          ),
+        );
+        await controller.load();
+        await tester.binding.setSurfaceSize(const Size(390, 844));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.pumpWidget(
+          MultiProvider(
+            providers: [
+              Provider<TripsRepository>.value(value: trips),
+              ChangeNotifierProvider<RunController>.value(value: controller),
+            ],
+            child: MaterialApp(
+              theme: AppTheme.lightTheme,
+              home: const Scaffold(body: ManifestPage()),
+            ),
+          ),
+        );
+        expect(find.text('Scan pass').hitTestable(), findsOneWidget);
+        await tester.tap(find.text('Enter code'));
+        await tester.pumpAndSettle();
+        expect(find.byType(BoardByCodePage), findsOneWidget);
+        const output = String.fromEnvironment('BOARDING_OUTPUT');
+        if (output.isNotEmpty && outcome == BoardingOutcome.ok) {
+          await (FontLoader(
+            'Inter',
+          )..addFont(rootBundle.load('assets/fonts/Inter.ttf'))).load();
+          await tester.pumpAndSettle();
+          await expectLater(
+            find.byType(BoardByCodePage),
+            matchesGoldenFile('$output/driver-code.png'),
+          );
+        }
+
+        for (final key in ['B', '7', 'K', '3']) {
+          final button = find.widgetWithText(InkWell, key).first;
+          await tester.ensureVisible(button);
+          await tester.tap(button);
+          await tester.pump();
+        }
+        await tester.ensureVisible(find.text('BOARD'));
+        await tester.tap(find.text('BOARD'));
+        await tester.pumpAndSettle();
+        expect(trips.typedCode, 'B7K3');
+        expect(trips.scannedRunId, 'trip-1');
+        expect(trips.boardingCalls, 1);
+        expect(trips.manifestReads, 2);
+        if (output.isNotEmpty && outcome == BoardingOutcome.ok) {
+          await tester.pumpAndSettle();
+          await expectLater(
+            find.byType(BoardByCodePage),
+            matchesGoldenFile('$output/driver-identified.png'),
+          );
+        }
+
+        expect(find.text('Ama Owusu'), findsWidgets);
+        expect(
+          find.text(
+            outcome == BoardingOutcome.ok
+                ? 'PASS ACCEPTED · BOARDED'
+                : 'ALREADY BOARDED',
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.text(
+            outcome == BoardingOutcome.ok ? '1 deducted' : 'None deducted',
+          ),
+          findsOneWidget,
+        );
+        await tester.ensureVisible(find.text('Board next rider'));
+        await tester.tap(find.text('Board next rider'));
+        await tester.pump();
+        expect(find.text('B   7   K   3'), findsNothing);
+        expect(trips.boardingCalls, 1);
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox());
+        controller.dispose();
+      },
+    );
+  }
 }

@@ -137,11 +137,15 @@ void main() {
   testWidgets('an already-boarded rider is not an error', (tester) async {
     await _pump(
       tester,
-      const BoardingResult(outcome: BoardingOutcome.alreadyBoarded),
+      const BoardingResult(
+        outcome: BoardingOutcome.alreadyBoarded,
+        reservationId: 'res-u2',
+      ),
     );
     await tester.pump();
 
-    expect(find.text('Already boarded'), findsOneWidget);
-    expect(find.byIcon(Icons.check), findsOneWidget);
+    expect(find.text('ALREADY BOARDED'), findsOneWidget);
+    expect(find.text('Ama Owusu'), findsOneWidget);
+    expect(find.text('None deducted'), findsOneWidget);
   });
 }
