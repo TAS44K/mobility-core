@@ -9,6 +9,18 @@ import urllib.request
 from production_launch import load, validate
 
 
+def terms_versions(root=None):
+    root = root or Path(__file__).resolve().parents[1]
+    backend = (root / 'services/api-next/src/auth/terms.ts').read_text()
+    client = (root / 'apps/trotxi_client/lib/public_information.dart').read_text()
+    commuter = re.search(r"currentCommuterTermsVersion = '(\d{4}-\d{2}-\d{2})'", backend).group(1)
+    driver = re.search(r"currentDriverTermsVersion = '(\d{4}-\d{2}-\d{2})'", backend).group(1)
+    app = re.search(r"currentTermsVersion = '(\d{4}-\d{2}-\d{2})'", client).group(1)
+    if app != commuter:
+        raise ValueError('App and server terms versions differ.')
+    return {"/terms": commuter, "/driver-terms": driver}
+
+
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
@@ -32,6 +44,7 @@ def smoke(manifest, sha, fetch=request):
     if not re.fullmatch(r"[a-f0-9]{40}", sha or ""):
         raise ValueError("Expected an exact release commit.")
     api, ops, site = (manifest[key] for key in ["apiOrigin", "opsOrigin", "publicSiteOrigin"])
+    versions = terms_versions()
     for path in ["/healthz", "/readyz"]:
         status, _, _ = fetch(api + path)
         if status != 200:
@@ -47,6 +60,10 @@ def smoke(manifest, sha, fetch=request):
         status, _, body = fetch(site + path)
         if status != 200 or expected not in body or b"<html" not in body.lower():
             raise ValueError("Public legal page check failed.")
+        if path in versions:
+            published = re.search(rb'Version\s+(\d{4}-\d{2}-\d{2})', body)
+            if not published or published.group(1).decode() != versions[path]:
+                raise ValueError('Published terms and app/server acceptance versions differ.')
     status, headers, body = fetch(ops + "/")
     csp = next((value for key, value in headers.items() if key.lower() == "content-security-policy"), "")
     expected = load(Path(__file__).resolve().parents[1] / "ops/production/ops.template.json")

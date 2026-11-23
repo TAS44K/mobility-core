@@ -4,6 +4,40 @@ This kit prepares both apps, API, Ops and release checks before paid services
 exist. It does not create accounts, purchase compute, change DNS or credentials,
 send messages, charge cards, submit to stores or activate schedules.
 
+## Accounts and environment separation
+
+Keep existing staging settings unchanged. Use company-owned access and dedicated
+production resources/credentials. Most vendors can keep the same organization
+login while isolating the production project, service or key.
+
+| Service                 | Production setup                                                                                                                     | Separation rule                                                                                                                |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| Paystack                | Approved production business setup, test keys for preparation, live keys for approved launch, production `/webhooks/paystack` URL    | Never put live keys on staging; do not rotate staging credentials during setup                                                 |
+| Firebase / Google Cloud | A new production project with four app registrations, dedicated FCM service account and a production Google web OAuth client for Ops | No staging project/sender/client IDs; restrict production access and test the signed app identities                            |
+| Render                  | Production API and Ops services, always-on API plan when approved                                                                    | Reuse the existing `trotxi-api-prod` if retained; do not accidentally create a duplicate or inherit staging environment groups |
+| PostgreSQL              | A separate production database, owner/API/worker logins, backups and restore target                                                  | No shared staging database, passwords, data copy or migration-owner login on the API                                           |
+| Cloudflare R2           | Separate production avatar and erasure-journal buckets, each with its own bucket-scoped access key                                   | Keep both buckets private and preserve existing website/mail DNS                                                               |
+| Resend                  | A dedicated production sending-only key for the approved notification domain                                                         | Reuse the verified company domain where appropriate; no full-access key on the API                                             |
+| mNotify                 | Dedicated production messaging credentials, approved sender and delivery budget                                                      | Separate staging credentials and verify actual phone delivery with approval                                                    |
+| Grafana                 | Dedicated production ingestion credentials and `production/trotxi-api` labels                                                        | Keep admin provisioning tokens outside the API; email routing stays disabled pending approval                                  |
+| Apple Developer         | Organization enrollment, App Store Connect records, distribution certificate/profiles and production APNs configuration              | Company-owned custody; separate from staging Firebase/APNs inputs                                                              |
+| Google Play             | Organization developer enrollment, two listings, Play App Signing and separate per-app upload keys                                   | Record the installed Play signing fingerprints as well as upload-key fingerprints                                              |
+
+[Paystack separates test/live operation by API key](https://paystack.com/docs/api/).
+Its [key-rotation documentation](https://paystack.com/docs/developer-tools/api-keys/)
+warns that generating new keys replaces test and live secret keys together, so
+coordinate any rotation rather than silently breaking the existing environment.
+[Firebase recommends separate projects per environment](https://firebase.google.com/docs/projects/dev-workflows/general-best-practices).
+[Resend supports sending-only, domain-scoped keys](https://resend.com/docs/api-reference/api-keys/create-api-key),
+and [R2 supports bucket-scoped object credentials](https://developers.cloudflare.com/r2/api/tokens/).
+
+Use existing company Cloudflare/Resend accounts when their access controls meet
+these requirements. Separate production resources and credentials provide the
+application isolation; a second personal login alone does not. Keep a private
+inventory of credential purpose, environment, owner, scope and rotation date,
+with recovery copies in the approved vault. Never put secret values in that
+inventory's repository copy, a PR or chat.
+
 ## Current release approval limitation
 
 On 23 November 2026 the repository was private. GitHub returned HTTP 422 when

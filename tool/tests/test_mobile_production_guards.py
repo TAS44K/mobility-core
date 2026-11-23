@@ -112,11 +112,14 @@ class GuardTests(unittest.TestCase):
         }
         for path in ["terms", "driver-terms", "privacy", "delete-account"]:
             responses[values["publicSiteOrigin"] + "/" + path] = (200, {}, b'<html>Terms Privacy privacy@trotxi.com</html>')
+        for path, version in smoke.terms_versions().items():
+            responses[values['publicSiteOrigin'] + path] = (200, {}, ('<html>Terms Version ' + version + '</html>').encode())
         smoke.smoke(values, sha, responses.__getitem__)
         for url, response in [
             (values["apiOrigin"] + "/version", (200, {}, b'{"commit":"wrong"}')),
             (values["apiOrigin"] + "/docs", (200, {}, b'API docs')),
             (values["publicSiteOrigin"] + "/privacy", (200, {}, b'<html>homepage</html>')),
+            (values["publicSiteOrigin"] + "/terms", (200, {}, b'<html>Terms Version 1999-01-01</html>')),
             (values["opsOrigin"] + "/", (200, {"content-security-policy": "default-src *"}, b'Trotxi Operations')),
         ]:
             with self.subTest(url=url), self.assertRaises(ValueError):
