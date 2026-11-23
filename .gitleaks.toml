@@ -30,7 +30,7 @@ id = "gcp-api-key"
 [[rules.allowlists]]
 description = "Approved public iOS Firebase client identities"
 condition = "AND"
-paths = ['''^apps/trotxi_client/lib/approved_firebase_options\.dart$''']
+paths = ['''^apps/trotxi_client/lib/(approved_firebase_options|mobile_build_config)\.dart$''']
 regexTarget = "line"
 regexes = ['''^\s*iosApiKey:\s*'AIza[0-9A-Za-z_-]{35}',?\s*$''']
 [[rules.allowlists]]
@@ -53,7 +53,7 @@ id = "generic-api-key"
 [[rules.allowlists]]
 description = "Approved public iOS Firebase client identities"
 condition = "AND"
-paths = ['''^apps/trotxi_client/lib/approved_firebase_options\.dart$''']
+paths = ['''^apps/trotxi_client/lib/(approved_firebase_options|mobile_build_config)\.dart$''']
 regexTarget = "line"
 regexes = ['''^\s*iosApiKey:\s*'AIza[0-9A-Za-z_-]{35}',?\s*$''']
 [[rules.allowlists]]

@@ -5,6 +5,8 @@ export 'approved_firebase_options.dart' show MobileFirebaseAppPolicy;
 /// Non-secret, reviewed destinations. Production remains locked until its
 /// actual API origin, public site, realm and Firebase project are approved.
 const mobileEnvironmentPolicies = <String, MobileEnvironmentPolicy>{
+  // BEGIN GENERATED PRODUCTION POLICY
+  // END GENERATED PRODUCTION POLICY
   'staging': MobileEnvironmentPolicy(
     apiOrigin: 'https://trotxi-api-staging.onrender.com',
     publicSiteOrigin: 'https://trotxi-ops-staging.onrender.com',

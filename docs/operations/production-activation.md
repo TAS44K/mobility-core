@@ -3,6 +3,13 @@
 Checked on 23 November 2026. This records preparation and remaining gates, not
 production acceptance. Keep the scheduler disabled until the gates below pass.
 
+Current preparation and commands are in [production-launch.md](production-launch.md).
+A later check found the repository is private and required-reviewer rules are
+absent. GitHub rejected reinstating them under the current billing plan. The
+environment setup recorded below is historical preparation, not current approval
+enforcement. Keep signing/installer credentials outside GitHub until the gate is
+supported, or use the documented controlled manual release process.
+
 ## Completed preparation
 
 - Three GitHub release environments exist with Godfred Awuku as sole approver,

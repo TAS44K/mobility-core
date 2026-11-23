@@ -14,15 +14,10 @@ from pathlib import Path
 from mobile_artifacts import check_version, require
 
 
-def main():
-    require(os.environ.get("GITHUB_REF") == "refs/heads/main" and
-            os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch" and
-            os.environ.get("GITHUB_RUN_ATTEMPT") == "1", "Start a new manual release run on main.")
-    number = os.environ["BUILD_NUMBER"]
-    check_version(number, os.environ["VERSION_NAME"])
-    floor = os.environ.get("MOBILE_STORE_BUILD_FLOOR", "")
+def reserve(number, version, floor, repo, sha):
+    check_version(number, version)
     require(re.fullmatch(r"[0-9]{1,4}", floor), "Set the verified store build-number floor first (0 for new listings).")
-    repo = os.environ["GITHUB_REPOSITORY"]
+    require(re.fullmatch(r"[a-f0-9]{40}", sha), "Select the full reviewed commit.")
     result = subprocess.run(["gh", "api", f"repos/{repo}/git/matching-refs/tags/mobile-build-"],
                             check=True, capture_output=True)
     refs = json.loads(result.stdout)
@@ -32,9 +27,18 @@ def main():
         require(match, "Unexpected build reservation tag; inspect before releasing.")
         used.append(int(match[1]))
     require(int(number) > max(used), "Build number must exceed every reserved or store-used number.")
-    payload = json.dumps({"ref": f"refs/tags/mobile-build-{number}", "sha": os.environ["GITHUB_SHA"]}).encode()
+    payload = json.dumps({"ref": f"refs/tags/mobile-build-{number}", "sha": sha}).encode()
     subprocess.run(["gh", "api", "--method", "POST", f"repos/{repo}/git/refs", "--input", "-"],
                    input=payload, check=True, capture_output=True)
+
+
+def main():
+    require(os.environ.get("GITHUB_REF") == "refs/heads/main" and
+            os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch" and
+            os.environ.get("GITHUB_RUN_ATTEMPT") == "1", "Start a new manual release run on main.")
+    number = os.environ["BUILD_NUMBER"]
+    reserve(number, os.environ["VERSION_NAME"], os.environ.get("MOBILE_STORE_BUILD_FLOOR", ""),
+            os.environ.get("GITHUB_REPOSITORY", ""), os.environ.get("GITHUB_SHA", ""))
     with Path(os.environ["GITHUB_OUTPUT"]).open("a") as output:
         output.write(f"number={number}\n")
     print(f"Reserved mobile build {number}. Never reuse this number, even if packaging fails.")

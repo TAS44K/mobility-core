@@ -39,12 +39,16 @@ test('Gitleaks exceptions cover only reviewed Firebase fields and SDK inventory 
         `apiKey: '${google}',\nSERVER_API_KEY: '${google}',\nPAYMENT_TOKEN: '${payment}',\n`,
       );
     }
-    const approvedIos = 'apps/trotxi_client/lib/approved_firebase_options.dart';
-    nativeFiles.push(approvedIos);
-    write(
-      approvedIos,
-      `iosApiKey: '${google}',\nSERVER_API_KEY: '${google}',\nPAYMENT_TOKEN: '${payment}',\n`,
-    );
+    for (const approvedIos of [
+      'apps/trotxi_client/lib/approved_firebase_options.dart',
+      'apps/trotxi_client/lib/mobile_build_config.dart',
+    ]) {
+      nativeFiles.push(approvedIos);
+      write(
+        approvedIos,
+        `iosApiKey: '${google}',\nSERVER_API_KEY: '${google}',\nPAYMENT_TOKEN: '${payment}',\n`,
+      );
+    }
     // Unreviewed app names and plist files are not exempted by filename.
     write('apps/unreviewed/google-services.json', json({ current_key: google }));
     write(

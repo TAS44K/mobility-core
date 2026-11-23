@@ -1,0 +1,35 @@
+"""A one-shot release gate. Pending or failed CI blocks deployment; no polling."""
+import json
+import os
+import re
+import subprocess
+
+REQUIRED = {"CI", "Security", "Mobile artifacts"}
+
+
+def validate(runs, sha, repository):
+    for name in REQUIRED:
+        matching = [run for run in runs if run.get("name") == name and run.get("head_sha") == sha
+                    and run.get("event") == "push" and run.get("head_branch") == "main"
+                    and (run.get("head_repository") or {}).get("full_name") == repository]
+        if not matching:
+            raise ValueError("Required main workflows are missing.")
+        latest = max(matching, key=lambda run: (run.get("run_number", 0), run.get("run_attempt", 0)))
+        if latest.get("status") != "completed" or latest.get("conclusion") != "success":
+            raise ValueError("Required main workflows have not passed.")
+
+
+if __name__ == "__main__":
+    try:
+        sha = os.environ["RELEASE_SHA"]
+        repository = os.environ["GITHUB_REPOSITORY"]
+        if not re.fullmatch(r"[0-9a-f]{40}", sha) or repository != "TROTXI/mobility-core":
+            raise ValueError("Invalid release target.")
+        response = subprocess.run(["gh", "api", "--paginate", "--slurp",
+            f"repos/{repository}/actions/runs?head_sha={sha}&event=push&per_page=100"],
+            check=True, capture_output=True, text=True, timeout=30)
+        runs = [run for page in json.loads(response.stdout) for run in page["workflow_runs"]]
+        validate(runs, sha, repository)
+        print("All three complete main workflows passed for the selected commit.")
+    except Exception:
+        raise SystemExit("Production release blocked: wait for the selected main commit's full CI, Security and Mobile artifacts workflows to pass, then start a new release.")

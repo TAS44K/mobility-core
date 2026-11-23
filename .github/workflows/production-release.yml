@@ -1,0 +1,100 @@
+name: Production backend release
+
+# Never runs on push, PR, workflow_run or a schedule. Account setup and a
+# separate protected-environment approval are required before any DB/deploy step.
+on:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: 'Install migrations and deploy API/Ops after configuration validation'
+        type: boolean
+        default: false
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: production-backend-release
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Require an enforceable release approval gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tool/production_environment_check.py --environment production
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Require the selected main commit's full workflows to have passed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_SHA: ${{ github.sha }}
+        run: python3 tool/production_ci_gate.py
+      - run: pnpm install --frozen-lockfile
+      - name: Prepare private inputs and validate without contacting providers
+        env:
+          PRODUCTION_MANIFEST_JSON: ${{ vars.PRODUCTION_MANIFEST_JSON }}
+          PRODUCTION_RUNTIME_JSON: ${{ secrets.PRODUCTION_RUNTIME_JSON }}
+        run: |
+          python3 - <<'PY'
+          import os, pathlib
+          directory = pathlib.Path(os.environ['RUNNER_TEMP']) / 'trotxi-production'
+          directory.mkdir(mode=0o700)
+          for source, target in [('PRODUCTION_MANIFEST_JSON','manifest.json'), ('PRODUCTION_RUNTIME_JSON','runtime.json')]:
+              value = os.environ.get(source, '')
+              if not value:
+                  raise SystemExit('Production inputs are missing; configure the protected environment first.')
+              descriptor = os.open(directory / target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+              with os.fdopen(descriptor, 'w') as stream:
+                  stream.write(value)
+          PY
+          cd services/api-next
+          node --import tsx ../../tool/production_backend.mjs --manifest "$RUNNER_TEMP/trotxi-production/manifest.json" --runtime-file "$RUNNER_TEMP/trotxi-production/runtime.json"
+      - name: Check the actual Render targets and production settings
+        if: inputs.deploy
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+        run: python3 tool/production_render_check.py --manifest "$RUNNER_TEMP/trotxi-production/manifest.json" --runtime-file "$RUNNER_TEMP/trotxi-production/runtime.json"
+      - name: Install the reviewed migration inventory
+        if: inputs.deploy
+        env:
+          PRODUCTION_DEPLOY_ENABLED: ${{ vars.PRODUCTION_DEPLOY_ENABLED }}
+          MIGRATION_DATABASE_URL: ${{ secrets.PRODUCTION_MIGRATION_DATABASE_URL }}
+          PRODUCTION_WORKER_DATABASE_URL: ${{ secrets.PRODUCTION_WORKER_DATABASE_URL }}
+        run: |
+          test "$PRODUCTION_DEPLOY_ENABLED" = true
+          database=$(python3 -c 'import json,os; print(json.load(open(os.environ["RUNNER_TEMP"]+"/trotxi-production/manifest.json"))["database"]["name"])')
+          cd services/api-next
+          node --import tsx ../../tool/production_backend.mjs --manifest "$RUNNER_TEMP/trotxi-production/manifest.json" --runtime-file "$RUNNER_TEMP/trotxi-production/runtime.json" --install-database --confirm-database "$database"
+      - name: Deploy the approved API and Ops commit
+        if: inputs.deploy
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          COMMIT_ID: ${{ github.sha }}
+        run: |
+          api=$(python3 -c 'import json,os; print(json.load(open(os.environ["RUNNER_TEMP"]+"/trotxi-production/manifest.json"))["render"]["apiServiceId"])')
+          ops=$(python3 -c 'import json,os; print(json.load(open(os.environ["RUNNER_TEMP"]+"/trotxi-production/manifest.json"))["render"]["opsServiceId"])')
+          SERVICE_ID="$api" bash .github/scripts/render-deploy.sh
+          SERVICE_ID="$ops" bash .github/scripts/render-deploy.sh
+      - name: Check the deployed revision, readiness, legal pages and Ops security
+        if: inputs.deploy
+        env:
+          RELEASE_SHA: ${{ github.sha }}
+        run: python3 tool/production_smoke.py --manifest "$RUNNER_TEMP/trotxi-production/manifest.json"
+      - name: Remove private inputs
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/trotxi-production"

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "apiOrigin": null,
+  "opsOrigin": null,
+  "publicSiteOrigin": "https://legal.trotxi.com",
+  "realm": null,
+  "googleClientId": null,
+  "render": {
+    "apiServiceId": null,
+    "opsServiceId": null,
+    "region": "frankfurt",
+    "apiPlan": "starter"
+  },
+  "database": {
+    "host": null,
+    "name": null,
+    "ownerRole": null,
+    "runtimeRole": "trotxi_runtime_production_api",
+    "workerRole": "trotxi_runtime_production_worker"
+  },
+  "firebase": {
+    "projectId": null,
+    "senderId": null,
+    "apps": {
+      "commuter": {
+        "androidAppId": null,
+        "androidApiKey": null,
+        "iosAppId": null,
+        "iosApiKey": null
+      },
+      "driver": {
+        "androidAppId": null,
+        "androidApiKey": null,
+        "iosAppId": null,
+        "iosApiKey": null
+      }
+    }
+  }
+}
