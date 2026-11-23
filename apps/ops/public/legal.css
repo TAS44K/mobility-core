@@ -164,6 +164,7 @@ footer {
   }
 }
 .toc {
+  display: block;
   font-size: 0.9rem;
   border-left: 2px solid var(--line);
   padding-left: 1rem;
@@ -178,6 +179,8 @@ footer {
   padding: 0;
   display: grid;
   gap: 0.15rem;
+  max-height: 18rem;
+  overflow-y: auto;
 }
 .toc li + li {
   margin-top: 0;

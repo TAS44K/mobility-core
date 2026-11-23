@@ -2,6 +2,39 @@
   "_comment": "Alert rules for one Trotxi API service. apply.mjs replaces $job with the service being alerted on, for example staging/trotxi-api. page = act now; notify = look today. Thresholds are pilot starting points: recalibrate after a few weeks of real traffic.",
   "rules": [
     {
+      "key": "scheduler-critical",
+      "title": "Delivery or payment scheduling needs attention",
+      "severity": "page",
+      "expr": "(max by (group) (trotxi_scheduler_group_failed{job=\"$job\",group=~\"push|messages|payments\"}) + max by (group) (trotxi_scheduler_group_overdue{job=\"$job\",group=~\"push|messages|payments\"})) and on() (max(trotxi_scheduler_enabled{job=\"$job\"}) == 1)",
+      "above": 0,
+      "for": "5m",
+      "noData": "OK",
+      "summary": "The {{ $labels.group }} scheduler group is failing or overdue.",
+      "description": "Read the durable scheduler audit and provider backlog before recovery. Covers direct push/email/SMS workers and payment/renewal scheduling. A retry that recovers within five minutes does not page. Runtime queries use fixed group labels and survive process restart. Do not repeatedly charge or resend to test an alert."
+    },
+    {
+      "key": "scheduler-warning",
+      "title": "A service-day or cleanup group needs attention",
+      "severity": "notify",
+      "expr": "(max by (group) (trotxi_scheduler_group_failed{job=\"$job\",group!~\"push|messages|payments\"}) + max by (group) (trotxi_scheduler_group_overdue{job=\"$job\",group!~\"push|messages|payments\"})) and on() (max(trotxi_scheduler_enabled{job=\"$job\"}) == 1)",
+      "above": 0,
+      "for": "10m",
+      "noData": "OK",
+      "summary": "The {{ $labels.group }} scheduler group has not recovered.",
+      "description": "Daily deadlines use their UTC eligibility slot, including previous-day no-show catch-up. A newly activated environment is not paged for work predating its activation. Check audit outcomes before retrying. A later successful periodic run clears failure; daily work must complete the due slot."
+    },
+    {
+      "key": "scheduler-metrics",
+      "title": "Scheduler state is not being reported",
+      "severity": "page",
+      "expr": "absent_over_time(trotxi_scheduler_reporting{job=\"$job\"}[5m]) and on() (max(trotxi_scheduler_enabled{job=\"$job\"}) == 1) and on() count_over_time(trotxi_payment_inbox_oldest_ready_seconds{job=\"$job\"}[5m])",
+      "above": 0,
+      "for": "5m",
+      "noData": "OK",
+      "summary": "The scheduler is enabled but its durable state cannot be observed.",
+      "description": "Missing audit data is not healthy zero. Check the deployed migration inventory and database permissions. Suppressed when scheduling is disabled, or when business-state reporting has also stopped and the existing database-state alert covers it."
+    },
+    {
       "key": "silent",
       "title": "API is not reporting",
       "severity": "page",

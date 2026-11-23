@@ -257,7 +257,7 @@ named(
     acceptedTerms: z.literal(true).optional(),
     termsVersion: z
       .string()
-      .regex(/^2026-10-14$/)
+      .regex(/^(2026-10-14|2026-11-22)$/)
       .optional(),
   }),
 );
@@ -309,7 +309,7 @@ named(
     email: z.email().max(320),
     password: newPassword,
     acceptedTerms: z.literal(true),
-    termsVersion: z.string().regex(/^2026-10-14$/),
+    termsVersion: z.string().regex(/^(2026-10-14|2026-11-22)$/),
   }),
 );
 named(
@@ -320,7 +320,7 @@ named(
     lastName: text(60),
     otherNames: text(80).nullable().optional(),
     acceptedTerms: z.literal(true),
-    termsVersion: z.string().regex(/^2026-10-14$/),
+    termsVersion: z.string().regex(/^(2026-10-14|2026-11-22)$/),
   }),
 );
 named('EmailAddress', obj({ email: z.email().max(320) }));
@@ -372,7 +372,7 @@ named(
     acceptedTerms: z.literal(true).optional(),
     termsVersion: z
       .string()
-      .regex(/^2026-10-14$/)
+      .regex(/^(2026-10-14|2026-11-22)$/)
       .optional(),
   }),
 );

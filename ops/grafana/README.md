@@ -81,11 +81,30 @@ These thresholds are pilot starting points. Recalibrate after a few weeks of
 real traffic; the rules stay editable in the Grafana UI, and the next apply puts
 back what is committed here, so commit any threshold you keep.
 
-The job-failure rule currently sees routed maintenance responses. Direct workers
-such as push and messages do not all publish that counter, and there is no
-per-job missing-execution alert. Scheduler stdout is not automatically forwarded
-by the API's OTLP logger. Do not claim complete scheduler monitoring from these
-twelve rules. See the remaining gates in
+The original job-failure counter sees routed maintenance responses. Three
+additional scheduler rules read durable group audits, covering all sixteen jobs,
+including direct push, email/SMS and privacy workers. Periodic deadlines include
+grace; daily deadlines require the correct UTC slot. Interrupted groups older than
+15 minutes are failures until later successful work supersedes them. First
+activation comes from a database startup receipt, so restarts do not reset
+missing-work checks even if the scheduler never reaches its first tick.
+An initially new environment is not blamed for daily work predating activation.
+Unknown or failed audit queries publish no healthy zeros. Scheduler metrics are
+queried once per telemetry export, with an index and fixed group labels. No rider
+request triggers this read. Independent standalone worker invocations do not
+create scheduler groups and still require their own operator/audit review.
+
+The new critical scheduling rule waits five minutes; the noncritical rule waits
+ten minutes. Both are suppressed when API scheduling is disabled. The missing
+scheduler-state rule is suppressed when business-state reporting also fails,
+leaving the existing database-state alert to cover that outage.
+
+[`production-routing.template.json`](production-routing.template.json) recommends
+grouping by service and severity, a four-hour repeat for urgent incidents and a
+daily repeat for warnings. Merge these child routes into the existing policy only
+after agreeing the contact point and approving a delivery test. It is not an
+apply-ready replacement for the policy tree. Staging routing and production pause
+states must remain unchanged during preparation. See the remaining gates in
 [`production-activation.md`](../../docs/operations/production-activation.md).
 
 Validate provisioning behavior without credentials or external services:

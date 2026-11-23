@@ -171,7 +171,7 @@ void main() {
         email: 'ama@example.com',
         password: 'Correct horse trotxi battery1!',
         acceptedTerms: true,
-        termsVersion: '2026-10-14',
+        termsVersion: '2026-11-22',
       );
 
       expect(await fixture.store.getAccessToken(), isNull);

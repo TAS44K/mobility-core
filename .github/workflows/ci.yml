@@ -86,6 +86,10 @@ jobs:
           cd services/api-next
           read -r -a suites <<< "$SUITES"
           node --import tsx --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=../../.harness-artifacts/api/tests.xml "${suites[@]}"
+      - name: Production installer rehearsal
+        if: matrix.slug == 'financial'
+        working-directory: services/api-next
+        run: node --import tsx --test ../../tool/production_rehearsal.pg.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
@@ -117,6 +121,8 @@ jobs:
           node --test docs/design/scripts/contract.test.mjs
           node --test .github/scripts/ci-scope.test.mjs
           node --test ops/grafana/apply.test.mjs
+          node --test tool/production_templates.test.mjs
+          (cd services/api-next && node --import tsx --test ../../tool/production_backend.test.mjs)
           git diff --exit-code -- docs/design/contracts/target.openapi.json docs/design/contracts/replacement.openapi.json docs/design/contracts/examples.json docs/design/contracts/endpoint-inventory.json docs/design/stage-1-invariants.md docs/design/stage-1-endpoints.md docs/design/stage-2-operation-scope.md services/api-next/src/http/contract.json
 
   format:

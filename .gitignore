@@ -19,6 +19,8 @@ coverage/
 *.log
 .env
 .env.local
+ops/production/manifest.json
+ops/production/*runtime*.json
 
 # Playwright
 test-results/

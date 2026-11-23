@@ -8,6 +8,14 @@ below are recorded. Production is still blocked by the reviewed policy in
 
 ## Verified setup on 23 November 2026
 
+Later inspection found this repository is private and required-reviewer rules are
+no longer present. GitHub rejected their restoration because the current plan
+does not support them. The historical setup below must not be treated as a
+working approval gate. Automated releases now verify the actual protections and
+refuse to proceed if they are missing. Do not add production signing secrets
+until independent approval can be enforced. The controlled owner-run alternative
+is in [production-launch.md](operations/production-launch.md).
+
 The GitHub environments `mobile-release`, `mobile-production-commuter` and
 `mobile-production-driver` are configured. Each allows only the `main` branch,
 requires Godfred Awuku's approval, prevents self-approval and disallows

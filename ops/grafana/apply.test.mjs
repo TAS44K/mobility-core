@@ -62,7 +62,7 @@ test('new production alerts are paused and do not overwrite the staging dashboar
   const result = await apply(t, { flags: production });
   assert.equal(result.code, 0, result.errors);
   const group = groupWrite(result);
-  assert.equal(group.rules.length, 12);
+  assert.equal(group.rules.length, 15);
   assert.ok(group.rules.every((rule) => rule.isPaused === true));
   assert.ok(group.rules.every((rule) => rule.labels.service === 'production/trotxi-api'));
   assert.ok(group.rules.every((rule) => !rule.data[0].model.expr.includes('$job')));
@@ -70,7 +70,7 @@ test('new production alerts are paused and do not overwrite the staging dashboar
   assert.equal(dashboard.uid, 'trotxi-api-health-production');
   assert.equal(dashboard.title, 'Trotxi API health (production)');
   assert.ok(group.rules.every((rule) => rule.annotations.dashboardUId === dashboard.uid));
-  assert.equal(JSON.parse(result.output).pausedRules, 12);
+  assert.equal(JSON.parse(result.output).pausedRules, 15);
 });
 
 test('ordinary updates preserve each existing pause and pause newly added alerts', async (t) => {

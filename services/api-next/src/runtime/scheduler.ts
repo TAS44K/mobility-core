@@ -119,6 +119,19 @@ export async function validateScheduler(backend: Backend): Promise<void> {
   if (result.rowCount !== 1) throw new Error('scheduler_requires_service_identity');
 }
 
+/** Durable opt-in evidence even if the process fails before its first tick.
+ * Separate from read-only identity validation; called only on enabled startup.
+ */
+export async function recordSchedulerActivation(
+  backend: Pick<Backend, 'maintenanceUserId' | 'maintenanceAudit'>,
+): Promise<void> {
+  const id = await backend.maintenanceAudit.startWorker(
+    backend.maintenanceUserId,
+    'scheduler:enabled:v1',
+  );
+  await backend.maintenanceAudit.finish(id, 200, { considered: 1, failed: 0 });
+}
+
 /** One elected API replica runs bounded work. No externally callable endpoint. */
 export class MaintenanceScheduler {
   private timer?: ReturnType<typeof setTimeout>;

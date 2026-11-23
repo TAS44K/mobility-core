@@ -3,6 +3,19 @@
 Checked on 23 November 2026. This records preparation and remaining gates, not
 production acceptance. Keep the scheduler disabled until the gates below pass.
 
+Current preparation and commands are in [production-launch.md](production-launch.md).
+A later check found the repository is private and required-reviewer rules are
+absent. GitHub rejected reinstating them under the current billing plan. The
+environment setup recorded below is historical preparation, not current approval
+enforcement. Keep signing/installer credentials outside GitHub until the gate is
+supported, or use the documented controlled manual release process.
+
+The production preparation revision adds durable failure/missed-run monitoring
+for all API scheduler groups and an alert-grouping reference. The older worker
+coverage gap below describes the original inspection. Runtime deployment,
+notification routing and delivery acceptance still remain pending; neither the
+new source nor a paused Grafana rule proves notification delivery.
+
 ## Completed preparation
 
 - Three GitHub release environments exist with Godfred Awuku as sole approver,
@@ -14,7 +27,7 @@ production acceptance. Keep the scheduler disabled until the gates below pass.
   creation is not enforced. See [the release record](../mobile-store-release.md).
 - Grafana provisioning supports paused preparation, preserves existing pause
   states on updates, and separates production's dashboard from staging's.
-- The production dashboard and twelve rules were provisioned in Grafana. A
+- The production dashboard and fifteen rules were provisioned in Grafana. A
   subsequent API read confirmed every production rule is paused and scoped to
   `production/trotxi-api`. Staging rules and notification routing matched their
   pre-application state. [Open the production dashboard](https://stoutanchovy2402.grafana.net/d/trotxi-api-health-production).
@@ -53,8 +66,8 @@ settings into production.
 
 ## Monitoring completion gates
 
-The twelve existing Grafana rules cover API health, payment backlog and selected
-business signals. Prepare them paused:
+The fifteen Grafana rules cover API health, payment backlog, business signals
+and durable scheduler failure/missed-run monitoring. Prepare them paused:
 
 ```sh
 node ops/grafana/apply.mjs --job production/trotxi-api --paused

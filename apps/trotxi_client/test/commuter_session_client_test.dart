@@ -139,7 +139,7 @@ void main() {
         lastName: 'Mensah',
         otherNames: 'Akua',
         acceptedTerms: true,
-        termsVersion: '2026-10-14');
+        termsVersion: '2026-11-22');
     expect(requests.last.path, '/v1/auth/email/signup');
     expect(bodyOf(requests.last), {
       'email': 'ama@outlook.com',
@@ -147,7 +147,7 @@ void main() {
       'lastName': 'Mensah',
       'otherNames': 'Akua',
       'acceptedTerms': true,
-      'termsVersion': '2026-10-14'
+      'termsVersion': '2026-11-22'
     });
     await sessions.requestPasswordReset('ama@outlook.com');
     expect(requests.last.path, '/v1/auth/email/reset');

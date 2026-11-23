@@ -16,6 +16,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 # Serialize the entire release, not just reservation. Never cancel signing work.
 concurrency:
@@ -30,12 +31,17 @@ jobs:
     environment: mobile-release
     permissions:
       contents: write
+      actions: read
     outputs:
       number: ${{ steps.reserve.outputs.number }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+      - name: Require an enforceable release approval gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tool/production_environment_check.py --environment mobile-release
       - name: Reserve a never-reused build number
         id: reserve
         env:
@@ -68,6 +74,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+      - name: Require an enforceable signing approval gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP: ${{ matrix.app }}
+        run: python3 tool/production_environment_check.py --environment "mobile-production-$APP"
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         if: matrix.platform == 'android'
         with:
