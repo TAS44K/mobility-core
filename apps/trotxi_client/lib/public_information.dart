@@ -7,7 +7,7 @@
 class TrotxiPublicInformation {
   TrotxiPublicInformation._();
   static const site = String.fromEnvironment('PUBLIC_SITE_URL');
-  static const currentTermsVersion = '2026-10-14';
+  static const currentTermsVersion = '2026-11-22';
 
   static Uri get terms => _page('terms');
   static Uri get driverTerms => _page('driver-terms');

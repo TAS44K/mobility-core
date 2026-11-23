@@ -323,7 +323,7 @@ Content-Type: application/json
   "otherNames": "Akua",
   "lastName": "Mensah",
   "acceptedTerms": true,
-  "termsVersion": "2026-10-14"
+  "termsVersion": "2026-11-22"
 }
 ```
 
@@ -403,7 +403,7 @@ Content-Type: application/json
   "email": "rider@example.invalid",
   "password": "Example unique long passphrase1!",
   "acceptedTerms": true,
-  "termsVersion": "2026-10-14"
+  "termsVersion": "2026-11-22"
 }
 ```
 
