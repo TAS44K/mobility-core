@@ -1,6 +1,6 @@
 # Routes, schedules and fleet
 
-Source audit: 2026-10-03.
+Source audit: 2026-11-22.
 
 ## Model
 
@@ -14,8 +14,11 @@ carry weekdays, local departure, effective dates and explicit morning/evening
 window. Window and direction are independent.
 
 Trips retain stable departure, service date and run identity across rescheduling
-and cancellation. Launch supports run 1. A delay past midnight does not rewrite
-the service date. Driver/vehicle assignment is an explicit Ops command.
+and cancellation. Generation creates run 1; Ops may create runs 2 through 100
+for additional buses on the same departure and service date. A delay past
+midnight does not rewrite the service date. Driver/vehicle assignment is an
+explicit Ops command. Riders can confirm eligible journeys before assignment;
+Ops allocates waiting journeys to actual bus seats.
 
 ## Commuter journey search
 
@@ -59,7 +62,8 @@ Tests: `apps/trotxi_commuter/test/journey_search_test.dart`.
 4. Schedules: choose published version, service window, departure, weekdays
    and effective dates.
 5. Fares: publish exact ordered pickup/drop-off prices for offers.
-6. Trips: create/generate eligible runs, then assign driver and vehicle.
+6. Trips: create/generate eligible runs, assign driver and vehicle, then allocate
+   waiting confirmed journeys from the manifest.
 
 The map editor is manual drawing, not automatic road routing or map matching.
 Publishing/archiving refuses changes that would invalidate existing trips.
@@ -86,7 +90,7 @@ flowchart TD
   trips --> fleet["Assign driver and vehicle"]
   schedule --> offer["Ops subscription offer"]
   fares --> offer
-  fleet --> seats["Capacity for confirmations"]
+  fleet --> seats["Capacity for bus-seat allocation"]
 ```
 
 Ops owns this setup. The commuter only selects published service; the driver

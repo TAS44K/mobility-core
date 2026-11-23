@@ -1,6 +1,6 @@
-# Ride confirmation and capacity
+# Journey confirmation and bus allocation
 
-Source audit: 2026-10-08.
+Source audit: 2026-11-22.
 
 A reservation belongs to a rider, service date, direction, trip and paid period.
 Direction is explicitly `outbound` or `return`; it is not inferred from
@@ -9,16 +9,42 @@ morning/evening or the hour. Pickup/drop-off are version-owned stop occurrences.
 ## Operations
 
 - `POST /v1/me/reservation-decisions`: confirm or decline.
+- `POST /v1/ops/reservations/{id}/allocation`: allocate a confirmed journey to a bus run.
 - `GET /v1/me/reservations` and `/{id}`: own reservation state.
 - `POST /v1/ops/maintenance/ask-dispatch`: create eligible prompts.
 - `POST /v1/ops/maintenance/reservation-defaults`: settle unanswered requests.
 - `POST /v1/ops/maintenance/no-shows`: settle eligible unboarded seats.
 
 Confirmation checks paid coverage for the departure, commute selection,
-restrictions/pauses, offered weekdays/allowance and assigned-vehicle capacity.
-A purchased package alone is not a reserved seat. Declining releases intent
-without consuming a ride. Defaults can reserve or mark overflow unseated;
-operator cancellation does not charge.
+restrictions/pauses and offered weekdays/allowance. A missing or full bus does
+not reject an eligible rider's explicit confirmation. If a physical seat is
+available, it is allocated immediately. Otherwise the reservation remains
+`pending` with `journeyConfirmed: true` until Ops allocates it.
+
+Both allocated and waiting confirmations hold one ride from the funded period.
+Repeated confirmation does not hold another ride. Confirmation alone does not
+charge a ride. Declining releases the hold. Defaults still act only on unanswered
+requests and can reserve a seat or mark overflow unseated; they skip journeys
+already explicitly confirmed. Operator cancellation does not charge.
+
+The commuter app shows **Journey confirmed** while waiting, without provisional
+bus details, tracking or a boarding pass. Driver manifests contain allocated
+riders only. Ops manifests also show confirmed journeys awaiting allocation for
+the same schedule and service date.
+
+### Allocating buses in Ops
+
+1. Open **Trips** for the service date and direction and review confirmed demand.
+2. Assign a driver and vehicle to the selected bus run.
+3. If another bus is needed, create a trip with the same schedule and service
+   date and use bus run 2, 3 and onward. Generation continues to create run 1.
+4. Open that bus's manifest and use **Allocate to this bus** for each waiting rider.
+5. Allocation rechecks paid eligibility and physical seat availability. Concurrent
+   allocations cannot overfill a bus. The rider can then obtain their boarding pass.
+
+Cancelling one bus run cancels its allocated seats but preserves confirmed
+journeys still awaiting allocation. Ops can allocate those waiting journeys to
+another run. No planned-capacity fields or segment-capacity calculation is used.
 
 A prepaid renewal can fund tomorrow's departure before its coverage starts.
 The ride is attributed to the renewal, not the currently active period.
@@ -37,19 +63,21 @@ See [boarding](boarding.md), [notifications](../api/notifications.md) and
 [manual operations](../runbooks/rider-services-staging.md).
 
 Sources: `services/api-next/src/membership/service.ts`,
-`services/api-next/src/boarding/service.ts`, migrations 013 and 042.
+`services/api-next/src/boarding/service.ts`, migrations 013, 042 and 054.
 
 ## Confirmation flow
 
 ```mermaid
 flowchart TD
-  trigger["Rider confirms or default runs"] --> departure["Resolve departure"]
+  trigger["Rider confirms"] --> departure["Resolve departure"]
   departure --> period["Find paid period covering departure"]
   period --> eligible{"Journey and rider eligible"}
   eligible -->|"No"| refused["Return refusal"]
   eligible -->|"Yes"| capacity{"Capacity available"}
   capacity -->|"Yes"| reserved["Reserved seat"]
-  capacity -->|"No"| unavailable["Capacity refusal or unseated default"]
+  capacity -->|"No"| waiting["Journey confirmed, awaiting allocation"]
+  waiting --> ops["Ops provisions a bus and allocates a seat"]
+  ops --> reserved
   reserved --> boarded["Board or settle no-show"]
 ```
 
@@ -61,13 +89,14 @@ For day-ahead renewal booking, select the period by the trip's departure time,
 not today's wallet view. An explicit decline does not require a paid booking.
 Do not select a random period when multiple departures make the result ambiguous.
 
-| Result                          | UI/recovery                                                           |
-| ------------------------------- | --------------------------------------------------------------------- |
-| `coverage_required`             | Check the selected departure is inside paid coverage                  |
-| `departure_unavailable`         | Re-read catalog/trips; do not substitute a different journey silently |
-| Capacity or restriction refusal | Show the reason; payment does not override it                         |
-| Confirmation response lost      | Repeat the same command/key, then read the reservation                |
-| Operator cancelled trip         | Show cancellation; do not display an old pass as valid                |
+| Result                     | UI/recovery                                                                 |
+| -------------------------- | --------------------------------------------------------------------------- |
+| `coverage_required`        | Check the selected departure is inside paid coverage                        |
+| `departure_unavailable`    | Re-read catalog/trips; do not substitute a different journey silently       |
+| Bus missing or full        | Show journey confirmed while Ops arranges allocation                        |
+| Restriction refusal        | Show the reason; payment does not override it                               |
+| Confirmation response lost | Repeat the same command/key, then read the reservation                      |
+| Operator cancelled bus run | Show cancellation for allocated seats; retain waiting confirmations for Ops |
 
 Code: [membership service](../../services/api-next/src/membership/service.ts).
 Tests: [membership](../../services/api-next/tests/membership.pg.test.ts) and
