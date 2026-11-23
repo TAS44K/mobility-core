@@ -9,25 +9,28 @@
  * provisioning needs it). Keep it in your shell, never in the repo or a chat.
  *
  * Safe to rerun: the dashboard is overwritten by uid, the alert group is
- * replaced as a whole, and the folder is created only once. Rules stay
- * editable in the Grafana UI; the next run puts back what is in this folder.
+ * replaced as a whole, and the folder is created only once. Ordinary updates
+ * preserve pause state; new rules start paused. --paused prepares an environment,
+ * while --activate explicitly starts evaluation. Neither configures delivery.
+ * Rules stay editable in the Grafana UI; the next run restores their definitions.
  */
 import { readFile } from 'node:fs/promises';
+import { parseArgs } from 'node:util';
 
-const args = Object.fromEntries(
-  process.argv
-    .slice(2)
-    .join(' ')
-    .split('--')
-    .filter(Boolean)
-    .map((part) => part.trim().split(/\s+/)),
-);
+const { values: args } = parseArgs({
+  options: {
+    job: { type: 'string' },
+    paused: { type: 'boolean', default: false },
+    activate: { type: 'boolean', default: false },
+  },
+});
+if (args.paused && args.activate) throw new Error('Choose --paused or --activate, not both.');
 const job = args.job;
 const url = process.env.GRAFANA_URL?.replace(/\/$/, '');
 const token = process.env.GRAFANA_TOKEN;
 if (!url || !token || !job) {
   console.error(
-    'Usage: GRAFANA_URL=… GRAFANA_TOKEN=… node ops/grafana/apply.mjs --job staging/trotxi-api',
+    'Usage: GRAFANA_URL=… GRAFANA_TOKEN=… node ops/grafana/apply.mjs --job staging/trotxi-api [--paused | --activate]',
   );
   process.exit(2);
 }
@@ -47,6 +50,7 @@ async function grafana(method, path, body, headers = {}) {
       ...headers,
     },
     body: body === undefined ? undefined : JSON.stringify(body),
+    signal: AbortSignal.timeout(30_000),
   });
   const text = await response.text();
   if (!response.ok && !(method === 'GET' && response.status === 404))
@@ -76,6 +80,8 @@ if ((await grafana('GET', `/api/folders/${FOLDER}`)).status === 404)
 const dashboard = JSON.parse(
   await readFile(new URL('./dashboards/trotxi-api-health.json', import.meta.url), 'utf8'),
 );
+// Preserve the existing staging link; production must not overwrite its default view.
+if (environment !== 'staging') dashboard.uid = `${dashboard.uid}-${environment}`;
 for (const variable of dashboard.templating.list) {
   if (variable.name === 'datasource')
     variable.current = { text: prometheus.name, value: prometheus.uid };
@@ -92,6 +98,17 @@ const { rules } = JSON.parse(
   await readFile(new URL('./alerts/trotxi-api.json', import.meta.url), 'utf8'),
 );
 const group = `trotxi-api-${environment}`;
+const groupPath = `/api/v1/provisioning/folder/${FOLDER}/rule-groups/${group}`;
+const existing = await grafana('GET', groupPath);
+const pausedByUid = new Map(
+  (existing.body?.rules ?? []).map((rule) => [rule.uid, rule.isPaused !== false]),
+);
+const isPaused = (uid) => {
+  if (args.paused) return true;
+  if (args.activate) return false;
+  // An ordinary update preserves pauses. New alerts start paused until explicitly activated.
+  return pausedByUid.get(uid) ?? true;
+};
 const seconds = (duration) => {
   const match = /^(\d+)([smh])$/.exec(duration);
   if (!match) throw new Error(`Unreadable duration ${duration}`);
@@ -99,13 +116,14 @@ const seconds = (duration) => {
 };
 await grafana(
   'PUT',
-  `/api/v1/provisioning/folder/${FOLDER}/rule-groups/${group}`,
+  groupPath,
   {
     title: group,
     folderUid: FOLDER,
     interval: 60,
     rules: rules.map((rule) => ({
       uid: `trotxi-${environment}-${rule.key}`.slice(0, 40),
+      isPaused: isPaused(`trotxi-${environment}-${rule.key}`.slice(0, 40)),
       title: `${rule.title} (${environment})`,
       ruleGroup: group,
       folderUID: FOLDER,
@@ -154,6 +172,9 @@ console.log(
     {
       dashboard: `${url}${saved.body.url}?var-job=${encodeURIComponent(job)}`,
       alertRules: rules.length,
+      pausedRules: rules.filter((rule) =>
+        isPaused(`trotxi-${environment}-${rule.key}`.slice(0, 40)),
+      ).length,
       group,
       datasource: prometheus.name,
     },

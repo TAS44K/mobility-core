@@ -21,18 +21,29 @@ metrics into one dashboard and a set of alert rules, both applied by a script.
    node ops/grafana/apply.mjs --job staging/trotxi-api
    ```
 
-3. It prints the dashboard link. Rerun it after changing anything here.
+3. It prints the dashboard link and paused-rule count. New rules start paused.
+   Ordinary updates preserve each existing rule's pause state. Use `--paused`
+   to prepare a whole environment without notifications. Only `--activate`
+   explicitly enables every rule; use it after checking telemetry, routing and
+   notification delivery. The two flags cannot be combined.
+
+   ```sh
+   node ops/grafana/apply.mjs --job production/trotxi-api --paused
+   ```
 
 `--job` is the service to watch. Every series carries
 `job="<environment>/<service>"`: the environment comes from the
 `service.namespace` resource attribute the API sets, so staging and production
 never share a graph or an alert. Run the script once per environment; each gets
-its own alert group (`trotxi-api-staging`, `trotxi-api-production`).
+its own alert group (`trotxi-api-staging`, `trotxi-api-production`). Production
+also gets a separate dashboard, preserving the existing staging dashboard link.
 
-Alerts go to the stack's default notification policy, which on a new Grafana
-Cloud stack emails the account owner. To route `severity=page` somewhere
-louder, add a contact point and a notification policy matching that label in
-**Alerting → Notification policies**.
+Provisioning rules does not configure a notification destination. Inspect
+**Alerting → Notification policies** and **Contact points**. A contact point can
+exist while all matching policies route to an empty receiver. Confirm the
+approved recipient, add a policy matching `service=production/trotxi-api`, and
+test delivery with approval before activating rules. Preserve unrelated routes.
+An active or firing alert is not evidence that anyone receives it.
 
 ## What the dashboard answers
 
@@ -69,6 +80,19 @@ starts reporting.
 These thresholds are pilot starting points. Recalibrate after a few weeks of
 real traffic; the rules stay editable in the Grafana UI, and the next apply puts
 back what is committed here, so commit any threshold you keep.
+
+The job-failure rule currently sees routed maintenance responses. Direct workers
+such as push and messages do not all publish that counter, and there is no
+per-job missing-execution alert. Scheduler stdout is not automatically forwarded
+by the API's OTLP logger. Do not claim complete scheduler monitoring from these
+twelve rules. See the remaining gates in
+[`production-activation.md`](../../docs/operations/production-activation.md).
+
+Validate provisioning behavior without credentials or external services:
+
+```sh
+node --test ops/grafana/apply.test.mjs
+```
 
 ## Things to know
 

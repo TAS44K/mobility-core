@@ -116,6 +116,7 @@ jobs:
           node docs/design/scripts/build-transport-contract.mjs
           node --test docs/design/scripts/contract.test.mjs
           node --test .github/scripts/ci-scope.test.mjs
+          node --test ops/grafana/apply.test.mjs
           git diff --exit-code -- docs/design/contracts/target.openapi.json docs/design/contracts/replacement.openapi.json docs/design/contracts/examples.json docs/design/contracts/endpoint-inventory.json docs/design/stage-1-invariants.md docs/design/stage-1-endpoints.md docs/design/stage-2-operation-scope.md services/api-next/src/http/contract.json
 
   format:
