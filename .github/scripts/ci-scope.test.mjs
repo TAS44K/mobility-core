@@ -5,27 +5,74 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { parse as parseYaml } from 'yaml';
 import { changedPaths, mobileAppsForPaths, scopeForPaths } from './ci-scope.mjs';
 
 const full = { backend: true, node: true, mobile: true };
 
 test('mobile workflow keeps four queue builds and inspections regardless of cache hits', () => {
-  const workflow = readFileSync(
-    new URL('../workflows/mobile-artifacts.yml', import.meta.url),
-    'utf8',
+  const workflow = parseYaml(
+    readFileSync(new URL('../workflows/mobile-artifacts.yml', import.meta.url), 'utf8'),
   );
-  assert.match(workflow, /platform: \[android, ios\]/);
+  const packaging = workflow.jobs.package;
+  assert.equal(packaging['continue-on-error'], undefined);
+  const matrix = packaging.strategy.matrix;
+  assert.deepEqual(matrix.platform, ['android', 'ios']);
+  assert.equal(matrix.exclude, undefined, 'queue must never exclude an app/platform');
+  assert.equal(matrix.include.length, 2);
+  assert.deepEqual(matrix.include.map((row) => row.platform).sort(), ['android', 'ios']);
+  for (const row of matrix.include) {
+    assert.deepEqual(Object.keys(row).sort(), ['platform', 'runner']);
+    assert.ok(row.runner);
+  }
   assert.match(
-    workflow,
-    /app: \$\{\{ fromJSON\(github\.event_name == 'pull_request' && needs\.scope\.outputs\.mobile_apps \|\| '\["commuter","driver"\]'\) \}\}/,
+    matrix.app,
+    /^\$\{\{ fromJSON\(github\.event_name == 'pull_request' && needs\.scope\.outputs\.mobile_apps \|\| '\["commuter","driver"\]'\) \}\}$/,
   );
-  assert.match(workflow, /-f \.github\/scripts\/mobile-artifacts-required\.jq/);
-  assert.match(workflow, /name: Required mobile CI/);
-  assert.match(workflow, /needs: \[scope, guards, package\]/);
-  assert.doesNotMatch(workflow, /if:.*(?:CACHE-HIT|cache-hit)/);
-  const packaging = workflow.split('- name: Package and inspect')[1].split('- uses:')[0];
-  assert.match(packaging, /run: python3 tool\/mobile_package\.py/);
-  assert.doesNotMatch(packaging, /^\s+if:/m);
+  assert.equal(workflow.jobs.required.name, 'Required mobile CI');
+  assert.deepEqual(workflow.jobs.required.needs, ['scope', 'guards', 'package']);
+  assert.match(
+    workflow.jobs.required.steps.find((step) => step.run).run,
+    /-f \.github\/scripts\/mobile-artifacts-required\.jq/,
+  );
+  const build = packaging.steps.find((step) => step.name?.startsWith('Package and inspect'));
+  assert.match(build.run, /python3 tool\/mobile_package\.py/);
+  assert.equal(build.if, undefined);
+  assert.doesNotMatch(packaging.if, /CACHE-HIT|cache-hit/);
+  for (const step of packaging.steps) {
+    assert.doesNotMatch(step.if ?? '', /CACHE-HIT|cache-hit/);
+    assert.equal(step['continue-on-error'], undefined);
+  }
+});
+
+test('mobile workflow caches the selected toolchain and dependencies without caching app archives', () => {
+  const workflow = parseYaml(
+    readFileSync(new URL('../workflows/mobile-artifacts.yml', import.meta.url), 'utf8'),
+  );
+  const steps = workflow.jobs.package.steps;
+  const flutter = steps.find((step) => step.uses?.startsWith('subosito/flutter-action@'));
+  assert.equal(String(flutter.with.cache), 'true');
+  assert.equal(String(flutter.with['pub-cache']), 'true');
+  assert.match(flutter.with['pub-cache-key'], /matrix.app/);
+  assert.match(flutter.with['pub-cache-key'], /pubspec.lock/);
+  const gradle = steps.find((step) => step.uses?.startsWith('actions/setup-java@'));
+  assert.equal(gradle.with.cache, 'gradle');
+  assert.match(gradle.with['cache-dependency-path'], /gradle-wrapper.properties/);
+  assert.match(gradle.with['cache-dependency-path'], /pubspec.lock/);
+  const swift = steps.find((step) => step.name === 'Cache Swift packages');
+  assert.equal(swift.if, "matrix.platform == 'ios'");
+  assert.match(swift.uses, /^actions\/cache@[a-f0-9]{40}$/);
+  assert.equal(swift.with.path, 'apps/trotxi_${{ matrix.app }}/build/ios/SourcePackages');
+  for (const input of [
+    'runner.os',
+    'runner.arch',
+    'matrix.app',
+    'steps.flutter.outputs.VERSION',
+    'steps.xcode-cache.outputs.version',
+    'pubspec.lock',
+    'Package.resolved',
+  ])
+    assert.ok(swift.with.key.includes(input), input);
 });
 
 test('mobile PRs package only their own app, and shared inputs expand to both', () => {

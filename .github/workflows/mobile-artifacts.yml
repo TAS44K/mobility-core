@@ -79,7 +79,10 @@ jobs:
         if: matrix.platform == 'ios'
         id: xcode-cache
         shell: bash
-        run: echo "version=$(xcodebuild -version | shasum -a 256 | awk '{print $1}')" >> "$GITHUB_OUTPUT"
+        run: |
+          xcode_version=$(xcodebuild -version)
+          version_hash=$(printf '%s' "$xcode_version" | shasum -a 256 | awk '{print $1}')
+          printf 'version=%s\n' "$version_hash" >> "$GITHUB_OUTPUT"
       - name: Cache Swift packages
         if: matrix.platform == 'ios'
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
