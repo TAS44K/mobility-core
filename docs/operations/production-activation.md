@@ -14,6 +14,16 @@ production acceptance. Keep the scheduler disabled until the gates below pass.
   creation is not enforced. See [the release record](../mobile-store-release.md).
 - Grafana provisioning supports paused preparation, preserves existing pause
   states on updates, and separates production's dashboard from staging's.
+- The production dashboard and twelve rules were provisioned in Grafana. A
+  subsequent API read confirmed every production rule is paused and scoped to
+  `production/trotxi-api`. Staging rules and notification routing matched their
+  pre-application state. [Open the production dashboard](https://stoutanchovy2402.grafana.net/d/trotxi-api-health-production).
+
+Six local provisioning tests pass, including pause preservation, explicit
+activation, conflicting flags, denied state reads and Grafana's duplicate-title
+rejection. An independent adversarial review found the title collision; it was
+reproduced and fixed before the live application. These checks do not establish
+production telemetry or notification delivery.
 
 No signing secrets, production credentials, hosting upgrade, provider send or
 scheduled execution is part of this preparation.
