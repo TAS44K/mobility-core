@@ -598,7 +598,6 @@ export class MembershipService {
       }
       if (parentUserId && id(parentUserId) !== userId)
         fail(404, 'not_found', 'Restriction not found.');
-      if (!ops(op) || op === 'allocateReservation') await this.expireUnallocatedJourneys(c, userId);
       // Foreign rider resources are refused before receipt lookup or If-Match.
       if (
         op === 'rateReservation' &&
@@ -987,6 +986,7 @@ export class MembershipService {
       direction = String(input.direction),
       now = this.now();
     if (day < date(now)) fail(409, 'service_day_past', 'Cannot change a past service day.');
+    await this.expireUnallocatedJourneys(c, actor.userId);
     // Period before trip locks for acquisition. Decline needs no funding lock.
     const funding =
       input.decision === 'decline'

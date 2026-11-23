@@ -1468,7 +1468,7 @@ test('JOURNEY-07: opposing bus switches lock runs in a common order', async (t) 
   assert.equal(done.filter((r) => r.status === 'fulfilled').length, 2, JSON.stringify(done));
 });
 
-for (const access of ['booking', 'read'] as const) {
+for (const access of ['booking', 'read', 'default'] as const) {
   test(`JOURNEY-08: ${access} expires yesterday's unallocated hold without charging the last ride`, async (t) => {
     const f = await fixture(t, 1);
     await f.buy();
@@ -1487,6 +1487,16 @@ for (const access of ['booking', 'read'] as const) {
     // The hold is still valid through the end of its Accra service day.
     f.setNow('2026-01-02T23:59:59Z');
     await assert.rejects(next(), code('rides_unavailable'));
+    if (access === 'default')
+      assert.equal(
+        data(
+          await f.membership.maintenance(f.admin, 'runAskDispatch', {
+            travelDate: '2026-01-03',
+            direction: 'outbound',
+          }),
+        ).succeeded,
+        1,
+      );
     f.setNow('2026-01-03T00:00:00Z');
     if (access === 'read') {
       const detail = data(
@@ -1495,7 +1505,28 @@ for (const access of ['booking', 'read'] as const) {
       assert.equal(detail.reservation.status, 'unseated');
       assert.equal(detail.reservation.journeyConfirmed, false);
     }
-    const booked = await next();
+    const booked =
+      access === 'default'
+        ? await (async () => {
+            assert.equal(
+              data(
+                await f.membership.maintenance(f.admin, 'runReservationDefaults', {
+                  travelDate: '2026-01-03',
+                  direction: 'outbound',
+                }),
+              ).succeeded,
+              1,
+            );
+            return {
+              reservation: (
+                await f.owner.query(
+                  "SELECT id,status FROM app.reservations WHERE user_id=$1 AND service_date='2026-01-03'",
+                  [f.actor.userId],
+                )
+              ).rows[0],
+            };
+          })()
+        : await next();
     assert.equal(booked.reservation.status, 'reserved');
     assert.deepEqual(
       (
