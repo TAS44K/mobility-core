@@ -9,7 +9,7 @@ import test from 'node:test';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
-test('Gitleaks exceptions cover only reviewed Firebase fields and SDK inventory prose', () => {
+test('Gitleaks exceptions cover only reviewed public identities and SDK inventory prose', () => {
   const fixture = mkdtempSync(join(tmpdir(), 'trotxi-gitleaks-'));
   const write = (path, content) => {
     const target = join(fixture, path);
@@ -78,6 +78,15 @@ test('Gitleaks exceptions cover only reviewed Firebase fields and SDK inventory 
       `${row}\n${historical}\nSERVER_API_KEY="${google}"\n`,
     );
     write('docs/unreviewed.md', row);
+    const renderServiceId = ['srv-', 'd8suhkn7', 'f7vs73bigd40'].join('');
+    const renderTarget = ['apiServiceId', JSON.stringify(renderServiceId)].join(' = ');
+    const launchTestPath = 'tool/tests/test_mobile_production_launch.py';
+    write(
+      launchTestPath,
+      `${renderTarget}\nSERVER_API_KEY="${google}"\nPAYMENT_TOKEN="${payment}"\n`,
+    );
+    write('tool/tests/unreviewed.py', renderTarget);
+
     const docker = process.env.GITLEAKS_DOCKER === '1';
     const prefix = docker
       ? [
@@ -149,6 +158,26 @@ test('Gitleaks exceptions cover only reviewed Firebase fields and SDK inventory 
     );
     assert.equal(found('docs/mobile-release-readiness.md', 'gcp-api-key').length, 1);
     assert.equal(found('docs/unreviewed.md', 'generic-api-key').length, 1);
+    assert.equal(
+      found(launchTestPath, 'generic-api-key').filter((f) => f.StartLine === 1).length,
+      0,
+    );
+    assert.equal(
+      found(launchTestPath, 'gcp-api-key').length,
+      1,
+      'Server key in the same test still detected',
+    );
+    assert.ok(
+      findings.some(
+        (f) => f.File.endsWith(launchTestPath) && f.RuleID !== 'gcp-api-key' && f.StartLine === 3,
+      ),
+      'Payment secret in the same test still detected',
+    );
+    assert.equal(
+      found('tool/tests/unreviewed.py', 'generic-api-key').length,
+      1,
+      'Resource ID exception does not cover other paths',
+    );
   } finally {
     rmSync(fixture, { recursive: true, force: true });
   }

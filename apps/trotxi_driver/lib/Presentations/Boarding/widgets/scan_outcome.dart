@@ -42,7 +42,9 @@ class ScanOutcome extends StatelessWidget {
         borderRadius: AppRadii.circular(AppRadii.xl),
         border: Border.all(color: tone, width: 2),
       ),
-      child: result.isAccepted
+      child:
+          (result.isAccepted ||
+              result.outcome == BoardingOutcome.alreadyBoarded)
           ? _Accepted(result: result, data: data, colors: colors, tone: tone)
           : _Exception(result: result, colors: colors, tone: tone),
     );
@@ -121,7 +123,9 @@ class _Accepted extends StatelessWidget {
                     ),
                   const SizedBox(height: AppSpacing.space8),
                   Text(
-                    'PASS ACCEPTED · BOARDED',
+                    result.outcome == BoardingOutcome.alreadyBoarded
+                        ? 'ALREADY BOARDED'
+                        : 'PASS ACCEPTED · BOARDED',
                     style: AppTypography.tileLabel.copyWith(color: tone),
                   ),
                 ],
@@ -140,7 +144,9 @@ class _Accepted extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.space4),
           Text(
-            data?.currentStopName == null
+            result.outcome == BoardingOutcome.alreadyBoarded
+                ? 'Boarding already recorded on this run'
+                : data?.currentStopName == null
                 ? 'Boarded on ${run.routeName}'
                 : 'Boarded at ${data!.currentStopName} · Stop '
                       '${data!.currentStopNumber} of ${data!.stops.length}',

@@ -44,7 +44,7 @@ class _ScanPageState extends State<ScanPage> {
     detectionSpeed: DetectionSpeed.noDuplicates,
   );
   BoardingResult? _result;
-  bool _busy = false;
+  bool _busy = false, _codeEntryOpen = false;
 
   @override
   void dispose() {
@@ -53,7 +53,7 @@ class _ScanPageState extends State<ScanPage> {
   }
 
   Future<void> _onDetect(BarcodeCapture capture) async {
-    if (_busy || _result != null) return;
+    if (_busy || _codeEntryOpen || _result != null) return;
     final code = capture.barcodes.firstOrNull?.rawValue;
     if (code == null || code.isEmpty) return;
 
@@ -61,7 +61,7 @@ class _ScanPageState extends State<ScanPage> {
   }
 
   Future<void> _handleCode(String code) async {
-    if (_busy || _result != null || code.isEmpty) return;
+    if (_busy || _codeEntryOpen || _result != null || code.isEmpty) return;
 
     setState(() => _busy = true);
 
@@ -75,7 +75,10 @@ class _ScanPageState extends State<ScanPage> {
     final outcome = await trips.scan(pass: code, runId: widget.runId);
 
     // Only a boarding that actually happened needs the manifest re-read.
-    if (outcome.isAccepted) await run.refreshManifest();
+    if (outcome.isAccepted ||
+        outcome.outcome == BoardingOutcome.alreadyBoarded) {
+      await run.refreshManifest();
+    }
     if (!mounted) return;
     setState(() {
       _result = outcome;
@@ -84,6 +87,7 @@ class _ScanPageState extends State<ScanPage> {
   }
 
   Future<void> _scanAgain() async {
+    if (_busy || _codeEntryOpen) return;
     setState(() => _result = null);
     if (widget.scannerBuilder == null) await _scanner.start();
   }
@@ -140,6 +144,17 @@ class _ScanPageState extends State<ScanPage> {
             style: AppTypography.screenContext.copyWith(
               fontSize: 13,
               color: colors.textSecondary,
+            ),
+          ),
+        ],
+        if (result == null) ...[
+          const SizedBox(height: AppSpacing.space12),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              onPressed: _busy ? null : () => _openCodeEntry(context),
+              icon: const Icon(Icons.dialpad),
+              label: const Text('Enter code instead'),
             ),
           ),
         ],
@@ -214,27 +229,27 @@ class _ScanPageState extends State<ScanPage> {
                 ),
               ],
 
-              const SizedBox(height: AppSpacing.space12),
-              SizedBox(
-                height: 52,
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: result == null
-                      ? () => _openCodeEntry(context)
-                      : _scanAgain,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: colors.surfaceStrong,
-                    foregroundColor: colors.textPrimary,
-                    textStyle: AppTypography.fieldLabel.copyWith(fontSize: 13),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: AppRadii.circular(26),
+              if (result != null) ...[
+                const SizedBox(height: AppSpacing.space12),
+                SizedBox(
+                  height: 52,
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: _busy ? null : _scanAgain,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: colors.surfaceStrong,
+                      foregroundColor: colors.textPrimary,
+                      textStyle: AppTypography.fieldLabel.copyWith(
+                        fontSize: 13,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: AppRadii.circular(26),
+                      ),
                     ),
-                  ),
-                  child: Text(
-                    result == null ? 'ENTER CODE INSTEAD' : 'BACK TO SCANNER',
+                    child: const Text('SCAN NEXT RIDER'),
                   ),
                 ),
-              ),
+              ],
               if (result != null && !result.isAccepted) ...[
                 const SizedBox(height: AppSpacing.space8),
                 TextButton(
@@ -319,16 +334,27 @@ class _ScanPageState extends State<ScanPage> {
     );
   }
 
-  void _openCodeEntry(BuildContext context) {
+  Future<void> _openCodeEntry(BuildContext context) async {
+    if (_busy || _codeEntryOpen) return;
     final run = context.read<RunController>();
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => ChangeNotifierProvider.value(
-          value: run,
-          child: BoardByCodePage(runId: widget.runId),
+    _codeEntryOpen = true;
+    try {
+      if (widget.scannerBuilder == null) await _scanner.stop();
+      if (!context.mounted) return;
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ChangeNotifierProvider.value(
+            value: run,
+            child: BoardByCodePage(runId: widget.runId),
+          ),
         ),
-      ),
-    );
+      );
+      if (mounted && _result == null && widget.scannerBuilder == null) {
+        await _scanner.start();
+      }
+    } finally {
+      _codeEntryOpen = false;
+    }
   }
 }
 

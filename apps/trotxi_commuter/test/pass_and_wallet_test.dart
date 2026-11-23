@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:trotxi_client/trotxi_client.dart' as wire;
@@ -10,6 +11,17 @@ import 'package:trotxi_commuter/core/config/theme/app_theme.dart';
 import 'replacement_fixture.dart';
 
 void main() {
+  setUpAll(() async {
+    const output = String.fromEnvironment('BOARDING_OUTPUT');
+    if (output.isNotEmpty) {
+      await (FontLoader(
+        'Inter',
+      )..addFont(rootBundle.load('assets/fonts/Inter.ttf'))).load();
+      await (FontLoader(
+        'MaterialIcons',
+      )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
+    }
+  });
   late Fixture f;
   late DateTime now;
   late bool offline;
@@ -114,6 +126,67 @@ void main() {
       await tester.pump();
       expect(find.text('Z 7 Y X'), findsOneWidget);
       expect(find.textContaining('4821'), findsNothing);
+      await finish(tester);
+    },
+  );
+
+  for (final dark in [false, true]) {
+    testWidgets(
+      'trip link shows QR and code control together without scrolling dark=$dark',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(390, 844));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: dark ? AppTheme.darkTheme : AppTheme.lightTheme,
+            home: PassTab(
+              client: f.api,
+              now: () => now,
+              initialReservationId: 'return',
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(f.requests.last.path, '/v1/me/reservations/return/pass');
+        expect(find.byType(BoardingQr).hitTestable(), findsOneWidget);
+        expect(find.byTooltip('Show code').hitTestable(), findsOneWidget);
+        expect(find.text('Z 7 Y X'), findsNothing);
+        await tester.tap(find.byTooltip('Show code'));
+        await tester.pump();
+        expect(find.text('Z 7 Y X').hitTestable(), findsOneWidget);
+        const output = String.fromEnvironment('BOARDING_OUTPUT');
+        if (output.isNotEmpty) {
+          await tester.pumpAndSettle();
+          await expectLater(
+            find.byType(PassTab),
+            matchesGoldenFile('$output/pass-${dark ? 'dark' : 'light'}.png'),
+          );
+        }
+
+        expect(tester.takeException(), isNull);
+        await finish(tester);
+      },
+    );
+  }
+
+  testWidgets(
+    'a single eligible departure opens directly but a different requested trip never does',
+    (tester) async {
+      final original = f.reply;
+      f.reply = (o) => o.path == '/v1/me/reservations'
+          ? jsonResponse(page([seat('outbound', 'outbound')]))
+          : original(o);
+      await pump(tester, PassTab(client: f.api, now: () => now));
+      expect(find.byType(BoardingQr), findsOneWidget);
+      expect(f.requests.last.path, '/v1/me/reservations/outbound/pass');
+      await tester.pumpWidget(const SizedBox());
+      f.requests.clear();
+      await pump(
+        tester,
+        PassTab(client: f.api, now: () => now, initialReservationId: 'return'),
+      );
+      expect(find.byType(BoardingQr), findsNothing);
+      expect(f.requests.where((r) => r.method == 'POST'), isEmpty);
       await finish(tester);
     },
   );

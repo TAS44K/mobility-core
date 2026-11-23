@@ -5,7 +5,6 @@ import 'package:trotxi_client/trotxi_client.dart' as wire;
 import 'package:trotxi_commuter/core/config/theme/app_colors.dart';
 import 'package:trotxi_commuter/core/config/theme/app_typography.dart';
 import 'package:trotxi_commuter/core/widgets/app_surfaces.dart';
-import 'package:trotxi_commuter/core/widgets/figma_commuter_icon.dart';
 
 String rideJourneyName(wire.ReservationDetail? detail) =>
     detail?.pickupStop != null && detail?.dropoffStop != null
@@ -288,36 +287,31 @@ class LiveRideJourney extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 18),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      vehicle ?? 'Vehicle details will appear here',
-                      style: AppTypography.label.copyWith(
-                        color: c.onSurfaceStrong,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ),
-                  if (!boarded && !ended)
-                    IconButton.filled(
-                      tooltip: 'View boarding pass',
-                      onPressed: onBoardingPass,
-                      style: IconButton.styleFrom(
-                        backgroundColor: c.actionPrimaryDefault,
-                        foregroundColor: c.actionOnPrimary,
-                        minimumSize: const Size(54, 54),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                      icon: FigmaCommuterIcon(
-                        CommuterIcon.boardingCode,
-                        color: c.actionOnPrimary,
-                      ),
-                    ),
-                ],
+              Text(
+                vehicle ?? 'Vehicle details will appear here',
+                style: AppTypography.label.copyWith(
+                  color: c.onSurfaceStrong,
+                  fontSize: 12,
+                ),
               ),
+              if (!boarded && !ended) ...[
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: onBoardingPass,
+                    icon: const Icon(Icons.qr_code_2_rounded),
+                    label: const Text('Show boarding pass'),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Show your QR code or boarding code to the driver.',
+                  style: AppTypography.caption.copyWith(
+                    color: c.onSurfaceStrong.withValues(alpha: .8),
+                  ),
+                ),
+              ],
             ],
           ),
         if (loading && live == null)
