@@ -72,7 +72,7 @@ Map<String, Object?> bootstrap({
       'minSupportedBuild': floor,
       'storeUrl': null,
       'apiMajor': 1,
-      if (featureRollouts != null) 'featureRollouts': featureRollouts,
+      'featureRollouts': ?featureRollouts,
     },
   ],
   'operations': {'phone': null, 'whatsapp': null, 'email': null, 'hours': null},
