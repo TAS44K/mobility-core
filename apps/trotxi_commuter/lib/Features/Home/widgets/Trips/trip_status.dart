@@ -18,8 +18,14 @@ enum TripOutcome {
 // ReservationStatusEnum is a built_value EnumClass, not a Dart enum, so a
 // switch on it can't be exhaustive — same reasoning as
 // home_page_provider.dart's `_mapStatus`.
-TripOutcome tripOutcomeOf(ReservationStatusEnum status, {String? tripStatus}) {
-  if (status == ReservationStatusEnum.pending) return TripOutcome.pending;
+TripOutcome tripOutcomeOf(
+  ReservationStatusEnum status, {
+  String? tripStatus,
+  bool journeyConfirmed = false,
+}) {
+  if (status == ReservationStatusEnum.pending) {
+    return journeyConfirmed ? TripOutcome.confirmed : TripOutcome.pending;
+  }
   if (status == ReservationStatusEnum.reserved) return TripOutcome.confirmed;
   if (status == ReservationStatusEnum.boarded) {
     if (tripStatus == 'completed') return TripOutcome.completed;

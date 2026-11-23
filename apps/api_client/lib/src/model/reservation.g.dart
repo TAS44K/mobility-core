@@ -286,6 +286,8 @@ class _$Reservation extends Reservation {
   @override
   final ReservationSource_Enum source_;
   @override
+  final bool? journeyConfirmed;
+  @override
   final DateTime createdAt;
   @override
   final DateTime updatedAt;
@@ -305,6 +307,7 @@ class _$Reservation extends Reservation {
       this.pickupOccurrenceId,
       this.dropoffOccurrenceId,
       required this.source_,
+      this.journeyConfirmed,
       required this.createdAt,
       required this.updatedAt,
       required this.version})
@@ -329,6 +332,7 @@ class _$Reservation extends Reservation {
         pickupOccurrenceId == other.pickupOccurrenceId &&
         dropoffOccurrenceId == other.dropoffOccurrenceId &&
         source_ == other.source_ &&
+        journeyConfirmed == other.journeyConfirmed &&
         createdAt == other.createdAt &&
         updatedAt == other.updatedAt &&
         version == other.version;
@@ -346,6 +350,7 @@ class _$Reservation extends Reservation {
     _$hash = $jc(_$hash, pickupOccurrenceId.hashCode);
     _$hash = $jc(_$hash, dropoffOccurrenceId.hashCode);
     _$hash = $jc(_$hash, source_.hashCode);
+    _$hash = $jc(_$hash, journeyConfirmed.hashCode);
     _$hash = $jc(_$hash, createdAt.hashCode);
     _$hash = $jc(_$hash, updatedAt.hashCode);
     _$hash = $jc(_$hash, version.hashCode);
@@ -365,6 +370,7 @@ class _$Reservation extends Reservation {
           ..add('pickupOccurrenceId', pickupOccurrenceId)
           ..add('dropoffOccurrenceId', dropoffOccurrenceId)
           ..add('source_', source_)
+          ..add('journeyConfirmed', journeyConfirmed)
           ..add('createdAt', createdAt)
           ..add('updatedAt', updatedAt)
           ..add('version', version))
@@ -415,6 +421,11 @@ class ReservationBuilder implements Builder<Reservation, ReservationBuilder> {
   ReservationSource_Enum? get source_ => _$this._source_;
   set source_(ReservationSource_Enum? source_) => _$this._source_ = source_;
 
+  bool? _journeyConfirmed;
+  bool? get journeyConfirmed => _$this._journeyConfirmed;
+  set journeyConfirmed(bool? journeyConfirmed) =>
+      _$this._journeyConfirmed = journeyConfirmed;
+
   DateTime? _createdAt;
   DateTime? get createdAt => _$this._createdAt;
   set createdAt(DateTime? createdAt) => _$this._createdAt = createdAt;
@@ -443,6 +454,7 @@ class ReservationBuilder implements Builder<Reservation, ReservationBuilder> {
       _pickupOccurrenceId = $v.pickupOccurrenceId;
       _dropoffOccurrenceId = $v.dropoffOccurrenceId;
       _source_ = $v.source_;
+      _journeyConfirmed = $v.journeyConfirmed;
       _createdAt = $v.createdAt;
       _updatedAt = $v.updatedAt;
       _version = $v.version;
@@ -480,6 +492,7 @@ class ReservationBuilder implements Builder<Reservation, ReservationBuilder> {
           dropoffOccurrenceId: dropoffOccurrenceId,
           source_: BuiltValueNullFieldError.checkNotNull(
               source_, r'Reservation', 'source_'),
+          journeyConfirmed: journeyConfirmed,
           createdAt: BuiltValueNullFieldError.checkNotNull(
               createdAt, r'Reservation', 'createdAt'),
           updatedAt: BuiltValueNullFieldError.checkNotNull(

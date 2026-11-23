@@ -8,7 +8,8 @@ import { dispatchDate, dispatchLink } from './dispatch-context';
 
 const { get, session } = vi.hoisted(() => {
   const get = vi.fn();
-  return { get, session: { client: { GET: get } } };
+  const post = vi.fn();
+  return { get, session: { client: { GET: get, POST: post } } };
 });
 vi.mock('../auth/AuthContext', () => ({ useAuth: () => ({ session }) }));
 vi.mock('../components/LiveMap', () => ({ LiveMap: () => <div>Map</div> }));
@@ -125,4 +126,54 @@ describe('dispatch navigation context', () => {
       '/trips?date=2026-09-25&search=trip%26other',
     );
   });
+});
+
+it('allocates an already-confirmed journey to the selected bus through Ops', async () => {
+  const trip = {
+    id: 'bus-run-2',
+    serviceDate: '2026-09-25',
+    scheduledAt: '2026-09-25T06:00:00Z',
+    direction: 'outbound',
+    status: 'scheduled',
+    assignedDriverId: null,
+    vehicleId: 'bus',
+    vehiclePlate: 'EXTRA',
+    stops: [],
+    editToken: '"trip:1"',
+  };
+  get.mockImplementation(async (path: string) => ({
+    data: {
+      data:
+        path === '/v1/ops/trips'
+          ? [trip]
+          : path === '/v1/ops/trips/{id}/manifest'
+            ? {
+                riders: [
+                  {
+                    reservationId: 'waiting-rider',
+                    displayName: 'Confirmed rider',
+                    status: 'pending',
+                    journeyConfirmed: true,
+                  },
+                ],
+              }
+            : path === '/v1/ops/overview'
+              ? { trips: [] }
+              : [],
+    },
+  }));
+  session.client.POST.mockResolvedValue({ data: { data: {} } });
+  show('/trips?date=2026-09-25');
+  fireEvent.click(await screen.findByRole('button', { name: 'Open' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Allocate to this bus' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(() =>
+    expect(session.client.POST).toHaveBeenCalledWith(
+      '/v1/ops/reservations/{id}/allocation',
+      expect.objectContaining({
+        params: expect.objectContaining({ path: { id: 'waiting-rider' } }),
+        body: { tripId: 'bus-run-2' },
+      }),
+    ),
+  );
 });

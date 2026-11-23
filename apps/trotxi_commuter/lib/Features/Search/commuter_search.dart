@@ -302,7 +302,12 @@ class _SearchPanelState extends State<_SearchPanel> {
           title:
               '${directionLabel(r.direction)} · '
               '${dayFormat.format(r.travelDate.toDateTime())}',
-          subtitle: tripOutcomeLabel(tripOutcomeOf(r.status)),
+          subtitle: tripOutcomeLabel(
+            tripOutcomeOf(
+              r.status,
+              journeyConfirmed: r.journeyConfirmed == true,
+            ),
+          ),
           icon: Icons.directions_bus_outlined,
           keywords:
               'trip ride reservation ${r.direction.name} '

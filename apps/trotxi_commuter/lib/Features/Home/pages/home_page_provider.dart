@@ -126,12 +126,17 @@ class RideLifecycleNotifier extends AsyncNotifier<RideLifecycleState?> {
     if (r.status == wire.ReservationStatusEnum.boarded && r.tripId == null) {
       throw const ApiException(502, 'Boarded reservation has no departure.');
     }
-    if (r.status == wire.ReservationStatusEnum.pending) {
+    if (r.status == wire.ReservationStatusEnum.pending &&
+        r.journeyConfirmed != true) {
       return RidePending(reservationId: r.id);
     }
-    if (r.status == wire.ReservationStatusEnum.reserved) {
+    if (r.status == wire.ReservationStatusEnum.reserved ||
+        r.journeyConfirmed == true &&
+            r.status == wire.ReservationStatusEnum.pending) {
       return RideReserved(
-        tripId: r.tripId,
+        tripId: r.status == wire.ReservationStatusEnum.reserved
+            ? r.tripId
+            : null,
         reservationId: r.id,
         etaPhase: const EtaPhase(isEstimated: true),
       );

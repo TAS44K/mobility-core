@@ -22,6 +22,7 @@ part 'reservation.g.dart';
 /// * [pickupOccurrenceId]
 /// * [dropoffOccurrenceId]
 /// * [source_]
+/// * [journeyConfirmed] - Travel is confirmed; pending status means Ops has not allocated a bus seat yet.
 /// * [createdAt]
 /// * [updatedAt]
 /// * [version]
@@ -57,6 +58,10 @@ abstract class Reservation implements Built<Reservation, ReservationBuilder> {
   @BuiltValueField(wireName: r'source')
   ReservationSource_Enum get source_;
   // enum source_Enum {  confirmation,  default,  };
+
+  /// Travel is confirmed; pending status means Ops has not allocated a bus seat yet.
+  @BuiltValueField(wireName: r'journeyConfirmed')
+  bool? get journeyConfirmed;
 
   @BuiltValueField(wireName: r'createdAt')
   DateTime get createdAt;
@@ -143,6 +148,13 @@ class _$ReservationSerializer implements PrimitiveSerializer<Reservation> {
       object.source_,
       specifiedType: const FullType(ReservationSource_Enum),
     );
+    if (object.journeyConfirmed != null) {
+      yield r'journeyConfirmed';
+      yield serializers.serialize(
+        object.journeyConfirmed,
+        specifiedType: const FullType(bool),
+      );
+    }
     yield r'createdAt';
     yield serializers.serialize(
       object.createdAt,
@@ -249,6 +261,13 @@ class _$ReservationSerializer implements PrimitiveSerializer<Reservation> {
             specifiedType: const FullType(ReservationSource_Enum),
           ) as ReservationSource_Enum;
           result.source_ = valueDes;
+          break;
+        case r'journeyConfirmed':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(bool),
+          ) as bool;
+          result.journeyConfirmed = valueDes;
           break;
         case r'createdAt':
           final valueDes = serializers.deserialize(

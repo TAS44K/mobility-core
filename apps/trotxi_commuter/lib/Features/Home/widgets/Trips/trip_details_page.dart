@@ -120,6 +120,7 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
     final outcome = tripOutcomeOf(
       detail.reservation.status,
       tripStatus: detail.trip?.status.name,
+      journeyConfirmed: detail.reservation.journeyConfirmed == true,
     );
     final isHappyPath = switch (outcome) {
       TripOutcome.pending ||
@@ -531,7 +532,8 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
     }
     return [
       const SizedBox(height: 24),
-      if (outcome == TripOutcome.confirmed)
+      if (outcome == TripOutcome.confirmed &&
+          detail.reservation.status == ReservationStatusEnum.reserved)
         FilledButton.icon(
           icon: const Icon(Icons.qr_code_rounded),
           onPressed: () => Navigator.of(context).push(
@@ -544,7 +546,13 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
           ),
           label: const Text('Boarding pass'),
         ),
-      if (detail.trip case final trip?) ...[
+      if (detail.reservation.status == ReservationStatusEnum.pending &&
+          detail.reservation.journeyConfirmed == true)
+        const Text(
+          'Your journey is confirmed. Bus details and your boarding pass will appear once your bus is assigned.',
+        ),
+      if (detail.trip case final trip?
+          when detail.reservation.status != ReservationStatusEnum.pending) ...[
         const SizedBox(height: 12),
         OutlinedButton.icon(
           icon: const Icon(Icons.near_me_outlined),

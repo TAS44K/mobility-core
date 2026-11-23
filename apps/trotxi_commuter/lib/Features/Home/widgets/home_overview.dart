@@ -186,7 +186,9 @@ class HomeUpcoming extends ConsumerWidget {
     final scheduled = detail?.trip?.scheduledAt.toUtc();
     final cancelled =
         detail?.trip?.status == wire.ReservationDetailTripStatusEnum.cancelled;
-    final pending = reservation?.status == wire.ReservationStatusEnum.pending;
+    final pending =
+        reservation?.status == wire.ReservationStatusEnum.pending &&
+        reservation?.journeyConfirmed != true;
     final subtitle = upcoming.isLoading
         ? 'Loading your upcoming trips…'
         : upcoming.hasError
@@ -197,7 +199,7 @@ class HomeUpcoming extends ConsumerWidget {
         ? 'Trip cancelled'
         : pending
         ? 'Awaiting confirmation'
-        : 'Seat confirmed';
+        : 'Journey confirmed';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

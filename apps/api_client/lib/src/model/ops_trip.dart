@@ -48,8 +48,7 @@ abstract class OpsTrip implements Built<OpsTrip, OpsTripBuilder> {
   Date get serviceDate;
 
   @BuiltValueField(wireName: r'runNumber')
-  OpsTripRunNumberEnum get runNumber;
-  // enum runNumberEnum {  1,  };
+  int get runNumber;
 
   @BuiltValueField(wireName: r'routeId')
   String get routeId;
@@ -148,7 +147,7 @@ class _$OpsTripSerializer implements PrimitiveSerializer<OpsTrip> {
     yield r'runNumber';
     yield serializers.serialize(
       object.runNumber,
-      specifiedType: const FullType(OpsTripRunNumberEnum),
+      specifiedType: const FullType(int),
     );
     yield r'routeId';
     yield serializers.serialize(
@@ -305,8 +304,8 @@ class _$OpsTripSerializer implements PrimitiveSerializer<OpsTrip> {
         case r'runNumber':
           final valueDes = serializers.deserialize(
             value,
-            specifiedType: const FullType(OpsTripRunNumberEnum),
-          ) as OpsTripRunNumberEnum;
+            specifiedType: const FullType(int),
+          ) as int;
           result.runNumber = valueDes;
           break;
         case r'routeId':
@@ -471,21 +470,6 @@ class _$OpsTripSerializer implements PrimitiveSerializer<OpsTrip> {
     );
     return result.build();
   }
-}
-
-class OpsTripRunNumberEnum extends EnumClass {
-  @BuiltValueEnumConst(wireNumber: 1)
-  static const OpsTripRunNumberEnum number1 = _$opsTripRunNumberEnum_number1;
-
-  static Serializer<OpsTripRunNumberEnum> get serializer =>
-      _$opsTripRunNumberEnumSerializer;
-
-  const OpsTripRunNumberEnum._(String name) : super(name);
-
-  static BuiltSet<OpsTripRunNumberEnum> get values =>
-      _$opsTripRunNumberEnumValues;
-  static OpsTripRunNumberEnum valueOf(String name) =>
-      _$opsTripRunNumberEnumValueOf(name);
 }
 
 class OpsTripDirectionEnum extends EnumClass {

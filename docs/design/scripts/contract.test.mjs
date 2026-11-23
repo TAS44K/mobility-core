@@ -249,13 +249,13 @@ test('every retained current operation maps to an explicitly defined replacement
     assert.ok(spec.paths[path]?.[method.toLowerCase()], row.current);
   }
 });
-test('all 104 predecessor-free operations have a requirement, scope decision and existing-endpoint assessment', () => {
+test('all 105 predecessor-free operations have a requirement, scope decision and existing-endpoint assessment', () => {
   const predecessors = new Set(inventory.map((r) => r.target));
   const additions = operations.filter(
     (o) => !predecessors.has(`${o.method.toUpperCase()} ${o.path}`),
   );
-  assert.equal(additions.length, 104);
-  assert.equal(operationScope.length, 104);
+  assert.equal(additions.length, 105);
+  assert.equal(operationScope.length, 105);
   for (const o of additions) {
     const api = spec.paths[o.path][o.method];
     // post-cutover is work added after the replacement shipped, and is kept
@@ -317,7 +317,7 @@ test('schedule creation explicitly distinguishes a new departure from another re
     assert.equal(validate('ScheduleInput')(input), false);
   }
 });
-test('trip business date is explicit and immutable through reschedule; launch only permits run 1', () => {
+test('trip business date is explicit and immutable through reschedule; Ops can explicitly provision additional bus runs', () => {
   const input = {
     scheduleId: 'revision-1',
     serviceDate: '2026-09-15',
@@ -325,10 +325,11 @@ test('trip business date is explicit and immutable through reschedule; launch on
   };
   assert.equal(schemas.TripInput.parse(input).runNumber, 1);
   assert.equal(validate('TripInput')(input), true);
+  assert.equal(validate('TripInput')({ ...input, runNumber: 2 }), true);
   for (const invalid of [
     { ...input, serviceDate: undefined },
     { ...input, serviceDate: '2026-02-30' },
-    { ...input, runNumber: 2 },
+    { ...input, runNumber: 101 },
   ]) {
     assert.equal(schemas.TripInput.safeParse(invalid).success, false);
     assert.equal(validate('TripInput')(invalid), false);
@@ -544,7 +545,7 @@ test('runtime subset implements only selected cutover operations and contains no
       assert.deepEqual(withoutCapturedExamples, spec.paths[path][method]);
       assert.notEqual(operation['x-delivery-stage'], 'deferred');
     }
-  assert.equal(count, 190);
+  assert.equal(count, 191);
   assert.equal(runtime.paths['/v1/me/reservations/{id}'].get.operationId, 'getReservation');
   assert.equal(runtime.paths['/v1/ops/routes/{id}'].get, undefined);
   assert.equal(runtime.paths['/v1/ops/stops/{id}'].get, undefined);

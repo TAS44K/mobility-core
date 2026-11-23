@@ -934,7 +934,7 @@ test('CMD-12 strict wire validation rejects guessed state, identity edits and ma
         scheduleId: schedule,
         serviceDate: '2026-09-15',
         scheduledAt: '2026-09-15T06:30:00Z',
-        runNumber: 2,
+        runNumber: 101,
       }),
       400,
     );

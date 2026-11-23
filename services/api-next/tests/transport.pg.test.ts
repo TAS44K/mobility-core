@@ -484,7 +484,7 @@ test('MIG-05 departure migration preserves 001 and refuses ambiguous populated s
   }
 });
 
-test('DEP-01 identity rejects duplicate runs and launch run 2, not distinct departures or business dates', () =>
+test('DEP-01 identity rejects duplicate runs and out-of-range bus runs, not distinct departures or business dates', () =>
   withDb(async (pool) => {
     const f = await fixture(pool);
     await publish(pool, f);
@@ -492,9 +492,9 @@ test('DEP-01 identity rejects duplicate runs and launch run 2, not distinct depa
     const first = await createRun(pool, f, s);
     await duplicateRun(createRun(pool, f, s));
     await rejects(
-      createRun(pool, f, s, '2026-09-15', '2026-09-15T06:30:00Z', 2),
+      createRun(pool, f, s, '2026-09-15', '2026-09-15T06:30:00Z', 101),
       '23514',
-      /one_bus_per_departure_at_launch/,
+      /bounded_bus_run/,
     );
     const tomorrow = await createRun(pool, f, s, '2026-09-16', '2026-09-16T06:30:00Z');
     const another = await createRun(pool, f, await schedule(pool, f));

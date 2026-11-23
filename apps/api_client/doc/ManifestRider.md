@@ -10,6 +10,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **reservationId** | **String** |  | 
 **displayName** | **String** |  | 
+**journeyConfirmed** | **bool** |  | [optional] 
 **avatarUrl** | **String** |  | 
 **status** | **String** |  | 
 **pickupOccurrenceId** | **String** |  | 

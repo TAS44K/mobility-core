@@ -36,8 +36,7 @@ abstract class Trip implements Built<Trip, TripBuilder> {
   Date get serviceDate;
 
   @BuiltValueField(wireName: r'runNumber')
-  TripRunNumberEnum get runNumber;
-  // enum runNumberEnum {  1,  };
+  int get runNumber;
 
   @BuiltValueField(wireName: r'routeId')
   String get routeId;
@@ -103,7 +102,7 @@ class _$TripSerializer implements PrimitiveSerializer<Trip> {
     yield r'runNumber';
     yield serializers.serialize(
       object.runNumber,
-      specifiedType: const FullType(TripRunNumberEnum),
+      specifiedType: const FullType(int),
     );
     yield r'routeId';
     yield serializers.serialize(
@@ -191,8 +190,8 @@ class _$TripSerializer implements PrimitiveSerializer<Trip> {
         case r'runNumber':
           final valueDes = serializers.deserialize(
             value,
-            specifiedType: const FullType(TripRunNumberEnum),
-          ) as TripRunNumberEnum;
+            specifiedType: const FullType(int),
+          ) as int;
           result.runNumber = valueDes;
           break;
         case r'routeId':
@@ -272,20 +271,6 @@ class _$TripSerializer implements PrimitiveSerializer<Trip> {
     );
     return result.build();
   }
-}
-
-class TripRunNumberEnum extends EnumClass {
-  @BuiltValueEnumConst(wireNumber: 1)
-  static const TripRunNumberEnum number1 = _$tripRunNumberEnum_number1;
-
-  static Serializer<TripRunNumberEnum> get serializer =>
-      _$tripRunNumberEnumSerializer;
-
-  const TripRunNumberEnum._(String name) : super(name);
-
-  static BuiltSet<TripRunNumberEnum> get values => _$tripRunNumberEnumValues;
-  static TripRunNumberEnum valueOf(String name) =>
-      _$tripRunNumberEnumValueOf(name);
 }
 
 class TripDirectionEnum extends EnumClass {

@@ -36,6 +36,7 @@ const evidence = {
   trip_events: ['createTrip', 'rescheduleTrip', 'assignTrip', 'cancelTrip'],
   schedule_events: ['createSchedule'],
   membership_events: [
+    'allocateReservation',
     'createCommuteSlot',
     'retireCommuteSlot',
     'decideCommuteRequest',

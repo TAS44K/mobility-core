@@ -278,6 +278,7 @@ import 'package:trotxi_api_client/src/model/refund_initiation_collection_respons
 import 'package:trotxi_api_client/src/model/refund_initiation_input.dart';
 import 'package:trotxi_api_client/src/model/refund_initiation_response.dart';
 import 'package:trotxi_api_client/src/model/reservation.dart';
+import 'package:trotxi_api_client/src/model/reservation_allocation_input.dart';
 import 'package:trotxi_api_client/src/model/reservation_decision.dart';
 import 'package:trotxi_api_client/src/model/reservation_decision_result.dart';
 import 'package:trotxi_api_client/src/model/reservation_decision_result_pass.dart';
@@ -638,6 +639,7 @@ part 'serializers.g.dart';
   RefundInitiationInput,
   RefundInitiationResponse,
   Reservation,
+  ReservationAllocationInput,
   ReservationDecision,
   ReservationDecisionResult,
   ReservationDecisionResultPass,

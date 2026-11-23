@@ -86,6 +86,29 @@ void main() {
   }
 
   testWidgets(
+    'confirmed journey awaiting a bus is not presented as awaiting rider confirmation',
+    (tester) async {
+      final f = fixture();
+      f.reply = (_) => jsonResponse({
+        'data': {
+          ...journeyDetail(),
+          'reservation': {
+            ...reservation(status: 'pending', days: 1),
+            'journeyConfirmed': true,
+          },
+        },
+      });
+      await open(tester, ConfirmRidePage(client: f.api, reservationId: 'seat'));
+      expect(find.text('Confirm ride'), findsNothing);
+      expect(
+        find.textContaining('journey is already confirmed'),
+        findsOneWidget,
+      );
+      expect(f.requests.where((r) => r.method == 'POST'), isEmpty);
+    },
+  );
+
+  testWidgets(
     'review is read-only and confirmation uses the reviewed day and return leg',
     (tester) async {
       final f = fixture();
