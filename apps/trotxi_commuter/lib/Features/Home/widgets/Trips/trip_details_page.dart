@@ -149,8 +149,9 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
         const SizedBox(height: 16),
         _buildExplanationCard(context, outcome),
       ],
-      if (detail.trip?.vehicleLabel != null ||
-          detail.trip?.vehiclePlate != null) ...[
+      if (detail.reservation.status != ReservationStatusEnum.pending &&
+          (detail.trip?.vehicleLabel != null ||
+              detail.trip?.vehiclePlate != null)) ...[
         const SizedBox(height: 20),
         _buildSectionTitle(context, 'Vehicle & boarding'),
         const SizedBox(height: 12),

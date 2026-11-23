@@ -48,11 +48,11 @@ import 'package:trotxi_api_client/trotxi_api_client.dart';
 
 
 final api = TrotxiApiClient().getDriverAssignedOrOwnApi();
-final String id = id_example; // String | 
+final String id = id_example; // String |
 final String idempotencyKey = idempotencyKey_example; // String | Caller + operation + target scoped; payload mismatch = 409. Never log secrets.
 final String xTrotxiClient = driver; // String | Compatibility metadata only, never grants a role.
 final int xTrotxiBuild = 1; // int | Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
-final BoardingInput boardingInput = ; // BoardingInput | 
+final BoardingInput boardingInput = ; // BoardingInput |
 final String xTrotxiPlatform = ios; // String | Required for commuter/driver, absent for ops/worker.
 
 try {
@@ -179,7 +179,6 @@ Class | Method | HTTP request | Description
 [*OpsOrScopedWorkerApi*](doc/OpsOrScopedWorkerApi.md) | [**runTripGeneration**](doc/OpsOrScopedWorkerApi.md#runtripgeneration) | **POST** /v1/ops/maintenance/trip-generation | run Trip Generation
 [*ProviderSignatureApi*](doc/ProviderSignatureApi.md) | [**receivePaystackWebhook**](doc/ProviderSignatureApi.md#receivepaystackwebhook) | **POST** /webhooks/paystack | receive Paystack Webhook
 [*PublicApi*](doc/PublicApi.md) | [**completeEmailAccess**](doc/PublicApi.md#completeemailaccess) | **POST** /v1/auth/email/complete | complete Email Access
-[*PublicApi*](doc/PublicApi.md) | [**confirmContactEmail**](doc/PublicApi.md#confirmcontactemail) | **POST** /v1/auth/email/verify | confirm Contact Email
 [*PublicApi*](doc/PublicApi.md) | [**getBootstrap**](doc/PublicApi.md#getbootstrap) | **GET** /bootstrap | get Bootstrap
 [*PublicApi*](doc/PublicApi.md) | [**getBuild**](doc/PublicApi.md#getbuild) | **GET** /version | get Build
 [*PublicApi*](doc/PublicApi.md) | [**getGeometry**](doc/PublicApi.md#getgeometry) | **GET** /v1/route-geometries/{id} | get Geometry
@@ -201,7 +200,6 @@ Class | Method | HTTP request | Description
 [*PublicApi*](doc/PublicApi.md) | [**signInEmail**](doc/PublicApi.md#signinemail) | **POST** /v1/auth/email/login | sign In Email
 [*PublicApi*](doc/PublicApi.md) | [**signInGoogle**](doc/PublicApi.md#signingoogle) | **POST** /v1/auth/google | sign In Google
 [*PublicApi*](doc/PublicApi.md) | [**signInOpsGoogle**](doc/PublicApi.md#signinopsgoogle) | **POST** /v1/auth/ops/google | sign In Ops Google
-[*PublicApi*](doc/PublicApi.md) | [**signInPhonePassword**](doc/PublicApi.md#signinphonepassword) | **POST** /v1/auth/phone/password | sign In Phone Password
 [*PublicApi*](doc/PublicApi.md) | [**verifyPhoneSignIn**](doc/PublicApi.md#verifyphonesignin) | **POST** /v1/auth/phone/verify | verify Phone Sign In
 [*RiderOwnApi*](doc/RiderOwnApi.md) | [**acceptStandbyOffer**](doc/RiderOwnApi.md#acceptstandbyoffer) | **POST** /v1/me/standby/{id}/accept | accept Standby Offer
 [*RiderOwnApi*](doc/RiderOwnApi.md) | [**confirmPhoneVerification**](doc/RiderOwnApi.md#confirmphoneverification) | **POST** /v1/me/phone-verification/confirm | confirm Phone Verification
@@ -237,9 +235,7 @@ Class | Method | HTTP request | Description
 [*RiderOwnApi*](doc/RiderOwnApi.md) | [**updateNotificationPreferences**](doc/RiderOwnApi.md#updatenotificationpreferences) | **PATCH** /v1/me/notification-preferences | update Notification Preferences
 [*RiderOwnApi*](doc/RiderOwnApi.md) | [**withdrawCommuteRequest**](doc/RiderOwnApi.md#withdrawcommuterequest) | **POST** /v1/me/commute-requests/{id}/withdraw | withdraw Commute Request
 [*RiderOwnApi*](doc/RiderOwnApi.md) | [**withdrawStandby**](doc/RiderOwnApi.md#withdrawstandby) | **POST** /v1/me/standby/{id}/withdraw | withdraw Standby
-[*SelfApi*](doc/SelfApi.md) | [**acceptTerms**](doc/SelfApi.md#acceptterms) | **POST** /v1/me/terms | accept Terms
 [*SelfApi*](doc/SelfApi.md) | [**changePassword**](doc/SelfApi.md#changepassword) | **POST** /v1/me/password | change Password
-[*SelfApi*](doc/SelfApi.md) | [**completePhoneRegistration**](doc/SelfApi.md#completephoneregistration) | **POST** /v1/me/phone-registration | complete Phone Registration
 [*SelfApi*](doc/SelfApi.md) | [**deleteAvatar**](doc/SelfApi.md#deleteavatar) | **DELETE** /v1/me/avatar | delete Avatar
 [*SelfApi*](doc/SelfApi.md) | [**eraseAccount**](doc/SelfApi.md#eraseaccount) | **DELETE** /v1/me | erase Account
 [*SelfApi*](doc/SelfApi.md) | [**finishEmailLink**](doc/SelfApi.md#finishemaillink) | **POST** /v1/me/email-access/complete | finish Email Link
@@ -249,10 +245,8 @@ Class | Method | HTTP request | Description
 [*SelfApi*](doc/SelfApi.md) | [**getAvatar**](doc/SelfApi.md#getavatar) | **GET** /v1/me/avatar | get Avatar
 [*SelfApi*](doc/SelfApi.md) | [**getEmailAccess**](doc/SelfApi.md#getemailaccess) | **GET** /v1/me/email-access | get Email Access
 [*SelfApi*](doc/SelfApi.md) | [**getPasskeyStatus**](doc/SelfApi.md#getpasskeystatus) | **GET** /v1/auth/passkeys | get Passkey Status
-[*SelfApi*](doc/SelfApi.md) | [**getTermsStatus**](doc/SelfApi.md#gettermsstatus) | **GET** /v1/me/terms | get Terms Status
 [*SelfApi*](doc/SelfApi.md) | [**listSessions**](doc/SelfApi.md#listsessions) | **GET** /v1/me/sessions | list Sessions
 [*SelfApi*](doc/SelfApi.md) | [**registerDevice**](doc/SelfApi.md#registerdevice) | **POST** /v1/me/devices | register Device
-[*SelfApi*](doc/SelfApi.md) | [**resendContactEmail**](doc/SelfApi.md#resendcontactemail) | **POST** /v1/me/email-access/verify | resend Contact Email
 [*SelfApi*](doc/SelfApi.md) | [**revokeSession**](doc/SelfApi.md#revokesession) | **DELETE** /v1/me/sessions/{id} | revoke Session
 [*SelfApi*](doc/SelfApi.md) | [**startEmailLink**](doc/SelfApi.md#startemaillink) | **POST** /v1/me/email-access/link | start Email Link
 [*SelfApi*](doc/SelfApi.md) | [**startPasskeyAuthentication**](doc/SelfApi.md#startpasskeyauthentication) | **POST** /v1/auth/passkeys/authentication/options | start Passkey Authentication
@@ -307,7 +301,6 @@ Class | Method | HTTP request | Description
  - [CommuteSlotInput](doc/CommuteSlotInput.md)
  - [CommuteSlotPage](doc/CommuteSlotPage.md)
  - [CommuteSlotResponse](doc/CommuteSlotResponse.md)
- - [ContactEmailVerify](doc/ContactEmailVerify.md)
  - [CredentialAction](doc/CredentialAction.md)
  - [CredentialIssue](doc/CredentialIssue.md)
  - [CredentialSecret](doc/CredentialSecret.md)
@@ -357,6 +350,7 @@ Class | Method | HTTP request | Description
  - [FareResponse](doc/FareResponse.md)
  - [Geometry](doc/Geometry.md)
  - [GeometryResponse](doc/GeometryResponse.md)
+ - [GeometryStopDistancesInner](doc/GeometryStopDistancesInner.md)
  - [GoogleSignIn](doc/GoogleSignIn.md)
  - [Health](doc/Health.md)
  - [Incident](doc/Incident.md)
@@ -423,9 +417,8 @@ Class | Method | HTTP request | Description
  - [OpsPurchaseAttemptsInnerReceivedAmount](doc/OpsPurchaseAttemptsInnerReceivedAmount.md)
  - [OpsPurchaseCheckout](doc/OpsPurchaseCheckout.md)
  - [OpsPurchaseOfferTerms](doc/OpsPurchaseOfferTerms.md)
+ - [OpsPurchasePage](doc/OpsPurchasePage.md)
  - [OpsPurchaseResponse](doc/OpsPurchaseResponse.md)
- - [OpsPurchaseRow](doc/OpsPurchaseRow.md)
- - [OpsPurchaseRowPage](doc/OpsPurchaseRowPage.md)
  - [OpsReportSummary](doc/OpsReportSummary.md)
  - [OpsReportSummaryDelivery](doc/OpsReportSummaryDelivery.md)
  - [OpsReportSummaryPayments](doc/OpsReportSummaryPayments.md)
@@ -492,8 +485,6 @@ Class | Method | HTTP request | Description
  - [PersonalResumeInput](doc/PersonalResumeInput.md)
  - [PhoneChallenge](doc/PhoneChallenge.md)
  - [PhoneChallengeResponse](doc/PhoneChallengeResponse.md)
- - [PhonePasswordSignIn](doc/PhonePasswordSignIn.md)
- - [PhoneRegistration](doc/PhoneRegistration.md)
  - [PhoneSignInRequest](doc/PhoneSignInRequest.md)
  - [PhoneSignInVerify](doc/PhoneSignInVerify.md)
  - [PhoneVerificationConfirm](doc/PhoneVerificationConfirm.md)
@@ -588,9 +579,6 @@ Class | Method | HTTP request | Description
  - [StopPage](doc/StopPage.md)
  - [StopResponse](doc/StopResponse.md)
  - [SubscriptionOfferLeg](doc/SubscriptionOfferLeg.md)
- - [TermsAcceptance](doc/TermsAcceptance.md)
- - [TermsStatus](doc/TermsStatus.md)
- - [TermsStatusResponse](doc/TermsStatusResponse.md)
  - [Tokens](doc/Tokens.md)
  - [TokensResponse](doc/TokensResponse.md)
  - [TraceHold](doc/TraceHold.md)
@@ -638,6 +626,3 @@ Authentication schemes defined for the API:
 
 
 ## Author
-
-
-

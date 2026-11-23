@@ -710,7 +710,10 @@ test('BRD-17: 014 to 015 upgrade preserves funded reservations and recorded migr
     '054_journey_confirmation.sql',
   ]);
   await grantRuntime(f.owner, f.role);
-  assert.deepEqual((await f.owner.query('SELECT * FROM app.reservations')).rows, before);
+  assert.deepEqual(
+    (await f.owner.query('SELECT * FROM app.reservations')).rows,
+    before.map((row) => ({ ...row, journey_confirmed: false })),
+  );
   assert.deepEqual(
     (
       await f.owner.query(

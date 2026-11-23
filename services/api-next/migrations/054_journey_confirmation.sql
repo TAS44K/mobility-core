@@ -2,7 +2,6 @@
 -- 'pending' + journey_confirmed means Ops still needs to allocate a bus seat.
 -- 'reserved' retains its existing meaning: a seat allocated on one bus run.
 ALTER TABLE app.reservations ADD COLUMN journey_confirmed boolean NOT NULL DEFAULT false;
-UPDATE app.reservations SET journey_confirmed=true WHERE status='reserved';
 CREATE INDEX confirmed_journeys_waiting ON app.reservations(schedule_id,service_date,created_at,id)
  WHERE status='pending' AND journey_confirmed;
 CREATE INDEX reservations_confirmed_demand ON app.reservations(trip_id)

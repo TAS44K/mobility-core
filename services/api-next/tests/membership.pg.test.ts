@@ -1342,3 +1342,119 @@ test('JOURNEY-03: two waiting riders racing for one allocated seat retain both c
   assert.equal(rows.filter((r) => r.status === 'reserved').length, 1);
   assert.equal(rows.filter((r) => r.status === 'pending' && r.journey_confirmed).length, 1);
 });
+
+test('JOURNEY-05: waiting demand survives cancellation of only one bus run', async (t) => {
+  const f = await fixture(t);
+  await f.buy();
+  await f.buy(f.other);
+  const first = await f.trip(1);
+  await f.reserve();
+  const waiting = await f.reserve(f.other);
+  const second = (
+    await f.owner.query(
+      `INSERT INTO app.trips(schedule_id,departure_id,pattern_version_id,service_date,scheduled_at,run_number,vehicle_id)
+    SELECT schedule_id,departure_id,pattern_version_id,service_date,scheduled_at,2,vehicle_id FROM app.trips WHERE id=$1 RETURNING *`,
+      [first.id],
+    )
+  ).rows[0];
+  const c = await f.owner.connect();
+  try {
+    await c.query('BEGIN');
+    await c.query('SELECT id FROM app.trips WHERE id=$1 FOR UPDATE', [first.id]);
+    await f.membership.coordinateReservations(c, {
+      operation: 'cancelTrip',
+      before: first,
+      input: { reason: 'This bus is unavailable' },
+    } as any);
+    await c.query("UPDATE app.trips SET status='cancelled' WHERE id=$1", [first.id]);
+    await c.query('COMMIT');
+  } catch (e) {
+    await c.query('ROLLBACK');
+    throw e;
+  } finally {
+    c.release();
+  }
+  const row = (
+    await f.owner.query('SELECT status,journey_confirmed FROM app.reservations WHERE id=$1', [
+      waiting.reservation.id,
+    ])
+  ).rows[0];
+  assert.equal(row.status, 'pending', JSON.stringify(row));
+  await f.command(
+    'allocateReservation',
+    { tripId: second.id },
+    waiting.reservation.id,
+    undefined,
+    f.admin,
+  );
+});
+
+test('JOURNEY-06: waiting detail does not identify a full bus as assigned', async (t) => {
+  const f = await httpFixture(t);
+  await f.buy();
+  await f.buy(f.other);
+  const bus = await f.trip(1);
+  await f.reserve();
+  const waiting = await f.reserve(f.other);
+  const detail = await f.get(`/v1/me/reservations/${waiting.reservation.id}`, f.otherHeaders);
+  assert.equal(detail.data.reservation.status, 'pending');
+  assert.equal(
+    detail.data.trip.vehiclePlate,
+    null,
+    `Waiting rider was given full bus ${detail.data.trip.vehiclePlate}`,
+  );
+});
+
+test('JOURNEY-07: opposing bus switches lock runs in a common order', async (t) => {
+  const f = await fixture(t);
+  await f.buy();
+  await f.buy(f.other);
+  const first = await f.trip(1);
+  await f.reserve();
+  const vehicle = (
+    await f.owner.query(
+      "INSERT INTO app.vehicles(plate,capacity) VALUES ('LOCK-ORDER-BUS',1) RETURNING id",
+    )
+  ).rows[0].id;
+  const second = (
+    await f.owner.query(
+      `INSERT INTO app.trips(schedule_id,departure_id,pattern_version_id,service_date,scheduled_at,run_number,vehicle_id)
+    SELECT schedule_id,departure_id,pattern_version_id,service_date,scheduled_at,2,$2 FROM app.trips WHERE id=$1 RETURNING *`,
+      [first.id, vehicle],
+    )
+  ).rows[0];
+  await f.command(
+    'decideReservation',
+    { travelDate: '2026-01-02', direction: 'outbound', decision: 'confirm', tripId: second.id },
+    undefined,
+    undefined,
+    f.other,
+  );
+  const blocker = await f.owner.connect();
+  await blocker.query('BEGIN');
+  await blocker.query('SELECT id FROM app.trips WHERE id=$1 FOR UPDATE', [
+    [first.id, second.id].sort()[0],
+  ]);
+  const results = Promise.allSettled(
+    [
+      [f.actor, second.id],
+      [f.other, first.id],
+    ].map(([actor, tripId]) =>
+      f.command(
+        'decideReservation',
+        { travelDate: '2026-01-02', direction: 'outbound', decision: 'confirm', tripId } as Body,
+        undefined,
+        undefined,
+        actor as Actor,
+      ),
+    ),
+  );
+  try {
+    await f.waiters(2);
+  } finally {
+    await blocker.query('COMMIT');
+    blocker.release();
+  }
+  const done = await results;
+  assert.equal(done.filter((r) => r.status === 'fulfilled').length, 2, JSON.stringify(done));
+});

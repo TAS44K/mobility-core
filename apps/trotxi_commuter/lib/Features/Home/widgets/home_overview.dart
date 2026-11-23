@@ -185,7 +185,10 @@ class HomeUpcoming extends ConsumerWidget {
     final date = reservation?.travelDate.toDateTime();
     final scheduled = detail?.trip?.scheduledAt.toUtc();
     final cancelled =
-        detail?.trip?.status == wire.ReservationDetailTripStatusEnum.cancelled;
+        detail?.trip?.status ==
+            wire.ReservationDetailTripStatusEnum.cancelled &&
+        !(reservation?.status == wire.ReservationStatusEnum.pending &&
+            reservation?.journeyConfirmed == true);
     final pending =
         reservation?.status == wire.ReservationStatusEnum.pending &&
         reservation?.journeyConfirmed != true;

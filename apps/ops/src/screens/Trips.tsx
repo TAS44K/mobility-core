@@ -407,7 +407,9 @@ export function Trips() {
                   return (
                     <tr key={trip.id} className={selected?.id === trip.id ? 'selected-row' : ''}>
                       <td>
-                        <strong>{trip.serviceDate}</strong>
+                        <strong>
+                          {trip.serviceDate} · Bus run {trip.runNumber ?? 1}
+                        </strong>
                         <div className="muted">{when(trip.scheduledAt)}</div>
                       </td>
                       <td>{trip.direction}</td>
@@ -437,7 +439,8 @@ export function Trips() {
             <div>
               <span className="eyebrow">Trip detail</span>
               <h2>
-                {selected.direction} · {when(selected.scheduledAt)}
+                {selected.direction} · {when(selected.scheduledAt)} · Bus run{' '}
+                {selected.runNumber ?? 1}
               </h2>
             </div>
             <Button appearance="subtle" onClick={() => setSelected(null)}>

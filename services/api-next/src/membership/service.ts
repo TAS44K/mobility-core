@@ -367,7 +367,7 @@ export class MembershipService {
           'Riders have already boarded this trip. Start and complete it instead of cancelling.',
         );
       await c.query(
-        "UPDATE app.reservations SET status='operator_cancelled' WHERE trip_id=$1 AND status IN ('reserved','pending','unseated')",
+        "UPDATE app.reservations SET status='operator_cancelled' WHERE trip_id=$1 AND (status IN ('reserved','unseated') OR (status='pending' AND NOT journey_confirmed))",
         [t.id],
       );
       return;
@@ -995,10 +995,12 @@ export class MembershipService {
     ).rows[0];
     if (old && ['boarded', 'no_show'].includes(old.status))
       fail(409, 'reservation_terminal', 'This service has already settled.');
-    if (mode === 'allocation' && old?.trip_id && input.tripId) {
+    if (old?.trip_id && input.tripId) {
       await c.query('SELECT id FROM app.trips WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE', [
         [old.trip_id, id(input.tripId)],
       ]);
+    }
+    if (mode === 'allocation' && old?.trip_id) {
       const current = (
         await c.query(
           'SELECT status,journey_confirmed FROM app.reservations WHERE id=$1 FOR UPDATE',
@@ -1012,7 +1014,11 @@ export class MembershipService {
           'This journey is no longer waiting for allocation. Refresh the manifest.',
         );
     }
-    if (old?.trip_id && mode !== 'allocation') {
+    if (
+      old?.trip_id &&
+      mode !== 'allocation' &&
+      !(old.status === 'pending' && old.journey_confirmed)
+    ) {
       const trip = (await c.query('SELECT * FROM app.trips WHERE id=$1 FOR UPDATE', [old.trip_id]))
         .rows[0];
       if (trip.status !== 'scheduled' || trip.scheduled_at <= now)
@@ -1068,7 +1074,11 @@ export class MembershipService {
         [
           leg.schedule_id,
           day,
-          input.tripId ? id(input.tripId) : (old?.trip_id ?? null),
+          input.tripId
+            ? id(input.tripId)
+            : old?.status === 'pending' && old?.journey_confirmed
+              ? null
+              : (old?.trip_id ?? null),
           'scheduled',
         ],
       )
@@ -1429,8 +1439,14 @@ export class MembershipService {
                       id: row.detail_trip_id,
                       scheduledAt: iso(row.trip_scheduled_at),
                       status: row.trip_status,
-                      vehicleLabel: row.vehicle_label,
-                      vehiclePlate: row.vehicle_plate,
+                      vehicleLabel:
+                        row.status === 'pending' && row.journey_confirmed
+                          ? null
+                          : row.vehicle_label,
+                      vehiclePlate:
+                        row.status === 'pending' && row.journey_confirmed
+                          ? null
+                          : row.vehicle_plate,
                     },
               pickupStop: stop('pickup'),
               dropoffStop: stop('dropoff'),

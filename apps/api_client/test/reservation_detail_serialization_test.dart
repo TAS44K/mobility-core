@@ -16,6 +16,30 @@ void main() {
     'version': 1,
   };
 
+  test('journey intent and additional bus runs survive serialization', () {
+    final intent = standardSerializers.deserializeWith(Reservation.serializer, {
+      ...reservation,
+      'status': 'pending',
+      'journeyConfirmed': true,
+    })!;
+    expect(intent.journeyConfirmed, true);
+    expect(intent.status, ReservationStatusEnum.pending);
+    final trip = standardSerializers.deserializeWith(Trip.serializer, {
+      'id': 'bus-2',
+      'departureId': 'departure',
+      'serviceDate': '2030-01-01',
+      'runNumber': 2,
+      'routeId': 'route',
+      'patternId': 'pattern',
+      'patternVersionId': 'version',
+      'direction': 'outbound',
+      'scheduledAt': '2030-01-01T06:00:00Z',
+      'status': 'scheduled',
+      'vehicleLabel': null,
+    })!;
+    expect(trip.runNumber, 2);
+  });
+
   test('assigned reservation detail exposes the trip and stop snapshots', () {
     final detail = standardSerializers.deserializeWith(
       ReservationDetailResponse.serializer,
