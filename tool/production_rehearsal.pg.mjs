@@ -188,6 +188,18 @@ test('fresh production install, restricted grants and repeat install preserve da
       )
     ).rows[0].id;
     await owner.query("UPDATE app.ops_invitations SET user_id=$1,state='claimed'", [pending]);
+    const session = (
+      await owner.query(
+        `INSERT INTO app.auth_sessions(user_id,expires_at)
+      VALUES($1,clock_timestamp()+interval '1 hour') RETURNING id`,
+        [pending],
+      )
+    ).rows[0].id;
+    await owner.query(
+      `INSERT INTO app.admin_passkey_challenges(session_id,user_id,purpose,challenge,expires_at)
+      VALUES($1,$2,'registration',$3,clock_timestamp()+interval '4 minutes')`,
+      [session, pending, randomBytes(32).toString('hex')],
+    );
     await createFirstOperator(
       owner,
       config.maintenanceUserId,
@@ -203,6 +215,24 @@ test('fresh production install, restricted grants and repeat install preserve da
       pending,
     );
     assert.equal((await owner.query('SELECT count(*)::int AS n FROM app.users')).rows[0].n, 2);
+    assert.equal(
+      (
+        await owner.query(
+          'SELECT revoked_at IS NOT NULL AS revoked FROM app.auth_sessions WHERE id=$1',
+          [session],
+        )
+      ).rows[0].revoked,
+      true,
+    );
+    assert.equal(
+      (
+        await owner.query(
+          'SELECT consumed_at IS NOT NULL AS consumed FROM app.admin_passkey_challenges WHERE session_id=$1',
+          [session],
+        )
+      ).rows[0].consumed,
+      true,
+    );
     await owner.query(
       "INSERT INTO app.users(role,display_name) VALUES('admin','Existing unrelated admin')",
     );

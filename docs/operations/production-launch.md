@@ -200,7 +200,9 @@ If the first invitation expires or its private file is lost, use
 `--reissue-first-operator` in place of `--create-first-operator`, with the same
 owner file and a new private invitation output path. This rotates only the one
 initial unaccepted invitation. It supports resuming its pending account without
-replacing Google identity or passkeys. It refuses a different email, an accepted
+replacing Google identity or registered passkeys. Existing setup sessions and
+pending challenges are revoked/consumed so extending the invitation cannot
+revive an old sign-in. It refuses a different email, an accepted
 setup, another administrator or an existing bootstrap. No invitation/history row
 is deleted and the old token stops working.
 

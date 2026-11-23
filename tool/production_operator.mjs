@@ -49,6 +49,17 @@ export async function createFirstOperator(
           )
         ).rowCount;
         if (target !== 1) throw new Error('The existing setup cannot be safely resumed.');
+        // Extending the invitation must not revive an old pending setup session.
+        // Keep the Google identity and registered passkeys, but require a fresh
+        // sign-in with the new private invitation and fresh challenges.
+        await c.query(
+          'UPDATE app.auth_sessions SET revoked_at=COALESCE(revoked_at,clock_timestamp()) WHERE user_id=$1',
+          [prior.user_id],
+        );
+        await c.query(
+          'UPDATE app.admin_passkey_challenges SET consumed_at=COALESCE(consumed_at,clock_timestamp()) WHERE user_id=$1',
+          [prior.user_id],
+        );
       }
     }
     const forbidden = await c.query(
