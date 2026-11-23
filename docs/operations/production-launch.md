@@ -38,6 +38,16 @@ inventory of credential purpose, environment, owner, scope and rotation date,
 with recovery copies in the approved vault. Never put secret values in that
 inventory's repository copy, a PR or chat.
 
+For shared provider accounts, review staging key scopes too: staging credentials
+must not have account-wide access to future production resources. Shared account
+quotas can still affect both environments, so review usage limits separately from
+key isolation. If those boundaries cannot be enforced, use separate provider
+workspaces/accounts before connecting production.
+
+The current R2 adapters use the standard account endpoint. Choose standard
+buckets; jurisdiction-locked buckets require a matching endpoint change and
+review before use. This is separate from an ordinary bucket location hint.
+
 ## Current release approval limitation
 
 On 23 November 2026 the repository was private. GitHub returned HTTP 422 when
