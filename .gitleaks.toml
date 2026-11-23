@@ -77,3 +77,13 @@ condition = "AND"
 paths = ['''^apps/trotxi_(commuter|driver)/config/staging\.json$''']
 regexTarget = "line"
 regexes = ['''^\s*"FIREBASE_(ANDROID|IOS)_API_KEY":\s*"AIza[0-9A-Za-z_-]{35}",?\s*$''']
+
+# A public Render resource identifier, used to reject staging as a release target.
+# This includes the original test commit scanned by full-history CI. It is not
+# an API credential; keep the exception bound to this value, rule and test path.
+[[rules.allowlists]]
+description = "Public staging Render service ID in production rejection test"
+condition = "AND"
+paths = ['''^tool/tests/test_mobile_production_launch\.py$''']
+regexTarget = "secret"
+regexes = ['''^srv-d8suhkn7f7vs73bigd40$''']
