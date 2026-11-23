@@ -274,7 +274,7 @@ void main() {
     'a before-start refusal saved by an older build is dropped on load; others stay',
     () async {
       final storage = MemorySessionStorage();
-      final clock = () => DateTime.utc(2026, 9, 19, 9);
+      DateTime clock() => DateTime.utc(2026, 9, 19, 9);
       final queue = PositionQueue(storage: storage, now: clock);
       await queue.bind('driver-a');
       await queue.add(fix('pre-start', '2026-09-19T08:00:00Z'));
