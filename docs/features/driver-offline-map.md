@@ -62,9 +62,9 @@ flutter drive --driver=test_driver/offline_map_driver.dart --target=integration_
 
 The native test queries actual rendered roads and label features in both themes
 and saves native screenshots and feature counts in
-`release-artifacts/offline-maps/<platform>/`. Android captures the map SDK view;
-iOS captures the application view because its separate snapshotter rejects this
-local source. The tested application map itself uses local tiles on both platforms.
+`release-artifacts/offline-maps/<platform>/`. The screenshots capture the displayed
+application view because the plugin's separate snapshotter cannot replay an
+inline style. The tested application map itself uses local tiles on both platforms.
 A background-only map fails. Android additionally sets native MapLibre networking
 off for the test and restores it afterward. That connectivity override is not
 implemented by this plugin on iOS; its test verifies native rendering with local

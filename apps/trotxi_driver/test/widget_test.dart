@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -81,7 +82,26 @@ void main() {
       final controller = tester
           .element(find.byType(AuthGate))
           .read<ConfigController>();
-      await tester.runAsync(controller.prepareOfflineMap);
+      await tester.runAsync(() async {
+        bool ready() =>
+            controller
+                .mapStyleFor([const LatLng(5.67, -.16)])
+                .lightUrl
+                ?.startsWith('{') ==
+            true;
+        if (ready()) return;
+        final prepared = Completer<void>();
+        void changed() {
+          if (ready() && !prepared.isCompleted) prepared.complete();
+        }
+
+        controller.addListener(changed);
+        try {
+          await prepared.future.timeout(const Duration(seconds: 5));
+        } finally {
+          controller.removeListener(changed);
+        }
+      });
       await tester.pump();
       expect(
         controller.mapStyleFor([const LatLng(5.67, -.16)]).lightUrl,

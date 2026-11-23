@@ -316,7 +316,10 @@ class _RunMapState extends State<RunMap> {
                   shape?.stops.firstOrNull?.position ??
                   const LatLng(5.6037, -0.187),
               interactive: false,
+              // A new native map resets its camera when the bundle becomes
+              // ready or the theme changes. Frame the corridor again.
               onMapReady: (controller) {
+                _framed = false;
                 _mapEpoch++;
                 _controller = controller;
               },
