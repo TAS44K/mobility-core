@@ -144,7 +144,9 @@ class _Accepted extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.space4),
           Text(
-            data?.currentStopName == null
+            result.outcome == BoardingOutcome.alreadyBoarded
+                ? 'Boarding already recorded on this run'
+                : data?.currentStopName == null
                 ? 'Boarded on ${run.routeName}'
                 : 'Boarded at ${data!.currentStopName} · Stop '
                       '${data!.currentStopNumber} of ${data!.stops.length}',

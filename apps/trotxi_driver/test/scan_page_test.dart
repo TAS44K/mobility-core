@@ -21,6 +21,15 @@ class _Trips implements TripsRepository {
   Future<List<ManifestRider>> manifest(String runId) async {
     manifestReads++;
     return [
+      const ManifestRider(
+        reservationId: 'another-reservation',
+        name: 'Kojo Mensah',
+        avatarUrl: null,
+        boarded: false,
+        direction: 'morning',
+        source: 'confirmation',
+        noShow: false,
+      ),
       ManifestRider(
         reservationId: 'reservation-1',
         name: 'Ama Owusu',
@@ -78,6 +87,17 @@ class _Trips implements TripsRepository {
 }
 
 void main() {
+  setUpAll(() async {
+    const output = String.fromEnvironment('BOARDING_OUTPUT');
+    if (output.isNotEmpty) {
+      await (FontLoader(
+        'Inter',
+      )..addFont(rootBundle.load('assets/fonts/Inter.ttf'))).load();
+      await (FontLoader(
+        'MaterialIcons',
+      )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
+    }
+  });
   testWidgets('decoded QR boards its rider and refreshes the manifest', (
     tester,
   ) async {
@@ -173,9 +193,6 @@ void main() {
         expect(find.byType(BoardByCodePage), findsOneWidget);
         const output = String.fromEnvironment('BOARDING_OUTPUT');
         if (output.isNotEmpty && outcome == BoardingOutcome.ok) {
-          await (FontLoader(
-            'Inter',
-          )..addFont(rootBundle.load('assets/fonts/Inter.ttf'))).load();
           await tester.pumpAndSettle();
           await expectLater(
             find.byType(BoardByCodePage),

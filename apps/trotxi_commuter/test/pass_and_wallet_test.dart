@@ -11,6 +11,17 @@ import 'package:trotxi_commuter/core/config/theme/app_theme.dart';
 import 'replacement_fixture.dart';
 
 void main() {
+  setUpAll(() async {
+    const output = String.fromEnvironment('BOARDING_OUTPUT');
+    if (output.isNotEmpty) {
+      await (FontLoader(
+        'Inter',
+      )..addFont(rootBundle.load('assets/fonts/Inter.ttf'))).load();
+      await (FontLoader(
+        'MaterialIcons',
+      )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
+    }
+  });
   late Fixture f;
   late DateTime now;
   late bool offline;
@@ -145,9 +156,6 @@ void main() {
         expect(find.text('Z 7 Y X').hitTestable(), findsOneWidget);
         const output = String.fromEnvironment('BOARDING_OUTPUT');
         if (output.isNotEmpty) {
-          await (FontLoader(
-            'Inter',
-          )..addFont(rootBundle.load('assets/fonts/Inter.ttf'))).load();
           await tester.pumpAndSettle();
           await expectLater(
             find.byType(PassTab),

@@ -145,6 +145,8 @@ void main() {
     await tester.pump();
 
     expect(find.text('ALREADY BOARDED'), findsOneWidget);
+    expect(find.text('Boarding already recorded on this run'), findsOneWidget);
+    expect(find.textContaining('Boarded at'), findsNothing);
     expect(find.text('Ama Owusu'), findsOneWidget);
     expect(find.text('None deducted'), findsOneWidget);
   });
