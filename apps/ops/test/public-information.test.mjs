@@ -29,6 +29,7 @@ describe('public legal and account-information pages', () => {
       expect(doc.querySelector('a[href="./privacy"]')).not.toBeNull();
       expect(doc.querySelector('a[href="./delete-account"]')).not.toBeNull();
       expect(doc.querySelector('a[href="./terms"]')).not.toBeNull();
+      expect(doc.querySelector('a[href="./driver-terms"]')).not.toBeNull();
       for (const link of doc.querySelectorAll('a[href^="./"]')) {
         const href = link.getAttribute('href');
         for (const path of [
@@ -42,9 +43,13 @@ describe('public legal and account-information pages', () => {
         ]) {
           const target = new URL(href, `https://example.com${path}`);
           expect(target.origin).toBe('https://example.com');
-          expect(['/terms', '/driver-terms', '/privacy', '/delete-account']).toContain(
-            target.pathname,
-          );
+          expect([
+            '/terms',
+            '/driver-terms',
+            '/privacy',
+            '/delete-account',
+            '/terms-2026-10-14.html',
+          ]).toContain(target.pathname);
         }
       }
     });
@@ -71,11 +76,11 @@ describe('public legal and account-information pages', () => {
     const apiTerms = readFileSync('../../services/api-next/src/auth/terms.ts', 'utf8');
     const contract = readFileSync('../../docs/design/contracts/target-contract.mjs', 'utf8');
     const compactContract = contract.replace(/\s+/g, '');
-    expect(html).toContain('Version 2026-10-14');
-    expect(sharedLinks).toContain("currentTermsVersion = '2026-10-14'");
-    expect(apiTerms).toContain("currentCommuterTermsVersion = '2026-10-14'");
+    expect(html).toContain('Version 2026-11-22');
+    expect(sharedLinks).toContain("currentTermsVersion = '2026-11-22'");
+    expect(apiTerms).toContain("currentCommuterTermsVersion = '2026-11-22'");
     expect(
-      compactContract.match(/termsVersion:z\.string\(\)\.regex\(\/\^2026-10-14\$\/\)/g),
+      compactContract.match(/termsVersion:z\.string\(\)\.regex\(\/\^2026-11-22\$\/\)/g),
     ).toHaveLength(4);
     expect(html).toContain('separate from these Terms');
     expect(html).toContain('weekly, biweekly or monthly');
@@ -87,6 +92,32 @@ describe('public legal and account-information pages', () => {
     const version = apiTerms.match(/currentDriverTermsVersion = '([0-9-]+)'/)?.[1];
     expect(version).toBeTruthy();
     expect(html).toContain(`Version ${version}`);
+  });
+  it('preserves the terms previously accepted and resolves every page fragment', () => {
+    const current = readFileSync('public/terms.html', 'utf8');
+    const previous = readFileSync('public/terms-2026-10-14.html', 'utf8');
+    expect(previous).toContain('Version 2026-10-14');
+    expect(current).toContain('./terms-2026-10-14.html');
+    expect(current).not.toContain('currently shown as expiring');
+    expect(current).toContain('before a bus is assigned');
+    expect(current).toContain('without allocation');
+    expect(current).not.toBe(previous);
+    for (const page of ['terms', 'driver-terms', 'privacy', 'delete-account']) {
+      const doc = new DOMParser().parseFromString(
+        readFileSync(`public/${page}.html`, 'utf8'),
+        'text/html',
+      );
+      for (const link of doc.querySelectorAll('a[href]')) {
+        const url = new URL(link.getAttribute('href'), `https://www.trotxi.com/${page}`);
+        if (url.origin !== 'https://www.trotxi.com' || !url.hash) continue;
+        const name = url.pathname.slice(1).replace(/\.html$/, '');
+        const target = new DOMParser().parseFromString(
+          readFileSync(`public/${name}.html`, 'utf8'),
+          'text/html',
+        );
+        expect(target.getElementById(url.hash.slice(1)), url.href).not.toBeNull();
+      }
+    }
   });
   it('does not promise automatic deletion or universal retention', () => {
     const html = readFileSync('public/delete-account.html', 'utf8');

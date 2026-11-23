@@ -82,7 +82,7 @@ void main() {
           'lastName': 'Mensah',
           'otherNames': 'Akua',
           'acceptedTerms': true,
-          'termsVersion': '2026-10-14',
+          'termsVersion': '2026-11-22',
         });
         return jsonResponse({
           'data': {'message': 'Check your inbox.'},

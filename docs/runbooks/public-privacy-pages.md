@@ -6,12 +6,13 @@ them into its deployment; they do not require Ops access or JavaScript.
 - `/privacy`
 - `/delete-account`
 - `/terms`
+- `/driver-terms`
 
 Render rewrites these clean public paths to the static `.html` files before
 the Ops SPA fallback. The `.html` URLs remain working compatibility links.
 Ops staging is Blueprint-managed: confirm its Blueprint sync applies these
 rules when the change merges, then check both clean URLs after deployment.
-For a service that is not Blueprint-managed, add the same three
+For a service that is not Blueprint-managed, add the same four
 rewrite rules in Render's Redirects/Rewrites settings; deploying files alone
 does not apply `render.yaml` settings.
 
@@ -20,30 +21,55 @@ No new hosting service, environment variable or secret is required.
 
 ## Company website publication (#274 and #275)
 
-The target public addresses are `https://www.trotxi.com/terms`,
+Use the existing company website and domain. The public addresses are
+`https://www.trotxi.com/terms`, `https://www.trotxi.com/driver-terms`,
 `https://www.trotxi.com/privacy` and `https://www.trotxi.com/delete-account`.
-All three returned HTTP 404 during this implementation. The company Sites
-project was not available to the connected account. This is a publishing blocker,
-not a reason to change the apps to dead links or mark the issues complete.
+Owning the domain does not publish these paths: the website publisher must
+serve the legal files at them. Do not replace the website's DNS records to
+publish four pages or point the whole site at the staging Ops dashboard.
 
-The website owner must publish these repository files together, without a login
-wall, challenge requiring an account, analytics additions or an Ops SPA fallback:
+The current revision updates journey confirmation before vehicle allocation,
+unallocated holds, no-shows, offers and Ride Credit, ratings, saved-card
+information, diagnostics, data rights and deletion. Rider Terms are version
+`2026-11-22`; Driver Terms remain `2026-10-22`. The existing acceptance rows
+are not rewritten. The exact previous Rider Terms are retained at
+`/terms-2026-10-14.html` so their acceptance records still identify readable text.
+
+Publish these files together, without a login wall, an account challenge,
+analytics additions or an Ops SPA fallback:
 
 - `apps/ops/public/terms.html` at `/terms`
+- `apps/ops/public/driver-terms.html` at `/driver-terms`
 - `apps/ops/public/privacy.html` at `/privacy`
 - `apps/ops/public/delete-account.html` at `/delete-account`
+- `apps/ops/public/terms-2026-10-14.html` at `/terms-2026-10-14.html`
 - `apps/ops/public/legal.css` at `/legal.css`
 - `apps/ops/public/trotxi-wordmark-light.png` and `trotxi-wordmark-dark.png` at the root
 
-Preserve the HTML, accessible headings, relative links and `privacy#choices`
-anchor. Add Terms, Privacy and Account deletion links to the company website
-footer. Keep the Terms version `2026-10-14`: it matches
-`TrotxiPublicInformation.currentTermsVersion` and the signup acceptance record.
-The existing Terms apply to commuters. The driver app labels the link
-**Commuter terms**; it does not claim those Terms replace a driver/operator
-agreement or record driver acceptance of them.
+Keep clean paths without a trailing slash, or redirect trailing-slash requests
+to their clean counterparts before serving HTML, so relative links resolve.
+Add Rider Terms, Driver Terms, Privacy and Account deletion to the website footer.
+The HTML includes the company canonical addresses; staging continues to serve
+the same files for testing. Preserve accessible headings, all contents anchors,
+`privacy#drivers`, `privacy#choices` and `delete-account#contact`.
 
-After publication, verify all three URLs return their actual page (not just a
+### Coordinating the revised Rider Terms
+
+Do not publish revised contractual text under the old acceptance version.
+This source revision changes the API's current Rider Terms version, four signup
+validators, the shared app signup constant and their generated contracts together.
+Existing users are asked to accept the new version through the terms gate. Driver
+acceptance stays separate. Do not mutate existing acceptance rows in the database.
+
+The new signup contract rejects the former signup version. Prepare and distribute
+compatible commuter builds with the revised constant, and coordinate publication
+of the approved text with backend and app rollout. Older installed builds cannot
+register new accounts against the revised validator until updated. Do not activate
+this change in a shared environment as an incidental static-page deployment.
+The server and source must not claim the November text is approved or live merely
+because it has been drafted here. Publication and activation require owner approval.
+
+After publication, verify all four URLs return their actual page (not just a
 200 homepage), the stylesheet/logos load, links work at narrow widths and 200%
 zoom, keyboard focus is visible, and the mailbox can be copied without a mail
 app. Verify the page titles and Terms version in an unauthenticated browser.
@@ -54,10 +80,10 @@ deletion URL field. A source change does not update either store console.
 
 ## App navigation coverage
 
-| App      | Signed out                                                       | Signed in                                                                        |
-| -------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Commuter | Welcome: Terms, Privacy, deletion                                | Help and support: Terms, Privacy, privacy choices, deletion                      |
-| Driver   | Sign in: commuter Terms and Privacy; Can't sign in: deletion too | Profile > Driver information: commuter Terms, Privacy, privacy choices, deletion |
+| App      | Signed out                                                     | Signed in                                                                      |
+| -------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Commuter | Welcome: Terms, Privacy, deletion                              | Help and support: Terms, Privacy, privacy choices, deletion                    |
+| Driver   | Sign in: Driver Terms and Privacy; Can't sign in: deletion too | Profile > Driver information: Driver Terms, Privacy, privacy choices, deletion |
 
 Link widgets retain a selectable URL when the external browser returns failure
 or throws. Labels describe external opening, touch targets are at least 48
@@ -144,9 +170,10 @@ production credentials or private mailbox destinations to this repository.
 
 ## Before store publication
 
-- Verify incoming request delivery and all three deployed public URLs without login.
+- Verify incoming request delivery and all four deployed public URLs without login.
 - Confirm the legal operator/data-controller identity and postal address.
 - Add and verify a monitored company phone number before publishing the Terms.
+- Approve the revised Rider Terms and confirm the coordinated acceptance-version rollout.
 - Have Ghanaian counsel approve the Terms version linked from signup.
 - Review legal bases, international transfers and retained-record durations.
 - Confirm disclosures against the deployed SDKs and store data declarations.

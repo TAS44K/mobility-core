@@ -1,7 +1,7 @@
 import type { PoolClient } from 'pg';
 import { fail } from '../transport/errors.js';
 
-export const currentCommuterTermsVersion = '2026-10-14';
+export const currentCommuterTermsVersion = '2026-11-22';
 export const currentDriverTermsVersion = '2026-10-22';
 
 /** Each app has its own terms. Publishing a version means changing it here. */

@@ -261,7 +261,7 @@ test('PHONE-PASSWORD-01: phone proof completes named signup, contact proof enabl
       {
         ...registration,
         acceptedTerms: true,
-        termsVersion: '2026-10-14',
+        termsVersion: '2026-11-22',
       },
       temporary.accessToken,
     ),
@@ -295,7 +295,7 @@ test('PHONE-PASSWORD-01: phone proof completes named signup, contact proof enabl
         [signed.account.id],
       )
     ).rows,
-    [{ terms_version: '2026-10-14', channel: 'commuter_phone_signup' }],
+    [{ terms_version: '2026-11-22', channel: 'commuter_phone_signup' }],
   );
   const fixture = await f.owner.connect();
   try {
@@ -392,7 +392,7 @@ test('PHONE-PASSWORD-01: phone proof completes named signup, contact proof enabl
         email: 'ama@outlook.com',
         password: emailPassword,
         acceptedTerms: true,
-        termsVersion: '2026-10-14',
+        termsVersion: '2026-11-22',
       },
       replacement.accessToken,
     ),
@@ -1223,7 +1223,7 @@ const data = (response: { statusCode: number; body: string; json(): any }, statu
   assert.equal(response.statusCode, status, response.body);
   return status === 204 ? undefined : response.json().data;
 };
-const termsAcceptance = { acceptedTerms: true, termsVersion: '2026-10-14' } as const;
+const termsAcceptance = { acceptedTerms: true, termsVersion: '2026-11-22' } as const;
 
 test('AUTH-01 / ID-01–02: concurrent first social sign-ins share identity, no orphan user, no email linking', async (t) => {
   const f = await setup(t),
@@ -2574,7 +2574,7 @@ const emailRegistration = {
   otherNames: 'Akua',
   lastName: 'Mensah',
   acceptedTerms: true,
-  termsVersion: '2026-10-14',
+  termsVersion: '2026-11-22',
 };
 async function emailToken(f: Awaited<ReturnType<typeof setup>>) {
   await f.emailDelivered();
@@ -2711,7 +2711,7 @@ test('EMAIL-01 any email domain, full names, proof before password, no automatic
         [emailRegistration.email],
       )
     ).rows,
-    [{ terms_version: '2026-10-14', channel: 'commuter_email_signup' }],
+    [{ terms_version: '2026-11-22', channel: 'commuter_email_signup' }],
   );
   data(await f.request('POST', '/v1/auth/email/complete', { token, password: emailPassword }), 204);
   assert.equal(
@@ -3166,6 +3166,45 @@ test('TERMS-01: drivers accept their own terms and everyone re-accepts a newly p
     acceptedVersion: currentCommuterTermsVersion,
     acceptanceRequired: false,
   });
+
+  // An earlier acceptance remains evidence of that text, not acceptance of the revision.
+  const historicalId = randomUUID();
+  await f.owner.query("INSERT INTO app.users(id,role) VALUES ($1,'commuter')", [historicalId]);
+  await f.owner.query(
+    "INSERT INTO app.auth_identities(user_id,provider,subject) VALUES($1,'google','terms-legacy-rider')",
+    [historicalId],
+  );
+  await f.owner.query(
+    `INSERT INTO app.terms_acceptances(user_id,audience,terms_version,channel)
+     VALUES($1,'commuter','2026-10-14','commuter_app')`,
+    [historicalId],
+  );
+  const historicalRider = await f.sign('terms-legacy-rider');
+  assert.deepEqual(
+    data(await f.request('GET', '/v1/me/terms', undefined, historicalRider.accessToken)),
+    {
+      audience: 'commuter',
+      currentVersion: currentCommuterTermsVersion,
+      acceptedVersion: '2026-10-14',
+      acceptanceRequired: true,
+    },
+  );
+  const reaccept = await f.request(
+    'POST',
+    '/v1/me/terms',
+    { acceptedTerms: true, termsVersion: currentCommuterTermsVersion },
+    historicalRider.accessToken,
+  );
+  assert.equal(data(reaccept).acceptanceRequired, false);
+  assert.deepEqual(
+    (
+      await f.owner.query(
+        'SELECT terms_version FROM app.terms_acceptances WHERE user_id=$1 ORDER BY terms_version',
+        [historicalId],
+      )
+    ).rows.map((row) => row.terms_version),
+    ['2026-10-14', currentCommuterTermsVersion],
+  );
 
   const driverHeaders = { 'x-trotxi-client': 'driver' };
   const driver = data(
