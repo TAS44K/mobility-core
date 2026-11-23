@@ -19,6 +19,13 @@ import {
 } from '../services/api-next/src/db/migrate.ts';
 import { assertMaintenanceIdentity } from '../services/api-next/scripts/maintenance-safety.ts';
 import { createFirstOperator, completeFirstOperator } from './production_operator.mjs';
+import { ErasureJournal } from '../services/api-next/src/account/erasure-journal.ts';
+import {
+  ErasureRecovery,
+  assertErasureRuntime,
+} from '../services/api-next/src/account/erasure-recovery.ts';
+import { R2ErasureJournalStore } from '../services/api-next/src/runtime/erasure-journal-store.ts';
+import { assertRuntimeRole } from '../services/api-next/src/runtime/compose.ts';
 
 const require = createRequire(new URL('../services/api-next/package.json', import.meta.url));
 const { Pool } = require('pg');
@@ -85,16 +92,22 @@ export function databaseConnection(raw, manifest, role) {
   };
 }
 
-export function checkRuntime(manifest, values) {
+export function checkRuntime(manifest, values, { activeProduction = false } = {}) {
   fail(values.NODE_ENV === 'production' && values.DEPLOYMENT_ENVIRONMENT === 'production');
-  fail(values.SCHEDULER_ENABLED === 'false' && values.ALLOW_LIVE_PAYMENTS === 'no');
+  if (!activeProduction)
+    fail(values.SCHEDULER_ENABLED === 'false' && values.ALLOW_LIVE_PAYMENTS === 'no');
+  else
+    fail(
+      ['true', 'false'].includes(values.SCHEDULER_ENABLED) &&
+        ['yes', 'no'].includes(values.ALLOW_LIVE_PAYMENTS),
+    );
   fail(values.AUTH_PROVIDERS === 'google');
   fail(
     values.GOOGLE_CLIENT_ID === manifest.googleClientId && values.OPS_ORIGIN === manifest.opsOrigin,
   );
   fail(values.ACCESS_ISSUER === manifest.realm && values.ACCESS_AUDIENCE === 'trotxi-clients');
   fail(!values.RENDER_SERVICE_ID || values.RENDER_SERVICE_ID === manifest.render.apiServiceId);
-  fail(values.PAYSTACK_SECRET_KEY?.startsWith('sk_test_'));
+  if (!activeProduction) fail(values.PAYSTACK_SECRET_KEY?.startsWith('sk_test_'));
   fail(values.RESEND_API_KEY?.startsWith('re_') && values.MNOTIFY_API_KEY?.trim());
   const config = readConfiguration(values); // Reuse the API's actual key/config checks.
   fail(!config.existingStaging && config.apiDocumentation === 'disabled' && config.erasureJournal);
@@ -207,6 +220,25 @@ export async function installDatabase(manifest, config, values, installerEnv, de
   }
 }
 
+export function productionJournal(config, store) {
+  fail(config.erasureJournal);
+  const settings = config.erasureJournal;
+  return new ErasureJournal(
+    store ?? new R2ErasureJournalStore(settings),
+    settings.namespace,
+    settings.key,
+  );
+}
+
+export async function checkDatabase(pool, config, journal = productionJournal(config)) {
+  await assertMigrationsCurrent(
+    pool,
+    await readMigrations(resolve(root, 'services/api-next/migrations')),
+  );
+  await assertRuntimeRole(pool);
+  await assertErasureRuntime(pool, journal, config.keys.device);
+}
+
 async function main() {
   const { values: args } = parseArgs({
     options: {
@@ -215,17 +247,25 @@ async function main() {
       'install-database': { type: 'boolean', default: false },
       'confirm-database': { type: 'string' },
       'create-first-operator': { type: 'boolean', default: false },
+      'reissue-first-operator': { type: 'boolean', default: false },
       'complete-first-operator': { type: 'boolean', default: false },
       'operator-file': { type: 'string' },
       'invitation-file': { type: 'string' },
+      'initialize-erasure-journal': { type: 'boolean', default: false },
+      'check-database': { type: 'boolean', default: false },
+      mode: { type: 'string', default: 'prepare' },
     },
   });
   fail(args.manifest && args['runtime-file']);
+  fail(['prepare', 'active'].includes(args.mode));
   fail(
     [
       args['install-database'],
       args['create-first-operator'],
+      args['reissue-first-operator'],
       args['complete-first-operator'],
+      args['initialize-erasure-journal'],
+      args['check-database'],
     ].filter(Boolean).length <= 1,
   );
   // Shared public manifest validator accepts no extra credential fields.
@@ -237,12 +277,12 @@ async function main() {
   fail(validation.status === 0);
   const manifest = JSON.parse(await readFile(args.manifest, 'utf8'));
   const values = await privateEnvironment(args['runtime-file']);
-  const config = checkRuntime(manifest, values);
+  const config = checkRuntime(manifest, values, { activeProduction: args.mode === 'active' });
   const result = {
     status: 'configuration_checked',
     networkUsed: false,
-    scheduler: 'disabled',
-    payments: 'test',
+    scheduler: config.schedulerEnabled ? 'enabled' : 'disabled',
+    payments: config.paystack.secretKey.startsWith('sk_live_') ? 'live' : 'test',
   };
   if (args['install-database']) {
     fail(args['confirm-database'] === manifest.database.name);
@@ -251,7 +291,11 @@ async function main() {
       networkUsed: true,
     });
   }
-  if (args['create-first-operator'] || args['complete-first-operator']) {
+  if (
+    args['create-first-operator'] ||
+    args['reissue-first-operator'] ||
+    args['complete-first-operator']
+  ) {
     fail(args['confirm-database'] === manifest.database.name && args['operator-file']);
     const operator = await privateEnvironment(args['operator-file']);
     fail(Object.keys(operator).sort().join(',') === 'email,name');
@@ -259,7 +303,7 @@ async function main() {
       databaseConnection(process.env.MIGRATION_DATABASE_URL, manifest, manifest.database.ownerRole),
     );
     try {
-      if (args['create-first-operator']) {
+      if (args['create-first-operator'] || args['reissue-first-operator']) {
         const path = args['invitation-file'];
         fail(
           path &&
@@ -278,6 +322,7 @@ async function main() {
             operator,
             manifest.opsOrigin,
             (value) => invitation.writeFile(JSON.stringify(value, null, 2)),
+            { reissue: args['reissue-first-operator'] },
           );
         } catch (error) {
           await unlink(path);
@@ -290,6 +335,37 @@ async function main() {
         await completeFirstOperator(pool, operator, manifest.database.name);
         result.status = 'first_operator_completed';
       }
+      result.networkUsed = true;
+    } finally {
+      await pool.end();
+    }
+  }
+  if (args['initialize-erasure-journal']) {
+    fail(args['confirm-database'] === manifest.database.name);
+    const pool = new Pool(
+      databaseConnection(process.env.MIGRATION_DATABASE_URL, manifest, manifest.database.ownerRole),
+    );
+    try {
+      const identity = (
+        await pool.query('SELECT current_database() AS name, current_user AS login')
+      ).rows[0];
+      fail(
+        identity.name === manifest.database.name && identity.login === manifest.database.ownerRole,
+      );
+      await new ErasureRecovery(pool, productionJournal(config), config.keys.device).initialize();
+      result.status = 'erasure_journal_initialized';
+      result.networkUsed = true;
+    } finally {
+      await pool.end();
+    }
+  }
+  if (args['check-database']) {
+    const pool = new Pool(
+      databaseConnection(values.RUNTIME_DATABASE_URL, manifest, manifest.database.runtimeRole),
+    );
+    try {
+      await checkDatabase(pool, config);
+      result.status = 'database_and_journal_checked';
       result.networkUsed = true;
     } finally {
       await pool.end();

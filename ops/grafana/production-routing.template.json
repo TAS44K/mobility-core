@@ -1,0 +1,29 @@
+{
+  "instructions": "Reference routes only. Set an approved contact point name and merge into the existing policy after delivery-test approval. Do not replace unrelated policies or enable production alerts during preparation.",
+  "routes": [
+    {
+      "receiver": "__APPROVED_PRODUCTION_RECEIVER__",
+      "object_matchers": [
+        ["service", "=", "production/trotxi-api"],
+        ["severity", "=", "page"]
+      ],
+      "group_by": ["service", "severity"],
+      "group_wait": "30s",
+      "group_interval": "5m",
+      "repeat_interval": "4h",
+      "continue": false
+    },
+    {
+      "receiver": "__APPROVED_PRODUCTION_RECEIVER__",
+      "object_matchers": [
+        ["service", "=", "production/trotxi-api"],
+        ["severity", "=", "notify"]
+      ],
+      "group_by": ["service", "severity"],
+      "group_wait": "10m",
+      "group_interval": "1h",
+      "repeat_interval": "24h",
+      "continue": false
+    }
+  ]
+}

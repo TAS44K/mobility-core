@@ -2340,6 +2340,47 @@
         "type": "prometheus",
         "uid": "${datasource}"
       }
+    },
+    {
+      "id": 39,
+      "title": "Scheduler groups needing attention",
+      "description": "0 is healthy, 1 is failed or overdue. Empty when API scheduling is disabled or durable audit metrics cannot be read.",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 91 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "clamp_max(max by (group) (trotxi_scheduler_group_failed{job=\"$job\",instance=~\"$instance\"}) + max by (group) (trotxi_scheduler_group_overdue{job=\"$job\",instance=~\"$instance\"}), 1)",
+          "legendFormat": "{{group}}",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": { "defaults": { "min": 0, "max": 1, "unit": "short" }, "overrides": [] },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true } }
+    },
+    {
+      "id": 40,
+      "title": "Last successful scheduler group",
+      "description": "Durable completed/no-work audit, across process restarts. A no-work result proves invocation, not provider delivery.",
+      "type": "table",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 91 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "1000 * (max by (group) (trotxi_scheduler_last_success_timestamp_seconds{job=\"$job\",instance=~\"$instance\"}) > 0)",
+          "format": "table",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "dateTimeAsIso", "noValue": "Not yet run" },
+        "overrides": []
+      },
+      "options": { "showHeader": true }
     }
   ]
 }

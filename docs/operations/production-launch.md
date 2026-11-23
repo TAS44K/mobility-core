@@ -130,6 +130,18 @@ non-human maintenance identity. It never seeds drivers, routes, stops or trips.
 Repeated installation preserves existing data. A partial failure requires review,
 not a reset, password rotation or a blind retry against another database.
 
+The fresh schema must also be bound to its private erasure journal before the API
+can start. After explicit owner approval, run the same backend command with
+`--initialize-erasure-journal --confirm-database EXACT_DATABASE_NAME` instead of
+`--install-database`. This writes the encrypted register to the dedicated R2
+bucket and records its namespace in the database. It is never implicit in the
+offline check or migration installer. A missing previously initialized journal
+must be recovered, not replaced with a new empty register.
+
+Then run the command with `--check-database`. It uses the restricted API login to
+verify the migration inventory, runtime privileges and matching journal writer,
+database and device key. This is a database/R2 read check, not a provider send.
+
 ## First Operations administrator
 
 Use a separate Google account for Operations. Prepare a private `0600` JSON file
@@ -149,6 +161,14 @@ lowercase Google address. Keep the owner connection in the installer process.
    requires the verified Google identity, accepted setup, passkey and recent
    elevated session. It refuses repeat bootstrap. Further users use normal Ops
    invitations; the installer is not a general role-management shortcut.
+
+If the first invitation expires or its private file is lost, use
+`--reissue-first-operator` in place of `--create-first-operator`, with the same
+owner file and a new private invitation output path. This rotates only the one
+initial unaccepted invitation. It supports resuming its pending account without
+replacing Google identity or passkeys. It refuses a different email, an accepted
+setup, another administrator or an existing bootstrap. No invitation/history row
+is deleted and the old token stops working.
 
 ## Deployment and checks
 
@@ -172,6 +192,14 @@ environment approval and the explicit deploy input. It requires the selected
 commit's full CI, Security and Mobile artifacts workflows to have passed, checks
 actual Render settings before migration, deploys that exact commit, then runs
 read-only checks. It does not configure Render variables or resume a service.
+
+For the first deployment only, explicitly select `initialize_journal` after
+approving that private R2 write. Every deployment requires the read-only database
+and journal check before starting Render. Later routine deployments can explicitly
+select `active_production`, equivalent to CLI `--mode active`, to validate already
+activated scheduler/live-payment settings. This preserves the server's separate
+live-money consent checks and never enables a schedule or charges a card itself.
+The default `prepare` mode continues to require test payments and disabled jobs.
 
 Its protected `production` inputs are variable `PRODUCTION_MANIFEST_JSON` and
 secrets `PRODUCTION_RUNTIME_JSON`, `PRODUCTION_MIGRATION_DATABASE_URL`,
@@ -226,9 +254,11 @@ physical-device push/GPS/offline/boarding/payments, match store disclosures and
 published policy versions, and observe a complete UTC service day. Production
 credentials and signing inputs must be proven against the actual accounts.
 
-Monitoring emails remain off and production rules paused. Finish direct-worker
-failure/missed-run coverage, agree grouping and repeat intervals, then get
-approval for an alert delivery test before activation. Do not bulk-run historical
+Monitoring emails remain off and production rules paused. Durable scheduler
+monitoring now covers failures and missed runs across all sixteen jobs, with a
+fixed-group index and no per-rider query. The routing reference groups alerts by
+service/severity with four-hour urgent and daily warning repeats. Confirm these
+settings and get approval for an alert delivery test before activation. Do not bulk-run historical
 charges or destructive cleanup just to populate a checklist. The scheduler cutover
 and rollback remain in [job-scheduler.md](job-scheduler.md).
 

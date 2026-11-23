@@ -5,7 +5,11 @@ import { fileURLToPath } from 'node:url';
 import { assertMigrationsCurrent, readMigrations } from './db/migrate.js';
 import { observeBusiness, observeProcess } from './observability/metrics.js';
 import { stopTelemetry } from './observability/telemetry.js';
-import { MaintenanceScheduler, validateScheduler } from './runtime/scheduler.js';
+import {
+  MaintenanceScheduler,
+  validateScheduler,
+  recordSchedulerActivation,
+} from './runtime/scheduler.js';
 
 /**
  * The deployable entry point.
@@ -38,13 +42,14 @@ const scheduler = config.schedulerEnabled
 if (scheduler) {
   try {
     await validateScheduler(backend);
+    await recordSchedulerActivation(backend);
   } catch (error) {
     await backend.close();
     throw error;
   }
 }
 // A no-op unless telemetry started: with no provider the gauges never ask.
-observeBusiness(backend.pool, config.staleFixAfterSeconds);
+observeBusiness(backend.pool, config.staleFixAfterSeconds, config.schedulerEnabled);
 observeProcess();
 await backend.app.listen({ host: config.listen.host, port: config.listen.port });
 scheduler?.start();

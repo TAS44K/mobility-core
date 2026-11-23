@@ -88,6 +88,22 @@ test('production preflight uses actual backend validation without contacting pro
   assert.equal(config.existingStaging, false);
 });
 
+test('routine active-production validation is explicit and preserves live-money consent checks', () => {
+  const values = {
+    ...environment(),
+    SCHEDULER_ENABLED: 'true',
+    ALLOW_LIVE_PAYMENTS: 'yes',
+    PAYSTACK_SECRET_KEY: ['sk', 'live', randomBytes(16).toString('hex')].join('_'),
+  };
+  assert.throws(() => checkRuntime(manifest, values));
+  const config = checkRuntime(manifest, values, { activeProduction: true });
+  assert.equal(config.schedulerEnabled, true);
+  assert.equal(config.paystack.secretKey, values.PAYSTACK_SECRET_KEY);
+  assert.throws(() =>
+    checkRuntime(manifest, { ...values, ALLOW_LIVE_PAYMENTS: 'no' }, { activeProduction: true }),
+  );
+});
+
 test('preparation refuses live money, active jobs, mismatched providers and owner runtime', () => {
   const valid = environment();
   for (const change of [

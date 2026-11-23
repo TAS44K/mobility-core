@@ -10,6 +10,12 @@ environment setup recorded below is historical preparation, not current approval
 enforcement. Keep signing/installer credentials outside GitHub until the gate is
 supported, or use the documented controlled manual release process.
 
+The production preparation revision adds durable failure/missed-run monitoring
+for all API scheduler groups and an alert-grouping reference. The older worker
+coverage gap below describes the original inspection. Runtime deployment,
+notification routing and delivery acceptance still remain pending; neither the
+new source nor a paused Grafana rule proves notification delivery.
+
 ## Completed preparation
 
 - Three GitHub release environments exist with Godfred Awuku as sole approver,

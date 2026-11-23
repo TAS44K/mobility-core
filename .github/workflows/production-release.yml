@@ -10,6 +10,16 @@ on:
         type: boolean
         default: false
         required: true
+      initialize_journal:
+        description: 'First deployment only: initialize the private erasure journal in R2'
+        type: boolean
+        default: false
+        required: true
+      active_production:
+        description: 'Validate existing active production settings instead of test-mode preparation; does not enable anything'
+        type: boolean
+        default: false
+        required: true
 
 permissions:
   contents: read
@@ -25,6 +35,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     environment: production
+    env:
+      PRODUCTION_VALIDATION_MODE: ${{ inputs.active_production && 'active' || 'prepare' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -63,7 +75,7 @@ jobs:
                   stream.write(value)
           PY
           cd services/api-next
-          node --import tsx ../../tool/production_backend.mjs --manifest "$RUNNER_TEMP/trotxi-production/manifest.json" --runtime-file "$RUNNER_TEMP/trotxi-production/runtime.json"
+          node --import tsx ../../tool/production_backend.mjs --manifest "$RUNNER_TEMP/trotxi-production/manifest.json" --runtime-file "$RUNNER_TEMP/trotxi-production/runtime.json" --mode "$PRODUCTION_VALIDATION_MODE"
       - name: Check the actual Render targets and production settings
         if: inputs.deploy
         env:
@@ -79,7 +91,20 @@ jobs:
           test "$PRODUCTION_DEPLOY_ENABLED" = true
           database=$(python3 -c 'import json,os; print(json.load(open(os.environ["RUNNER_TEMP"]+"/trotxi-production/manifest.json"))["database"]["name"])')
           cd services/api-next
-          node --import tsx ../../tool/production_backend.mjs --manifest "$RUNNER_TEMP/trotxi-production/manifest.json" --runtime-file "$RUNNER_TEMP/trotxi-production/runtime.json" --install-database --confirm-database "$database"
+          node --import tsx ../../tool/production_backend.mjs --manifest "$RUNNER_TEMP/trotxi-production/manifest.json" --runtime-file "$RUNNER_TEMP/trotxi-production/runtime.json" --install-database --confirm-database "$database" --mode "$PRODUCTION_VALIDATION_MODE"
+      - name: Initialize the private erasure journal on explicit first-deploy approval
+        if: inputs.deploy && inputs.initialize_journal
+        env:
+          MIGRATION_DATABASE_URL: ${{ secrets.PRODUCTION_MIGRATION_DATABASE_URL }}
+        run: |
+          database=$(python3 -c 'import json,os; print(json.load(open(os.environ["RUNNER_TEMP"]+"/trotxi-production/manifest.json"))["database"]["name"])')
+          cd services/api-next
+          node --import tsx ../../tool/production_backend.mjs --manifest "$RUNNER_TEMP/trotxi-production/manifest.json" --runtime-file "$RUNNER_TEMP/trotxi-production/runtime.json" --initialize-erasure-journal --confirm-database "$database" --mode "$PRODUCTION_VALIDATION_MODE"
+      - name: Require runtime-role, migration and journal readiness before deployment
+        if: inputs.deploy
+        run: |
+          cd services/api-next
+          node --import tsx ../../tool/production_backend.mjs --manifest "$RUNNER_TEMP/trotxi-production/manifest.json" --runtime-file "$RUNNER_TEMP/trotxi-production/runtime.json" --check-database --mode "$PRODUCTION_VALIDATION_MODE"
       - name: Deploy the approved API and Ops commit
         if: inputs.deploy
         env:

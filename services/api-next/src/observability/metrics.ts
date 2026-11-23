@@ -1,6 +1,7 @@
 import { metrics } from '@opentelemetry/api';
 import type { Counter } from '@opentelemetry/api';
 import type { Pool, PoolClient } from 'pg';
+import { SchedulerStateReader } from './scheduler-state.js';
 
 /**
  * The business signals Grafana alerts on.
@@ -200,14 +201,27 @@ export function observeProcess(): void {
  * fails publishes nothing for that interval rather than a false zero, which a
  * "stopped reporting" alert in Grafana then catches.
  */
-export function observeBusiness(pool: Pool, staleAfterSeconds: number): void {
+export function observeBusiness(
+  pool: Pool,
+  staleAfterSeconds: number,
+  schedulerEnabled = false,
+): void {
   const meter = metrics.getMeter(METER);
   const gauges = GAUGES.map(([key, name, description]) => ({
     key,
     gauge: meter.createObservableGauge(name, { description }),
   }));
+  const scheduler = new SchedulerStateReader(pool);
+  const enabled = meter.createObservableGauge('trotxi_scheduler_enabled');
+  const reporting = meter.createObservableGauge('trotxi_scheduler_reporting');
+  const failed = meter.createObservableGauge('trotxi_scheduler_group_failed');
+  const overdue = meter.createObservableGauge('trotxi_scheduler_group_overdue');
+  const lastSuccess = meter.createObservableGauge(
+    'trotxi_scheduler_last_success_timestamp_seconds',
+  );
   meter.addBatchObservableCallback(
     async (observer) => {
+      observer.observe(enabled, schedulerEnabled ? 1 : 0);
       let state: BusinessState;
       try {
         state = await readBusinessState(pool, { staleAfterSeconds });
@@ -215,7 +229,21 @@ export function observeBusiness(pool: Pool, staleAfterSeconds: number): void {
         return;
       }
       for (const { key, gauge } of gauges) observer.observe(gauge, state[key]);
+      if (schedulerEnabled) {
+        try {
+          const groups = await scheduler.read();
+          for (const group of groups) {
+            const labels = { group: group.name };
+            observer.observe(failed, group.failed ? 1 : 0, labels);
+            observer.observe(overdue, group.overdue ? 1 : 0, labels);
+            observer.observe(lastSuccess, group.lastSuccessSeconds, labels);
+          }
+          observer.observe(reporting, 1);
+        } catch {
+          // Absence, never false health. The dedicated reporting alert sees it.
+        }
+      }
     },
-    gauges.map((g) => g.gauge),
+    [...gauges.map((g) => g.gauge), enabled, reporting, failed, overdue, lastSuccess],
   );
 }
