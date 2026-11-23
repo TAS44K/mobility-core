@@ -21,6 +21,21 @@ No new hosting service, environment variable or secret is required.
 
 ## Company website publication (#274 and #275)
 
+Published on 23 November 2026 through Cloudflare Pages project `trotxi-legal`.
+`legal.trotxi.com` is active with SSL enabled and a CNAME to
+`trotxi-legal.pages.dev`. The root and www website records were not changed.
+Live HTTPS checks returned the expected content for the index, all four legal
+pages, the historical Terms, stylesheet, both wordmarks and sitemap. Unknown
+paths return 404. The historical Terms have `X-Robots-Tag: noindex, follow`.
+Public privacy links remain readable `mailto:` links without JavaScript; the
+site's `Cache-Control: no-transform` prevents email-obfuscation rewriting while
+preserving the restrictive CSP. The main www website still returned 200.
+
+This verifies publication, not deletion-request delivery, app build settings,
+store-console configuration or the company homepage's footer links. The API's
+new acceptance version is prepared on this branch; this static deployment did
+not activate it in a shared environment.
+
 Use the existing company website and domain. The public addresses are
 `https://legal.trotxi.com/terms`, `https://legal.trotxi.com/driver-terms`,
 `https://legal.trotxi.com/privacy` and `https://legal.trotxi.com/delete-account`.
