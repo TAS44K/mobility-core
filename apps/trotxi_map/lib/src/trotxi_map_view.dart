@@ -20,11 +20,13 @@ class TrotxiMapView extends StatefulWidget {
     this.initialZoom = 13,
     this.onMapReady,
     this.onStyleReloaded,
+    this.onMapIdle,
     this.interactive = true,
     this.showAttribution = true,
   });
 
   final TrotxiMapStyle style;
+  final VoidCallback? onMapIdle;
 
   /// Where to open. A map that opens on null island and then jumps is worse
   /// than one that opens roughly right, so callers pass the best guess they
@@ -78,6 +80,7 @@ class _TrotxiMapViewState extends State<TrotxiMapView> {
           // dark app.
           key: ValueKey(styleUrl),
           styleString: styleUrl,
+          onMapIdle: widget.onMapIdle,
           initialCameraPosition: CameraPosition(
             target: widget.initialCenter,
             zoom: widget.initialZoom,

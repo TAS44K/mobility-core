@@ -1,0 +1,6 @@
+Greater Accra basemap snapshot from https://tiles.trotxi.com/ghana.pmtiles
+OpenStreetMap data: https://www.openstreetmap.org/copyright (ODbL)
+OpenMapTiles schema: https://openmaptiles.org/ (CC BY 4.0)
+Noto Sans glyphs: SIL Open Font License 1.1; see NOTO-LICENSE.txt.
+Styles: generated from maps/build-styles.mjs.
+This is reference geography, not live trip data or turn-by-turn navigation.

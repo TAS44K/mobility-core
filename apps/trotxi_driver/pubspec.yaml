@@ -61,7 +61,11 @@ dependencies:
   firebase_messaging: ^16.7.0
   image_picker: ^1.1.2
   crypto: ^3.0.7
+  path_provider: ^2.1.6
 dev_dependencies:
+  maplibre_gl: ^0.27.1
+  integration_test:
+    sdk: flutter
   flutter_test:
     sdk: flutter
 
@@ -87,6 +91,9 @@ flutter:
   # between themes, and the arrow and the green accent are meant to stay put.
   assets:
     - assets/brand/
+    - assets/maps/greater-accra/
+    - assets/maps/greater-accra/fonts/Noto Sans Regular/
+    - assets/maps/greater-accra/fonts/Noto Sans Medium/
 
   # Bundled for predictable typography without network access.
   fonts:

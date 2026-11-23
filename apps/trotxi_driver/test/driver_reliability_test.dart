@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'package:maplibre_gl/maplibre_gl.dart' show Line;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trotxi_driver/core/state/foreground_refresh.dart';
 import 'package:trotxi_driver/core/state/config_controller.dart';
 import 'package:trotxi_driver/data/config_repository.dart';
+import 'package:trotxi_driver/data/bundled_basemap.dart';
 import 'package:trotxi_driver/data/position_queue.dart';
 import 'package:trotxi_driver/data/position_publisher.dart';
 import 'package:geolocator/geolocator.dart';
@@ -81,6 +83,34 @@ class MarkerMap implements MapLibreMapController {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class Corridor extends Maps {
+  @override
+  Future<RouteShape> shapeFor(String id) async => const RouteShape(
+    points: [LatLng(5.6, -.2), LatLng(5.8, -.1)],
+    stops: [],
+    source: RouteShapeSource.stops,
+    runCount: null,
+  );
+}
+
+class FramingMap extends MarkerMap {
+  int cameraCalls = 0;
+  @override
+  Future<void> clearLines() async {}
+  @override
+  Future<void> clearCircles() async => circles.clear();
+  @override
+  Future<Line> addLine(
+    LineOptions options, [
+    Map<String, dynamic>? data,
+  ]) async => Line('route', options, data);
+  @override
+  Future<bool?> animateCamera(CameraUpdate update, {Duration? duration}) async {
+    cameraCalls++;
+    return true;
+  }
+}
+
 class LocalPositions extends PositionPublisher {
   LocalPositions() : super(client: replacementClient());
   String? tripId = 'trip';
@@ -116,6 +146,76 @@ Map<String, dynamic> fix(String id, String time) => {
 };
 
 void main() {
+  testWidgets(
+    'replacement basemap frames the full corridor once per native map',
+    (tester) async {
+      const offline = TrotxiMapStyle(
+        lightUrl: null,
+        darkUrl: null,
+        attribution: 'Bundled map test',
+      );
+      final config = ConfigController(
+        config: Config(),
+        bundledMap: () async => const BundledBasemap(
+          style: offline,
+          bounds: [-.65, 5.35, .25, 6.05],
+        ),
+      );
+      final positions = LocalPositions();
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider<ConfigController>.value(value: config),
+            ChangeNotifierProvider<PositionPublisher>.value(value: positions),
+            Provider<RouteMapRepository>.value(value: Corridor()),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: const Scaffold(
+              body: RunMap(routeId: 'route', runId: 'trip', isActive: false),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      final initial = FramingMap();
+      var map = tester.widget<TrotxiMapView>(find.byType(TrotxiMapView));
+      map.onMapReady!(initial);
+      map.onStyleReloaded!(initial);
+      await tester.pump();
+      expect(initial.cameraCalls, 1);
+      map.onStyleReloaded!(initial);
+      await tester.pump();
+      expect(
+        initial.cameraCalls,
+        1,
+        reason: "Redrawing the same map must not reset a driver's view",
+      );
+      await config.prepareOfflineMap();
+      await tester.pump();
+      expect(
+        tester.widget<TrotxiMapView>(find.byType(TrotxiMapView)).style,
+        same(offline),
+        reason:
+            'RunMap must select the bundled style for the in-bounds corridor',
+      );
+      final replacement = FramingMap();
+      map = tester.widget<TrotxiMapView>(find.byType(TrotxiMapView));
+      map.onMapReady!(replacement);
+      map.onStyleReloaded!(replacement);
+      await tester.pump();
+      expect(
+        replacement.cameraCalls,
+        1,
+        reason:
+            'The online-to-bundle switch replaces the native map and its camera',
+      );
+      await tester.pumpWidget(const SizedBox());
+      config.dispose();
+      positions.dispose();
+    },
+  );
+
   testWidgets(
     'route failures and retries preserve local GPS without a loaded corridor',
     (tester) async {

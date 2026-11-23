@@ -20,6 +20,7 @@ import 'package:trotxi_driver/core/state/driver_location_controller.dart';
 import 'package:trotxi_driver/data/position_publisher.dart';
 import 'package:trotxi_driver/data/position_queue.dart';
 import 'package:trotxi_driver/data/config_repository.dart';
+import 'package:trotxi_driver/data/bundled_basemap.dart';
 import 'package:trotxi_driver/data/driver_auth_repository.dart';
 import 'package:trotxi_driver/data/incidents_repository.dart';
 import 'package:trotxi_driver/data/route_map_repository.dart';
@@ -276,9 +277,14 @@ class _TrotxiDriverAppState extends State<TrotxiDriverApp> {
         // driver reaches when they cannot get in (#234).
         ChangeNotifierProvider(
           lazy: false,
-          create: (_) => ConfigController(config: _config)
-            ..startRecovery()
-            ..load(),
+          create: (_) =>
+              ConfigController(
+                  config: _config,
+                  bundledMap: BundledBasemap.prepare,
+                )
+                ..prepareOfflineMap()
+                ..startRecovery()
+                ..load(),
         ),
         // Follows the device by default. The prototype puts a Theme control on
         // Profile > App preferences, which drives this; dark is the one that
