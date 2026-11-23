@@ -51,7 +51,7 @@ services:
         value: production
       # Provision the restricted role before applying this Blueprint. The owner
       # URL belongs only to the protected GitHub deployment environment.
-      - key: REPLACEMENT_RUNTIME_DATABASE_URL
+      - key: RUNTIME_DATABASE_URL
         sync: false
       - key: STAGING_DATABASE_CA_CERT
         sync: false # optional PEM CA; otherwise use the system trust store
@@ -359,6 +359,9 @@ services:
         source: /terms
         destination: /terms.html
       - type: rewrite
+        source: /driver-terms
+        destination: /driver-terms.html
+      - type: rewrite
         source: /privacy
         destination: /privacy.html
       - type: rewrite
@@ -395,10 +398,9 @@ services:
   # it would create a second web service and a second database, and the cutover
   # has not been approved. Nothing below changes trotxi-api-staging.
   #
-  # It shares nothing with the deployed service on purpose. Every variable is
-  # REPLACEMENT_*, so a service that accidentally inherits the deployed one's
-  # DATABASE_URL, JWT_SECRET or Paystack key does not start rather than
-  # quietly running against production data with production credentials.
+  # Keep this service's environment separate from staging. Use a restricted
+  # RUNTIME_DATABASE_URL and dedicated keys, never the database owner's URL.
+  # Variable names are not an isolation boundary; credentials and permissions are.
   #
   # It also refuses to start when any capability below is missing, so there is
   # no state where it serves traffic with sign-in, payments, avatars or the
@@ -414,12 +416,12 @@ services:
   #   1. Create the replacement database.
   #   2. Create the narrow runtime role, then run the installer once with the
   #      OWNER connection:
-  #        REPLACEMENT_DATABASE_URL=<owner> REPLACEMENT_RUNTIME_ROLE=<role> \
+  #        MIGRATION_DATABASE_URL=<owner> RUNTIME_ROLE=<role> \
   #          pnpm --filter @trotxi/api-next run migrate
   #      The service itself connects as the runtime role and refuses to start
   #      if that connection can create objects or update history.
   #   3. Create the operations account the workers act as, and set
-  #      REPLACEMENT_MAINTENANCE_USER_ID to its user id.
+  #      MAINTENANCE_USER_ID to its user id.
   #   4. Set every `sync: false` value in the dashboard.
   #
   # - type: web
@@ -436,132 +438,132 @@ services:
   #   envVars:
   #     - key: NODE_ENV
   #       value: production
-  #     - key: REPLACEMENT_DEPLOYMENT_ENVIRONMENT
+  #     - key: DEPLOYMENT_ENVIRONMENT
   #       value: staging
   #     - key: PORT
   #       value: '10000'
   #     # The NARROW runtime role, never the owner. The owner connection is used
   #     # once by the installer and is not given to the service.
-  #     - key: REPLACEMENT_RUNTIME_DATABASE_URL
+  #     - key: RUNTIME_DATABASE_URL
   #       sync: false
-  #     - key: REPLACEMENT_POOL_SIZE
+  #     - key: POOL_SIZE
   #       value: '8'
-  #     - key: REPLACEMENT_SERVICE_NAME
+  #     - key: SERVICE_NAME
   #       value: trotxi-api-next
-  #     - key: REPLACEMENT_SERVICE_VERSION
+  #     - key: SERVICE_VERSION
   #       value: 0.1.0
   # What GET /version reports. RENDER_GIT_COMMIT is injected by the
   # platform at runtime and is not a declared env var, so it cannot be
   # referenced with fromService; set this on the deploy instead.
-  #     - key: REPLACEMENT_GIT_COMMIT
+  #     - key: GIT_COMMIT
   #       sync: false
-  #     - key: REPLACEMENT_ACCESS_ISSUER
+  #     - key: ACCESS_ISSUER
   #       value: https://trotxi-api-next-staging.onrender.com
-  #     - key: REPLACEMENT_ACCESS_AUDIENCE
+  #     - key: ACCESS_AUDIENCE
   #       value: trotxi-clients
-  #     - key: REPLACEMENT_ACCESS_TTL_SECONDS
+  #     - key: ACCESS_TTL_SECONDS
   #       value: '900'
-  #     - key: REPLACEMENT_REFRESH_TTL_DAYS
+  #     - key: REFRESH_TTL_DAYS
   #       value: '30'
-  #     - key: REPLACEMENT_SHIFT_TTL_HOURS
+  #     - key: SHIFT_TTL_HOURS
   #       value: '12'
   #     # Eight independent 32-byte keys, one per purpose. The service refuses to
   #     # start if any two are equal, so generate each one separately:
   #     #   openssl rand -base64 32
-  #     - key: REPLACEMENT_ACCESS_SECRET
+  #     - key: ACCESS_SECRET
   #       sync: false
-  #     - key: REPLACEMENT_CURSOR_SECRET
+  #     - key: CURSOR_SECRET
   #       sync: false
-  #     - key: REPLACEMENT_PIN_SECRET
+  #     - key: PIN_SECRET
   #       sync: false
-  #     - key: REPLACEMENT_CREDENTIAL_REPLAY_KEY
+  #     - key: CREDENTIAL_REPLAY_KEY
   #       sync: false
-  #     - key: REPLACEMENT_PROVIDER_ENCRYPTION_KEY
+  #     - key: PROVIDER_ENCRYPTION_KEY
   #       sync: false
-  #     - key: REPLACEMENT_BOARDING_PROOF_KEY
+  #     - key: BOARDING_PROOF_KEY
   #       sync: false
-  #     - key: REPLACEMENT_DEVICE_KEY
+  #     - key: DEVICE_KEY
   #       sync: false
-  #     - key: REPLACEMENT_PAYSTACK_EVIDENCE_KEY
+  #     - key: PAYSTACK_EVIDENCE_KEY
   #       sync: false
   #     # Which sign-in providers this deployment actually offers. A provider
   #     # listed here must be completely configured or the service refuses to
   #     # start; one that is not listed has no route at all, so a client sees it
   #     # is unavailable when it reads the surface rather than when a rider taps
   #     # the button. There is no Apple Developer account yet, so this is
-  #     # google only, and the four REPLACEMENT_APPLE_* values below stay
+  #     # google only, and the four APPLE_* values below stay
   #     # commented until there is one. Google must always be listed: driver
   #     # sign-in is a PIN, so without it riders have no door.
-  #     - key: REPLACEMENT_AUTH_PROVIDERS
+  #     - key: AUTH_PROVIDERS
   #       value: google
   #     # Public: a Web client id and the Apple audiences ship inside clients.
-  #     - key: REPLACEMENT_GOOGLE_CLIENT_ID
+  #     - key: GOOGLE_CLIENT_ID
   #       value: 431341307838-pc4m046v2lj18ssfnfl1g52fl5g1cg4q.apps.googleusercontent.com
-  #     # Add 'apple' to REPLACEMENT_AUTH_PROVIDERS and uncomment all four
+  #     # Add 'apple' to AUTH_PROVIDERS and uncomment all four
   #     # together once the Apple Developer account, App ID, Services ID and
   #     # signing key exist. Three of them are public; the .p8 is a SECRET.
-  #     # - key: REPLACEMENT_APPLE_CLIENT_ID
+  #     # - key: APPLE_CLIENT_ID
   #     #   value: com.trotxi.trotxiCommuter,<Services ID>
-  #     # - key: REPLACEMENT_APPLE_TEAM_ID
+  #     # - key: APPLE_TEAM_ID
   #     #   value: <Apple Developer team id>
-  #     # - key: REPLACEMENT_APPLE_KEY_ID
+  #     # - key: APPLE_KEY_ID
   #     #   value: <Key ID of the .p8>
-  #     # - key: REPLACEMENT_APPLE_PRIVATE_KEY
+  #     # - key: APPLE_PRIVATE_KEY
   #     #   sync: false
   #     # Staging accepts TEST keys only, even if a live opt-in was copied.
   #     # NODE_ENV=production is a Node optimization, not payment authorization.
-  #     - key: REPLACEMENT_PAYSTACK_SECRET_KEY
+  #     - key: PAYSTACK_SECRET_KEY
   #       sync: false
-  #     - key: REPLACEMENT_R2_ACCOUNT_ID
+  #     - key: R2_ACCOUNT_ID
   #       sync: false
-  #     - key: REPLACEMENT_R2_ACCESS_KEY_ID
+  #     - key: R2_ACCESS_KEY_ID
   #       sync: false
-  #     - key: REPLACEMENT_R2_SECRET_ACCESS_KEY
+  #     - key: R2_SECRET_ACCESS_KEY
   #       sync: false
-  #     - key: REPLACEMENT_R2_BUCKET_NAME
+  #     - key: R2_BUCKET_NAME
   #       sync: false
-  #     - key: REPLACEMENT_AVATAR_URL_TTL_SECONDS
+  #     - key: AVATAR_URL_TTL_SECONDS
   #       value: '300'
-  #     - key: REPLACEMENT_AVATAR_MAX_BYTES
+  #     - key: AVATAR_MAX_BYTES
   #       value: '2097152'
   #     # Public by design; the bucket serves anonymous range requests.
-  #     - key: REPLACEMENT_MAP_TILES_URL
+  #     - key: MAP_TILES_URL
   #       value: https://tiles.trotxi.com/ghana.pmtiles
-  #     - key: REPLACEMENT_MAP_STYLE_URL
+  #     - key: MAP_STYLE_URL
   #       value: https://tiles.trotxi.com/style.light.json
-  #     - key: REPLACEMENT_MAP_STYLE_DARK_URL
+  #     - key: MAP_STYLE_DARK_URL
   #       value: https://tiles.trotxi.com/style.dark.json
-  #     - key: REPLACEMENT_MAP_ATTRIBUTION
+  #     - key: MAP_ATTRIBUTION
   #       value: © OpenStreetMap contributors
-  #     - key: REPLACEMENT_DOCS_URL
+  #     - key: DOCS_URL
   #       value: https://docs.trotxi.com
   #     # Support contacts are the one group that may be unset: the app hides a
   #     # control it has no number for, and a number that rings nowhere is worse.
-  #     #   - key: REPLACEMENT_OPERATIONS_PHONE
+  #     #   - key: OPERATIONS_PHONE
   #     #     value: '+233XXXXXXXXX'
-  #     #   - key: REPLACEMENT_OPERATIONS_WHATSAPP
+  #     #   - key: OPERATIONS_WHATSAPP
   #     #     value: '+233XXXXXXXXX'
-  #     #   - key: REPLACEMENT_OPERATIONS_EMAIL
+  #     #   - key: OPERATIONS_EMAIL
   #     #     value: ops@trotxi.com
-  #     #   - key: REPLACEMENT_OPERATIONS_HOURS
+  #     #   - key: OPERATIONS_HOURS
   #     #     value: 05:00-22:00 daily
   #     # Startup floors only. Once a row exists in app.minimum_versions the
   #     # database answers instead, so raising a floor is a config change.
-  #     - key: REPLACEMENT_MINIMUM_BUILD_OPS
+  #     - key: MINIMUM_BUILD_OPS
   #       value: '1'
-  #     - key: REPLACEMENT_MINIMUM_BUILD_DRIVER_IOS
+  #     - key: MINIMUM_BUILD_DRIVER_IOS
   #       value: '1'
-  #     - key: REPLACEMENT_MINIMUM_BUILD_DRIVER_ANDROID
+  #     - key: MINIMUM_BUILD_DRIVER_ANDROID
   #       value: '1'
-  #     - key: REPLACEMENT_MINIMUM_BUILD_COMMUTER_IOS
+  #     - key: MINIMUM_BUILD_COMMUTER_IOS
   #       value: '1'
-  #     - key: REPLACEMENT_MINIMUM_BUILD_COMMUTER_ANDROID
+  #     - key: MINIMUM_BUILD_COMMUTER_ANDROID
   #       value: '1'
-  #     - key: REPLACEMENT_REQUESTS_PER_MINUTE
+  #     - key: REQUESTS_PER_MINUTE
   #       value: '120'
-  #     - key: REPLACEMENT_REQUESTS_PER_IP_PER_MINUTE
+  #     - key: REQUESTS_PER_IP_PER_MINUTE
   #       value: '600'
-  #     - key: REPLACEMENT_AUTH_REQUESTS_PER_MINUTE
+  #     - key: AUTH_REQUESTS_PER_MINUTE
   #       value: '10'
   #     # Which peers may state the client's address. Render fronts every
   #     # service with a load balancer that reaches us from inside its private
@@ -571,10 +573,10 @@ services:
   #     # global bucket, so the service refuses to start rather than pretend.
   #     # A hop count is not an answer and is refused: Fastify ignores a
   #     # numeric value and would trust nobody while looking configured.
-  #     - key: REPLACEMENT_TRUST_PROXY
+  #     - key: TRUST_PROXY
   #       value: 'loopback, linklocal, uniquelocal'
   #     # The operations account every maintenance receipt is attributed to.
-  #     - key: REPLACEMENT_MAINTENANCE_USER_ID
+  #     - key: MAINTENANCE_USER_ID
   #       sync: false
 
   # ---- Replacement maintenance jobs — PREPARED, NOT SCHEDULED ----
@@ -676,7 +678,7 @@ services:
   #     - key: NODE_ENV
   #       value: production
   #     # Separates production telemetry and runtime policy from staging.
-  #     - key: REPLACEMENT_DEPLOYMENT_ENVIRONMENT
+  #     - key: DEPLOYMENT_ENVIRONMENT
   #       value: production
   #     - key: DATABASE_URL
   #       fromDatabase:
