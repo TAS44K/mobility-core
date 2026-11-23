@@ -4,6 +4,10 @@ import { fail } from '../transport/errors.js';
 export const currentCommuterTermsVersion = '2026-11-22';
 export const currentDriverTermsVersion = '2026-10-22';
 
+// Installed builds submit their known signup version. Preserve that claim, then
+// termsStatus asks for explicit acceptance of the current text in the app gate.
+const commuterSignupTermsVersions = new Set(['2026-10-14', currentCommuterTermsVersion]);
+
 /** Each app has its own terms. Publishing a version means changing it here. */
 export const currentTermsVersions = {
   commuter: currentCommuterTermsVersion,
@@ -21,7 +25,11 @@ export async function recordCommuterTermsAcceptance(
     | 'commuter_google_signup'
     | 'commuter_apple_signup',
 ) {
-  if (input.acceptedTerms !== true || input.termsVersion !== currentCommuterTermsVersion)
+  if (
+    input.acceptedTerms !== true ||
+    typeof input.termsVersion !== 'string' ||
+    !commuterSignupTermsVersions.has(input.termsVersion)
+  )
     fail(
       400,
       'terms_acceptance_required',
@@ -30,7 +38,7 @@ export async function recordCommuterTermsAcceptance(
   await client.query(
     `INSERT INTO app.terms_acceptances(user_id,audience,terms_version,channel)
      VALUES($1,'commuter',$2,$3) ON CONFLICT DO NOTHING`,
-    [userId, currentCommuterTermsVersion, channel],
+    [userId, input.termsVersion, channel],
   );
 }
 

@@ -557,3 +557,34 @@ test('runtime subset implements only selected cutover operations and contains no
   assert.equal(schemas.CredentialIssue.safeParse({ code: 'DR-B7K9' }).success, true);
   assert.ok(runtime.paths['/v1/auth/driver/pin'].post.responses['423']);
 });
+
+test('installed and updated commuter apps can sign up without claiming a different terms version', () => {
+  const bodies = {
+    GoogleSignIn: { idToken: 'fixture-token' },
+    AppleSignIn: { idToken: 'fixture-token' },
+    EmailSignup: { email: 'terms@example.invalid', firstName: 'Ama', lastName: 'Mensah' },
+    PhoneRegistration: {
+      firstName: 'Ama',
+      lastName: 'Mensah',
+      email: 'terms@example.invalid',
+      password: 'NewTermsFixture839!Colour',
+    },
+  };
+  for (const [name, body] of Object.entries(bodies)) {
+    for (const termsVersion of ['2026-10-14', '2026-11-22']) {
+      const input = { ...body, acceptedTerms: true, termsVersion };
+      assert.equal(schemas[name].parse(input).termsVersion, termsVersion, name);
+    }
+    assert.equal(
+      schemas[name].safeParse({ ...body, acceptedTerms: true, termsVersion: '2026-01-01' }).success,
+      false,
+      name,
+    );
+    assert.equal(
+      schemas[name].safeParse({ ...body, acceptedTerms: false, termsVersion: '2026-11-22' })
+        .success,
+      false,
+      name,
+    );
+  }
+});

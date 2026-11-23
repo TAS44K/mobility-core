@@ -22760,7 +22760,7 @@
           },
           "termsVersion": {
             "type": "string",
-            "pattern": "^2026-11-22$"
+            "pattern": "^(2026-10-14|2026-11-22)$"
           }
         },
         "required": ["idToken"],
@@ -24647,7 +24647,7 @@
           },
           "termsVersion": {
             "type": "string",
-            "pattern": "^2026-11-22$"
+            "pattern": "^(2026-10-14|2026-11-22)$"
           }
         },
         "required": ["email", "firstName", "lastName", "acceptedTerms", "termsVersion"],
@@ -24899,7 +24899,7 @@
           },
           "termsVersion": {
             "type": "string",
-            "pattern": "^2026-11-22$"
+            "pattern": "^(2026-10-14|2026-11-22)$"
           }
         },
         "required": ["idToken"],
@@ -29108,7 +29108,7 @@
           },
           "termsVersion": {
             "type": "string",
-            "pattern": "^2026-11-22$"
+            "pattern": "^(2026-10-14|2026-11-22)$"
           }
         },
         "required": ["firstName", "lastName", "email", "password", "acceptedTerms", "termsVersion"],

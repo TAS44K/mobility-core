@@ -3167,19 +3167,15 @@ test('TERMS-01: drivers accept their own terms and everyone re-accepts a newly p
     acceptanceRequired: false,
   });
 
-  // An earlier acceptance remains evidence of that text, not acceptance of the revision.
-  const historicalId = randomUUID();
-  await f.owner.query("INSERT INTO app.users(id,role) VALUES ($1,'commuter')", [historicalId]);
-  await f.owner.query(
-    "INSERT INTO app.auth_identities(user_id,provider,subject) VALUES($1,'google','terms-legacy-rider')",
-    [historicalId],
+  // Installed builds can still register with their known version. It must not
+  // be misreported as acceptance of the revised text, or overwrite the old fact.
+  const historicalRider = data(
+    await f.request('POST', '/v1/auth/google', {
+      idToken: await identityToken('terms-legacy-rider'),
+      acceptedTerms: true,
+      termsVersion: '2026-10-14',
+    }),
   );
-  await f.owner.query(
-    `INSERT INTO app.terms_acceptances(user_id,audience,terms_version,channel)
-     VALUES($1,'commuter','2026-10-14','commuter_app')`,
-    [historicalId],
-  );
-  const historicalRider = await f.sign('terms-legacy-rider');
   assert.deepEqual(
     data(await f.request('GET', '/v1/me/terms', undefined, historicalRider.accessToken)),
     {
@@ -3188,6 +3184,17 @@ test('TERMS-01: drivers accept their own terms and everyone re-accepts a newly p
       acceptedVersion: '2026-10-14',
       acceptanceRequired: true,
     },
+  );
+  assert.equal(
+    (
+      await f.request(
+        'POST',
+        '/v1/me/terms',
+        { acceptedTerms: true, termsVersion: '2026-10-14' },
+        historicalRider.accessToken,
+      )
+    ).statusCode,
+    409,
   );
   const reaccept = await f.request(
     'POST',
@@ -3200,7 +3207,7 @@ test('TERMS-01: drivers accept their own terms and everyone re-accepts a newly p
     (
       await f.owner.query(
         'SELECT terms_version FROM app.terms_acceptances WHERE user_id=$1 ORDER BY terms_version',
-        [historicalId],
+        [historicalRider.account.id],
       )
     ).rows.map((row) => row.terms_version),
     ['2026-10-14', currentCommuterTermsVersion],

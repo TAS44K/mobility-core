@@ -61,13 +61,19 @@ validators, the shared app signup constant and their generated contracts togethe
 Existing users are asked to accept the new version through the terms gate. Driver
 acceptance stays separate. Do not mutate existing acceptance rows in the database.
 
-The new signup contract rejects the former signup version. Prepare and distribute
-compatible commuter builds with the revised constant, and coordinate publication
-of the approved text with backend and app rollout. Older installed builds cannot
-register new accounts against the revised validator until updated. Do not activate
-this change in a shared environment as an incidental static-page deployment.
-The server and source must not claim the November text is approved or live merely
-because it has been drafted here. Publication and activation require owner approval.
+Installed builds may continue to register with the known October signup version.
+The server records the version actually submitted; it never treats that as
+acceptance of the November text. The existing signed-in terms gate fetches the
+current version and asks for explicit acceptance. The acceptance endpoint accepts
+only the current version. New builds submit the November version at signup.
+Unknown versions remain rejected. Keep the archived October Terms available while
+that signup version is supported.
+
+Publish the approved text and archive before activating the new current version.
+Do not activate this change in a shared environment as an incidental static-page
+deployment. The server and source must not claim the November text is approved or
+live merely because it has been drafted here. Publication and activation require
+owner approval.
 
 After publication, verify all four URLs return their actual page (not just a
 200 homepage), the stylesheet/logos load, links work at narrow widths and 200%

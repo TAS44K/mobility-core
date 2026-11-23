@@ -7,6 +7,10 @@ describe('public legal and account-information pages', () => {
       const html = readFileSync(`public/${name}.html`, 'utf8');
       const doc = new DOMParser().parseFromString(html, 'text/html');
       expect(doc.querySelectorAll('h1')).toHaveLength(1);
+      expect(doc.querySelectorAll('link[rel="canonical"]')).toHaveLength(1);
+      expect(doc.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+        `https://www.trotxi.com/${name}`,
+      );
       expect(doc.querySelector('main#content')).not.toBeNull();
       expect(doc.querySelector('.brand img')?.getAttribute('alt')).toBe('Trotxi');
       expect(doc.querySelector('.brand img')?.getAttribute('src')).toBe(
@@ -80,7 +84,9 @@ describe('public legal and account-information pages', () => {
     expect(sharedLinks).toContain("currentTermsVersion = '2026-11-22'");
     expect(apiTerms).toContain("currentCommuterTermsVersion = '2026-11-22'");
     expect(
-      compactContract.match(/termsVersion:z\.string\(\)\.regex\(\/\^2026-11-22\$\/\)/g),
+      compactContract.match(
+        /termsVersion:z\.string\(\)\.regex\(\/\^\(2026-10-14\|2026-11-22\)\$\/\)/g,
+      ),
     ).toHaveLength(4);
     expect(html).toContain('separate from these Terms');
     expect(html).toContain('weekly, biweekly or monthly');
