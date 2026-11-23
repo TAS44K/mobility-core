@@ -9,7 +9,7 @@ describe('public legal and account-information pages', () => {
       expect(doc.querySelectorAll('h1')).toHaveLength(1);
       expect(doc.querySelectorAll('link[rel="canonical"]')).toHaveLength(1);
       expect(doc.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
-        `https://www.trotxi.com/${name}`,
+        `https://legal.trotxi.com/${name}`,
       );
       expect(doc.querySelector('main#content')).not.toBeNull();
       expect(doc.querySelector('.brand img')?.getAttribute('alt')).toBe('Trotxi');

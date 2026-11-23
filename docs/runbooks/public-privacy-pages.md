@@ -22,11 +22,12 @@ No new hosting service, environment variable or secret is required.
 ## Company website publication (#274 and #275)
 
 Use the existing company website and domain. The public addresses are
-`https://www.trotxi.com/terms`, `https://www.trotxi.com/driver-terms`,
-`https://www.trotxi.com/privacy` and `https://www.trotxi.com/delete-account`.
-Owning the domain does not publish these paths: the website publisher must
-serve the legal files at them. Do not replace the website's DNS records to
-publish four pages or point the whole site at the staging Ops dashboard.
+`https://legal.trotxi.com/terms`, `https://legal.trotxi.com/driver-terms`,
+`https://legal.trotxi.com/privacy` and `https://legal.trotxi.com/delete-account`.
+The dedicated Cloudflare Pages project is `trotxi-legal`; its static build is
+`node apps/legal/build.mjs`. Connect its custom domain through Pages. The root
+and www website records stay unchanged. See `apps/legal/README.md` for the exact
+publication file list and subsequent deployment command.
 
 The current revision updates journey confirmation before vehicle allocation,
 unallocated holds, no-shows, offers and Ride Credit, ratings, saved-card
