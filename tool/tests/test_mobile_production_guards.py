@@ -29,7 +29,10 @@ class GuardTests(unittest.TestCase):
         }
         def capture(args):
             return commands.get(tuple(args), json.dumps([{"workflow_runs": runs}]))
-        with patch.object(manual, 'capture', side_effect=capture):
+        with patch.object(manual, 'capture', side_effect=capture) as calls:
+            self.assertEqual(manual.check_owner_checkout(), sha)
+            self.assertIn(ci.runs_path(sha, manual.REPOSITORY), calls.call_args.args[0])
+            next(run for run in runs if run["name"] == "Mobile artifacts")["event"] = "workflow_dispatch"
             self.assertEqual(manual.check_owner_checkout(), sha)
             for command, invalid in [
                 (('gh', 'api', 'user'), json.dumps({"id": 1})),
@@ -59,6 +62,35 @@ class GuardTests(unittest.TestCase):
             ci.validate(runs[:-1], sha, repository)
         with self.assertRaises(ValueError):
             ci.validate(runs + [dict(runs[0], run_number=11, conclusion="failure")], sha, repository)
+
+    def test_explicit_full_mobile_run_recovers_backend_only_main_release(self):
+        sha, repository = 'a' * 40, 'TROTXI/mobility-core'
+        runs = [{"name": name, "head_sha": sha, "event": "push", "head_branch": "main",
+                 "head_repository": {"full_name": repository}, "run_number": 10, "run_attempt": 1,
+                 "status": "completed", "conclusion": "success"} for name in ci.REQUIRED]
+        mobile = next(run for run in runs if run["name"] == "Mobile artifacts")
+        mobile["event"] = "workflow_dispatch"
+        ci.validate(runs, sha, repository)
+        self.assertNotIn("event=", ci.runs_path(sha, repository))
+        self.assertIn("head_sha=" + sha, ci.runs_path(sha, repository))
+        for name in ["CI", "Security"]:
+            bad = deepcopy(runs)
+            next(run for run in bad if run["name"] == name)["event"] = "workflow_dispatch"
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                ci.validate(bad, sha, repository)
+        for change in [{"head_branch": "feature"}, {"head_sha": 'b' * 40},
+                       {"head_repository": {"full_name": "someone/else"}},
+                       {"status": "in_progress"}, {"conclusion": "failure"}]:
+            bad = deepcopy(runs)
+            next(run for run in bad if run["name"] == "Mobile artifacts").update(change)
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                ci.validate(bad, sha, repository)
+        # A failed newer full build cannot fall back to an older success.
+        with self.assertRaises(ValueError):
+            ci.validate(runs + [dict(mobile, run_number=11, conclusion="failure")], sha, repository)
+        # A push failure remains a blocker even if an older manual build passed.
+        with self.assertRaises(ValueError):
+            ci.validate(runs + [dict(mobile, event="push", run_number=11, conclusion="failure")], sha, repository)
 
     def test_missing_reviewers_or_weaker_deployment_policy_never_unlocks_credentials(self):
         policy = {"protection_rules": [{"type": "required_reviewers", "prevent_self_review": True,

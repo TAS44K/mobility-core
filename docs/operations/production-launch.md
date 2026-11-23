@@ -239,6 +239,19 @@ commit's full CI, Security and Mobile artifacts workflows to have passed, checks
 actual Render settings before migration, deploys that exact commit, then runs
 read-only checks. It does not configure Render variables or resume a service.
 
+Backend-only main commits do not automatically trigger `Mobile artifacts`.
+For such a release, start its full four-build workflow on `main`:
+
+```sh
+gh workflow run mobile-artifacts.yml --ref main
+```
+
+Wait for completion, then start the release or manual reservation again. The
+release gate accepts that explicit full mobile run only for the exact selected
+main commit and repository. CI and Security must still be successful main push
+runs. Failed, cancelled or pending newer runs continue to block release; PR
+checks do not substitute for these full main checks.
+
 For the first deployment only, explicitly select `initialize_journal` after
 approving that private R2 write. Every deployment requires the read-only database
 and journal check before starting Render. Later routine deployments can explicitly

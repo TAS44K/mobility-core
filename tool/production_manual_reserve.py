@@ -4,7 +4,7 @@ import json
 import re
 import subprocess
 from pathlib import Path
-from production_ci_gate import validate
+from production_ci_gate import validate, runs_path
 from reserve_mobile_build import reserve
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,7 +29,7 @@ def check_owner_checkout():
     if not re.fullmatch(r"[a-f0-9]{40}", sha) or len(tip) != 2 or tip[0] != sha:
         raise ValueError("Use the current reviewed main commit.")
     pages = json.loads(capture(["gh", "api", "--paginate", "--slurp",
-        f"repos/{REPOSITORY}/actions/runs?head_sha={sha}&event=push&per_page=100"]))
+        runs_path(sha, REPOSITORY)]))
     validate([run for page in pages for run in page["workflow_runs"]], sha, REPOSITORY)
     return sha
 
