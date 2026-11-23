@@ -18,6 +18,12 @@ Wrangler session with `wrangler pages deploy release-artifacts/trotxi-legal-site
 --project-name trotxi-legal --branch main`. Keep this as a static deployment;
 there is no Worker function, form handler or new email sender.
 
+The `Cache-Control: no-transform` response directive prevents Cloudflare Email
+Address Obfuscation from replacing the public contact and deletion mail links
+with JavaScript-dependent placeholders. Keep the restrictive script-free CSP;
+do not enable scripts merely to decode those addresses. This directive applies
+to this static site and does not change zone-wide security settings.
+
 Configure `legal.trotxi.com` through the project's Custom domains tab, not by
 replacing the root or www website records. The account and domain remain owned
 by TROTXI. This project uses the existing free Pages hosting.
