@@ -25,6 +25,12 @@ rejection. An independent adversarial review found the title collision; it was
 reproduced and fixed before the live application. These checks do not establish
 production telemetry or notification delivery.
 
+The owner reports excessive monitoring emails and believes notification delivery
+was disabled manually. Preserve that choice. Before activation, agree which
+failures are urgent, group related warnings, and set appropriate reminder
+intervals. Do not restore broad email routing merely because an empty receiver
+was found. Any delivery test requires approval and an agreed recipient.
+
 No signing secrets, production credentials, hosting upgrade, provider send or
 scheduled execution is part of this preparation.
 
