@@ -295,8 +295,11 @@ class _RunMapState extends State<RunMap> {
   @override
   Widget build(BuildContext context) {
     final colors = context.driverColors;
-    final style = context.watch<ConfigController>().mapStyle;
     final shape = _shape;
+    final style = context.watch<ConfigController>().mapStyleFor([
+      ...?shape?.points,
+      ...?shape?.stops.map((stop) => stop.position),
+    ]);
 
     return ClipRRect(
       borderRadius: AppRadii.circular(AppRadii.lg),

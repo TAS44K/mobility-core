@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "name": "Greater Accra",
+  "bounds": [-0.65, 5.35, 0.25, 6.05],
+  "minZoom": 0,
+  "maxZoom": 14,
+  "attribution": "© OpenStreetMap contributors · © OpenMapTiles",
+  "source": {
+    "url": "https://tiles.trotxi.com/ghana.pmtiles",
+    "sha256": "55976b20f927d1bd667b2f2a715ca476c7b753cc0ca3ba32775878280e70ee53",
+    "extractor": "go-pmtiles 1.31.2"
+  },
+  "files": {
+    "basemap.pmtiles": {
+      "bytes": 18595995,
+      "sha256": "f15311046aa4730ae9e046ce98a8a15b04fc0073379b24b21984e6c453d1ea82"
+    },
+    "fonts/Noto Sans Medium/0-255.pbf": {
+      "bytes": 77696,
+      "sha256": "7a8cf5e8f76d3cd8d900283fa3016cb88a3021fb2fe1d1870ecad5a0d21ecbe6"
+    },
+    "fonts/Noto Sans Medium/256-511.pbf": {
+      "bytes": 129793,
+      "sha256": "4b5b949e310cce4ce5db171c4a39aa036b3160a311d2dfe18a06689e74a04972"
+    },
+    "fonts/Noto Sans Medium/512-767.pbf": {
+      "bytes": 95796,
+      "sha256": "4ac2a39ac0aa990137c7ec8db01d3d430084ab87e97fab9b082ae69f97c22771"
+    },
+    "fonts/Noto Sans Regular/0-255.pbf": {
+      "bytes": 76040,
+      "sha256": "dcba73f2c3fecb16f4b2ffa86eb22395efa27832b6c4aca39691452bf0b68970"
+    },
+    "fonts/Noto Sans Regular/256-511.pbf": {
+      "bytes": 127750,
+      "sha256": "a8edb674518040086bef7715de28220efe5fd6b2e9ba59b5f5c7d3a0b0e58da4"
+    },
+    "fonts/Noto Sans Regular/512-767.pbf": {
+      "bytes": 94280,
+      "sha256": "faae53d88b9947c509d16123eb1a4484e6d2acdd8bff09cd6b8cb4a26d473607"
+    },
+    "NOTICE.txt": {
+      "bytes": 390,
+      "sha256": "1b0487a734eed9a7873980f58f4936c736e29579ee280b4131b3a520c7d7a824"
+    },
+    "NOTO-LICENSE.txt": {
+      "bytes": 4518,
+      "sha256": "54ec7b5a35310ad66f9f3091426f7028484cbf9ae1ab5da30122ee412a3009e1"
+    },
+    "style.dark.json": {
+      "bytes": 9497,
+      "sha256": "ddda19bcadfbcce68304866a2c30a0a8709c41f876db04576c4824d799050f49"
+    },
+    "style.light.json": {
+      "bytes": 9498,
+      "sha256": "aa34339666fca5e9447186d836e5be296800157568ff669e197472ffd1e790a1"
+    }
+  },
+  "bundleId": "74d4eaef8c55fe63b6e60d499095cf60cfe2e31c4109d80fc7749d3bf2f71f84"
+}

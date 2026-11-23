@@ -14,11 +14,12 @@ class TrotxiMapStyle {
     required this.attribution,
   });
 
-  /// MapLibre style for the light theme. Null when the operator has not
+  /// Native style source: an online URL or inline JSON with local resource
+  /// URIs. Null when the operator has not
   /// configured one, which renders as no basemap rather than as a failure.
   final String? lightUrl;
 
-  /// The dark variant. Every screen in the driver designs has one, and a
+  /// The dark variant, as a URL or resolved local style JSON. A
   /// windscreen-mounted phone before dawn is the case that matters.
   final String? darkUrl;
 
@@ -44,7 +45,8 @@ class TrotxiMapStyle {
   /// basemap is useless, and the first is the better failure.
   ///
   /// @param brightness - the theme's brightness.
-  /// @returns the style URL, or null when neither is configured.
-  String? urlFor(Brightness brightness) =>
-      brightness == Brightness.dark ? (darkUrl ?? lightUrl) : (lightUrl ?? darkUrl);
+  /// @returns the native style source, or null when neither is configured.
+  String? urlFor(Brightness brightness) => brightness == Brightness.dark
+      ? (darkUrl ?? lightUrl)
+      : (lightUrl ?? darkUrl);
 }

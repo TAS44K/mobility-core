@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:trotxi_driver/data/bundled_basemap.dart';
 import 'foreground_refresh.dart';
 import 'package:trotxi_driver/data/config_repository.dart';
 import 'package:trotxi_map/trotxi_map.dart';
@@ -11,9 +12,29 @@ import 'package:trotxi_map/trotxi_map.dart';
 ///
 /// A failed read preserves the last known configuration and is retryable.
 class ConfigController extends ChangeNotifier {
-  ConfigController({required this._config});
+  ConfigController({required this._config, this.bundledMap});
 
   final ConfigRepository _config;
+  final Future<BundledBasemap> Function()? bundledMap;
+  BundledBasemap? _basemap;
+  Future<void>? _preparingMap;
+
+  Future<void> prepareOfflineMap() => _preparingMap ??= _prepareOfflineMap();
+  Future<void> _prepareOfflineMap() async {
+    try {
+      final map = await bundledMap?.call();
+      if (!_disposed && map != null) {
+        _basemap = map;
+        notifyListeners();
+      }
+    } catch (_) {
+      // Storage/asset failure falls back to configured online maps. Never
+      // block sign-in, GPS, boarding or support on reference geography.
+    }
+  }
+
+  TrotxiMapStyle mapStyleFor(Iterable<LatLng> route) =>
+      _basemap?.covers(route) == true ? _basemap!.style : mapStyle;
 
   AppConfig _value = AppConfig.empty;
   AppConfig get value => _value;

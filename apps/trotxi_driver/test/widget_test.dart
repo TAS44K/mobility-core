@@ -1,4 +1,8 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:trotxi_driver/core/state/config_controller.dart';
+import 'package:trotxi_map/trotxi_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:dio/dio.dart';
@@ -49,6 +53,40 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pump();
       expect(find.text('Update required'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets(
+    'real app composition prepares bundled maps even when every API request fails',
+    (tester) async {
+      final directory = (await tester.runAsync(
+        () => Directory.systemTemp.createTemp('trotxi-root-map-'),
+      ))!;
+      const channel = MethodChannel('plugins.flutter.io/path_provider');
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        (call) async => call.method == 'getApplicationSupportDirectory'
+            ? directory.path
+            : null,
+      );
+      addTearDown(() async {
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          channel,
+          null,
+        );
+        await directory.delete(recursive: true);
+      });
+      await pumpApp(tester);
+      final controller = tester
+          .element(find.byType(AuthGate))
+          .read<ConfigController>();
+      await tester.runAsync(controller.prepareOfflineMap);
+      await tester.pump();
+      expect(
+        controller.mapStyleFor([const LatLng(5.67, -.16)]).lightUrl,
+        startsWith('{'),
+      );
       await tester.pumpWidget(const SizedBox());
     },
   );

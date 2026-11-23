@@ -13,7 +13,9 @@ must leave route, position/status and trip actions usable where data exists.
 
 Tiles are reference geography, not Trotxi routing or live vehicle data.
 Route geometry is a versioned API resource. There is no built-in commercial
-geocoding, turn-by-turn navigation or guaranteed offline map download feature.
+geocoding or turn-by-turn navigation. The driver bundles a reviewed
+[Greater Accra offline basemap](driver-offline-map.md); other regions and the
+commuter basemap retain the configured online source.
 
 Tile hosting must support byte ranges and appropriate CORS; Ops CSP must
 permit the configured tile origin. A source-code deployment alone does not
