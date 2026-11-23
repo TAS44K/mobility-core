@@ -6,6 +6,33 @@ or a successful installation. Keep those issues open until the acceptance steps
 below are recorded. Production is still blocked by the reviewed policy in
 `apps/trotxi_client/lib/mobile_build_config.dart` under #273.
 
+## Verified setup on 23 November 2026
+
+The GitHub environments `mobile-release`, `mobile-production-commuter` and
+`mobile-production-driver` are configured. Each allows only the `main` branch,
+requires Godfred Awuku's approval, prevents self-approval and disallows
+administrator bypass. A teammate must start the release; Godfred approves it.
+No tags are allowed as deployment sources.
+
+`mobile-release` has `MOBILE_STORE_BUILD_FLOOR=0`. The owner confirmed neither
+store account has been created, so there are no previous store releases to
+preserve. Recheck the floor if any uploads happen outside this workflow.
+The active `Mobile build reservations are immutable` tag ruleset prevents updates
+and deletion of `mobile-build-*` tags, without bypass actors.
+
+Creation of those tags is not restricted to automation. GitHub rejected the
+built-in Actions identity as a ruleset bypass actor. A creation-only rule would
+also block the current release workflow unless an eligible installed GitHub App
+were provisioned. Do not add that rule or create a privileged credential without
+reviewing the release identity first. Repository writers can still reserve or
+burn numbers, so inspect reservations before approval.
+
+Store enrollment, production configuration and signing inputs remain pending.
+No signing secrets were added and no signed builds were started. Complete the
+steps below before attempting a release. See
+[`operations/production-activation.md`](operations/production-activation.md)
+for the related backend and notification gates.
+
 ## What runs automatically
 
 `Mobile artifacts` selects packages from the tested PR diff:
