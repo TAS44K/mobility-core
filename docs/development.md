@@ -92,6 +92,9 @@ Every PR runs format, contract, lockfile, PostgreSQL inventory, release guard,
 and security checks. Backend changes add Node, PostgreSQL and financial
 suites. Ops changes add Node. Mobile changes add Flutter tests and unsigned
 Android and iOS builds. Mixed changes combine the applicable suites.
+App-specific mobile PRs package only that app on both platforms. Shared mobile
+inputs select both apps. The merge queue always packages all four app/platform
+combinations, regardless of the PR's narrower selection.
 Shared inputs, unknown paths, and a diff that cannot be verified all select
 the full suite. The **Select PR checks** summary shows which suites were
 selected for the PR and which were deferred.
