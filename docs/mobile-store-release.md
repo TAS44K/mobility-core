@@ -8,7 +8,19 @@ below are recorded. Production is still blocked by the reviewed policy in
 
 ## What runs automatically
 
-`Mobile artifacts` builds both apps on relevant PRs and main changes:
+`Mobile artifacts` selects packages from the tested PR diff:
+
+- Commuter-only changes build Commuter for Android and iOS.
+- Driver-only changes build Driver for Android and iOS.
+- Changes to both apps, shared clients/maps/diagnostics, contracts, build tooling
+  or unknown inputs build all four packages. Missing or stale diffs also run all four.
+- Changes limited to ordinary backend paths, Ops or non-design Markdown
+  documentation do not package a mobile app.
+- The merge queue always builds both apps on both platforms. The required gate
+  rejects incomplete selection or a failed/cancelled/skipped selected build.
+  Main pushes and manual runs also build all four packages.
+
+The builds use:
 
 - Flutter 3.44.1, Java 21 (required by MapLibre), Android compile/target API at least 36.
 - Unsigned staging Android AABs. No debug-key substitution.
@@ -22,6 +34,17 @@ below are recorded. Production is still blocked by the reviewed policy in
   malicious compiler or arbitrary hard-coded networking elsewhere in the app.
 - Reports, symbols/mappings and unsigned artifacts are retained for seven days.
   These are validation artifacts, not installable store releases.
+
+Flutter SDK, app-specific Dart dependencies, Gradle dependencies/task caches and
+Swift packages are cached. Keys include the platform/toolchain and dependency
+locks; Swift packages also include the Xcode build. iOS uses Swift Package Manager,
+with its cache under `build/ios/SourcePackages`. App archives, signing material
+and release-artifacts directories are not cached. Every selected job still runs
+locked dependency resolution, compilation and artifact inspection on a cache hit.
+
+The first fill can remain cold. Main builds warm caches for subsequent PRs under
+[GitHub's branch-scoped cache rules](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#restrictions-for-accessing-a-cache).
+Warm-cache wall-time savings must be measured from actual Actions runs.
 
 No PR job has signing secrets, a production environment or write permissions.
 There is no `pull_request_target` or privileged artifact-consumption workflow.

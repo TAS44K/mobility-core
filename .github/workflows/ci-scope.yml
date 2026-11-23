@@ -9,6 +9,8 @@ on:
         value: ${{ jobs.scope.outputs.node }}
       mobile:
         value: ${{ jobs.scope.outputs.mobile }}
+      mobile_apps:
+        value: ${{ jobs.scope.outputs.mobile_apps }}
 
 permissions:
   contents: read
@@ -22,6 +24,7 @@ jobs:
       backend: ${{ steps.select.outputs.backend }}
       node: ${{ steps.select.outputs.node }}
       mobile: ${{ steps.select.outputs.mobile }}
+      mobile_apps: ${{ steps.select.outputs.mobile_apps }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         if: github.event_name == 'pull_request'
@@ -41,11 +44,11 @@ jobs:
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
             scope=$(node .github/scripts/ci-scope.mjs "$PR_BASE")
           else
-            scope=$'backend=true\nnode=true\nmobile=true'
+            scope=$'backend=true\nnode=true\nmobile=true\nmobile_apps=["commuter","driver"]'
           fi
           printf '%s\n' "$scope" >> "$GITHUB_OUTPUT"
           {
-            echo 'Selected test areas (false means deferred to the full merge queue run):'
+            echo 'Selected tests and packages (unselected work still runs in the merge queue):'
             echo
             printf '%s\n%s\n%s\n' '```text' "$scope" '```'
           } >> "$GITHUB_STEP_SUMMARY"

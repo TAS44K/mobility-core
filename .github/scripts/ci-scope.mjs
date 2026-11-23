@@ -38,6 +38,20 @@ export function scopeForPaths(paths) {
   return selected;
 }
 
+export function mobileAppsForPaths(paths) {
+  const apps = ['commuter', 'driver'];
+  if (!paths?.length) return apps;
+  const selected = new Set();
+  for (const path of paths) {
+    const app = /^apps\/trotxi_(commuter|driver)\//.exec(path)?.[1];
+    if (app) selected.add(app);
+    // Reuse the conservative shared-input policy instead of maintaining a
+    // second allowlist which could silently omit a dependent app.
+    else if (scopeForPaths([path]).mobile) return apps;
+  }
+  return apps.filter((app) => selected.has(app));
+}
+
 export function changedPaths(base, cwd = process.cwd()) {
   if (!/^[a-f0-9]{40}$/.test(base ?? '')) return null;
   const git = (args) =>
@@ -64,9 +78,9 @@ export function changedPaths(base, cwd = process.cwd()) {
 }
 
 if (import.meta.main) {
-  const scope =
-    process.env.GITHUB_EVENT_NAME === 'pull_request'
-      ? scopeForPaths(changedPaths(process.argv[2]))
-      : full;
+  const paths =
+    process.env.GITHUB_EVENT_NAME === 'pull_request' ? changedPaths(process.argv[2]) : null;
+  const scope = scopeForPaths(paths);
   for (const [area, selected] of Object.entries(scope)) console.log(`${area}=${selected}`);
+  console.log(`mobile_apps=${JSON.stringify(mobileAppsForPaths(paths))}`);
 }
