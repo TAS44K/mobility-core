@@ -1,0 +1,231 @@
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { FluentProvider } from '@fluentui/react-components';
+import { MemoryRouter, useNavigate } from 'react-router-dom';
+import { beforeEach, expect, it, vi } from 'vitest';
+import { trotxiLight } from '../theme';
+import { Trips } from './Trips';
+import { Riders } from './Riders';
+const { get, post, session } = vi.hoisted(() => {
+  const get = vi.fn();
+  const post = vi.fn();
+  return { get, post, session: { client: { GET: get, POST: post } } };
+});
+vi.mock('../auth/AuthContext', () => ({ useAuth: () => ({ session }) }));
+vi.mock('../components/LiveMap', () => ({ LiveMap: () => <div>Map</div> }));
+const trip = (id: string) => ({
+  id,
+  routeId: id,
+  serviceDate: '2026-09-25',
+  scheduledAt: '2026-09-25T06:00:00Z',
+  direction: 'outbound',
+  status: 'scheduled',
+  stops: [],
+  editToken: '"trip:1"',
+});
+function BackControl() {
+  const navigate = useNavigate();
+  return <button onClick={() => navigate(-1)}>History back</button>;
+}
+function show(url = '/trips?date=2026-09-25') {
+  return render(
+    <FluentProvider theme={trotxiLight}>
+      <MemoryRouter initialEntries={[url]}>
+        <BackControl />
+        <Trips />
+      </MemoryRouter>
+    </FluentProvider>,
+  );
+}
+beforeEach(() => {
+  get.mockReset();
+  post.mockReset();
+  post.mockResolvedValue({ data: { data: {} } });
+  get.mockImplementation(async (path: string) => ({
+    data: {
+      data:
+        path === '/v1/ops/trips'
+          ? [trip('A'), trip('B')]
+          : path === '/v1/ops/routes'
+            ? [
+                { id: 'A', name: 'Route A' },
+                { id: 'B', name: 'Route B' },
+              ]
+            : path === '/v1/ops/overview'
+              ? { trips: [] }
+              : path === '/v1/ops/trips/{id}/manifest'
+                ? { riders: [] }
+                : [],
+      page: { nextCursor: null },
+    },
+  }));
+});
+it('keeps a manually opened trip selected after visibility refresh', async () => {
+  show();
+  fireEvent.click((await screen.findAllByRole('button', { name: 'Open' }))[0]);
+  await screen.findByRole('complementary', { name: 'Trip detail' });
+  await act(async () => {
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await waitFor(() =>
+    expect(screen.queryByRole('complementary', { name: 'Trip detail' })).toBeInTheDocument(),
+  );
+});
+it('keeps cancellation targeting B after visibility refresh', async () => {
+  show('/trips?date=2026-09-25&search=A&trip=A');
+  await screen.findByRole('complementary', { name: 'Trip detail' });
+  fireEvent.change(screen.getByRole('textbox', { name: 'Search trips' }), {
+    target: { value: '' },
+  });
+  const bRow = screen.getByRole('table').querySelectorAll('tbody tr')[1];
+  fireEvent.click(within(bRow as HTMLElement).getByRole('button', { name: 'Open' }));
+  expect(
+    within(screen.getByRole('complementary', { name: 'Trip detail' })).getByRole('heading', {
+      level: 2,
+    }),
+  ).toHaveTextContent('Route B');
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel trip' }));
+  fireEvent.change(within(screen.getByRole('dialog')).getByRole('textbox'), {
+    target: { value: 'Cancel B only' },
+  });
+  await act(async () => {
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await waitFor(() =>
+    expect(
+      within(screen.getByRole('complementary', { name: 'Trip detail' })).getByRole('heading', {
+        level: 2,
+      }),
+    ).toHaveTextContent('Route B'),
+  );
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancel trip' }));
+  await waitFor(() =>
+    expect(post).toHaveBeenCalledWith(
+      '/v1/ops/trips/{id}/cancel',
+      expect.objectContaining({
+        params: expect.objectContaining({ path: { id: 'B' } }),
+        body: { reason: 'Cancel B only' },
+      }),
+    ),
+  );
+});
+it('opens a linked trip on a later page automatically', async () => {
+  const original = get.getMockImplementation()!;
+  get.mockImplementation(async (path: string, options: any) =>
+    path === '/v1/ops/trips'
+      ? {
+          data: {
+            data: options.params.query.cursor ? [trip('B')] : [trip('A')],
+            page: { nextCursor: options.params.query.cursor ? null : 'next-page' },
+          },
+        }
+      : original(path, options),
+  );
+  show('/trips?date=2026-09-25&search=B&trip=B');
+  await screen.findByRole('complementary', { name: 'Trip detail' });
+  expect(get.mock.calls.filter(([p]) => p === '/v1/ops/trips')).toHaveLength(2);
+});
+it('page request failure shows error and recovers via Previous', async () => {
+  const original = get.getMockImplementation()!;
+  get.mockImplementation(async (path: string, options: any) =>
+    path === '/v1/ops/trips'
+      ? options.params.query.cursor
+        ? { error: { error: { message: 'Page unavailable' } } }
+        : { data: { data: [trip('A')], page: { nextCursor: 'next-page' } } }
+      : original(path, options),
+  );
+  show();
+  await screen.findByRole('table');
+  fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Page unavailable');
+  expect(screen.queryByText('No departures match this view.')).not.toBeInTheDocument();
+  expect(
+    screen.getByText('Departure data is unavailable. Retry to load the board.'),
+  ).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Previous page' }));
+  await screen.findByRole('table');
+});
+it('rider directory failure never claims nothing matches', async () => {
+  get.mockResolvedValue({ error: { error: { message: 'Directory unavailable' } } });
+  render(
+    <FluentProvider theme={trotxiLight}>
+      <MemoryRouter>
+        <Riders />
+      </MemoryRouter>
+    </FluentProvider>,
+  );
+  await screen.findAllByRole('alert');
+  expect(screen.queryByText('Nothing to show for these filters.')).not.toBeInTheDocument();
+});
+it('fetches a changed date range once without repeated aborts or retries', async () => {
+  const original = get.getMockImplementation()!;
+  let readsForNewDate = 0;
+  get.mockImplementation(async (path: string, options: any) => {
+    if (path === '/v1/ops/trips' && options.params.query.fromDate === '2026-09-26') {
+      readsForNewDate++;
+      if (readsForNewDate > 3) return new Promise(() => {});
+    }
+    return original(path, options);
+  });
+  show();
+  await screen.findByRole('table');
+  fireEvent.change(screen.getByLabelText('To'), { target: { value: '2026-09-26' } });
+  fireEvent.change(screen.getByLabelText('From'), { target: { value: '2026-09-26' } });
+  await waitFor(() => expect(readsForNewDate).toBeGreaterThan(0));
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  });
+  expect(readsForNewDate).toBeLessThanOrEqual(2);
+});
+
+it('keeps an open cancellation bound to its original trip after browser Back', async () => {
+  show();
+  fireEvent.click((await screen.findAllByRole('button', { name: 'Open' }))[1]);
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel trip' }));
+  fireEvent.change(within(screen.getByRole('dialog')).getByRole('textbox'), {
+    target: { value: 'Cancel original B' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'History back', hidden: true }));
+  await waitFor(() =>
+    expect(
+      screen.queryByRole('complementary', { name: 'Trip detail', hidden: true }),
+    ).not.toBeInTheDocument(),
+  );
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancel trip' }));
+  await waitFor(() =>
+    expect(post).toHaveBeenCalledWith(
+      '/v1/ops/trips/{id}/cancel',
+      expect.objectContaining({
+        params: expect.objectContaining({ path: { id: 'B' } }),
+        body: { reason: 'Cancel original B' },
+      }),
+    ),
+  );
+});
+it('refreshes details found by later-page lookup when Refresh is clicked', async () => {
+  const original = get.getMockImplementation()!;
+  let laterPageReads = 0;
+  get.mockImplementation(async (path: string, options: any) => {
+    if (path !== '/v1/ops/trips') return original(path, options);
+    if (!options.params.query.cursor)
+      return { data: { data: [trip('A')], page: { nextCursor: 'next-page' } } };
+    laterPageReads++;
+    return {
+      data: {
+        data: [{ ...trip('B'), status: laterPageReads === 1 ? 'scheduled' : 'cancelled' }],
+        page: { nextCursor: null },
+      },
+    };
+  });
+  show('/trips?date=2026-09-25&search=B&trip=B');
+  const drawer = await screen.findByRole('complementary', { name: 'Trip detail' });
+  expect(within(drawer).getByRole('button', { name: 'Cancel trip' })).toBeEnabled();
+  fireEvent.click(screen.getAllByRole('button', { name: 'Refresh' })[0]);
+  await waitFor(() =>
+    expect(
+      within(screen.getByRole('complementary', { name: 'Trip detail' })).getByRole('button', {
+        name: 'Cancel trip',
+      }),
+    ).toBeDisabled(),
+  );
+  expect(laterPageReads).toBeGreaterThan(1);
+});

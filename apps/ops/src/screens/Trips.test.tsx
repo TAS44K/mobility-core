@@ -282,3 +282,20 @@ it('uses one board, filters assignment work and paginates with the server cursor
   fireEvent.click(screen.getByRole('button', { name: 'Tomorrow' }));
   await waitFor(() => expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled());
 });
+
+it('explains missing route labels without blocking dispatch', async () => {
+  get.mockImplementation(async (path: string) =>
+    path === '/v1/ops/routes'
+      ? { error: { error: { message: 'Route catalogue unavailable' } } }
+      : {
+          data: {
+            data: path === '/v1/ops/overview' ? { trips: [] } : [],
+            page: { nextCursor: null },
+          },
+        },
+  );
+  show('/trips');
+  expect(await screen.findByText(/Route names could not be loaded/)).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Retry route names' })).toBeEnabled();
+  expect(screen.getByText('No departures match this view.')).toBeInTheDocument();
+});

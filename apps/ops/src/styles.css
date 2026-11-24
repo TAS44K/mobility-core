@@ -2216,3 +2216,19 @@ select {
   gap: 8px;
   margin-top: 16px;
 }
+
+/* Tables must inherit the active theme rather than the document foreground. */
+[data-theme] .data-table {
+  color: var(--ops-text);
+}
+
+.dispatch-date-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex-basis: 100%;
+}
+.dispatch-filters .fui-Input {
+  min-width: 220px;
+  flex: 1;
+}

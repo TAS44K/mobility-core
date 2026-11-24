@@ -105,8 +105,12 @@ export function Riders() {
       <Panel title="Rider directory">
         {query.loading && !query.data ? (
           <LoadingRows />
+        ) : query.error && !query.data ? (
+          <Empty>Rider data is unavailable. Retry to load the directory.</Empty>
         ) : !query.data?.data.length ? (
-          <Empty />
+          <Empty>
+            {searchFilter ? 'No riders match this search.' : 'No riders in the directory yet.'}
+          </Empty>
         ) : (
           <div style={{ overflowX: 'auto' }}>
             <table className="data-table">
