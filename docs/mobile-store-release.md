@@ -219,6 +219,21 @@ device and its symbolicated report before claiming diagnostics acceptance.
   overwrite artifacts, move a reserved tag, or try to downgrade an installed
   production app. Database/backend rollback remains a separate deployment plan.
 
+## Privacy evidence in every package
+
+`validation.json` includes static privacy evidence from `tool/mobile_privacy.py`.
+Android inspection reads the AAB's resolved Maven metadata and R8 class mapping.
+iOS inspection checks Objective-C metadata in the shipped Mach-O binaries,
+linked libraries and privacy declarations. Interface-only Analytics connectors
+are distinguished from the Analytics collector. Missing evidence fails the check.
+No application code runs and no diagnostic payload is sent by this inspection.
+
+The checks cover reviewed Firebase/Google SDK exclusions. They do not certify
+all third-party behavior, runtime payloads, Apple's aggregate report, or the
+correctness of store questionnaire answers. See
+[privacy verification](mobile-privacy-verification.md) for the exact artifact
+provenance, current results and outstanding device/store acceptance.
+
 ## Evidence required to close #278 and #280
 
 - GitHub unsigned AAB and device archive builds pass for both apps.

@@ -1,0 +1,876 @@
+{
+  "schemaVersion": 1,
+  "inspectionDate": "2026-11-23",
+  "sourceCommit": "f8ea3bbe2f7ba85b7b87748c0ee4102b75217927",
+  "scope": "Static privacy verification of unsigned staging release artifacts; no application execution or provider upload.",
+  "productionReady": false,
+  "artifacts": [
+    {
+      "app": "commuter",
+      "platform": "android",
+      "githubArtifactId": 14856659503,
+      "artifactFile": "app-release.aab",
+      "artifactSha256": "0172afde00d9c5f70ea1c38f6c9812dc471d9bf3fbbfab7283d29ca32139311f",
+      "githubZipSha256": "e2321f318509fe84d323b17e28ece354c187ec58b017fb35671a2dc23212089b",
+      "mode": "validation",
+      "buildNumber": "1",
+      "version": "0.0.0",
+      "permissions": [
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.INTERNET",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.WAKE_LOCK",
+        "com.google.android.c2dm.permission.RECEIVE",
+        "com.trotxi.trotxi_commuter.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "privacy": {
+        "method": "AAB dependency metadata and R8 retained-class mapping",
+        "libraries": [
+          "androidx.activity:activity:1.13.0",
+          "androidx.annotation:annotation-experimental:1.4.1",
+          "androidx.annotation:annotation-jvm:1.10.0",
+          "androidx.annotation:annotation:1.10.0",
+          "androidx.appcompat:appcompat-resources:1.7.1",
+          "androidx.appcompat:appcompat:1.7.1",
+          "androidx.arch.core:core-common:2.2.0",
+          "androidx.arch.core:core-runtime:2.2.0",
+          "androidx.browser:browser:1.9.0",
+          "androidx.collection:collection-jvm:1.4.2",
+          "androidx.collection:collection:1.4.2",
+          "androidx.compose.runtime:runtime-annotation-android:1.9.0",
+          "androidx.compose.runtime:runtime-annotation:1.9.0",
+          "androidx.concurrent:concurrent-futures:1.1.0",
+          "androidx.core:core-ktx:1.18.0",
+          "androidx.core:core-viewtree:1.0.0",
+          "androidx.core:core:1.18.0",
+          "androidx.cursoradapter:cursoradapter:1.0.0",
+          "androidx.customview:customview:1.0.0",
+          "androidx.datastore:datastore-android:1.1.7",
+          "androidx.datastore:datastore-core-android:1.1.7",
+          "androidx.datastore:datastore-core-okio-jvm:1.1.7",
+          "androidx.datastore:datastore-core-okio:1.1.7",
+          "androidx.datastore:datastore-core:1.1.7",
+          "androidx.datastore:datastore-preferences-android:1.1.7",
+          "androidx.datastore:datastore-preferences-core-android:1.1.7",
+          "androidx.datastore:datastore-preferences-core:1.1.7",
+          "androidx.datastore:datastore-preferences-external-protobuf:1.1.7",
+          "androidx.datastore:datastore-preferences-proto:1.1.7",
+          "androidx.datastore:datastore-preferences:1.1.7",
+          "androidx.datastore:datastore:1.1.7",
+          "androidx.documentfile:documentfile:1.0.0",
+          "androidx.drawerlayout:drawerlayout:1.0.0",
+          "androidx.emoji2:emoji2-views-helper:1.3.0",
+          "androidx.emoji2:emoji2:1.3.0",
+          "androidx.exifinterface:exifinterface:1.4.2",
+          "androidx.fragment:fragment:1.8.9",
+          "androidx.interpolator:interpolator:1.0.0",
+          "androidx.legacy:legacy-support-core-utils:1.0.0",
+          "androidx.lifecycle:lifecycle-common-java8:2.7.0",
+          "androidx.lifecycle:lifecycle-common:2.7.0",
+          "androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0",
+          "androidx.lifecycle:lifecycle-livedata-core:2.7.0",
+          "androidx.lifecycle:lifecycle-livedata:2.7.0",
+          "androidx.lifecycle:lifecycle-process:2.7.0",
+          "androidx.lifecycle:lifecycle-runtime:2.7.0",
+          "androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0",
+          "androidx.lifecycle:lifecycle-viewmodel:2.7.0",
+          "androidx.loader:loader:1.0.0",
+          "androidx.localbroadcastmanager:localbroadcastmanager:1.1.0",
+          "androidx.navigationevent:navigationevent-android:1.0.0",
+          "androidx.navigationevent:navigationevent:1.0.0",
+          "androidx.print:print:1.0.0",
+          "androidx.profileinstaller:profileinstaller:1.4.0",
+          "androidx.resourceinspection:resourceinspection-annotation:1.0.1",
+          "androidx.savedstate:savedstate:1.2.1",
+          "androidx.startup:startup-runtime:1.2.0",
+          "androidx.tracing:tracing:1.2.0",
+          "androidx.vectordrawable:vectordrawable-animated:1.1.0",
+          "androidx.vectordrawable:vectordrawable:1.1.0",
+          "androidx.versionedparcelable:versionedparcelable:1.1.1",
+          "androidx.viewpager:viewpager:1.0.0",
+          "androidx.window.extensions.core:core:1.0.0",
+          "androidx.window:window-java:1.2.0",
+          "androidx.window:window:1.2.0",
+          "com.getkeepsafe.relinker:relinker:1.4.5",
+          "com.google.android.datatransport:transport-api:3.2.0",
+          "com.google.android.datatransport:transport-backend-cct:3.3.0",
+          "com.google.android.datatransport:transport-runtime:3.3.0",
+          "com.google.android.gms:play-services-base:18.10.1",
+          "com.google.android.gms:play-services-basement:18.11.0",
+          "com.google.android.gms:play-services-cloud-messaging:17.4.0",
+          "com.google.android.gms:play-services-location:21.4.0",
+          "com.google.android.gms:play-services-stats:17.0.2",
+          "com.google.android.gms:play-services-tasks:18.4.1",
+          "com.google.code.findbugs:jsr305:3.0.2",
+          "com.google.code.gson:gson:2.13.2",
+          "com.google.crypto.tink:tink-android:1.21.0",
+          "com.google.dagger:dagger:2.57.2",
+          "com.google.errorprone:error_prone_annotations:2.41.0",
+          "com.google.firebase:firebase-abt:21.1.1",
+          "com.google.firebase:firebase-annotations:17.0.0",
+          "com.google.firebase:firebase-bom:34.19.0",
+          "com.google.firebase:firebase-common:22.2.1",
+          "com.google.firebase:firebase-components:19.0.0",
+          "com.google.firebase:firebase-config-interop:16.0.1",
+          "com.google.firebase:firebase-config:23.1.0",
+          "com.google.firebase:firebase-crashlytics:20.1.1",
+          "com.google.firebase:firebase-datatransport:19.0.0",
+          "com.google.firebase:firebase-encoders-json:18.0.1",
+          "com.google.firebase:firebase-encoders-proto:16.0.0",
+          "com.google.firebase:firebase-encoders:17.0.0",
+          "com.google.firebase:firebase-iid-interop:17.1.0",
+          "com.google.firebase:firebase-installations-interop:17.3.0",
+          "com.google.firebase:firebase-installations:19.1.2",
+          "com.google.firebase:firebase-measurement-connector:20.0.1",
+          "com.google.firebase:firebase-messaging:25.1.3",
+          "com.google.firebase:firebase-perf:22.0.6",
+          "com.google.firebase:firebase-sessions:3.0.8",
+          "com.google.firebase:protolite-well-known-types:18.0.1",
+          "com.google.guava:listenablefuture:1.0",
+          "com.google.protobuf:protobuf-javalite:3.25.5",
+          "com.jakewharton.timber:timber:5.0.1",
+          "com.squareup.okhttp3:okhttp-android:5.4.0",
+          "com.squareup.okhttp3:okhttp:5.4.0",
+          "com.squareup.okio:okio-jvm:3.17.0",
+          "com.squareup.okio:okio:3.17.0",
+          "io.flutter:arm64_v8a_release:1.0.0-c416acfeb8126e097f758c664aaa3da929e27da0",
+          "io.flutter:armeabi_v7a_release:1.0.0-c416acfeb8126e097f758c664aaa3da929e27da0",
+          "io.flutter:flutter_embedding_release:1.0.0-c416acfeb8126e097f758c664aaa3da929e27da0",
+          "io.flutter:x86_64_release:1.0.0-c416acfeb8126e097f758c664aaa3da929e27da0",
+          "jakarta.inject:jakarta.inject-api:2.0.1",
+          "javax.inject:javax.inject:1",
+          "org.jetbrains.kotlin:kotlin-android-extensions-runtime:1.9.22",
+          "org.jetbrains.kotlin:kotlin-parcelize-runtime:1.9.22",
+          "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22",
+          "org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22",
+          "org.jetbrains.kotlin:kotlin-stdlib:2.3.20",
+          "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2",
+          "org.jetbrains.kotlinx:kotlinx-coroutines-bom:1.10.2",
+          "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.10.2",
+          "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2",
+          "org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.10.2",
+          "org.jetbrains.kotlinx:kotlinx-serialization-bom:1.7.3",
+          "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.7.3",
+          "org.jetbrains.kotlinx:kotlinx-serialization-core:1.7.3",
+          "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm:1.7.3",
+          "org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3",
+          "org.jetbrains:annotations:23.0.0",
+          "org.jspecify:jspecify:1.0.0",
+          "org.maplibre.gl:android-sdk-geojson:6.0.1",
+          "org.maplibre.gl:android-sdk-opengl:13.5.0",
+          "org.maplibre.gl:android-sdk-turf:6.0.1",
+          "org.maplibre.gl:maplibre-android-gestures:0.0.4"
+        ],
+        "mappedClassCount": 3656,
+        "mappingSha256": "fba0123f9fad1fdc430175438bfe2ac41bf68a330c8c7653270f578938635bc2",
+        "interopClasses": ["com.google.firebase.analytics.connector.AnalyticsConnector"],
+        "unapprovedSdkFindings": [],
+        "limitations": ["Static evidence does not establish runtime payloads or collection state."]
+      }
+    },
+    {
+      "app": "driver",
+      "platform": "android",
+      "githubArtifactId": 14857736447,
+      "artifactFile": "app-release.aab",
+      "artifactSha256": "51400667436e75488e54862a7a80da86c7cbf9fbce636e3c988e059fc9f2d228",
+      "githubZipSha256": "91071cc93a848d73488a9b09a65bc4531be7cc1e0d93bd517782793fe726b71b",
+      "mode": "validation",
+      "buildNumber": "1",
+      "version": "0.0.0",
+      "permissions": [
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.CAMERA",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_LOCATION",
+        "android.permission.INTERNET",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.WAKE_LOCK",
+        "com.google.android.c2dm.permission.RECEIVE",
+        "com.trotxi.trotxi_driver.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "privacy": {
+        "method": "AAB dependency metadata and R8 retained-class mapping",
+        "libraries": [
+          "androidx.activity:activity:1.13.0",
+          "androidx.annotation:annotation-experimental:1.4.1",
+          "androidx.annotation:annotation-jvm:1.10.0",
+          "androidx.annotation:annotation:1.10.0",
+          "androidx.appcompat:appcompat-resources:1.7.1",
+          "androidx.appcompat:appcompat:1.7.1",
+          "androidx.arch.core:core-common:2.2.0",
+          "androidx.arch.core:core-runtime:2.2.0",
+          "androidx.browser:browser:1.9.0",
+          "androidx.camera.featurecombinationquery:featurecombinationquery:1.6.1",
+          "androidx.camera:camera-camera2-pipe:1.6.1",
+          "androidx.camera:camera-camera2:1.6.1",
+          "androidx.camera:camera-core:1.6.1",
+          "androidx.camera:camera-lifecycle:1.6.1",
+          "androidx.collection:collection-jvm:1.4.2",
+          "androidx.collection:collection:1.4.2",
+          "androidx.compose.runtime:runtime-annotation-android:1.9.0",
+          "androidx.compose.runtime:runtime-annotation:1.9.0",
+          "androidx.concurrent:concurrent-futures-ktx:1.1.0",
+          "androidx.concurrent:concurrent-futures:1.1.0",
+          "androidx.core:core-backported-fixes:1.0.0",
+          "androidx.core:core-ktx:1.18.0",
+          "androidx.core:core-viewtree:1.0.0",
+          "androidx.core:core:1.18.0",
+          "androidx.cursoradapter:cursoradapter:1.0.0",
+          "androidx.customview:customview:1.0.0",
+          "androidx.datastore:datastore-android:1.1.7",
+          "androidx.datastore:datastore-core-android:1.1.7",
+          "androidx.datastore:datastore-core-okio-jvm:1.1.7",
+          "androidx.datastore:datastore-core-okio:1.1.7",
+          "androidx.datastore:datastore-core:1.1.7",
+          "androidx.datastore:datastore-preferences-android:1.1.7",
+          "androidx.datastore:datastore-preferences-core-android:1.1.7",
+          "androidx.datastore:datastore-preferences-core:1.1.7",
+          "androidx.datastore:datastore-preferences-external-protobuf:1.1.7",
+          "androidx.datastore:datastore-preferences-proto:1.1.7",
+          "androidx.datastore:datastore-preferences:1.1.7",
+          "androidx.datastore:datastore:1.1.7",
+          "androidx.documentfile:documentfile:1.0.0",
+          "androidx.drawerlayout:drawerlayout:1.0.0",
+          "androidx.emoji2:emoji2-views-helper:1.3.0",
+          "androidx.emoji2:emoji2:1.3.0",
+          "androidx.exifinterface:exifinterface:1.4.2",
+          "androidx.fragment:fragment:1.8.9",
+          "androidx.interpolator:interpolator:1.0.0",
+          "androidx.legacy:legacy-support-core-utils:1.0.0",
+          "androidx.lifecycle:lifecycle-common-java8:2.7.0",
+          "androidx.lifecycle:lifecycle-common:2.7.0",
+          "androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0",
+          "androidx.lifecycle:lifecycle-livedata-core:2.7.0",
+          "androidx.lifecycle:lifecycle-livedata:2.7.0",
+          "androidx.lifecycle:lifecycle-process:2.7.0",
+          "androidx.lifecycle:lifecycle-runtime:2.7.0",
+          "androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0",
+          "androidx.lifecycle:lifecycle-viewmodel:2.7.0",
+          "androidx.loader:loader:1.0.0",
+          "androidx.localbroadcastmanager:localbroadcastmanager:1.1.0",
+          "androidx.navigationevent:navigationevent-android:1.0.0",
+          "androidx.navigationevent:navigationevent:1.0.0",
+          "androidx.print:print:1.0.0",
+          "androidx.profileinstaller:profileinstaller:1.4.0",
+          "androidx.resourceinspection:resourceinspection-annotation:1.0.1",
+          "androidx.savedstate:savedstate:1.2.1",
+          "androidx.startup:startup-runtime:1.2.0",
+          "androidx.tracing:tracing-android:1.3.0",
+          "androidx.tracing:tracing-ktx:1.3.0",
+          "androidx.tracing:tracing:1.3.0",
+          "androidx.vectordrawable:vectordrawable-animated:1.1.0",
+          "androidx.vectordrawable:vectordrawable:1.1.0",
+          "androidx.versionedparcelable:versionedparcelable:1.1.1",
+          "androidx.viewpager:viewpager:1.0.0",
+          "androidx.window.extensions.core:core:1.0.0",
+          "androidx.window:window-java:1.2.0",
+          "androidx.window:window:1.2.0",
+          "com.getkeepsafe.relinker:relinker:1.4.5",
+          "com.google.android.datatransport:transport-api:3.2.0",
+          "com.google.android.datatransport:transport-backend-cct:3.3.0",
+          "com.google.android.datatransport:transport-runtime:3.3.0",
+          "com.google.android.gms:play-services-base:18.10.1",
+          "com.google.android.gms:play-services-basement:18.11.0",
+          "com.google.android.gms:play-services-cloud-messaging:17.4.0",
+          "com.google.android.gms:play-services-location:21.4.0",
+          "com.google.android.gms:play-services-mlkit-barcode-scanning:18.3.1",
+          "com.google.android.gms:play-services-stats:17.0.2",
+          "com.google.android.gms:play-services-tasks:18.4.1",
+          "com.google.android.odml:image:1.0.0-beta1",
+          "com.google.auto.value:auto-value-annotations:1.6.3",
+          "com.google.code.findbugs:jsr305:3.0.2",
+          "com.google.code.gson:gson:2.13.2",
+          "com.google.crypto.tink:tink-android:1.21.0",
+          "com.google.dagger:dagger:2.59",
+          "com.google.errorprone:error_prone_annotations:2.41.0",
+          "com.google.firebase:firebase-abt:21.1.1",
+          "com.google.firebase:firebase-annotations:17.0.0",
+          "com.google.firebase:firebase-bom:34.19.0",
+          "com.google.firebase:firebase-common:22.2.1",
+          "com.google.firebase:firebase-components:19.0.0",
+          "com.google.firebase:firebase-config-interop:16.0.1",
+          "com.google.firebase:firebase-config:23.1.0",
+          "com.google.firebase:firebase-crashlytics:20.1.1",
+          "com.google.firebase:firebase-datatransport:19.0.0",
+          "com.google.firebase:firebase-encoders-json:18.0.1",
+          "com.google.firebase:firebase-encoders-proto:16.0.0",
+          "com.google.firebase:firebase-encoders:17.0.0",
+          "com.google.firebase:firebase-iid-interop:17.1.0",
+          "com.google.firebase:firebase-installations-interop:17.3.0",
+          "com.google.firebase:firebase-installations:19.1.2",
+          "com.google.firebase:firebase-measurement-connector:20.0.1",
+          "com.google.firebase:firebase-messaging:25.1.3",
+          "com.google.firebase:firebase-perf:22.0.6",
+          "com.google.firebase:firebase-sessions:3.0.8",
+          "com.google.firebase:protolite-well-known-types:18.0.1",
+          "com.google.guava:listenablefuture:1.0",
+          "com.google.mlkit:barcode-scanning-common:17.0.0",
+          "com.google.mlkit:barcode-scanning:17.3.0",
+          "com.google.mlkit:common:18.11.0",
+          "com.google.mlkit:vision-common:17.3.0",
+          "com.google.mlkit:vision-interfaces:16.3.0",
+          "com.google.protobuf:protobuf-javalite:3.25.5",
+          "com.jakewharton.timber:timber:5.0.1",
+          "com.squareup.okhttp3:okhttp-android:5.4.0",
+          "com.squareup.okhttp3:okhttp:5.4.0",
+          "com.squareup.okio:okio-jvm:3.17.0",
+          "com.squareup.okio:okio:3.17.0",
+          "io.flutter:arm64_v8a_release:1.0.0-c416acfeb8126e097f758c664aaa3da929e27da0",
+          "io.flutter:armeabi_v7a_release:1.0.0-c416acfeb8126e097f758c664aaa3da929e27da0",
+          "io.flutter:flutter_embedding_release:1.0.0-c416acfeb8126e097f758c664aaa3da929e27da0",
+          "io.flutter:x86_64_release:1.0.0-c416acfeb8126e097f758c664aaa3da929e27da0",
+          "jakarta.inject:jakarta.inject-api:2.0.1",
+          "javax.inject:javax.inject:1",
+          "org.jetbrains.kotlin:kotlin-android-extensions-runtime:1.9.22",
+          "org.jetbrains.kotlin:kotlin-parcelize-runtime:1.9.22",
+          "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22",
+          "org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22",
+          "org.jetbrains.kotlin:kotlin-stdlib:2.3.20",
+          "org.jetbrains.kotlinx:atomicfu-jvm:0.28.0",
+          "org.jetbrains.kotlinx:atomicfu:0.28.0",
+          "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0",
+          "org.jetbrains.kotlinx:kotlinx-coroutines-bom:1.11.0",
+          "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.11.0",
+          "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0",
+          "org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.11.0",
+          "org.jetbrains.kotlinx:kotlinx-serialization-bom:1.7.3",
+          "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.7.3",
+          "org.jetbrains.kotlinx:kotlinx-serialization-core:1.7.3",
+          "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm:1.7.3",
+          "org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3",
+          "org.jetbrains:annotations:23.0.0",
+          "org.jspecify:jspecify:1.0.0",
+          "org.maplibre.gl:android-sdk-geojson:6.0.1",
+          "org.maplibre.gl:android-sdk-opengl:13.5.0",
+          "org.maplibre.gl:android-sdk-turf:6.0.1",
+          "org.maplibre.gl:maplibre-android-gestures:0.0.4"
+        ],
+        "mappedClassCount": 6949,
+        "mappingSha256": "e6970b68e39ebd3e3d6cac116c19848e0b40d59dc51f09fabd9ad8e32b8283c5",
+        "interopClasses": ["com.google.firebase.analytics.connector.AnalyticsConnector"],
+        "unapprovedSdkFindings": [],
+        "limitations": ["Static evidence does not establish runtime payloads or collection state."]
+      }
+    },
+    {
+      "app": "commuter",
+      "platform": "ios",
+      "githubArtifactId": 14857372737,
+      "artifactFile": "Runner.xcarchive.tar.gz",
+      "artifactSha256": "734d33bfb7cfa9fd29bd09d37925e94f89c2806998e448e69b9e19c5e6c18c55",
+      "githubZipSha256": "684dd0e546aa6f23f68803b6760196ce500caa04088e923dc97a6f9161802cca",
+      "mode": "validation",
+      "buildNumber": "1",
+      "version": "0.0.0",
+      "privacy": {
+        "method": "Mach-O Objective-C metadata, linked libraries and bundled privacy manifests",
+        "bundleId": "com.trotxi.trotxiCommuter",
+        "sdk": "iphoneos26.5",
+        "xcode": "2660",
+        "binaries": [
+          {
+            "path": "Frameworks/App.framework/App",
+            "sha256": "72558ec652f9a439dfa286fb18fe6eec8f8e207b85d778cf3239c37abb693479",
+            "objectiveCClassCount": 0
+          },
+          {
+            "path": "Frameworks/Flutter.framework/Flutter",
+            "sha256": "a73e720b74ce9a07532932b8a72cbeead4c93af542cd7d704fa19c583f859e0a",
+            "objectiveCClassCount": 233
+          },
+          {
+            "path": "Frameworks/MapLibre.framework/MapLibre",
+            "sha256": "eb9dd67af2ec931959a325a8c688470d6bb9203e1ed81039216530b5ad52aaae",
+            "objectiveCClassCount": 252
+          },
+          {
+            "path": "Frameworks/objective_c.framework/objective_c",
+            "sha256": "66ed7a767ca885ac002d62928c74aab89d5a9d2eaeaec32cb8b75afa7a23f325",
+            "objectiveCClassCount": 42
+          },
+          {
+            "path": "Runner",
+            "sha256": "41e9de8e20859f66bf4c198a3261113b9c5340935e327c52785bce6fbde87e71",
+            "objectiveCClassCount": 366
+          }
+        ],
+        "linkedLibraries": [
+          "/System/Library/Frameworks/AVFoundation.framework/AVFoundation",
+          "/System/Library/Frameworks/Accessibility.framework/Accessibility",
+          "/System/Library/Frameworks/AudioToolbox.framework/AudioToolbox",
+          "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+          "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics",
+          "/System/Library/Frameworks/CoreImage.framework/CoreImage",
+          "/System/Library/Frameworks/CoreLocation.framework/CoreLocation",
+          "/System/Library/Frameworks/CoreMedia.framework/CoreMedia",
+          "/System/Library/Frameworks/CoreServices.framework/CoreServices",
+          "/System/Library/Frameworks/CoreTelephony.framework/CoreTelephony",
+          "/System/Library/Frameworks/CoreText.framework/CoreText",
+          "/System/Library/Frameworks/CoreVideo.framework/CoreVideo",
+          "/System/Library/Frameworks/CryptoKit.framework/CryptoKit",
+          "/System/Library/Frameworks/Foundation.framework/Foundation",
+          "/System/Library/Frameworks/IOSurface.framework/IOSurface",
+          "/System/Library/Frameworks/ImageIO.framework/ImageIO",
+          "/System/Library/Frameworks/LocalAuthentication.framework/LocalAuthentication",
+          "/System/Library/Frameworks/Metal.framework/Metal",
+          "/System/Library/Frameworks/MetalKit.framework/MetalKit",
+          "/System/Library/Frameworks/MetalPerformanceShaders.framework/MetalPerformanceShaders",
+          "/System/Library/Frameworks/MobileCoreServices.framework/MobileCoreServices",
+          "/System/Library/Frameworks/Network.framework/Network",
+          "/System/Library/Frameworks/Photos.framework/Photos",
+          "/System/Library/Frameworks/PhotosUI.framework/PhotosUI",
+          "/System/Library/Frameworks/QuartzCore.framework/QuartzCore",
+          "/System/Library/Frameworks/SafariServices.framework/SafariServices",
+          "/System/Library/Frameworks/Security.framework/Security",
+          "/System/Library/Frameworks/SystemConfiguration.framework/SystemConfiguration",
+          "/System/Library/Frameworks/UIKit.framework/UIKit",
+          "/System/Library/Frameworks/UniformTypeIdentifiers.framework/UniformTypeIdentifiers",
+          "/System/Library/Frameworks/UserNotifications.framework/UserNotifications",
+          "/System/Library/Frameworks/WebKit.framework/WebKit",
+          "/usr/lib/libSystem.B.dylib",
+          "/usr/lib/libc++.1.dylib",
+          "/usr/lib/libobjc.A.dylib",
+          "/usr/lib/libsqlite3.dylib",
+          "/usr/lib/libz.1.dylib",
+          "/usr/lib/swift/libswiftCore.dylib",
+          "/usr/lib/swift/libswiftCoreAudio.dylib",
+          "/usr/lib/swift/libswiftCoreFoundation.dylib",
+          "/usr/lib/swift/libswiftCoreGraphics.dylib",
+          "/usr/lib/swift/libswiftCoreImage.dylib",
+          "/usr/lib/swift/libswiftCoreLocation.dylib",
+          "/usr/lib/swift/libswiftCoreMedia.dylib",
+          "/usr/lib/swift/libswiftDarwin.dylib",
+          "/usr/lib/swift/libswiftDataDetection.dylib",
+          "/usr/lib/swift/libswiftDispatch.dylib",
+          "/usr/lib/swift/libswiftFileProvider.dylib",
+          "/usr/lib/swift/libswiftFoundation.dylib",
+          "/usr/lib/swift/libswiftMetal.dylib",
+          "/usr/lib/swift/libswiftMetalKit.dylib",
+          "/usr/lib/swift/libswiftModelIO.dylib",
+          "/usr/lib/swift/libswiftOSLog.dylib",
+          "/usr/lib/swift/libswiftObjectiveC.dylib",
+          "/usr/lib/swift/libswiftQuartzCore.dylib",
+          "/usr/lib/swift/libswiftSpatial.dylib",
+          "/usr/lib/swift/libswiftUIKit.dylib",
+          "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+          "/usr/lib/swift/libswiftXPC.dylib",
+          "/usr/lib/swift/libswiftos.dylib",
+          "/usr/lib/swift/libswiftsimd.dylib",
+          "@rpath/App.framework/App",
+          "@rpath/Flutter.framework/Flutter",
+          "@rpath/MapLibre.framework/MapLibre",
+          "@rpath/objective_c.framework/objective_c"
+        ],
+        "objectiveCClassCount": 854,
+        "manifestCount": 26,
+        "requiredReasonDeclarations": [
+          {
+            "manifest": "Firebase_FirebaseCore.bundle/PrivacyInfo.xcprivacy",
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": ["CA92.1"]
+          },
+          {
+            "manifest": "Firebase_FirebaseCoreInternal.bundle/PrivacyInfo.xcprivacy",
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": ["1C8F.1"]
+          },
+          {
+            "manifest": "Firebase_FirebaseCrashlytics.bundle/PrivacyInfo.xcprivacy",
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": ["CA92.1"]
+          },
+          {
+            "manifest": "Frameworks/Flutter.framework/PrivacyInfo.xcprivacy",
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryFileTimestamp",
+            "NSPrivacyAccessedAPITypeReasons": ["0A2A.1", "C617.1"]
+          },
+          {
+            "manifest": "Frameworks/Flutter.framework/PrivacyInfo.xcprivacy",
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategorySystemBootTime",
+            "NSPrivacyAccessedAPITypeReasons": ["35F9.1"]
+          },
+          {
+            "manifest": "Frameworks/MapLibre.framework/PrivacyInfo.xcprivacy",
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryFileTimestamp",
+            "NSPrivacyAccessedAPITypeReasons": ["C617.1"]
+          },
+          {
+            "manifest": "Frameworks/MapLibre.framework/PrivacyInfo.xcprivacy",
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategorySystemBootTime",
+            "NSPrivacyAccessedAPITypeReasons": ["35F9.1"]
+          },
+          {
+            "manifest": "Frameworks/MapLibre.framework/PrivacyInfo.xcprivacy",
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": ["CA92.1"]
+          },
+          {
+            "manifest": "GoogleUtilities_GoogleUtilities-Environment.bundle/PrivacyInfo.xcprivacy",
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": ["C56D.1"]
+          },
+          {
+            "manifest": "GoogleUtilities_GoogleUtilities-Network.bundle/PrivacyInfo.xcprivacy",
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryFileTimestamp",
+            "NSPrivacyAccessedAPITypeReasons": ["C617.1"]
+          },
+          {
+            "manifest": "GoogleUtilities_GoogleUtilities-UserDefaults.bundle/PrivacyInfo.xcprivacy",
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": ["1C8F.1", "C56D.1"]
+          },
+          {
+            "manifest": "firebase_messaging_firebase_messaging.bundle/PrivacyInfo.xcprivacy",
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": ["CA92.1"]
+          }
+        ],
+        "collectedDataDeclarations": {
+          "NSPrivacyCollectedDataTypeCrashData": [
+            {
+              "manifest": "Firebase_FirebaseCrashlytics.bundle/PrivacyInfo.xcprivacy",
+              "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeCrashData",
+              "NSPrivacyCollectedDataTypeLinked": false,
+              "NSPrivacyCollectedDataTypeTracking": false,
+              "NSPrivacyCollectedDataTypePurposes": [
+                "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+              ]
+            }
+          ],
+          "NSPrivacyCollectedDataTypeOtherDiagnosticData": [
+            {
+              "manifest": "Firebase_FirebaseCrashlytics.bundle/PrivacyInfo.xcprivacy",
+              "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeOtherDiagnosticData",
+              "NSPrivacyCollectedDataTypeLinked": false,
+              "NSPrivacyCollectedDataTypeTracking": false,
+              "NSPrivacyCollectedDataTypePurposes": [
+                "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+              ]
+            },
+            {
+              "manifest": "Firebase_FirebaseInstallations.bundle/PrivacyInfo.xcprivacy",
+              "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeOtherDiagnosticData",
+              "NSPrivacyCollectedDataTypeLinked": false,
+              "NSPrivacyCollectedDataTypeTracking": false,
+              "NSPrivacyCollectedDataTypePurposes": ["NSPrivacyCollectedDataTypePurposeAnalytics"]
+            },
+            {
+              "manifest": "Firebase_FirebaseMessaging.bundle/PrivacyInfo.xcprivacy",
+              "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeOtherDiagnosticData",
+              "NSPrivacyCollectedDataTypeLinked": false,
+              "NSPrivacyCollectedDataTypeTracking": false,
+              "NSPrivacyCollectedDataTypePurposes": [
+                "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+              ]
+            },
+            {
+              "manifest": "GoogleDataTransport_GoogleDataTransport.bundle/PrivacyInfo.xcprivacy",
+              "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeOtherDiagnosticData",
+              "NSPrivacyCollectedDataTypeLinked": false,
+              "NSPrivacyCollectedDataTypeTracking": false,
+              "NSPrivacyCollectedDataTypePurposes": ["NSPrivacyCollectedDataTypePurposeAnalytics"]
+            }
+          ],
+          "NSPrivacyCollectedDataTypeDeviceID": [
+            {
+              "manifest": "Firebase_FirebaseMessaging.bundle/PrivacyInfo.xcprivacy",
+              "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeDeviceID",
+              "NSPrivacyCollectedDataTypeLinked": false,
+              "NSPrivacyCollectedDataTypeTracking": false,
+              "NSPrivacyCollectedDataTypePurposes": [
+                "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+              ]
+            }
+          ],
+          "NSPrivacyCollectedDataTypeOtherDataTypes": [
+            {
+              "manifest": "Firebase_FirebaseMessaging.bundle/PrivacyInfo.xcprivacy",
+              "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeOtherDataTypes",
+              "NSPrivacyCollectedDataTypeLinked": false,
+              "NSPrivacyCollectedDataTypeTracking": false,
+              "NSPrivacyCollectedDataTypePurposes": ["NSPrivacyCollectedDataTypePurposeAnalytics"]
+            }
+          ]
+        },
+        "appOwnedManifest": false,
+        "unapprovedSdkFindings": [],
+        "limitations": [
+          "Not Xcode's aggregate privacy report or an App Store validation result.",
+          "SDK declarations do not cover all first-party app processing or prove runtime payloads.",
+          "Required-reason syntax is checked; legal correctness and API coverage require review."
+        ]
+      }
+    },
+    {
+      "app": "driver",
+      "platform": "ios",
+      "githubArtifactId": 14857542528,
+      "artifactFile": "Runner.xcarchive.tar.gz",
+      "artifactSha256": "468e2e2e27467ec1d023437515492e7e8567ff73dbb2360e750ddedcb10994a6",
+      "githubZipSha256": "83bc47790bc262236a1a2318f33023493a324c77194f210c3110e4dbe64f46e3",
+      "mode": "validation",
+      "buildNumber": "1",
+      "version": "0.0.0",
+      "privacy": {
+        "method": "Mach-O Objective-C metadata, linked libraries and bundled privacy manifests",
+        "bundleId": "com.trotxi.trotxiDriver",
+        "sdk": "iphoneos26.5",
+        "xcode": "2660",
+        "binaries": [
+          {
+            "path": "Frameworks/App.framework/App",
+            "sha256": "49040a5ca8ea790dfae151549ff7c936e66986bea3e027262e804c722ec1b1dd",
+            "objectiveCClassCount": 0
+          },
+          {
+            "path": "Frameworks/Flutter.framework/Flutter",
+            "sha256": "a73e720b74ce9a07532932b8a72cbeead4c93af542cd7d704fa19c583f859e0a",
+            "objectiveCClassCount": 233
+          },
+          {
+            "path": "Frameworks/MapLibre.framework/MapLibre",
+            "sha256": "eb9dd67af2ec931959a325a8c688470d6bb9203e1ed81039216530b5ad52aaae",
+            "objectiveCClassCount": 252
+          },
+          {
+            "path": "Frameworks/objective_c.framework/objective_c",
+            "sha256": "1047d4508285a4aba9c154b6531228025be1d5ba54adaf9412cef8aed72e01d1",
+            "objectiveCClassCount": 42
+          },
+          {
+            "path": "Runner",
+            "sha256": "2e741d8e4d888e384ad9b56dca54dd8c83ca1950a246177fb42a0e4496dd64f1",
+            "objectiveCClassCount": 408
+          }
+        ],
+        "linkedLibraries": [
+          "/System/Library/Frameworks/AVFoundation.framework/AVFoundation",
+          "/System/Library/Frameworks/Accessibility.framework/Accessibility",
+          "/System/Library/Frameworks/AudioToolbox.framework/AudioToolbox",
+          "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+          "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics",
+          "/System/Library/Frameworks/CoreImage.framework/CoreImage",
+          "/System/Library/Frameworks/CoreLocation.framework/CoreLocation",
+          "/System/Library/Frameworks/CoreMedia.framework/CoreMedia",
+          "/System/Library/Frameworks/CoreServices.framework/CoreServices",
+          "/System/Library/Frameworks/CoreTelephony.framework/CoreTelephony",
+          "/System/Library/Frameworks/CoreText.framework/CoreText",
+          "/System/Library/Frameworks/CoreVideo.framework/CoreVideo",
+          "/System/Library/Frameworks/CryptoKit.framework/CryptoKit",
+          "/System/Library/Frameworks/Foundation.framework/Foundation",
+          "/System/Library/Frameworks/IOSurface.framework/IOSurface",
+          "/System/Library/Frameworks/ImageIO.framework/ImageIO",
+          "/System/Library/Frameworks/LocalAuthentication.framework/LocalAuthentication",
+          "/System/Library/Frameworks/Metal.framework/Metal",
+          "/System/Library/Frameworks/MetalKit.framework/MetalKit",
+          "/System/Library/Frameworks/MetalPerformanceShaders.framework/MetalPerformanceShaders",
+          "/System/Library/Frameworks/MobileCoreServices.framework/MobileCoreServices",
+          "/System/Library/Frameworks/Network.framework/Network",
+          "/System/Library/Frameworks/Photos.framework/Photos",
+          "/System/Library/Frameworks/PhotosUI.framework/PhotosUI",
+          "/System/Library/Frameworks/QuartzCore.framework/QuartzCore",
+          "/System/Library/Frameworks/SafariServices.framework/SafariServices",
+          "/System/Library/Frameworks/Security.framework/Security",
+          "/System/Library/Frameworks/SystemConfiguration.framework/SystemConfiguration",
+          "/System/Library/Frameworks/UIKit.framework/UIKit",
+          "/System/Library/Frameworks/UniformTypeIdentifiers.framework/UniformTypeIdentifiers",
+          "/System/Library/Frameworks/UserNotifications.framework/UserNotifications",
+          "/System/Library/Frameworks/VideoToolbox.framework/VideoToolbox",
+          "/System/Library/Frameworks/Vision.framework/Vision",
+          "/System/Library/Frameworks/WebKit.framework/WebKit",
+          "/usr/lib/libSystem.B.dylib",
+          "/usr/lib/libc++.1.dylib",
+          "/usr/lib/libobjc.A.dylib",
+          "/usr/lib/libsqlite3.dylib",
+          "/usr/lib/libz.1.dylib",
+          "/usr/lib/swift/libswiftAVFoundation.dylib",
+          "/usr/lib/swift/libswiftAccelerate.dylib",
+          "/usr/lib/swift/libswiftCore.dylib",
+          "/usr/lib/swift/libswiftCoreAudio.dylib",
+          "/usr/lib/swift/libswiftCoreFoundation.dylib",
+          "/usr/lib/swift/libswiftCoreGraphics.dylib",
+          "/usr/lib/swift/libswiftCoreImage.dylib",
+          "/usr/lib/swift/libswiftCoreLocation.dylib",
+          "/usr/lib/swift/libswiftCoreMIDI.dylib",
+          "/usr/lib/swift/libswiftCoreMedia.dylib",
+          "/usr/lib/swift/libswiftDarwin.dylib",
+          "/usr/lib/swift/libswiftDataDetection.dylib",
+          "/usr/lib/swift/libswiftDispatch.dylib",
+          "/usr/lib/swift/libswiftFileProvider.dylib",
+          "/usr/lib/swift/libswiftFoundation.dylib",
+          "/usr/lib/swift/libswiftMetal.dylib",
+          "/usr/lib/swift/libswiftMetalKit.dylib",
+          "/usr/lib/swift/libswiftModelIO.dylib",
+          "/usr/lib/swift/libswiftOSLog.dylib",
+          "/usr/lib/swift/libswiftObjectiveC.dylib",
+          "/usr/lib/swift/libswiftQuartzCore.dylib",
+          "/usr/lib/swift/libswiftSpatial.dylib",
+          "/usr/lib/swift/libswiftUIKit.dylib",
+          "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+          "/usr/lib/swift/libswiftVideoToolbox.dylib",
+          "/usr/lib/swift/libswiftXPC.dylib",
+          "/usr/lib/swift/libswiftos.dylib",
+          "/usr/lib/swift/libswiftsimd.dylib",
+          "@rpath/App.framework/App",
+          "@rpath/Flutter.framework/Flutter",
+          "@rpath/MapLibre.framework/MapLibre",
+          "@rpath/objective_c.framework/objective_c"
+        ],
+        "objectiveCClassCount": 896,
+        "manifestCount": 29,
+        "requiredReasonDeclarations": [
+          {
+            "manifest": "Firebase_FirebaseCore.bundle/PrivacyInfo.xcprivacy",
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": ["CA92.1"]
+          },
+          {
+            "manifest": "Firebase_FirebaseCoreInternal.bundle/PrivacyInfo.xcprivacy",
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": ["1C8F.1"]
+          },
+          {
+            "manifest": "Firebase_FirebaseCrashlytics.bundle/PrivacyInfo.xcprivacy",
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": ["CA92.1"]
+          },
+          {
+            "manifest": "Frameworks/Flutter.framework/PrivacyInfo.xcprivacy",
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryFileTimestamp",
+            "NSPrivacyAccessedAPITypeReasons": ["0A2A.1", "C617.1"]
+          },
+          {
+            "manifest": "Frameworks/Flutter.framework/PrivacyInfo.xcprivacy",
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategorySystemBootTime",
+            "NSPrivacyAccessedAPITypeReasons": ["35F9.1"]
+          },
+          {
+            "manifest": "Frameworks/MapLibre.framework/PrivacyInfo.xcprivacy",
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryFileTimestamp",
+            "NSPrivacyAccessedAPITypeReasons": ["C617.1"]
+          },
+          {
+            "manifest": "Frameworks/MapLibre.framework/PrivacyInfo.xcprivacy",
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategorySystemBootTime",
+            "NSPrivacyAccessedAPITypeReasons": ["35F9.1"]
+          },
+          {
+            "manifest": "Frameworks/MapLibre.framework/PrivacyInfo.xcprivacy",
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": ["CA92.1"]
+          },
+          {
+            "manifest": "GoogleUtilities_GoogleUtilities-Environment.bundle/PrivacyInfo.xcprivacy",
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": ["C56D.1"]
+          },
+          {
+            "manifest": "GoogleUtilities_GoogleUtilities-Network.bundle/PrivacyInfo.xcprivacy",
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryFileTimestamp",
+            "NSPrivacyAccessedAPITypeReasons": ["C617.1"]
+          },
+          {
+            "manifest": "GoogleUtilities_GoogleUtilities-UserDefaults.bundle/PrivacyInfo.xcprivacy",
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": ["1C8F.1", "C56D.1"]
+          },
+          {
+            "manifest": "firebase_messaging_firebase_messaging.bundle/PrivacyInfo.xcprivacy",
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": ["CA92.1"]
+          },
+          {
+            "manifest": "permission_handler_apple_permission_handler_apple.bundle/PrivacyInfo.xcprivacy",
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": ["1C8F.1"]
+          }
+        ],
+        "collectedDataDeclarations": {
+          "NSPrivacyCollectedDataTypeCrashData": [
+            {
+              "manifest": "Firebase_FirebaseCrashlytics.bundle/PrivacyInfo.xcprivacy",
+              "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeCrashData",
+              "NSPrivacyCollectedDataTypeLinked": false,
+              "NSPrivacyCollectedDataTypeTracking": false,
+              "NSPrivacyCollectedDataTypePurposes": [
+                "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+              ]
+            }
+          ],
+          "NSPrivacyCollectedDataTypeOtherDiagnosticData": [
+            {
+              "manifest": "Firebase_FirebaseCrashlytics.bundle/PrivacyInfo.xcprivacy",
+              "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeOtherDiagnosticData",
+              "NSPrivacyCollectedDataTypeLinked": false,
+              "NSPrivacyCollectedDataTypeTracking": false,
+              "NSPrivacyCollectedDataTypePurposes": [
+                "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+              ]
+            },
+            {
+              "manifest": "Firebase_FirebaseInstallations.bundle/PrivacyInfo.xcprivacy",
+              "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeOtherDiagnosticData",
+              "NSPrivacyCollectedDataTypeLinked": false,
+              "NSPrivacyCollectedDataTypeTracking": false,
+              "NSPrivacyCollectedDataTypePurposes": ["NSPrivacyCollectedDataTypePurposeAnalytics"]
+            },
+            {
+              "manifest": "Firebase_FirebaseMessaging.bundle/PrivacyInfo.xcprivacy",
+              "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeOtherDiagnosticData",
+              "NSPrivacyCollectedDataTypeLinked": false,
+              "NSPrivacyCollectedDataTypeTracking": false,
+              "NSPrivacyCollectedDataTypePurposes": [
+                "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+              ]
+            },
+            {
+              "manifest": "GoogleDataTransport_GoogleDataTransport.bundle/PrivacyInfo.xcprivacy",
+              "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeOtherDiagnosticData",
+              "NSPrivacyCollectedDataTypeLinked": false,
+              "NSPrivacyCollectedDataTypeTracking": false,
+              "NSPrivacyCollectedDataTypePurposes": ["NSPrivacyCollectedDataTypePurposeAnalytics"]
+            }
+          ],
+          "NSPrivacyCollectedDataTypeDeviceID": [
+            {
+              "manifest": "Firebase_FirebaseMessaging.bundle/PrivacyInfo.xcprivacy",
+              "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeDeviceID",
+              "NSPrivacyCollectedDataTypeLinked": false,
+              "NSPrivacyCollectedDataTypeTracking": false,
+              "NSPrivacyCollectedDataTypePurposes": [
+                "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+              ]
+            }
+          ],
+          "NSPrivacyCollectedDataTypeOtherDataTypes": [
+            {
+              "manifest": "Firebase_FirebaseMessaging.bundle/PrivacyInfo.xcprivacy",
+              "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeOtherDataTypes",
+              "NSPrivacyCollectedDataTypeLinked": false,
+              "NSPrivacyCollectedDataTypeTracking": false,
+              "NSPrivacyCollectedDataTypePurposes": ["NSPrivacyCollectedDataTypePurposeAnalytics"]
+            }
+          ]
+        },
+        "appOwnedManifest": false,
+        "unapprovedSdkFindings": [],
+        "limitations": [
+          "Not Xcode's aggregate privacy report or an App Store validation result.",
+          "SDK declarations do not cover all first-party app processing or prove runtime payloads.",
+          "Required-reason syntax is checked; legal correctness and API coverage require review."
+        ]
+      }
+    }
+  ],
+  "acceptanceOutstanding": [
+    "Final production artifacts and Xcode aggregate-report review",
+    "Physical-device diagnostic payload, network and upgrade checks",
+    "Provider retention and historical data review",
+    "Final App Store privacy / Play Data Safety review and store upload validation"
+  ]
+}
