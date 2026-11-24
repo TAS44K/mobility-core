@@ -183,7 +183,13 @@ it('keeps an open cancellation bound to its original trip after browser Back', a
   show();
   fireEvent.click((await screen.findAllByRole('button', { name: 'Open' }))[1]);
   fireEvent.click(screen.getByRole('button', { name: 'Cancel trip' }));
-  fireEvent.change(within(screen.getByRole('dialog')).getByRole('textbox'), {
+  const dialog = await screen.findByRole('dialog', { name: 'Cancel trip' });
+  const reason = within(dialog).getByRole('textbox');
+  // fireEvent.change does not focus the field as typing in the browser does.
+  // Establish the modal's focus before removing its original trigger with Back.
+  await act(async () => reason.focus());
+  expect(reason).toHaveFocus();
+  fireEvent.change(reason, {
     target: { value: 'Cancel original B' },
   });
   await act(async () => historyBack());
@@ -192,7 +198,10 @@ it('keeps an open cancellation bound to its original trip after browser Back', a
       screen.queryByRole('complementary', { name: 'Trip detail', hidden: true }),
     ).not.toBeInTheDocument(),
   );
-  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancel trip' }));
+  const retainedDialog = await screen.findByRole('dialog', { name: 'Cancel trip' });
+  expect(retainedDialog).toBe(dialog);
+  expect(within(retainedDialog).getByRole('textbox')).toHaveValue('Cancel original B');
+  fireEvent.click(within(retainedDialog).getByRole('button', { name: 'Cancel trip' }));
   await waitFor(() =>
     expect(post).toHaveBeenCalledWith(
       '/v1/ops/trips/{id}/cancel',
