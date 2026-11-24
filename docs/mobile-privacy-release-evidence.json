@@ -872,5 +872,9 @@
     "Physical-device diagnostic payload, network and upgrade checks",
     "Provider retention and historical data review",
     "Final App Store privacy / Play Data Safety review and store upload validation"
-  ]
+  ],
+  "verificationTools": {
+    "tool/mobile_privacy.py": "afbd8bd10b06af641531a8fe32f37dfede86ea62689f4b1b03333baa1814ddd6",
+    "tool/mobile_artifacts.py": "cd5cb31fe05f37801012d85063fc011fcdfdbf5467fd5da57473fa7f9759b99c"
+  }
 }
