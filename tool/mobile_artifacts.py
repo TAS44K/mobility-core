@@ -17,6 +17,8 @@ import tempfile
 import xml.etree.ElementTree as ET
 import zipfile
 
+from mobile_privacy import android_inventory, check_privacy, ios_inventory
+
 
 ANDROID = "{http://schemas.android.com/apk/res/android}"
 APPS = {
@@ -138,20 +140,6 @@ def check_ios_info(info, app, number, version):
     require(info.get("firebase_performance_collection_enabled") is False, "Automatic performance collection enabled.")
 
 
-def check_privacy(manifests):
-    # Critical linked provider manifests, not an arbitrary pinned file count.
-    for sdk in ["firebasecore", "firebasemessaging", "firebasecrashlytics",
-                "flutter.framework", "maplibre.framework", "flutter_secure_storage"]:
-        require(any(sdk in path.lower() for path in manifests), f"Missing {sdk} privacy manifest.")
-    for contents in manifests.values():
-        require(contents.get("NSPrivacyTracking", False) is False, "Tracking declared in a release manifest.")
-        require(not contents.get("NSPrivacyTrackingDomains", []), "Tracking domains declared.")
-        for entry in contents.get("NSPrivacyAccessedAPITypes", []):
-            require(bool(entry.get("NSPrivacyAccessedAPIType")) and
-                    bool(entry.get("NSPrivacyAccessedAPITypeReasons")), "Required-reason API lacks reasons.")
-    return manifests
-
-
 def check_ios_entitlements(entitlements, app, team):
     require(bool(re.fullmatch(r"[A-Z0-9]{10}", team)), "Apple team ID required.")
     require(entitlements.get("application-identifier") == f"{team}.{APPS[app][1]}", "Wrong signed app identity.")
@@ -179,7 +167,7 @@ def inspect_ios(directory, args, config):
             require(actual == fingerprint(os.environ.get("IOS_CERT_SHA256", "")), "Wrong IPA signing certificate.")
     else:
         require(not (directory / "_CodeSignature").exists(), "Validation archive must not be signed.")
-    return {"receipt": receipt, "privacyManifests": manifests}
+    return {"receipt": receipt, "privacyManifests": manifests, "privacy": ios_inventory(directory, manifests)}
 
 
 def main():
@@ -201,9 +189,10 @@ def main():
         permissions = check_android_manifest(xml, args.app, args.number, args.version)
         with zipfile.ZipFile(args.artifact) as archive:
             receipt = json.loads(archive.read("base/assets/trotxi_build.json"))
+            privacy = android_inventory(archive)
         check_receipt(receipt, args.app, args.mode, args.number, args.version, config)
         report = {"receipt": receipt, "permissions": permissions,
-                  "certificateSha256": check_android_signature(args.artifact, args.mode)}
+                  "certificateSha256": check_android_signature(args.artifact, args.mode), "privacy": privacy}
     elif args.artifact.suffix == ".ipa":
         with tempfile.TemporaryDirectory() as temporary:
             with zipfile.ZipFile(args.artifact) as archive:
