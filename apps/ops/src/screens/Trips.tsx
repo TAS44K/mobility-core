@@ -29,14 +29,15 @@ function isoDay(date: Date) {
 
 function initialRange() {
   const today = new Date();
-  const end = new Date(today);
-  end.setUTCDate(end.getUTCDate() + 7);
-  return { fromDate: isoDay(today), toDate: isoDay(end) };
+  return { fromDate: isoDay(today), toDate: isoDay(today) };
 }
 
 export function Trips() {
   const { session } = useAuth();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedTripId = searchParams.get('trip');
+  const [assignmentOnly, setAssignmentOnly] = useState(false);
+  const [cursors, setCursors] = useState<string[]>([]);
   const searchFromUrl = searchParams.get('search') ?? '';
   const defaults = useMemo(initialRange, []);
   const dateFromUrl = dispatchDate(searchParams.get('date'));
@@ -57,6 +58,7 @@ export function Trips() {
   const [search, setSearch] = useState(searchFromUrl);
   useEffect(() => setSearch(searchFromUrl), [searchFromUrl]);
   useEffect(() => {
+    setCursors((previous) => (previous.length ? [] : previous));
     setFromDate(dateFromUrl ?? defaults.fromDate);
     setToDate(dateFromUrl ?? defaults.toDate);
     setDirection(directionFromUrl);
@@ -72,17 +74,25 @@ export function Trips() {
 
   // The trips are per date range; the catalogue they are assigned from is not.
   // Split so changing the dates refetches one list instead of six.
-  const tripsQuery = useQuery<Trip[]>(
+  const tripsQuery = useQuery<components['schemas']['OpsTripPage']>(
     async (signal) => {
       const trips = await session.client.GET('/v1/ops/trips', {
-        params: { query: { fromDate, toDate, limit: 200 }, header: opsHeaders },
+        params: {
+          query: {
+            fromDate,
+            toDate,
+            limit: 200,
+            ...(cursors.length ? { cursor: cursors[cursors.length - 1] } : {}),
+          },
+          header: opsHeaders,
+        },
         signal,
       });
       if (trips.error) throw new Error(trips.error.error.message);
       if (!trips.data) throw new Error('The dispatch board returned an incomplete response.');
-      return trips.data.data;
+      return trips.data;
     },
-    [session, fromDate, toDate],
+    [session, fromDate, toDate, cursors],
   );
   const catalogQuery = useQuery<{
     drivers: Driver[];
@@ -133,7 +143,7 @@ export function Trips() {
   const query = {
     data:
       tripsQuery.data && catalogQuery.data
-        ? { trips: tripsQuery.data, ...catalogQuery.data }
+        ? { trips: tripsQuery.data.data, ...catalogQuery.data }
         : null,
     loading: tripsQuery.loading || catalogQuery.loading,
     error: tripsQuery.error || catalogQuery.error,
@@ -187,6 +197,23 @@ export function Trips() {
     return () => window.clearInterval(timer);
   }, [manifestQuery.retry, selected]);
 
+  useEffect(() => {
+    setSelected(tripsQuery.data?.data.find((trip) => trip.id === requestedTripId) ?? null);
+  }, [requestedTripId, tripsQuery.data]);
+  const closeDetail = () => {
+    setSelected(null);
+    if (requestedTripId) {
+      const next = new URLSearchParams(searchParams);
+      next.delete('trip');
+      setSearchParams(next, { replace: true });
+    }
+  };
+  const routeById = new Map(query.data?.routes.map((route) => [route.id, route.name]));
+  const routeName = (trip: Trip) =>
+    routeById.get(trip.routeId) ??
+    (trip.stops.length
+      ? `${trip.stops[0].name} → ${trip.stops[trip.stops.length - 1].name}`
+      : 'Route unavailable');
   const driverById = new Map(query.data?.drivers.map((driver) => [driver.id, driver]));
   const filtered = (query.data?.trips ?? []).filter((trip) => {
     if (direction !== 'all' && trip.direction !== direction) return false;
@@ -194,6 +221,7 @@ export function Trips() {
     if (!needle) return true;
     const driver = trip.assignedDriverId ? driverById.get(trip.assignedDriverId) : undefined;
     return [
+      routeName(trip),
       trip.id,
       trip.direction,
       trip.serviceDate,
@@ -205,6 +233,7 @@ export function Trips() {
   const needsAssignment = filtered.filter(
     (trip) => trip.status === 'scheduled' && (!trip.assignedDriverId || !trip.vehicleId),
   );
+  const boardTrips = assignmentOnly ? needsAssignment : filtered;
   const liveMarkers = (liveQuery.data ?? []).flatMap((trip) =>
     trip.status === 'active' && trip.lastPosition
       ? [
@@ -218,7 +247,6 @@ export function Trips() {
       : [],
   );
   const showMap = liveMarkers.length > 0 || showEmptyMap;
-  const showQueue = query.loading || needsAssignment.length > 0;
 
   const openCreate = () => {
     setRunNumber(1);
@@ -244,7 +272,7 @@ export function Trips() {
       }
     >
       <div className="stat-grid dispatch-stat-grid">
-        <Stat label="Departures" value={filtered.length} />
+        <Stat label="Departures on page" value={filtered.length} />
         <Stat
           label="Ready to depart"
           value={
@@ -264,22 +292,50 @@ export function Trips() {
         />
       </div>
 
+      <div className="filter-bar" aria-label="Departure dates">
+        {(['Today', 'Tomorrow', 'Next 7 days'] as const).map((label) => (
+          <Button
+            key={label}
+            onClick={() => {
+              const start = new Date();
+              if (label === 'Tomorrow') start.setUTCDate(start.getUTCDate() + 1);
+              const end = new Date(start);
+              if (label === 'Next 7 days') end.setUTCDate(end.getUTCDate() + 6);
+              setCursors([]);
+              setFromDate(isoDay(start));
+              setToDate(isoDay(end));
+            }}
+          >
+            {label}
+          </Button>
+        ))}
+      </div>
       <div className="filter-bar">
         <label>
           From
           <input
             type="date"
             value={fromDate}
-            onChange={(event) => setFromDate(event.target.value)}
+            onChange={(event) => {
+              setCursors([]);
+              setFromDate(event.target.value);
+            }}
           />
         </label>
         <label>
           To
-          <input type="date" value={toDate} onChange={(event) => setToDate(event.target.value)} />
+          <input
+            type="date"
+            value={toDate}
+            onChange={(event) => {
+              setCursors([]);
+              setToDate(event.target.value);
+            }}
+          />
         </label>
         <Input
           aria-label="Search trips"
-          placeholder="Search trip, driver or vehicle"
+          placeholder="Search route, trip, driver or vehicle"
           value={search}
           onChange={(_, data) => setSearch(data.value)}
         />
@@ -318,8 +374,8 @@ export function Trips() {
           </Button>
         )}
       </div>
-      {(showMap || showQueue) && (
-        <div className={`dispatch-stage${showMap && showQueue ? '' : ' dispatch-stage--single'}`}>
+      {showMap && (
+        <div className="dispatch-stage dispatch-stage--single">
           {showMap && (
             <section className="dispatch-map-panel" aria-label="Current driver positions">
               <div className="overview-section-heading">
@@ -341,81 +397,65 @@ export function Trips() {
               </p>
             </section>
           )}
-          {showQueue && (
-            <section className="dispatch-queue-panel" aria-label="Assignment queue">
-              <div className="overview-section-heading">
-                <div>
-                  <h2>Assignment queue</h2>
-                  <span>{needsAssignment.length} departures need crew or a vehicle</span>
-                </div>
-              </div>
-              {query.loading ? (
-                <LoadingRows />
-              ) : needsAssignment.length === 0 ? (
-                <Empty>Every scheduled departure in this view is assigned.</Empty>
-              ) : (
-                <div className="dispatch-queue-scroll">
-                  {needsAssignment.map((trip) => (
-                    <button
-                      key={trip.id}
-                      type="button"
-                      className="dispatch-queue-item"
-                      onClick={() => setSelected(trip)}
-                    >
-                      <strong>{when(trip.scheduledAt)}</strong>
-                      <span>
-                        {trip.direction} · {trip.serviceDate}
-                      </span>
-                      <small>
-                        {!trip.assignedDriverId ? 'Driver needed' : 'Driver assigned'} ·{' '}
-                        {!trip.vehicleId ? 'Vehicle needed' : 'Vehicle assigned'}
-                      </small>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </section>
-          )}
         </div>
       )}
-      <Panel title="Departure board">
+      <Panel
+        title="Departure board"
+        action={
+          <Button
+            appearance={assignmentOnly ? 'primary' : 'secondary'}
+            aria-pressed={assignmentOnly}
+            onClick={() => setAssignmentOnly(!assignmentOnly)}
+          >
+            Needs assignment
+          </Button>
+        }
+      >
+        <p className="muted">
+          Showing {boardTrips.length} departures on page {cursors.length + 1}. Counts and filters
+          apply to this page.
+        </p>
+        {requestedTripId && tripsQuery.data && !selected && !tripsQuery.loading && (
+          <p role="status">
+            The linked trip is not on this page. Check the next page or refresh the board.
+          </p>
+        )}
         {query.error && !query.data ? (
           <Empty>Departure data is unavailable. Retry to load the board.</Empty>
-        ) : query.loading ? (
+        ) : query.loading && !query.data ? (
           <LoadingRows />
-        ) : !filtered.length ? (
+        ) : !boardTrips.length ? (
           <Empty>No departures match this view.</Empty>
         ) : (
           <div style={{ overflowX: 'auto' }}>
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>Date & time</th>
+                  <th>Route & departure</th>
                   <th>Direction</th>
                   <th>Driver</th>
                   <th>Vehicle</th>
-                  <th>Stops</th>
+
                   <th>Status</th>
                   <th />
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((trip) => {
+                {boardTrips.map((trip) => {
                   const driver = trip.assignedDriverId
                     ? driverById.get(trip.assignedDriverId)
                     : undefined;
                   return (
                     <tr key={trip.id} className={selected?.id === trip.id ? 'selected-row' : ''}>
                       <td>
-                        <strong>
-                          {trip.serviceDate} · Bus run {trip.runNumber ?? 1}
-                        </strong>
-                        <div className="muted">{when(trip.scheduledAt)}</div>
+                        <strong>{routeName(trip)}</strong>
+                        <div className="muted">
+                          {when(trip.scheduledAt)} · Bus run {trip.runNumber ?? 1}
+                        </div>
                       </td>
                       <td>{trip.direction}</td>
                       <td>{driver?.name ?? 'Assign driver'}</td>
                       <td>{trip.vehiclePlate ?? trip.vehicleLabel ?? 'Assign bus'}</td>
-                      <td>{trip.stops.length}</td>
                       <td>
                         <StatusBadge value={trip.status} />
                       </td>
@@ -431,6 +471,23 @@ export function Trips() {
             </table>
           </div>
         )}
+        <div className="pagination">
+          <Button
+            disabled={!cursors.length || tripsQuery.loading}
+            onClick={() => setCursors(cursors.slice(0, -1))}
+          >
+            Previous page
+          </Button>
+          <Button
+            disabled={!tripsQuery.data?.page?.nextCursor || tripsQuery.loading}
+            onClick={() => {
+              const cursor = tripsQuery.data?.page?.nextCursor;
+              if (cursor) setCursors([...cursors, cursor]);
+            }}
+          >
+            Next page
+          </Button>
+        </div>
       </Panel>
 
       {selected && (
@@ -439,11 +496,11 @@ export function Trips() {
             <div>
               <span className="eyebrow">Trip detail</span>
               <h2>
-                {selected.direction} · {when(selected.scheduledAt)} · Bus run{' '}
-                {selected.runNumber ?? 1}
+                {routeName(selected)} · {selected.direction} · {when(selected.scheduledAt)} · Bus
+                run {selected.runNumber ?? 1}
               </h2>
             </div>
-            <Button appearance="subtle" onClick={() => setSelected(null)}>
+            <Button appearance="subtle" onClick={closeDetail}>
               Close
             </Button>
           </div>

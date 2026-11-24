@@ -1,7 +1,7 @@
 import { Button, Tab, TabList } from '@fluentui/react-components';
 import { ArrowClockwiseRegular } from '@fluentui/react-icons';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import type { components } from '../generated/api';
 import { useAuth } from '../auth/AuthContext';
 import {
@@ -31,7 +31,14 @@ export function Payments() {
   const [tab, setTab] = useState<'purchases' | 'reviews' | 'renewals'>('purchases');
   const [renewalFilter, setRenewalFilter] = useState<RenewalFilter>('attention');
   const [purchase, setPurchase] = useState<PurchaseRow | null>(null);
-  const [detailPurchase, setDetailPurchase] = useState<PurchaseRow | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const detailPurchaseId = searchParams.get('purchase');
+  const setDetailPurchase = (row: PurchaseRow | null) => {
+    const next = new URLSearchParams(searchParams);
+    if (row) next.set('purchase', row.id);
+    else next.delete('purchase');
+    setSearchParams(next);
+  };
   const [review, setReview] = useState<Review | null>(null);
   const [amount, setAmount] = useState('');
   const [reason, setReason] = useState('');
@@ -138,8 +145,8 @@ export function Payments() {
           )}
         </Panel>
       )}
-      {detailPurchase && (
-        <PurchaseDetail purchase={detailPurchase} onClose={() => setDetailPurchase(null)} />
+      {detailPurchaseId && (
+        <PurchaseDetail purchaseId={detailPurchaseId} onClose={() => setDetailPurchase(null)} />
       )}
       <ActionDialog
         open={Boolean(purchase)}
@@ -344,17 +351,17 @@ function PurchaseRows({
   );
 }
 
-function PurchaseDetail({ purchase, onClose }: { purchase: PurchaseRow; onClose: () => void }) {
+function PurchaseDetail({ purchaseId, onClose }: { purchaseId: string; onClose: () => void }) {
   const { session } = useAuth();
   const query = useQuery<{ purchase: Purchase; refunds: Refund[] }>(
     async (signal) => {
       const [detail, refunds] = await Promise.all([
         session.client.GET('/v1/ops/purchases/{id}', {
-          params: { path: { id: purchase.id }, header: opsHeaders },
+          params: { path: { id: purchaseId }, header: opsHeaders },
           signal,
         }),
         session.client.GET('/v1/ops/purchases/{id}/refunds', {
-          params: { path: { id: purchase.id }, header: opsHeaders },
+          params: { path: { id: purchaseId }, header: opsHeaders },
           signal,
         }),
       ]);
@@ -362,7 +369,7 @@ function PurchaseDetail({ purchase, onClose }: { purchase: PurchaseRow; onClose:
       if (refunds.error) throw new Error(refunds.error.error.message);
       return { purchase: detail.data.data, refunds: refunds.data.data.items };
     },
-    [session, purchase.id],
+    [session, purchaseId],
   );
   const detail = query.data?.purchase;
   return (
@@ -370,7 +377,7 @@ function PurchaseDetail({ purchase, onClose }: { purchase: PurchaseRow; onClose:
       <div className="detail-drawer-heading">
         <div>
           <div className="eyebrow">Purchase</div>
-          <h2 className="mono">{purchase.id.slice(0, 12)}</h2>
+          <h2 className="mono">{purchaseId.slice(0, 12)}</h2>
         </div>
         <Button appearance="subtle" onClick={onClose}>
           Close

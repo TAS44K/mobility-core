@@ -2189,3 +2189,30 @@ select {
     transition: none;
   }
 }
+
+/* Keep related work visible and account administration secondary. */
+.row-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.account-actions {
+  margin-top: 24px;
+  border-top: 1px solid var(--ops-border);
+  padding-top: 16px;
+}
+.account-actions summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.account-actions .drawer-actions {
+  margin-top: 12px;
+}
+
+.pagination {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}

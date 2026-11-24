@@ -14,9 +14,9 @@ const { get, session } = vi.hoisted(() => {
 
 vi.mock('../auth/AuthContext', () => ({ useAuth: () => ({ session }) }));
 
-function show() {
+function show(url = '/payments') {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[url]}>
       <FluentProvider theme={trotxiLight} data-theme="light">
         <Payments />
       </FluentProvider>
@@ -131,4 +131,36 @@ describe('Payments lists', () => {
       }),
     );
   });
+});
+
+it('opens a rider-linked payment even when it is absent from the ledger page', async () => {
+  get.mockImplementation(async (path: string) => ({
+    data: {
+      data:
+        path === '/v1/ops/purchases/{id}'
+          ? {
+              id: 'older-purchase',
+              riderId: 'rider-12345678',
+              state: 'fulfilled',
+              price: { amountMinor: 100, currency: 'GHS' },
+              appliedCredit: { amountMinor: 0, currency: 'GHS' },
+              cashDue: { amountMinor: 100, currency: 'GHS' },
+              createdAt: '2026-09-25T12:00:00Z',
+              attempts: [],
+            }
+          : path === '/v1/ops/purchases/{id}/refunds'
+            ? { items: [] }
+            : [],
+    },
+  }));
+  show('/payments?purchase=older-purchase');
+  expect(await screen.findByText('No provider attempt recorded.')).toBeInTheDocument();
+  expect(get).toHaveBeenCalledWith(
+    '/v1/ops/purchases/{id}',
+    expect.objectContaining({
+      params: expect.objectContaining({ path: { id: 'older-purchase' } }),
+    }),
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+  expect(screen.queryByText('No provider attempt recorded.')).not.toBeInTheDocument();
 });
