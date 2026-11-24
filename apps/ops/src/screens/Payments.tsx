@@ -178,6 +178,7 @@ export function Payments() {
           Amount (GHS)
           <input
             type="number"
+            required
             min="0.01"
             step="0.01"
             value={amount}
@@ -186,7 +187,12 @@ export function Payments() {
         </label>
         <label>
           Reason
-          <textarea rows={4} value={reason} onChange={(event) => setReason(event.target.value)} />
+          <textarea
+            rows={4}
+            required
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+          />
         </label>
       </ActionDialog>
       <ActionDialog
@@ -226,7 +232,12 @@ export function Payments() {
         </label>
         <label>
           Reason
-          <textarea rows={4} value={reason} onChange={(event) => setReason(event.target.value)} />
+          <textarea
+            rows={4}
+            required
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+          />
         </label>
       </ActionDialog>
     </Page>

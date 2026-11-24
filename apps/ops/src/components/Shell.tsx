@@ -77,7 +77,10 @@ export function Shell({
   const navigate = useNavigate();
   const { account, session } = useAuth();
   const [navigationOpen, setNavigationOpen] = useState(false);
-  useEffect(() => setNavigationOpen(false), [pathname]);
+  useEffect(() => {
+    setNavigationOpen(false);
+    if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
+  }, [pathname]);
   useEffect(() => {
     if (!navigationOpen) return;
     const closeOnEscape = (event: KeyboardEvent) => {

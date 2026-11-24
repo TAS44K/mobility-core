@@ -1,6 +1,6 @@
 import { Button, Input } from '@fluentui/react-components';
 import { AddRegular, ArrowClockwiseRegular } from '@fluentui/react-icons';
-import { lazy, Suspense, useMemo, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { components } from '../generated/api';
 import { useAuth } from '../auth/AuthContext';
@@ -122,6 +122,9 @@ export function Network() {
     setParams(next);
   };
   const [dialog, setDialog] = useState<DialogKind | null>(null);
+  useEffect(() => {
+    setDialog(null);
+  }, [workspaceRouteId, tab]);
   const [selectedStop, setSelectedStop] = useState<Stop | null>(null);
   const [versionSelection, setSelectedVersion] = useState<PatternVersion | null>(null);
   const [selectedSlot, setSelectedSlot] = useState<CommuteSlot | null>(null);
@@ -278,18 +281,37 @@ export function Network() {
     [session, selectedPattern?.id, selectedVersion?.id],
   );
 
-  const fareQuery = useQuery<Fare[]>(
+  const fareQuery = useQuery<{ routeId: string; fares: Fare[] }>(
     async (signal) => {
-      if (!workspaceRouteId) return [];
-      const { data, error } = await session.client.GET('/v1/ops/routes/{id}/fares', {
-        params: { path: { id: workspaceRouteId }, query: { limit: 200 }, header: opsHeaders },
-        signal,
-      });
-      if (error) throw new Error(error.error.message);
-      return data.data;
+      const fares: Fare[] = [];
+      const seen = new Set<string>();
+      let cursor: string | undefined;
+      for (let page = 0; page < 50; page++) {
+        const response = await session.client.GET('/v1/ops/routes/{id}/fares', {
+          params: {
+            path: { id: workspaceRouteId },
+            query: { limit: 200, ...(cursor ? { cursor } : {}) },
+            header: opsHeaders,
+          },
+          signal,
+        });
+        if (response.error) throw new Error(response.error.error.message);
+        if (!response.data) throw new Error('The fare history returned an incomplete response.');
+        fares.push(...response.data.data);
+        cursor = response.data.page?.nextCursor ?? undefined;
+        if (!cursor) return { routeId: workspaceRouteId, fares };
+        if (seen.has(cursor))
+          throw new Error('The fare history could not advance. Refresh to try again.');
+        seen.add(cursor);
+      }
+      throw new Error(
+        'The fare history exceeds 50 pages. Contact support before making setup decisions.',
+      );
     },
     [session, workspaceRouteId],
+    Boolean(selectedRoute),
   );
+  const routeFares = fareQuery.data?.routeId === workspaceRouteId ? fareQuery.data.fares : null;
 
   const routeById = useMemo(
     () => new Map(query.data?.routes.map((route) => [route.id, route])),
@@ -399,6 +421,59 @@ export function Network() {
     slots: 'slot-create',
   };
 
+  const setupChecks = selectedRoute
+    ? ([
+        { step: 'routes', label: 'Route active', value: !selectedRoute.archived },
+        {
+          step: 'patterns',
+          label: 'Both directions published',
+          value: (['outbound', 'return'] as const).every((direction) =>
+            routePatterns.some(
+              (pattern) => pattern.direction === direction && pattern.publishedVersionId,
+            ),
+          ),
+        },
+        {
+          step: 'schedules',
+          label: 'Current departures in both directions',
+          value: (['outbound', 'return'] as const).every((direction) =>
+            routeSchedules.some(
+              (schedule) =>
+                patternById.get(schedule.patternId)?.direction === direction &&
+                patternById.get(schedule.patternId)?.publishedVersionId ===
+                  schedule.patternVersionId &&
+                schedule.effectiveFrom <= today() &&
+                (!schedule.effectiveTo || schedule.effectiveTo >= today()) &&
+                schedule.weekdays.length > 0,
+            ),
+          ),
+        },
+        {
+          step: 'fares',
+          label: 'Current stop-pair fares in both directions',
+          value:
+            fareQuery.loading || fareQuery.error || !routeFares
+              ? null
+              : (['outbound', 'return'] as const).every((direction) =>
+                  routeFares?.some(
+                    (fare) =>
+                      routePatterns.some(
+                        (pattern) =>
+                          pattern.direction === direction &&
+                          pattern.publishedVersionId === fare.patternVersionId,
+                      ) &&
+                      new Date(fare.effectiveFrom).getTime() <= Date.now() &&
+                      (!fare.effectiveTo || new Date(fare.effectiveTo).getTime() > Date.now()),
+                  ),
+                ),
+        },
+        {
+          step: 'slots',
+          label: 'Available commute capacity',
+          value: routeSlots.some((slot) => slot.state === 'available'),
+        },
+      ] as const)
+    : [];
   return (
     <Page
       title="Routes & network"
@@ -439,73 +514,32 @@ export function Network() {
         </span>
       </div>
       {selectedRoute && !query.error && (
-        <section className="route-readiness" aria-label="Route setup checklist">
-          <div>
-            <h2>{selectedRoute.name}</h2>
+        <details
+          className="route-readiness"
+          aria-label="Route setup checklist"
+          open={setupChecks.some((check) => check.value !== true)}
+        >
+          <summary>
+            <strong>{selectedRoute.name}</strong>
+            <span>
+              {setupChecks.filter((check) => check.value === true).length} of {setupChecks.length}{' '}
+              setup checks configured
+            </span>
+          </summary>
+          <div className="route-readiness-grid">
             <p className="muted">
               Setup checks help you review this route. Offers still use each rider's agreed terms.
             </p>
+            {setupChecks.map((item) => (
+              <button type="button" key={item.step} onClick={() => setTab(item.step)}>
+                <span>{item.label}</span>
+                <strong>
+                  {item.value === null ? 'Unavailable' : item.value ? 'Configured' : 'Review'}
+                </strong>
+              </button>
+            ))}
           </div>
-          {(
-            [
-              { step: 'routes', label: 'Route active', value: !selectedRoute.archived },
-              {
-                step: 'patterns',
-                label: 'Both directions published',
-                value: (['outbound', 'return'] as const).every((direction) =>
-                  routePatterns.some(
-                    (pattern) => pattern.direction === direction && pattern.publishedVersionId,
-                  ),
-                ),
-              },
-              {
-                step: 'schedules',
-                label: 'Current departures in both directions',
-                value: (['outbound', 'return'] as const).every((direction) =>
-                  routeSchedules.some(
-                    (schedule) =>
-                      patternById.get(schedule.patternId)?.direction === direction &&
-                      schedule.effectiveFrom <= today() &&
-                      (!schedule.effectiveTo || schedule.effectiveTo >= today()) &&
-                      schedule.weekdays.length > 0,
-                  ),
-                ),
-              },
-              {
-                step: 'fares',
-                label: 'Current stop-pair fares in both directions',
-                value:
-                  fareQuery.loading || fareQuery.error
-                    ? null
-                    : (['outbound', 'return'] as const).every((direction) =>
-                        fareQuery.data?.some(
-                          (fare) =>
-                            routePatterns.some(
-                              (pattern) =>
-                                pattern.direction === direction &&
-                                pattern.publishedVersionId === fare.patternVersionId,
-                            ) &&
-                            new Date(fare.effectiveFrom).getTime() <= Date.now() &&
-                            (!fare.effectiveTo ||
-                              new Date(fare.effectiveTo).getTime() > Date.now()),
-                        ),
-                      ),
-              },
-              {
-                step: 'slots',
-                label: 'Available commute capacity',
-                value: routeSlots.some((slot) => slot.state === 'available'),
-              },
-            ] as const
-          ).map((item) => (
-            <button type="button" key={item.step} onClick={() => setTab(item.step)}>
-              <span>{item.label}</span>
-              <strong>
-                {item.value === null ? 'Unavailable' : item.value ? 'Configured' : 'Review'}
-              </strong>
-            </button>
-          ))}
-        </section>
+        </details>
       )}
       <nav className="network-workflow" aria-label="Route setup">
         {networkSections.map((section) => (
@@ -791,7 +825,7 @@ export function Network() {
             <ErrorState message={fareQuery.error} retry={fareQuery.retry} />
           ) : fareQuery.loading ? (
             <LoadingRows />
-          ) : !fareQuery.data?.length ? (
+          ) : !routeFares?.length ? (
             <Empty>No fare has been published for this corridor.</Empty>
           ) : (
             <table className="data-table">
@@ -805,7 +839,7 @@ export function Network() {
                 </tr>
               </thead>
               <tbody>
-                {fareQuery.data.map((fare) => (
+                {routeFares.map((fare) => (
                   <tr key={fare.id}>
                     <td>
                       {fare.journey

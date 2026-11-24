@@ -326,8 +326,8 @@ test('OPS-HEALTH: reports durable job facts and queue aggregates without payload
     [start.rows[0].id],
   );
   await f.owner.query(
-    `INSERT INTO app.email_outbox(user_id,kind,source_id,dedupe_key,payload_ciphertext,created_at)
-    VALUES ($1,'subscription_active',$1,'health-fixture','opaque-test-evidence',clock_timestamp()-interval '10 minutes')`,
+    `INSERT INTO app.email_outbox(user_id,kind,source_id,dedupe_key,payload_ciphertext,created_at,expires_at)
+    VALUES ($1,'subscription_active',$1,'health-fixture','opaque-test-evidence',clock_timestamp()-interval '10 minutes',clock_timestamp()+interval '6 days')`,
     [f.actor.userId],
   );
   await f.owner.query(

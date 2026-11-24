@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { FluentProvider } from '@fluentui/react-components';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -9,7 +9,7 @@ import { Payments } from './Payments';
 type Purchase = components['schemas']['OpsPurchase'];
 const { get, session } = vi.hoisted(() => {
   const get = vi.fn();
-  return { get, session: { client: { GET: get } } };
+  return { get, session: { client: { GET: get, POST: vi.fn() } } };
 });
 
 vi.mock('../auth/AuthContext', () => ({ useAuth: () => ({ session }) }));
@@ -163,4 +163,44 @@ it('opens a rider-linked payment even when it is absent from the ledger page', a
   );
   fireEvent.click(screen.getByRole('button', { name: 'Close' }));
   expect(screen.queryByText('No provider attempt recorded.')).not.toBeInTheDocument();
+});
+
+it('validates refund amount and reason before making a payment request', async () => {
+  get.mockResolvedValue({
+    data: {
+      data: [
+        {
+          id: 'purchase',
+          riderId: 'rider',
+          plan: 'weekly',
+          cashDue: { amountMinor: 100, currency: 'GHS' },
+          collectionState: 'successful',
+          state: 'fulfilled',
+          createdAt: '2026-11-24T12:00:00Z',
+        },
+      ],
+    },
+  });
+  session.client.POST.mockResolvedValue({ data: { data: {} } });
+  show();
+  fireEvent.click(await screen.findByRole('button', { name: 'Refund' }));
+  const dialog = screen.getByRole('dialog');
+  const amount = within(dialog).getByRole('spinbutton', { name: 'Amount (GHS)' });
+  const reason = within(dialog).getByRole('textbox', { name: 'Reason' });
+  fireEvent.change(amount, { target: { value: '' } });
+  fireEvent.submit(dialog.querySelector('form')!);
+  expect(session.client.POST).not.toHaveBeenCalled();
+  expect(amount).toHaveAttribute('aria-invalid', 'true');
+  expect(reason).toHaveAttribute('aria-invalid', 'true');
+  fireEvent.change(amount, { target: { value: '0.50' } });
+  fireEvent.change(reason, { target: { value: 'Verified duplicate charge' } });
+  fireEvent.submit(dialog.querySelector('form')!);
+  await waitFor(() =>
+    expect(session.client.POST).toHaveBeenCalledWith(
+      '/v1/ops/purchases/{id}/refunds',
+      expect.objectContaining({
+        body: { amount: { amountMinor: 50, currency: 'GHS' }, reason: 'Verified duplicate charge' },
+      }),
+    ),
+  );
 });

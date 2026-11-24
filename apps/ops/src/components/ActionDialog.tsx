@@ -54,7 +54,12 @@ export function ActionDialog({
         field instanceof HTMLTextAreaElement,
     );
     const errors = fields
-      .filter((field) => (!only || field === only) && field.willValidate && !field.validity.valid)
+      .filter(
+        (field) =>
+          (!only || field === only) &&
+          field.willValidate &&
+          (!field.validity.valid || (field.required && !field.value.trim())),
+      )
       .map((field) => ({
         field,
         label:
@@ -66,7 +71,7 @@ export function ActionDialog({
             .trim() ||
           field.name ||
           'Field',
-        message: field.validationMessage,
+        message: field.validationMessage || 'Enter a value.',
       }));
     setInvalid((previous) =>
       only ? [...previous.filter((item) => item.field !== only), ...errors] : errors,

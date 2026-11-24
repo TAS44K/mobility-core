@@ -118,7 +118,7 @@ export function Platform() {
   return (
     <Page
       title="Platform controls"
-      description="Manage releases, recovery jobs and GPS evidence holds. Your passkeys are in My profile."
+      description="Check automatic jobs, manage releases and review GPS evidence holds. Your passkeys are in My profile."
     >
       <TabList
         selectedValue={tab}

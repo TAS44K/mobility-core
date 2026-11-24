@@ -50,9 +50,9 @@ const queueNames: Record<string, string> = {
 };
 const statusNames: Record<string, string> = {
   disabled: 'Disabled',
-  waiting: 'Waiting for first run',
+  waiting: 'Waiting',
   running: 'Completion pending',
-  healthy: 'Last run succeeded',
+  healthy: 'Succeeded',
   overdue: 'Overdue',
   failed: 'Failed or interrupted',
 };
@@ -96,7 +96,7 @@ export function JobHealth() {
               </p>
             </div>
             <div className="table-scroll">
-              <table className="data-table">
+              <table className="data-table job-health-table">
                 <thead>
                   <tr>
                     <th>Job group</th>

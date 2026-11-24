@@ -14,5 +14,3 @@ Name | Type | Description | Notes
 **queues** | [**BuiltList&lt;OpsSystemHealthQueuesInner&gt;**](OpsSystemHealthQueuesInner.md) |  |
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
-
-

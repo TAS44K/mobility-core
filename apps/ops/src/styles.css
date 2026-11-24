@@ -2242,15 +2242,7 @@ select {
   border-radius: 12px;
   padding: 16px;
   margin-bottom: 16px;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 10px;
-}
-.route-readiness > div {
-  grid-column: 1 / -1;
-}
-.route-readiness h2 {
-  margin: 0;
+  display: block;
 }
 .route-readiness button {
   display: flex;
@@ -2298,4 +2290,36 @@ select {
 }
 .table-scroll {
   overflow-x: auto;
+}
+
+/* Finished setup stays compact; incomplete routes open their checklist. */
+.route-readiness summary {
+  cursor: pointer;
+}
+.route-readiness summary strong {
+  margin-right: 16px;
+}
+.route-readiness summary span {
+  color: var(--ops-muted);
+  font-size: 13px;
+}
+.route-readiness-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.route-readiness-grid > p {
+  grid-column: 1 / -1;
+}
+.job-health-table th {
+  white-space: nowrap;
+}
+.job-health-table td:first-child {
+  min-width: 240px;
+  max-width: 420px;
+}
+.job-health-table .fui-Badge {
+  white-space: nowrap;
+  min-width: max-content;
 }
