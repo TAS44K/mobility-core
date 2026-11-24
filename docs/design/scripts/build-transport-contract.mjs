@@ -188,6 +188,7 @@ const selected = new Set([
   'listOpsAccountErasures',
   'listOpsAuditEvents',
   'getOpsReportSummary',
+  'getOpsSystemHealth',
   'getDriverSelf',
   'getAutoRenewal',
   'setAutoRenewal',

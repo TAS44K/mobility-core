@@ -5,7 +5,7 @@ import { setup } from './helpers/financial-fixture.js';
 import { createTransportApp } from '../src/http/app.js';
 import { TransportError } from '../src/transport/errors.js';
 
-async function fixture(t: TestContext) {
+async function fixture(t: TestContext, schedulerEnabled = false) {
   const f = await setup(t);
   await f.owner.query('INSERT INTO app.test_fin_sessions VALUES ($1,true)', [f.adminId]);
   await f.owner.query(
@@ -15,9 +15,11 @@ async function fixture(t: TestContext) {
   const actor = { userId: f.adminId, sessionId: f.adminId };
   const app = await createTransportApp({
     pool: f.runtime,
+    schedulerEnabled,
     cursorSecret: Buffer.alloc(32, 29),
     authorizeSession: f.dependencies.authorizeSession,
-    verifyAccess: async (header) => (header === 'Bearer ops' ? actor : null),
+    verifyAccess: async (header) =>
+      header === 'Bearer ops' ? actor : header === 'Bearer rider' ? f.actor : null,
     minimumBuilds: { ops: 1, driver: { ios: 1, android: 1 }, commuter: { ios: 1, android: 1 } },
     coordinateReservations: async () => {
       throw new TransportError(503, 'unavailable', 'Not wired in this read-only slice.');
@@ -30,7 +32,7 @@ async function fixture(t: TestContext) {
       url,
       headers: { authorization: 'Bearer ops', 'x-trotxi-client': 'ops', 'x-trotxi-build': '9' },
     });
-  return { ...f, get };
+  return { ...f, get, app };
 }
 
 test('OPS-READ-01 operator, rider, delivery, audit and report reads compile against the reviewed schema', async (t) => {
@@ -309,4 +311,77 @@ test('OPS-READ-04 reports a processed refund in its processing window', async (t
   };
   assert.equal(await amount('2026-01-01', '2026-01-31'), 0);
   assert.equal(await amount('2026-02-01', '2026-02-28'), 100);
+});
+
+test('OPS-HEALTH: reports durable job facts and queue aggregates without payloads or activation', async (t) => {
+  const f = await fixture(t, true);
+  const start = await f.owner.query(
+    `INSERT INTO app.maintenance_run_starts(actor_user_id,operation,origin,started_at)
+    VALUES ($1,'scheduler:push:1','worker',clock_timestamp()-interval '20 minutes') RETURNING id`,
+    [f.adminId],
+  );
+  await f.owner.query(
+    `INSERT INTO app.maintenance_run_outcomes(run_id,state,status_code,considered_count,failed_count,completed_at)
+    VALUES ($1,'failed',503,1,1,clock_timestamp()-interval '19 minutes')`,
+    [start.rows[0].id],
+  );
+  await f.owner.query(
+    `INSERT INTO app.email_outbox(user_id,kind,source_id,dedupe_key,payload_ciphertext,created_at)
+    VALUES ($1,'subscription_active',$1,'health-fixture','opaque-test-evidence',clock_timestamp()-interval '10 minutes')`,
+    [f.actor.userId],
+  );
+  await f.owner.query(
+    `INSERT INTO app.payment_events(environment,source,payload_hash,ciphertext,received_at)
+    VALUES ('test','webhook',$1,$2,clock_timestamp()-interval '5 minutes')`,
+    ['c'.repeat(64), Buffer.alloc(30, 4)],
+  );
+  const response = await f.get('/v1/ops/system-health');
+  assert.equal(response.statusCode, 200, response.body);
+  assert.equal(response.headers['cache-control'], 'no-store');
+  const health = response.json().data;
+  assert.equal(health.schedulerEnabled, true);
+  assert.equal(health.groups.length, 10);
+  const push = health.groups.find((g: any) => g.name === 'push');
+  assert.equal(push.state, 'failed');
+  assert.ok(push.lastFailedAt);
+  assert.ok(push.nextWindowAt > health.generatedAt);
+  assert.equal(health.queues.find((q: any) => q.name === 'email').pending, 1);
+  assert.equal(health.queues.find((q: any) => q.name === 'payment_events').pending, 1);
+  assert.ok(
+    health.queues.find((q: any) => q.name === 'email').oldestPendingAt < health.generatedAt,
+  );
+  assert.doesNotMatch(response.body, /payload|ciphertext|providerId|userId|opaque-test|email@/);
+  assert.equal(
+    (await f.owner.query('SELECT count(*)::int AS n FROM app.maintenance_run_starts')).rows[0].n,
+    1,
+  );
+});
+
+test('OPS-HEALTH: disabled is explicit; authentication, role, revocation and query validation remain enforced', async (t) => {
+  const f = await fixture(t);
+  const response = await f.get('/v1/ops/system-health');
+  assert.equal(response.statusCode, 200, response.body);
+  assert.equal(response.json().data.schedulerEnabled, false);
+  assert.ok(
+    response
+      .json()
+      .data.groups.every((g: any) => g.state === 'disabled' && g.nextWindowAt === null),
+  );
+  assert.equal((await f.get('/v1/ops/system-health?enable=true')).statusCode, 400);
+  const request = (authorization?: string) =>
+    f.app.inject({
+      method: 'GET',
+      url: '/v1/ops/system-health',
+      headers: {
+        ...(authorization ? { authorization } : {}),
+        'x-trotxi-client': 'ops',
+        'x-trotxi-build': '9',
+      },
+    });
+  assert.equal((await request()).statusCode, 401);
+  assert.equal((await request('Bearer rider')).statusCode, 403);
+  await f.owner.query('UPDATE app.test_fin_sessions SET active=false WHERE user_id=$1', [
+    f.adminId,
+  ]);
+  assert.equal((await f.get('/v1/ops/system-health')).statusCode, 401);
 });

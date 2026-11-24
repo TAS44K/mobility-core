@@ -22,9 +22,11 @@ const trip = (id: string) => ({
   stops: [],
   editToken: '"trip:1"',
 });
+let historyBack: () => void;
 function BackControl() {
   const navigate = useNavigate();
-  return <button onClick={() => navigate(-1)}>History back</button>;
+  historyBack = () => navigate(-1);
+  return null;
 }
 function show(url = '/trips?date=2026-09-25') {
   return render(
@@ -184,7 +186,7 @@ it('keeps an open cancellation bound to its original trip after browser Back', a
   fireEvent.change(within(screen.getByRole('dialog')).getByRole('textbox'), {
     target: { value: 'Cancel original B' },
   });
-  fireEvent.click(screen.getByRole('button', { name: 'History back', hidden: true }));
+  await act(async () => historyBack());
   await waitFor(() =>
     expect(
       screen.queryByRole('complementary', { name: 'Trip detail', hidden: true }),

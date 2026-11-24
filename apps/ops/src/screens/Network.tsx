@@ -1,6 +1,7 @@
 import { Button, Input } from '@fluentui/react-components';
 import { AddRegular, ArrowClockwiseRegular } from '@fluentui/react-icons';
 import { lazy, Suspense, useMemo, useState, type ReactNode } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import type { components } from '../generated/api';
 import { useAuth } from '../auth/AuthContext';
 import { Empty, ErrorState, LoadingRows, Page, Panel, StatusBadge, when } from '../components/Page';
@@ -39,7 +40,6 @@ const networkSections: { title: string; tabs: { value: TabName; label: string }[
     tabs: [
       { value: 'fares', label: 'Fares' },
       { value: 'slots', label: 'Capacity' },
-      { value: 'pricing', label: 'Legacy plan pricing' },
     ],
   },
 ];
@@ -87,12 +87,43 @@ function toIso(value: string) {
 
 export function Network() {
   const { session } = useAuth();
-  const [tab, setTab] = useState<TabName>('routes');
+  const [params, setParams] = useSearchParams();
+  const requestedTab = params.get('step');
+  const tab: TabName = [
+    'routes',
+    'stops',
+    'patterns',
+    'schedules',
+    'fares',
+    'pricing',
+    'slots',
+  ].includes(requestedTab ?? '')
+    ? (requestedTab as TabName)
+    : 'routes';
+  const workspaceRouteId = params.get('route') ?? '';
+  const setTab = (value: TabName) => {
+    const next = new URLSearchParams(params);
+    next.set('step', value);
+    setParams(next);
+  };
+  const chooseRoute = (id: string) => {
+    const next = new URLSearchParams(params);
+    if (id) next.set('route', id);
+    else next.delete('route');
+    next.delete('pattern');
+    setDialog(null);
+    setSelectedVersion(null);
+    setParams(next);
+  };
+  const setSelectedPattern = (pattern: Pattern) => {
+    const next = new URLSearchParams(params);
+    next.set('pattern', pattern.id);
+    setSelectedVersion(null);
+    setParams(next);
+  };
   const [dialog, setDialog] = useState<DialogKind | null>(null);
-  const [selectedRoute, setSelectedRoute] = useState<Route | null>(null);
   const [selectedStop, setSelectedStop] = useState<Stop | null>(null);
-  const [selectedPattern, setSelectedPattern] = useState<Pattern | null>(null);
-  const [selectedVersion, setSelectedVersion] = useState<PatternVersion | null>(null);
+  const [versionSelection, setSelectedVersion] = useState<PatternVersion | null>(null);
   const [selectedSlot, setSelectedSlot] = useState<CommuteSlot | null>(null);
   const [selectedPricing, setSelectedPricing] = useState<PlanPricing | null>(null);
   const [name, setName] = useState('');
@@ -137,65 +168,80 @@ export function Network() {
     patterns: Pattern[];
     schedules: Schedule[];
     slots: CommuteSlot[];
-    pricing: PlanPricing[];
   }>(
     async (signal) => {
-      const [routes, stops, patterns, schedules, slots, pricing] = await Promise.all([
-        session.client.GET('/v1/ops/routes', {
-          params: { query: { limit: 200 }, header: opsHeaders },
-          signal,
-        }),
-        session.client.GET('/v1/ops/stops', {
-          params: { query: { limit: 200 }, header: opsHeaders },
-          signal,
-        }),
-        session.client.GET('/v1/ops/route-patterns', {
-          params: { query: { limit: 200 }, header: opsHeaders },
-          signal,
-        }),
-        session.client.GET('/v1/ops/service-schedules', {
-          params: { query: { limit: 200 }, header: opsHeaders },
-          signal,
-        }),
-        session.client.GET('/v1/ops/commute-slots', {
-          params: { query: { limit: 200 }, header: opsHeaders },
-          signal,
-        }),
-        session.client.GET('/v1/ops/plan-pricing', {
-          params: { query: { limit: 10 }, header: opsHeaders },
-          signal,
-        }),
-      ]);
-      const failure =
-        routes.error ??
-        stops.error ??
-        patterns.error ??
-        schedules.error ??
-        slots.error ??
-        pricing.error;
-      if (failure) throw new Error(failure.error.message);
-      if (
-        !routes.data ||
-        !stops.data ||
-        !patterns.data ||
-        !schedules.data ||
-        !slots.data ||
-        !pricing.data
-      ) {
-        throw new Error('The network workspace returned an incomplete response.');
-      }
-      return {
-        routes: routes.data.data,
-        stops: stops.data.data,
-        patterns: patterns.data.data,
-        schedules: schedules.data.data,
-        slots: slots.data.data,
-        pricing: pricing.data.data,
+      const list = async <T,>(
+        path:
+          | '/v1/ops/routes'
+          | '/v1/ops/stops'
+          | '/v1/ops/route-patterns'
+          | '/v1/ops/service-schedules'
+          | '/v1/ops/commute-slots',
+      ): Promise<T[]> => {
+        const rows: T[] = [];
+        let cursor: string | undefined;
+        const seen = new Set<string>();
+        for (let page = 0; page < 50; page++) {
+          const response = await session.client.GET(path, {
+            params: { query: { limit: 200, ...(cursor ? { cursor } : {}) }, header: opsHeaders },
+            signal,
+          });
+          if (response.error) throw new Error(response.error.error.message);
+          if (!response.data)
+            throw new Error('The network workspace returned an incomplete response.');
+          const data = response.data as { data: T[]; page?: { nextCursor: string | null } };
+          rows.push(...data.data);
+          cursor = data.page?.nextCursor ?? undefined;
+          if (!cursor) return rows;
+          if (seen.has(cursor))
+            throw new Error('The network catalogue could not advance. Refresh to try again.');
+          seen.add(cursor);
+        }
+        throw new Error(
+          'The network catalogue exceeds 50 pages. Contact support before making setup decisions.',
+        );
       };
+      const [routes, stops, patterns, schedules, slots] = await Promise.all([
+        list<Route>('/v1/ops/routes'),
+        list<Stop>('/v1/ops/stops'),
+        list<Pattern>('/v1/ops/route-patterns'),
+        list<Schedule>('/v1/ops/service-schedules'),
+        list<CommuteSlot>('/v1/ops/commute-slots'),
+      ]);
+      return { routes, stops, patterns, schedules, slots };
     },
     [session],
   );
 
+  const selectedRoute = query.data?.routes.find((route) => route.id === workspaceRouteId) ?? null;
+  const routePatterns =
+    query.data?.patterns.filter((pattern) => pattern.routeId === workspaceRouteId) ?? [];
+  const selectedPattern =
+    routePatterns.find((pattern) => pattern.id === params.get('pattern')) ?? null;
+  const selectedVersion =
+    versionSelection?.patternId === selectedPattern?.id ? versionSelection : null;
+  const routeSchedules =
+    query.data?.schedules.filter((schedule) =>
+      routePatterns.some((pattern) => pattern.id === schedule.patternId),
+    ) ?? [];
+  const routeSlots = query.data?.slots.filter((slot) => slot.routeId === workspaceRouteId) ?? [];
+  const [targets, setTargets] = useState<{
+    route: Route | null;
+    pattern: Pattern | null;
+    version: PatternVersion | null;
+  }>({ route: null, pattern: null, version: null });
+  const pricingQuery = useQuery<PlanPricing[]>(
+    async (signal) => {
+      const response = await session.client.GET('/v1/ops/plan-pricing', {
+        params: { query: { limit: 10 }, header: opsHeaders },
+        signal,
+      });
+      if (response.error) throw new Error(response.error.error.message);
+      return response.data.data;
+    },
+    [session],
+    tab === 'pricing',
+  );
   const versionQuery = useQuery<PatternVersion[]>(
     async (signal) => {
       if (!selectedPattern) return [];
@@ -234,15 +280,15 @@ export function Network() {
 
   const fareQuery = useQuery<Fare[]>(
     async (signal) => {
-      if (!routeId) return [];
+      if (!workspaceRouteId) return [];
       const { data, error } = await session.client.GET('/v1/ops/routes/{id}/fares', {
-        params: { path: { id: routeId }, query: { limit: 200 }, header: opsHeaders },
+        params: { path: { id: workspaceRouteId }, query: { limit: 200 }, header: opsHeaders },
         signal,
       });
       if (error) throw new Error(error.error.message);
       return data.data;
     },
-    [session, routeId],
+    [session, workspaceRouteId],
   );
 
   const routeById = useMemo(
@@ -269,6 +315,7 @@ export function Network() {
   }, [draftStops, routeWaypoints]);
 
   const startDialog = (kind: DialogKind) => {
+    setTargets({ route: selectedRoute, pattern: selectedPattern, version: selectedVersion });
     setDialog(kind);
     setReason('');
     setNote('');
@@ -293,7 +340,7 @@ export function Network() {
       setLongitude(String(selectedStop.location.longitude));
       setArchived(selectedStop.archived);
     } else if (kind === 'pattern-create') {
-      setRouteId(query.data?.routes[0]?.id ?? '');
+      setRouteId(workspaceRouteId);
       setDirection('outbound');
     } else if (kind === 'version-create') {
       setVersionStops([]);
@@ -310,6 +357,7 @@ export function Network() {
       setEffectiveFrom(today());
       setEffectiveTo('');
     } else if (kind === 'fare-create') {
+      setRouteId(workspaceRouteId);
       setAmountGhs('');
       setFareJourney(null);
       setEffectiveFrom(new Date().toISOString().slice(0, 16));
@@ -319,7 +367,7 @@ export function Network() {
       setTakeRateBp(selectedPricing.takeRateBp);
       setCreditPerRideGhs(String(selectedPricing.creditPerRide.amountMinor / 100));
     } else if (kind === 'slot-create') {
-      setRouteId(query.data?.routes[0]?.id ?? '');
+      setRouteId(workspaceRouteId);
       setEffectiveFrom(today());
     }
   };
@@ -329,6 +377,7 @@ export function Network() {
     versionQuery.retry();
     versionDetailQuery.retry();
     fareQuery.retry();
+    pricingQuery.retry();
   };
 
   const actionLabel: Record<TabName, string> = {
@@ -363,6 +412,7 @@ export function Network() {
             <Button
               appearance="primary"
               icon={<AddRegular />}
+              disabled={!['routes', 'stops'].includes(tab) && !selectedRoute}
               onClick={() => startDialog(actionKind[tab])}
             >
               {actionLabel[tab]}
@@ -371,6 +421,92 @@ export function Network() {
         </>
       }
     >
+      <div className="filter-bar route-workspace-selector">
+        <label>
+          Working route
+          <select value={workspaceRouteId} onChange={(event) => chooseRoute(event.target.value)}>
+            <option value="">Choose a route</option>
+            {query.data?.routes.map((route) => (
+              <option key={route.id} value={route.id}>
+                {route.name}
+                {route.archived ? ' (archived)' : ''}
+              </option>
+            ))}
+          </select>
+        </label>
+        <span className="muted">
+          Your route stays selected across every setup step. Stops are a shared library.
+        </span>
+      </div>
+      {selectedRoute && !query.error && (
+        <section className="route-readiness" aria-label="Route setup checklist">
+          <div>
+            <h2>{selectedRoute.name}</h2>
+            <p className="muted">
+              Setup checks help you review this route. Offers still use each rider's agreed terms.
+            </p>
+          </div>
+          {(
+            [
+              { step: 'routes', label: 'Route active', value: !selectedRoute.archived },
+              {
+                step: 'patterns',
+                label: 'Both directions published',
+                value: (['outbound', 'return'] as const).every((direction) =>
+                  routePatterns.some(
+                    (pattern) => pattern.direction === direction && pattern.publishedVersionId,
+                  ),
+                ),
+              },
+              {
+                step: 'schedules',
+                label: 'Current departures in both directions',
+                value: (['outbound', 'return'] as const).every((direction) =>
+                  routeSchedules.some(
+                    (schedule) =>
+                      patternById.get(schedule.patternId)?.direction === direction &&
+                      schedule.effectiveFrom <= today() &&
+                      (!schedule.effectiveTo || schedule.effectiveTo >= today()) &&
+                      schedule.weekdays.length > 0,
+                  ),
+                ),
+              },
+              {
+                step: 'fares',
+                label: 'Current stop-pair fares in both directions',
+                value:
+                  fareQuery.loading || fareQuery.error
+                    ? null
+                    : (['outbound', 'return'] as const).every((direction) =>
+                        fareQuery.data?.some(
+                          (fare) =>
+                            routePatterns.some(
+                              (pattern) =>
+                                pattern.direction === direction &&
+                                pattern.publishedVersionId === fare.patternVersionId,
+                            ) &&
+                            new Date(fare.effectiveFrom).getTime() <= Date.now() &&
+                            (!fare.effectiveTo ||
+                              new Date(fare.effectiveTo).getTime() > Date.now()),
+                        ),
+                      ),
+              },
+              {
+                step: 'slots',
+                label: 'Available commute capacity',
+                value: routeSlots.some((slot) => slot.state === 'available'),
+              },
+            ] as const
+          ).map((item) => (
+            <button type="button" key={item.step} onClick={() => setTab(item.step)}>
+              <span>{item.label}</span>
+              <strong>
+                {item.value === null ? 'Unavailable' : item.value ? 'Configured' : 'Review'}
+              </strong>
+            </button>
+          ))}
+        </section>
+      )}
       <nav className="network-workflow" aria-label="Route setup">
         {networkSections.map((section) => (
           <div className="network-workflow-group" key={section.title}>
@@ -391,10 +527,20 @@ export function Network() {
           </div>
         ))}
       </nav>
+      <details className="network-advanced" open={tab === 'pricing' || undefined}>
+        <summary>Advanced and previous settings</summary>
+        <Button onClick={() => setTab('pricing')}>Legacy plan pricing</Button>
+      </details>
       <p className="network-workflow-help">{networkHelp[tab]}</p>
 
       {query.error && <ErrorState message={query.error} retry={query.retry} />}
-      {tab === 'routes' && (
+      {!query.loading &&
+        !query.error &&
+        !selectedRoute &&
+        ['patterns', 'schedules', 'fares', 'slots'].includes(tab) && (
+          <Empty>Choose a working route above to configure this step.</Empty>
+        )}
+      {!query.error && tab === 'routes' && (
         <div className="split-grid network-grid">
           <Panel title="Corridors">
             <TableState loading={query.loading} empty={!query.data?.routes.length}>
@@ -424,7 +570,7 @@ export function Network() {
                         <StatusBadge value={route.archived ? 'archived' : 'active'} />
                       </td>
                       <td>
-                        <Button appearance="subtle" onClick={() => setSelectedRoute(route)}>
+                        <Button appearance="subtle" onClick={() => chooseRoute(route.id)}>
                           Select
                         </Button>
                       </td>
@@ -440,13 +586,17 @@ export function Network() {
               </div>
             )}
           </Panel>
-          <NetworkMap stops={query.data?.stops ?? []} routes={query.data?.routes.length ?? 0} />
+          <NetworkMap
+            stops={query.data?.stops ?? []}
+            routes={query.data?.routes.length ?? 0}
+            loading={query.loading && !query.data}
+          />
         </div>
       )}
 
-      {tab === 'stops' && (
+      {!query.error && tab === 'stops' && (
         <div className="split-grid network-grid">
-          <Panel title="Boarding points">
+          <Panel title="Shared stop library">
             <TableState loading={query.loading} empty={!query.data?.stops.length}>
               <table className="data-table">
                 <thead>
@@ -489,14 +639,18 @@ export function Network() {
               </div>
             )}
           </Panel>
-          <NetworkMap stops={query.data?.stops ?? []} routes={query.data?.routes.length ?? 0} />
+          <NetworkMap
+            stops={query.data?.stops ?? []}
+            routes={query.data?.routes.length ?? 0}
+            loading={query.loading && !query.data}
+          />
         </div>
       )}
 
-      {tab === 'patterns' && (
+      {!query.error && selectedRoute && tab === 'patterns' && (
         <div className="split-grid network-grid">
           <Panel title="Directional patterns">
-            <TableState loading={query.loading} empty={!query.data?.patterns.length}>
+            <TableState loading={query.loading} empty={!routePatterns.length}>
               <table className="data-table">
                 <thead>
                   <tr>
@@ -507,7 +661,7 @@ export function Network() {
                   </tr>
                 </thead>
                 <tbody>
-                  {query.data?.patterns.map((pattern) => (
+                  {routePatterns.map((pattern) => (
                     <tr
                       key={pattern.id}
                       className={selectedPattern?.id === pattern.id ? 'selected-row' : ''}
@@ -588,9 +742,9 @@ export function Network() {
         </div>
       )}
 
-      {tab === 'schedules' && (
+      {!query.error && selectedRoute && tab === 'schedules' && (
         <Panel title="Recurring departures">
-          <TableState loading={query.loading} empty={!query.data?.schedules.length}>
+          <TableState loading={query.loading} empty={!routeSchedules.length}>
             <table className="data-table">
               <thead>
                 <tr>
@@ -602,7 +756,7 @@ export function Network() {
                 </tr>
               </thead>
               <tbody>
-                {query.data?.schedules.map((schedule) => (
+                {routeSchedules.map((schedule) => (
                   <tr key={schedule.id}>
                     <td>
                       <StatusBadge value={schedule.serviceWindow} />
@@ -629,26 +783,12 @@ export function Network() {
         </Panel>
       )}
 
-      {tab === 'fares' && (
-        <Panel
-          title="Effective-dated fares"
-          action={
-            <select
-              aria-label="Fare route"
-              value={routeId}
-              onChange={(event) => setRouteId(event.target.value)}
-            >
-              <option value="">Choose route</option>
-              {query.data?.routes.map((route) => (
-                <option key={route.id} value={route.id}>
-                  {route.name}
-                </option>
-              ))}
-            </select>
-          }
-        >
-          {!routeId ? (
+      {!query.error && selectedRoute && tab === 'fares' && (
+        <Panel title="Effective-dated fares">
+          {!workspaceRouteId ? (
             <Empty>Choose a route to see its price history.</Empty>
+          ) : fareQuery.error ? (
+            <ErrorState message={fareQuery.error} retry={fareQuery.retry} />
           ) : fareQuery.loading ? (
             <LoadingRows />
           ) : !fareQuery.data?.length ? (
@@ -690,12 +830,19 @@ export function Network() {
 
       {tab === 'pricing' && (
         <Panel title="Legacy plan pricing">
+          {pricingQuery.error && (
+            <ErrorState message={pricingQuery.error} retry={pricingQuery.retry} />
+          )}
           <p>
             These settings are not used by new subscription offers. Set stop-pair fares here, then
             agree each rider's price, dates and unused-ride credits in the standby queue. Existing
             paid terms never change.
           </p>
-          <TableState loading={query.loading} empty={!query.data?.pricing.length}>
+          <TableState
+            loading={pricingQuery.loading}
+            error={pricingQuery.error}
+            empty={!pricingQuery.data?.length}
+          >
             <table className="data-table">
               <thead>
                 <tr>
@@ -708,7 +855,7 @@ export function Network() {
                 </tr>
               </thead>
               <tbody>
-                {query.data?.pricing.map((row) => (
+                {pricingQuery.data?.map((row) => (
                   <tr key={row.plan}>
                     <td>
                       <strong>{row.plan}</strong>
@@ -740,9 +887,9 @@ export function Network() {
         </Panel>
       )}
 
-      {tab === 'slots' && (
+      {!query.error && selectedRoute && tab === 'slots' && (
         <Panel title="Commute capacity">
-          <TableState loading={query.loading} empty={!query.data?.slots.length}>
+          <TableState loading={query.loading} empty={!routeSlots.length}>
             <table className="data-table">
               <thead>
                 <tr>
@@ -754,7 +901,7 @@ export function Network() {
                 </tr>
               </thead>
               <tbody>
-                {query.data?.slots.map((slot) => (
+                {routeSlots.map((slot) => (
                   <tr key={slot.id}>
                     <td>{routeById.get(slot.routeId)?.name ?? slot.routeId}</td>
                     <td>{slot.availableFrom}</td>
@@ -1123,7 +1270,9 @@ export function Network() {
               >
                 <option value="">Choose version</option>
                 {query.data?.patterns
-                  .filter((pattern) => pattern.publishedVersionId)
+                  .filter(
+                    (pattern) => pattern.publishedVersionId && pattern.routeId === workspaceRouteId,
+                  )
                   .map((pattern) => (
                     <option key={pattern.id} value={pattern.publishedVersionId!}>
                       {routeById.get(pattern.routeId)?.name} · {pattern.direction}
@@ -1376,11 +1525,11 @@ export function Network() {
         body: { name, description, acceptsDriverRequests },
       });
       if (response.error) throw new Error(response.error.error.message);
-    } else if (dialog === 'route-edit' && selectedRoute) {
+    } else if (dialog === 'route-edit' && targets.route) {
       const response = await session.client.PATCH('/v1/ops/routes/{id}', {
         params: {
-          path: { id: selectedRoute.id },
-          header: { ...mutation, 'If-Match': selectedRoute.editToken },
+          path: { id: targets.route.id },
+          header: { ...mutation, 'If-Match': targets.route.editToken },
         },
         body: { name, description: description || null, acceptsDriverRequests, archived },
       });
@@ -1410,13 +1559,13 @@ export function Network() {
         body: { routeId, direction },
       });
       if (response.error) throw new Error(response.error.error.message);
-    } else if (dialog === 'version-create' && selectedPattern) {
+    } else if (dialog === 'version-create' && targets.pattern) {
       const chosen = draftStops;
       if (chosen.slice(0, -1).some((_, index) => !confirmedSegments.includes(index)))
         throw new Error('Review and confirm every route leg before creating the draft.');
       const geometry = buildRouteGeometry(chosen, routeWaypoints);
       const response = await session.client.POST('/v1/ops/route-patterns/{id}/versions', {
-        params: { path: { id: selectedPattern.id }, header: mutation },
+        params: { path: { id: targets.pattern.id }, header: mutation },
         body: {
           stops: chosen.map((stop) => ({
             stopId: stop.id,
@@ -1427,13 +1576,13 @@ export function Network() {
         },
       });
       if (response.error) throw new Error(response.error.error.message);
-    } else if (dialog === 'version-publish' && selectedPattern && selectedVersion) {
+    } else if (dialog === 'version-publish' && targets.pattern && targets.version) {
       const response = await session.client.POST(
         '/v1/ops/route-patterns/{id}/versions/{versionId}/publish',
         {
           params: {
-            path: { id: selectedPattern.id, versionId: selectedVersion.id },
-            header: { ...mutation, 'If-Match': selectedVersion.editToken },
+            path: { id: targets.pattern.id, versionId: targets.version.id },
+            header: { ...mutation, 'If-Match': targets.version.editToken },
           },
           body: { reason, effectiveFrom: toIso(effectiveFrom) },
         },
@@ -1540,18 +1689,32 @@ export function Network() {
 function TableState({
   loading,
   empty,
+  error,
   children,
 }: {
   loading: boolean;
   empty: boolean;
+  error?: string;
   children: ReactNode;
 }) {
+  if (error)
+    return (
+      <p className="panel-body muted">Records are unavailable. Use Retry above to load them.</p>
+    );
   if (loading) return <LoadingRows />;
-  if (empty) return <Empty />;
+  if (empty) return <Empty>No records yet. Use the action above to add the first one.</Empty>;
   return <div style={{ overflowX: 'auto' }}>{children}</div>;
 }
 
-function NetworkMap({ stops, routes }: { stops: Stop[]; routes: number }) {
+function NetworkMap({
+  stops,
+  routes,
+  loading,
+}: {
+  stops: Stop[];
+  routes: number;
+  loading: boolean;
+}) {
   const [open, setOpen] = useState(false);
   return (
     <Panel
@@ -1570,7 +1733,7 @@ function NetworkMap({ stops, routes }: { stops: Stop[]; routes: number }) {
         </Suspense>
       )}
       <div className="map-meta">
-        {routes} corridors · {stops.length} stops
+        {loading ? 'Loading network…' : `${routes} corridors · ${stops.length} shared stops`}
       </div>
     </Panel>
   );

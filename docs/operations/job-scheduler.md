@@ -115,3 +115,25 @@ the old coverage gaps rather than silently claiming equivalent automation.
 
 No live cutover, provider send, payment charge or hosting purchase is authorized
 by this document.
+
+## Inspecting jobs in Ops
+
+Open **Platform > System health** to inspect scheduling without running a job.
+The authenticated `GET /v1/ops/system-health` operation returns configured enablement,
+the ten fixed scheduler groups and aggregate email, push, driver-SMS and payment-event
+queues. It uses current Ops session/role authorization and the existing rate budget;
+worker and commuter credentials do not gain access. Responses are not browser-cached.
+
+Job timestamps and overdue/failure evidence cover the last 48 hours of durable
+maintenance audit. Completion pending means a start has no later outcome; it does
+not prove a worker process is still alive. Next windows show UTC schedule eligibility,
+not a guarantee of dispatch or provider delivery. Failed or overdue work can retry
+before that window. Disabled scheduling remains explicit even if older runs exist.
+
+Pending counts and oldest pending timestamps describe current queues. Failed,
+uncertain and quarantined counts include retained history and are not themselves
+an active incident count. No payload, recipient, provider credential or precise
+location is returned. The view refreshes on request and when a hidden tab resumes;
+it does not introduce a polling loop, activate scheduling or change alert routing.
+Manual recovery remains in **Manual jobs**, with the existing confirmation and
+superadmin authorization.

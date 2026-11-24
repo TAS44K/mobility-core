@@ -166,7 +166,8 @@ it('validates every row before making any offer request', async () => {
   fireEvent.change(row.getByLabelText('Unused return credit (GHS)'), { target: { value: '' } });
   fireEvent.click(screen.getByRole('checkbox'));
   fireEvent.click(screen.getByRole('button', { name: 'Send reviewed offers' }));
-  await screen.findByText('Enter amounts in GHS, with at most two decimal places.');
+  expect(await screen.findByRole('alert')).toHaveTextContent('Unused return credit (GHS)');
+  expect(row.getByLabelText('Unused return credit (GHS)')).toHaveAttribute('aria-invalid', 'true');
   expect(session.client.POST).not.toHaveBeenCalled();
 });
 
@@ -317,7 +318,7 @@ it('uses full-queue route totals and server filters, and clears selection and cu
       state: 'submitted',
     }),
   );
-  expect(screen.getByText(/0 selected/)).toBeInTheDocument();
+  expect(await screen.findByText(/0 selected/)).toBeInTheDocument();
   fireEvent.change(screen.getByLabelText('Rider name'), { target: { value: 'Kojo' } });
   fireEvent.click(screen.getByRole('button', { name: 'Search' }));
   await vi.waitFor(() => expect(session.client.GET.mock.lastCall?.[1].params.query.q).toBe('Kojo'));
@@ -338,4 +339,24 @@ it('stops starting offers when the signed-in account changes during a send', asy
   complete({ data: {} });
   await screen.findByText(/1 of 2 offers sent/);
   expect(session.client.POST).toHaveBeenCalledOnce();
+});
+
+it('gives an empty offer queue a next step and hides unused bulk controls', async () => {
+  session.client.GET.mockImplementation(async (path) =>
+    path === '/v1/ops/standby'
+      ? { data: { data: [], routeDemand: [], page: { nextCursor: null } } }
+      : pricing(path),
+  );
+  render(
+    <FluentProvider theme={trotxiLight}>
+      <Standby />
+    </FluentProvider>,
+  );
+  expect(await screen.findByText('No offers waiting to be prepared.')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Prepare bulk offers' })).not.toBeInTheDocument();
+  expect(screen.queryByText('Demand by route')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'View all applications' }));
+  await vi.waitFor(() =>
+    expect(session.client.GET.mock.lastCall?.[1].params.query.state).toBeUndefined(),
+  );
 });

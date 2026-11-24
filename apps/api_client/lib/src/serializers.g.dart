@@ -266,6 +266,13 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(OpsRiderStatusEnum.serializer)
       ..add(OpsRiderSummary.serializer)
       ..add(OpsRiderSummaryResponse.serializer)
+      ..add(OpsSystemHealth.serializer)
+      ..add(OpsSystemHealthGroupsInner.serializer)
+      ..add(OpsSystemHealthGroupsInnerNameEnum.serializer)
+      ..add(OpsSystemHealthGroupsInnerStateEnum.serializer)
+      ..add(OpsSystemHealthQueuesInner.serializer)
+      ..add(OpsSystemHealthQueuesInnerNameEnum.serializer)
+      ..add(OpsSystemHealthResponse.serializer)
       ..add(OpsTeamEntry.serializer)
       ..add(OpsTeamEntryEmailStateEnum.serializer)
       ..add(OpsTeamEntryKindEnum.serializer)
@@ -624,6 +631,14 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(OpsRider)]),
           () => ListBuilder<OpsRider>())
+      ..addBuilderFactory(
+          const FullType(
+              BuiltList, const [const FullType(OpsSystemHealthGroupsInner)]),
+          () => ListBuilder<OpsSystemHealthGroupsInner>())
+      ..addBuilderFactory(
+          const FullType(
+              BuiltList, const [const FullType(OpsSystemHealthQueuesInner)]),
+          () => ListBuilder<OpsSystemHealthQueuesInner>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(OpsTeamEntry)]),
           () => ListBuilder<OpsTeamEntry>())

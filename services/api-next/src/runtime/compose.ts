@@ -205,6 +205,7 @@ export async function composeBackend(config: RuntimeConfig): Promise<Backend> {
       authRequestsPerMinute: config.limits.perAuth,
       minimumBuilds: config.floors,
       staleFixAfterSeconds: config.staleFixAfterSeconds,
+      schedulerEnabled: config.schedulerEnabled ?? false,
       logRequests: config.logRequests,
       maxAvatarBytes: config.avatars.maxBytes,
       identity: {

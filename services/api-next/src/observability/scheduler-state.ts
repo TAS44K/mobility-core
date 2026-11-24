@@ -27,6 +27,7 @@ export interface SchedulerGroupState {
   name: SchedulerGroup;
   lastStartedSeconds: number;
   lastSuccessSeconds: number;
+  lastFailureSeconds: number;
   failed: boolean;
   overdue: boolean;
 }
@@ -75,6 +76,7 @@ export function schedulerGroupState(
     name: row.name,
     lastStartedSeconds: row.last_started,
     lastSuccessSeconds: row.last_success,
+    lastFailureSeconds: row.last_failure,
     failed: row.last_failure > row.last_success || interrupted,
     overdue,
   };

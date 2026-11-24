@@ -2,6 +2,12 @@
 // Deferred operations remain documented proposals, not stage-3 commitments.
 export const operationScope = [
   [
+    'getOpsSystemHealth',
+    'post-cutover',
+    'Operators inspect configured scheduling, durable job outcomes and aggregate queue backlog without running maintenance',
+    'Delivery lists and manual maintenance controls do not expose scheduler health or the age of queued work.',
+  ],
+  [
     'allocateReservation',
     'post-cutover',
     'Ops allocates an already-confirmed journey to a provisioned bus run, with current subscription and physical seat checks',

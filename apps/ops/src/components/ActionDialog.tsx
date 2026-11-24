@@ -9,7 +9,7 @@ import {
   MessageBar,
   MessageBarBody,
 } from '@fluentui/react-components';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 
 export function ActionDialog({
   open,
@@ -36,8 +36,78 @@ export function ActionDialog({
   children: ReactNode;
 }) {
   const [working, setWorking] = useState(false);
+  const submitting = useRef(false);
+  const formId = useId();
+  const form = useRef<HTMLFormElement>(null);
+  const [invalid, setInvalid] = useState<
+    {
+      field: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+      label: string;
+      message: string;
+    }[]
+  >([]);
+  const validate = (only?: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement) => {
+    const fields = Array.from(form.current?.elements ?? []).filter(
+      (field): field is HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement =>
+        field instanceof HTMLInputElement ||
+        field instanceof HTMLSelectElement ||
+        field instanceof HTMLTextAreaElement,
+    );
+    const errors = fields
+      .filter((field) => (!only || field === only) && field.willValidate && !field.validity.valid)
+      .map((field) => ({
+        field,
+        label:
+          field.getAttribute('aria-label') ||
+          Array.from(field.labels?.[0]?.childNodes ?? [])
+            .filter((node) => node.nodeType === Node.TEXT_NODE)
+            .map((node) => node.textContent?.trim())
+            .join(' ')
+            .trim() ||
+          field.name ||
+          'Field',
+        message: field.validationMessage,
+      }));
+    setInvalid((previous) =>
+      only ? [...previous.filter((item) => item.field !== only), ...errors] : errors,
+    );
+    return errors;
+  };
+  useEffect(() => {
+    setInvalid([]);
+    setError('');
+  }, [open, title]);
+  useEffect(() => {
+    const original = invalid.map(({ field }, index) => {
+      const previous = {
+        field,
+        invalid: field.getAttribute('aria-invalid'),
+        description: field.getAttribute('aria-describedby'),
+      };
+      field.setAttribute('aria-invalid', 'true');
+      field.setAttribute(
+        'aria-describedby',
+        [previous.description, `${formId}-error-${index}`].filter(Boolean).join(' '),
+      );
+      return previous;
+    });
+    return () =>
+      original.forEach(({ field, invalid, description }) => {
+        if (invalid === null) field.removeAttribute('aria-invalid');
+        else field.setAttribute('aria-invalid', invalid);
+        if (description === null) field.removeAttribute('aria-describedby');
+        else field.setAttribute('aria-describedby', description);
+      });
+  }, [invalid, formId]);
   const [error, setError] = useState('');
   const confirm = async () => {
+    if (submitting.current || confirmDisabled) return;
+    const errors = validate();
+    if (errors.length) {
+      errors[0].field.focus();
+      return;
+    }
+    submitting.current = true;
     setWorking(true);
     setError('');
     try {
@@ -46,6 +116,7 @@ export function ActionDialog({
     } catch (value) {
       setError(value instanceof Error ? value.message : 'The operation could not be completed.');
     } finally {
+      submitting.current = false;
       setWorking(false);
     }
   };
@@ -66,7 +137,53 @@ export function ActionDialog({
                 <MessageBarBody>{error}</MessageBarBody>
               </MessageBar>
             )}
-            <div className="dialog-form">{children}</div>
+            <form
+              id={formId}
+              ref={form}
+              className="dialog-form"
+              noValidate
+              onSubmit={(event) => {
+                event.preventDefault();
+                void confirm();
+              }}
+              onChange={(event) => {
+                const field = event.target;
+                if (
+                  invalid.length &&
+                  (field instanceof HTMLInputElement ||
+                    field instanceof HTMLSelectElement ||
+                    field instanceof HTMLTextAreaElement)
+                )
+                  validate(field);
+              }}
+              onBlur={(event) => {
+                const field = event.target;
+                if (
+                  (field instanceof HTMLInputElement ||
+                    field instanceof HTMLSelectElement ||
+                    field instanceof HTMLTextAreaElement) &&
+                  field.willValidate &&
+                  !field.validity.valid
+                )
+                  validate(field);
+              }}
+            >
+              {children}
+              {invalid.length > 0 && (
+                <div role="alert" className="field-validation">
+                  <p>Check these fields before continuing:</p>
+                  <ul>
+                    {invalid.map(({ field, label, message }, index) => (
+                      <li key={index} id={`${formId}-error-${index}`}>
+                        <button type="button" onClick={() => field.focus()}>
+                          {label}: {message}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </form>
           </DialogContent>
           <DialogActions>
             <Button appearance="secondary" disabled={working} onClick={onClose}>
@@ -76,7 +193,8 @@ export function ActionDialog({
               appearance="primary"
               disabled={working || confirmDisabled}
               style={danger ? { background: '#a12a2a' } : undefined}
-              onClick={() => void confirm()}
+              type="submit"
+              form={formId}
             >
               {working ? 'Working…' : confirmLabel}
             </Button>

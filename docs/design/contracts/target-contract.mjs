@@ -1644,6 +1644,43 @@ named(
   }),
 );
 named(
+  'OpsSystemHealth',
+  obj({
+    generatedAt: instant,
+    schedulerEnabled: z.boolean(),
+    groups: z.array(
+      obj({
+        name: z.enum([
+          'push',
+          'messages',
+          'payments',
+          'privacy',
+          'timetable',
+          'no-shows-catch-up',
+          'defaults',
+          'nightly',
+          'asks',
+          'no-shows',
+        ]),
+        state: z.enum(['disabled', 'waiting', 'running', 'healthy', 'overdue', 'failed']),
+        lastStartedAt: instant.nullable(),
+        lastSucceededAt: instant.nullable(),
+        lastFailedAt: instant.nullable(),
+        nextWindowAt: instant.nullable(),
+      }),
+    ),
+    queues: z.array(
+      obj({
+        name: z.enum(['email', 'push', 'driver_sms', 'payment_events']),
+        pending: count,
+        failed: count,
+        unknown: count,
+        oldestPendingAt: instant.nullable(),
+      }),
+    ),
+  }),
+);
+named(
   'OpsReportSummary',
   obj({
     generatedAt: instant,
@@ -2231,6 +2268,7 @@ list('/v1/ops/deliveries', 'listOpsDeliveries', 'OpsDelivery');
 list('/v1/ops/account-erasures', 'listOpsAccountErasures', 'OpsAccountErasure');
 list('/v1/ops/audit-events', 'listOpsAuditEvents', 'OpsAuditEvent');
 get('/v1/ops/reports/summary', 'getOpsReportSummary', 'OpsReportSummary');
+get('/v1/ops/system-health', 'getOpsSystemHealth', 'OpsSystemHealth');
 for (const [path, name, type, input] of [
   ['route-patterns', 'Pattern', 'Pattern', 'PatternInput'],
   ['service-schedules', 'Schedule', 'Schedule', 'ScheduleInput'],

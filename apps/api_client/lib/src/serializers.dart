@@ -191,6 +191,10 @@ import 'package:trotxi_api_client/src/model/ops_rider_detail_response.dart';
 import 'package:trotxi_api_client/src/model/ops_rider_page.dart';
 import 'package:trotxi_api_client/src/model/ops_rider_summary.dart';
 import 'package:trotxi_api_client/src/model/ops_rider_summary_response.dart';
+import 'package:trotxi_api_client/src/model/ops_system_health.dart';
+import 'package:trotxi_api_client/src/model/ops_system_health_groups_inner.dart';
+import 'package:trotxi_api_client/src/model/ops_system_health_queues_inner.dart';
+import 'package:trotxi_api_client/src/model/ops_system_health_response.dart';
 import 'package:trotxi_api_client/src/model/ops_team_entry.dart';
 import 'package:trotxi_api_client/src/model/ops_team_entry_page.dart';
 import 'package:trotxi_api_client/src/model/ops_trip.dart';
@@ -553,6 +557,10 @@ part 'serializers.g.dart';
   OpsRiderPage,
   OpsRiderSummary,
   OpsRiderSummaryResponse,
+  OpsSystemHealth,
+  OpsSystemHealthGroupsInner,
+  OpsSystemHealthQueuesInner,
+  OpsSystemHealthResponse,
   OpsTeamEntry,
   OpsTeamEntryPage,
   OpsTrip,
