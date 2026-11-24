@@ -161,6 +161,15 @@ proof of collection or absence. Inspect the final link map, privacy manifests
 and Android merged manifest. Android explicitly removes AD_ID and AdServices
 advertising/attribution/topics permissions from merged manifests.
 
+## Current artifact verification
+
+[The November 2026 verification](mobile-privacy-verification.md) inspects the four
+unsigned staging release artifacts from merged commit `f8ea3bbe`. It includes
+Android dependency/shrinker evidence and iOS device-archive metadata, not only
+source dependencies or simulator manifests. Packaging now retains this evidence
+in each artifact's `validation.json` and rejects reviewed excluded SDKs and
+malformed privacy declarations.
+
 ## Store disclosure working draft
 
 Do not submit this table as a completed store questionnaire. Match each answer
@@ -174,16 +183,17 @@ review. It covers Trotxi functionality as well as third-party SDK behavior.
 | Selected profile photo                           | Optional        | Optional                            | Profile/identity functionality, linked                                                                                                      |
 | Purchases/payment references                     | Yes             | Not a driver salary/payment feature | Payment and accounting functionality, linked; Paystack checkout handles financial entry                                                     |
 | Routes, rides, boarding, support content         | Yes             | Yes                                 | Service operation, linked                                                                                                                   |
-| Precise device location                          | No              | During active trips                 | Driver tracking/safety, linked; background disclosure needed                                                                                |
+| Precise device location                          | No device GPS   | During active trips                 | Driver tracking/safety, linked; background disclosure needed                                                                                |
 | Crash reports and performance measurements       | Release builds  | Release builds                      | App reliability; SDK installation identifiers and device/app metadata. No app account ID supplied; review linkage against the final payload |
 | App screen/event analytics                       | Not implemented | Not implemented                     | Firebase Analytics remains absent; other Firebase SDKs still declare diagnostic purposes                                                    |
 | Advertising identifiers / cross-company tracking | Not implemented | Not implemented                     | No advertising purpose, no ATT request                                                                                                      |
 
-The inspected simulator bundles contain 26 commuter and 29 driver privacy
+The current unsigned device archives contain 26 commuter and 29 driver privacy
 manifests. None declares tracking. The checked-in
-[manifest inventory](mobile-privacy-manifest-inventory.json) records SDK
-contents, not a signed-archive approval. Reproduce it on macOS with
-`node tool/mobile_privacy_report.mjs apps/trotxi_commuter/build/ios/iphonesimulator/Runner.app apps/trotxi_driver/build/ios/iphonesimulator/Runner.app`.
+[release evidence](mobile-privacy-release-evidence.json) records their current
+SDK declarations and binary checks. The earlier
+[simulator inventory](mobile-privacy-manifest-inventory.json) remains as a
+historical comparison and schema fixture. Neither is a signed-archive approval.
 Firebase Installations and GoogleDataTransport declare other
 diagnostic data for analytics; Messaging declares device IDs for app
 functionality, other data for analytics and other diagnostic data for app
@@ -194,8 +204,20 @@ Crashlytics declares crash data and other diagnostic data for app functionality.
 Performance brings additional Firebase support libraries, including ABTesting;
 their presence is not evidence of Trotxi running product experiments.
 
-GoogleDataTransport/provider metadata and any scanner diagnostics still need
-classification under Diagnostics/App information on the actual store forms.
+GoogleDataTransport and Firebase Sessions contribute provider diagnostics and
+session metadata. The Android driver also bundles ML Kit barcode scanning, which
+reports installation/device/app information, performance and scanner events for
+diagnostics and usage analysis. Its camera processing is on-device. These SDK
+measurements need classification on the store forms even though Firebase
+Analytics is absent. Firebase Performance uses network IP addresses for regional
+analysis. Review that processing separately from the absence of commuter
+device-GPS collection.
+
+Both apps also submit user-selected trip/stop information. The no-commuter-GPS
+statement does not answer every store question about location-related records.
+Review those records against the store's location definitions; do not use the SDK
+manifest alone to classify them.
+
 Decide required versus optional per feature; notification permission alone does
 not prove no installation identifier was generated. Assess service-provider
 sharing exceptions rather than claiming no sharing because data uses HTTPS.
