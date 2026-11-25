@@ -7,6 +7,7 @@ import 'package:trotxi_client/trotxi_client.dart' as wire;
 import 'package:trotxi_commuter/Features/Home/pages/home_page_provider.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/home_tab.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/pass_tab.dart';
+import 'package:trotxi_commuter/Features/Home/widgets/Tabs/trip_tracking_page.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/home_overview.dart';
 import 'package:trotxi_commuter/core/config/theme/app_theme.dart';
 import 'package:trotxi_commuter/main.dart' show trotxiClientProvider;
@@ -53,6 +54,185 @@ void main() {
       },
     );
   }
+
+  for (final failure in ['timeout', '503']) {
+    testWidgets(
+      'active reservation recovers initial $failure details without navigation',
+      (tester) async {
+        final f = homeFixture();
+        addTearDown(f.api.dispose);
+        final original = f.reply;
+        var failing = true;
+        f.reply = (r) {
+          if (r.path == '/v1/me/reservations') {
+            return jsonResponse(
+              page([
+                {...reservation(), 'tripStatus': 'active'},
+              ]),
+            );
+          }
+          if (r.path == '/v1/me/reservations/seat') {
+            if (failing) {
+              if (failure == 'timeout') {
+                throw DioException(
+                  requestOptions: r,
+                  type: DioExceptionType.receiveTimeout,
+                );
+              }
+              return jsonResponse({
+                'error': {'code': 'unavailable', 'message': 'Retry'},
+              }, 503);
+            }
+            return jsonResponse({
+              'data': {
+                'reservation': {...reservation(), 'tripStatus': 'active'},
+                'route': {'id': 'route', 'name': 'Adenta to Airport City'},
+                'trip': {
+                  'id': 'trip',
+                  'scheduledAt': '${reservation()['travelDate']}T06:30:00Z',
+                  'status': 'active',
+                },
+              },
+            });
+          }
+          return original(r);
+        };
+        await mountHome(tester, f);
+        expect(find.byType(TripTrackingPage), findsNothing);
+        final initialDetails = f.requests
+            .where((r) => r.path == '/v1/me/reservations/seat')
+            .length;
+        final initialStatus = f.requests
+            .where((r) => r.path == '/v1/me/reservations')
+            .length;
+        failing = false;
+        await tester.pump(const Duration(seconds: 29));
+        await settle(tester);
+        expect(
+          f.requests.where((r) => r.path == '/v1/me/reservations/seat'),
+          hasLength(initialDetails),
+        );
+        await tester.pump(const Duration(seconds: 7));
+        await settle(tester);
+        expect(
+          f.requests.where((r) => r.path == '/v1/me/reservations/seat'),
+          hasLength(initialDetails + 1),
+        );
+        expect(
+          f.requests.where((r) => r.path == '/v1/me/reservations'),
+          hasLength(initialStatus + 1),
+        );
+        expect(find.byType(TripTrackingPage), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox());
+      },
+    );
+  }
+
+  testWidgets('active reservation does not overlap unresolved detail reads', (
+    tester,
+  ) async {
+    final f = homeFixture();
+    addTearDown(f.api.dispose);
+    final original = f.reply;
+    // Keep this fake adapter pending beyond a Home interval, independently
+    // of Dio's transport timeout. Production timeout settings are unchanged.
+    f.transport.dio.options.receiveTimeout = null;
+    final delayed = Completer<ResponseBody>();
+    f.reply = (r) {
+      if (r.path == '/v1/me/reservations') {
+        return jsonResponse(
+          page([
+            {...reservation(), 'tripStatus': 'active'},
+          ]),
+        );
+      }
+      if (r.path == '/v1/me/reservations/seat') return delayed.future;
+      return original(r);
+    };
+    await mountHome(tester, f);
+    final count = f.requests.length;
+    await tester.pump(const Duration(minutes: 2));
+    await settle(tester);
+    expect(f.requests, hasLength(count));
+    delayed.complete(
+      jsonResponse({
+        'error': {'code': 'unavailable', 'message': 'Retry'},
+      }, 503),
+    );
+    await settle(tester);
+    await tester.pump(const Duration(seconds: 36));
+    await settle(tester);
+    expect(
+      f.requests.where((r) => r.path == '/v1/me/reservations/seat'),
+      // The 36-second window can cross one or two jittered boundaries.
+      hasLength(inInclusiveRange(2, 3)),
+    );
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  for (final status in [403, 404]) {
+    testWidgets('active reservation does not retry detail refusal $status', (
+      tester,
+    ) async {
+      final f = homeFixture();
+      addTearDown(f.api.dispose);
+      final original = f.reply;
+      f.reply = (r) {
+        if (r.path == '/v1/me/reservations') {
+          return jsonResponse(
+            page([
+              {...reservation(), 'tripStatus': 'active'},
+            ]),
+          );
+        }
+        if (r.path == '/v1/me/reservations/seat') {
+          return jsonResponse({
+            'error': {'code': 'forbidden', 'message': 'Access refused'},
+          }, status);
+        }
+        return original(r);
+      };
+      await mountHome(tester, f);
+      final count = f.requests.length;
+      await tester.pump(const Duration(minutes: 2));
+      await settle(tester);
+      expect(f.requests, hasLength(count));
+      expect(find.byType(TripTrackingPage), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
+  testWidgets('active detail recovery pauses while Home is hidden', (
+    tester,
+  ) async {
+    final f = homeFixture();
+    addTearDown(f.api.dispose);
+    final original = f.reply;
+    f.reply = (r) {
+      if (r.path == '/v1/me/reservations') {
+        return jsonResponse(
+          page([
+            {...reservation(), 'tripStatus': 'active'},
+          ]),
+        );
+      }
+      if (r.path == '/v1/me/reservations/seat') {
+        return jsonResponse({
+          'error': {'code': 'unavailable', 'message': 'Retry'},
+        }, 503);
+      }
+      return original(r);
+    };
+    await mountHome(tester, f);
+    await tester.tap(find.byKey(const ValueKey('dock-profile')));
+    await settle(tester);
+    final count = f.requests.length;
+    await tester.pump(const Duration(minutes: 2));
+    await settle(tester);
+    expect(f.requests, hasLength(count));
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets(
     'a slow manual refresh preserves the complete card and its layout',

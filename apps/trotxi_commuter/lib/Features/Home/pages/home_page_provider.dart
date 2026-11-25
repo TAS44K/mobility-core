@@ -66,12 +66,15 @@ class RideReserved extends RideLifecycleState {
   final String? reservationId;
   // Includes the planned departure before physical seat allocation.
   final String? reservationTripId;
+  // Authoritative even when optional reservation details are unavailable.
+  final wire.ReservationTripStatusEnum? tripStatus;
   final EtaPhase etaPhase;
   const RideReserved({
     required this.tripId,
     required this.etaPhase,
     this.reservationId,
     this.reservationTripId,
+    this.tripStatus,
   });
 }
 
@@ -166,6 +169,7 @@ class RideLifecycleNotifier extends AsyncNotifier<RideLifecycleState?> {
             r.status == wire.ReservationStatusEnum.pending) {
       return RideReserved(
         reservationTripId: r.tripId,
+        tripStatus: r.tripStatus,
         tripId: r.status == wire.ReservationStatusEnum.reserved
             ? r.tripId
             : null,

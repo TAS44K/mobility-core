@@ -171,16 +171,21 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
     _statusRefresh = Timer.periodic(
       Duration(seconds: 30 + Random().nextInt(7)),
       (_) {
+        final detailState = ref.read(homeReservationDetailProvider);
         final live = switch (_lastRide) {
           RideBoarded() => true,
-          RideReserved(:final tripId) =>
+          RideReserved(:final tripId, :final tripStatus) =>
             tripId != null &&
-                _lastDetail?.trip?.status ==
-                    wire.ReservationDetailTripStatusEnum.active,
+                (tripStatus != null
+                    ? tripStatus == wire.ReservationTripStatusEnum.active
+                    : _lastDetail?.trip?.status ==
+                          wire.ReservationDetailTripStatusEnum.active),
           _ => false,
         };
         if (mounted &&
             live &&
+            !detailState.isLoading &&
+            canRetainHomeData(detailState) &&
             _foreground &&
             widget.isActive &&
             !_covered &&

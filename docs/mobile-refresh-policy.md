@@ -17,6 +17,11 @@ There is no new scheduler, provider send or production activation here.
 | Boarding proof     | Refresh shortly before the signed proof expires. The one-second countdown cannot keep an expired QR/code visible; stop it on expiry or a failed renewal. Clear proofs in the background. This is security expiry, not journey-status polling.                                                                                                                                                     |
 | Phone code screens | One-second local countdown only while the code step still has a live expiry/resend deadline. Stop after those deadlines or leaving the code step. No network request.                                                                                                                                                                                                                             |
 
+Active-trip eligibility uses the authoritative reservation trip status even when
+the initial optional detail read fails. Transient detail failures recover at the
+same 30 to 36 second cadence. Do not overlap an unresolved detail read or retry a
+terminal detail refusal.
+
 Without polling a scheduled journey, changes from Ops are picked up by an explicit
 refresh, a later eligible navigation/resume refresh, or the existing notification
 flow when the rider opens and responds. This does not introduce a real-time push
