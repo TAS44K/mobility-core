@@ -1,11 +1,11 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { FluentProvider } from '@fluentui/react-components';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { trotxiLight } from '../theme';
 import { BulkStandbyOffers } from './BulkStandbyOffers';
 import { Standby } from './Standby';
 import type { StandbyApplication } from './standby-offers';
-import { futureDate, nextTravelDay, suggestedCoverageEnd } from './standby-offers';
+import { nextTravelDay, suggestedCoverageEnd } from './standby-offers';
 
 // The dialog opens on the riders' next travel day (Ama travels Mon, Wed, Fri).
 const defaultStart = () => nextTravelDay([1, 3, 5]);
@@ -63,10 +63,15 @@ const pricing = (path: string) => ({
 });
 
 beforeEach(() => {
+  // Freeze dates only so async rendering and waitFor keep real timers.
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-11-25T19:00:00Z'));
   vi.resetAllMocks();
   session.account.id = 'admin';
   session.client.GET.mockImplementation(async (path) => pricing(path));
 });
+afterEach(() => vi.useRealTimers());
+
 async function showBulk() {
   const onCompleted = vi.fn();
   render(
@@ -171,60 +176,85 @@ it('validates every row before making any offer request', async () => {
   expect(session.client.POST).not.toHaveBeenCalled();
 });
 
-it.each([
-  ['starts after coverage', 4, null, false],
-  ['ends before the last covered day', 3, 31, false],
-  ['covers the exact inclusive boundaries', 3, 32, true],
-  ['has no end date', 3, null, true],
-] as const)('checks schedule dates before bulk sends: %s', async (_, from, to, available) => {
-  session.client.GET.mockImplementation(async (path) => {
-    const response = pricing(path);
-    if (path === '/v1/ops/service-schedules') {
-      return {
-        data: {
-          ...response.data,
-          data: response.data.data.map((schedule) => ({
-            ...schedule,
-            // `from` 3 is the default start itself; 4 is the day after it.
-            effectiveFrom: daysAfterStart(from - 3),
-            effectiveTo:
-              to === null
-                ? null
-                : new Date(
-                    Date.parse(suggestedCoverageEnd(defaultStart(), 'monthly')) -
-                      (33 - to) * 86400000,
-                  )
-                    .toISOString()
-                    .slice(0, 10),
-          })),
-        },
-      };
+describe.each([
+  '2026-11-25T17:00:00Z',
+  '2026-11-25T19:00:00Z',
+  '2026-11-27T19:00:00Z',
+  '2026-11-28T09:00:00Z',
+  '2027-01-31T19:00:00Z',
+  '2028-02-28T19:00:00Z',
+])('schedule coverage at %s', (now) => {
+  beforeEach(() => vi.setSystemTime(new Date(now)));
+
+  it.each([
+    ['starts after coverage', 4, null, false],
+    ['ends before the last covered day', 3, 31, false],
+    ['covers the exact inclusive boundaries', 3, 32, true],
+    ['has no end date', 3, null, true],
+  ] as const)('checks schedule dates before bulk sends: %s', async (_, from, to, available) => {
+    session.client.GET.mockImplementation(async (path) => {
+      const response = pricing(path);
+      if (path === '/v1/ops/service-schedules') {
+        return {
+          data: {
+            ...response.data,
+            data: response.data.data.map((schedule) => ({
+              ...schedule,
+              // `from` 3 is the default start itself; 4 is the day after it.
+              effectiveFrom: daysAfterStart(from - 3),
+              effectiveTo:
+                to === null
+                  ? null
+                  : new Date(
+                      Date.parse(suggestedCoverageEnd(defaultStart(), 'monthly')) -
+                        (33 - to) * 86400000,
+                    )
+                      .toISOString()
+                      .slice(0, 10),
+            })),
+          },
+        };
+      }
+      return response;
+    });
+    session.client.POST.mockResolvedValue({ data: {} });
+    const { onCompleted } = await showBulk();
+    const send = screen.getByRole('button', { name: 'Send reviewed offers' });
+    if (available) {
+      expect(send).toBeEnabled();
+      expect(screen.getByRole('button', { name: 'Use fare-based total for Ama' })).toBeEnabled();
+    } else {
+      expect(send).toBeDisabled();
+      expect(screen.getAllByRole('status')[0]).toHaveTextContent(
+        'The selected schedules must cover the complete offer period.',
+      );
+      expect(screen.queryByRole('button', { name: 'Use fare-based total for Ama' })).toBeNull();
+      fireEvent.click(send);
+      expect(session.client.POST).not.toHaveBeenCalled();
+      // Correcting coverage recalculates eligibility, rather than leaving a stale error.
+      const correctedStart = daysAfterStart(1);
+      const correctedEnd = new Date(
+        Date.parse(suggestedCoverageEnd(defaultStart(), 'monthly')) - 2 * 86400000,
+      )
+        .toISOString()
+        .slice(0, 10);
+      fireEvent.change(screen.getByLabelText('Coverage start'), {
+        target: { value: correctedStart },
+      });
+      fireEvent.change(screen.getByLabelText('Coverage end (exclusive)'), {
+        target: { value: correctedEnd },
+      });
+      fireEvent.click(screen.getByRole('checkbox'));
+      expect(send).toBeEnabled();
+      fireEvent.click(send);
+      await vi.waitFor(() => expect(onCompleted).toHaveBeenCalledWith(2));
+      expect(session.client.POST).toHaveBeenCalledTimes(2);
+      expect(session.client.POST.mock.calls[0]![1].body).toMatchObject({
+        coverageStart: correctedStart,
+        coverageEnd: correctedEnd,
+      });
     }
-    return response;
   });
-  await showBulk();
-  const send = screen.getByRole('button', { name: 'Send reviewed offers' });
-  if (available) {
-    expect(send).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Use fare-based total for Ama' })).toBeEnabled();
-  } else {
-    expect(send).toBeDisabled();
-    expect(screen.getAllByRole('status')[0]).toHaveTextContent(
-      'The selected schedules must cover the complete offer period.',
-    );
-    expect(screen.queryByRole('button', { name: 'Use fare-based total for Ama' })).toBeNull();
-    fireEvent.click(send);
-    expect(session.client.POST).not.toHaveBeenCalled();
-    // Correcting coverage recalculates eligibility, rather than leaving a stale error.
-    fireEvent.change(screen.getByLabelText('Coverage start'), {
-      target: { value: futureDate(5) },
-    });
-    fireEvent.change(screen.getByLabelText('Coverage end (exclusive)'), {
-      target: { value: futureDate(30) },
-    });
-    fireEvent.click(screen.getByRole('checkbox'));
-    expect(send).toBeEnabled();
-  }
 });
 
 it('preserves decimal typing and clearing in all amount fields and sends whole pesewas', async () => {
