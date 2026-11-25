@@ -270,7 +270,7 @@ void main() {
       f.reply = (r) {
         final seat = {
           ...reservation(status: completed ? 'boarded' : 'reserved'),
-          'tripStatus': completed ? 'completed' : 'scheduled',
+          'tripStatus': completed ? 'completed' : 'active',
         };
         if (r.path == '/v1/me/reservations') return jsonResponse(page([seat]));
         if (r.path == '/v1/me/reservations/seat') {
@@ -278,7 +278,7 @@ void main() {
             'data': {
               ...journeyDetail(
                 status: completed ? 'boarded' : 'reserved',
-                tripStatus: completed ? 'completed' : 'scheduled',
+                tripStatus: completed ? 'completed' : 'active',
               ),
               'reservation': seat,
             },
@@ -300,7 +300,7 @@ void main() {
       await mountHome(tester, f);
       expect(find.text('12 rides remaining'), findsOneWidget);
       completed = true;
-      await tester.pump(const Duration(seconds: 31));
+      await tester.pump(const Duration(seconds: 37));
       await tester.pumpAndSettle();
       expect(find.text('TRIP COMPLETED'), findsOneWidget);
       expect(find.text('11 rides'), findsOneWidget);

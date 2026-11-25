@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -73,6 +74,92 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
   Timer? _statusRefresh;
   bool _foreground = true;
   bool _covered = false;
+  DateTime _lastPassiveRefresh = DateTime.now();
+  Object? _rideScope;
+  bool _hasRide = false;
+  RideLifecycleState? _lastRide;
+  wire.ReservationDetail? _lastDetail;
+
+  String? _reservationId(RideLifecycleState? ride) => switch (ride) {
+    RideReserved(:final reservationId) => reservationId,
+    RidePending(:final reservationId) => reservationId,
+    RideBoarded(:final reservationId) => reservationId,
+    RideCompleted(:final reservationId) => reservationId,
+    _ => null,
+  };
+
+  void _rememberRide(
+    AsyncValue<RideLifecycleState?> ride,
+    AsyncValue<wire.ReservationDetail?> detail,
+  ) {
+    final scope = (
+      widget.client,
+      widget.client.sessionGeneration,
+      ref.watch(selectedDirectionProvider),
+      ref.watch(homeServiceDayProvider),
+    );
+    if (_rideScope != scope) {
+      _rideScope = scope;
+      _hasRide = false;
+      _lastRide = null;
+      _lastDetail = null;
+    }
+    if (!canRetainHomeData(ride)) {
+      _hasRide = false;
+      _lastRide = null;
+      _lastDetail = null;
+      return;
+    }
+    if (!canRetainHomeData(detail)) _lastDetail = null;
+    if (ride.asData case final data? when !ride.isLoading) {
+      _lastRide = data.value;
+      _hasRide = true;
+    }
+    final id = _reservationId(_lastRide);
+    final trip = switch (_lastRide) {
+      RideReserved(:final tripId, :final reservationTripId) =>
+        reservationTripId ?? tripId,
+      RidePending(:final reservationTripId) => reservationTripId,
+      RideBoarded(:final tripId) => tripId,
+      _ => null,
+    };
+    bool matches(wire.ReservationDetail? value) {
+      if (id == null ||
+          value?.reservation.id != id ||
+          trip != null && value?.reservation.tripId != trip) {
+        return false;
+      }
+      final row = value!.reservation;
+      return switch (_lastRide) {
+        RideReserved(:final tripId) =>
+          tripId == null
+              ? row.status == wire.ReservationStatusEnum.pending &&
+                    row.journeyConfirmed == true
+              : row.status == wire.ReservationStatusEnum.reserved,
+        RidePending() =>
+          row.status == wire.ReservationStatusEnum.pending &&
+              row.journeyConfirmed != true,
+        RideBoarded() ||
+        RideCompleted() => row.status == wire.ReservationStatusEnum.boarded,
+        _ => false,
+      };
+    }
+
+    if (!matches(_lastDetail)) _lastDetail = null;
+    if (detail.asData case final data? when !detail.isLoading) {
+      if (matches(data.value)) _lastDetail = data.value;
+    }
+  }
+
+  void _refreshIfStale() {
+    if (DateTime.now().difference(_lastPassiveRefresh) <
+        const Duration(minutes: 1)) {
+      return;
+    }
+    if (ref.read(rideLifecycleProvider).isLoading) return;
+    _lastPassiveRefresh = DateTime.now();
+    refreshHomeOverview(ref, widget.client);
+  }
 
   @override
   void initState() {
@@ -81,23 +168,46 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
     _foreground =
         WidgetsBinding.instance.lifecycleState == null ||
         WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
-    _statusRefresh = Timer.periodic(const Duration(seconds: 30), (_) {
-      if (mounted &&
-          _foreground &&
-          widget.isActive &&
-          !_covered &&
-          (ModalRoute.of(context)?.isCurrent ?? true) &&
-          !ref.read(rideLifecycleProvider).isLoading) {
-        ref.invalidate(homeDetailProvider);
-        ref.invalidate(rideLifecycleProvider);
-      }
-    });
+    _statusRefresh = Timer.periodic(
+      Duration(seconds: 30 + Random().nextInt(7)),
+      (_) {
+        final detailState = ref.read(homeReservationDetailProvider);
+        final live = switch (_lastRide) {
+          RideBoarded() => true,
+          RideReserved(:final tripId, :final tripStatus) =>
+            tripId != null &&
+                (tripStatus != null
+                    ? tripStatus == wire.ReservationTripStatusEnum.active
+                    : _lastDetail?.trip?.status ==
+                          wire.ReservationDetailTripStatusEnum.active),
+          _ => false,
+        };
+        if (mounted &&
+            live &&
+            !detailState.isLoading &&
+            canRetainHomeData(detailState) &&
+            _foreground &&
+            widget.isActive &&
+            !_covered &&
+            (ModalRoute.of(context)?.isCurrent ?? true) &&
+            !ref.read(rideLifecycleProvider).isLoading) {
+          final id = _reservationId(_lastRide);
+          if (id != null) {
+            ref.invalidate(homeDetailProvider((widget.client, id)));
+          }
+          ref.invalidate(rideLifecycleProvider);
+        }
+      },
+    );
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    final wasForeground = _foreground;
     _foreground = state == AppLifecycleState.resumed;
-    if (_foreground && widget.isActive) refreshHomeOverview(ref, widget.client);
+    if (_foreground && !wasForeground && widget.isActive && !_covered) {
+      _refreshIfStale();
+    }
   }
 
   @override
@@ -107,14 +217,17 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
     super.dispose();
   }
 
-  Future<void> _openRidePage(Widget page) async {
+  Future<void> _openRidePage(Widget page, {bool refreshOnReturn = true}) async {
     setState(() => _covered = true);
     await Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => page));
     if (!mounted) return;
     setState(() => _covered = false);
-    refreshHomeOverview(ref, widget.client);
+    if (refreshOnReturn) {
+      _lastPassiveRefresh = DateTime.now();
+      refreshHomeOverview(ref, widget.client);
+    }
   }
 
   @override
@@ -122,7 +235,11 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
     super.didUpdateWidget(oldWidget);
     if (widget.isActive && !oldWidget.isActive) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) refreshHomeOverview(ref, widget.client);
+        if (mounted) {
+          // Wallet actions may change the balance even during a short visit.
+          ref.invalidate(homeMembershipProvider(widget.client));
+          _refreshIfStale();
+        }
       });
     }
   }
@@ -173,8 +290,15 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
   }
 
   Future<void> _refresh() async {
-    refreshHomeOverview(ref, widget.client);
-    await ref.read(rideLifecycleProvider.future);
+    _lastPassiveRefresh = DateTime.now();
+    if (!ref.read(rideLifecycleProvider).isLoading) {
+      refreshHomeOverview(ref, widget.client);
+    }
+    try {
+      await ref.read(rideLifecycleProvider.future);
+    } catch (_) {
+      // Render the refresh failure inline without losing the last ride.
+    }
   }
 
   String get _firstName {
@@ -191,13 +315,14 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
   }
 
   void _onShowBoardingPass() {
-    final state = ref.read(rideLifecycleProvider).asData?.value;
+    final state = _lastRide;
     if (state is RideReserved && state.reservationId != null) {
       _openRidePage(
         PassTab(
           client: widget.client,
           initialReservationId: state.reservationId,
         ),
+        refreshOnReturn: false,
       );
       return;
     }
@@ -205,7 +330,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
       widget.onShowBoardingPass!();
       return;
     }
-    _openRidePage(PassTab(client: widget.client));
+    _openRidePage(PassTab(client: widget.client), refreshOnReturn: false);
   }
 
   Future<void> _onEveningPromptResponse(bool travelingHome) async {
@@ -247,15 +372,34 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(homeMembershipProvider(widget.client), (previous, next) {
+      if (next.isLoading || next.hasError) return;
+      final before = previous?.value;
+      final after = next.value;
+      if (before != null &&
+          after != null &&
+          (before.coverage != after.coverage ||
+              before.commute != after.commute ||
+              before.access != after.access)) {
+        // A real plan/commute change can change journey eligibility. Merely
+        // returning to Home need not refetch every reservation and its details.
+        ref.invalidate(homeDetailProvider);
+        ref.invalidate(homeUpcomingProvider(widget.client));
+        ref.invalidate(rideLifecycleProvider);
+      }
+    });
     ref.listen(rideLifecycleProvider, (previous, next) {
-      final current = next.asData?.value;
+      if (next.isLoading || next.hasError) return;
+      final current = next.value;
       if ((current is RideBoarded || current is RideCompleted) &&
-          previous?.asData?.value.runtimeType != current.runtimeType) {
+          previous?.value.runtimeType != current.runtimeType) {
         ref.invalidate(homeMembershipProvider(widget.client));
       }
     });
     final lifecycleAsync = ref.watch(rideLifecycleProvider);
-    final detail = ref.watch(homeReservationDetailProvider).asData?.value;
+    final detailAsync = ref.watch(homeReservationDetailProvider);
+    _rememberRide(lifecycleAsync, detailAsync);
+    final detail = _lastDetail;
 
     return Scaffold(
       backgroundColor: context.appColors.backgroundDefault,
@@ -273,15 +417,33 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
                 children: [
-                  _buildGreetingHeader(lifecycleAsync.asData?.value),
+                  _buildGreetingHeader(_lastRide),
                   const SizedBox(height: 20),
-                  ...lifecycleAsync.when(
-                    data: (state) => _buildLifecycleSection(state),
-                    loading: () => [_buildLoadingCard()],
-                    error: (err, st) => [_buildErrorCard()],
-                  ),
+                  ...(_hasRide
+                      ? _buildLifecycleSection(_lastRide)
+                      : lifecycleAsync.when(
+                          data: (state) => _buildLifecycleSection(state),
+                          loading: () => [_buildLoadingCard()],
+                          error: (err, st) => [_buildErrorCard()],
+                        )),
+                  if (_hasRide &&
+                      (lifecycleAsync.hasError ||
+                          _lastRide != null && detailAsync.hasError))
+                    Row(
+                      children: [
+                        const Expanded(
+                          child: Text(
+                            'Showing your last ride update. Refresh to check for changes.',
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: _refresh,
+                          child: const Text('Refresh'),
+                        ),
+                      ],
+                    ),
                   const SizedBox(height: 16),
-                  if (lifecycleAsync.asData?.value is! RideCompleted) ...[
+                  if (_lastRide is! RideCompleted) ...[
                     HomePlanSummary(
                       client: widget.client,
                       onOpen: widget.onShowWallet,
@@ -293,7 +455,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                   HomeUpcoming(
                     client: widget.client,
                     onSeeAll: widget.onShowTrips,
-                    title: lifecycleAsync.asData?.value is RideCompleted
+                    title: _lastRide is RideCompleted
                         ? 'Next commute'
                         : 'Upcoming',
                   ),
@@ -399,27 +561,17 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
         if (reservationId == null)
           _buildPendingCard()
         else
-          _buildReviewCard(
-            reservationId,
-            ref.watch(homeReservationDetailProvider).asData?.value,
-          ),
+          _buildReviewCard(reservationId, _lastDetail),
       ],
 
       RideReserved(:final etaPhase, :final reservationId, :final tripId) => [
-        if (ref
-                .watch(homeReservationDetailProvider)
-                .asData
-                ?.value
-                ?.trip
-                ?.status ==
+        if (_lastDetail?.trip?.status ==
             wire.ReservationDetailTripStatusEnum.active)
           _buildLiveJourney(state)
         else
           _buildReservedCard(
             etaPhase,
-            reservationId == null
-                ? null
-                : ref.watch(homeReservationDetailProvider).asData?.value,
+            reservationId == null ? null : _lastDetail,
             seatAllocated: tripId != null,
           ),
       ],
@@ -788,6 +940,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                         client: widget.client,
                         initialReservationId: detail.reservation.id,
                       ),
+                      refreshOnReturn: false,
                     ),
               style: FilledButton.styleFrom(
                 backgroundColor: colors.actionPrimaryDefault,
@@ -818,7 +971,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
       RideReserved(:final tripId) => tripId,
       _ => null,
     };
-    final detail = ref.watch(homeReservationDetailProvider).asData?.value;
+    final detail = _lastDetail;
     if (tripId == null) {
       return _buildReservedCard(
         const EtaPhase(isEstimated: true),
@@ -852,6 +1005,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
             client: widget.client,
             initialReservationId: detail?.reservation.id,
           ),
+          refreshOnReturn: false,
         ),
       ),
     );

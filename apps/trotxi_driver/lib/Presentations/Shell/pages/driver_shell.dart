@@ -62,11 +62,21 @@ class _DriverShellState extends State<DriverShell> {
   @override
   void initState() {
     super.initState();
-    _refresh = ForegroundRefresh(() async {
-      if (!mounted) return;
-      await context.read<TodayController>().load();
-      if (mounted) await _run?.load();
-    }, interval: const Duration(seconds: 30));
+    _refresh = ForegroundRefresh(
+      () async {
+        if (!mounted) return;
+        await context.read<TodayController>().load();
+        if (mounted) await _run?.load();
+      },
+      interval: const Duration(seconds: 30),
+      shouldRefresh: () =>
+          mounted &&
+          (ModalRoute.of(context)?.isCurrent ?? true) &&
+          _tab != DriverTab.me &&
+          (_run?.currentRun.isActive == true ||
+              context.read<TodayController>().board.valueOrNull?.active !=
+                  null),
+    );
   }
 
   DriverTab _tab = DriverTab.today;

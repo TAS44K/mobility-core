@@ -1,17 +1,22 @@
 import 'dart:async';
+import 'dart:math';
 import 'package:flutter/widgets.dart';
 
 /// Bounded, non-overlapping reads. Never polls while the application is hidden.
 class ForegroundRefresh with WidgetsBindingObserver {
   ForegroundRefresh(
     this.refresh, {
-    this.interval = const Duration(seconds: 5),
+    this.interval = const Duration(seconds: 15),
+    this.shouldRefresh,
+    this.jitter = true,
   }) {
     WidgetsBinding.instance.addObserver(this);
     _resume();
   }
   final Future<void> Function() refresh;
   final Duration interval;
+  final bool Function()? shouldRefresh;
+  final bool jitter;
   Timer? _timer;
   bool _busy = false;
   bool _disposed = false;
@@ -19,6 +24,7 @@ class ForegroundRefresh with WidgetsBindingObserver {
     final state = WidgetsBinding.instance.lifecycleState;
     if (_disposed ||
         _busy ||
+        shouldRefresh?.call() == false ||
         (state != null && state != AppLifecycleState.resumed)) {
       return;
     }
@@ -32,7 +38,14 @@ class ForegroundRefresh with WidgetsBindingObserver {
 
   void _resume() {
     _timer?.cancel();
-    _timer = Timer.periodic(interval, (_) => unawaited(tick()));
+    final duration = jitter
+        ? Duration(
+            microseconds:
+                (interval.inMicroseconds * (1 + Random().nextDouble() * .2))
+                    .round(),
+          )
+        : interval;
+    _timer = Timer.periodic(duration, (_) => unawaited(tick()));
   }
 
   @override

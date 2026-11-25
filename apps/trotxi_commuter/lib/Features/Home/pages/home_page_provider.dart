@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderException;
 import 'package:trotxi_client/trotxi_client.dart' as wire;
 import 'package:trotxi_commuter/core/api/commuter_api.dart';
 import 'package:trotxi_commuter/main.dart';
@@ -7,6 +8,31 @@ import 'package:trotxi_commuter/main.dart';
 typedef ReservationDto = wire.Reservation;
 
 enum CommuteDirection { outbound, returning }
+
+// Change the service day once at midnight, rather than polling for a new day.
+final homeServiceDayProvider = Provider<wire.Date>((ref) {
+  final now = DateTime.now().toUtc();
+  final midnight = DateTime.utc(now.year, now.month, now.day + 1);
+  final timer = Timer(midnight.difference(now), ref.invalidateSelf);
+  ref.onDispose(timer.cancel);
+  return wire.Date(now.year, now.month, now.day);
+});
+
+Duration? noHomeRetry(int retryCount, Object error) => null;
+
+// Retain a last-successful read only for a transient failure, never an access
+// refusal. Dependent provider Futures can wrap the original exception.
+bool canRetainHomeData(AsyncValue<Object?> value) {
+  Object? error = value.error;
+  while (error is ProviderException) {
+    error = error.exception;
+  }
+  return error == null ||
+      error is wire.OfflineException ||
+      error is wire.RateLimitException ||
+      error is wire.ApiException &&
+          (error.statusCode == 0 || error.statusCode >= 500);
+}
 
 class SelectedDirection extends Notifier<CommuteDirection> {
   @override
@@ -30,18 +56,25 @@ sealed class RideLifecycleState {
 }
 
 class RidePending extends RideLifecycleState {
-  const RidePending({this.reservationId});
+  const RidePending({this.reservationId, this.reservationTripId});
   final String? reservationId;
+  final String? reservationTripId;
 }
 
 class RideReserved extends RideLifecycleState {
   final String? tripId;
   final String? reservationId;
+  // Includes the planned departure before physical seat allocation.
+  final String? reservationTripId;
+  // Authoritative even when optional reservation details are unavailable.
+  final wire.ReservationTripStatusEnum? tripStatus;
   final EtaPhase etaPhase;
   const RideReserved({
     required this.tripId,
     required this.etaPhase,
     this.reservationId,
+    this.reservationTripId,
+    this.tripStatus,
   });
 }
 
@@ -81,13 +114,13 @@ abstract class ReservationRepository {
 }
 
 class DioReservationRepository implements ReservationRepository {
-  DioReservationRepository(this.client, this.direction);
+  DioReservationRepository(this.client, this.direction, this.today);
   final CommuterApi client;
   final CommuteDirection direction;
+  final wire.Date today;
   @override
   Future<ReservationDto?> fetchTodayReservation() async {
     // Service calendars are Africa/Accra (UTC), regardless of phone timezone.
-    final today = wire.Date.now(utc: true);
     final rows = await client.reservations(from: today, to: today);
     final matching = rows
         .where(
@@ -113,6 +146,7 @@ final reservationRepositoryProvider = Provider<ReservationRepository>(
   (ref) => DioReservationRepository(
     ref.watch(trotxiClientProvider),
     ref.watch(selectedDirectionProvider),
+    ref.watch(homeServiceDayProvider),
   ),
 );
 
@@ -128,12 +162,14 @@ class RideLifecycleNotifier extends AsyncNotifier<RideLifecycleState?> {
     }
     if (r.status == wire.ReservationStatusEnum.pending &&
         r.journeyConfirmed != true) {
-      return RidePending(reservationId: r.id);
+      return RidePending(reservationId: r.id, reservationTripId: r.tripId);
     }
     if (r.status == wire.ReservationStatusEnum.reserved ||
         r.journeyConfirmed == true &&
             r.status == wire.ReservationStatusEnum.pending) {
       return RideReserved(
+        reservationTripId: r.tripId,
+        tripStatus: r.tripStatus,
         tripId: r.status == wire.ReservationStatusEnum.reserved
             ? r.tripId
             : null,
@@ -169,25 +205,48 @@ class RideLifecycleNotifier extends AsyncNotifier<RideLifecycleState?> {
 final rideLifecycleProvider =
     AsyncNotifierProvider<RideLifecycleNotifier, RideLifecycleState?>(
       RideLifecycleNotifier.new,
+      retry: noHomeRetry,
     );
 
 // Optional hero details must never delay the authoritative reservation state.
-// Watching the lifecycle also discards late results after a refresh or a
-// direction change. The root ProviderScope is replaced on session changes.
+// Watch identity, rather than each status request's Future. Refreshing the
+// same ride must not detach and recreate its shared detail request.
+// The root ProviderScope is replaced on session changes.
 final homeReservationDetailProvider =
     FutureProvider.autoDispose<wire.ReservationDetail?>((ref) async {
       final client = ref.watch(trotxiClientProvider);
-      final lifecycle = await ref.watch(rideLifecycleProvider.future);
-      final reservationId = switch (lifecycle) {
-        RideReserved(:final reservationId) => reservationId,
-        RidePending(:final reservationId) => reservationId,
-        RideBoarded(:final reservationId) => reservationId,
-        RideCompleted(:final reservationId) => reservationId,
-        _ => null,
-      };
+      final identity = await ref.watch(
+        rideLifecycleProvider.selectAsync((ride) {
+          return switch (ride) {
+            RideReserved(
+              :final reservationId,
+              :final tripId,
+              :final reservationTripId,
+            ) =>
+              (reservationId, reservationTripId ?? tripId, ride.runtimeType),
+            RidePending(:final reservationId, :final reservationTripId) => (
+              reservationId,
+              reservationTripId,
+              ride.runtimeType,
+            ),
+            RideBoarded(:final reservationId, :final tripId) => (
+              reservationId,
+              tripId,
+              ride.runtimeType,
+            ),
+            RideCompleted(:final reservationId) => (
+              reservationId,
+              null,
+              ride.runtimeType,
+            ),
+            _ => (null, null, ride.runtimeType),
+          };
+        }),
+      );
+      final reservationId = identity.$1;
       if (reservationId == null) return null;
       return ref.watch(homeDetailProvider((client, reservationId)).future);
-    });
+    }, retry: noHomeRetry);
 
 // The hero and upcoming card can refer to the same reservation. Share that
 // request rather than fetching it twice; session scope is part of the key.
@@ -198,4 +257,4 @@ final homeDetailProvider = FutureProvider.autoDispose
       final detail = await client.reservationDetail(id);
       client.ensureSession(generation);
       return detail;
-    });
+    }, retry: noHomeRetry);

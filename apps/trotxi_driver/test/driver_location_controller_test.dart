@@ -39,7 +39,10 @@ class _Trips implements TripsRepository {
     String? from,
     String? to,
   }) async {
-    expect(date, isNull); // An overnight active trip must not be filtered out.
+    expectSync(
+      date,
+      isNull,
+    ); // An overnight active trip must not be filtered out.
     reads++;
     if (error != null) throw error!;
     return pending?.future ?? runs;
@@ -83,6 +86,47 @@ void main() {
     await _tick();
     expect(publisher.active, isNull);
   });
+
+  testWidgets(
+    'failed restoration retries so an active trip resumes GPS after connectivity recovers',
+    (tester) async {
+      trips.error = const OfflineException();
+      controller.setSessionReady(true);
+      await tester.pump();
+      expect(trips.reads, 1);
+      expect(publisher.active, isNull);
+      trips.error = null;
+      trips.runs = [_run()];
+      await tester.pump(const Duration(seconds: 30));
+      expect(trips.reads, 2);
+      expect(publisher.active, 'trip-1');
+      controller.dispose();
+    },
+  );
+
+  testWidgets(
+    'idle GPS coordinator stops roster polling but monitors an active trip',
+    (tester) async {
+      trips.runs = [_run(RunStatus.scheduled)];
+      controller.setSessionReady(true);
+      await tester.pump();
+      expect(trips.reads, 1);
+      await tester.pump(const Duration(minutes: 10));
+      expect(trips.reads, 1);
+      expect(publisher.active, isNull);
+
+      trips.runs = [_run()];
+      controller.observeRun(_run());
+      await tester.pump(const Duration(seconds: 30));
+      expect(trips.reads, 2);
+      expect(publisher.active, 'trip-1');
+      controller.observeRun(_run(RunStatus.completed));
+      await tester.pump(const Duration(minutes: 2));
+      expect(trips.reads, 2);
+      expect(publisher.active, isNull);
+      controller.dispose();
+    },
+  );
 
   test(
     'restored active trip shares without constructing a Trip page',

@@ -165,7 +165,16 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
         _code.clear();
       });
       _ticker ??= Timer.periodic(const Duration(seconds: 1), (_) {
-        if (mounted) setState(() {});
+        final now = DateTime.now();
+        if (!mounted ||
+            _step != _Step.code ||
+            (!now.isBefore(_expiresAt!) && !now.isBefore(_resendAt!))) {
+          _ticker?.cancel();
+          _ticker = null;
+        }
+        if (mounted && (ModalRoute.of(context)?.isCurrent ?? true)) {
+          setState(() {});
+        }
       });
     } on TrotxiException catch (error) {
       if (mounted) setState(() => _error = error.message);

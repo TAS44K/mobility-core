@@ -61,7 +61,16 @@ class _PhoneSignInPageState extends State<PhoneSignInPage> {
       });
       _timer?.cancel();
       _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-        if (mounted) setState(() {});
+        final now = DateTime.now();
+        if (!mounted ||
+            _step != _PhoneStep.code ||
+            (!now.isBefore(_expires!) && !now.isBefore(_resendAt!))) {
+          _timer?.cancel();
+          _timer = null;
+        }
+        if (mounted && (ModalRoute.of(context)?.isCurrent ?? true)) {
+          setState(() {});
+        }
       });
     } on TrotxiException catch (e) {
       if (mounted) setState(() => _error = e.message);

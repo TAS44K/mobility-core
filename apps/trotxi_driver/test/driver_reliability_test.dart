@@ -217,7 +217,7 @@ void main() {
   );
 
   testWidgets(
-    'route failures and retries preserve local GPS without a loaded corridor',
+    'route failures preserve local GPS and retry only when requested',
     (tester) async {
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       final maps = UnavailableCorridor();
@@ -252,9 +252,11 @@ void main() {
       await tester.pump();
       expect(controller.circles, hasLength(1));
       expect(find.text('Device GPS here now'), findsOneWidget);
-      await tester.pump(const Duration(seconds: 5));
+      await tester.pump(const Duration(minutes: 1));
+      expect(maps.attempts, 1);
+      await tester.tap(find.text('Reload map'));
       await tester.pump();
-      expect(maps.attempts, greaterThan(1));
+      expect(maps.attempts, 2);
       expect(controller.circles, hasLength(1));
       expect(find.text('Device GPS here now'), findsOneWidget);
       expect(maps.reads, isEmpty);
@@ -326,15 +328,50 @@ void main() {
     },
   );
   testWidgets(
+    'foreground reads use a slower jittered default and honor page eligibility',
+    (tester) async {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      var reads = 0;
+      var visible = false;
+      final polling = ForegroundRefresh(() async {
+        reads++;
+      }, shouldRefresh: () => visible);
+      await tester.pump(const Duration(minutes: 1));
+      expect(reads, 0);
+      visible = true;
+      await tester.pump(const Duration(seconds: 18));
+      expect(reads, greaterThan(0));
+      final before = reads;
+      visible = false;
+      await tester.pump(const Duration(minutes: 1));
+      expect(reads, before);
+      polling.dispose();
+
+      var defaultReads = 0;
+      final defaults = ForegroundRefresh(() async {
+        defaultReads++;
+      });
+      await tester.pump(const Duration(seconds: 14));
+      expect(defaultReads, 0);
+      await tester.pump(const Duration(seconds: 4));
+      expect(defaultReads, 1);
+      defaults.dispose();
+    },
+  );
+  testWidgets(
     'foreground polling stops in background, resumes immediately, and never overlaps',
     (tester) async {
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       var reads = 0;
       Completer<void>? pending;
-      final polling = ForegroundRefresh(() async {
-        reads++;
-        await pending?.future;
-      });
+      final polling = ForegroundRefresh(
+        () async {
+          reads++;
+          await pending?.future;
+        },
+        interval: const Duration(seconds: 5),
+        jitter: false,
+      );
       await tester.pump(const Duration(seconds: 5));
       expect(reads, 1);
       pending = Completer<void>();

@@ -171,11 +171,15 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
           if (_remaining == Duration.zero) {
             _passUrl = null;
             _boardingCode = null;
+            _tickTimer?.cancel();
+            _tickTimer = null;
           }
         });
       });
     } catch (e) {
       if (mounted && attempt == _attempt) {
+        _tickTimer?.cancel();
+        _tickTimer = null;
         setState(() {
           _error = e;
           _loading = false;
