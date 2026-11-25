@@ -74,22 +74,23 @@ class HomePlanSummary extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.appColors;
     final value = ref.watch(homeMembershipProvider(client));
-    final membership = value.value;
+    final hasValue = value.hasValue && canRetainHomeData(value);
+    final membership = hasValue ? value.value : null;
     final active =
         membership?.coverage?.state == wire.MembershipCoverageStateEnum.open;
     final blocked =
         (membership?.access.blocks.isNotEmpty ?? false) ||
         (membership?.coverage?.paused ?? false);
-    final title = value.isLoading && !value.hasValue
+    final title = value.isLoading && !hasValue
         ? 'Loading your plan…'
-        : value.hasError && !value.hasValue
+        : value.hasError && !hasValue
         ? 'Plan unavailable'
         : active
         ? (blocked ? 'Check your commute plan' : 'Commute plan active')
         : membership?.upcomingCoverage != null
         ? 'Your next plan is ready'
         : 'Plan your commute';
-    final subtitle = value.hasError && !value.hasValue
+    final subtitle = value.hasError && !hasValue
         ? 'Tap to try again'
         : membership == null
         ? 'Your balance will appear here'
@@ -177,16 +178,24 @@ class HomeUpcoming extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.appColors;
     final upcoming = ref.watch(homeUpcomingProvider(client));
+    final hasValue = upcoming.hasValue && canRetainHomeData(upcoming);
     final today = ref.watch(homeServiceDayProvider);
-    final previous = upcoming.value;
+    final previous = hasValue ? upcoming.value : null;
     final reservation =
         previous != null && previous.travelDate.compareTo(today) >= 0
         ? previous
         : null;
-    final candidate = reservation == null
+    final detailAsync = ref.watch(homeUpcomingDetailProvider(client));
+    final candidate = reservation == null || !canRetainHomeData(detailAsync)
         ? null
-        : ref.watch(homeUpcomingDetailProvider(client)).value;
-    final detail = candidate?.reservation.id == reservation?.id
+        : detailAsync.value;
+    final detail =
+        candidate?.reservation.id == reservation?.id &&
+            candidate?.reservation.tripId == reservation?.tripId &&
+            candidate?.reservation.status == reservation?.status &&
+            (reservation?.status != wire.ReservationStatusEnum.pending ||
+                (candidate?.reservation.journeyConfirmed == true) ==
+                    (reservation?.journeyConfirmed == true))
         ? candidate
         : null;
     final date = reservation?.travelDate.toDateTime();
@@ -199,9 +208,9 @@ class HomeUpcoming extends ConsumerWidget {
     final pending =
         reservation?.status == wire.ReservationStatusEnum.pending &&
         reservation?.journeyConfirmed != true;
-    final subtitle = upcoming.isLoading && !upcoming.hasValue
+    final subtitle = upcoming.isLoading && !hasValue
         ? 'Loading your upcoming trips…'
-        : upcoming.hasError && !upcoming.hasValue
+        : upcoming.hasError && !hasValue
         ? 'Could not load upcoming trips. Tap to retry.'
         : reservation == null
         ? 'Your next reservation will appear here.'

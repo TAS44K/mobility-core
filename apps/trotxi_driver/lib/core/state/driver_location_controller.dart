@@ -25,6 +25,7 @@ class DriverLocationController with WidgetsBindingObserver {
   bool _foreground = false;
   bool _disposed = false;
   bool _refreshing = false;
+  bool _rosterKnown = false;
   int _revision = 0;
   int _sessionGeneration = 0;
   DriverRun? _active;
@@ -36,13 +37,14 @@ class DriverLocationController with WidgetsBindingObserver {
     _sessionGeneration++;
     _revision++;
     _active = null;
+    _rosterKnown = false;
     _poll?.cancel();
     unawaited(publisher.stop());
     if (ready) {
       _poll = Timer.periodic(refreshEvery, (_) {
         // Initial restore, foreground resume and accepted start responses
         // discover active work. Idle drivers do not need a second roster poll.
-        if (_active != null) unawaited(refresh());
+        if (!_rosterKnown || _active != null) unawaited(refresh());
       });
       unawaited(refresh());
     }
@@ -82,6 +84,7 @@ class DriverLocationController with WidgetsBindingObserver {
       // Not date-filtered: a trip crossing midnight is still under way.
       final runs = await trips.myRuns();
       if (revision != _revision || _disposed) return;
+      _rosterKnown = true;
       _active = runs.where((run) => run.isActive).firstOrNull;
       _sync();
     } on UnauthorizedException {

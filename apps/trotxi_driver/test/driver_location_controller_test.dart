@@ -88,6 +88,23 @@ void main() {
   });
 
   testWidgets(
+    'failed restoration retries so an active trip resumes GPS after connectivity recovers',
+    (tester) async {
+      trips.error = const OfflineException();
+      controller.setSessionReady(true);
+      await tester.pump();
+      expect(trips.reads, 1);
+      expect(publisher.active, isNull);
+      trips.error = null;
+      trips.runs = [_run()];
+      await tester.pump(const Duration(seconds: 30));
+      expect(trips.reads, 2);
+      expect(publisher.active, 'trip-1');
+      controller.dispose();
+    },
+  );
+
+  testWidgets(
     'idle GPS coordinator stops roster polling but monitors an active trip',
     (tester) async {
       trips.runs = [_run(RunStatus.scheduled)];

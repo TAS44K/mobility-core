@@ -7,6 +7,7 @@ import 'package:trotxi_client/trotxi_client.dart' as wire;
 import 'package:trotxi_commuter/Features/Home/pages/home_page_provider.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/home_tab.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/pass_tab.dart';
+import 'package:trotxi_commuter/Features/Home/widgets/home_overview.dart';
 import 'package:trotxi_commuter/core/config/theme/app_theme.dart';
 import 'package:trotxi_commuter/main.dart' show trotxiClientProvider;
 import 'figma_home_test.dart' show homeFixture, mountHome, reservation;
@@ -199,6 +200,165 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     },
   );
+
+  testWidgets('access refusal also clears cached upcoming card', (
+    tester,
+  ) async {
+    final f = homeFixture();
+    addTearDown(f.api.dispose);
+    await mountHome(tester, f);
+    final original = f.reply;
+    f.reply = (r) => r.path == '/v1/me/reservations'
+        ? jsonResponse({
+            'error': {'code': 'forbidden', 'message': 'Access refused.'},
+          }, 403)
+        : original(r);
+    final refresh = tester
+        .widget<RefreshIndicator>(find.byType(RefreshIndicator))
+        .onRefresh();
+    await settle(tester);
+    await refresh;
+    expect(find.text('Your journey is confirmed'), findsNothing);
+    await tester.scrollUntilVisible(
+      find.text('Upcoming'),
+      300,
+      scrollable: find
+          .descendant(
+            of: find.byType(HomeTab),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await settle(tester);
+    expect(
+      find.text('Journey confirmed'),
+      findsNothing,
+      reason: 'A cached upcoming journey must clear after an explicit 403',
+    );
+    expect(find.text('Adenta to Airport City'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('detail access refusal clears cached route details', (
+    tester,
+  ) async {
+    final f = homeFixture();
+    addTearDown(f.api.dispose);
+    await mountHome(tester, f);
+    final original = f.reply;
+    f.reply = (r) => r.path == '/v1/me/reservations/seat'
+        ? jsonResponse({
+            'error': {'code': 'forbidden', 'message': 'Access refused.'},
+          }, 403)
+        : original(r);
+    final refresh = tester
+        .widget<RefreshIndicator>(find.byType(RefreshIndicator))
+        .onRefresh();
+    await settle(tester);
+    await refresh;
+    expect(
+      find.text('Adenta to Airport City'),
+      findsNothing,
+      reason: '403 is not a transient detail transport failure',
+    );
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets(
+    'same reservation reallocation drops previous upcoming trip details',
+    (tester) async {
+      final f = homeFixture();
+      addTearDown(f.api.dispose);
+      await mountHome(tester, f);
+      final original = f.reply;
+      final delayed = Completer<void>();
+      f.reply = (r) {
+        if (r.path == '/v1/me/reservations') {
+          return jsonResponse(
+            page([
+              {...reservation(), 'tripId': 'new-trip'},
+            ]),
+          );
+        }
+        if (r.path == '/v1/me/reservations/seat') {
+          return delayed.future.then((_) => original(r));
+        }
+        return original(r);
+      };
+      final refresh = tester
+          .widget<RefreshIndicator>(find.byType(RefreshIndicator))
+          .onRefresh();
+      await settle(tester);
+      await refresh;
+      await tester.scrollUntilVisible(
+        find.text('Upcoming'),
+        300,
+        scrollable: find
+            .descendant(
+              of: find.byType(HomeTab),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await settle(tester);
+      final wrongOldRoute = find.descendant(
+        of: find.byType(HomeUpcoming),
+        matching: find.text('Adenta to Airport City'),
+      );
+      final found = wrongOldRoute.evaluate().length;
+      delayed.complete();
+      await settle(tester);
+      await tester.pumpWidget(const SizedBox());
+      expect(
+        found,
+        0,
+        reason:
+            'The current list points to new-trip, but old-trip details must not survive just because reservation ID matches',
+      );
+    },
+  );
+
+  testWidgets('released allocation drops old hero departure details', (
+    tester,
+  ) async {
+    final f = homeFixture();
+    addTearDown(f.api.dispose);
+    await mountHome(tester, f);
+    final original = f.reply;
+    final delayed = Completer<void>();
+    f.reply = (r) {
+      if (r.path == '/v1/me/reservations') {
+        return jsonResponse(
+          page([
+            {
+              ...reservation(status: 'pending'),
+              'tripId': 'new-planned-trip',
+              'journeyConfirmed': true,
+            },
+          ]),
+        );
+      }
+      if (r.path == '/v1/me/reservations/seat') {
+        return delayed.future.then((_) => original(r));
+      }
+      return original(r);
+    };
+    final refresh = tester
+        .widget<RefreshIndicator>(find.byType(RefreshIndicator))
+        .onRefresh();
+    await settle(tester);
+    await refresh;
+    final oldDepartureCount = find.text('Departs 6:30 AM').evaluate().length;
+    delayed.complete();
+    await settle(tester);
+    await tester.pumpWidget(const SizedBox());
+    expect(
+      oldDepartureCount,
+      0,
+      reason:
+          'The old allocated trip is no longer the current confirmed planned journey',
+    );
+  });
 
   testWidgets(
     'brief focus changes and returning to Home do not refetch fresh data',

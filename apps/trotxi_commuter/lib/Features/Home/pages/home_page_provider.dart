@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderException;
 import 'package:trotxi_client/trotxi_client.dart' as wire;
 import 'package:trotxi_commuter/core/api/commuter_api.dart';
 import 'package:trotxi_commuter/main.dart';
@@ -18,6 +19,20 @@ final homeServiceDayProvider = Provider<wire.Date>((ref) {
 });
 
 Duration? noHomeRetry(int retryCount, Object error) => null;
+
+// Retain a last-successful read only for a transient failure, never an access
+// refusal. Dependent provider Futures can wrap the original exception.
+bool canRetainHomeData(AsyncValue<Object?> value) {
+  Object? error = value.error;
+  while (error is ProviderException) {
+    error = error.exception;
+  }
+  return error == null ||
+      error is wire.OfflineException ||
+      error is wire.RateLimitException ||
+      error is wire.ApiException &&
+          (error.statusCode == 0 || error.statusCode >= 500);
+}
 
 class SelectedDirection extends Notifier<CommuteDirection> {
   @override
@@ -41,18 +56,22 @@ sealed class RideLifecycleState {
 }
 
 class RidePending extends RideLifecycleState {
-  const RidePending({this.reservationId});
+  const RidePending({this.reservationId, this.reservationTripId});
   final String? reservationId;
+  final String? reservationTripId;
 }
 
 class RideReserved extends RideLifecycleState {
   final String? tripId;
   final String? reservationId;
+  // Includes the planned departure before physical seat allocation.
+  final String? reservationTripId;
   final EtaPhase etaPhase;
   const RideReserved({
     required this.tripId,
     required this.etaPhase,
     this.reservationId,
+    this.reservationTripId,
   });
 }
 
@@ -140,12 +159,13 @@ class RideLifecycleNotifier extends AsyncNotifier<RideLifecycleState?> {
     }
     if (r.status == wire.ReservationStatusEnum.pending &&
         r.journeyConfirmed != true) {
-      return RidePending(reservationId: r.id);
+      return RidePending(reservationId: r.id, reservationTripId: r.tripId);
     }
     if (r.status == wire.ReservationStatusEnum.reserved ||
         r.journeyConfirmed == true &&
             r.status == wire.ReservationStatusEnum.pending) {
       return RideReserved(
+        reservationTripId: r.tripId,
         tripId: r.status == wire.ReservationStatusEnum.reserved
             ? r.tripId
             : null,
@@ -194,14 +214,15 @@ final homeReservationDetailProvider =
       final identity = await ref.watch(
         rideLifecycleProvider.selectAsync((ride) {
           return switch (ride) {
-            RideReserved(:final reservationId, :final tripId) => (
+            RideReserved(
+              :final reservationId,
+              :final tripId,
+              :final reservationTripId,
+            ) =>
+              (reservationId, reservationTripId ?? tripId, ride.runtimeType),
+            RidePending(:final reservationId, :final reservationTripId) => (
               reservationId,
-              tripId,
-              ride.runtimeType,
-            ),
-            RidePending(:final reservationId) => (
-              reservationId,
-              null,
+              reservationTripId,
               ride.runtimeType,
             ),
             RideBoarded(:final reservationId, :final tripId) => (

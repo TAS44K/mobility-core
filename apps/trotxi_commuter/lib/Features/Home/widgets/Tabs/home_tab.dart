@@ -104,29 +104,47 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
       _lastRide = null;
       _lastDetail = null;
     }
-    final error = ride.error;
-    if (error is UnauthorizedException ||
-        error is UpgradeRequiredException ||
-        error is ApiException && [401, 403, 404].contains(error.statusCode)) {
+    if (!canRetainHomeData(ride)) {
       _hasRide = false;
       _lastRide = null;
       _lastDetail = null;
       return;
     }
+    if (!canRetainHomeData(detail)) _lastDetail = null;
     if (ride.asData case final data? when !ride.isLoading) {
       _lastRide = data.value;
       _hasRide = true;
     }
     final id = _reservationId(_lastRide);
     final trip = switch (_lastRide) {
-      RideReserved(:final tripId) => tripId,
+      RideReserved(:final tripId, :final reservationTripId) =>
+        reservationTripId ?? tripId,
+      RidePending(:final reservationTripId) => reservationTripId,
       RideBoarded(:final tripId) => tripId,
       _ => null,
     };
-    bool matches(wire.ReservationDetail? value) =>
-        id != null &&
-        value?.reservation.id == id &&
-        (trip == null || value?.reservation.tripId == trip);
+    bool matches(wire.ReservationDetail? value) {
+      if (id == null ||
+          value?.reservation.id != id ||
+          trip != null && value?.reservation.tripId != trip) {
+        return false;
+      }
+      final row = value!.reservation;
+      return switch (_lastRide) {
+        RideReserved(:final tripId) =>
+          tripId == null
+              ? row.status == wire.ReservationStatusEnum.pending &&
+                    row.journeyConfirmed == true
+              : row.status == wire.ReservationStatusEnum.reserved,
+        RidePending() =>
+          row.status == wire.ReservationStatusEnum.pending &&
+              row.journeyConfirmed != true,
+        RideBoarded() ||
+        RideCompleted() => row.status == wire.ReservationStatusEnum.boarded,
+        _ => false,
+      };
+    }
+
     if (!matches(_lastDetail)) _lastDetail = null;
     if (detail.asData case final data? when !detail.isLoading) {
       if (matches(data.value)) _lastDetail = data.value;
@@ -404,8 +422,8 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                           error: (err, st) => [_buildErrorCard()],
                         )),
                   if (_hasRide &&
-                      _lastRide != null &&
-                      (lifecycleAsync.hasError || detailAsync.hasError))
+                      (lifecycleAsync.hasError ||
+                          _lastRide != null && detailAsync.hasError))
                     Row(
                       children: [
                         const Expanded(
