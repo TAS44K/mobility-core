@@ -6,6 +6,7 @@ import type { components } from '../generated/api';
 import { useAuth } from '../auth/AuthContext';
 import { Empty, ErrorState, LoadingRows, Page, Panel, StatusBadge, when } from '../components/Page';
 import { useQuery } from '../hooks/useQuery';
+import { useAutoRefresh } from '../hooks/useAutoRefresh';
 import { opsHeaders } from '../api/session';
 import { accraLocalToIso } from '../api/accra-time';
 import { ActionDialog } from '../components/ActionDialog';
@@ -184,10 +185,10 @@ export function Trips() {
     [session],
   );
 
-  useEffect(() => {
-    const timer = window.setInterval(liveQuery.retry, 10_000);
-    return () => window.clearInterval(timer);
-  }, [liveQuery.retry]);
+  useAutoRefresh(
+    liveQuery.retry,
+    liveQuery.data?.some((trip) => trip.status === 'active') ? 15_000 : 60_000,
+  );
 
   const pageTrip = tripsQuery.data?.data.find((trip) => trip.id === requestedTripId);
   const linkedTripQuery = useQuery<Trip | null>(
@@ -243,11 +244,7 @@ export function Trips() {
     [session, selected?.id],
   );
 
-  useEffect(() => {
-    if (!selected) return;
-    const timer = window.setInterval(manifestQuery.retry, 60_000);
-    return () => window.clearInterval(timer);
-  }, [manifestQuery.retry, selected]);
+  useAutoRefresh(manifestQuery.retry, selected?.status === 'active' ? 60_000 : null);
 
   const selectTrip = (trip: Trip) => {
     const next = new URLSearchParams(searchParams);

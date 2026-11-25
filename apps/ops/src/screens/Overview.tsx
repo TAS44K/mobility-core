@@ -6,6 +6,7 @@ import type { components } from '../generated/api';
 import { useAuth } from '../auth/AuthContext';
 import { Empty, ErrorState, LoadingRows, Page, StatusBadge, when } from '../components/Page';
 import { useQuery } from '../hooks/useQuery';
+import { useAutoRefresh } from '../hooks/useAutoRefresh';
 import { opsHeaders } from '../api/session';
 import { formatAccraClock } from '../api/accra-time';
 import { dispatchLink } from './dispatch-context';
@@ -36,6 +37,7 @@ export function Overview() {
   const [selectedTripId, setSelectedTripId] = useState<string | null>(null);
   const [attentionOnly, setAttentionOnly] = useState(false);
   const [search, setSearch] = useState('');
+  const [showEmptyMap, setShowEmptyMap] = useState(false);
   const [tripLine, setTripLine] = useState<TripLine | null>(null);
   const [clockNow, setClockNow] = useState(() => Date.now());
   const [snapshot, setSnapshot] = useState<{ data: OverviewData | null; receivedAt: number }>({
@@ -54,10 +56,9 @@ export function Overview() {
     [session, windowName, date],
   );
 
-  useEffect(() => {
-    const timer = window.setInterval(query.retry, 10_000);
-    return () => window.clearInterval(timer);
-  }, [query.retry]);
+  const hasActiveTrips = Boolean(query.data?.trips.some((trip) => trip.status === 'active'));
+  const isCurrentDate = !date || date === new Date().toISOString().slice(0, 10);
+  useAutoRefresh(query.retry, isCurrentDate ? (hasActiveTrips ? 15_000 : 60_000) : null);
 
   useEffect(() => {
     setSnapshot({ data: query.data, receivedAt: Date.now() });
@@ -153,6 +154,8 @@ export function Overview() {
         ]
       : [],
   );
+  const showMap = Boolean(selectedTrip || hasActiveTrips || showEmptyMap);
+  const selectedLine = tripLine?.versionId === selectedVersionId ? tripLine : null;
   return (
     <Page
       title="Live operations"
@@ -168,6 +171,11 @@ export function Overview() {
           <Button appearance="subtle" icon={<ArrowClockwiseRegular />} onClick={query.retry}>
             Refresh
           </Button>
+          {!selectedTrip && !hasActiveTrips && (
+            <Button appearance="subtle" onClick={() => setShowEmptyMap((value) => !value)}>
+              {showEmptyMap ? 'Hide map' : 'Show map'}
+            </Button>
+          )}
         </>
       }
     >
@@ -206,9 +214,7 @@ export function Overview() {
               )}
             />
           </div>
-          <div
-            className={`overview-stage${liveMarkers.length ? '' : ' overview-stage--list-only'}`}
-          >
+          <div className={`overview-stage${showMap ? '' : ' overview-stage--list-only'}`}>
             <section className="overview-trips" aria-label="Live runs and exceptions">
               <div className="overview-section-heading">
                 <h2>Trips to monitor</h2>
@@ -281,26 +287,29 @@ export function Overview() {
                 </div>
               )}
             </section>
-            {trips.some((trip) => trip.status === 'active') && (
+            {showMap && (
               <section className="overview-map-panel" aria-label="Accra network live map">
                 <div className="overview-section-heading">
-                  <h2>Live map</h2>
+                  <h2>{hasActiveTrips ? 'Live map' : selectedTrip ? 'Route preview' : 'Map'}</h2>
                 </div>
                 <Suspense fallback={<div className="map-loading">Opening live map…</div>}>
-                  <LiveMap
-                    markers={liveMarkers}
-                    line={tripLine?.versionId === selectedVersionId ? tripLine.points : emptyLine}
-                  />
+                  <LiveMap markers={liveMarkers} line={selectedLine?.points ?? emptyLine} />
                 </Suspense>
                 {liveMarkers.length === 0 && (
-                  <p className="map-meta">No vehicle has sent a GPS fix in this window.</p>
+                  <p className="map-meta">
+                    {hasActiveTrips
+                      ? 'No vehicle has sent a GPS fix in this window.'
+                      : selectedTrip
+                        ? 'No trips are running. This is a planned route, not a live bus location.'
+                        : 'No trips are running. Showing the Accra basemap.'}
+                  </p>
                 )}
-                {tripLine?.versionId === selectedVersionId && tripLine.source === 'stops' && (
+                {selectedLine?.source === 'stops' && (
                   <p className="map-meta">
                     Showing the ordered stops; route geometry is unavailable.
                   </p>
                 )}
-                {tripLine?.versionId === selectedVersionId && tripLine.source === 'unavailable' && (
+                {selectedLine?.source === 'unavailable' && (
                   <p className="map-meta">
                     Route unavailable; live vehicle positions remain visible.
                   </p>
