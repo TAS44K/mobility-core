@@ -52,6 +52,7 @@ class _Maps implements RouteMapRepository {
 }
 
 class _Trips implements TripsRepository {
+  int reads = 0;
   DriverRun run = DriverRun(
     id: 'trip-1',
     routeId: 'route-1',
@@ -65,7 +66,10 @@ class _Trips implements TripsRepository {
     String? date,
     String? from,
     String? to,
-  }) async => [run];
+  }) async {
+    reads++;
+    return [run];
+  }
 
   @override
   Future<List<ManifestRider>> manifest(String runId) async => [];
@@ -133,6 +137,14 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      final idleReads = trips.reads;
+      await tester.pump(const Duration(minutes: 10));
+      expect(
+        trips.reads,
+        idleReads,
+        reason: 'An idle shell does not need roster polling',
+      );
+
       await tester.tap(find.text('Trip'));
       await tester.pumpAndSettle();
       expect(find.byType(RunPage), findsOneWidget);
@@ -153,6 +165,21 @@ void main() {
       expect(nav.canScan, isTrue);
       expect(nav.tripHasAlert, isTrue);
       expect(tester.takeException(), isNull);
+
+      Navigator.of(runContext).push(
+        MaterialPageRoute<void>(
+          builder: (_) => const Scaffold(body: Text('Covered screen')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final coveredReads = trips.reads;
+      await tester.pump(const Duration(minutes: 2));
+      expect(
+        trips.reads,
+        coveredReads,
+        reason: 'Covered pages must not refresh the day or manifest',
+      );
+      await tester.pumpWidget(const SizedBox());
     },
   );
 }

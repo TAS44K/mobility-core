@@ -55,7 +55,14 @@ class _RunPageState extends State<RunPage> {
   @override
   void initState() {
     super.initState();
-    _refresh = ForegroundRefresh(_loadFix);
+    _refresh = ForegroundRefresh(
+      _loadFix,
+      shouldRefresh: () =>
+          mounted &&
+          (ModalRoute.of(context)?.isCurrent ?? true) &&
+          TickerMode.getValuesNotifier(context).value.enabled &&
+          context.read<RunController>().currentRun.isActive,
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       await context.read<RunController>().load();

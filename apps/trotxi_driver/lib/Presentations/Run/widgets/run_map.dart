@@ -53,8 +53,8 @@ class _RunMapState extends State<RunMap> {
   RouteShape? _shape;
   VehicleFix? _vehicle;
   bool _framed = false;
+  bool _loadingShape = false;
   PositionPublisher? _positions;
-  DateTime? _shapeLoadedAt;
   ForegroundRefresh? _refresh;
   int _revision = 0;
   bool _drawing = false;
@@ -78,17 +78,20 @@ class _RunMapState extends State<RunMap> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _load());
-    _refresh = ForegroundRefresh(() async {
-      if (!mounted) return;
-      // Age the marker even when stationary/offline. No position read-back.
-      _updatePosition();
-      if (_shape == null ||
-          (_shape!.source == RouteShapeSource.stops &&
-              DateTime.now().difference(_shapeLoadedAt!) >=
-                  const Duration(seconds: 30))) {
-        await _load();
-      }
-    });
+    _refresh = ForegroundRefresh(
+      () async {
+        if (!mounted) return;
+        // Age the marker even when stationary/offline. No position read-back.
+        _updatePosition();
+      },
+      interval: const Duration(seconds: 5),
+      jitter: false,
+      shouldRefresh: () =>
+          mounted &&
+          widget.isActive &&
+          (ModalRoute.of(context)?.isCurrent ?? true) &&
+          TickerMode.getValuesNotifier(context).value.enabled,
+    );
   }
 
   @override
@@ -105,6 +108,10 @@ class _RunMapState extends State<RunMap> {
 
   void _updatePosition() {
     if (!mounted) return;
+    if (!(ModalRoute.of(context)?.isCurrent ?? true) ||
+        !TickerMode.getValuesNotifier(context).value.enabled) {
+      return;
+    }
     final lifecycle = WidgetsBinding.instance.lifecycleState;
     if (lifecycle != null && lifecycle != AppLifecycleState.resumed) return;
     final publisher = _positions;
@@ -136,15 +143,18 @@ class _RunMapState extends State<RunMap> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.runId != widget.runId ||
         oldWidget.isActive != widget.isActive) {
-      _revision++;
       _vehicle = null;
       _marker.clear();
       if (oldWidget.runId != widget.runId) {
+        _revision++;
+        _loadingShape = false;
         _shape = null;
         _framed = false;
         _drawnRoute = null;
+        unawaited(_load());
+      } else {
+        _updatePosition();
       }
-      unawaited(_load());
     }
   }
 
@@ -159,7 +169,8 @@ class _RunMapState extends State<RunMap> {
 
   /// Fetch the corridor. Vehicle position comes from the existing GPS stream.
   Future<void> _load() async {
-    if (!mounted) return;
+    if (!mounted || _loadingShape) return;
+    _loadingShape = true;
     final revision = ++_revision;
     _updatePosition();
     final maps = context.read<RouteMapRepository>();
@@ -168,13 +179,16 @@ class _RunMapState extends State<RunMap> {
       if (!mounted || revision != _revision) return;
       setState(() {
         _shape = shape;
-        _shapeLoadedAt = DateTime.now();
       });
       _updatePosition();
       await _draw();
     } on TrotxiException {
       // Corridor availability does not govern this device's GPS. Keep the
-      // marker and any previously loaded route while the refresh retries.
+      // marker and allow an explicit map retry without a background read loop.
+    } finally {
+      if (mounted && revision == _revision) {
+        setState(() => _loadingShape = false);
+      }
     }
   }
 
@@ -330,6 +344,17 @@ class _RunMapState extends State<RunMap> {
                 unawaited(_draw());
               },
             ),
+            if (shape == null || shape.source == RouteShapeSource.stops)
+              Positioned(
+                left: AppSpacing.space8,
+                top: AppSpacing.space8,
+                child: TextButton.icon(
+                  onPressed: _loadingShape ? null : _load,
+                  icon: const Icon(Icons.refresh, size: 16),
+                  label: const Text('Reload map'),
+                  style: TextButton.styleFrom(backgroundColor: colors.surface),
+                ),
+              ),
 
             // Both notes sit bottom-left, clear of the attribution's own line
             // along the bottom edge and of the two corner controls. The credit

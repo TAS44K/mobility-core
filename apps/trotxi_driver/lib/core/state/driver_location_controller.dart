@@ -39,7 +39,11 @@ class DriverLocationController with WidgetsBindingObserver {
     _poll?.cancel();
     unawaited(publisher.stop());
     if (ready) {
-      _poll = Timer.periodic(refreshEvery, (_) => unawaited(refresh()));
+      _poll = Timer.periodic(refreshEvery, (_) {
+        // Initial restore, foreground resume and accepted start responses
+        // discover active work. Idle drivers do not need a second roster poll.
+        if (_active != null) unawaited(refresh());
+      });
       unawaited(refresh());
     }
   }
