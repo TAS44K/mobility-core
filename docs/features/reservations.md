@@ -34,8 +34,9 @@ not charge a ride and does not release allocated seats. Scheduled reservation
 defaults use the same expiry path. Queued confirmation
 pushes recheck the journey decision and stop once the rider has confirmed.
 
-The commuter app shows **Journey confirmed** while waiting, without provisional
-bus details, tracking or a boarding pass. Driver manifests contain allocated
+The commuter app shows **Journey confirmed** and a boarding pass while waiting,
+with a clear notice that bus details will follow. Tracking and bus details appear
+after allocation. Driver manifests contain allocated
 riders only. Ops manifests also show confirmed journeys awaiting allocation for
 the same schedule and service date.
 
@@ -47,7 +48,8 @@ the same schedule and service date.
    date and use bus run 2, 3 and onward. Generation continues to create run 1.
 4. Open that bus's manifest and use **Allocate to this bus** for each waiting rider.
 5. Allocation rechecks paid eligibility and physical seat availability. Concurrent
-   allocations cannot overfill a bus. The rider can then obtain their boarding pass.
+   allocations cannot overfill a bus. The rider's existing pass can now be used
+   on that bus, subject to the normal boarding checks.
 
 Cancelling one bus run cancels its allocated seats but preserves confirmed
 journeys still awaiting allocation. Ops can allocate those waiting journeys to

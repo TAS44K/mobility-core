@@ -1081,7 +1081,7 @@ test('BRD-28: a trip that never started cannot debit absent riders, and a trip t
   assert.equal((await f.counts()).debits, 1);
 });
 
-test('JOURNEY-04: confirmed travel without a bus has no boarding pass or driver-manifest entry', async (t) => {
+test('JOURNEY-04: confirmed travel gets a pass before bus allocation but cannot board yet', async (t) => {
   const f = await fixture(t);
   await f.buy();
   const trip = await f.trip();
@@ -1089,7 +1089,10 @@ test('JOURNEY-04: confirmed travel without a bus has no boarding pass or driver-
   const r = await f.reserve();
   assert.equal(r.status, 'pending');
   assert.equal(r.journeyConfirmed, true);
-  await f.request('POST', `/v1/me/reservations/${r.id}/pass`, undefined, 'rider', 409);
+  const pass = await f.pass(r.id);
+  assert.ok(pass.qrToken.length < 180);
+  await f.board(trip.id, { kind: 'qr', token: pass.qrToken }, 409);
+  await f.board(trip.id, { kind: 'code', code: pass.boardingCode }, 409);
   const ops = await f.request('GET', `/v1/ops/trips/${trip.id}/manifest`, undefined, 'ops');
   assert.equal(ops.data.riders.length, 1);
   assert.equal(ops.data.riders[0].journeyConfirmed, true);
@@ -1100,5 +1103,71 @@ test('JOURNEY-04: confirmed travel without a bus has no boarding pass or driver-
     'driver',
   );
   assert.equal(driver.data.riders.length, 0);
+  assert.equal((await f.counts()).charges, 0);
+});
+
+test('JOURNEY-05: a pre-allocation QR and code survive allocation to a different bus, not the wrong bus', async (t) => {
+  const f = await fixture(t);
+  await f.buy();
+  const first = await f.trip();
+  const vehicle = first.vehicle_id;
+  await f.owner.query('UPDATE app.trips SET vehicle_id=NULL WHERE id=$1', [first.id]);
+  const reservation = await f.reserve();
+  f.setNow('2026-01-02T06:25:00Z');
+  const pass = await f.pass(reservation.id);
+  const second = (
+    await f.owner.query(
+      `INSERT INTO app.trips
+    (schedule_id,departure_id,pattern_version_id,service_date,scheduled_at,assigned_driver_id,vehicle_id,run_number)
+    SELECT schedule_id,departure_id,pattern_version_id,service_date,scheduled_at,assigned_driver_id,$2,2
+    FROM app.trips WHERE id=$1 RETURNING id`,
+      [first.id, vehicle],
+    )
+  ).rows[0];
+  await f.request(
+    'POST',
+    `/v1/ops/reservations/${reservation.id}/allocation`,
+    { tripId: second.id },
+    'ops',
+  );
+  const allocated = await f.pass(reservation.id);
+  assert.equal(allocated.boardingCode, pass.boardingCode);
+  await f.start(first.id);
+  await f.start(second.id);
+  await f.board(first.id, { kind: 'code', code: pass.boardingCode }, 409);
+  await Promise.all([
+    f.board(first.id, { kind: 'qr', token: pass.qrToken }, 409),
+    f.board(second.id, { kind: 'qr', token: pass.qrToken }),
+  ]);
+  assert.equal(
+    (await f.board(second.id, { kind: 'code', code: pass.boardingCode })).chargedRides,
+    0,
+  );
+  assert.equal((await f.counts()).charges, 1);
+});
+
+test('JOURNEY-06: pass issuance still rejects unconfirmed, foreign, blocked and past pending journeys', async (t) => {
+  const f = await fixture(t);
+  await f.buy();
+  const run = await f.trip();
+  await f.owner.query('UPDATE app.trips SET vehicle_id=NULL WHERE id=$1', [run.id]);
+  const reservation = await f.reserve();
+  const url = `/v1/me/reservations/${reservation.id}/pass`;
+  await f.request('POST', url, undefined, 'other', 404);
+  await f.owner.query('UPDATE app.reservations SET journey_confirmed=false WHERE id=$1', [
+    reservation.id,
+  ]);
+  await f.request('POST', url, undefined, 'rider', 409);
+  await f.owner.query('UPDATE app.reservations SET journey_confirmed=true WHERE id=$1', [
+    reservation.id,
+  ]);
+  await f.owner.query(
+    "INSERT INTO app.account_restrictions(user_id,actor_user_id,reason,review_at) VALUES($1,$2,'fixture','2026-02-01')",
+    [f.actor.userId, f.adminId],
+  );
+  await f.request('POST', url, undefined, 'rider', 409);
+  await f.owner.query('DELETE FROM app.account_restrictions WHERE user_id=$1', [f.actor.userId]);
+  f.setNow('2026-01-03T00:00:00Z');
+  await f.request('POST', url, undefined, 'rider', 409);
   assert.equal((await f.counts()).charges, 0);
 });

@@ -191,14 +191,21 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
   }
 
   void _onShowBoardingPass() {
+    final state = ref.read(rideLifecycleProvider).asData?.value;
+    if (state is RideReserved && state.reservationId != null) {
+      _openRidePage(
+        PassTab(
+          client: widget.client,
+          initialReservationId: state.reservationId,
+        ),
+      );
+      return;
+    }
     if (widget.onShowBoardingPass != null) {
       widget.onShowBoardingPass!();
       return;
     }
-    debugPrint(
-      'Show boarding pass tapped, but no onShowBoardingPass callback '
-      'was provided to HomeTab.',
-    );
+    _openRidePage(PassTab(client: widget.client));
   }
 
   Future<void> _onEveningPromptResponse(bool travelingHome) async {
@@ -769,38 +776,37 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
           const SizedBox(height: 16),
           if (!seatAllocated)
             const Text(
-              'Your journey is confirmed. Bus details and your boarding pass will follow.',
-            )
-          else
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                onPressed: detail == null
-                    ? _onShowBoardingPass
-                    : () => _openRidePage(
-                        PassTab(
-                          client: widget.client,
-                          initialReservationId: detail.reservation.id,
-                        ),
+              'Your journey is confirmed. Your boarding pass is ready; bus details will follow.',
+            ),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: detail == null
+                  ? _onShowBoardingPass
+                  : () => _openRidePage(
+                      PassTab(
+                        client: widget.client,
+                        initialReservationId: detail.reservation.id,
                       ),
-                style: FilledButton.styleFrom(
-                  backgroundColor: colors.actionPrimaryDefault,
-                  foregroundColor: colors.actionOnPrimary,
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 14,
-                    horizontal: 12,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
+                    ),
+              style: FilledButton.styleFrom(
+                backgroundColor: colors.actionPrimaryDefault,
+                foregroundColor: colors.actionOnPrimary,
+                padding: const EdgeInsets.symmetric(
+                  vertical: 14,
+                  horizontal: 12,
                 ),
-                icon: const Icon(Icons.qr_code_2_rounded, size: 20),
-                label: const Text(
-                  'Show boarding pass',
-                  textAlign: TextAlign.center,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
                 ),
               ),
+              icon: const Icon(Icons.qr_code_2_rounded, size: 20),
+              label: const Text(
+                'Show boarding pass',
+                textAlign: TextAlign.center,
+              ),
             ),
+          ),
         ],
       ),
     );
