@@ -16,6 +16,13 @@ refuse to proceed if they are missing. Do not add production signing secrets
 until independent approval can be enforced. The controlled owner-run alternative
 is in [production-launch.md](operations/production-launch.md).
 
+That controlled local path uses `tool/mobile_package.py --mode store --manual-owner`.
+It verifies the authenticated owner, clean current-main source, complete main CI
+and an existing reservation for the exact commit before importing signing keys.
+It refuses CI execution and keeps the same native production configuration and
+artifact checks. It does not replace or weaken the automated environment gate.
+Follow the linked procedure for all four packages and private inputs.
+
 The GitHub environments `mobile-release`, `mobile-production-commuter` and
 `mobile-production-driver` are configured. Each allows only the `main` branch,
 requires Godfred Awuku's approval, prevents self-approval and disallows
