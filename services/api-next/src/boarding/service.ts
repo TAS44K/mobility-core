@@ -101,6 +101,7 @@ export class BoardingService {
     tripId: string,
     driver: string | null,
     ownUser?: string,
+    allowConfirmedJourney = false,
   ) {
     const peek = (
       await c.query(
@@ -116,7 +117,9 @@ export class BoardingService {
     ).rows[0];
     const trip = await this.trip(c, tripId, driver, true);
     const r = (
-      await c.query('SELECT * FROM app.reservations WHERE id=$1 FOR UPDATE', [reservationId])
+      await c.query('SELECT *,service_date::text FROM app.reservations WHERE id=$1 FOR UPDATE', [
+        reservationId,
+      ])
     ).rows[0];
     if (
       !user ||
@@ -139,12 +142,15 @@ export class BoardingService {
     const membership = (
       await c.query('SELECT lifecycle FROM app.memberships WHERE id=$1', [period.membership_id])
     ).rows[0];
+    const confirmedJourney = allowConfirmedJourney && r.status === 'pending' && r.journey_confirmed;
     if (
       blocked ||
       membership?.lifecycle !== 'open' ||
       !['open', 'closed'].includes(period.state) ||
-      !['reserved', 'boarded', 'no_show'].includes(r.status) ||
-      trip.status === 'cancelled'
+      (!['reserved', 'boarded', 'no_show'].includes(r.status) && !confirmedJourney) ||
+      (!confirmedJourney && trip.status === 'cancelled') ||
+      (confirmedJourney &&
+        (period.state !== 'open' || r.service_date < this.now().toISOString().slice(0, 10)))
     )
       fail(409, 'boarding_ineligible', 'The reservation is no longer eligible.');
     return { r, trip, period };
@@ -162,8 +168,8 @@ export class BoardingService {
         ])
       ).rows[0];
       if (!peek?.trip_id) fail(404, 'not_found', 'Resource not found.');
-      const { r, trip } = await this.funded(c, rid, peek.trip_id, null, actor.userId);
-      if (!['scheduled', 'active'].includes(trip.status))
+      const { r, trip } = await this.funded(c, rid, peek.trip_id, null, actor.userId, true);
+      if (r.status !== 'pending' && !['scheduled', 'active'].includes(trip.status))
         fail(409, 'trip_not_boardable', 'This trip is not boarding.');
       return out(
         await this.proofs.issue(
@@ -239,10 +245,20 @@ export class BoardingService {
       }
     return out(data);
   }
-  private async qrEvidence(target: string, token: string): Promise<Evidence> {
+  private async qrEvidence(c: PoolClient, target: string, token: string): Promise<Evidence> {
     const proof = await this.proofs.verify(token, this.now());
-    if (proof.tripId !== target)
+    if (proof.tripId && proof.tripId !== target)
       fail(409, 'invalid_boarding_proof', 'The pass belongs to another trip.');
+    if (!proof.tripId) {
+      const reservation = (
+        await c.query('SELECT trip_id FROM app.reservations WHERE id=$1 AND user_id=$2', [
+          proof.reservationId,
+          proof.userId,
+        ])
+      ).rows[0];
+      if (!reservation || reservation.trip_id !== target)
+        fail(409, 'invalid_boarding_proof', 'The pass belongs to another bus run.');
+    }
     return { rid: proof.reservationId, jti: proof.jti, proofUser: proof.userId };
   }
   private async codeEvidence(c: PoolClient, target: string, code: string): Promise<Evidence> {
@@ -254,8 +270,11 @@ export class BoardingService {
       )
     ).rows;
     if (rows.length > 500) fail(409, 'manifest_too_large', 'The trip exceeds its supported size.');
-    const matches = rows.filter((r) =>
-      timingSafeEqual(Buffer.from(this.proofs.code(r.id, target)), Buffer.from(code)),
+    const supplied = Buffer.from(code);
+    const matches = rows.filter(
+      (r) =>
+        timingSafeEqual(Buffer.from(this.proofs.journeyCode(r.id)), supplied) ||
+        timingSafeEqual(Buffer.from(this.proofs.code(r.id, target)), supplied),
     );
     if (matches.length !== 1)
       fail(
@@ -355,7 +374,7 @@ export class BoardingService {
         let evidence: Evidence;
         switch (method) {
           case 'qr':
-            evidence = await this.qrEvidence(target, String(normalized.token));
+            evidence = await this.qrEvidence(c, target, String(normalized.token));
             break;
           case 'code':
             evidence = await this.codeEvidence(c, target, String(normalized.code));

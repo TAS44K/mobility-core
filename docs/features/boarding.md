@@ -13,14 +13,26 @@ photo-manifest selection. All methods converge on one transactional settlement.
 - No-show: `POST /v1/driver/trips/{id}/reservations/{reservationId}/no-show`.
 - Ops manifest: `GET /v1/ops/trips/{id}/manifest`.
 
-A confirmed journey awaiting bus allocation is not eligible for a boarding pass.
-Ops must allocate it to an available seat first. Waiting journeys appear only
-in the Ops manifest, not the driver manifest.
+A confirmed, funded journey is eligible for a boarding pass immediately, including
+while bus allocation is pending. Unanswered prompts are not eligible. Waiting
+journeys appear only in the Ops manifest, not the driver manifest. Viewing a pass
+does not allocate a seat or charge a ride. Actual boarding still requires Ops to
+allocate the reservation to the driver's bus run first.
 
 Passes are reservation-bound and short-lived. The server validates proofs,
 ownership, current assignment, trip and funded-reservation state. Code attempts
 have a durable budget. A photo URL is resolved from private account storage,
 never trusted from a QR payload.
+
+New QR proofs use a compact, versioned HS256 JWS containing the rider and
+reservation identities, a random one-use nonce and the issuance time. They expire
+after 60 seconds, with the existing five-second clock tolerance. The payload is
+smaller than 180 characters so the app can render a less dense QR with a white
+quiet zone. Both QR and fallback code follow the reservation when Ops allocates
+another bus. The server resolves the current allocation at scan time and rejects
+the wrong run. Previously issued trip-bound JWTs and codes remain accepted under
+their original scope checks during rollout. The response's `tripId` identifies
+the currently planned or allocated run; it is not the new proof's binding.
 
 A boarding/no-show charge is unique to the reservation. The reservation,
 charge, ledger effects, receipt and required events commit together or roll
