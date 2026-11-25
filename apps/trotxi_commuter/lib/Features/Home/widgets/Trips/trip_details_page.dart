@@ -534,7 +534,9 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
     return [
       const SizedBox(height: 24),
       if (outcome == TripOutcome.confirmed &&
-          detail.reservation.status == ReservationStatusEnum.reserved)
+          (detail.reservation.status == ReservationStatusEnum.reserved ||
+              (detail.reservation.status == ReservationStatusEnum.pending &&
+                  detail.reservation.journeyConfirmed == true)))
         FilledButton.icon(
           icon: const Icon(Icons.qr_code_rounded),
           onPressed: () => Navigator.of(context).push(
@@ -550,7 +552,7 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
       if (detail.reservation.status == ReservationStatusEnum.pending &&
           detail.reservation.journeyConfirmed == true)
         const Text(
-          'Your journey is confirmed. Bus details and your boarding pass will appear once your bus is assigned.',
+          'Your journey is confirmed and your boarding pass is ready. Bus details will follow.',
         ),
       if (detail.trip case final trip?
           when detail.reservation.status != ReservationStatusEnum.pending) ...[

@@ -42,7 +42,9 @@ void main() {
     'data': {
       'reservationId': id,
       'tripId': 'trip-$id',
-      'qrToken': 'proof-$id',
+      'qrToken': const String.fromEnvironment('BOARDING_SAMPLE_QR').isNotEmpty
+          ? const String.fromEnvironment('BOARDING_SAMPLE_QR')
+          : 'proof-$id',
       'expiresAt': now.add(const Duration(seconds: 10)).toIso8601String(),
       'boardingCode': code,
     },
@@ -114,7 +116,7 @@ void main() {
       expect(find.byType(QrImageView), findsNothing);
       expect(f.requests.where((r) => r.method == 'POST'), isEmpty);
       expect(f.requests.single.queryParameters['fromDate'], '2026-09-15');
-      expect(f.requests.single.queryParameters['toDate'], '2026-09-16');
+      expect(f.requests.single.queryParameters['toDate'], '2026-09-23');
       await select(tester, 'Return');
       expect(f.requests.last.path, '/v1/me/reservations/return/pass');
       expect(
@@ -126,6 +128,108 @@ void main() {
       await tester.pump();
       expect(find.text('Z 7 Y X'), findsOneWidget);
       expect(find.textContaining('4821'), findsNothing);
+      await finish(tester);
+    },
+  );
+
+  testWidgets(
+    'confirmed journeys show a QR and code before bus allocation, including tomorrow',
+    (tester) async {
+      final original = f.reply;
+      f.reply = (request) => request.path == '/v1/me/reservations'
+          ? jsonResponse(
+              page([
+                {
+                  ...seat('outbound', 'outbound'),
+                  'travelDate': '2026-09-17',
+                  'status': 'pending',
+                  'journeyConfirmed': true,
+                },
+              ]),
+            )
+          : original(request);
+      await pump(
+        tester,
+        PassTab(
+          client: f.api,
+          now: () => now,
+          initialReservationId: 'outbound',
+        ),
+      );
+      expect(find.byType(QrImageView), findsOneWidget);
+      expect(
+        find.text('Journey confirmed. Bus details will follow.'),
+        findsOneWidget,
+      );
+      expect(find.byTooltip('Show code').hitTestable(), findsOneWidget);
+      expect(f.requests.last.path, '/v1/me/reservations/outbound/pass');
+      const output = String.fromEnvironment('BOARDING_OUTPUT');
+      if (output.isNotEmpty) {
+        await expectLater(
+          find.byType(PassTab),
+          matchesGoldenFile('$output/pass-waiting.png'),
+        );
+      }
+      await finish(tester);
+    },
+  );
+
+  testWidgets(
+    'unanswered or declined journeys never request a boarding credential',
+    (tester) async {
+      f.reply = (request) => jsonResponse(
+        page([
+          {
+            ...seat('outbound', 'outbound'),
+            'status': 'pending',
+            'journeyConfirmed': false,
+          },
+          {
+            ...seat('return', 'return'),
+            'status': 'declined',
+            'journeyConfirmed': false,
+          },
+        ]),
+      );
+      await pump(tester, PassTab(client: f.api, now: () => now));
+      expect(find.byType(QrImageView), findsNothing);
+      expect(f.requests.where((request) => request.method == 'POST'), isEmpty);
+      await finish(tester);
+    },
+  );
+
+  testWidgets(
+    'a confirmed journey link beyond the picker window still loads its own pass',
+    (tester) async {
+      final original = f.reply;
+      final future = {
+        ...seat('return', 'return'),
+        'travelDate': '2026-10-16',
+        'status': 'pending',
+        'journeyConfirmed': true,
+      };
+      f.reply = (request) => request.path == '/v1/me/reservations'
+          ? jsonResponse(page([]))
+          : request.path == '/v1/me/reservations/return'
+          ? jsonResponse({
+              'data': {
+                'reservation': future,
+                'route': null,
+                'trip': null,
+                'pickupStop': null,
+                'dropoffStop': null,
+              },
+            })
+          : original(request);
+      await pump(
+        tester,
+        PassTab(client: f.api, now: () => now, initialReservationId: 'return'),
+      );
+      expect(find.byType(QrImageView), findsOneWidget);
+      expect(
+        tester.widget<BoardingQr>(find.byType(BoardingQr)).data,
+        'proof-return',
+      );
       await finish(tester);
     },
   );

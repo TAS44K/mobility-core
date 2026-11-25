@@ -137,7 +137,7 @@ void main() {
   );
 
   testWidgets(
-    'journey awaiting allocation has no provisional vehicle, pass or tracking action',
+    'journey awaiting allocation has a pass action without provisional vehicle or tracking',
     (tester) async {
       final f = fixture();
       f.reply = (_) => jsonResponse({
@@ -151,10 +151,13 @@ void main() {
       });
       await open(tester, TripDetailsPage(client: f.api, reservationId: 'seat'));
       expect(find.text('Vehicle & boarding'), findsNothing);
-      expect(find.text('Boarding pass'), findsNothing);
+      expect(find.text('Boarding pass'), findsOneWidget);
       expect(find.text('Track trip'), findsNothing);
       expect(find.text('Review and confirm ride'), findsNothing);
-      expect(find.textContaining('once your bus is assigned'), findsOneWidget);
+      expect(
+        find.textContaining('your boarding pass is ready'),
+        findsOneWidget,
+      );
     },
   );
 
