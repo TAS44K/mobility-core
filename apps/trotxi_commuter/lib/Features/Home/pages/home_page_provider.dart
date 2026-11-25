@@ -8,6 +8,17 @@ typedef ReservationDto = wire.Reservation;
 
 enum CommuteDirection { outbound, returning }
 
+// Change the service day once at midnight, rather than polling for a new day.
+final homeServiceDayProvider = Provider<wire.Date>((ref) {
+  final now = DateTime.now().toUtc();
+  final midnight = DateTime.utc(now.year, now.month, now.day + 1);
+  final timer = Timer(midnight.difference(now), ref.invalidateSelf);
+  ref.onDispose(timer.cancel);
+  return wire.Date(now.year, now.month, now.day);
+});
+
+Duration? noHomeRetry(int retryCount, Object error) => null;
+
 class SelectedDirection extends Notifier<CommuteDirection> {
   @override
   CommuteDirection build() => CommuteDirection.outbound;
@@ -81,13 +92,13 @@ abstract class ReservationRepository {
 }
 
 class DioReservationRepository implements ReservationRepository {
-  DioReservationRepository(this.client, this.direction);
+  DioReservationRepository(this.client, this.direction, this.today);
   final CommuterApi client;
   final CommuteDirection direction;
+  final wire.Date today;
   @override
   Future<ReservationDto?> fetchTodayReservation() async {
     // Service calendars are Africa/Accra (UTC), regardless of phone timezone.
-    final today = wire.Date.now(utc: true);
     final rows = await client.reservations(from: today, to: today);
     final matching = rows
         .where(
@@ -113,6 +124,7 @@ final reservationRepositoryProvider = Provider<ReservationRepository>(
   (ref) => DioReservationRepository(
     ref.watch(trotxiClientProvider),
     ref.watch(selectedDirectionProvider),
+    ref.watch(homeServiceDayProvider),
   ),
 );
 
@@ -169,25 +181,47 @@ class RideLifecycleNotifier extends AsyncNotifier<RideLifecycleState?> {
 final rideLifecycleProvider =
     AsyncNotifierProvider<RideLifecycleNotifier, RideLifecycleState?>(
       RideLifecycleNotifier.new,
+      retry: noHomeRetry,
     );
 
 // Optional hero details must never delay the authoritative reservation state.
-// Watching the lifecycle also discards late results after a refresh or a
-// direction change. The root ProviderScope is replaced on session changes.
+// Watch identity, rather than each status request's Future. Refreshing the
+// same ride must not detach and recreate its shared detail request.
+// The root ProviderScope is replaced on session changes.
 final homeReservationDetailProvider =
     FutureProvider.autoDispose<wire.ReservationDetail?>((ref) async {
       final client = ref.watch(trotxiClientProvider);
-      final lifecycle = await ref.watch(rideLifecycleProvider.future);
-      final reservationId = switch (lifecycle) {
-        RideReserved(:final reservationId) => reservationId,
-        RidePending(:final reservationId) => reservationId,
-        RideBoarded(:final reservationId) => reservationId,
-        RideCompleted(:final reservationId) => reservationId,
-        _ => null,
-      };
+      final identity = await ref.watch(
+        rideLifecycleProvider.selectAsync((ride) {
+          return switch (ride) {
+            RideReserved(:final reservationId, :final tripId) => (
+              reservationId,
+              tripId,
+              ride.runtimeType,
+            ),
+            RidePending(:final reservationId) => (
+              reservationId,
+              null,
+              ride.runtimeType,
+            ),
+            RideBoarded(:final reservationId, :final tripId) => (
+              reservationId,
+              tripId,
+              ride.runtimeType,
+            ),
+            RideCompleted(:final reservationId) => (
+              reservationId,
+              null,
+              ride.runtimeType,
+            ),
+            _ => (null, null, ride.runtimeType),
+          };
+        }),
+      );
+      final reservationId = identity.$1;
       if (reservationId == null) return null;
       return ref.watch(homeDetailProvider((client, reservationId)).future);
-    });
+    }, retry: noHomeRetry);
 
 // The hero and upcoming card can refer to the same reservation. Share that
 // request rather than fetching it twice; session scope is part of the key.
@@ -198,4 +232,4 @@ final homeDetailProvider = FutureProvider.autoDispose
       final detail = await client.reservationDetail(id);
       client.ensureSession(generation);
       return detail;
-    });
+    }, retry: noHomeRetry);
