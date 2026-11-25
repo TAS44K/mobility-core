@@ -18,7 +18,7 @@ def reserve(number, version, floor, repo, sha):
     check_version(number, version)
     require(re.fullmatch(r"[0-9]{1,4}", floor), "Set the verified store build-number floor first (0 for new listings).")
     require(re.fullmatch(r"[a-f0-9]{40}", sha), "Select the full reviewed commit.")
-    result = subprocess.run(["gh", "api", f"repos/{repo}/git/matching-refs/tags/mobile-build-"],
+    result = subprocess.run(["gh", "api", "--hostname", "github.com", f"repos/{repo}/git/matching-refs/tags/mobile-build-"],
                             check=True, capture_output=True)
     refs = json.loads(result.stdout)
     used = [int(floor)]
@@ -28,7 +28,7 @@ def reserve(number, version, floor, repo, sha):
         used.append(int(match[1]))
     require(int(number) > max(used), "Build number must exceed every reserved or store-used number.")
     payload = json.dumps({"ref": f"refs/tags/mobile-build-{number}", "sha": sha}).encode()
-    subprocess.run(["gh", "api", "--method", "POST", f"repos/{repo}/git/refs", "--input", "-"],
+    subprocess.run(["gh", "api", "--hostname", "github.com", "--method", "POST", f"repos/{repo}/git/refs", "--input", "-"],
                    input=payload, check=True, capture_output=True)
 
 

@@ -41,6 +41,15 @@ class ManualAuthorizationTests(unittest.TestCase):
     def capture(self, args):
         return self.commands[tuple(args)]
 
+    def test_owner_ci_and_tag_requests_pin_public_github_despite_ambient_host(self):
+        with patch.dict(os.environ, {"GH_HOST": "enterprise.example.invalid"}), \
+                patch.object(manual.subprocess, "run") as request:
+            request.return_value.stdout = " response \n"
+            for command in self.commands:
+                if command[:2] == ("gh", "api"):
+                    self.assertEqual(manual.capture(list(command)), "response")
+                    self.assertEqual(request.call_args.args[0], ["gh", "api", "--hostname", "github.com", *command[2:]])
+
     def test_owner_current_main_full_ci_and_reserved_revision_allow_packaging(self):
         with patch.object(manual, "capture", side_effect=self.capture) as commands:
             self.assertEqual(manual.check_reserved_package("12", "1.0.0"), SHA)

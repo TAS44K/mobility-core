@@ -173,6 +173,8 @@ class ReservationTests(unittest.TestCase):
                     else:
                         reserve_mobile_build.main()
                         self.assertEqual(request.call_count, 2)
+                        for call in request.call_args_list:
+                            self.assertEqual(call.args[0][:4], ["gh", "api", "--hostname", "github.com"])
                         self.assertIn("number=10", Path(env["GITHUB_OUTPUT"]).read_text())
 
 

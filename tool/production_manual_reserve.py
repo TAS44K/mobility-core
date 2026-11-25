@@ -14,6 +14,8 @@ REPOSITORY = "TROTXI/mobility-core"
 
 
 def capture(args):
+    if args[:2] == ["gh", "api"]:
+        args = [*args[:2], "--hostname", "github.com", *args[2:]]
     return subprocess.run(args, cwd=ROOT, check=True, capture_output=True, text=True, timeout=30).stdout.strip()
 
 
