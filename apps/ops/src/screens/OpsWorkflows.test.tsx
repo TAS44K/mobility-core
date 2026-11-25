@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { FluentProvider } from '@fluentui/react-components';
 import { MemoryRouter, useNavigate } from 'react-router-dom';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { trotxiLight } from '../theme';
 import { Trips } from './Trips';
 import { Riders } from './Riders';
@@ -39,6 +39,19 @@ function show(url = '/trips?date=2026-09-25') {
   );
 }
 beforeEach(() => {
+  // jsdom has no layout. Tabster otherwise treats every field as invisible,
+  // focuses the dialog surface and later hides that inactive modal. Supply
+  // visible-page geometry while preserving genuinely hidden/removed elements.
+  vi.spyOn(document.body, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 1280, 800));
+  vi.spyOn(HTMLElement.prototype, 'offsetParent', 'get').mockImplementation(function (
+    this: HTMLElement,
+  ) {
+    if (!this.isConnected || this === document.body) return null;
+    for (let element: HTMLElement | null = this; element; element = element.parentElement) {
+      if (getComputedStyle(element).display === 'none') return null;
+    }
+    return getComputedStyle(this).position === 'fixed' ? null : this.parentElement;
+  });
   get.mockReset();
   post.mockReset();
   post.mockResolvedValue({ data: { data: {} } });
@@ -61,6 +74,7 @@ beforeEach(() => {
     },
   }));
 });
+afterEach(() => vi.restoreAllMocks());
 it('keeps a manually opened trip selected after visibility refresh', async () => {
   show();
   fireEvent.click((await screen.findAllByRole('button', { name: 'Open' }))[0]);
@@ -72,6 +86,18 @@ it('keeps a manually opened trip selected after visibility refresh', async () =>
     expect(screen.queryByRole('complementary', { name: 'Trip detail' })).toBeInTheDocument(),
   );
 });
+it('keeps cancellation accessible after the modal focus manager updates', async () => {
+  show();
+  fireEvent.click((await screen.findAllByRole('button', { name: 'Open' }))[1]);
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel trip' }));
+  // Tabster updates inactive modal accessibility after 250 ms. Exercise that
+  // update explicitly so a fast local run cannot miss the CI failure.
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+  });
+  const dialog = screen.getByRole('dialog', { name: 'Cancel trip' });
+  expect(within(dialog).getByRole('textbox', { name: 'Reason' })).toHaveFocus();
+});
 it('keeps cancellation targeting B after visibility refresh', async () => {
   show('/trips?date=2026-09-25&search=A&trip=A');
   await screen.findByRole('complementary', { name: 'Trip detail' });
@@ -80,8 +106,9 @@ it('keeps cancellation targeting B after visibility refresh', async () => {
   });
   const bRow = screen.getByRole('table').querySelectorAll('tbody tr')[1];
   fireEvent.click(within(bRow as HTMLElement).getByRole('button', { name: 'Open' }));
+  const drawer = screen.getByRole('complementary', { name: 'Trip detail' });
   expect(
-    within(screen.getByRole('complementary', { name: 'Trip detail' })).getByRole('heading', {
+    within(drawer).getByRole('heading', {
       level: 2,
     }),
   ).toHaveTextContent('Route B');
@@ -92,13 +119,13 @@ it('keeps cancellation targeting B after visibility refresh', async () => {
   await act(async () => {
     document.dispatchEvent(new Event('visibilitychange'));
   });
-  await waitFor(() =>
-    expect(
-      within(screen.getByRole('complementary', { name: 'Trip detail' })).getByRole('heading', {
-        level: 2,
-      }),
-    ).toHaveTextContent('Route B'),
-  );
+  await waitFor(() => {
+    expect(drawer).toBeInTheDocument();
+    // A correctly focused modal hides the background drawer from accessibility.
+    expect(within(drawer).getByRole('heading', { level: 2, hidden: true })).toHaveTextContent(
+      'Route B',
+    );
+  });
   fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancel trip' }));
   await waitFor(() =>
     expect(post).toHaveBeenCalledWith(
@@ -182,6 +209,7 @@ it('fetches a changed date range once without repeated aborts or retries', async
 it('keeps an open cancellation bound to its original trip after browser Back', async () => {
   show();
   fireEvent.click((await screen.findAllByRole('button', { name: 'Open' }))[1]);
+  const drawer = screen.getByRole('complementary', { name: 'Trip detail' });
   fireEvent.click(screen.getByRole('button', { name: 'Cancel trip' }));
   const dialog = await screen.findByRole('dialog', { name: 'Cancel trip' });
   const reason = within(dialog).getByRole('textbox');
@@ -193,11 +221,7 @@ it('keeps an open cancellation bound to its original trip after browser Back', a
     target: { value: 'Cancel original B' },
   });
   await act(async () => historyBack());
-  await waitFor(() =>
-    expect(
-      screen.queryByRole('complementary', { name: 'Trip detail', hidden: true }),
-    ).not.toBeInTheDocument(),
-  );
+  await waitFor(() => expect(drawer).not.toBeInTheDocument());
   const retainedDialog = await screen.findByRole('dialog', { name: 'Cancel trip' });
   expect(retainedDialog).toBe(dialog);
   expect(within(retainedDialog).getByRole('textbox')).toHaveValue('Cancel original B');
