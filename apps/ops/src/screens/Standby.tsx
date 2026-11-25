@@ -168,28 +168,31 @@ export function Standby() {
         </Button>
       </div>
       {query.error && <ErrorState message={query.error} retry={query.retry} />}
-      <Panel title="Demand by route">
-        <div className="panel-body">
-          <p className="muted">
-            Totals reflect your filters across all pages, not confirmed seats. Largest groups first.
-          </p>
-          <div className="standby-route-groups" aria-label="Route groups">
-            <Button aria-pressed={!routeId} onClick={() => setRouteId('')}>
-              All routes
-            </Button>
-            {query.data?.routeDemand?.map((group) => (
-              <Button
-                key={group.routeId}
-                aria-pressed={routeId === group.routeId}
-                onClick={() => setRouteId(group.routeId)}
-              >
-                {group.routeName} ({group.requests})
+      {(query.loading || Boolean(query.data?.routeDemand?.length) || Boolean(routeId)) && (
+        <Panel title="Demand by route">
+          <div className="panel-body">
+            <p className="muted">
+              Totals reflect your filters across all pages, not confirmed seats. Largest groups
+              first.
+            </p>
+            <div className="standby-route-groups" aria-label="Route groups">
+              <Button aria-pressed={!routeId} onClick={() => setRouteId('')}>
+                All routes
               </Button>
-            ))}
+              {query.data?.routeDemand?.map((group) => (
+                <Button
+                  key={group.routeId}
+                  aria-pressed={routeId === group.routeId}
+                  onClick={() => setRouteId(group.routeId)}
+                >
+                  {group.routeName} ({group.requests})
+                </Button>
+              ))}
+            </div>
+            {routeId && <p>One route selected. Use All routes to remove this filter.</p>}
           </div>
-          {routeId && <p>One route selected. Use All routes to remove this filter.</p>}
-        </div>
-      </Panel>
+        </Panel>
+      )}
       <Panel
         title="Applications"
         action={
@@ -203,54 +206,81 @@ export function Standby() {
           </Button>
         }
       >
-        <div className="filter-bar">
-          <span>{checked.length} selected (maximum 25, one route per batch)</span>
-          <Button
-            disabled={
-              !routeId ||
-              !!batch ||
-              query.loading ||
-              !!query.error ||
-              checked.length >= 25 ||
-              !query.data?.data.some((a) => a.state === 'submitted')
-            }
-            title="Select a route, then add up to 25 requests from this page"
-            onClick={() =>
-              setChecked((current) => {
-                const rows = new Map(current.map((a) => [a.id, a]));
-                for (const application of query.data?.data ?? []) {
-                  if (rows.size >= 25) break;
-                  if (
-                    application.state === 'submitted' &&
-                    application.selection.routeId === routeId
-                  )
-                    rows.set(application.id, application);
-                }
-                return [...rows.values()];
-              })
-            }
-          >
-            Select this page
-          </Button>
-          <Button
-            disabled={!checked.length || !!batch || query.loading || !!query.error}
-            onClick={() => {
-              setBatch(checked);
-              setBulkOpen(true);
-              setNotice('');
-            }}
-          >
-            Prepare bulk offers
-          </Button>
-          <Button disabled={!checked.length} onClick={() => setChecked([])}>
-            Clear selection
-          </Button>
-          {batch && <Button onClick={() => setBulkOpen(true)}>Resume bulk offers</Button>}
-        </div>
-        {query.loading ? (
+        {(Boolean(query.data?.data.length) || Boolean(batch)) && (
+          <div className="filter-bar">
+            <span>{checked.length} selected (maximum 25, one route per batch)</span>
+            <Button
+              disabled={
+                !routeId ||
+                !!batch ||
+                query.loading ||
+                !!query.error ||
+                checked.length >= 25 ||
+                !query.data?.data.some((a) => a.state === 'submitted')
+              }
+              title="Select a route, then add up to 25 requests from this page"
+              onClick={() =>
+                setChecked((current) => {
+                  const rows = new Map(current.map((a) => [a.id, a]));
+                  for (const application of query.data?.data ?? []) {
+                    if (rows.size >= 25) break;
+                    if (
+                      application.state === 'submitted' &&
+                      application.selection.routeId === routeId
+                    )
+                      rows.set(application.id, application);
+                  }
+                  return [...rows.values()];
+                })
+              }
+            >
+              Select this page
+            </Button>
+            <Button
+              disabled={!checked.length || !!batch || query.loading || !!query.error}
+              onClick={() => {
+                setBatch(checked);
+                setBulkOpen(true);
+                setNotice('');
+              }}
+            >
+              Prepare bulk offers
+            </Button>
+            <Button disabled={!checked.length} onClick={() => setChecked([])}>
+              Clear selection
+            </Button>
+            {batch && <Button onClick={() => setBulkOpen(true)}>Resume bulk offers</Button>}
+          </div>
+        )}
+        {query.loading && !query.data ? (
           <LoadingRows />
+        ) : query.error && !query.data ? (
+          <Empty>Applications are unavailable. Retry to load this queue.</Empty>
         ) : !query.data?.data.length ? (
-          <Empty />
+          <Empty>
+            <strong>
+              {state === 'submitted'
+                ? 'No offers waiting to be prepared.'
+                : 'No applications match this view.'}
+            </strong>
+            <p>
+              {state === 'submitted'
+                ? 'New rider applications will appear here when they are ready for an offer.'
+                : 'Try a different status or clear your filters.'}
+            </p>
+            <Button
+              onClick={() => {
+                setRouteId('');
+                setState('');
+                setPlan('');
+                setDay('');
+                setName('');
+                setSearch('');
+              }}
+            >
+              View all applications
+            </Button>
+          </Empty>
         ) : (
           <div style={{ overflowX: 'auto' }}>
             <table className="data-table">

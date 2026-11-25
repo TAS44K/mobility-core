@@ -2189,3 +2189,137 @@ select {
     transition: none;
   }
 }
+
+/* Keep related work visible and account administration secondary. */
+.row-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.account-actions {
+  margin-top: 24px;
+  border-top: 1px solid var(--ops-border);
+  padding-top: 16px;
+}
+.account-actions summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.account-actions .drawer-actions {
+  margin-top: 12px;
+}
+
+.pagination {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* Tables must inherit the active theme rather than the document foreground. */
+[data-theme] .data-table {
+  color: var(--ops-text);
+}
+
+.dispatch-date-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex-basis: 100%;
+}
+.dispatch-filters .fui-Input {
+  min-width: 220px;
+  flex: 1;
+}
+
+.route-workspace-selector select {
+  min-width: min(360px, 100%);
+}
+.route-readiness {
+  background: var(--ops-surface);
+  border: 1px solid var(--ops-border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+  display: block;
+}
+.route-readiness button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px;
+  color: var(--ops-text);
+  border: 1px solid var(--ops-border);
+  border-radius: 8px;
+  background: var(--ops-surface-raised);
+  cursor: pointer;
+  text-align: left;
+}
+.route-readiness button:focus-visible {
+  outline: 2px solid var(--colorBrandStroke1);
+}
+.network-advanced {
+  margin: 12px 0;
+}
+.network-advanced summary {
+  cursor: pointer;
+  margin-bottom: 8px;
+}
+.field-validation {
+  padding: 12px;
+  border: 1px solid var(--colorPaletteRedBorder1);
+  border-radius: 8px;
+  color: var(--colorPaletteRedForeground1);
+}
+.field-validation p {
+  margin-top: 0;
+}
+.field-validation button {
+  color: inherit;
+  text-align: left;
+  border: none;
+  background: transparent;
+  text-decoration: underline;
+  cursor: pointer;
+}
+[aria-invalid='true'] {
+  outline: 2px solid var(--colorPaletteRedBorder1);
+  outline-offset: 2px;
+}
+.table-scroll {
+  overflow-x: auto;
+}
+
+/* Finished setup stays compact; incomplete routes open their checklist. */
+.route-readiness summary {
+  cursor: pointer;
+}
+.route-readiness summary strong {
+  margin-right: 16px;
+}
+.route-readiness summary span {
+  color: var(--ops-muted);
+  font-size: 13px;
+}
+.route-readiness-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.route-readiness-grid > p {
+  grid-column: 1 / -1;
+}
+.job-health-table th {
+  white-space: nowrap;
+}
+.job-health-table td:first-child {
+  min-width: 240px;
+  max-width: 420px;
+}
+.job-health-table .fui-Badge {
+  white-space: nowrap;
+  min-width: max-content;
+}

@@ -117,6 +117,7 @@ Class | Method | HTTP request | Description
 [*OpsApi*](doc/OpsApi.md) | [**getOpsReportSummary**](doc/OpsApi.md#getopsreportsummary) | **GET** /v1/ops/reports/summary | get Ops Report Summary
 [*OpsApi*](doc/OpsApi.md) | [**getOpsRiderDetail**](doc/OpsApi.md#getopsriderdetail) | **GET** /v1/ops/riders/{id} | get Ops Rider Detail
 [*OpsApi*](doc/OpsApi.md) | [**getOpsRiderSummary**](doc/OpsApi.md#getopsridersummary) | **GET** /v1/ops/riders/summary | get Ops Rider Summary
+[*OpsApi*](doc/OpsApi.md) | [**getOpsSystemHealth**](doc/OpsApi.md#getopssystemhealth) | **GET** /v1/ops/system-health | get Ops System Health
 [*OpsApi*](doc/OpsApi.md) | [**initiateRefund**](doc/OpsApi.md#initiaterefund) | **POST** /v1/ops/purchases/{id}/refunds | initiate Refund
 [*OpsApi*](doc/OpsApi.md) | [**inviteOperator**](doc/OpsApi.md#inviteoperator) | **POST** /v1/ops/team/invitations | invite Operator
 [*OpsApi*](doc/OpsApi.md) | [**issueDriverCredential**](doc/OpsApi.md#issuedrivercredential) | **POST** /v1/ops/drivers/{id}/credentials | issue Driver Credential
@@ -435,6 +436,10 @@ Class | Method | HTTP request | Description
  - [OpsRiderPage](doc/OpsRiderPage.md)
  - [OpsRiderSummary](doc/OpsRiderSummary.md)
  - [OpsRiderSummaryResponse](doc/OpsRiderSummaryResponse.md)
+ - [OpsSystemHealth](doc/OpsSystemHealth.md)
+ - [OpsSystemHealthGroupsInner](doc/OpsSystemHealthGroupsInner.md)
+ - [OpsSystemHealthQueuesInner](doc/OpsSystemHealthQueuesInner.md)
+ - [OpsSystemHealthResponse](doc/OpsSystemHealthResponse.md)
  - [OpsTeamEntry](doc/OpsTeamEntry.md)
  - [OpsTeamEntryPage](doc/OpsTeamEntryPage.md)
  - [OpsTrip](doc/OpsTrip.md)

@@ -183,6 +183,10 @@ doc/OpsRiderDetailResponse.md
 doc/OpsRiderPage.md
 doc/OpsRiderSummary.md
 doc/OpsRiderSummaryResponse.md
+doc/OpsSystemHealth.md
+doc/OpsSystemHealthGroupsInner.md
+doc/OpsSystemHealthQueuesInner.md
+doc/OpsSystemHealthResponse.md
 doc/OpsTeamEntry.md
 doc/OpsTeamEntryPage.md
 doc/OpsTrip.md
@@ -564,6 +568,10 @@ lib/src/model/ops_rider_detail_response.dart
 lib/src/model/ops_rider_page.dart
 lib/src/model/ops_rider_summary.dart
 lib/src/model/ops_rider_summary_response.dart
+lib/src/model/ops_system_health.dart
+lib/src/model/ops_system_health_groups_inner.dart
+lib/src/model/ops_system_health_queues_inner.dart
+lib/src/model/ops_system_health_response.dart
 lib/src/model/ops_team_entry.dart
 lib/src/model/ops_team_entry_page.dart
 lib/src/model/ops_trip.dart

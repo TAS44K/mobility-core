@@ -85,6 +85,8 @@ export interface ReservationChange {
   actorUserId: string;
 }
 export interface Dependencies {
+  /** Server configuration only; never inferred from audit history or client claims. */
+  schedulerEnabled?: boolean;
   pool: Pool;
   cursorSecret: Buffer;
   // Must validate session/credential revocation using this transaction, not a
@@ -148,6 +150,7 @@ const commands = new Set([
   'recordArrival',
 ]);
 export class TransportService {
+  private readonly healthStartedAt = new Date();
   private readonly cursors;
   private readonly catalog;
   private readonly fleet;
@@ -912,7 +915,15 @@ export class TransportService {
       if ((riderReads as readonly string[]).includes(operation))
         return readRiders(client, operation as RiderRead, query, this.cursors, actor, params);
       if ((operationsReads as readonly string[]).includes(operation))
-        return readOperations(client, operation as OperationsRead, query, this.cursors, actor);
+        return readOperations(
+          client,
+          operation as OperationsRead,
+          query,
+          this.cursors,
+          actor,
+          this.deps.schedulerEnabled ?? false,
+          this.healthStartedAt,
+        );
       const now = new Date();
       const schedules = operation === 'listSchedules';
       const limit = query.limit === undefined ? 50 : Number(query.limit);

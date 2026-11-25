@@ -116,7 +116,7 @@ describe('live operations density', () => {
     expect(screen.getByLabelText('Service date')).toHaveValue('2026-09-25');
     expect(screen.getByRole('link', { name: 'Open dispatch' })).toHaveAttribute(
       'href',
-      '/trips?date=2026-09-25&search=test-trip',
+      '/trips?date=2026-09-25&search=test-trip&trip=test-trip',
     );
   });
 
@@ -186,4 +186,16 @@ describe('live operations density', () => {
     expect(screen.getByText('Temporarily unavailable')).toBeInTheDocument();
     expect(screen.getByText('Map mounted')).toBeInTheDocument();
   });
+});
+
+it('keeps dispatch available for an unassigned scheduled run with no GPS', () => {
+  const overview = data('scheduled', false);
+  overview.trips[0].driverId = null;
+  overview.trips[0].badge = 'unassigned';
+  show(overview);
+  expect(screen.queryByText('Map mounted')).not.toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Open dispatch' })).toHaveAttribute(
+    'href',
+    '/trips?date=2026-09-25&search=test-trip&trip=test-trip',
+  );
 });

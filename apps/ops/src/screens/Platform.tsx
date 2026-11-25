@@ -8,6 +8,7 @@ import { useQuery } from '../hooks/useQuery';
 import { opsHeaders } from '../api/session';
 import { accraLocalToIso } from '../api/accra-time';
 import { ActionDialog } from '../components/ActionDialog';
+import { JobHealth } from './JobHealth';
 import { ReasonField } from '../components/ReasonField';
 
 type Minimum = components['schemas']['MinimumVersion'];
@@ -97,7 +98,7 @@ type Job = (typeof jobs)[number];
 
 export function Platform() {
   const { session } = useAuth();
-  const [tab, setTab] = useState<'versions' | 'jobs' | 'traces'>('versions');
+  const [tab, setTab] = useState<'health' | 'versions' | 'jobs' | 'traces'>('health');
   const [minimum, setMinimum] = useState<Minimum | null>(null);
   const [minimumBuild, setMinimumBuild] = useState(1);
   const [storeUrl, setStoreUrl] = useState('');
@@ -112,22 +113,27 @@ export function Platform() {
       return versions.data.data;
     },
     [session],
+    tab === 'versions',
   );
   return (
     <Page
       title="Platform controls"
-      description="Manage releases, recovery jobs and GPS evidence holds. Your passkeys are in My profile."
+      description="Check automatic jobs, manage releases and review GPS evidence holds. Your passkeys are in My profile."
     >
       <TabList
         selectedValue={tab}
         onTabSelect={(_, data) => setTab(data.value as typeof tab)}
         style={{ marginBottom: 18 }}
       >
+        <Tab value="health">System health</Tab>
         <Tab value="versions">Minimum versions</Tab>
         <Tab value="jobs">Manual jobs</Tab>
         <Tab value="traces">Trace holds</Tab>
       </TabList>
-      {query.error && <ErrorState message={query.error} retry={query.retry} />}
+      {tab === 'versions' && query.error && (
+        <ErrorState message={query.error} retry={query.retry} />
+      )}
+      {tab === 'health' && <JobHealth />}
       {tab === 'versions' && (
         <Panel title="Supported app builds">
           {query.loading ? (

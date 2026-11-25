@@ -241,7 +241,7 @@ export function Overview() {
                   </div>
                 </>
               )}
-              {query.loading ? (
+              {query.loading && !query.data ? (
                 <LoadingRows />
               ) : !visibleTrips.length ? (
                 <div className="overview-empty">
@@ -305,42 +305,40 @@ export function Overview() {
                     Route unavailable; live vehicle positions remain visible.
                   </p>
                 )}
-                <div className="overview-map-footer">
-                  {selectedTrip ? (
-                    <div className="overview-selected-trip">
-                      <div>
-                        <span className="eyebrow">Selected trip</span>
-                        <h3>{selectedTrip.routeName ?? 'Unpublished route'}</h3>
-                        <p>
-                          {selectedTrip.driverName ?? 'Driver unassigned'} ·{' '}
-                          {selectedTrip.vehiclePlate ??
-                            selectedTrip.vehicleLabel ??
-                            'Bus unassigned'}
-                        </p>
-                      </div>
-                      <div className="overview-selected-details">
-                        <StatusBadge value={homeTripStatus(selectedTrip)} />
-                        {fixDescription(selectedTrip) && (
-                          <span>{fixDescription(selectedTrip)}</span>
-                        )}
-                        <span>
-                          {selectedTrip.boarded} of {selectedTrip.confirmed} boarded
-                        </span>
-                        <Link to={dispatchLink(query.data?.serviceDate, selectedTrip.tripId)}>
-                          Open dispatch
-                        </Link>
-                      </div>
-                    </div>
-                  ) : (
-                    <Empty>Select a trip to see its context.</Empty>
-                  )}
-                </div>
                 {query.data && (
                   <div className="map-meta">Updated {when(query.data.generatedAt)}</div>
                 )}
               </section>
             )}
           </div>
+          {selectedTrip && (
+            <div className="overview-map-footer">
+              {selectedTrip ? (
+                <div className="overview-selected-trip">
+                  <div>
+                    <span className="eyebrow">Selected trip</span>
+                    <h3>{selectedTrip.routeName ?? 'Unpublished route'}</h3>
+                    <p>
+                      {selectedTrip.driverName ?? 'Driver unassigned'} ·{' '}
+                      {selectedTrip.vehiclePlate ?? selectedTrip.vehicleLabel ?? 'Bus unassigned'}
+                    </p>
+                  </div>
+                  <div className="overview-selected-details">
+                    <StatusBadge value={homeTripStatus(selectedTrip)} />
+                    {fixDescription(selectedTrip) && <span>{fixDescription(selectedTrip)}</span>}
+                    <span>
+                      {selectedTrip.boarded} of {selectedTrip.confirmed} boarded
+                    </span>
+                    <Link to={dispatchLink(query.data?.serviceDate, selectedTrip.tripId)}>
+                      Open dispatch
+                    </Link>
+                  </div>
+                </div>
+              ) : (
+                <Empty>Select a trip to see its context.</Empty>
+              )}
+            </div>
+          )}
         </>
       )}
     </Page>

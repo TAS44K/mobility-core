@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { FluentProvider } from '@fluentui/react-components';
 import { MemoryRouter, useNavigate } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -38,7 +38,14 @@ describe('dispatch navigation context', () => {
   beforeEach(() => {
     get.mockReset();
     get.mockImplementation(async (path: string) => ({
-      data: { data: path === '/v1/ops/overview' ? { trips: [] } : [] },
+      data: {
+        data:
+          path === '/v1/ops/overview'
+            ? { trips: [] }
+            : path === '/v1/ops/trips/{id}/manifest'
+              ? { riders: [] }
+              : [],
+      },
     }));
   });
 
@@ -89,33 +96,35 @@ describe('dispatch navigation context', () => {
         data:
           path === '/v1/ops/overview'
             ? { trips: [] }
-            : path === '/v1/ops/trips'
-              ? [
-                  {
-                    id: 'cross-direction-trip',
-                    serviceDate: '2026-09-25',
-                    scheduledAt: `2026-09-25T${trip.time}:00Z`,
-                    direction: trip.direction,
-                    status: trip.status,
-                    assignedDriverId: 'driver',
-                    vehicleId: 'vehicle',
-                    vehiclePlate: 'TEST-CROSS-DIRECTION',
-                    stops: [],
-                  },
-                ]
-              : [],
+            : path === '/v1/ops/trips/{id}/manifest'
+              ? { riders: [] }
+              : path === '/v1/ops/trips'
+                ? [
+                    {
+                      id: 'cross-direction-trip',
+                      serviceDate: '2026-09-25',
+                      scheduledAt: `2026-09-25T${trip.time}:00Z`,
+                      direction: trip.direction,
+                      status: trip.status,
+                      assignedDriverId: 'driver',
+                      vehicleId: 'vehicle',
+                      vehiclePlate: 'TEST-CROSS-DIRECTION',
+                      stops: [],
+                    },
+                  ]
+                : [],
       },
     }));
     const view = show(dispatchLink('2026-09-25', 'cross-direction-trip'));
     expect(screen.getByRole('tab', { name: 'All' })).toHaveAttribute('aria-selected', 'true');
-    expect(await screen.findByText('TEST-CROSS-DIRECTION')).toBeInTheDocument();
+    expect((await screen.findAllByText('TEST-CROSS-DIRECTION'))[0]).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Search trips' })).toHaveValue(
       'cross-direction-trip',
     );
     view.unmount();
     show(dispatchLink('2026-09-25'));
     expect(screen.getByRole('tab', { name: 'All' })).toHaveAttribute('aria-selected', 'true');
-    expect(await screen.findByText('TEST-CROSS-DIRECTION')).toBeInTheDocument();
+    expect((await screen.findAllByText('TEST-CROSS-DIRECTION'))[0]).toBeInTheDocument();
   });
 
   it('validates calendar dates and safely encodes the trip link without a direction', () => {
@@ -123,7 +132,7 @@ describe('dispatch navigation context', () => {
     expect(dispatchDate('2026-9-2')).toBeNull();
     expect(dispatchDate('2028-02-29')).toBe('2028-02-29');
     expect(dispatchLink('2026-09-25', 'trip&other')).toBe(
-      '/trips?date=2026-09-25&search=trip%26other',
+      '/trips?date=2026-09-25&search=trip%26other&trip=trip%26other',
     );
   });
 });
@@ -159,7 +168,9 @@ it('allocates an already-confirmed journey to the selected bus through Ops', asy
               }
             : path === '/v1/ops/overview'
               ? { trips: [] }
-              : [],
+              : path === '/v1/ops/trips/{id}/manifest'
+                ? { riders: [] }
+                : [],
     },
   }));
   session.client.POST.mockResolvedValue({ data: { data: {} } });
@@ -176,4 +187,115 @@ it('allocates an already-confirmed journey to the selected bus through Ops', asy
       }),
     ),
   );
+});
+
+it('opens a linked departure without depending on its map or assignment', async () => {
+  get.mockImplementation(async (path: string) => ({
+    data: {
+      data:
+        path === '/v1/ops/trips'
+          ? [
+              {
+                id: 'unassigned',
+                serviceDate: '2026-09-25',
+                scheduledAt: '2026-09-25T06:00:00Z',
+                direction: 'outbound',
+                status: 'scheduled',
+                stops: [],
+                routeId: 'route',
+              },
+            ]
+          : path === '/v1/ops/routes'
+            ? [{ id: 'route', name: 'Madina to Circle' }]
+            : path === '/v1/ops/overview'
+              ? { trips: [] }
+              : path === '/v1/ops/trips/{id}/manifest'
+                ? { riders: [] }
+                : [],
+      page: { nextCursor: null },
+    },
+  }));
+  show(dispatchLink('2026-09-25', 'unassigned'));
+  const drawer = await screen.findByRole('complementary', { name: 'Trip detail' });
+  expect(within(drawer).getByRole('heading', { level: 2 })).toHaveTextContent('Madina to Circle');
+  expect(within(drawer).getByRole('button', { name: 'Assign crew' })).toBeEnabled();
+  fireEvent.click(within(drawer).getByRole('button', { name: 'Close' }));
+  await waitFor(() =>
+    expect(screen.queryByRole('complementary', { name: 'Trip detail' })).not.toBeInTheDocument(),
+  );
+});
+
+it('uses one board, filters assignment work and paginates with the server cursor', async () => {
+  get.mockImplementation(
+    async (path: string, options: { params: { query?: { cursor?: string } } }) => ({
+      data: {
+        data:
+          path === '/v1/ops/trips'
+            ? options.params.query?.cursor
+              ? []
+              : [
+                  {
+                    id: 'needs-bus',
+                    scheduledAt: '2026-09-25T06:00:00Z',
+                    direction: 'outbound',
+                    status: 'scheduled',
+                    stops: [],
+                    routeId: 'route',
+                  },
+                  {
+                    id: 'ready',
+                    scheduledAt: '2026-09-25T07:00:00Z',
+                    direction: 'return',
+                    status: 'scheduled',
+                    stops: [],
+                    routeId: 'route',
+                    assignedDriverId: 'driver',
+                    vehicleId: 'bus',
+                  },
+                ]
+            : path === '/v1/ops/routes'
+              ? [{ id: 'route', name: 'Madina to Circle' }]
+              : path === '/v1/ops/overview'
+                ? { trips: [] }
+                : path === '/v1/ops/trips/{id}/manifest'
+                  ? { riders: [] }
+                  : [],
+        page: { nextCursor: options.params.query?.cursor ? null : 'page-2' },
+      },
+    }),
+  );
+  show('/trips?date=2026-09-25');
+  await screen.findByRole('table');
+  expect(screen.queryByRole('region', { name: 'Assignment queue' })).not.toBeInTheDocument();
+  expect(screen.getAllByRole('button', { name: 'Open' })).toHaveLength(2);
+  fireEvent.click(screen.getByRole('button', { name: 'Needs assignment' }));
+  expect(screen.getAllByRole('button', { name: 'Open' })).toHaveLength(1);
+  fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+  await waitFor(() =>
+    expect(get).toHaveBeenCalledWith(
+      '/v1/ops/trips',
+      expect.objectContaining({
+        params: expect.objectContaining({ query: expect.objectContaining({ cursor: 'page-2' }) }),
+      }),
+    ),
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Tomorrow' }));
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled());
+});
+
+it('explains missing route labels without blocking dispatch', async () => {
+  get.mockImplementation(async (path: string) =>
+    path === '/v1/ops/routes'
+      ? { error: { error: { message: 'Route catalogue unavailable' } } }
+      : {
+          data: {
+            data: path === '/v1/ops/overview' ? { trips: [] } : [],
+            page: { nextCursor: null },
+          },
+        },
+  );
+  show('/trips');
+  expect(await screen.findByText(/Route names could not be loaded/)).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Retry route names' })).toBeEnabled();
+  expect(screen.getByText('No departures match this view.')).toBeInTheDocument();
 });

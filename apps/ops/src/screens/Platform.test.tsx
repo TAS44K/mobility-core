@@ -15,7 +15,19 @@ vi.mock('../auth/AuthContext', () => ({ useAuth: () => ({ session }) }));
 describe('Manual maintenance', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    get.mockResolvedValue({ data: { data: [] } });
+    get.mockImplementation(async (path) => ({
+      data: {
+        data:
+          path === '/v1/ops/system-health'
+            ? {
+                schedulerEnabled: false,
+                generatedAt: '2026-11-24T12:00:00Z',
+                groups: [],
+                queues: [],
+              }
+            : [],
+      },
+    }));
     post.mockResolvedValue({
       data: { data: { considered: 0, succeeded: 0, blocked: 0, failed: 0, failures: [] } },
     });

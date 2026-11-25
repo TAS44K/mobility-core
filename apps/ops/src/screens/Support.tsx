@@ -151,7 +151,9 @@ export function Support() {
               This shows local account closure and tracked avatar or sign-in grant cleanup only. It
               does not certify deletion from payment, messaging or analytics providers or backups.
             </p>
-            {deletions.loading ? (
+            {deletions.error && !deletions.data ? (
+              <Empty>Deletion evidence is unavailable. Retry to load this queue.</Empty>
+            ) : deletions.loading && !deletions.data ? (
               <LoadingRows />
             ) : (
               <AccountErasureRows rows={deletions.data?.items ?? []} />
@@ -179,7 +181,9 @@ export function Support() {
               </div>
             )}
           </>
-        ) : query.loading ? (
+        ) : query.error && !query.data ? (
+          <Empty>This queue is unavailable. Retry to load its records.</Empty>
+        ) : query.loading && !query.data ? (
           <LoadingRows />
         ) : tab === 'incidents' ? (
           <IncidentRows

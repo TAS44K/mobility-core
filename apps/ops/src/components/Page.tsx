@@ -90,11 +90,13 @@ export function StatusBadge({ value }: { value: string }) {
   const color =
     normalized.includes('active') ||
     normalized.includes('complete') ||
-    normalized.includes('on_time')
+    normalized.includes('on_time') ||
+    normalized.includes('succeeded')
       ? 'success'
       : normalized.includes('cancel') ||
           normalized.includes('failed') ||
-          normalized.includes('stale')
+          normalized.includes('stale') ||
+          normalized.includes('overdue')
         ? 'danger'
         : normalized.includes('pending') ||
             normalized.includes('unassigned') ||

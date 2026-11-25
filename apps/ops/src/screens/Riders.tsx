@@ -1,6 +1,8 @@
 import { Button, Input } from '@fluentui/react-components';
 import { SearchRegular } from '@fluentui/react-icons';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { dispatchLink } from './dispatch-context';
 import type { components } from '../generated/api';
 import { useAuth } from '../auth/AuthContext';
 import {
@@ -24,6 +26,15 @@ type Summary = components['schemas']['OpsRiderSummary'];
 export function Riders() {
   const { session } = useAuth();
   const [search, setSearch] = useState('');
+  const [searchFilter, setSearchFilter] = useState('');
+  const [cursors, setCursors] = useState<string[]>([]);
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setCursors((previous) => (previous.length ? [] : previous));
+      setSearchFilter(search.trim());
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [search]);
   const [selected, setSelected] = useState<Rider | null>(null);
   const [mode, setMode] = useState<'restrict' | 'role' | 'erase' | null>(null);
   const [reason, setReason] = useState('');
@@ -31,22 +42,36 @@ export function Riders() {
   const [eraseKey, setEraseKey] = useState('');
   const [reviewAt, setReviewAt] = useState('');
   const [role, setRole] = useState<'commuter' | 'driver' | 'admin'>('commuter');
-  const query = useQuery<{ riders: Rider[]; summary: Summary }>(
+  const query = useQuery<components['schemas']['OpsRiderPage']>(
     async (signal) => {
-      const [riders, summary] = await Promise.all([
-        session.client.GET('/v1/ops/riders', {
-          params: { query: { limit: 200, ...(search ? { q: search } : {}) }, header: opsHeaders },
-          signal,
-        }),
-        session.client.GET('/v1/ops/riders/summary', { params: { header: opsHeaders }, signal }),
-      ]);
+      const riders = await session.client.GET('/v1/ops/riders', {
+        params: {
+          query: {
+            limit: 200,
+            ...(searchFilter ? { q: searchFilter } : {}),
+            ...(cursors.length ? { cursor: cursors[cursors.length - 1] } : {}),
+          },
+          header: opsHeaders,
+        },
+        signal,
+      });
       if (riders.error) throw new Error(riders.error.error.message);
-      if (summary.error) throw new Error(summary.error.error.message);
-      return { riders: riders.data.data, summary: summary.data.data };
+      return riders.data;
     },
-    [session, search],
+    [session, searchFilter, cursors],
   );
-  const summary = query.data?.summary;
+  const summaryQuery = useQuery<Summary>(
+    async (signal) => {
+      const response = await session.client.GET('/v1/ops/riders/summary', {
+        params: { header: opsHeaders },
+        signal,
+      });
+      if (response.error) throw new Error(response.error.error.message);
+      return response.data.data;
+    },
+    [session],
+  );
+  const summary = summaryQuery.data;
   return (
     <Page
       title="Riders"
@@ -56,11 +81,13 @@ export function Riders() {
           contentBefore={<SearchRegular />}
           value={search}
           onChange={(_, data) => setSearch(data.value)}
+          aria-label="Search riders"
           placeholder="Search riders"
         />
       }
     >
       {query.error && <ErrorState message={query.error} retry={query.retry} />}
+      {summaryQuery.error && <ErrorState message={summaryQuery.error} retry={summaryQuery.retry} />}
       <div className="stat-grid">
         <Stat label="Active" value={summary?.active} />
         <Stat label="Paused" value={summary?.paused} />
@@ -76,10 +103,14 @@ export function Riders() {
         />
       </div>
       <Panel title="Rider directory">
-        {query.loading ? (
+        {query.loading && !query.data ? (
           <LoadingRows />
-        ) : !query.data?.riders.length ? (
-          <Empty />
+        ) : query.error && !query.data ? (
+          <Empty>Rider data is unavailable. Retry to load the directory.</Empty>
+        ) : !query.data?.data.length ? (
+          <Empty>
+            {searchFilter ? 'No riders match this search.' : 'No riders in the directory yet.'}
+          </Empty>
         ) : (
           <div style={{ overflowX: 'auto' }}>
             <table className="data-table">
@@ -95,7 +126,7 @@ export function Riders() {
                 </tr>
               </thead>
               <tbody>
-                {query.data.riders.map((row) => (
+                {query.data.data.map((row) => (
                   <tr key={row.id}>
                     <td>
                       <strong>{row.displayName}</strong>
@@ -120,6 +151,23 @@ export function Riders() {
             </table>
           </div>
         )}
+        <div className="pagination">
+          <Button
+            disabled={!cursors.length || query.loading}
+            onClick={() => setCursors(cursors.slice(0, -1))}
+          >
+            Previous page
+          </Button>
+          <Button
+            disabled={!query.data?.page?.nextCursor || query.loading}
+            onClick={() => {
+              const cursor = query.data?.page?.nextCursor;
+              if (cursor) setCursors([...cursors, cursor]);
+            }}
+          >
+            Next page
+          </Button>
+        </div>
       </Panel>
       {selected && (
         <RiderDetail
@@ -141,6 +189,7 @@ export function Riders() {
           }}
           onChanged={() => {
             query.retry();
+            summaryQuery.retry();
             setSelected(null);
           }}
         />
@@ -209,6 +258,7 @@ export function Riders() {
           setReason('');
           setConfirmAccountId('');
           query.retry();
+          summaryQuery.retry();
         }}
       >
         {mode === 'restrict' && (
@@ -355,7 +405,12 @@ function RiderDetail({
                       </strong>
                       <small>{when(row.createdAt)}</small>
                     </span>
-                    <StatusBadge value={row.state} />
+                    <div className="row-actions">
+                      <StatusBadge value={row.state} />
+                      <Link to={`/payments?${new URLSearchParams({ purchase: row.id })}`}>
+                        View payment
+                      </Link>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -367,17 +422,25 @@ function RiderDetail({
                       <strong>{row.routeName ?? row.direction}</strong>
                       <small>{row.serviceDate}</small>
                     </span>
-                    <StatusBadge value={row.status} />
+                    <div className="row-actions">
+                      <StatusBadge value={row.status} />
+                      <Link to={`${dispatchLink(row.serviceDate)}&direction=${row.direction}`}>
+                        View departures
+                      </Link>
+                    </div>
                   </div>
                 ))}
               </div>
-              <div className="drawer-actions">
-                <Button onClick={onRestrict}>Restrict account</Button>
-                {session.account?.isSuperadmin && <Button onClick={onRole}>Change role</Button>}
-                {session.account?.isSuperadmin && rider.role === 'commuter' && (
-                  <Button onClick={onErase}>Delete account</Button>
-                )}
-              </div>
+              <details className="account-actions">
+                <summary>Account access actions</summary>
+                <div className="drawer-actions">
+                  <Button onClick={onRestrict}>Restrict account</Button>
+                  {session.account?.isSuperadmin && <Button onClick={onRole}>Change role</Button>}
+                  {session.account?.isSuperadmin && rider.role === 'commuter' && (
+                    <Button onClick={onErase}>Delete account</Button>
+                  )}
+                </div>
+              </details>
             </>
           )
         )}

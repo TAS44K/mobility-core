@@ -2113,6 +2113,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/ops/system-health': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** get Ops System Health */
+    get: operations['getOpsSystemHealth'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/v1/ops/route-patterns': {
     parameters: {
       query?: never;
@@ -4176,6 +4193,47 @@ export interface components {
     };
     OpsRiderSummaryResponse: {
       data: components['schemas']['OpsRiderSummary'];
+    };
+    OpsSystemHealth: {
+      /** Format: date-time */
+      generatedAt: string;
+      schedulerEnabled: boolean;
+      groups: {
+        /** @enum {string} */
+        name:
+          | 'push'
+          | 'messages'
+          | 'payments'
+          | 'privacy'
+          | 'timetable'
+          | 'no-shows-catch-up'
+          | 'defaults'
+          | 'nightly'
+          | 'asks'
+          | 'no-shows';
+        /** @enum {string} */
+        state: 'disabled' | 'waiting' | 'running' | 'healthy' | 'overdue' | 'failed';
+        /** Format: date-time */
+        lastStartedAt: string | null;
+        /** Format: date-time */
+        lastSucceededAt: string | null;
+        /** Format: date-time */
+        lastFailedAt: string | null;
+        /** Format: date-time */
+        nextWindowAt: string | null;
+      }[];
+      queues: {
+        /** @enum {string} */
+        name: 'email' | 'push' | 'driver_sms' | 'payment_events';
+        pending: number;
+        failed: number;
+        unknown: number;
+        /** Format: date-time */
+        oldestPendingAt: string | null;
+      }[];
+    };
+    OpsSystemHealthResponse: {
+      data: components['schemas']['OpsSystemHealth'];
     };
     OpsTeamEntry: {
       id: string;
@@ -12406,6 +12464,49 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['OpsReportSummaryResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  getOpsSystemHealth: {
+    parameters: {
+      query?: never;
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. */
+        'X-Trotxi-Platform'?: 'ios' | 'android';
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OpsSystemHealthResponse'];
         };
       };
       400: components['responses']['Error400'];
