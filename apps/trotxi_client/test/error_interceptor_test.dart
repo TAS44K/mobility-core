@@ -141,6 +141,23 @@ void main() {
 
   RequestOptions options() => RequestOptions(path: '/test');
 
+  for (final type in [
+    DioExceptionType.connectionTimeout,
+    DioExceptionType.sendTimeout,
+    DioExceptionType.receiveTimeout,
+  ]) {
+    test('$type reports a timeout without claiming the internet is offline', () {
+      final error = runOnError(DioException(
+        requestOptions: options(),
+        type: type,
+        error: 'Untrusted transport details must not reach the UI',
+      ));
+      expect(error, isA<OfflineException>());
+      expect((error as OfflineException).message,
+          'Trotxi is taking too long to respond. Please try again.');
+    });
+  }
+
   test('maps 401 to UnauthorizedException', () {
     final err = DioException(
       requestOptions: options(),

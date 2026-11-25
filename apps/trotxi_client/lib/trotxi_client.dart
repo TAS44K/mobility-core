@@ -469,15 +469,19 @@ class ErrorInterceptor extends Interceptor {
     final response = err.response;
 
     if (response == null) {
+      final timedOut = err.type == DioExceptionType.connectionTimeout ||
+          err.type == DioExceptionType.sendTimeout ||
+          err.type == DioExceptionType.receiveTimeout;
       if (err.type == DioExceptionType.connectionError ||
           err.type == DioExceptionType.unknown ||
-          err.type == DioExceptionType.connectionTimeout ||
-          err.type == DioExceptionType.sendTimeout ||
-          err.type == DioExceptionType.receiveTimeout) {
+          timedOut) {
         return handler.reject(
           DioException(
             requestOptions: err.requestOptions,
-            error: const OfflineException(),
+            error: timedOut
+                ? const OfflineException(
+                    'Trotxi is taking too long to respond. Please try again.')
+                : const OfflineException(),
           ),
         );
       }
