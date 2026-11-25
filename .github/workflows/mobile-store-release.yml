@@ -79,7 +79,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           APP: ${{ matrix.app }}
         run: python3 tool/production_environment_check.py --environment "mobile-production-$APP"
-      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         if: matrix.platform == 'android'
         with:
           distribution: temurin

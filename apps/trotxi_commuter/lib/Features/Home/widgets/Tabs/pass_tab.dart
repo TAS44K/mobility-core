@@ -75,17 +75,28 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
     });
     try {
       final now = widget.now().toUtc(),
-          yesterday = widget.now().toUtc().subtract(const Duration(days: 1));
-      final rows = await widget.client.reservations(
-        from: wire.Date(yesterday.year, yesterday.month, yesterday.day),
-        to: wire.Date(now.year, now.month, now.day),
-      );
+          yesterday = now.subtract(const Duration(days: 1)),
+          upcoming = now.add(const Duration(days: 7));
+      final rows = [
+        ...await widget.client.reservations(
+          from: wire.Date(yesterday.year, yesterday.month, yesterday.day),
+          to: wire.Date(upcoming.year, upcoming.month, upcoming.day),
+        ),
+      ];
+      // A journey-specific link must also work beyond the picker window.
+      final requested = widget.initialReservationId;
+      if (requested != null && !rows.any((row) => row.id == requested)) {
+        final detail = await widget.client.reservationDetail(requested);
+        rows.add(detail.reservation);
+      }
       if (!mounted || attempt != _attempt) return;
       setState(() {
         _seats = rows
             .where(
               (r) =>
-                  r.status == wire.ReservationStatusEnum.reserved &&
+                  (r.status == wire.ReservationStatusEnum.reserved ||
+                      (r.status == wire.ReservationStatusEnum.pending &&
+                          r.journeyConfirmed == true)) &&
                   r.tripId != null,
             )
             .toList();
@@ -195,7 +206,7 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
               DropdownButton<String>(
                 isExpanded: true,
                 value: _selectedId,
-                hint: const Text('Choose your reserved departure'),
+                hint: const Text('Choose your confirmed journey'),
                 items: [
                   for (final seat in _seats)
                     DropdownMenuItem(
@@ -231,12 +242,17 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
                 boardingCode: _boardingCode,
                 expiresAt: _expiresAt,
                 remaining: _remaining,
+                allocationPending: _seats.any(
+                  (seat) =>
+                      seat.id == _selectedId &&
+                      seat.status == wire.ReservationStatusEnum.pending,
+                ),
                 onRetry: _fetchPass,
               )
             else if (_loading)
               const CircularProgressIndicator()
             else if (_seats.isEmpty)
-              const Text('No reserved departures for today or yesterday.'),
+              const Text('Confirm a journey to see your boarding pass here.'),
             TextButton(
               onPressed: _loadSeats,
               child: const Text('Refresh reservations'),
@@ -257,6 +273,7 @@ class _PassCard extends StatelessWidget {
     required this.boardingCode,
     required this.expiresAt,
     required this.remaining,
+    required this.allocationPending,
     required this.onRetry,
   });
   final bool loading;
@@ -264,6 +281,7 @@ class _PassCard extends StatelessWidget {
   final String? passUrl, boardingCode;
   final DateTime? expiresAt;
   final Duration remaining;
+  final bool allocationPending;
   final VoidCallback onRetry;
 
   @override
@@ -316,7 +334,7 @@ class _PassCard extends StatelessWidget {
             ),
           ] else ...[
             Text(
-              'SHOW WHEN YOU BOARD',
+              'YOUR BOARDING PASS',
               style: AppTypography.caption.copyWith(
                 color: colors.textSecondary,
                 letterSpacing: 1,
@@ -324,6 +342,16 @@ class _PassCard extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             BoardingQr(data: passUrl!),
+            if (allocationPending) ...[
+              const SizedBox(height: 12),
+              Text(
+                'Journey confirmed. Bus details will follow.',
+                textAlign: TextAlign.center,
+                style: AppTypography.bodySmall.copyWith(
+                  color: colors.textSecondary,
+                ),
+              ),
+            ],
             if (boardingCode != null) ...[
               const SizedBox(height: 12),
               _DailyPinCard(key: ValueKey(boardingCode), code: boardingCode!),
@@ -354,18 +382,20 @@ class BoardingQr extends StatelessWidget {
   final String data;
   @override
   Widget build(BuildContext context) => ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: 224),
+    constraints: const BoxConstraints(maxWidth: 264),
     child: AspectRatio(
       aspectRatio: 1,
       child: Container(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
         ),
         child: QrImageView(
           data: data,
           version: QrVersions.auto,
+          errorCorrectionLevel: QrErrorCorrectLevel.M,
+          padding: EdgeInsets.zero,
           backgroundColor: Colors.white,
           eyeStyle: const QrEyeStyle(
             eyeShape: QrEyeShape.square,

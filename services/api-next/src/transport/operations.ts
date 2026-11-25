@@ -1,5 +1,6 @@
 import type { PoolClient } from 'pg';
 import type { Actor, Outcome } from './service.js';
+import { readSystemHealth } from '../observability/system-health.js';
 import { fail } from './errors.js';
 
 export const operationsReads = [
@@ -8,6 +9,7 @@ export const operationsReads = [
   'listOpsAccountErasures',
   'listOpsAuditEvents',
   'getOpsReportSummary',
+  'getOpsSystemHealth',
 ] as const;
 export type OperationsRead = (typeof operationsReads)[number];
 
@@ -39,8 +41,19 @@ export async function readOperations(
   query: Record<string, string | undefined>,
   cursors: Cursors,
   actor: Actor,
+  schedulerEnabled = false,
+  schedulerStartedAt = new Date(),
 ): Promise<Outcome> {
   const now = (await client.query<{ now: Date }>('SELECT clock_timestamp() AS now')).rows[0]!.now;
+
+  if (operation === 'getOpsSystemHealth') {
+    if (Object.keys(query).length) fail(400, 'invalid_query', 'Unsupported query parameters.');
+    return {
+      status: 200,
+      body: { data: await readSystemHealth(client, schedulerEnabled, now, schedulerStartedAt) },
+      headers: { 'Cache-Control': 'no-store' },
+    };
+  }
 
   if (operation === 'getOpsReportSummary') {
     if (Object.keys(query).some((key) => !['fromDate', 'toDate'].includes(key)))

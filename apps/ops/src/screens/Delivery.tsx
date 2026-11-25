@@ -48,8 +48,10 @@ export function Delivery() {
         title="Recent delivery attempts"
         action={<Button onClick={query.retry}>Refresh</Button>}
       >
-        {query.loading ? (
+        {query.loading && !query.data ? (
           <LoadingRows />
+        ) : query.error && !query.data ? (
+          <Empty>Delivery evidence is unavailable. Retry to load this queue.</Empty>
         ) : !query.data?.data.length ? (
           <Empty>No delivery attempts yet.</Empty>
         ) : (

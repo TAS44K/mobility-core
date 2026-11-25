@@ -11,6 +11,9 @@ export function dispatchLink(date: string | undefined, tripId?: string) {
   if (dispatchDate(date ?? null)) params.set('date', date!);
   // Service window and route direction are independent. Overview exposes
   // no direction, so keep both directions visible on the destination board.
-  if (tripId) params.set('search', tripId);
+  if (tripId) {
+    params.set('search', tripId);
+    params.set('trip', tripId);
+  }
   return `/trips?${params}`;
 }

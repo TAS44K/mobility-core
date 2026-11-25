@@ -77,6 +77,8 @@ it('only offers commuter erasure to a superadmin and requires exact account conf
   account.isSuperadmin = true;
   show();
   fireEvent.click(await screen.findByRole('button', { name: 'Manage' }));
+  await screen.findByText('Account access actions');
+  fireEvent.click(screen.getByText('Account access actions'));
   fireEvent.click(await screen.findByRole('button', { name: 'Delete account' }));
   const dialog = screen.getByRole('dialog');
   const confirm = within(dialog).getByRole('button', { name: 'Delete account' });
@@ -98,4 +100,72 @@ it('only offers commuter erasure to a superadmin and requires exact account conf
       }),
     ),
   );
+});
+
+it('links related work and keeps destructive controls secondary', async () => {
+  const original = client.GET.getMockImplementation()!;
+  client.GET.mockImplementation(async (path: string, options: unknown) =>
+    path === '/v1/ops/riders/{id}'
+      ? {
+          data: {
+            data: {
+              rider,
+              membership: null,
+              restrictions: [],
+              purchases: [
+                {
+                  id: 'purchase-42',
+                  plan: 'weekly',
+                  state: 'fulfilled',
+                  cashDue: rider.availableCredit,
+                  createdAt: '2026-09-25T12:00:00Z',
+                },
+              ],
+              reservations: [
+                {
+                  id: 'reservation',
+                  serviceDate: '2026-09-25',
+                  direction: 'return',
+                  status: 'pending',
+                  routeName: 'Madina to Circle',
+                },
+              ],
+            },
+          },
+        }
+      : original(path, options),
+  );
+  show();
+  fireEvent.click(await screen.findByRole('button', { name: 'Manage' }));
+  expect(await screen.findByRole('link', { name: 'View payment' })).toHaveAttribute(
+    'href',
+    '/payments?purchase=purchase-42',
+  );
+  expect(screen.getByRole('link', { name: 'View departures' })).toHaveAttribute(
+    'href',
+    '/trips?date=2026-09-25&direction=return',
+  );
+  expect(screen.getByText('Account access actions').closest('details')).not.toHaveAttribute('open');
+});
+
+it('debounces rider search without refetching summary counts', async () => {
+  show();
+  await screen.findByRole('button', { name: 'Manage' });
+  const search = screen.getByRole('textbox', { name: 'Search riders' });
+  fireEvent.change(search, { target: { value: 'Ri' } });
+  fireEvent.change(search, { target: { value: 'Rider' } });
+  await waitFor(() =>
+    expect(client.GET).toHaveBeenCalledWith(
+      '/v1/ops/riders',
+      expect.objectContaining({
+        params: expect.objectContaining({ query: { limit: 200, q: 'Rider' } }),
+      }),
+    ),
+  );
+  expect(client.GET.mock.calls.filter(([path]) => path === '/v1/ops/riders/summary')).toHaveLength(
+    1,
+  );
+  expect(
+    client.GET.mock.calls.filter(([, options]) => options.params?.query?.q === 'Ri'),
+  ).toHaveLength(0);
 });

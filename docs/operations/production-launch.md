@@ -294,12 +294,41 @@ complete workflows, then uses the existing atomic tag reservation. It does not
 sign, upload or query either store. Failed builds burn the reserved number.
 Do not use fake `GITHUB_*` variables to call the workflow-only reservation mode.
 
-Package with the existing `tool/mobile_package.py` store mode and approved
-app-specific private inputs described in [mobile-store-release.md](../mobile-store-release.md).
+Package with the explicit local owner mode and approved app-specific private
+inputs described in [mobile-store-release.md](../mobile-store-release.md).
 Use a fresh, isolated release account/machine, not the everyday development
 keychain; provisioning-profile collisions refuse the build. Run each app/platform
 in a separate clean workspace because the packaging output directory must not
 already exist. Use the same reserved number/version across all four artifacts.
+From each clean checkout of the reserved current-main commit, with the private
+inputs loaded securely into that process, run one combination:
+
+```sh
+python3 tool/mobile_package.py android --app commuter --mode store --manual-owner --number RESERVED_NUMBER --version MARKETING_VERSION
+python3 tool/mobile_package.py ios --app commuter --mode store --manual-owner --number RESERVED_NUMBER --version MARKETING_VERSION
+python3 tool/mobile_package.py android --app driver --mode store --manual-owner --number RESERVED_NUMBER --version MARKETING_VERSION
+python3 tool/mobile_package.py ios --app driver --mode store --manual-owner --number RESERVED_NUMBER --version MARKETING_VERSION
+```
+
+Do not copy generated production files into the checkout first. Supply their
+reviewed contents through `MOBILE_CONFIG_JSON` and `ANDROID_FIREBASE_JSON`; the
+packager creates private temporary files and removes them on success or failure.
+The merged production policy must already match those inputs. The owner path
+refuses CI, checks Godfred's authenticated identity, clean current main, all three
+complete workflows and the existing build tag's exact commit before loading any
+packaging input or importing a signing key. A missing or mismatched reservation
+does not cause an automatic reservation or repair. A newer main commit requires
+a new reviewed reservation. Keep the original reserved version consistent across
+the four builds; stop and reserve a new number after a failed build.
+
+The build retains the same native environment/provider, signing-certificate,
+artifact privacy and production-entitlement checks as the protected workflow.
+Its validation report records the authorized source commit and owner-run path.
+This is a controlled human release process, not an independently enforced GitHub
+approval. The automated workflow continues to require its existing protected
+environments; `--manual-owner` cannot be used there. GitHub API tokens used for
+the owner check are removed from the compiler/build subprocess environment.
+
 Keep credentials in the approved vault and temporary process only. Inspect and
 archive reports, signatures and symbols before internal-track/TestFlight upload.
 Neither helper submits to a store or uploads Firebase symbols.

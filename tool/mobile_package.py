@@ -1,4 +1,4 @@
-"""Package one app. Store mode is used only by the protected manual workflow.
+"""Package one app through protected CI or the explicit local owner-run path.
 
 No store publication or Firebase upload. Signing files exist only in a temporary
 directory and are removed on success/failure. No secrets in command output.
@@ -20,6 +20,7 @@ import subprocess
 import tempfile
 
 from mobile_artifacts import APPS, capture, check_version, fingerprint, require
+from production_manual_reserve import check_reserved_package
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -43,7 +44,8 @@ def write_secret(path, value):
 def build_environment(platform, source):
     env = dict(source)
     for name in ["MOBILE_CONFIG_JSON", "ANDROID_FIREBASE_JSON", "ANDROID_UPLOAD_KEY_BASE64",
-                 "IOS_CERTIFICATE_BASE64", "IOS_CERTIFICATE_PASSWORD", "IOS_PROFILE_BASE64"]:
+                 "IOS_CERTIFICATE_BASE64", "IOS_CERTIFICATE_PASSWORD", "IOS_PROFILE_BASE64",
+                 "GH_TOKEN", "GITHUB_TOKEN", "GH_ENTERPRISE_TOKEN", "GITHUB_ENTERPRISE_TOKEN"]:
         env.pop(name, None)
     if platform == "ios":
         for name in list(env):
@@ -177,24 +179,36 @@ def build(args, directory, env, signing_args):
             shutil.copytree(source, output / ("mapping" if args.platform == "android" else "dSYMs"))
 
 
-def main():
+def authorize_store(args):
+    if args.manual_owner:
+        sha = check_reserved_package(args.number, args.version)
+        return {"sourceCommit": sha, "authorization": "manual-owner"}
+    require(os.environ.get("GITHUB_REF") == "refs/heads/main" and
+            os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch" and
+            os.environ.get("GITHUB_RUN_ATTEMPT") == "1",
+            "Store packages require a new protected main run or explicit --manual-owner authorization.")
+    return None
+
+
+def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("platform", choices=["android", "ios"])
     parser.add_argument("--app", choices=APPS, required=True)
     parser.add_argument("--mode", choices=["validation", "store"], required=True)
     parser.add_argument("--number", required=True)
     parser.add_argument("--version", required=True)
-    args = parser.parse_args()
+    parser.add_argument("--manual-owner", action="store_true",
+                        help="Local owner-run store build from clean current main with full CI and an existing reservation.")
+    args = parser.parse_args(argv)
     check_version(args.number, args.version)
+    require(not args.manual_owner or args.mode == "store", "--manual-owner is for store packaging only.")
     require(not (ROOT / "release-artifacts").exists(), "Use a clean worktree for each packaging run.")
+    authorization = authorize_store(args) if args.mode == "store" else None
     with tempfile.TemporaryDirectory(prefix="trotxi-signing-", dir=os.environ.get("RUNNER_TEMP")) as temporary:
         directory = Path(temporary)
         if args.mode == "validation":
             build(args, directory, os.environ.copy(), [])
             return
-        require(os.environ.get("GITHUB_REF") == "refs/heads/main" and
-                os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch" and
-                os.environ.get("GITHUB_RUN_ATTEMPT") == "1", "Store packages require a new protected manual main run.")
         app = ROOT / "apps" / f"trotxi_{args.app}"
         config = app / "config/production.json"
         provider = app / "config/production/google-services.json"
@@ -207,6 +221,11 @@ def main():
                 env=build_environment(args.platform, os.environ))
             with signing(args.platform, args.app, directory) as (env, signing_args):
                 build(args, directory, env, signing_args)
+            if authorization:
+                report = ROOT / "release-artifacts/validation.json"
+                evidence = json.loads(report.read_text())
+                evidence["release"] = authorization
+                report.write_text(json.dumps(evidence, indent=2) + "\n")
         finally:
             config.unlink(missing_ok=True)
             provider.unlink(missing_ok=True)
