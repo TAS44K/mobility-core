@@ -2,6 +2,22 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 describe('public legal and account-information pages', () => {
+  it('keeps deployment smoke checks in sync with the shipped public pages', () => {
+    const workflow = readFileSync('../../.github/workflows/deploy.yml', 'utf8');
+    const checks = [
+      ...workflow.matchAll(
+        /https:\/\/trotxi-ops-staging\.onrender\.com(\/\S*) \| grep -F '([^']+)' >\/dev\/null/g,
+      ),
+    ];
+    expect(checks.map(([, path]) => path)).toEqual(['/', '/privacy', '/delete-account']);
+    const appShell = readFileSync('index.html', 'utf8');
+    for (const [, path, marker] of checks) {
+      const html = path === '/' ? appShell : readFileSync(`public${path}.html`, 'utf8');
+      expect(html, `deployment marker for ${path}`).toContain(marker);
+      // A successful HTTP response containing the SPA fallback is not a legal page.
+      if (path !== '/') expect(appShell).not.toContain(marker);
+    }
+  });
   for (const name of ['terms', 'driver-terms', 'privacy', 'delete-account']) {
     it(`${name} works without signing in or running JavaScript`, () => {
       const html = readFileSync(`public/${name}.html`, 'utf8');
