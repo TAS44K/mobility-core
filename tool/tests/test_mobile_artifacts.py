@@ -190,6 +190,8 @@ class PackagingTests(unittest.TestCase):
         source = {"MOBILE_CONFIG_JSON": "fixture", "ANDROID_FIREBASE_JSON": "fixture",
                   "ANDROID_UPLOAD_KEY_BASE64": "fixture", "IOS_CERTIFICATE_BASE64": "fixture",
                   "IOS_CERTIFICATE_PASSWORD": "fixture", "IOS_PROFILE_BASE64": "fixture",
+                  "GH_TOKEN": "fixture", "GITHUB_TOKEN": "fixture",
+                  "GH_ENTERPRISE_TOKEN": "fixture", "GITHUB_ENTERPRISE_TOKEN": "fixture",
                   "TROTXI_UPLOAD_STORE_PASSWORD": "fixture", "TROTXI_UPLOAD_DIAGNOSTICS": "true",
                   "TROTXI_APPLE_TEAM_ID": "ABCDE12345", "PATH": "/bin"}
         ios = mobile_package.build_environment("ios", source)
@@ -199,6 +201,8 @@ class PackagingTests(unittest.TestCase):
         self.assertEqual(android["TROTXI_UPLOAD_DIAGNOSTICS"], "false")
         self.assertNotIn("ANDROID_UPLOAD_KEY_BASE64", android)
         self.assertNotIn("IOS_CERTIFICATE_PASSWORD", android)
+        for name in ["GH_TOKEN", "GITHUB_TOKEN", "GH_ENTERPRISE_TOKEN", "GITHUB_ENTERPRISE_TOKEN"]:
+            self.assertNotIn(name, android)
 
     def test_android_signing_requires_every_protected_input(self):
         with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {}, clear=True):

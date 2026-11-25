@@ -1,5 +1,6 @@
 from copy import deepcopy
 import json
+import os
 from pathlib import Path
 import sys
 import unittest
@@ -29,7 +30,7 @@ class GuardTests(unittest.TestCase):
         }
         def capture(args):
             return commands.get(tuple(args), json.dumps([{"workflow_runs": runs}]))
-        with patch.object(manual, 'capture', side_effect=capture) as calls:
+        with patch.dict(os.environ, {}, clear=True), patch.object(manual, 'capture', side_effect=capture) as calls:
             self.assertEqual(manual.check_owner_checkout(), sha)
             self.assertIn(ci.runs_path(sha, manual.REPOSITORY), calls.call_args.args[0])
             next(run for run in runs if run["name"] == "Mobile artifacts")["event"] = "workflow_dispatch"
