@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { FluentProvider } from '@fluentui/react-components';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -169,15 +169,22 @@ describe('live operations density', () => {
     expect(screen.getByText(/Showing the ordered stops/)).toBeInTheDocument();
   });
 
-  it('polls the one overview read every ten seconds', () => {
+  it.each([
+    { status: 'scheduled' as const, delay: 60_000 },
+    { status: 'active' as const, delay: 15_000 },
+  ])('refreshes $status trips quietly at the staggered cadence', ({ status, delay }) => {
     vi.useFakeTimers();
+    vi.spyOn(Math, 'random').mockReturnValue(0.5);
     try {
-      show(data('scheduled', false));
+      show(data(status, false));
       const retry = (query.current as { retry: ReturnType<typeof vi.fn> }).retry;
       act(() => vi.advanceTimersByTime(10_000));
+      expect(retry).not.toHaveBeenCalled();
+      act(() => vi.advanceTimersByTime(delay * 1.1 - 10_000));
       expect(retry).toHaveBeenCalledTimes(1);
     } finally {
       vi.useRealTimers();
+      vi.restoreAllMocks();
     }
   });
 
@@ -188,14 +195,59 @@ describe('live operations density', () => {
   });
 });
 
-it('keeps dispatch available for an unassigned scheduled run with no GPS', () => {
+it('previews an unassigned route before a driver starts sending GPS', async () => {
   const overview = data('scheduled', false);
   overview.trips[0].driverId = null;
   overview.trips[0].badge = 'unassigned';
   show(overview);
-  expect(screen.queryByText('Map mounted')).not.toBeInTheDocument();
+  expect(await screen.findByText('Map mounted')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Route preview' })).toBeInTheDocument();
+  await waitFor(() => expect(screen.getByText('Line points 2')).toBeInTheDocument());
+  expect(screen.getByText(/not a live bus location/)).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Open dispatch' })).toHaveAttribute(
     'href',
     '/trips?date=2026-09-25&search=test-trip&trip=test-trip',
   );
+});
+
+it('lets Ops open the basemap even when no trips need monitoring', async () => {
+  show(data('scheduled', false));
+  fireEvent.click(screen.getByRole('button', { name: 'Show map' }));
+  expect(await screen.findByText('Map mounted')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Hide map' }));
+  expect(screen.queryByText('Map mounted')).not.toBeInTheDocument();
+});
+
+it('keeps the same map mounted during a background refresh', async () => {
+  const overview = data('active', true);
+  const view = show(overview);
+  const map = await screen.findByText('Map mounted');
+  await waitFor(() => expect(screen.getByText('Line points 2')).toBeInTheDocument());
+  query.current = { ...query.current, loading: true };
+  view.rerender(
+    <FluentProvider theme={trotxiLight}>
+      <MemoryRouter>
+        <Overview />
+      </MemoryRouter>
+    </FluentProvider>,
+  );
+  expect(screen.getByText('Map mounted')).toBe(map);
+  expect(screen.queryByLabelText('Loading')).not.toBeInTheDocument();
+});
+
+it('does not poll a historical service day and keeps manual refresh available', () => {
+  vi.useFakeTimers();
+  try {
+    show(data('active', false));
+    const retry = (query.current as { retry: ReturnType<typeof vi.fn> }).retry;
+    fireEvent.change(screen.getByLabelText('Service date'), {
+      target: { value: '2000-01-01' },
+    });
+    act(() => vi.advanceTimersByTime(120_000));
+    expect(retry).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+    expect(retry).toHaveBeenCalledTimes(1);
+  } finally {
+    vi.useRealTimers();
+  }
 });
