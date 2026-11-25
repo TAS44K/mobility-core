@@ -80,7 +80,7 @@ jobs:
           COMMIT_ID: ${{ github.event.workflow_run.head_sha || github.sha }}
       - name: Smoke test Ops website
         run: |
-          curl -fsS --retry 5 --retry-delay 5 https://trotxi-ops-staging.onrender.com/ | grep -q 'Trotxi Operations'
-          curl -fsS --retry 5 --retry-delay 5 https://trotxi-ops-staging.onrender.com/privacy | grep -q 'Your information. Clear boundaries.'
-          curl -fsS --retry 5 --retry-delay 5 https://trotxi-ops-staging.onrender.com/delete-account | grep -q 'mailto:privacy@trotxi.com'
+          curl -fsS --retry 5 --retry-delay 5 https://trotxi-ops-staging.onrender.com/ | grep -F 'Trotxi Operations' >/dev/null
+          curl -fsS --retry 5 --retry-delay 5 https://trotxi-ops-staging.onrender.com/privacy | grep -F '<h1>Privacy Notice</h1>' >/dev/null
+          curl -fsS --retry 5 --retry-delay 5 https://trotxi-ops-staging.onrender.com/delete-account | grep -F 'mailto:privacy@trotxi.com' >/dev/null
           bash .github/scripts/check-ops-csp.sh
