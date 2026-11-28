@@ -15,8 +15,8 @@ void main() {
     const output = String.fromEnvironment('BOARDING_OUTPUT');
     if (output.isNotEmpty) {
       await (FontLoader(
-        'Inter',
-      )..addFont(rootBundle.load('assets/fonts/Inter.ttf'))).load();
+        'Poppins',
+      )..addFont(rootBundle.load('assets/fonts/Poppins-Regular.ttf'))).load();
       await (FontLoader(
         'MaterialIcons',
       )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
@@ -387,12 +387,12 @@ void main() {
             })
           : jsonResponse(page([]));
       await pump(tester, WalletTab(client: f.api));
-      expect(find.text('12'), findsOneWidget);
+      expect(find.text('12 rides remaining'), findsOneWidget);
       expect(find.text('GHS 18.80'), findsOneWidget);
       expect(find.text('Your plan is paused.'), findsOneWidget);
       expect(find.text('A payment dispute needs attention.'), findsOneWidget);
-      await tester.scrollUntilVisible(find.text('Plan details'), 150);
-      await tester.tap(find.text('Plan details'));
+      await tester.scrollUntilVisible(find.text('View plan ›'), 150);
+      await tester.tap(find.text('View plan ›'));
       await tester.pumpAndSettle();
       expect(find.text('GHS 18.80'), findsOneWidget);
       expect(find.text('GHS 19.80'), findsOneWidget);
@@ -447,7 +447,11 @@ void main() {
               })
             : jsonResponse(page([]));
         await pump(tester, WalletTab(client: f.api));
-        expect(find.text(hasCurrent ? '12' : '0'), findsOneWidget);
+        expect(
+          find.text('12 rides remaining'),
+          hasCurrent ? findsOneWidget : findsNothing,
+        );
+        if (!hasCurrent) expect(find.text('NO ACTIVE PLAN'), findsOneWidget);
         await tester.scrollUntilVisible(
           find.text('Upcoming coverage paid'),
           150,

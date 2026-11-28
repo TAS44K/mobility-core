@@ -343,8 +343,8 @@ void main() {
         debugDisableShadows = false;
         try {
           await (FontLoader(
-            'Inter',
-          )..addFont(rootBundle.load('assets/fonts/Inter.ttf'))).load();
+            'Poppins',
+          )..addFont(rootBundle.load('assets/fonts/Poppins-Regular.ttf'))).load();
           await (FontLoader('MaterialIcons')
                 ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf')))
               .load();

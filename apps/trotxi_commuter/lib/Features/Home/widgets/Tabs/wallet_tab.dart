@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:trotxi_client/trotxi_client.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Payments/purchase_labels.dart';
+import 'package:trotxi_commuter/Features/Home/widgets/Payments/purchase_details_sheet.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/auto_renewal_page.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/checkout_page.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/notifications_inbox_page.dart';
@@ -88,9 +89,6 @@ class _WalletTabState extends State<WalletTab> {
     for (final purchase in _purchases) {
       if (purchase.billingPeriodId == coverage.id) return purchase;
     }
-    for (final purchase in _purchases) {
-      if (purchase.state == PurchaseStateEnum.fulfilled) return purchase;
-    }
     return null;
   }
 
@@ -162,13 +160,9 @@ class _WalletTabState extends State<WalletTab> {
 
   List<Widget> _buildBody(BuildContext context) {
     final membership = _membership;
-    final plan = _purchaseFor(membership?.coverage)?.plan;
-    final subtitle = plan == null
-        ? 'Your access to reliable Trotxi rides.'
-        : 'Your ${commutePlanLabel(plan.name).toLowerCase()} access to reliable Trotxi rides.';
     final header = CommuterRootHeader(
-      title: 'Commute plan',
-      subtitle: subtitle,
+      title: 'Wallet',
+      subtitle: 'Manage credits, payments and your plan.',
       onNotifications: _openNotifications,
     );
     if (_loading) {
@@ -183,84 +177,168 @@ class _WalletTabState extends State<WalletTab> {
     final blocks = membership.access.canReserve
         ? const <AccessBlock>[]
         : membership.access.blocks.toList();
+    void openPlan() => Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => _PlanDetailsPage(
+          client: widget.client,
+          membership: membership,
+          purchase: purchase,
+        ),
+      ),
+    );
+    Future<void> openCredits() => Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => CreditHistoryPage(client: widget.client),
+      ),
+    );
+    final c = context.appColors;
     return [
       header,
-      const SizedBox(height: 20),
+      const SizedBox(height: 24),
       if (blocks.isNotEmpty) ...[
         _AccessNotice(blocks: blocks),
         const SizedBox(height: 14),
       ],
-      _ActivePlanCard(
-        membership: membership,
-        purchase: purchase,
-        onGetPlan: _openOffers,
-      ),
-      if (membership.upcomingCoverage case final upcoming?) ...[
-        const SizedBox(height: 14),
-        _UpcomingCoverage(coverage: upcoming),
-      ],
-      const SizedBox(height: 24),
-      Text(
-        'Plan usage',
-        style: AppTypography.label.copyWith(
-          color: context.appColors.textPrimary,
+      Material(
+        color: Color.alphaBlend(
+          c.actionPrimaryDefault.withValues(alpha: .12),
+          c.backgroundDefault,
         ),
-      ),
-      const SizedBox(height: 12),
-      _PlanUsageCard(membership: membership),
-      const SizedBox(height: 8),
-      _PlanAction(
-        title: 'Ride Credit history',
-        subtitle: 'See where credit came from and how it was used',
-        onTap: () async {
-          await Navigator.of(context).push<void>(
-            MaterialPageRoute(
-              builder: (_) => CreditHistoryPage(client: widget.client),
-            ),
-          );
-          if (mounted) await _load();
-        },
-      ),
-      const SizedBox(height: 24),
-      Text(
-        'Manage',
-        style: AppTypography.label.copyWith(
-          color: context.appColors.textPrimary,
-        ),
-      ),
-      const SizedBox(height: 12),
-      _PlanAction(
-        title: 'Plan details',
-        subtitle: 'View benefits, renewal and billing',
-        onTap: () => Navigator.of(context).push<void>(
-          MaterialPageRoute(
-            builder: (_) => _PlanDetailsPage(
-              client: widget.client,
-              membership: membership,
-              purchase: purchase,
+        borderRadius: BorderRadius.circular(20),
+        child: InkWell(
+          onTap: openCredits,
+          borderRadius: BorderRadius.circular(20),
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'RIDE CREDITS',
+                  style: AppTypography.caption.copyWith(
+                    fontSize: 10,
+                    color: c.actionSecondary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  membership.entitlements.availableCredit.formatted,
+                  style: AppTypography.heading2.copyWith(
+                    fontSize: 28,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Eligible credits are applied automatically.',
+                  style: AppTypography.caption.copyWith(
+                    fontSize: 11,
+                    color: c.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    'View credit activity ›',
+                    style: AppTypography.caption.copyWith(
+                      fontSize: 11,
+                      color: c.actionSecondary,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
       ),
-      const SizedBox(height: 8),
+      const SizedBox(height: 24),
+      Text(
+        'Commute plan',
+        style: AppTypography.label.copyWith(fontWeight: FontWeight.w600),
+      ),
+      const SizedBox(height: 10),
+      _ActivePlanCard(
+        membership: membership,
+        purchase: purchase,
+        onGetPlan: _openOffers,
+        onView: openPlan,
+      ),
+      if (membership.upcomingCoverage case final upcoming?) ...[
+        const SizedBox(height: 12),
+        _UpcomingCoverage(coverage: upcoming),
+      ],
+      const SizedBox(height: 24),
+      Text(
+        'Payment & renewal',
+        style: AppTypography.label.copyWith(fontWeight: FontWeight.w600),
+      ),
+      const SizedBox(height: 10),
       _PlanAction(
-        title: coverage == null ? 'Get a commute plan' : 'Change plan',
-        subtitle: coverage == null
-            ? 'Tell us your route and travel days'
-            : 'Request a new route, schedule or plan',
-        onTap: _openOffers,
+        title: 'Billing & payments',
+        subtitle: 'Payment history and receipts',
+        onTap: _openPayments,
       ),
       const SizedBox(height: 8),
       _PlanAction(
-        title: 'Billing & payments',
-        subtitle: 'Manage payments and receipts',
-        onTap: _openPayments,
+        title: 'Card auto-renewal',
+        subtitle:
+            coverage?.renewalMode == MembershipCoverageRenewalModeEnum.automatic
+            ? 'Automatic renewal'
+            : 'Manual renewal',
+        onTap: () => Navigator.of(context).push<void>(
+          MaterialPageRoute(
+            builder: (_) => AutoRenewalPage(client: widget.client),
+          ),
+        ),
+      ),
+      if (_purchases.isNotEmpty) ...[
+        const SizedBox(height: 24),
+        Text(
+          'Recent activity',
+          style: AppTypography.label.copyWith(fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 10),
+        for (final purchase in _purchases.take(3))
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: _PlanAction(
+              title:
+                  '${purchasePlanLabel(purchase.plan)} · ${purchaseStateLabel(purchase.state, collectionState: purchase.collectionState)}',
+              subtitle:
+                  '${purchase.cashDue.formatted} · ${_formatDay(purchase.createdAt)}',
+              onTap: () async {
+                final latest = await showPurchaseDetailsSheet(
+                  context,
+                  client: widget.client,
+                  purchaseId: purchase.id,
+                );
+                if (mounted &&
+                    latest != null &&
+                    latest.state != purchase.state) {
+                  await _load();
+                }
+              },
+            ),
+          ),
+      ],
+      const SizedBox(height: 24),
+      Text(
+        'Manage plan',
+        style: AppTypography.label.copyWith(fontWeight: FontWeight.w600),
+      ),
+      const SizedBox(height: 10),
+      _PlanAction(
+        title: coverage == null ? 'Get a commute plan' : 'Change plan',
+        subtitle: 'Request a route, schedule or plan through Trotxi',
+        onTap: _openOffers,
       ),
       if (coverage != null) ...[
         const SizedBox(height: 8),
         _PlanAction(
           title: 'Pause & resume',
-          subtitle: 'Plan a break while preserving unused rides',
+          subtitle: 'Preserve unused rides while taking a break',
           onTap: _openPause,
         ),
       ],
@@ -273,10 +351,11 @@ class _ActivePlanCard extends StatelessWidget {
     required this.membership,
     required this.purchase,
     required this.onGetPlan,
+    required this.onView,
   });
   final Membership membership;
   final Purchase? purchase;
-  final VoidCallback onGetPlan;
+  final VoidCallback onGetPlan, onView;
 
   @override
   Widget build(BuildContext context) {
@@ -318,175 +397,79 @@ class _ActivePlanCard extends StatelessWidget {
     }
 
     final plan = purchase?.plan;
-    final planName = plan == null
-        ? 'Trotxi commute plan'
-        : 'Trotxi ${commutePlanLabel(plan.name)}';
-    final cadence = plan == null
-        ? 'Reliable weekday commute access'
-        : '${commutePlanLabel(plan.name)} commute access';
-    final renewsAutomatically =
-        coverage.renewalMode == MembershipCoverageRenewalModeEnum.automatic;
-    final renewal = renewsAutomatically
-        ? switch (plan) {
-            PurchasePlanEnum.weekly => 'Renews weekly',
-            PurchasePlanEnum.biweekly => 'Renews every two weeks',
-            PurchasePlanEnum.monthly => 'Renews monthly',
-            PurchasePlanEnum.annual => 'Previous annual plan',
-            _ => 'Auto-renewal active',
-          }
-        : 'Manual renewal';
-    return AppSurface(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            coverage.paused ? 'PAUSED PLAN' : 'ACTIVE PLAN',
-            style: AppTypography.caption.copyWith(
-              color: coverage.paused ? colors.warning : colors.actionSecondary,
-              fontWeight: FontWeight.w700,
-              letterSpacing: .5,
-            ),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            planName,
-            style: AppTypography.heading3.copyWith(color: colors.textPrimary),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            cadence,
-            style: AppTypography.caption.copyWith(color: colors.textSecondary),
-          ),
-          const SizedBox(height: 14),
-          Row(
+    final renewal = coverage.endsAt == null
+        ? 'Manual renewal'
+        : '${coverage.renewalMode == MembershipCoverageRenewalModeEnum.automatic ? 'Renews' : 'Coverage ends'} ${_formatDay(coverage.endsAt!)}';
+    return Material(
+      color: colors.surfaceElevated,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: colors.borderSubtle),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onView,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Flexible(
-                child: AppStatusBadge(
-                  label: coverage.paused ? 'Paused' : renewal,
-                  color: coverage.paused
-                      ? colors.warning
-                      : colors.actionSecondary,
-                ),
+              Icon(
+                Icons.confirmation_number_outlined,
+                color: colors.actionSecondary,
+                size: 26,
               ),
-            ],
-          ),
-          const SizedBox(height: 18),
-          Row(
-            children: [
+              const SizedBox(width: 12),
               Expanded(
-                child: Text(
-                  coverage.endsAt == null
-                      ? 'Started'
-                      : renewsAutomatically
-                      ? 'Next renewal'
-                      : 'Renew by',
-                  style: AppTypography.caption.copyWith(
-                    color: colors.textSecondary,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${membership.entitlements.remainingRides} rides remaining',
+                      style: AppTypography.label.copyWith(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      plan == null
+                          ? renewal
+                          : '${commutePlanLabel(plan.name)} · $renewal',
+                      style: AppTypography.caption.copyWith(
+                        fontSize: 10,
+                        color: colors.textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              Flexible(
-                child: Text(
-                  _formatDay(coverage.endsAt ?? coverage.startsAt),
-                  textAlign: TextAlign.right,
-                  style: AppTypography.label.copyWith(
-                    color: colors.textPrimary,
+              const SizedBox(width: 8),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AppStatusBadge(
+                    label: coverage.paused ? 'Paused' : 'Active',
+                    color: coverage.paused
+                        ? colors.warning
+                        : colors.actionSecondary,
                   ),
-                ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'View plan ›',
+                    style: AppTypography.caption.copyWith(
+                      fontSize: 11,
+                      color: colors.actionSecondary,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }
-}
-
-class _PlanUsageCard extends StatelessWidget {
-  const _PlanUsageCard({required this.membership});
-  final Membership membership;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final commute = membership.commute;
-    final legs = commute?.legs.toList() ?? const <CommuteLegView>[];
-    final hasOutbound = legs.any(
-      (leg) => leg.direction == CommuteLegViewDirectionEnum.outbound,
-    );
-    final hasReturn = legs.any(
-      (leg) => leg.direction == CommuteLegViewDirectionEnum.return_,
-    );
-    final windows = switch ((hasOutbound, hasReturn)) {
-      (true, true) => 'Morning + evening commute windows',
-      (true, false) => 'Morning commute window',
-      (false, true) => 'Evening commute window',
-      _ => 'Commute access is set by your offer',
-    };
-    return AppSurface(
-      padding: const EdgeInsets.all(18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            commute?.routeName ?? 'Commute access',
-            style: AppTypography.label.copyWith(color: colors.textPrimary),
-          ),
-          const SizedBox(height: 5),
-          Text(
-            windows,
-            style: AppTypography.caption.copyWith(color: colors.textSecondary),
-          ),
-          const SizedBox(height: 16),
-          Divider(height: 1, color: colors.borderSubtle),
-          const SizedBox(height: 16),
-          _UsageRow(
-            label: 'Rides remaining',
-            value: '${membership.entitlements.remainingRides}',
-          ),
-          const SizedBox(height: 12),
-          _UsageRow(
-            label: 'Ride Credit',
-            value: membership.entitlements.availableCredit.formatted,
-            accent: true,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _UsageRow extends StatelessWidget {
-  const _UsageRow({
-    required this.label,
-    required this.value,
-    this.accent = false,
-  });
-  final String label;
-  final String value;
-  final bool accent;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      Expanded(
-        child: Text(
-          label,
-          style: AppTypography.caption.copyWith(
-            color: context.appColors.textSecondary,
-          ),
-        ),
-      ),
-      Text(
-        value,
-        style: AppTypography.label.copyWith(
-          color: accent
-              ? context.appColors.actionSecondary
-              : context.appColors.textPrimary,
-        ),
-      ),
-    ],
-  );
 }
 
 class _PlanAction extends StatelessWidget {

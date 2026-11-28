@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 abstract final class AppTypography {
-  static const String fontFamily = 'Inter';
+  static const String fontFamily = 'Poppins';
 
   static const display = TextStyle(
     fontFamily: fontFamily,
