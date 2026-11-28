@@ -342,7 +342,10 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: TextFormField(
+        // Steps keep their text, but start with a clean validation state.
+        key: ValueKey((_step, label)),
         controller: controller,
+        autovalidateMode: AutovalidateMode.onUserInteractionIfError,
         enabled: !_busy,
         keyboardType: keyboard,
         autofocus: label == 'Six-digit code',
@@ -524,7 +527,7 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
         body: SafeArea(
           child: Form(
             key: _form,
-            autovalidateMode: AutovalidateMode.onUserInteraction,
+            autovalidateMode: AutovalidateMode.disabled,
             child: AutofillGroup(
               child: Column(
                 children: [
@@ -670,7 +673,7 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
                                       style: AppTypography.caption.copyWith(
                                         color: _confirm.text == _password.text
                                             ? colors.actionSecondary
-                                            : colors.error,
+                                            : colors.textSecondary,
                                       ),
                                     ),
                                   ),
@@ -761,7 +764,6 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
                                   ),
                                 ],
                                 if (_step == _Step.signUp ||
-                                    _step == _Step.credentials ||
                                     _step == _Step.finish) ...[
                                   Text(
                                     'Your email is used for updates and account recovery.',
@@ -770,10 +772,11 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
                                       color: colors.textSecondary,
                                     ),
                                   ),
-                                  const PublicInformationLinks(
-                                    showDeletion: false,
-                                    showTerms: false,
-                                  ),
+                                  if (_step == _Step.signUp)
+                                    const PublicInformationLinks(
+                                      showDeletion: false,
+                                      showTerms: false,
+                                    ),
                                 ],
                               ],
                             ),

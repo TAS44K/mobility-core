@@ -25,37 +25,55 @@ class PasswordRequirements extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Wrap(
-            spacing: 12,
-            runSpacing: 8,
-            children: [
-              for (final requirement in passwordRequirements(password))
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      requirement.met
-                          ? Icons.check_circle_rounded
-                          : Icons.radio_button_unchecked_rounded,
-                      size: 16,
-                      color: requirement.met
-                          ? colors.actionSecondary
-                          : colors.textSecondary,
-                    ),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: Text(
-                        requirement.label,
-                        style: AppTypography.caption.copyWith(
-                          color: requirement.met
-                              ? colors.actionSecondary
-                              : colors.textSecondary,
-                        ),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final requirements = passwordRequirements(password);
+              final columns =
+                  constraints.maxWidth >= 300 &&
+                      MediaQuery.textScalerOf(context).scale(12) <= 16
+                  ? 2
+                  : 1;
+              final width =
+                  (constraints.maxWidth - (columns - 1) * 16) / columns;
+              return Wrap(
+                spacing: 16,
+                runSpacing: 8,
+                children: [
+                  for (var i = 0; i < requirements.length; i++)
+                    SizedBox(
+                      width: i == requirements.length - 1 && i % columns == 0
+                          ? constraints.maxWidth
+                          : width,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            requirements[i].met
+                                ? Icons.check_circle_rounded
+                                : Icons.radio_button_unchecked_rounded,
+                            size: 16,
+                            color: requirements[i].met
+                                ? colors.actionSecondary
+                                : colors.textSecondary,
+                          ),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              requirements[i].label,
+                              style: AppTypography.caption.copyWith(
+                                color: requirements[i].met
+                                    ? colors.actionSecondary
+                                    : colors.textSecondary,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
-            ],
+                ],
+              );
+            },
           ),
         ],
       ),
