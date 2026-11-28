@@ -10,7 +10,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **reference** | **String** |  |
 **plan** | **String** |  |
-**boardingRecordedAt** | [**DateTime**](DateTime.md) |  |
+**rideDeductedAt** | [**DateTime**](DateTime.md) |  |
 **tripCompletedAt** | [**DateTime**](DateTime.md) |  |
 **ridesUsed** | **int** |  |
 **ridesRemainingAfter** | **int** |  |

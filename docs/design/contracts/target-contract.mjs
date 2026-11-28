@@ -837,6 +837,7 @@ named(
       'month_end_conversion',
       'purchase_applied',
       'refund_restored',
+      'refund_conversion_recovered',
       'conversion_reversed',
       'adjustment',
     ]),
@@ -928,7 +929,7 @@ named(
   obj({
     reference: id,
     plan,
-    boardingRecordedAt: instant,
+    rideDeductedAt: instant,
     tripCompletedAt: instant,
     ridesUsed: count,
     ridesRemainingAfter: count,

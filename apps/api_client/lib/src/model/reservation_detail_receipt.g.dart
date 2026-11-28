@@ -88,7 +88,7 @@ class _$ReservationDetailReceipt extends ReservationDetailReceipt {
   @override
   final ReservationDetailReceiptPlanEnum plan;
   @override
-  final DateTime boardingRecordedAt;
+  final DateTime rideDeductedAt;
   @override
   final DateTime tripCompletedAt;
   @override
@@ -103,7 +103,7 @@ class _$ReservationDetailReceipt extends ReservationDetailReceipt {
   _$ReservationDetailReceipt._(
       {required this.reference,
       required this.plan,
-      required this.boardingRecordedAt,
+      required this.rideDeductedAt,
       required this.tripCompletedAt,
       required this.ridesUsed,
       required this.ridesRemainingAfter})
@@ -123,7 +123,7 @@ class _$ReservationDetailReceipt extends ReservationDetailReceipt {
     return other is ReservationDetailReceipt &&
         reference == other.reference &&
         plan == other.plan &&
-        boardingRecordedAt == other.boardingRecordedAt &&
+        rideDeductedAt == other.rideDeductedAt &&
         tripCompletedAt == other.tripCompletedAt &&
         ridesUsed == other.ridesUsed &&
         ridesRemainingAfter == other.ridesRemainingAfter;
@@ -134,7 +134,7 @@ class _$ReservationDetailReceipt extends ReservationDetailReceipt {
     var _$hash = 0;
     _$hash = $jc(_$hash, reference.hashCode);
     _$hash = $jc(_$hash, plan.hashCode);
-    _$hash = $jc(_$hash, boardingRecordedAt.hashCode);
+    _$hash = $jc(_$hash, rideDeductedAt.hashCode);
     _$hash = $jc(_$hash, tripCompletedAt.hashCode);
     _$hash = $jc(_$hash, ridesUsed.hashCode);
     _$hash = $jc(_$hash, ridesRemainingAfter.hashCode);
@@ -147,7 +147,7 @@ class _$ReservationDetailReceipt extends ReservationDetailReceipt {
     return (newBuiltValueToStringHelper(r'ReservationDetailReceipt')
           ..add('reference', reference)
           ..add('plan', plan)
-          ..add('boardingRecordedAt', boardingRecordedAt)
+          ..add('rideDeductedAt', rideDeductedAt)
           ..add('tripCompletedAt', tripCompletedAt)
           ..add('ridesUsed', ridesUsed)
           ..add('ridesRemainingAfter', ridesRemainingAfter))
@@ -168,10 +168,10 @@ class ReservationDetailReceiptBuilder
   ReservationDetailReceiptPlanEnum? get plan => _$this._plan;
   set plan(ReservationDetailReceiptPlanEnum? plan) => _$this._plan = plan;
 
-  DateTime? _boardingRecordedAt;
-  DateTime? get boardingRecordedAt => _$this._boardingRecordedAt;
-  set boardingRecordedAt(DateTime? boardingRecordedAt) =>
-      _$this._boardingRecordedAt = boardingRecordedAt;
+  DateTime? _rideDeductedAt;
+  DateTime? get rideDeductedAt => _$this._rideDeductedAt;
+  set rideDeductedAt(DateTime? rideDeductedAt) =>
+      _$this._rideDeductedAt = rideDeductedAt;
 
   DateTime? _tripCompletedAt;
   DateTime? get tripCompletedAt => _$this._tripCompletedAt;
@@ -196,7 +196,7 @@ class ReservationDetailReceiptBuilder
     if ($v != null) {
       _reference = $v.reference;
       _plan = $v.plan;
-      _boardingRecordedAt = $v.boardingRecordedAt;
+      _rideDeductedAt = $v.rideDeductedAt;
       _tripCompletedAt = $v.tripCompletedAt;
       _ridesUsed = $v.ridesUsed;
       _ridesRemainingAfter = $v.ridesRemainingAfter;
@@ -225,10 +225,8 @@ class ReservationDetailReceiptBuilder
               reference, r'ReservationDetailReceipt', 'reference'),
           plan: BuiltValueNullFieldError.checkNotNull(
               plan, r'ReservationDetailReceipt', 'plan'),
-          boardingRecordedAt: BuiltValueNullFieldError.checkNotNull(
-              boardingRecordedAt,
-              r'ReservationDetailReceipt',
-              'boardingRecordedAt'),
+          rideDeductedAt: BuiltValueNullFieldError.checkNotNull(
+              rideDeductedAt, r'ReservationDetailReceipt', 'rideDeductedAt'),
           tripCompletedAt: BuiltValueNullFieldError.checkNotNull(
               tripCompletedAt, r'ReservationDetailReceipt', 'tripCompletedAt'),
           ridesUsed: BuiltValueNullFieldError.checkNotNull(

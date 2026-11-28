@@ -31,6 +31,7 @@ class _PlanPausePageState extends State<PlanPausePage> {
   bool _loading = true, _busy = false;
   late final int _session = widget.client.sessionGeneration;
   String? _error, _message;
+  int _loadRevision = 0;
 
   DateTime get _tomorrow {
     final utc = widget.now().toUtc();
@@ -48,11 +49,17 @@ class _PlanPausePageState extends State<PlanPausePage> {
   }
 
   Future<void> _load() async {
-    if (_session != widget.client.sessionGeneration) return;
+    if (_session != widget.client.sessionGeneration ||
+        _loading && _loadRevision > 0) {
+      return;
+    }
+    final revision = ++_loadRevision;
     final generation = _session;
     setState(() {
       _loading = true;
       _error = null;
+      _preview = null;
+      _earlyResume = null;
     });
     try {
       final result = await (
@@ -60,18 +67,22 @@ class _PlanPausePageState extends State<PlanPausePage> {
         widget.client.personalPause(),
       ).wait;
       widget.client.ensureSession(generation);
-      if (mounted) {
+      if (mounted && revision == _loadRevision) {
         setState(() {
           _membership = result.$1;
           _pause = result.$2;
         });
       }
     } catch (error) {
-      if (mounted && generation == widget.client.sessionGeneration) {
+      if (mounted &&
+          revision == _loadRevision &&
+          generation == widget.client.sessionGeneration) {
         setState(() => _error = _errorText(error));
       }
     } finally {
-      if (mounted && generation == widget.client.sessionGeneration) {
+      if (mounted &&
+          revision == _loadRevision &&
+          generation == widget.client.sessionGeneration) {
         setState(() => _loading = false);
       }
     }
@@ -401,7 +412,7 @@ class _PlanPausePageState extends State<PlanPausePage> {
                     ),
                   ),
                 TextButton(
-                  onPressed: _busy ? null : _load,
+                  onPressed: _busy || _loading ? null : _load,
                   child: const Text('Refresh plan'),
                 ),
                 const SizedBox(height: 8),

@@ -1454,7 +1454,7 @@ export class MembershipService {
                   ? {
                       reference: row.debit_id,
                       plan: row.receipt_plan,
-                      boardingRecordedAt: iso(row.settled_at),
+                      rideDeductedAt: iso(row.settled_at),
                       tripCompletedAt: iso(row.trip_completed_at),
                       ridesUsed: -row.rides_debited,
                       ridesRemainingAfter: row.rides_after_debit,

@@ -3213,6 +3213,7 @@ export interface components {
         | 'month_end_conversion'
         | 'purchase_applied'
         | 'refund_restored'
+        | 'refund_conversion_recovered'
         | 'conversion_reversed'
         | 'adjustment';
       /** Format: date-time */
@@ -4896,7 +4897,7 @@ export interface components {
         /** @enum {string} */
         plan: 'weekly' | 'biweekly' | 'monthly' | 'annual';
         /** Format: date-time */
-        boardingRecordedAt: string;
+        rideDeductedAt: string;
         /** Format: date-time */
         tripCompletedAt: string;
         ridesUsed: number;

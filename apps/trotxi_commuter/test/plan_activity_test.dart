@@ -294,7 +294,7 @@ void main() {
           'receipt': {
             'reference': 'ledger-reference',
             'plan': 'monthly',
-            'boardingRecordedAt': '2030-10-12T06:32:00Z',
+            'rideDeductedAt': '2030-10-12T06:32:00Z',
             'tripCompletedAt': '2030-10-12T07:20:00Z',
             'ridesUsed': 1,
             'ridesRemainingAfter': 11,
@@ -331,6 +331,85 @@ void main() {
     );
     expect(find.text('Rides deducted'), findsNothing);
     expect(find.text('11 rides'), findsNothing);
+  });
+
+  testWidgets(
+    'pause refresh is disabled during a read and clears an old preview',
+    (tester) async {
+      final pending = Completer<ResponseBody>();
+      var waiting = true;
+      f.reply = (r) {
+        if (r.path == '/v1/me/membership') {
+          return jsonResponse({'data': planActivityMembership()});
+        }
+        if (r.path == '/v1/me/membership/pause') {
+          return waiting ? pending.future : jsonResponse({'data': null});
+        }
+        if (r.path.endsWith('/pause-preview')) {
+          return jsonResponse({
+            'data': {
+              ...bodyOf(r),
+              'projectedEndsAt': '2026-12-27T00:00:00Z',
+              'cancelledReservationIds': [],
+            },
+          });
+        }
+        throw StateError('Unexpected ${r.path}');
+      };
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.darkTheme,
+          home: PlanPausePage(
+            client: f.api,
+            now: () => DateTime.utc(2026, 11, 28),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(
+        tester
+            .widget<TextButton>(find.widgetWithText(TextButton, 'Refresh plan'))
+            .onPressed,
+        isNull,
+      );
+      waiting = false;
+      pending.complete(jsonResponse({'data': null}));
+      await tester.pumpAndSettle();
+      await _pick(tester, 'Choose pause start', '12/01/2026');
+      await _pick(tester, 'Choose return date', '12/08/2026');
+      await _tap(tester, 'Review pause');
+      await tester.scrollUntilVisible(find.text('Confirm pause'), 180);
+      expect(find.text('Confirm pause'), findsOneWidget);
+      await _tap(tester, 'Refresh plan');
+      expect(find.text('Confirm pause'), findsNothing);
+      await tester.scrollUntilVisible(find.text('Review pause'), -180);
+      expect(find.text('Review pause'), findsOneWidget);
+    },
+  );
+
+  testWidgets('refund recovery entries remain readable in credit history', (
+    tester,
+  ) async {
+    f.reply = (r) => r.path == '/v1/me/membership'
+        ? jsonResponse({'data': planActivityMembership()})
+        : jsonResponse(
+            page([
+              {
+                'id': 'recovered',
+                'deltaMinor': -2400,
+                'currency': 'GHS',
+                'reason': 'refund_conversion_recovered',
+                'createdAt': timestamp,
+              },
+            ]),
+          );
+    await _mount(tester, CreditHistoryPage(client: f.api));
+    expect(find.text('Recovered after refund'), findsOneWidget);
+    expect(find.text('−GHS 24.00'), findsOneWidget);
+    expect(find.textContaining('invalid response'), findsNothing);
   });
 
   test('credit response from a previous session is discarded', () async {

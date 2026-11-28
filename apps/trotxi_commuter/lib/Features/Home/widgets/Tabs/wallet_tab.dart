@@ -42,7 +42,8 @@ class _WalletTabState extends State<WalletTab> {
   Object? _error;
   bool _loading = true;
 
-  RiderOwnApi get _riderApi => widget.client.getRiderOwnApi();
+  int _loadRevision = 0;
+  late final int _session = widget.client.sessionGeneration;
 
   @override
   void initState() {
@@ -51,32 +52,30 @@ class _WalletTabState extends State<WalletTab> {
   }
 
   Future<void> _load() async {
+    if (_session != widget.client.sessionGeneration) return;
+    final revision = ++_loadRevision;
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      final membershipFuture = _riderApi.getMembership(
-        xTrotxiClient: widget.client.metadata.app,
-        xTrotxiBuild: widget.client.metadata.build,
-        xTrotxiPlatform: widget.client.metadata.platform,
-      );
-      final purchasesFuture = _riderApi.listPurchases(
-        xTrotxiClient: widget.client.metadata.app,
-        xTrotxiBuild: widget.client.metadata.build,
-        xTrotxiPlatform: widget.client.metadata.platform,
-        limit: 30,
-      );
-      final membershipResponse = await membershipFuture;
-      final purchasesResponse = await purchasesFuture;
-      if (!mounted) return;
+      final (membership, purchases) = await (
+        widget.client.membership(),
+        widget.client.recentPurchases(limit: 30),
+      ).wait;
+      widget.client.ensureSession(_session);
+      if (!mounted || revision != _loadRevision) return;
       setState(() {
-        _membership = membershipResponse.data?.data;
-        _purchases = purchasesResponse.data?.data.toList() ?? const [];
+        _membership = membership;
+        _purchases = purchases;
         _loading = false;
       });
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted ||
+          revision != _loadRevision ||
+          _session != widget.client.sessionGeneration) {
+        return;
+      }
       setState(() {
         _error = error;
         _loading = false;

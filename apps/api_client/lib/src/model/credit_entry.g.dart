@@ -29,6 +29,8 @@ const CreditEntryReasonEnum _$creditEntryReasonEnum_purchaseApplied =
     const CreditEntryReasonEnum._('purchaseApplied');
 const CreditEntryReasonEnum _$creditEntryReasonEnum_refundRestored =
     const CreditEntryReasonEnum._('refundRestored');
+const CreditEntryReasonEnum _$creditEntryReasonEnum_refundConversionRecovered =
+    const CreditEntryReasonEnum._('refundConversionRecovered');
 const CreditEntryReasonEnum _$creditEntryReasonEnum_conversionReversed =
     const CreditEntryReasonEnum._('conversionReversed');
 const CreditEntryReasonEnum _$creditEntryReasonEnum_adjustment =
@@ -42,6 +44,8 @@ CreditEntryReasonEnum _$creditEntryReasonEnumValueOf(String name) {
       return _$creditEntryReasonEnum_purchaseApplied;
     case 'refundRestored':
       return _$creditEntryReasonEnum_refundRestored;
+    case 'refundConversionRecovered':
+      return _$creditEntryReasonEnum_refundConversionRecovered;
     case 'conversionReversed':
       return _$creditEntryReasonEnum_conversionReversed;
     case 'adjustment':
@@ -56,6 +60,7 @@ final BuiltSet<CreditEntryReasonEnum> _$creditEntryReasonEnumValues =
   _$creditEntryReasonEnum_monthEndConversion,
   _$creditEntryReasonEnum_purchaseApplied,
   _$creditEntryReasonEnum_refundRestored,
+  _$creditEntryReasonEnum_refundConversionRecovered,
   _$creditEntryReasonEnum_conversionReversed,
   _$creditEntryReasonEnum_adjustment,
 ]);
@@ -98,6 +103,7 @@ class _$CreditEntryReasonEnumSerializer
     'monthEndConversion': 'month_end_conversion',
     'purchaseApplied': 'purchase_applied',
     'refundRestored': 'refund_restored',
+    'refundConversionRecovered': 'refund_conversion_recovered',
     'conversionReversed': 'conversion_reversed',
     'adjustment': 'adjustment',
   };
@@ -105,6 +111,7 @@ class _$CreditEntryReasonEnumSerializer
     'month_end_conversion': 'monthEndConversion',
     'purchase_applied': 'purchaseApplied',
     'refund_restored': 'refundRestored',
+    'refund_conversion_recovered': 'refundConversionRecovered',
     'conversion_reversed': 'conversionReversed',
     'adjustment': 'adjustment',
   };

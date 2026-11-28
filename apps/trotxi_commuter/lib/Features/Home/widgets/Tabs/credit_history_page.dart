@@ -11,6 +11,8 @@ String creditReason(wire.CreditEntryReasonEnum reason) => switch (reason) {
   wire.CreditEntryReasonEnum.monthEndConversion => 'Unused rides converted',
   wire.CreditEntryReasonEnum.purchaseApplied => 'Applied to a payment',
   wire.CreditEntryReasonEnum.refundRestored => 'Credit restored',
+  wire.CreditEntryReasonEnum.refundConversionRecovered =>
+    'Recovered after refund',
   wire.CreditEntryReasonEnum.conversionReversed => 'Conversion reversed',
   wire.CreditEntryReasonEnum.adjustment => 'Credit adjustment',
   _ => 'Credit update',

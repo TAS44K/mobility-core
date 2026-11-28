@@ -165,10 +165,7 @@ class _TripReceiptPageState extends State<TripReceiptPage> {
                             'Scheduled departure',
                             _time(detail.trip!.scheduledAt),
                           ),
-                        _row(
-                          'Boarding recorded',
-                          _time(receipt.boardingRecordedAt),
-                        ),
+                        _row('Ride deducted', _time(receipt.rideDeductedAt)),
                         _row('Trip completed', _time(receipt.tripCompletedAt)),
                         if (detail.trip?.vehiclePlate != null)
                           _row('Vehicle', detail.trip!.vehiclePlate!),

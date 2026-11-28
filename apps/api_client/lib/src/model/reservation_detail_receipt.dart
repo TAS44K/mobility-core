@@ -14,7 +14,7 @@ part 'reservation_detail_receipt.g.dart';
 /// Properties:
 /// * [reference]
 /// * [plan]
-/// * [boardingRecordedAt]
+/// * [rideDeductedAt]
 /// * [tripCompletedAt]
 /// * [ridesUsed]
 /// * [ridesRemainingAfter]
@@ -29,8 +29,8 @@ abstract class ReservationDetailReceipt
   ReservationDetailReceiptPlanEnum get plan;
   // enum planEnum {  weekly,  biweekly,  monthly,  annual,  };
 
-  @BuiltValueField(wireName: r'boardingRecordedAt')
-  DateTime get boardingRecordedAt;
+  @BuiltValueField(wireName: r'rideDeductedAt')
+  DateTime get rideDeductedAt;
 
   @BuiltValueField(wireName: r'tripCompletedAt')
   DateTime get tripCompletedAt;
@@ -81,9 +81,9 @@ class _$ReservationDetailReceiptSerializer
       object.plan,
       specifiedType: const FullType(ReservationDetailReceiptPlanEnum),
     );
-    yield r'boardingRecordedAt';
+    yield r'rideDeductedAt';
     yield serializers.serialize(
-      object.boardingRecordedAt,
+      object.rideDeductedAt,
       specifiedType: const FullType(DateTime),
     );
     yield r'tripCompletedAt';
@@ -140,12 +140,12 @@ class _$ReservationDetailReceiptSerializer
           ) as ReservationDetailReceiptPlanEnum;
           result.plan = valueDes;
           break;
-        case r'boardingRecordedAt':
+        case r'rideDeductedAt':
           final valueDes = serializers.deserialize(
             value,
             specifiedType: const FullType(DateTime),
           ) as DateTime;
-          result.boardingRecordedAt = valueDes;
+          result.rideDeductedAt = valueDes;
           break;
         case r'tripCompletedAt':
           final valueDes = serializers.deserialize(
