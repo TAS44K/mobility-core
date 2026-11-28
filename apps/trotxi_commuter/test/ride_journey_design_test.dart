@@ -336,8 +336,8 @@ void main() {
         };
         if (output.isNotEmpty) {
           await (FontLoader(
-            'Inter',
-          )..addFont(rootBundle.load('assets/fonts/Inter.ttf'))).load();
+            'Poppins',
+          )..addFont(rootBundle.load('assets/fonts/Poppins-Regular.ttf'))).load();
           await (FontLoader('MaterialIcons')
                 ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf')))
               .load();
@@ -447,8 +447,8 @@ void main() {
           const output = String.fromEnvironment('JOURNEY_OUTPUT');
           if (output.isNotEmpty && scale == 1) {
             await (FontLoader(
-              'Inter',
-            )..addFont(rootBundle.load('assets/fonts/Inter.ttf'))).load();
+              'Poppins',
+            )..addFont(rootBundle.load('assets/fonts/Poppins-Regular.ttf'))).load();
             await open(tester, content, dark: dark);
             await expectLater(
               find.byKey(const ValueKey('journey-render')),

@@ -19,6 +19,7 @@ class AppPageHeading extends StatelessWidget {
       Text(
         title,
         style: AppTypography.heading2.copyWith(
+          fontSize: 22,
           color: context.appColors.textPrimary,
         ),
       ),
@@ -49,7 +50,7 @@ class AppSurface extends StatelessWidget {
     decoration: BoxDecoration(
       color: context.appColors.surfaceElevated,
       border: Border.all(color: context.appColors.borderSubtle),
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(16),
     ),
     child: child,
   );
@@ -63,7 +64,7 @@ class AppSettingsGroup extends StatelessWidget {
   Widget build(BuildContext context) => Material(
     color: context.appColors.surfaceElevated,
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(16),
       side: BorderSide(color: context.appColors.borderSubtle),
     ),
     clipBehavior: Clip.antiAlias,
@@ -102,12 +103,12 @@ class AppSettingsRow extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Row(
             children: [
               Icon(
                 icon,
-                size: 22,
+                size: 20,
                 color: destructive ? colors.error : colors.actionSecondary,
               ),
               const SizedBox(width: 14),
@@ -118,6 +119,7 @@ class AppSettingsRow extends StatelessWidget {
                     Text(
                       title,
                       style: AppTypography.label.copyWith(
+                        fontSize: 13,
                         color: destructive ? colors.error : colors.textPrimary,
                       ),
                     ),
@@ -126,6 +128,7 @@ class AppSettingsRow extends StatelessWidget {
                       Text(
                         subtitle!,
                         style: AppTypography.caption.copyWith(
+                          fontSize: 11,
                           color: colors.textSecondary,
                         ),
                       ),
