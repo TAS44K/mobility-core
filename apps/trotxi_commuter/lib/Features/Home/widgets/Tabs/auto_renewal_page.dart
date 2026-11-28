@@ -8,9 +8,10 @@ import 'package:trotxi_commuter/core/config/theme/app_typography.dart';
 import 'package:trotxi_commuter/core/utils/money_format.dart';
 
 class AutoRenewalPage extends StatefulWidget {
-  const AutoRenewalPage({super.key, required this.client});
+  const AutoRenewalPage({super.key, required this.client, this.onChanged});
 
   final CommuterApi client;
+  final VoidCallback? onChanged;
 
   @override
   State<AutoRenewalPage> createState() => _AutoRenewalPageState();
@@ -109,7 +110,10 @@ class _AutoRenewalPageState extends State<AutoRenewalPage> {
     try {
       final result = await widget.client.setAutoRenewal(enabling);
       widget.client.ensureSession(generation);
-      if (mounted) setState(() => _renewal = result);
+      if (mounted) {
+        setState(() => _renewal = result);
+        widget.onChanged?.call();
+      }
     } catch (error) {
       if (mounted && generation == widget.client.sessionGeneration) {
         await _load();
@@ -148,6 +152,7 @@ class _AutoRenewalPageState extends State<AutoRenewalPage> {
     try {
       await widget.client.removeAutoRenewalCard();
       widget.client.ensureSession(generation);
+      if (mounted) widget.onChanged?.call();
       await _load();
     } catch (error) {
       if (mounted && generation == widget.client.sessionGeneration) {
