@@ -47,4 +47,36 @@ void main() {
     );
     expect(darkLogo.fit, BoxFit.contain);
   });
+  for (final reducedMotion in [false, true]) {
+    testWidgets('welcome van enters once, reduced motion=$reducedMotion', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: MediaQuery(
+            data: MediaQueryData(disableAnimations: reducedMotion),
+            child: const SplashView(welcome: true),
+          ),
+        ),
+      );
+      final van = find.byKey(const ValueKey('splash-vehicle-light'));
+      final initial = tester.getTopLeft(van);
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+      await tester.pump(const Duration(milliseconds: 500));
+      final middle = tester.getTopLeft(van);
+      await tester.pump(const Duration(milliseconds: 600));
+      final end = tester.getTopLeft(van);
+      if (reducedMotion) {
+        expect(middle, initial);
+        expect(end, initial);
+      } else {
+        expect(middle.dx, greaterThan(initial.dx));
+        expect(end.dx, greaterThan(middle.dx));
+      }
+      await tester.pump(const Duration(seconds: 3));
+      expect(tester.getTopLeft(van), end);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

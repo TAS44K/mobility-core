@@ -40,6 +40,7 @@ class LaunchTests(unittest.TestCase):
             for app, bundle in launch.APPS.items():
                 config = launch.load(output / app / "production.json")
                 native = launch.load(output / app / "google-services.json")
+                self.assertEqual(config["PUBLIC_SITE_URL"], values["publicSiteOrigin"])
                 self.assertEqual(config["FIREBASE_IOS_BUNDLE_ID"], bundle)
                 self.assertEqual(config["FIREBASE_PROJECT_ID"], native["project_info"]["project_id"])
                 self.assertEqual(config["FIREBASE_ANDROID_APP_ID"], native["client"][0]["client_info"]["mobilesdk_app_id"])

@@ -9,7 +9,12 @@ import 'package:trotxi_commuter/core/config/layout/responsive_layout.dart';
 /// Responsive illustrated startup view. Navigation remains owned by the
 /// application stage in [MaterialApp].
 class SplashView extends StatelessWidget {
-  const SplashView({super.key});
+  const SplashView({super.key, this.welcome = false, this.notice});
+
+  /// Signed-out entry uses the same artwork with account actions supplied by
+  /// its Scaffold. Only real session restoration displays loading progress.
+  final bool welcome;
+  final Widget? notice;
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +74,11 @@ class SplashView extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                SizedBox(height: config.topGap),
+                                SizedBox(
+                                  height: welcome
+                                      ? math.min(config.topGap, 32)
+                                      : config.topGap,
+                                ),
                                 _SplashLogo(
                                   width: config.logoWidth,
                                   height: config.logoHeight,
@@ -103,19 +112,20 @@ class SplashView extends StatelessWidget {
                                     child: SizedBox(
                                       width: config.vehicleWidth,
                                       height: config.vehicleHeight,
-                                      child: Image.asset(
-                                        Appvectors.lightvan,
-                                        key: ValueKey(
-                                          'splash-vehicle-${brightness.name}',
-                                        ),
-                                        fit: BoxFit.contain,
+                                      child: _SplashVehicle(
+                                        animate: welcome,
+                                        brightness: brightness,
                                       ),
                                     ),
                                   ),
                                 ),
                                 SizedBox(height: config.vehicleTextGap),
-                                _SplashLoadingStatus(config: config),
-                                SizedBox(height: config.bottomGap),
+                                if (!welcome)
+                                  _SplashLoadingStatus(config: config),
+                                ?notice,
+                                SizedBox(
+                                  height: welcome ? 16 : config.bottomGap,
+                                ),
                               ],
                             ),
                           ),
@@ -146,6 +156,36 @@ class SplashView extends StatelessWidget {
             ? Appvectors.splashTabletLandscapeDark
             : Appvectors.splashTabletLandscapeLight,
     };
+  }
+}
+
+class _SplashVehicle extends StatelessWidget {
+  const _SplashVehicle({required this.animate, required this.brightness});
+
+  final bool animate;
+  final Brightness brightness;
+
+  @override
+  Widget build(BuildContext context) {
+    final image = Image.asset(
+      Appvectors.lightvan,
+      key: ValueKey('splash-vehicle-${brightness.name}'),
+      fit: BoxFit.contain,
+    );
+    if (!animate || MediaQuery.disableAnimationsOf(context)) return image;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 1100),
+      curve: Curves.easeOutCubic,
+      child: image,
+      builder: (context, value, child) => Opacity(
+        opacity: value,
+        child: Transform.translate(
+          offset: Offset(-24 * (1 - value), 0),
+          child: child,
+        ),
+      ),
+    );
   }
 }
 

@@ -95,9 +95,12 @@ void main() {
           home: OnBoardPage(client: f.api),
         ),
       );
-      await tester.scrollUntilVisible(find.text('Scheduled journeys'), 200);
-      expectReadableText(tester, 'Scheduled journeys');
-      expectReadableText(tester, 'Simple commute plans');
+      await tester.scrollUntilVisible(
+        find.text('Move smart, live better.'),
+        200,
+      );
+      expectReadableText(tester, 'Move smart, live better.');
+      expectReadableText(tester, 'Your smart commuter platform.');
       final button = tester.element(
         find.widgetWithText(FilledButton, 'Create account'),
       );
