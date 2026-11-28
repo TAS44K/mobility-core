@@ -111,12 +111,22 @@ class _CommuteCalendarPageState extends State<CommuteCalendarPage> {
     _load();
   }
 
+  void _replaceReservation(wire.Reservation row) {
+    if (!mounted || _session != widget.client.sessionGeneration) return;
+    setState(
+      () => _rows = List.unmodifiable(
+        _rows.map((previous) => previous.id == row.id ? row : previous),
+      ),
+    );
+  }
+
   void _openReport() => Navigator.of(context).push<void>(
     MaterialPageRoute(
       builder: (_) => CommuteReportPage(
         client: widget.client,
         month: _month,
         reservations: _rows,
+        onReservationChanged: _replaceReservation,
       ),
     ),
   );
@@ -171,7 +181,7 @@ class _CommuteCalendarPageState extends State<CommuteCalendarPage> {
               _calendar(context),
               const SizedBox(height: 16),
               Text(
-                'A dot marks a day with recorded journeys. Empty days do not indicate leave or a service cancellation.',
+                'A dot marks recorded journeys. Empty days are not leave days or service cancellations.',
                 style: AppTypography.caption.copyWith(color: c.textSecondary),
               ),
               const SizedBox(height: 24),
@@ -191,7 +201,11 @@ class _CommuteCalendarPageState extends State<CommuteCalendarPage> {
               for (final row in dayRows)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
-                  child: _JourneyActivityRow(client: widget.client, row: row),
+                  child: _JourneyActivityRow(
+                    client: widget.client,
+                    row: row,
+                    onChanged: _replaceReservation,
+                  ),
                 ),
               const SizedBox(height: 20),
               if (!_loading && _error == null) ...[
@@ -235,7 +249,7 @@ class _CommuteCalendarPageState extends State<CommuteCalendarPage> {
     final cells = ((offset + days) / 7).ceil() * 7;
     final scaler = MediaQuery.textScalerOf(context);
     final cellWidth = math.max(44.0, scaler.scale(14) * 2.2 + 12);
-    final cellHeight = math.max(52.0, scaler.scale(20) + 12);
+    final cellHeight = math.max(44.0, scaler.scale(20) + 12);
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(
         scrollDirection: Axis.horizontal,
@@ -336,16 +350,36 @@ class _CommuteCalendarPageState extends State<CommuteCalendarPage> {
   }
 }
 
-class CommuteReportPage extends StatelessWidget {
+class CommuteReportPage extends StatefulWidget {
   CommuteReportPage({
     super.key,
     required this.client,
     required this.month,
     required List<wire.Reservation> reservations,
+    this.onReservationChanged,
   }) : reservations = List.unmodifiable(reservations);
   final CommuterApi client;
   final DateTime month;
   final List<wire.Reservation> reservations;
+  final ValueChanged<wire.Reservation>? onReservationChanged;
+
+  @override
+  State<CommuteReportPage> createState() => _CommuteReportPageState();
+}
+
+class _CommuteReportPageState extends State<CommuteReportPage> {
+  late List<wire.Reservation> reservations = widget.reservations;
+  late final int _session = widget.client.sessionGeneration;
+
+  void _replaceReservation(wire.Reservation row) {
+    if (!mounted || _session != widget.client.sessionGeneration) return;
+    setState(
+      () => reservations = List.unmodifiable(
+        reservations.map((previous) => previous.id == row.id ? row : previous),
+      ),
+    );
+    widget.onReservationChanged?.call(row);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -358,7 +392,9 @@ class CommuteReportPage extends StatelessWidget {
     final rows = reservations.toList()
       ..sort((a, b) => b.travelDate.compareTo(a.travelDate));
     return Scaffold(
-      appBar: AppBar(title: Text('${DateFormat('MMMM').format(month)} report')),
+      appBar: AppBar(
+        title: Text('${DateFormat('MMMM').format(widget.month)} report'),
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
@@ -367,7 +403,7 @@ class CommuteReportPage extends StatelessWidget {
             children: [
               AppPageHeading(
                 title: 'Monthly outcomes',
-                subtitle: DateFormat('MMMM yyyy').format(month),
+                subtitle: DateFormat('MMMM yyyy').format(widget.month),
               ),
               const SizedBox(height: 20),
               if (rows.isEmpty)
@@ -429,7 +465,11 @@ class CommuteReportPage extends StatelessWidget {
               for (final row in rows)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
-                  child: _JourneyActivityRow(client: client, row: row),
+                  child: _JourneyActivityRow(
+                    client: widget.client,
+                    row: row,
+                    onChanged: _replaceReservation,
+                  ),
                 ),
             ],
           ),
@@ -440,9 +480,14 @@ class CommuteReportPage extends StatelessWidget {
 }
 
 class _JourneyActivityRow extends StatelessWidget {
-  const _JourneyActivityRow({required this.client, required this.row});
+  const _JourneyActivityRow({
+    required this.client,
+    required this.row,
+    this.onChanged,
+  });
   final CommuterApi client;
   final wire.Reservation row;
+  final ValueChanged<wire.Reservation>? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -458,8 +503,12 @@ class _JourneyActivityRow extends StatelessWidget {
           subtitle: tripOutcomeLabel(outcome),
           onTap: () => Navigator.of(context).push<void>(
             MaterialPageRoute(
-              builder: (_) =>
-                  TripDetailsPage(client: client, reservationId: row.id),
+              builder: (_) => TripDetailsPage(
+                client: client,
+                reservationId: row.id,
+                onReservationChanged: onChanged,
+                initialReservation: row,
+              ),
             ),
           ),
         ),

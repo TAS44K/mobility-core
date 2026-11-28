@@ -150,6 +150,8 @@ class _ReservationTripsTabState extends State<ReservationTripsTab> {
         builder: (context) => TripDetailsPage(
           client: widget.client,
           reservationId: reservation.id,
+          onReservationChanged: (_) => _load(),
+          initialReservation: reservation,
         ),
       ),
     );
