@@ -3,7 +3,6 @@ import 'package:trotxi_commuter/core/api/commuter_api.dart';
 import 'package:trotxi_commuter/core/config/theme/app_colors.dart';
 import 'package:trotxi_commuter/core/config/theme/app_typography.dart';
 import 'package:trotxi_commuter/core/config/theme/app_vectors.dart';
-import 'package:trotxi_commuter/core/widgets/commute_illustration.dart';
 import 'package:trotxi_commuter/core/widgets/public_information_links.dart';
 import 'phone_password_page.dart';
 
@@ -41,7 +40,7 @@ class OnBoardPage extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 28),
-                      const CommuteIllustration(),
+                      const _WelcomeSplashArtwork(),
                       const SizedBox(height: 28),
                       Text(
                         'Make room for\nbetter mornings.',
@@ -112,6 +111,45 @@ class OnBoardPage extends StatelessWidget {
                       const PublicInformationLinks(),
                     ],
                   ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The original Trotxi vehicle and Ghana landmark splash artwork, presented
+/// above the current account actions rather than as a timed loading screen.
+class _WelcomeSplashArtwork extends StatelessWidget {
+  const _WelcomeSplashArtwork();
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return ExcludeSemantics(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(28),
+        child: AspectRatio(
+          aspectRatio: 1.65,
+          child: LayoutBuilder(
+            builder: (context, constraints) => Stack(
+              fit: StackFit.expand,
+              children: [
+                Image.asset(
+                  dark
+                      ? Appvectors.splashTabletLandscapeDark
+                      : Appvectors.splashTabletLandscapeLight,
+                  fit: BoxFit.cover,
+                  alignment: Alignment.bottomCenter,
+                ),
+                Positioned(
+                  left: constraints.maxWidth * .18,
+                  right: constraints.maxWidth * .18,
+                  bottom: constraints.maxHeight * .035,
+                  child: Image.asset(Appvectors.lightvan, fit: BoxFit.contain),
                 ),
               ],
             ),
