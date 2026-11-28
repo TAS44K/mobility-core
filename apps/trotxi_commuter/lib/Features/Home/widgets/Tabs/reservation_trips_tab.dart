@@ -113,10 +113,9 @@ class _ReservationTripsTabState extends State<ReservationTripsTab> {
 
       if (!mounted || revision != _loadRevision) return;
       setState(() {
-        if (_nextDetail?.reservation.id !=
-            (upcoming.isEmpty ? null : upcoming.first.id)) {
-          _nextDetail = null;
-        }
+        // A fresh list may change allocation or status for the same id.
+        // Never keep old stops/departure after accepting that new identity.
+        _nextDetail = null;
         _upcoming = upcoming;
         _history = history;
         _loading = false;

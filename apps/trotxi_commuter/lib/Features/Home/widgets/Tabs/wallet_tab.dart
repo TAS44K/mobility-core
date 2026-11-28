@@ -112,6 +112,19 @@ class _WalletTabState extends State<WalletTab> {
     if (mounted) await _load();
   }
 
+  Future<void> _openAutoRenewal() async {
+    var changed = false;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => AutoRenewalPage(
+          client: widget.client,
+          onChanged: () => changed = true,
+        ),
+      ),
+    );
+    if (mounted && changed) await _load();
+  }
+
   Future<void> _openPause() async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(builder: (_) => PlanPausePage(client: widget.client)),
@@ -231,7 +244,7 @@ class _WalletTabState extends State<WalletTab> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Eligible credits are applied automatically.',
+                  'Choose credit when requesting your next plan.',
                   style: AppTypography.caption.copyWith(
                     fontSize: 11,
                     color: c.textSecondary,
@@ -287,11 +300,7 @@ class _WalletTabState extends State<WalletTab> {
             coverage?.renewalMode == MembershipCoverageRenewalModeEnum.automatic
             ? 'Automatic renewal'
             : 'Manual renewal',
-        onTap: () => Navigator.of(context).push<void>(
-          MaterialPageRoute(
-            builder: (_) => AutoRenewalPage(client: widget.client),
-          ),
-        ),
+        onTap: _openAutoRenewal,
       ),
       if (_purchases.isNotEmpty) ...[
         const SizedBox(height: 24),
