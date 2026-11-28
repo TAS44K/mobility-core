@@ -9,6 +9,7 @@ import 'package:trotxi_commuter/core/config/theme/app_colors.dart';
 import 'package:trotxi_commuter/core/config/theme/app_typography.dart';
 import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'notifications_inbox_page.dart';
+import '../Trips/commute_calendar_page.dart';
 
 enum _TripsSegment { upcoming, history }
 
@@ -234,7 +235,19 @@ class _ReservationTripsTabState extends State<ReservationTripsTab> {
       header,
       const SizedBox(height: 20),
       segmentedTabs,
-      const SizedBox(height: 24),
+      Align(
+        alignment: Alignment.centerRight,
+        child: TextButton.icon(
+          onPressed: () => Navigator.of(context).push<void>(
+            MaterialPageRoute(
+              builder: (_) => CommuteCalendarPage(client: widget.client),
+            ),
+          ),
+          icon: const Icon(Icons.calendar_month_outlined, size: 18),
+          label: const Text('Commute calendar'),
+        ),
+      ),
+      const SizedBox(height: 12),
       ..._segment == _TripsSegment.upcoming
           ? _buildUpcomingSection(context)
           : _buildHistorySection(context),
