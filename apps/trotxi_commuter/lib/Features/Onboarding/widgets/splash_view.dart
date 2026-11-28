@@ -114,6 +114,12 @@ class SplashView extends StatelessWidget {
                                       child: _SplashVehicle(
                                         animate: welcome,
                                         brightness: brightness,
+                                        roadWidth: math.max(
+                                          config.vehicleWidth,
+                                          safeConstraints.maxWidth -
+                                              config.horizontalPadding * 2,
+                                        ),
+                                        vehicleWidth: config.vehicleWidth,
                                       ),
                                     ),
                                   ),
@@ -159,10 +165,17 @@ class SplashView extends StatelessWidget {
 }
 
 class _SplashVehicle extends StatelessWidget {
-  const _SplashVehicle({required this.animate, required this.brightness});
+  const _SplashVehicle({
+    required this.animate,
+    required this.brightness,
+    required this.roadWidth,
+    required this.vehicleWidth,
+  });
 
   final bool animate;
   final Brightness brightness;
+  final double roadWidth;
+  final double vehicleWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -174,16 +187,22 @@ class _SplashVehicle extends StatelessWidget {
     if (!animate || MediaQuery.disableAnimationsOf(context)) return image;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 1100),
-      curve: Curves.easeOutCubic,
+      duration: const Duration(milliseconds: 3600),
       child: image,
-      builder: (context, value, child) => Opacity(
-        opacity: value,
-        child: Transform.translate(
-          offset: Offset(-24 * (1 - value), 0),
-          child: child,
-        ),
-      ),
+      builder: (context, progress, child) {
+        final travel = Curves.easeOutCubic.transform(progress);
+        final distance = (roadWidth + vehicleWidth) / 2;
+        // Keep the branded vehicle facing forward. A little road motion
+        // settles to zero as it parks; nothing keeps ticking afterwards.
+        final bounce = math.sin(progress * math.pi * 8) * .8 * (1 - progress);
+        return Opacity(
+          opacity: math.min(1, progress * 8),
+          child: Transform.translate(
+            offset: Offset(-distance * (1 - travel), bounce),
+            child: child,
+          ),
+        );
+      },
     );
   }
 }
