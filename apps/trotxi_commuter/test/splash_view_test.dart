@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trotxi_commuter/Features/Onboarding/widgets/splash_view.dart';
+import 'package:trotxi_commuter/Features/Onboarding/pages/onboard_page.dart';
+import 'replacement_fixture.dart';
 import 'package:trotxi_commuter/core/config/theme/app_theme.dart';
 
 void main() {
@@ -78,5 +80,53 @@ void main() {
       expect(tester.getTopLeft(van), end);
       expect(tester.takeException(), isNull);
     });
+  }
+  for (final landscape in [false, true]) {
+    testWidgets(
+      'welcome keeps tablet artwork with pinned actions, landscape=$landscape',
+      (tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = landscape
+            ? const Size(1024, 768)
+            : const Size(768, 1024);
+        addTearDown(tester.view.reset);
+        final f = Fixture();
+        addTearDown(f.api.dispose);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: OnBoardPage(client: f.api),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(
+            ValueKey(
+              landscape
+                  ? 'splash-layout-tabletLandscape-landscape'
+                  : 'splash-layout-tabletPortrait-portrait',
+            ),
+          ),
+          findsOneWidget,
+        );
+        final screenHeight = landscape ? 768 : 1024;
+        expect(
+          tester
+              .getBottomRight(
+                find.widgetWithText(FilledButton, 'Create account'),
+              )
+              .dy,
+          lessThan(screenHeight),
+        );
+        expect(
+          tester
+              .getBottomRight(find.widgetWithText(OutlinedButton, 'Sign in'))
+              .dy,
+          lessThan(screenHeight),
+        );
+        expect(tester.takeException(), isNull);
+        expect(f.requests, isEmpty);
+      },
+    );
   }
 }

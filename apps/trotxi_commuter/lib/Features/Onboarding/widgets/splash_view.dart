@@ -24,10 +24,9 @@ class SplashView extends StatelessWidget {
     return ColoredBox(
       color: colors.backgroundDefault,
       child: LayoutBuilder(
-        builder: (context, constraints) {
-          final layout = ResponsiveLayoutInfo.fromSize(
-            Size(constraints.maxWidth, constraints.maxHeight),
-          );
+        builder: (context, _) {
+          // The welcome footer reduces this body's height, not the device size.
+          final layout = ResponsiveLayoutInfo.of(context);
           final compactPhoneLandscape =
               layout.isPhone && layout.orientation == Orientation.landscape;
           final config = _SplashLayoutConfig.forDevice(
