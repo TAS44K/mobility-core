@@ -764,7 +764,6 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
                                   ),
                                 ],
                                 if (_step == _Step.signUp ||
-                                    _step == _Step.credentials ||
                                     _step == _Step.finish) ...[
                                   Text(
                                     'Your email is used for updates and account recovery.',
@@ -773,10 +772,11 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
                                       color: colors.textSecondary,
                                     ),
                                   ),
-                                  const PublicInformationLinks(
-                                    showDeletion: false,
-                                    showTerms: false,
-                                  ),
+                                  if (_step == _Step.signUp)
+                                    const PublicInformationLinks(
+                                      showDeletion: false,
+                                      showTerms: false,
+                                    ),
                                 ],
                               ],
                             ),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:trotxi_client/public_information.dart';
+import 'package:trotxi_commuter/core/config/theme/app_colors.dart';
+import 'package:trotxi_commuter/core/config/theme/app_typography.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 Future<bool> _openExternally(Uri uri) =>
@@ -41,9 +43,18 @@ class TermsAcceptance extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final textStyle = AppTypography.bodySmall.copyWith(
+      color: colors.textSecondary,
+    );
+    final accentStyle = textStyle.copyWith(
+      color: colors.actionSecondary,
+      fontWeight: FontWeight.w600,
+    );
     final linkStyle = TextButton.styleFrom(
-      padding: const EdgeInsets.symmetric(horizontal: 2),
-      minimumSize: const Size(44, 44),
+      alignment: Alignment.centerLeft,
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      minimumSize: const Size(48, 48),
       tapTargetSize: MaterialTapTargetSize.padded,
     );
     return Semantics(
@@ -52,7 +63,7 @@ class TermsAcceptance extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Checkbox(
                 value: accepted,
@@ -60,34 +71,44 @@ class TermsAcceptance extends StatelessWidget {
                 semanticLabel: 'Accept Terms and Conditions',
               ),
               Expanded(
-                child: Wrap(
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    const Text('I agree to the '),
-                    TextButton(
-                      style: linkStyle,
-                      onPressed: () =>
-                          _show(context, TrotxiPublicInformation.terms),
-                      child: const Text('Terms and Conditions'),
+                child: TextButton(
+                  style: linkStyle,
+                  onPressed: () =>
+                      _show(context, TrotxiPublicInformation.terms),
+                  child: Text.rich(
+                    TextSpan(
+                      text: 'I agree to the ',
+                      style: textStyle,
+                      children: [
+                        TextSpan(
+                          text: 'Terms and Conditions',
+                          style: accentStyle,
+                        ),
+                      ],
                     ),
-                  ],
+                    semanticsLabel:
+                        'I agree to the Terms and Conditions, opens in browser',
+                  ),
                 ),
               ),
             ],
           ),
           Padding(
             padding: const EdgeInsets.only(left: 48),
-            child: Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                const Text('Read how we use your information in the '),
-                TextButton(
-                  style: linkStyle,
-                  onPressed: () =>
-                      _show(context, TrotxiPublicInformation.privacy),
-                  child: const Text('Privacy Notice'),
+            child: TextButton(
+              style: linkStyle,
+              onPressed: () => _show(context, TrotxiPublicInformation.privacy),
+              child: Text.rich(
+                TextSpan(
+                  text: 'Read our ',
+                  style: textStyle,
+                  children: [
+                    TextSpan(text: 'Privacy Notice', style: accentStyle),
+                    const TextSpan(text: '.'),
+                  ],
                 ),
-              ],
+                semanticsLabel: 'Read our Privacy Notice, opens in browser',
+              ),
             ),
           ),
         ],

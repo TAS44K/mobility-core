@@ -129,7 +129,7 @@ void main() {
     await enter('Password', 'GoodPass123!');
     await enter('Confirm password', 'GoodPass123!');
     expect(find.text('Passwords match'), findsOneWidget);
-    expect(find.text('Terms and Conditions'), findsAtLeastNWidgets(1));
+    expect(find.text('I agree to the Terms and Conditions'), findsOneWidget);
     expect(tester.widget<FilledButton>(sendButton).onPressed, isNull);
     final termsCheckbox = find.byType(Checkbox);
     await tester.ensureVisible(termsCheckbox);
