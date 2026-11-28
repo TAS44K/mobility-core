@@ -143,7 +143,7 @@ class _CreditHistoryPageState extends State<CreditHistoryPage> {
             ),
             const SizedBox(height: 12),
             const Text(
-              'Eligible Ride Credits are applied automatically when you review a payment. No redemption action is needed.',
+              'Select “Use my ride credit” when requesting your next plan. Your offer shows the eligible credit before you pay.',
             ),
           ],
         ),
@@ -183,7 +183,7 @@ class _CreditHistoryPageState extends State<CreditHistoryPage> {
                       ),
                       const SizedBox(height: 8),
                       const Text(
-                        'Applied automatically to eligible payments.',
+                        'Available for eligible plan payments.',
                         style: AppTypography.bodySmall,
                       ),
                       if ((_membership?.entitlements.heldCredit.amountMinor ??

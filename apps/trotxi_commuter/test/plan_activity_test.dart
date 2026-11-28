@@ -280,7 +280,8 @@ void main() {
       expect(f.requests.last.queryParameters['limit'], 25);
       await _tap(tester, 'Unused rides converted');
       expect(find.text('one'), findsOneWidget);
-      expect(find.textContaining('No redemption action'), findsOneWidget);
+      expect(find.textContaining('Use my ride credit'), findsOneWidget);
+      expect(find.textContaining('No redemption action'), findsNothing);
       expect(f.requests.where((r) => r.method != 'GET'), isEmpty);
     },
   );
