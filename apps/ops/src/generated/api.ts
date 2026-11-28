@@ -4891,6 +4891,17 @@ export interface components {
         /** Format: date-time */
         ratedAt: string;
       } | null;
+      receipt?: {
+        reference: string;
+        /** @enum {string} */
+        plan: 'weekly' | 'biweekly' | 'monthly' | 'annual';
+        /** Format: date-time */
+        boardingRecordedAt: string;
+        /** Format: date-time */
+        tripCompletedAt: string;
+        ridesUsed: number;
+        ridesRemainingAfter: number;
+      } | null;
       /** @description Current corridor name; the reservation does not snapshot route renames. */
       route: {
         id: string;

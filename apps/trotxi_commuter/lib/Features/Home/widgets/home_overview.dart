@@ -115,13 +115,13 @@ class HomePlanSummary extends ConsumerWidget {
           child: Row(
             children: [
               CircleAvatar(
-                radius: 15,
+                radius: 11,
                 backgroundColor: colors.backgroundSubtle,
                 child: Icon(
                   active && !blocked
                       ? Icons.check_rounded
                       : Icons.directions_bus_outlined,
-                  size: 18,
+                  size: 14,
                   color: colors.actionSecondary,
                 ),
               ),
@@ -133,7 +133,8 @@ class HomePlanSummary extends ConsumerWidget {
                     Text(
                       title,
                       style: AppTypography.label.copyWith(
-                        fontSize: 13,
+                        fontFamily: 'Poppins',
+                        fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -141,6 +142,8 @@ class HomePlanSummary extends ConsumerWidget {
                     Text(
                       subtitle,
                       style: AppTypography.caption.copyWith(
+                        fontFamily: 'Poppins',
+                        fontSize: 10,
                         color: colors.textSecondary,
                       ),
                     ),
@@ -148,12 +151,17 @@ class HomePlanSummary extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: 6),
-              Icon(
-                value.hasError
-                    ? Icons.refresh_rounded
-                    : Icons.chevron_right_rounded,
-                color: colors.actionSecondary,
-                size: 20,
+              Flexible(
+                child: Text(
+                  value.hasError ? 'Retry' : 'View plan',
+                  textAlign: TextAlign.right,
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 10,
+                    color: colors.actionSecondary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
             ],
           ),

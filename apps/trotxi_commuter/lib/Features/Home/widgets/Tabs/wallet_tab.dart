@@ -6,6 +6,8 @@ import 'package:trotxi_commuter/Features/Home/widgets/Tabs/auto_renewal_page.dar
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/checkout_page.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/notifications_inbox_page.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/standby_page.dart';
+import 'package:trotxi_commuter/Features/Home/widgets/Tabs/plan_pause_page.dart';
+import 'package:trotxi_commuter/Features/Home/widgets/Tabs/credit_history_page.dart';
 import 'package:trotxi_commuter/core/api/commuter_api.dart';
 import 'package:trotxi_commuter/core/config/layout/responsive_layout.dart';
 import 'package:trotxi_commuter/core/config/theme/app_colors.dart';
@@ -113,6 +115,13 @@ class _WalletTabState extends State<WalletTab> {
     if (mounted) await _load();
   }
 
+  Future<void> _openPause() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => PlanPausePage(client: widget.client)),
+    );
+    if (mounted) await _load();
+  }
+
   @override
   Widget build(BuildContext context) {
     final layout = ResponsiveLayoutInfo.of(context);
@@ -200,6 +209,19 @@ class _WalletTabState extends State<WalletTab> {
       ),
       const SizedBox(height: 12),
       _PlanUsageCard(membership: membership),
+      const SizedBox(height: 8),
+      _PlanAction(
+        title: 'Ride Credit history',
+        subtitle: 'See where credit came from and how it was used',
+        onTap: () async {
+          await Navigator.of(context).push<void>(
+            MaterialPageRoute(
+              builder: (_) => CreditHistoryPage(client: widget.client),
+            ),
+          );
+          if (mounted) await _load();
+        },
+      ),
       const SizedBox(height: 24),
       Text(
         'Manage',
@@ -235,6 +257,14 @@ class _WalletTabState extends State<WalletTab> {
         subtitle: 'Manage payments and receipts',
         onTap: _openPayments,
       ),
+      if (coverage != null) ...[
+        const SizedBox(height: 8),
+        _PlanAction(
+          title: 'Pause & resume',
+          subtitle: 'Plan a break while preserving unused rides',
+          onTap: _openPause,
+        ),
+      ],
     ];
   }
 }

@@ -442,6 +442,84 @@ class CommuterDataClient {
               extra: extra)))
           .data;
 
+  Future<PersonalPause?> personalPause() async {
+    final value =
+        (await _read((extra) => client.getRiderOwnApi().getPersonalPause(
+                  xTrotxiClient: metadata.app,
+                  xTrotxiBuild: metadata.build,
+                  xTrotxiPlatform: metadata.platform,
+                  extra: extra,
+                )))
+            .data;
+    // OpenAPI generates the nullable response as a separate model.
+    return value == null
+        ? null
+        : PersonalPause((b) => b
+          ..id = value.id
+          ..startDate = value.startDate
+          ..resumeDate = value.resumeDate
+          ..status = PersonalPauseStatusEnum.valueOf(value.status.name)
+          ..projectedEndsAt = value.projectedEndsAt
+          ..extensionApplied = value.extensionApplied);
+  }
+
+  Future<PersonalPausePreview> previewPause(Date start, Date resume) async =>
+      (await _read((extra) => client.getRiderOwnApi().previewPersonalPause(
+                xTrotxiClient: metadata.app,
+                xTrotxiBuild: metadata.build,
+                xTrotxiPlatform: metadata.platform,
+                personalPauseInput: PersonalPauseInput((b) => b
+                  ..startDate = start
+                  ..resumeDate = resume),
+                extra: extra,
+              )))
+          .data;
+
+  Future<PersonalPause> createPause(Date start, Date resume) async =>
+      (await _command(
+        'createPersonalPause',
+        [start.toString(), resume.toString()],
+        (key, extra) => client.getRiderOwnApi().createPersonalPause(
+              idempotencyKey: key,
+              xTrotxiClient: metadata.app,
+              xTrotxiBuild: metadata.build,
+              xTrotxiPlatform: metadata.platform,
+              personalPauseInput: PersonalPauseInput((b) => b
+                ..startDate = start
+                ..resumeDate = resume),
+              extra: extra,
+            ),
+      ))
+          .data;
+
+  Future<PersonalPause> resumePause(String id, Date resume) async =>
+      (await _command(
+        'resumePersonalPause',
+        [id, resume.toString()],
+        (key, extra) => client.getRiderOwnApi().resumePersonalPause(
+              id: id,
+              idempotencyKey: key,
+              xTrotxiClient: metadata.app,
+              xTrotxiBuild: metadata.build,
+              xTrotxiPlatform: metadata.platform,
+              personalResumeInput:
+                  PersonalResumeInput((b) => b..resumeDate = resume),
+              extra: extra,
+            ),
+      ))
+          .data;
+
+  Future<CreditEntryPage> creditHistory({String? cursor}) => _read(
+        (extra) => client.getRiderOwnApi().listCreditEntries(
+              xTrotxiClient: metadata.app,
+              xTrotxiBuild: metadata.build,
+              xTrotxiPlatform: metadata.platform,
+              cursor: cursor,
+              limit: 25,
+              extra: extra,
+            ),
+      );
+
   Future<AutoRenewal> autoRenewal() async =>
       (await _read((extra) => client.getRiderOwnApi().getAutoRenewal(
               xTrotxiClient: metadata.app,

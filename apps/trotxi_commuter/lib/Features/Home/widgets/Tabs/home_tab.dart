@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trotxi_client/trotxi_client.dart' as wire;
 import 'package:trotxi_commuter/core/api/commuter_api.dart';
@@ -17,6 +16,8 @@ import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import '../Trips/ride_rating_card.dart';
 import '../Trips/ride_journey_cards.dart';
 import '../Trips/confirm_ride_page.dart';
+import '../Trips/home_journey_card.dart';
+import '../Trips/trip_receipt_page.dart';
 import 'trip_tracking_page.dart';
 import 'pass_tab.dart';
 
@@ -164,6 +165,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    widget.client.membershipRevision.addListener(_membershipChanged);
     WidgetsBinding.instance.addObserver(this);
     _foreground =
         WidgetsBinding.instance.lifecycleState == null ||
@@ -201,6 +203,12 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
     );
   }
 
+  void _membershipChanged() {
+    if (!mounted) return;
+    _lastPassiveRefresh = DateTime.now();
+    refreshHomeOverview(ref, widget.client);
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     final wasForeground = _foreground;
@@ -212,6 +220,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    widget.client.membershipRevision.removeListener(_membershipChanged);
     _statusRefresh?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
@@ -478,6 +487,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
       RideReserved() => 'Your journey is confirmed for this departure.',
       RideBoarded() => 'You are on your way.',
       RideCompleted() => 'Your commute is complete.',
+      RidePending() => 'Review and confirm your next journey.',
       _ => 'Your commute at a glance.',
     };
 
@@ -499,7 +509,8 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.heading1.copyWith(
-                    fontSize: 22,
+                    fontFamily: 'Poppins',
+                    fontSize: 20,
                     letterSpacing: -.4,
                     color: colors.textPrimary,
                   ),
@@ -507,7 +518,8 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                 const SizedBox(height: 4),
                 Text(
                   subtitle,
-                  style: AppTypography.bodySmall.copyWith(
+                  style: AppTypography.caption.copyWith(
+                    fontFamily: 'Poppins',
                     color: colors.textSecondary,
                   ),
                 ),
@@ -805,163 +817,19 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
     wire.ReservationDetail? detail, {
     bool seatAllocated = true,
   }) {
-    final colors = context.appColors;
-    final departure = detail?.trip?.scheduledAt;
-    final etaLabel = etaPhase.eta == null
-        ? 'Confirmed'
-        : '${etaPhase.eta!.inMinutes} mins away';
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: colors.surfaceStrong,
-        borderRadius: BorderRadius.circular(24),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final title = Text(
-                'Your journey is confirmed',
-                style: TextStyle(
-                  color: colors.onSurfaceStrong,
-                  fontSize: 17,
-                  fontFamily: AppTypography.fontFamily,
-                  fontWeight: FontWeight.w600,
-                  height: 1.2,
-                ),
-              );
-              if (constraints.maxWidth < 280 ||
-                  MediaQuery.textScalerOf(context).scale(17) > 24) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    title,
-                    const SizedBox(height: 8),
-                    _buildEtaChip(etaLabel),
-                  ],
-                );
-              }
-              return Row(
-                children: [
-                  Expanded(child: title),
-                  const SizedBox(width: 12),
-                  _buildEtaChip(etaLabel),
-                ],
-              );
-            },
-          ),
-          if (departure != null) ...[
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 12,
-              runSpacing: 4,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(
-                  'Departs ${DateFormat('h:mm a').format(departure.toUtc())}',
-                  style: AppTypography.title.copyWith(
-                    color: colors.onSurfaceStrong,
-                  ),
-                ),
-                Text(
-                  DateFormat('EEE, d MMM').format(departure.toUtc()),
-                  style: AppTypography.caption.copyWith(
-                    color: colors.onSurfaceStrong.withValues(alpha: .8),
-                  ),
-                ),
-              ],
-            ),
-          ],
-          if (detail?.route?.name case final name?) ...[
-            const SizedBox(height: 12),
-            Text(
-              name,
-              style: AppTypography.title.copyWith(
-                fontSize: 16,
-                color: colors.onSurfaceStrong,
+    return HomeJourneyCard(
+      confirmed: true,
+      detail: detail,
+      seatAllocated: seatAllocated,
+      onAction: detail == null
+          ? _onShowBoardingPass
+          : () => _openRidePage(
+              PassTab(
+                client: widget.client,
+                initialReservationId: detail.reservation.id,
               ),
+              refreshOnReturn: false,
             ),
-          ],
-          if (detail?.pickupStop != null || detail?.dropoffStop != null) ...[
-            const SizedBox(height: 6),
-            for (final stop in [detail?.pickupStop, detail?.dropoffStop])
-              if (stop != null)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 3),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.radio_button_checked,
-                        size: 14,
-                        color: colors.onSurfaceStrong,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          stop.name,
-                          style: AppTypography.body.copyWith(
-                            fontSize: 13,
-                            color: colors.onSurfaceStrong,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-          ],
-          if (etaPhase.isEstimated && etaPhase.eta != null) ...[
-            const SizedBox(height: 8),
-            Text(
-              'Live location is unavailable. Arrival time is estimated.',
-              style: TextStyle(
-                color: colors.onSurfaceStrong.withValues(alpha: 0.85),
-                fontSize: 12,
-                fontFamily: AppTypography.fontFamily,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
-          const SizedBox(height: 16),
-          if (!seatAllocated)
-            const Text(
-              'Your journey is confirmed. Your boarding pass is ready; bus details will follow.',
-            ),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              onPressed: detail == null
-                  ? _onShowBoardingPass
-                  : () => _openRidePage(
-                      PassTab(
-                        client: widget.client,
-                        initialReservationId: detail.reservation.id,
-                      ),
-                      refreshOnReturn: false,
-                    ),
-              style: FilledButton.styleFrom(
-                backgroundColor: colors.actionPrimaryDefault,
-                foregroundColor: colors.actionOnPrimary,
-                padding: const EdgeInsets.symmetric(
-                  vertical: 14,
-                  horizontal: 12,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-              ),
-              icon: const Icon(Icons.qr_code_2_rounded, size: 20),
-              label: const Text(
-                'Show boarding pass',
-                textAlign: TextAlign.center,
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 
@@ -1015,47 +883,11 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
     String reservationId,
     wire.ReservationDetail? detail,
   ) {
-    final c = context.appColors;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: c.surfaceStrong,
-        borderRadius: BorderRadius.circular(24),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (detail != null)
-            Text(
-              DateFormat(
-                'EEE, d MMM',
-              ).format(detail.reservation.travelDate.toDateTime()),
-              style: AppTypography.caption.copyWith(
-                color: c.onSurfaceStrong.withValues(alpha: .8),
-              ),
-            ),
-          const SizedBox(height: 12),
-          Text(
-            'Confirm your ride',
-            style: AppTypography.title.copyWith(color: c.onSurfaceStrong),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            rideJourneyName(detail),
-            style: AppTypography.bodySmall.copyWith(color: c.onSurfaceStrong),
-          ),
-          const SizedBox(height: 18),
-          FilledButton(
-            onPressed: () => _openRidePage(
-              ConfirmRidePage(
-                client: widget.client,
-                reservationId: reservationId,
-              ),
-            ),
-            child: const Text('Review ride'),
-          ),
-        ],
+    return HomeJourneyCard(
+      confirmed: false,
+      detail: detail,
+      onAction: () => _openRidePage(
+        ConfirmRidePage(client: widget.client, reservationId: reservationId),
       ),
     );
   }
@@ -1074,6 +906,9 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
             .remainingRides,
         onDetails: () => _openRidePage(
           TripDetailsPage(client: widget.client, reservationId: reservationId),
+        ),
+        onReceipt: () => _openRidePage(
+          TripReceiptPage(client: widget.client, reservationId: reservationId),
         ),
       ),
       if (detail != null &&
@@ -1168,26 +1003,6 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildEtaChip(String label) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-      decoration: BoxDecoration(
-        color: const Color(0xFF1A5933),
-        borderRadius: BorderRadius.circular(50),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: Colors.white,
-          fontSize: 13,
-          fontFamily: AppTypography.fontFamily,
-          fontWeight: FontWeight.w600,
-          height: 1.4,
-        ),
       ),
     );
   }
@@ -1291,7 +1106,8 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                   action.label,
                   textAlign: TextAlign.center,
                   style: AppTypography.label.copyWith(
-                    fontSize: 11,
+                    fontFamily: 'Poppins',
+                    fontSize: 10,
                     color: colors.textPrimary,
                   ),
                 ),

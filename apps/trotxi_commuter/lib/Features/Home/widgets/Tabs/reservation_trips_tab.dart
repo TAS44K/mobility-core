@@ -43,11 +43,13 @@ class _ReservationTripsTabState extends State<ReservationTripsTab> {
   @override
   void initState() {
     super.initState();
+    widget.client.membershipRevision.addListener(_load);
     _load();
   }
 
   @override
   void dispose() {
+    widget.client.membershipRevision.removeListener(_load);
     _loadRevision++;
     super.dispose();
   }

@@ -924,10 +924,26 @@ const reservationStop = obj({
 named('RideRatingInput', obj({ stars: z.int().min(1).max(5) }));
 named('RideRating', obj({ stars: z.int().min(1).max(5), ratedAt: instant }));
 named(
+  'RideReceipt',
+  obj({
+    reference: id,
+    plan,
+    boardingRecordedAt: instant,
+    tripCompletedAt: instant,
+    ridesUsed: count,
+    ridesRemainingAfter: count,
+  }),
+);
+named(
   'ReservationDetail',
   obj({
     reservation: schemas.Reservation,
     rating: schemas.RideRating.nullable().optional(),
+    receipt: schemas.RideReceipt.nullable()
+      .optional()
+      .describe(
+        'Owned, completed boarded journey only. Balance is the period ledger balance through the debit, ordered by createdAt and id. Trip completion is not a pickup or drop-off arrival timestamp.',
+      ),
     // Pending and declined decisions have no trip or selected stop yet.
     route: obj({ id, name: text() })
       .nullable()

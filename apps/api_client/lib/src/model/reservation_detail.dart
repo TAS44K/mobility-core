@@ -6,6 +6,7 @@
 import 'package:trotxi_api_client/src/model/reservation_detail_pickup_stop.dart';
 import 'package:trotxi_api_client/src/model/reservation.dart';
 import 'package:trotxi_api_client/src/model/reservation_detail_rating.dart';
+import 'package:trotxi_api_client/src/model/reservation_detail_receipt.dart';
 import 'package:trotxi_api_client/src/model/reservation_detail_route.dart';
 import 'package:trotxi_api_client/src/model/reservation_detail_trip.dart';
 import 'package:built_value/built_value.dart';
@@ -18,6 +19,7 @@ part 'reservation_detail.g.dart';
 /// Properties:
 /// * [reservation]
 /// * [rating]
+/// * [receipt]
 /// * [route]
 /// * [trip]
 /// * [pickupStop]
@@ -30,6 +32,9 @@ abstract class ReservationDetail
 
   @BuiltValueField(wireName: r'rating')
   ReservationDetailRating? get rating;
+
+  @BuiltValueField(wireName: r'receipt')
+  ReservationDetailReceipt? get receipt;
 
   @BuiltValueField(wireName: r'route')
   ReservationDetailRoute? get route;
@@ -79,6 +84,13 @@ class _$ReservationDetailSerializer
       yield serializers.serialize(
         object.rating,
         specifiedType: const FullType.nullable(ReservationDetailRating),
+      );
+    }
+    if (object.receipt != null) {
+      yield r'receipt';
+      yield serializers.serialize(
+        object.receipt,
+        specifiedType: const FullType.nullable(ReservationDetailReceipt),
       );
     }
     yield r'route';
@@ -148,6 +160,14 @@ class _$ReservationDetailSerializer
           ) as ReservationDetailRating?;
           if (valueDes == null) continue;
           result.rating.replace(valueDes);
+          break;
+        case r'receipt':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(ReservationDetailReceipt),
+          ) as ReservationDetailReceipt?;
+          if (valueDes == null) continue;
+          result.receipt.replace(valueDes);
           break;
         case r'route':
           final valueDes = serializers.deserialize(
