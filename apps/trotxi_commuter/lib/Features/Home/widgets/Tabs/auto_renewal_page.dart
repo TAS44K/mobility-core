@@ -38,7 +38,15 @@ class _AutoRenewalPageState extends State<AutoRenewalPage> {
     try {
       final renewal = await widget.client.autoRenewal();
       widget.client.ensureSession(generation);
-      if (mounted) setState(() => _renewal = renewal);
+      if (mounted) {
+        final previous = _renewal;
+        setState(() => _renewal = renewal);
+        if (previous != null &&
+            (previous.enabled != renewal.enabled ||
+                previous.card != renewal.card)) {
+          widget.onChanged?.call();
+        }
+      }
     } catch (error) {
       if (mounted && generation == widget.client.sessionGeneration) {
         setState(() => _error = _message(error));
