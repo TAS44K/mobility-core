@@ -10,7 +10,8 @@ import { createTransportApp } from '../src/http/app.js';
 import { TransportError } from '../src/transport/errors.js';
 import { TransportService } from '../src/transport/service.js';
 import type { Body, Command } from '../src/transport/service.js';
-import { grantRuntime, migrate, readMigrations } from '../src/db/migrate.js';
+import { grantRuntime, readMigrations } from '../src/db/migrate.js';
+import { migratedTemplates } from './helpers/migrated-template.js';
 
 const value = process.env.HARNESS_ADMIN_DATABASE_URL;
 if (!value || process.env.HARNESS_ALLOW_CREATE_DATABASES !== '1')
@@ -30,6 +31,7 @@ const run = randomBytes(5).toString('hex'),
   owned: string[] = [],
   roles: string[] = [],
   evidence: unknown[] = [];
+const templates = migratedTemplates(admin, url, migrations, run, (name) => owned.push(name));
 let serial = 0;
 after(async () => {
   try {
@@ -67,14 +69,13 @@ async function setup(coordinated = false, budget = 1000) {
   const n = ++serial,
     name = `trotxi_harness_${run}_commands_${n}`,
     role = `trotxi_runtime_cmd_${run}_${n}`;
-  await admin.query(`CREATE DATABASE "${name}"`);
+  await templates.clone(name);
   owned.push(name);
   const db = new URL(url);
   db.pathname = `/${name}`;
   const owner = new pg.Pool({ connectionString: db.href, max: 4, connectionTimeoutMillis: 3000 });
   let runtime: pg.Pool | undefined;
   try {
-    await migrate(owner, migrations);
     // Explicit test adapters, not reduced substitutes for transport tables.
     await owner.query(
       'CREATE TABLE app.test_sessions(user_id uuid,session_id text PRIMARY KEY,active boolean NOT NULL)',

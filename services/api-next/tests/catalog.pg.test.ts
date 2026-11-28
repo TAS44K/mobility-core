@@ -8,7 +8,8 @@ import { setTimeout as delay } from 'node:timers/promises';
 import pg from 'pg';
 import { createTransportApp } from '../src/http/app.js';
 import { TransportError } from '../src/transport/errors.js';
-import { grantRuntime, migrate, readMigrations } from '../src/db/migrate.js';
+import { grantRuntime, readMigrations } from '../src/db/migrate.js';
+import { migratedTemplates } from './helpers/migrated-template.js';
 
 const value = process.env.HARNESS_ADMIN_DATABASE_URL;
 if (!value || process.env.HARNESS_ALLOW_CREATE_DATABASES !== '1')
@@ -28,6 +29,7 @@ const run = randomBytes(5).toString('hex'),
   owned: string[] = [],
   roles: string[] = [],
   evidence: unknown[] = [];
+const templates = migratedTemplates(admin, url, migrations, run, (name) => owned.push(name));
 let serial = 0;
 after(async () => {
   try {
@@ -69,14 +71,13 @@ async function setup() {
   const n = ++serial,
     name = `trotxi_harness_${run}_catalog_${n}`,
     role = `trotxi_runtime_cat_${run}_${n}`;
-  await admin.query(`CREATE DATABASE "${name}"`);
+  await templates.clone(name);
   owned.push(name);
   const db = new URL(url);
   db.pathname = `/${name}`;
   const owner = new pg.Pool({ connectionString: db.href, max: 5, connectionTimeoutMillis: 3000 });
   let runtime: pg.Pool | undefined;
   try {
-    await migrate(owner, migrations);
     const users = {
       admin: randomUUID(),
       other: randomUUID(),

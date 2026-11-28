@@ -8,6 +8,7 @@ import { resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import pg from 'pg';
 import { readMigrations, migrate, grantRuntime } from '../../src/db/migrate.js';
+import { migratedTemplates } from './migrated-template.js';
 import { FinancialFoundation } from '../../src/payments/foundation.js';
 import type {
   CheckoutInput,
@@ -38,6 +39,7 @@ const run = randomBytes(5).toString('hex'),
   roles: string[] = [],
   evidence: unknown[] = [];
 let serial = 0;
+const templates = migratedTemplates(admin, url, files, run, (name) => owned.push(name));
 after(async () => {
   // One database that refuses to drop must not strand every database after it
   // in the list. Failures are collected and reported once, at the end.
@@ -88,7 +90,10 @@ export async function setup(
   const n = ++serial,
     name = `trotxi_harness_${run}_finance_${n}`,
     role = `trotxi_runtime_fin_${run}_${n}`;
-  await admin.query(`CREATE DATABASE "${name}"`);
+  // The upgrade path asserts on the migrations themselves, so it installs them.
+  // Every other test only needs the schema and clones it.
+  if (upgrade) await admin.query(`CREATE DATABASE "${name}"`);
+  else await templates.clone(name, through);
   owned.push(name);
   const db = new URL(url);
   db.pathname = '/' + name;
@@ -120,7 +125,7 @@ export async function setup(
     );
     await migrate(owner, files);
     assert.deepEqual(await migrate(owner, files), []);
-  } else await migrate(owner, files.slice(0, through));
+  }
   const id = async (sql: string, args: unknown[] = []) =>
     (await owner.query(sql + ' RETURNING id', args)).rows[0].id as string;
   const userId = await id("INSERT INTO app.users(role) VALUES ('commuter')"),

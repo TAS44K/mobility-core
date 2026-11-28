@@ -15,6 +15,7 @@ import {
   migration,
   readMigrations,
 } from '../src/db/migrate.js';
+import { migratedTemplates } from './helpers/migrated-template.js';
 import { maintainStagingPayments } from '../scripts/maintain-staging-payments.js';
 
 // Deliberately fail, never describe.skip: only a disposable loopback admin DB.
@@ -37,6 +38,7 @@ const run = randomBytes(6).toString('hex');
 const owned = new Set<string>();
 const roles = new Set<string>();
 const files = await readMigrations(fileURLToPath(new URL('../migrations/', import.meta.url)));
+const templates = migratedTemplates(admin, url, files, run, (name) => owned.add(name));
 const root = fileURLToPath(new URL('../', import.meta.url));
 const sha256 = (data: Buffer) => createHash('sha256').update(data).digest('hex');
 async function inventory(dir: string): Promise<string[]> {
@@ -62,13 +64,25 @@ const source = await sourceHashes();
 const evidence: { race: string; blockerPid: number; waiterPid: number }[] = [];
 const cleanup: string[] = [];
 let serial = 0;
-async function database(): Promise<pg.Pool> {
-  const name = `trotxi_harness_${run}_transport_${++serial}`;
-  await admin.query(`CREATE DATABASE "${name}"`);
+async function open(name: string): Promise<pg.Pool> {
   owned.add(name);
   const db = new URL(url);
   db.pathname = `/${name}`;
   return new pg.Pool({ connectionString: db.href, max: 8 });
+}
+// Already at head: for the tests that only need the schema.
+async function clonedDatabase(): Promise<pg.Pool> {
+  const name = `trotxi_harness_${run}_transport_${++serial}`;
+  await templates.clone(name);
+  return open(name);
+}
+// Nothing installed: for the tests that assert on installing, which is most of
+// the MIG-* group. A clone would arrive already installed and assert nothing,
+// so these must stay explicit rather than inherit a default.
+async function emptyDatabase(): Promise<pg.Pool> {
+  const name = `trotxi_harness_${run}_transport_${++serial}`;
+  await admin.query(`CREATE DATABASE "${name}"`);
+  return open(name);
 }
 after(async () => {
   try {
@@ -110,7 +124,17 @@ after(async () => {
   }
 });
 async function withDb(work: (pool: pg.Pool) => Promise<void>) {
-  const pool = await database();
+  const pool = await clonedDatabase();
+  try {
+    await work(pool);
+  } finally {
+    await pool.end();
+  }
+}
+
+// MIG-01 asserts on the install itself, so it installs for real.
+async function withInstalledDb(work: (pool: pg.Pool) => Promise<void>) {
+  const pool = await emptyDatabase();
   try {
     await migrate(pool, files);
     await work(pool);
@@ -303,8 +327,41 @@ async function duplicateRun(query: Promise<unknown>) {
   });
 }
 
+test('CLONE-01 a template clone carries its own database identity, and 039 is still the only migration that records one', async () => {
+  const first = await clonedDatabase(),
+    second = await clonedDatabase();
+  try {
+    const identity = async (pool: pg.Pool) =>
+      (
+        await pool.query(`SELECT database_id,database_name,mode,current_database() AS actual
+        FROM app.erasure_recovery_control WHERE singleton`)
+      ).rows[0];
+    const a = await identity(first),
+      b = await identity(second);
+    // The erasure fence refuses a database whose recorded name is not its own,
+    // which is what an un-restamped clone is. Two clones must look like two
+    // separate fresh installs, not like copies of one database.
+    assert.equal(a.database_name, a.actual);
+    assert.equal(b.database_name, b.actual);
+    assert.notEqual(a.database_name, b.database_name);
+    assert.notEqual(a.database_id, b.database_id);
+    assert.equal(a.mode, 'active');
+    assert.equal(b.mode, 'active');
+  } finally {
+    await first.end();
+    await second.end();
+  }
+  // A clone inherits whatever the template recorded, so a second migration
+  // writing the database's own identity would silently defeat that fence.
+  // helpers/migrated-template.ts re-stamps 039 alone: extend it with this list.
+  assert.deepEqual(
+    files.filter(({ sql }) => sql.includes('current_database()')).map(({ name }) => name),
+    ['039_erasure_recovery_control.sql'],
+  );
+});
+
 test('MIG-01 clean install records hashes, rerun is no-op, historical drift fails', () =>
-  withDb(async (pool) => {
+  withInstalledDb(async (pool) => {
     assert.deepEqual(await migrate(pool, files), []);
     assert.deepEqual(
       (await pool.query('SELECT name,sha256 FROM public._replacement_migrations ORDER BY name'))
@@ -370,7 +427,7 @@ test('MIG-01 clean install records hashes, rerun is no-op, historical drift fail
   }));
 
 test('MIG-02 old/unknown database is refused without changing it', async () => {
-  const pool = await database();
+  const pool = await emptyDatabase();
   try {
     await pool.query('CREATE TABLE public.payments (id integer)');
     await assert.rejects(migrate(pool, files), /already contains application objects/);
@@ -404,7 +461,7 @@ test('MIG-03 failed DDL rolls back its objects and migration record; retry works
   }));
 
 test('MIG-04 concurrent installers wait on the same lock and install once', async () => {
-  const pool = await database();
+  const pool = await emptyDatabase();
   const blocker = await pool.connect();
   let first: Promise<string[]> | undefined;
   let second: Promise<string[]> | undefined;
@@ -454,7 +511,7 @@ test('MIG-05 departure migration preserves 001 and refuses ambiguous populated s
     foundation.sha256,
     'ebb63118163775f18e0295b8a1186476545a69bdf557f04ef54294d46a5437eb',
   );
-  const pool = await database();
+  const pool = await emptyDatabase();
   try {
     await migrate(pool, files.slice(0, 1));
     const f = await fixture(pool);

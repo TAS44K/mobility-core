@@ -7,7 +7,8 @@ import { createTransportApp } from '../src/http/app.js';
 import { TransportError } from '../src/transport/errors.js';
 import { STALE_FIX_AFTER_SECONDS } from '../src/transport/overview.js';
 import { readBusinessState } from '../src/observability/metrics.js';
-import { grantRuntime, migrate, readMigrations } from '../src/db/migrate.js';
+import { grantRuntime, readMigrations } from '../src/db/migrate.js';
+import { migratedTemplates } from './helpers/migrated-template.js';
 
 const value = process.env.HARNESS_ADMIN_DATABASE_URL;
 if (!value || process.env.HARNESS_ALLOW_CREATE_DATABASES !== '1')
@@ -24,6 +25,7 @@ const migrations = await readMigrations(fileURLToPath(new URL('../migrations/', 
 const run = randomBytes(5).toString('hex'),
   owned: string[] = [],
   roles: string[] = [];
+const templates = migratedTemplates(admin, url, migrations, run, (name) => owned.push(name));
 let serial = 0;
 /** Closed here rather than per test, so a failing assertion still tears down. */
 const open: { close(): Promise<unknown> }[] = [];
@@ -44,12 +46,11 @@ async function setup(options: { staleFixAfterSeconds?: number } = {}) {
   const n = ++serial,
     name = `trotxi_harness_${run}_overview_${n}`,
     role = `trotxi_runtime_overview_${run}_${n}`;
-  await admin.query(`CREATE DATABASE "${name}"`);
+  await templates.clone(name);
   owned.push(name);
   const db = new URL(url);
   db.pathname = `/${name}`;
   const owner = new pg.Pool({ connectionString: db.href, max: 5, connectionTimeoutMillis: 3000 });
-  await migrate(owner, migrations);
   const users = { admin: randomUUID(), commuter: randomUUID() };
   await owner.query('CREATE TABLE app.test_overview_sessions(user_id uuid PRIMARY KEY)');
   for (const [label, id] of Object.entries(users)) {

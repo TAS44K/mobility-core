@@ -6,6 +6,7 @@ import pg from 'pg';
 import { createTransportApp } from '../src/http/app.js';
 import { TransportError } from '../src/transport/errors.js';
 import { grantRuntime, migrate, readMigrations } from '../src/db/migrate.js';
+import { migratedTemplates } from './helpers/migrated-template.js';
 import { redactExpiredIncidents } from '../src/runtime/incident-retention.js';
 
 const value = process.env.HARNESS_ADMIN_DATABASE_URL;
@@ -25,6 +26,7 @@ const migrations = await readMigrations(fileURLToPath(new URL('../migrations/', 
 const run = randomBytes(5).toString('hex'),
   owned: string[] = [],
   roles: string[] = [];
+const templates = migratedTemplates(admin, url, migrations, run, (name) => owned.push(name));
 let serial = 0;
 after(async () => {
   try {
@@ -45,12 +47,11 @@ async function setup() {
   const n = ++serial,
     name = `trotxi_harness_${run}_fleet_${n}`,
     role = `trotxi_runtime_flt_${run}_${n}`;
-  await admin.query(`CREATE DATABASE "${name}"`);
+  await templates.clone(name);
   owned.push(name);
   const db = new URL(url);
   db.pathname = `/${name}`;
   const owner = new pg.Pool({ connectionString: db.href, max: 5, connectionTimeoutMillis: 3000 });
-  await migrate(owner, migrations);
   const users = {
     admin: randomUUID(),
     driver: randomUUID(),

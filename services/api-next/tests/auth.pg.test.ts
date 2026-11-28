@@ -30,7 +30,8 @@ import { MemoryErasureStore } from './helpers/erasure-store.js';
 import { TransportError } from '../src/transport/errors.js';
 import { currentCommuterTermsVersion, currentDriverTermsVersion } from '../src/auth/terms.js';
 import type { PasskeyRelyingParty } from '../src/auth/passkeys.js';
-import { grantRuntime, migrate, readMigrations } from '../src/db/migrate.js';
+import { grantRuntime, readMigrations } from '../src/db/migrate.js';
+import { migratedTemplates } from './helpers/migrated-template.js';
 
 const value = process.env.HARNESS_ADMIN_DATABASE_URL;
 if (!value || process.env.HARNESS_ALLOW_CREATE_DATABASES !== '1')
@@ -50,6 +51,7 @@ const run = randomBytes(5).toString('hex'),
   owned: string[] = [],
   roles: string[] = [],
   evidence: string[] = [];
+const templates = migratedTemplates(admin, url, migrations, run, (name) => owned.push(name));
 let serial = 0;
 const pair = await generateKeyPair('RS256'),
   jwk = await exportJWK(pair.publicKey);
@@ -1047,13 +1049,12 @@ async function setup(
   const n = ++serial,
     name = `trotxi_harness_${run}_auth_${n}`,
     role = `trotxi_runtime_auth_${run}_${n}`;
-  await admin.query(`CREATE DATABASE "${name}"`);
+  await templates.clone(name);
   owned.push(name);
   const db = new URL(url);
   db.pathname = `/${name}`;
   const owner = new pg.Pool({ connectionString: db.href, max: 5 });
   t.after(() => owner.end());
-  await migrate(owner, migrations);
   await admin.query(`CREATE ROLE "${role}" LOGIN PASSWORD 'runtime-test-only'`);
   roles.push(role);
   await grantRuntime(owner, role);
