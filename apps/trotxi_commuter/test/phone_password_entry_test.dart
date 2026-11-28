@@ -29,8 +29,9 @@ void main() {
   ) async {
     final fixture = Fixture();
     addTearDown(fixture.api.dispose);
-    await tester.binding.setSurfaceSize(const Size(430, 1000));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(430, 1000);
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.lightTheme,
@@ -60,8 +61,9 @@ void main() {
   testWidgets('entry actions remain visible on a short phone', (tester) async {
     final fixture = Fixture();
     addTearDown(fixture.api.dispose);
-    await tester.binding.setSurfaceSize(const Size(360, 640));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 640);
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.lightTheme,
@@ -86,8 +88,9 @@ void main() {
   ) async {
     final fixture = Fixture();
     addTearDown(fixture.api.dispose);
-    await tester.binding.setSurfaceSize(const Size(360, 640));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 640);
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.lightTheme,
@@ -189,8 +192,9 @@ void main() {
   ) async {
     final fixture = Fixture();
     addTearDown(fixture.api.dispose);
-    await tester.binding.setSurfaceSize(const Size(430, 1000));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(430, 1000);
+    addTearDown(tester.view.reset);
     fixture.reply = (request) {
       if (request.path == '/v1/auth/phone/request') {
         return jsonResponse({

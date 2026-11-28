@@ -9,7 +9,12 @@ import 'package:trotxi_commuter/core/config/layout/responsive_layout.dart';
 /// Responsive illustrated startup view. Navigation remains owned by the
 /// application stage in [MaterialApp].
 class SplashView extends StatelessWidget {
-  const SplashView({super.key});
+  const SplashView({super.key, this.welcome = false, this.notice});
+
+  /// Signed-out entry uses the same artwork with account actions supplied by
+  /// its Scaffold. Only real session restoration displays loading progress.
+  final bool welcome;
+  final Widget? notice;
 
   @override
   Widget build(BuildContext context) {
@@ -19,10 +24,9 @@ class SplashView extends StatelessWidget {
     return ColoredBox(
       color: colors.backgroundDefault,
       child: LayoutBuilder(
-        builder: (context, constraints) {
-          final layout = ResponsiveLayoutInfo.fromSize(
-            Size(constraints.maxWidth, constraints.maxHeight),
-          );
+        builder: (context, _) {
+          // The welcome footer reduces this body's height, not the device size.
+          final layout = ResponsiveLayoutInfo.of(context);
           final compactPhoneLandscape =
               layout.isPhone && layout.orientation == Orientation.landscape;
           final config = _SplashLayoutConfig.forDevice(
@@ -69,7 +73,11 @@ class SplashView extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                SizedBox(height: config.topGap),
+                                SizedBox(
+                                  height: welcome
+                                      ? math.min(config.topGap, 32)
+                                      : config.topGap,
+                                ),
                                 _SplashLogo(
                                   width: config.logoWidth,
                                   height: config.logoHeight,
@@ -103,19 +111,26 @@ class SplashView extends StatelessWidget {
                                     child: SizedBox(
                                       width: config.vehicleWidth,
                                       height: config.vehicleHeight,
-                                      child: Image.asset(
-                                        Appvectors.lightvan,
-                                        key: ValueKey(
-                                          'splash-vehicle-${brightness.name}',
+                                      child: _SplashVehicle(
+                                        animate: welcome,
+                                        brightness: brightness,
+                                        roadWidth: math.max(
+                                          config.vehicleWidth,
+                                          safeConstraints.maxWidth -
+                                              config.horizontalPadding * 2,
                                         ),
-                                        fit: BoxFit.contain,
+                                        vehicleWidth: config.vehicleWidth,
                                       ),
                                     ),
                                   ),
                                 ),
                                 SizedBox(height: config.vehicleTextGap),
-                                _SplashLoadingStatus(config: config),
-                                SizedBox(height: config.bottomGap),
+                                if (!welcome)
+                                  _SplashLoadingStatus(config: config),
+                                ?notice,
+                                SizedBox(
+                                  height: welcome ? 16 : config.bottomGap,
+                                ),
                               ],
                             ),
                           ),
@@ -146,6 +161,49 @@ class SplashView extends StatelessWidget {
             ? Appvectors.splashTabletLandscapeDark
             : Appvectors.splashTabletLandscapeLight,
     };
+  }
+}
+
+class _SplashVehicle extends StatelessWidget {
+  const _SplashVehicle({
+    required this.animate,
+    required this.brightness,
+    required this.roadWidth,
+    required this.vehicleWidth,
+  });
+
+  final bool animate;
+  final Brightness brightness;
+  final double roadWidth;
+  final double vehicleWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final image = Image.asset(
+      Appvectors.lightvan,
+      key: ValueKey('splash-vehicle-${brightness.name}'),
+      fit: BoxFit.contain,
+    );
+    if (!animate || MediaQuery.disableAnimationsOf(context)) return image;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 3600),
+      child: image,
+      builder: (context, progress, child) {
+        final travel = Curves.easeOutCubic.transform(progress);
+        final distance = (roadWidth + vehicleWidth) / 2;
+        // Keep the branded vehicle facing forward. A little road motion
+        // settles to zero as it parks; nothing keeps ticking afterwards.
+        final bounce = math.sin(progress * math.pi * 8) * .8 * (1 - progress);
+        return Opacity(
+          opacity: math.min(1, progress * 8),
+          child: Transform.translate(
+            offset: Offset(-distance * (1 - travel), bounce),
+            child: child,
+          ),
+        );
+      },
+    );
   }
 }
 

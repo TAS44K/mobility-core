@@ -57,8 +57,9 @@ void main() {
         (tester) async {
           final fixture = Fixture();
           addTearDown(fixture.api.dispose);
-          await tester.binding.setSurfaceSize(const Size(320, 640));
-          addTearDown(() => tester.binding.setSurfaceSize(null));
+          tester.view.devicePixelRatio = 1;
+          tester.view.physicalSize = const Size(320, 640);
+          addTearDown(tester.view.reset);
           await tester.pumpWidget(
             MaterialApp(
               theme: dark ? AppTheme.darkTheme : AppTheme.lightTheme,
@@ -99,8 +100,9 @@ void main() {
   testWidgets('navigation has four full-size targets and preserves selection', (
     tester,
   ) async {
-    await tester.binding.setSurfaceSize(const Size(320, 640));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 640);
+    addTearDown(tester.view.reset);
     var selected = CommuterDestination.home;
     await tester.pumpWidget(
       MaterialApp(
@@ -140,8 +142,9 @@ void main() {
           final icons = FontLoader('MaterialIcons')
             ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
           await icons.load();
-          await tester.binding.setSurfaceSize(const Size(390, 844));
-          addTearDown(() => tester.binding.setSurfaceSize(null));
+          tester.view.devicePixelRatio = 1;
+          tester.view.physicalSize = const Size(390, 844);
+          addTearDown(tester.view.reset);
           final child = switch (page) {
             'welcome' => OnBoardPage(client: fixture.api),
             'signup' => PhonePasswordPage(client: fixture.api, signup: true),
