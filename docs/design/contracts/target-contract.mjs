@@ -1852,6 +1852,22 @@ named(
   }),
 );
 named(
+  'OpsRouteServiceDay',
+  obj({
+    date,
+    toleranceMinutes: count,
+    routes: z.array(
+      obj({
+        routeId: id,
+        stopIds: z.array(id),
+        completed: count,
+        measuredArrivals: count,
+        onTimeArrivals: count,
+      }),
+    ),
+  }),
+);
+named(
   'OpsReportSummary',
   obj({
     generatedAt: instant,
@@ -2510,6 +2526,7 @@ list('/v1/ops/operators', 'listOpsOperators', 'OpsOperator');
 list('/v1/ops/deliveries', 'listOpsDeliveries', 'OpsDelivery');
 list('/v1/ops/account-erasures', 'listOpsAccountErasures', 'OpsAccountErasure');
 list('/v1/ops/audit-events', 'listOpsAuditEvents', 'OpsAuditEvent');
+get('/v1/ops/network/service-day', 'getOpsRouteServiceDay', 'OpsRouteServiceDay');
 get('/v1/ops/reports/summary', 'getOpsReportSummary', 'OpsReportSummary');
 get('/v1/ops/system-health', 'getOpsSystemHealth', 'OpsSystemHealth');
 for (const [path, name, type, input] of [

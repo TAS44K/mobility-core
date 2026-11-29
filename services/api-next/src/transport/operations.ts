@@ -9,6 +9,7 @@ export const operationsReads = [
   'listOpsAccountErasures',
   'listOpsAuditEvents',
   'getOpsReportSummary',
+  'getOpsRouteServiceDay',
   'getOpsSystemHealth',
 ] as const;
 export type OperationsRead = (typeof operationsReads)[number];
@@ -41,6 +42,20 @@ const serviceDate = (value: string) =>
 
 const arrivalToleranceMinutes = 5;
 
+// Reports and route filters use the same recorded final-stop arrival and frozen target.
+const terminalArrivalsForRange = `SELECT t.id AS trip_id,
+  extract(epoch FROM latest.created_at - t.planned_terminal_arrival_at) AS delay_seconds
+  FROM app.trips t
+  JOIN LATERAL (SELECT s.id FROM app.route_pattern_stops s WHERE s.pattern_version_id=t.pattern_version_id
+                ORDER BY s.ordinal DESC LIMIT 1) terminal ON terminal.id=t.current_stop_occurrence_id
+  JOIN LATERAL (SELECT e.operation,e.created_at,e.after_state FROM app.trip_events e
+                WHERE e.trip_id=t.id AND e.operation IN ('arrive','correct_arrival')
+                ORDER BY e.created_at DESC,e.id DESC LIMIT 1) latest
+    ON latest.operation='arrive' AND latest.after_state->>'currentStopOccurrenceId'=terminal.id::text
+    AND latest.created_at BETWEEN t.started_at AND t.completed_at
+  WHERE t.status='completed' AND t.planned_terminal_arrival_at IS NOT NULL
+    AND t.service_date BETWEEN $1::date AND $2::date`;
+
 const money = (amountMinor: number) => ({ amountMinor, currency: 'GHS' });
 
 export async function readOperations(
@@ -60,6 +75,54 @@ export async function readOperations(
       status: 200,
       body: { data: await readSystemHealth(client, schedulerEnabled, now, schedulerStartedAt) },
       headers: { 'Cache-Control': 'no-store' },
+    };
+  }
+
+  if (operation === 'getOpsRouteServiceDay') {
+    const date = query.date ?? now.toISOString().slice(0, 10);
+    if (Object.keys(query).some((key) => key !== 'date') || !serviceDate(date))
+      fail(400, 'invalid_service_day', 'Supply a valid Accra service date.');
+    const result = await client.query<{
+      route_id: string;
+      stop_ids: string[];
+      completed: number;
+      measured: number;
+      on_time: number;
+    }>(
+      `WITH services AS (
+        SELECT t.id,p.route_id,t.pattern_version_id,t.status FROM app.trips t
+        JOIN app.route_pattern_versions v ON v.id=t.pattern_version_id
+        JOIN app.route_patterns p ON p.id=v.pattern_id
+        WHERE t.service_date=$1::date AND t.status<>'cancelled'
+      ), dates AS (${terminalArrivalsForRange}), counts AS (
+        SELECT s.route_id,count(*) FILTER (WHERE s.status='completed')::int AS completed,
+          count(d.trip_id)::int AS measured,count(*) FILTER (WHERE d.delay_seconds<=$3::int * 60)::int AS on_time
+        FROM services s LEFT JOIN dates d ON d.trip_id=s.id GROUP BY s.route_id
+      ), coverage AS (
+        SELECT v.route_id,array_agg(DISTINCT p.stop_id ORDER BY p.stop_id) AS stop_ids
+        FROM (SELECT DISTINCT route_id,pattern_version_id FROM services) v
+        JOIN app.route_pattern_stops p ON p.pattern_version_id=v.pattern_version_id GROUP BY v.route_id
+      )
+      SELECT c.*,coalesce(s.stop_ids,ARRAY[]::uuid[]) AS stop_ids FROM counts c
+      LEFT JOIN coverage s USING (route_id) ORDER BY route_id`,
+      [date, date, arrivalToleranceMinutes],
+    );
+    return {
+      status: 200,
+      headers: { 'Cache-Control': 'no-store' },
+      body: {
+        data: {
+          date,
+          toleranceMinutes: arrivalToleranceMinutes,
+          routes: result.rows.map((row) => ({
+            routeId: row.route_id,
+            stopIds: row.stop_ids,
+            completed: row.completed,
+            measuredArrivals: row.measured,
+            onTimeArrivals: row.on_time,
+          })),
+        },
+      },
     };
   }
 
@@ -110,17 +173,8 @@ export async function readOperations(
         FROM app.trips t WHERE t.status='completed' AND t.service_date BETWEEN $1::date AND $2::date AND t.departure_seat_capacity IS NOT NULL
       ), arrivals AS (
         SELECT count(*)::int AS measured_arrivals,
-          count(*) FILTER (WHERE latest.created_at <= t.planned_terminal_arrival_at + make_interval(mins => $4::int))::int AS on_time_arrivals
-        FROM app.trips t
-        JOIN LATERAL (SELECT s.id FROM app.route_pattern_stops s WHERE s.pattern_version_id=t.pattern_version_id
-                      ORDER BY s.ordinal DESC LIMIT 1) terminal ON terminal.id=t.current_stop_occurrence_id
-        JOIN LATERAL (SELECT e.operation,e.created_at,e.after_state FROM app.trip_events e
-                      WHERE e.trip_id=t.id AND e.operation IN ('arrive','correct_arrival')
-                      ORDER BY e.created_at DESC,e.id DESC LIMIT 1) latest
-          ON latest.operation='arrive' AND latest.after_state->>'currentStopOccurrenceId'=terminal.id::text
-          AND latest.created_at BETWEEN t.started_at AND t.completed_at
-        WHERE t.status='completed' AND t.planned_terminal_arrival_at IS NOT NULL
-          AND t.service_date BETWEEN $1::date AND $2::date
+          count(*) FILTER (WHERE delay_seconds <= $4::int * 60)::int AS on_time_arrivals
+        FROM (${terminalArrivalsForRange}) measured
       ), collected AS (
         SELECT COALESCE(sum(amount_pesewas),0)::bigint AS total FROM app.payment_collections
         WHERE paid_at >= $1::date AND paid_at < ($2::date+1)

@@ -570,6 +570,32 @@ test('terminal-arrival reporting snapshots targets and keeps evidence and tolera
     [5, 2, 1, 5],
   );
   assert.deepEqual([r.measuredDepartures, r.availableSeats], [5, 80]);
+  const daily = await f.get('/v1/ops/network/service-day?date=2026-04-14');
+  assert.equal(daily.statusCode, 200, daily.body);
+  const data = daily.json().data;
+  const fixtures = await f.owner.query(
+    'SELECT DISTINCT stop_id FROM app.route_pattern_stops WHERE pattern_version_id=$1 ORDER BY stop_id',
+    [leg.patternVersionId],
+  );
+  assert.equal(data.toleranceMinutes, 5);
+  assert.equal(data.routes.length, 1);
+  assert.deepEqual(
+    data.routes[0].stopIds,
+    fixtures.rows.map((s) => s.stop_id),
+  );
+  assert.deepEqual(
+    [data.routes[0].completed, data.routes[0].measuredArrivals, data.routes[0].onTimeArrivals],
+    [5, 2, 1],
+  );
+  const empty = await f.get('/v1/ops/network/service-day?date=2001-04-14');
+  assert.deepEqual(empty.json().data.routes, []);
+  assert.equal((await f.get('/v1/ops/network/service-day?date=2026-02-31')).statusCode, 400);
+  const rider = await f.app.inject({
+    method: 'GET',
+    url: '/v1/ops/network/service-day',
+    headers: { authorization: 'Bearer rider', 'x-trotxi-client': 'ops', 'x-trotxi-build': '9' },
+  });
+  assert.equal(rider.statusCode, 403);
 });
 
 test('relief checks require evidence for the full service, exclude collisions and enforce operator access', async (t) => {

@@ -841,11 +841,11 @@
 }
 
 @media (min-width: 851px) {
-  .rk-workspace:has(.rk-directory-page, .rk-console-page) {
+  .rk-workspace:has(.rk-directory-page, .rk-console-page, .rk-home, .ps-columns) {
     padding-left: 17px;
     padding-right: 16px;
   }
-  .rk-workspace:has(.rk-directory-page, .rk-console-page) .rk-command {
+  .rk-workspace:has(.rk-directory-page, .rk-console-page, .rk-home, .ps-columns) .rk-command {
     margin-left: -2px;
     margin-right: -2px;
   }
@@ -864,9 +864,106 @@
 @media (min-width: 1250px) {
   .rk-command {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, min(43.52%, 650px)) minmax(0, 0.945fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, min(43.52%, 650px)) minmax(0, 0.957fr);
+  }
+  .rk-command .rk-command-search {
+    width: 100%;
+    margin-inline: 0;
   }
   .rk-command .rk-command-actions {
     justify-self: end;
+  }
+}
+
+@media (min-width: 851px) {
+  .rk-fleet-overview {
+    height: max(485px, calc(100dvh - 260px - var(--rk-review-offset, 0px)));
+  }
+  .rk-support-board {
+    grid-template-rows: minmax(220px, 452fr) minmax(180px, 296fr);
+  }
+  .rk-profile-content:has(> .rk-directory-panel:nth-child(2)) {
+    display: grid;
+    grid-template-rows: minmax(240px, 480fr) minmax(170px, 268fr);
+  }
+  .rk-report-page .rk-two-panels > .rk-directory-panel:nth-child(2) {
+    margin-right: 16px;
+  }
+  [data-theme='dark'] .rk-report-page .rk-two-panels > .rk-directory-panel:nth-child(2) {
+    transform: translate(-1px, -4px);
+  }
+}
+
+.rk-waitlist .filter-bar {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rk-waitlist-intro {
+  margin: 0;
+  font-size: 12px;
+  color: var(--board-muted);
+}
+.rk-waitlist .rk-waitlist-review {
+  margin-top: auto;
+}
+
+@media (min-width: 851px) {
+  .rk-home-board:not(.rk-map-hidden) {
+    grid-template-columns: minmax(245px, 379fr) minmax(0, 904fr);
+    grid-template-rows: minmax(240px, 480fr) minmax(170px, 268fr);
+    height: max(485px, calc(100dvh - 260px - var(--rk-review-offset, 0px)));
+  }
+  .rk-home-board > :is(.rk-roster, .rk-home-map, .rk-inspector) {
+    min-height: 0;
+    overflow: auto;
+  }
+  .rk-dispatch {
+    padding: 19.32px clamp(16px, 2.15vw, 36px);
+  }
+  .rk-workspace:has(.rk-dispatch) .rk-command {
+    margin-bottom: 8px;
+  }
+  .rk-dispatch .rk-metric {
+    height: 85px;
+  }
+  .rk-dispatch .rk-metrics {
+    gap: 11.59px;
+    margin-bottom: 15.46px;
+  }
+  .rk-dispatch .rk-planning-bar {
+    min-height: 42.5px;
+    padding-block: 4px;
+    margin-bottom: 15.46px;
+  }
+  .rk-planning-workspace {
+    gap: 15.46px;
+    grid-template-columns: minmax(0, 889fr) minmax(235px, 336.54fr);
+    height: max(350px, calc(100dvh - 317px));
+  }
+  .ps-columns {
+    grid-template-columns: minmax(270px, 379fr) minmax(0, 904fr);
+    margin-inline: -2px;
+    height: max(530px, calc(100dvh - 260px - var(--rk-review-offset, 0px)));
+  }
+  .ps-right:has(> .ps-config + .ps-attention) {
+    min-height: 0;
+    grid-template-rows: minmax(320px, 480fr) minmax(175px, 268fr);
+    align-content: stretch;
+  }
+  .ps-columns :is(.ps-categories, .ps-config, .ps-attention) {
+    min-height: 0;
+    overflow: auto;
+  }
+  .rk-access {
+    padding: 15px 17px 17px 15px;
+  }
+  .rk-access-canvas {
+    min-height: calc(100dvh - 32px);
+  }
+  .rk-access-header {
+    top: 3.23%;
+    right: 1.7%;
+    width: 44.1%;
+    height: 63px;
   }
 }

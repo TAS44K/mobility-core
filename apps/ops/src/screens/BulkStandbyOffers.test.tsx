@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { FluentProvider } from '@fluentui/react-components';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { trotxiLight } from '../theme';
@@ -328,7 +329,9 @@ it('uses full-queue route totals and server filters, and clears selection and cu
   );
   render(
     <FluentProvider theme={trotxiLight}>
-      <Standby />
+      <MemoryRouter>
+        <Standby />
+      </MemoryRouter>
     </FluentProvider>,
   );
   fireEvent.click(await screen.findByRole('button', { name: 'Circle to Madina (75)' }));
@@ -379,7 +382,9 @@ it('gives an empty offer queue a next step and hides unused bulk controls', asyn
   );
   render(
     <FluentProvider theme={trotxiLight}>
-      <Standby />
+      <MemoryRouter>
+        <Standby />
+      </MemoryRouter>
     </FluentProvider>,
   );
   expect(await screen.findByText('No offers waiting to be prepared.')).toBeInTheDocument();

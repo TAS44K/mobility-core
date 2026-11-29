@@ -11,6 +11,53 @@ const server = await preview({
 const origin = 'http://127.0.0.1:' + server.httpServer.address().port;
 let browser;
 const geometry = {
+  '/': [
+    ['Live runs and exceptions', 114, 228, 379, 764],
+    ['Accra network live map', 509, 228, 904, 480],
+    ['Selected trip', 509, 724, 904, 268],
+  ],
+  '/trips': [
+    ['Current driver positions', 143, 274, 889, 707],
+    ['Assignment queue', 1047, 274, 337, 707],
+  ],
+  '/platform': [
+    ['Settings categories', 114, 228, 379, 764],
+    ['Organisation configuration', 509, 228, 904, 480],
+    ['Platform attention', 509, 724, 904, 268],
+  ],
+  '/standby': [
+    ['Rider directory', 114, 228, 379, 764],
+    ['Waitlist & service demand', 509, 228, 904, 764],
+  ],
+  '/network': [
+    ['Service routes', 114, 228, 379, 764],
+    ['Route network · live', 509, 228, 904, 480],
+    ['Route inspector', 509, 724, 904, 268],
+  ],
+  '/fleet': [['Fleet overview', 114, 228, 1299, 764]],
+  '/riders': [
+    ['Rider directory', 114, 228, 379, 764],
+    ['Rider demand · live', 509, 228, 904, 480],
+    ['Rider inspector', 509, 724, 904, 268],
+  ],
+  '/support': [
+    ['Support queue', 114, 228, 379, 764],
+    ['Incident hotspots · live', 509, 228, 904, 452],
+    ['Case inspector', 509, 696, 904, 296],
+  ],
+  '/profile': [
+    ['My profile', 114, 228, 379, 764],
+    ['Personal details', 509, 228, 904, 480],
+    ['Account controls', 509, 724, 904, 268],
+  ],
+  '/audit': [
+    ['People with activity', 114, 228, 379, 764],
+    ['Audit activity', 509, 228, 904, 764],
+  ],
+  '/payments': [
+    ['Financial accounts', 114, 228, 379, 764],
+    ['Accounts & commute plans', 509, 228, 904, 764],
+  ],
   '/drivers': [
     ['Driver roster', 114, 228, 379, 764],
     ['Driver coverage · live', 509, 228, 904, 480],
@@ -44,14 +91,23 @@ const allRoutes = {
   '/audit': 'Audit log & roles',
   '/payments': 'Payments & subscriptions',
 };
+const differences = [];
 const metric = async (locator, spec, label) => {
-  const rect = await locator.boundingBox();
-  assert.ok(rect, label + ' must be visible');
-  for (const [i, key] of ['x', 'y', 'width', 'height'].entries())
-    assert.ok(
-      Math.abs(rect[key] - spec[i]) <= 2,
-      label + ' ' + key + ' measured ' + rect[key] + ' px; expected ' + spec[i] + ' ±2',
-    );
+  const measured = await locator.boundingBox();
+  assert.ok(measured, label + ' must be visible');
+  for (const [index, property] of ['x', 'y', 'width', 'height'].entries()) {
+    if (Math.abs(measured[property] - spec[index]) > 2)
+      differences.push(
+        label +
+          ' ' +
+          property +
+          ' measured ' +
+          measured[property] +
+          ' px, expected ' +
+          spec[index] +
+          ' ±2',
+      );
+  }
 };
 try {
   browser = await chromium.launch({
@@ -89,6 +145,19 @@ try {
       const first = page.getByRole('region', { name: panels[0][0], exact: true });
       await first.waitFor();
       await metric(page.getByRole('banner'), [112, 25, 1303, 63], theme + ' ' + path + ' header');
+      await metric(
+        page.locator('header.rk-command .rk-command-search'),
+        [499, 35, 551, 41],
+        theme + ' ' + path + ' header search',
+      );
+      if (path === '/reports') {
+        const reportBounds = theme === 'light' ? [509, 228, 888, 764] : [508, 224, 888, 764];
+        await metric(
+          page.getByRole('region', { name: 'Network performance', exact: true }),
+          reportBounds,
+          theme + ' report detail',
+        );
+      }
       for (const [label, ...rect] of panels)
         await metric(
           page.getByRole('region', { name: label, exact: true }),
@@ -96,6 +165,10 @@ try {
           theme + ' ' + path + ' ' + label,
         );
     }
+    await page.goto(origin + '/#/access');
+    await page.getByRole('heading', { name: 'Sign in to Routekeeper HQ', exact: true }).waitFor();
+    await metric(page.locator('.rk-access-canvas'), [15, 15, 1408, 992], theme + ' sign-in frame');
+    await metric(page.locator('.rk-access-header'), [777, 48, 621, 63], theme + ' sign-in header');
     for (const [width, height] of [
       [1366, 768],
       [1440, 900],
@@ -117,6 +190,7 @@ try {
       }
     }
   }
+  assert.equal(differences.length, 0, differences.join('\n'));
   console.log(
     'Both themes passed the Figma panel coordinates at 1440×1024 and the 15 workspace overflow checks at four desktop sizes.',
   );

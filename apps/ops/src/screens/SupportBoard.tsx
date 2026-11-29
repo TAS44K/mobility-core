@@ -61,11 +61,11 @@ export function SupportBoard({
         count={query.data ? rows.filter((r) => r.status !== 'resolved').length : undefined}
       />
       <div className="rk-directory-board rk-support-board">
-        <DirectoryPanel title="Case queue">
+        <DirectoryPanel title="Support queue">
           <input
             type="search"
-            aria-label="Find a case"
-            placeholder="Find a case"
+            aria-label="Find a case or person"
+            placeholder="Find a case or person"
             value={q}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -103,7 +103,7 @@ export function SupportBoard({
           {navigation}
         </DirectoryPanel>
         <DirectoryMap
-          title="Incident map"
+          title="Incident hotspots · live"
           markers={matched.flatMap((r) =>
             r.location
               ? [

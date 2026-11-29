@@ -10,6 +10,9 @@ import {
   Facts,
   useDirectorySearch,
 } from '../components/WorkspaceDirectory';
+import { useAuth } from '../auth/AuthContext';
+import { useQuery } from '../hooks/useQuery';
+import { opsHeaders } from '../api/session';
 import { projectedRuns, useDirectoryActivity } from './directory-activity';
 import type { components } from '../generated/api';
 type S = components['schemas'];
@@ -26,6 +29,19 @@ export function RouteDirectory({
   query: { data: Catalogue | null; loading: boolean; error: string; retry: () => void };
   add: () => void;
 }) {
+  const { session } = useAuth();
+  const day = new Date().toISOString().slice(0, 10);
+  const serviceDay = useQuery<S['OpsRouteServiceDay']>(
+    async (signal) => {
+      const response = await session.client.GET('/v1/ops/network/service-day', {
+        params: { header: opsHeaders, query: { date: day } },
+        signal,
+      });
+      if (response.error) throw new Error(response.error.error.message);
+      return response.data.data;
+    },
+    [session, day],
+  );
   const [search, setSearch] = useDirectorySearch(),
     [selected, setSelected] = useState(''),
     [filter, setFilter] = useState('All'),
@@ -35,15 +51,27 @@ export function RouteDirectory({
     catalog = query.data,
     needle = search.trim().toLowerCase();
   const routeByPattern = new Map(catalog?.patterns.map((p) => [p.id, p.routeId]));
+  const evidence = serviceDay.data?.date === day ? serviceDay.data : null;
+  const byRoute = new Map(evidence?.routes.map((row) => [row.routeId, row]));
+  const stopNames = new Map(catalog?.stops.map((stop) => [stop.id, stop.name]));
+  const measuredRoutes = evidence?.routes.filter(
+    (row) => row.completed > 0 && row.measuredArrivals === row.completed,
+  );
+  const onTimeRoutes = measuredRoutes?.filter((row) => row.onTimeArrivals === row.completed).length;
   const running = (id: string) => runs.filter((r) => routeByPattern.get(r.patternId) === id);
   const rows = (catalog?.routes ?? []).filter((route) => {
     const service = running(route.id);
+    const daily = byRoute.get(route.id);
     return (
-      [route.name, route.description, ...service.map((r) => r.vehiclePlate)].some((x) =>
-        x?.toLowerCase().includes(needle),
-      ) &&
+      [
+        route.name,
+        route.description,
+        ...service.map((r) => r.vehiclePlate),
+        ...(daily?.stopIds ?? []).map((id) => stopNames.get(id)),
+      ].some((x) => x?.toLowerCase().includes(needle)) &&
       (filter === 'All' ||
         (filter === 'Live' && service.some((r) => r.status === 'active')) ||
+        (filter === 'Delayed' && daily && daily.onTimeArrivals < daily.measuredArrivals) ||
         (filter === 'Scheduled' && service.some((r) => r.status === 'scheduled')))
     );
   });
@@ -75,9 +103,25 @@ export function RouteDirectory({
           {
             label: 'Stops covered',
             art: 'stops-covered',
-            note: 'Service stop coverage unreported',
+            value: evidence ? new Set(evidence.routes.flatMap((row) => row.stopIds)).size : null,
+            note: 'Distinct stops on today’s service',
           },
-          { label: 'On-time routes', art: 'on-time-routes', note: 'Arrival target unavailable' },
+          {
+            label: 'On-time routes',
+            art: 'on-time-routes',
+            value:
+              measuredRoutes?.length && onTimeRoutes != null
+                ? Math.round((100 * onTimeRoutes) / measuredRoutes.length) + '%'
+                : null,
+            note: measuredRoutes?.length
+              ? onTimeRoutes + ' of ' + measuredRoutes.length + ' fully measured routes'
+              : 'Requires measured terminal arrivals',
+            detail: evidence
+              ? 'A route qualifies when all completed trips today arrived on or before the target plus ' +
+                evidence.toleranceMinutes +
+                ' minutes. Only fully measured routes contribute.'
+              : 'Route punctuality requires recorded terminal arrivals and schedule targets for every completed trip.',
+          },
           {
             label: 'Needs attention',
             art: 'needs-attention',
@@ -100,13 +144,13 @@ export function RouteDirectory({
         ]}
       />
       <div className="rk-directory-board">
-        <DirectoryPanel title="Route directory" actions={<Button onClick={add}>Add route</Button>}>
+        <DirectoryPanel title="Service routes" actions={<Button onClick={add}>Add route</Button>}>
           <input
             type="search"
-            placeholder="Find a route or vehicle"
+            placeholder="Find a route or stop"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            aria-label="Find a route or vehicle"
+            aria-label="Find a route or stop"
           />
           <Pills
             label="Route filters"
@@ -117,13 +161,15 @@ export function RouteDirectory({
           <ReadState
             query={query}
             empty={
-              !rows.length
-                ? filter === 'Delayed'
-                  ? 'Arrival delay data is unavailable.'
-                  : 'No matching routes.'
-                : undefined
+              !rows.length && (filter !== 'Delayed' || evidence) ? 'No matching routes.' : undefined
             }
           />
+          {filter === 'Delayed' && (
+            <>
+              <ReadState query={serviceDay} />
+              {evidence && <small>Routes with a recorded late terminal arrival today.</small>}
+            </>
+          )}
           <div className="rk-directory-list">
             {rows.map((r) => (
               <button
@@ -143,7 +189,7 @@ export function RouteDirectory({
           </div>
         </DirectoryPanel>
         <DirectoryMap
-          title="Route operations map"
+          title="Route network · live"
           markers={projectedRuns(route ? services : runs)}
           available={!!activity.data}
         />
@@ -190,6 +236,10 @@ export function RouteDirectory({
                               ],
                             ]
                           : [
+                              [
+                                'Stops in today’s service',
+                                evidence ? (byRoute.get(route.id)?.stopIds.length ?? 0) : null,
+                              ],
                               [
                                 'Published directions',
                                 patterns.filter((p) => p.publishedVersionId).length,

@@ -245,13 +245,13 @@ export function Overview() {
           artwork={<OpsArtwork workspace="home" name="attention" />}
         />
       </div>
-      {query.error && <ErrorState message={query.error} retry={query.retry} />}
       <div className={'rk-home-board' + (!showMap ? ' rk-map-hidden' : '')}>
         <section className="rk-roster" aria-label="Live runs and exceptions">
           <div className="rk-panel-heading">
             <h2>Trips in motion</h2>
             {tiles && <span className="rk-count">{tiles.inProgress} active</span>}
           </div>
+          {query.error && <ErrorState message={query.error} retry={query.retry} />}
           <label className="rk-roster-search">
             <OpsArtwork workspace="home" name="roster-search" />
             <input

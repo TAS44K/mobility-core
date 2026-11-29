@@ -166,7 +166,7 @@ export function RiderDirectory({
           )}
         </DirectoryPanel>
         <DirectoryMap
-          title="Rider route map"
+          title="Rider demand · live"
           available={!!activity.data && !!rider?.routeName}
           markers={projectedRuns(runs)}
         />

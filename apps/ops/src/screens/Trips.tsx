@@ -497,7 +497,7 @@ export function Trips() {
               </button>
             </div>
           </div>
-          {query.error && <ErrorState message={query.error} retry={query.retry} />}
+          {timeline && query.error && <ErrorState message={query.error} retry={query.retry} />}
           {catalogQuery.data?.routeNamesUnavailable && (
             <div role="status" className="dispatch-live-summary">
               <span>
@@ -533,6 +533,7 @@ export function Trips() {
                 </Suspense>
               </section>
               <section className="rk-dispatch-queue" aria-label="Assignment queue">
+                {query.error && <ErrorState message={query.error} retry={query.retry} />}
                 <div className="rk-panel-heading">
                   <div>
                     <h2>

@@ -18,15 +18,39 @@ Dispatch awards one point for each of six recorded assignment checks. It verifie
 
 [The Figma comparison index](desktop-states.json) records 665 desktop scenario pairs across 15 workspaces. Each pair identifies one dark frame and one light frame. The index includes 65 distinct prototype handoffs and counts duplicate handoff copies once. It is an inventory of design targets. Browser comparisons and workflow checks establish implementation status separately.
 
-Every branch build measures the header and nine major panels at the 1440 × 1024 source size, with a two-pixel tolerance. Chromium also opens 15 workspace destinations in both themes at 1366 × 768, 1440 × 900, 1920 × 1080 and 2560 × 1440. Each destination must render its heading and fit the viewport horizontally.
+At 1440 × 1024 each review build measures the regions below in Chromium against the referenced Figma frames in both themes. Measurements allow two CSS pixels for rounding. The check also opens 15 workspace destinations at 1366 × 768, 1440 × 900, 1920 × 1080 and 2560 × 1440 and checks for the expected heading and horizontal overflow. These checks cover landing layouts. Individual case states and permission-dependent actions have separate acceptance criteria.
 
 | Desktop comparison | Light frame | Dark frame | Measured regions |
 | --- | --- | --- | --- |
+| Sign-in | 1527:1239 | 1527:508 | Canvas and command header |
+| Home | 599:608 | 593:480 | Roster, live map, trip inspector |
+| Dispatch | 1275:982 | 1275:94 | Planning map and assignment queue |
 | Trip Console | 1270:1829 | 1268:851 | Overview, rider manifest, current assignment |
+| Routes & stops | 814:555 | 741:492 | Service routes, map, inspector |
+| Fleet | 2244:8394 | 2244:7879 | Fleet overview |
 | Drivers | 818:558 | 750:504 | Roster, coverage map, inspector |
-| People | 3241:960 | 3241:4 | Inbox, conversation |
-| Reports | 824:570 | 769:552 | Report library |
+| Riders | 820:561 | 759:516 | Rider directory, demand map, inspector |
+| Waitlist | 2537:38144 | 2536:1966 | Rider directory, service demand |
+| Support | 822:567 | 766:540 | Support queue, incident map, inspector |
+| Reports | 824:570 | 769:552 | Library and Network performance |
+| Settings | 825:573 | 770:564 | Categories, organisation configuration, platform attention |
+| Profile | 827:576 | 771:576 | Profile navigation, personal details, account controls |
+| People | 3241:960 | 3241:4 | Inbox and conversation |
+| Audit | 1258:2207 | 1258:1821 | People and audit activity |
+| Finance | 1260:1246 | 1260:860 | Financial accounts and commute plans |
+
+Route coverage counts each physical stop once across the non-cancelled trips on the selected Accra service date. A route counts as on time when all its completed trips that day have recorded terminal arrivals and all met the five-minute tolerance. The percentage uses fully measured routes as its denominator. The Delayed filter includes a route whenever an observed terminal arrival was late.
 
 The branch preview opens the same React components as the operational app. The header shows its build and connection status. Use the account menu or Ctrl+K to find workspaces. The sign-in layout is also available at [the review sign-in screen](https://trotxi-ops-branch-preview.baccahmike.chatgpt.site/#/access).
 
 Internal conversations require an authenticated deployment with the branch API and its database migrations. The preview never opens an account or sends a message. Occupancy uses recorded boardings and capacity captured at departure for completed trips in the selected service dates. The report displays the number of measured trips. Legacy departures without recorded capacity remain unmeasured.
+
+
+### Workflows still awaiting end-to-end verification
+
+| Workflow | Example light and dark frame IDs | Remaining check |
+| --- | --- | --- |
+| Withdraw a service offer | 2634:65458, 2634:63719 | Withdraw the selected offer, keep its application open and verify that only the current offer can be accepted. |
+| Escalate a case | 2761:66800, 2761:66770 | Record the escalation, reason and assignee and reopen its history with the required permissions. |
+| Schedule a report | 2915:11705, 2915:10442 | Save a schedule, run it for the requested period and verify delivery and its audit entry. |
+| Review privileged access | 3413:1619, 3413:788 | Verify the review decision, enforcement and audit record using isolated roles. |

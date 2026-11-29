@@ -499,6 +499,12 @@ export const operationScope = [
     'The existing assignment command writes a chosen crew. Dispatch needs an evidence-backed comparison before selecting the replacement driver.',
   ],
   [
+    'getOpsRouteServiceDay',
+    'post-cutover',
+    'Figma Routes and Stops shows daily service coverage and route punctuality.',
+    'Dispatchers need physical stops and measured terminal arrivals grouped by route for a service date.',
+  ],
+  [
     'getOpsReportSummary',
     'post-cutover',
     'Figma 14: operational reporting for the pilot',

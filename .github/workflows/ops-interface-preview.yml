@@ -42,7 +42,7 @@ jobs:
         env:
           HARNESS_ADMIN_DATABASE_URL: postgres://harness:harness-ci-only@127.0.0.1:5432/postgres
           HARNESS_ALLOW_CREATE_DATABASES: '1'
-        run: node --import tsx --test --test-concurrency=1 tests/operations.pg.test.ts
+        run: node --import tsx --test --test-concurrency=1 tests/operations.pg.test.ts tests/assembly.pg.test.ts
       - run: pnpm --filter @trotxi/ops typecheck
       - run: pnpm --filter @trotxi/ops exec vitest run --maxWorkers=2
       - name: Build the standalone review

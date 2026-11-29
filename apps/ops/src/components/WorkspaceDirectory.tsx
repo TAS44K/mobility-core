@@ -6,7 +6,13 @@ import { WorkspaceMetric } from './WorkspaceMetric';
 import { ErrorState, LoadingRows } from './Page';
 const MapPanel = lazy(() => import('./LiveMap').then((m) => ({ default: m.LiveMap })));
 type Artwork = NonNullable<ComponentProps<typeof OpsArtwork>['workspace']>;
-export type Metric = { label: string; art: string; value?: number | string | null; note: string };
+export type Metric = {
+  label: string;
+  art: string;
+  value?: number | string | null;
+  note: string;
+  detail?: string;
+};
 export function Metrics({ workspace, items }: { workspace: Artwork; items: Metric[] }) {
   return (
     <div className="rk-metrics rk-directory-metrics">
@@ -15,6 +21,7 @@ export function Metrics({ workspace, items }: { workspace: Artwork; items: Metri
           key={m.label}
           label={m.label}
           note={m.note}
+          detail={m.detail}
           value={m.value ?? undefined}
           artwork={<OpsArtwork workspace={workspace} name={m.art} format="png" />}
         />

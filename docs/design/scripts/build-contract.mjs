@@ -264,6 +264,10 @@ for (const o of operations) {
         'Proposed vehicle; defaults to the existing assignment.',
       ),
     );
+  if (o.operationId === 'getOpsRouteServiceDay')
+    parameters.push(
+      query('date', { type: 'string', format: 'date' }, 'Service day in Accra. Defaults to today.'),
+    );
   if (o.operationId === 'getOpsReportSummary')
     parameters.push(
       query('fromDate', { type: 'string', format: 'date' }, 'Inclusive reporting day.'),

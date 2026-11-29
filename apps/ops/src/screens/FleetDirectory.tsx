@@ -273,7 +273,8 @@ export function FleetDirectory({ view, query, add, manageDriver, manageVehicle }
         </div>
       ) : (
         <DirectoryPanel
-          title="Fleet directory"
+          title="Fleet overview"
+          className="rk-fleet-overview"
           actions={
             <div className="rk-actions">
               <Link to="/network?step=routes">Add route</Link>

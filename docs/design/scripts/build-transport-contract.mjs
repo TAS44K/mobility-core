@@ -202,6 +202,7 @@ const selected = new Set([
   'listOpsAccountErasures',
   'listOpsAuditEvents',
   'getOpsReportSummary',
+  'getOpsRouteServiceDay',
   'getOpsReliefCandidates',
   'getOpsSystemHealth',
   'getDriverSelf',

@@ -15,7 +15,7 @@ import type { components } from '../generated/api';
 type Report = components['schemas']['OpsReportSummary'];
 type Row = readonly [string, number];
 const groups = [
-  'Operations overview',
+  'Network performance',
   'Rider accounts',
   'Payments & refunds',
   'Delivery performance',
@@ -103,7 +103,7 @@ export function Reports() {
       new Date(Date.now() - 29 * 86400000).toISOString().slice(0, 10),
     ),
     [toDate, setTo] = useState(() => new Date().toISOString().slice(0, 10));
-  const [group, setGroup] = useState<Group>('Operations overview'),
+  const [group, setGroup] = useState<Group>('Network performance'),
     [display, setDisplay] = useState('Charts + table'),
     [kind, setKind] = useState('Bars');
   const valid =
@@ -151,7 +151,7 @@ export function Reports() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   return (
-    <main className="rk-directory-page">
+    <main className="rk-directory-page rk-report-page">
       <Metrics
         workspace="reports"
         items={[
@@ -260,8 +260,8 @@ export function Reports() {
               <div className="rk-report-grid">
                 {display !== 'Table' && (
                   <article className="rk-report-block">
-                    <h3>{group === 'Operations overview' ? 'Trip outcomes' : group}</h3>
-                    {group === 'Operations overview' && (
+                    <h3>{group === 'Network performance' ? 'Trip outcomes' : group}</h3>
+                    {group === 'Network performance' && (
                       <Pills
                         items={['Bars', 'Donut']}
                         label="Chart type"
@@ -271,7 +271,7 @@ export function Reports() {
                     )}
                     <ReportChart
                       rows={rows}
-                      donut={kind === 'Donut' && group === 'Operations overview'}
+                      donut={kind === 'Donut' && group === 'Network performance'}
                     />
                   </article>
                 )}
