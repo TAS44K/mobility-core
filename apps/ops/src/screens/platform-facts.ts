@@ -14,6 +14,14 @@ const field = (label: string, value?: string | null, detail?: string): Fact => (
   detail,
 });
 
+function inProcessScheduler(health: Health | null): Fact {
+  return field(
+    'In-process scheduler',
+    health ? (health.schedulerEnabled ? 'Enabled' : 'Disabled') : undefined,
+    'API worker only. External schedules, including GitHub Actions, are not reported here.',
+  );
+}
+
 function platformStatus({ health, bootstrap }: Pick<Sources, 'health' | 'bootstrap'>): Fact[] {
   const job = (name: string) => {
     const group = health?.groups.find((item) => item.name === name);
@@ -54,11 +62,7 @@ export function platformFacts(
 ): Fact[] {
   const { health, bootstrap, account } = sources;
   const ops = bootstrap?.operations;
-  const schedule = field(
-    'Automatic scheduling',
-    health ? (health.schedulerEnabled ? 'Enabled' : 'Disabled') : undefined,
-    'Current deployment',
-  );
+  const schedule = inProcessScheduler(health);
   const zone = field('Time zone', 'GMT · Africa/Accra', 'Operations and reporting');
   const hours = field('Service hours', 'By route schedule', 'Published departures');
   const desk = field('Support hours', ops?.hours, 'Published operator contact hours');
@@ -315,10 +319,7 @@ export function sectionStatus(section: SettingsSectionId | 'overview', sources: 
         field('Dispatch radius'),
         field('Buffer time'),
         field('Max occupancy', null),
-        field(
-          'Automatic scheduling',
-          health ? (health.schedulerEnabled ? 'Enabled' : 'Disabled') : undefined,
-        ),
+        inProcessScheduler(health),
       ],
     };
   if (section === 'roles')
@@ -341,7 +342,7 @@ export function sectionStatus(section: SettingsSectionId | 'overview', sources: 
   if (section === 'integrations')
     return {
       title: 'Service status',
-      description: 'Scheduler evidence and map configuration',
+      description: 'In-process jobs and map configuration',
       rows: platformStatus({ health, bootstrap }),
     };
   if (section === 'security')
@@ -357,7 +358,7 @@ export function sectionStatus(section: SettingsSectionId | 'overview', sources: 
     };
   return {
     title: 'Platform status',
-    description: 'Scheduler evidence and map configuration',
+    description: 'In-process jobs and map configuration',
     rows: platformStatus({ health, bootstrap }),
   };
 }

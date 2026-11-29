@@ -436,8 +436,8 @@
   font-size: 18px;
   font-weight: 600;
 }
-.ps-page button,
-.ps-page a {
+.ps-metric,
+.ps-category {
   color: inherit;
 }
 .ps-metrics {

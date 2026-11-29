@@ -71,6 +71,22 @@ describe('Platform settings and operator tools', () => {
     expect(screen.getByText('Disabled')).toBeInTheDocument();
   });
 
+  it('scopes a disabled API scheduler to the in-process worker, not external schedules', async () => {
+    renderPlatform('/platform?section=preferences&view=hours');
+    const schedulerLabels = await screen.findAllByText('In-process scheduler');
+    expect(schedulerLabels).toHaveLength(2);
+    await waitFor(() => {
+      for (const label of schedulerLabels)
+        expect(label.parentElement?.querySelector('dd')).toHaveTextContent('Disabled');
+    });
+    expect(
+      screen.getByText(
+        'API worker only. External schedules, including GitHub Actions, are not reported here.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Automatic scheduling')).not.toBeInTheDocument();
+  });
+
   it('opens shared settings links and filters the category list', async () => {
     renderPlatform('/platform?section=roles&view=requests');
     expect(await screen.findByRole('heading', { name: 'Role access control' })).toBeInTheDocument();
