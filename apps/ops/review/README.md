@@ -65,3 +65,18 @@ The [render comparison](evidence/driver-desktop.webp) places the Figma export be
 | Driver search — No results | 2367:11432 | 2367:10947 | Panel (509, 228, 904, 764). Heading (549, 529, 824, 36). Description (549, 585, 824, 44). Clear search (871, 649, 180, 42). | Enter an unmatched query in a populated roster, clear it and recover the original driver. |
 
 Availability counts active driver records. An exact total requires a reported availability flag for every active driver. The test checks an unknown total with partial coverage and zero with complete coverage. Map values come from reported positions on active trips. Remaining map comparisons include the source frame’s route traces, status legend and marker-detail treatment.
+
+### Route inspector interaction evidence · 29 November 2026
+
+[App and Figma captures](evidence/route-inspector.webp) show the selected route inspector in the regular Ops build with local fixtures. The [browser checks](tests/route-states.mjs) exercise both appearances at 1440 × 1024.
+
+| Directory scenario | Light frame | Dark frame | Interactions checked |
+| --- | --- | --- | --- |
+| Stops tab | 2128:10851 | 2128:10222 | Open Stops, switch direction, retry an unavailable read, display a measured empty list, and open the chosen direction in route setup. |
+| Schedule tab | 2128:12020 | 2128:11391 | Open Schedule, read the effective timetable, switch to an unscheduled route, and open that route’s recurring departures. |
+
+In all four renders the inspector measured 904 × 268 at (509, 724). The three detail cards each measured 190 × 78 at y = 838 and x = 527, 731 and 935, matching the source frames. Shared route-status, partner assignment and fleet summaries remain outside these verified interactions.
+
+Stops counts ordered occurrences on the selected published pattern, including repeat visits. The first and last occurrences supply the termini. An unavailable read displays a dash and offers a retry. A successful read with an empty list displays zero stops.
+
+Schedule uses records effective on the current Accra date for the route’s published pattern versions. Service days combine scheduled weekdays. Operating window spans the earliest and latest scheduled departures. Headway is the median interval between distinct departure minutes within each pattern, weekday and service window, pooled across those groups. A single departure provides no interval. The fixture’s 06:00, 06:15 and 06:45 departures yielded 22.5 minutes. Expired schedules and superseded patterns were excluded.

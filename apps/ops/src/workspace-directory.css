@@ -989,3 +989,105 @@
     height: 63px;
   }
 }
+
+.rk-route-detail-van {
+  display: none;
+}
+.rk-route-detail-note {
+  color: var(--board-muted);
+  font-size: 11px;
+}
+@media (min-width: 1100px) {
+  .rk-directory-panel.rk-route-detail {
+    position: relative;
+    display: block;
+    padding: 13px 17px;
+    min-height: 254px;
+  }
+  .rk-route-detail .rk-panel-heading small {
+    color: var(--rk-accent);
+    font-size: 10px;
+  }
+  .rk-route-detail .rk-panel-heading h2 {
+    font-size: 24px;
+    line-height: 36px;
+  }
+  .rk-route-detail .rk-pills {
+    position: absolute;
+    left: 17px;
+    top: 65px;
+    gap: 0;
+  }
+  .rk-route-detail .rk-pills button {
+    width: 76px;
+    padding: 5px 0;
+    background: transparent;
+    color: var(--board-ink);
+    border: 0;
+    border-radius: 0;
+    text-align: left;
+    font-size: 11px;
+  }
+  .rk-route-detail .rk-pills button[aria-pressed='true'] {
+    text-decoration: underline;
+    text-underline-offset: 7px;
+    font-weight: 700;
+  }
+  .rk-route-detail .rk-directory-facts {
+    position: absolute;
+    top: 113px;
+    left: 17px;
+    width: 66.3%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .rk-route-detail .rk-directory-facts div {
+    display: grid;
+    align-content: center;
+    gap: 4px;
+    text-align: center;
+    min-height: 78px;
+    border: 1px solid var(--board-border);
+    padding: 4px;
+  }
+  .rk-route-detail .rk-directory-facts dd {
+    margin: 0;
+  }
+  .rk-route-detail-van {
+    display: block;
+    position: absolute;
+    right: 0.9%;
+    top: 100px;
+    width: 26.4%;
+    height: 99px;
+    object-fit: contain;
+  }
+  [data-theme='dark'] .rk-route-detail-van {
+    right: 2.8%;
+    top: 87px;
+    width: 26.1%;
+    height: 104px;
+  }
+  .rk-route-detail .rk-actions {
+    position: absolute;
+    top: 217px;
+    left: 17px;
+  }
+  .rk-route-detail-note {
+    position: absolute;
+    right: 17px;
+    top: 217px;
+  }
+}
+.rk-route-detail .rk-actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 3px 14px;
+  border: 1px solid var(--board-border);
+  border-radius: 18px;
+  background: var(--board-control);
+  text-decoration: none;
+  font-size: 11px;
+}

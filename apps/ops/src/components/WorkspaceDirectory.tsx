@@ -75,12 +75,14 @@ export function Pills<T extends string>({
 export function DirectoryPanel({
   title,
   subtitle,
+  eyebrow,
   children,
   actions,
   className = '',
 }: {
   title: string;
   subtitle?: string;
+  eyebrow?: string;
   children: ReactNode;
   actions?: ReactNode;
   className?: string;
@@ -89,6 +91,7 @@ export function DirectoryPanel({
     <section aria-label={title} className={'rk-directory-panel ' + className}>
       <header className="rk-panel-heading">
         <div>
+          {eyebrow && <small>{eyebrow}</small>}
           <h2>{title}</h2>
           {subtitle && <p>{subtitle}</p>}
         </div>
