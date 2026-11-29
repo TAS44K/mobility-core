@@ -37,6 +37,7 @@ class _ReservationTripsTabState extends State<ReservationTripsTab> {
   Object? _error;
   List<Reservation> _upcoming = const [];
   List<Reservation> _history = const [];
+  ReservationDetail? _nextDetail;
 
   int _loadRevision = 0;
 
@@ -112,10 +113,26 @@ class _ReservationTripsTabState extends State<ReservationTripsTab> {
 
       if (!mounted || revision != _loadRevision) return;
       setState(() {
+        // A fresh list may change allocation or status for the same id.
+        // Never keep old stops/departure after accepting that new identity.
+        _nextDetail = null;
         _upcoming = upcoming;
         _history = history;
         _loading = false;
       });
+      if (upcoming.isNotEmpty) {
+        // Enrich only the featured journey. Lists stay usable if this read fails.
+        try {
+          final detail = await widget.client.reservationDetail(
+            upcoming.first.id,
+          );
+          widget.client.ensureSession(generation);
+          if (!mounted || revision != _loadRevision) return;
+          setState(() => _nextDetail = detail);
+        } catch (_) {
+          // The details page offers its own explicit retry.
+        }
+      }
     } catch (e) {
       if (!mounted || revision != _loadRevision) return;
       setState(() {
@@ -379,6 +396,10 @@ class _ReservationTripsTabState extends State<ReservationTripsTab> {
 
   Widget _buildHeroCard(BuildContext context, Reservation reservation) {
     final colors = context.appColors;
+    final detail = _nextDetail?.reservation.id == reservation.id
+        ? _nextDetail
+        : null;
+    final scheduled = detail?.trip?.scheduledAt.toUtc();
     final outcome = tripOutcomeOf(
       reservation.status,
       tripStatus: reservation.tripStatus?.name,
@@ -395,7 +416,7 @@ class _ReservationTripsTabState extends State<ReservationTripsTab> {
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
             color: colors.surfaceStrong,
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(24),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -417,25 +438,69 @@ class _ReservationTripsTabState extends State<ReservationTripsTab> {
               ),
               const SizedBox(height: 10),
               Text(
-                directionLabel(reservation.direction),
+                detail?.route?.name ?? directionLabel(reservation.direction),
                 style: AppTypography.title.copyWith(
+                  fontSize: 20,
                   color: colors.onSurfaceStrong,
                   fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
-                'View pickup, drop-off and vehicle details',
+                scheduled == null
+                    ? 'View pickup, drop-off and vehicle details'
+                    : '${DateFormat('h:mm a').format(scheduled)} · ${directionLabel(reservation.direction)}',
                 style: AppTypography.caption.copyWith(
                   color: colors.onSurfaceStrong.withValues(alpha: 0.72),
                 ),
               ),
+              if (detail?.pickupStop != null ||
+                  detail?.dropoffStop != null) ...[
+                const SizedBox(height: 18),
+                if (detail?.pickupStop case final stop?)
+                  _heroStop(
+                    context,
+                    'Pickup',
+                    stop.name,
+                    colors.actionSecondary,
+                  ),
+                if (detail?.pickupStop != null && detail?.dropoffStop != null)
+                  const SizedBox(height: 14),
+                if (detail?.dropoffStop case final stop?)
+                  _heroStop(
+                    context,
+                    'Drop-off',
+                    stop.name,
+                    colors.onSurfaceStrong,
+                  ),
+              ],
             ],
           ),
         ),
       ),
     );
   }
+
+  Widget _heroStop(
+    BuildContext context,
+    String label,
+    String name,
+    Color color,
+  ) => Row(
+    children: [
+      Icon(Icons.circle, size: 8, color: color),
+      const SizedBox(width: 10),
+      Expanded(
+        child: Text(
+          '$label · $name',
+          style: AppTypography.caption.copyWith(
+            fontSize: 12,
+            color: context.appColors.onSurfaceStrong,
+          ),
+        ),
+      ),
+    ],
+  );
 
   // ---------------------------------------------------------------------
   // History

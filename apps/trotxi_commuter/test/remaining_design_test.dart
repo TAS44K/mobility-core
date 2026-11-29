@@ -478,7 +478,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Manual renewal'), findsOneWidget);
-    expect(find.text('Renew by'), findsOneWidget);
+    expect(find.textContaining('Coverage ends'), findsOneWidget);
     expect(find.text('Renews monthly'), findsNothing);
     expect(find.text('Next renewal'), findsNothing);
   });
@@ -543,14 +543,15 @@ void main() {
             showForegroundNotice: () {},
           );
           addTearDown(alerts.dispose);
-          await (FontLoader(
-            'Inter',
-          )..addFont(rootBundle.load('assets/fonts/Inter.ttf'))).load();
+          await (FontLoader('Poppins')
+                ..addFont(rootBundle.load('assets/fonts/Poppins-Regular.ttf')))
+              .load();
           await (FontLoader('MaterialIcons')
                 ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf')))
               .load();
-          await tester.binding.setSurfaceSize(const Size(390, 844));
-          addTearDown(() => tester.binding.setSurfaceSize(null));
+          tester.view.devicePixelRatio = 1;
+          tester.view.physicalSize = const Size(390, 844);
+          addTearDown(tester.view.reset);
           Widget boundary() => RepaintBoundary(
             key: const ValueKey('render'),
             child: CommuterNotificationsScope(

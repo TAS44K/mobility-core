@@ -151,16 +151,14 @@ class HomePlanSummary extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  value.hasError ? 'Retry' : 'View plan',
-                  textAlign: TextAlign.right,
-                  style: TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 10,
-                    color: colors.actionSecondary,
-                    fontWeight: FontWeight.w600,
-                  ),
+              Text(
+                value.hasError ? 'Retry' : 'View plan',
+                textAlign: TextAlign.right,
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 10,
+                  color: colors.actionSecondary,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],
