@@ -691,6 +691,15 @@ void main() {
           final f = parityFixture(phase);
           addTearDown(f.api.dispose);
           await mountParity(tester, f, dark: dark, fonts: true);
+          final repaint = tester.binding.reassembleApplication();
+          await tester.pump();
+          await tester.pump();
+          await repaint;
+          await tester.pumpAndSettle();
+          expect(
+            find.byKey(const ValueKey('dock-home')).hitTestable(),
+            findsOneWidget,
+          );
           await expectLater(
             find.byKey(const ValueKey('parity-screen')),
             matchesGoldenFile('$output/$phase-${dark ? 'dark' : 'light'}.png'),

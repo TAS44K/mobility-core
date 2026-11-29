@@ -353,9 +353,10 @@ class JourneyBoardingReminder extends StatelessWidget {
     super.key,
     required this.onBoardingPass,
     this.ready = false,
+    this.approaching = false,
   });
   final VoidCallback onBoardingPass;
-  final bool ready;
+  final bool ready, approaching;
   @override
   Widget build(BuildContext context) {
     final c = context.appColors;
@@ -363,7 +364,11 @@ class JourneyBoardingReminder extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          ready ? 'Boarding verification' : 'Boarding reminder',
+          ready
+              ? 'Boarding verification'
+              : approaching
+              ? 'Be ready at your pickup point'
+              : 'Boarding reminder',
           style: AppTypography.label.copyWith(
             fontSize: 12,
             fontWeight: FontWeight.w600,
@@ -373,6 +378,8 @@ class JourneyBoardingReminder extends StatelessWidget {
         Text(
           ready
               ? 'Show your QR or code before entering.'
+              : approaching
+              ? 'Your van is close. Keep your boarding pass ready.'
               : 'Be at your pickup point 10 minutes early.',
           style: AppTypography.caption.copyWith(
             fontSize: 10,

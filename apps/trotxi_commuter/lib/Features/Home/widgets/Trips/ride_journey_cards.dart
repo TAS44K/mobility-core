@@ -385,28 +385,10 @@ class LiveRideJourney extends StatelessWidget {
         ],
         if (!boarded && !ended) ...[
           const SizedBox(height: 12),
-          JourneyBoardingReminder(onBoardingPass: onBoardingPass, ready: ready),
-        ],
-        if (approaching) ...[
-          const SizedBox(height: 12),
-          AppSurface(
-            padding: const EdgeInsets.all(14),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.check_circle_outline,
-                  size: 20,
-                  color: c.actionSecondary,
-                ),
-                const SizedBox(width: 10),
-                const Expanded(
-                  child: Text(
-                    'Be ready at your pickup point. Keep your boarding pass ready.',
-                    style: AppTypography.caption,
-                  ),
-                ),
-              ],
-            ),
+          JourneyBoardingReminder(
+            onBoardingPass: onBoardingPass,
+            ready: ready,
+            approaching: approaching,
           ),
         ],
         if (!boarded && quickActions != null) ...[
