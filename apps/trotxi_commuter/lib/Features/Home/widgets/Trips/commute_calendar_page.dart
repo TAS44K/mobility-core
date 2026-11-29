@@ -23,9 +23,11 @@ class CommuteCalendarPage extends StatefulWidget {
     super.key,
     required this.client,
     this.now = DateTime.now,
+    this.onReservationChanged,
   });
   final CommuterApi client;
   final DateTime Function() now;
+  final ValueChanged<wire.Reservation>? onReservationChanged;
 
   @override
   State<CommuteCalendarPage> createState() => _CommuteCalendarPageState();
@@ -118,6 +120,7 @@ class _CommuteCalendarPageState extends State<CommuteCalendarPage> {
         _rows.map((previous) => previous.id == row.id ? row : previous),
       ),
     );
+    widget.onReservationChanged?.call(row);
   }
 
   void _openReport() => Navigator.of(context).push<void>(

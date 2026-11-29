@@ -144,6 +144,22 @@ class _ReservationTripsTabState extends State<ReservationTripsTab> {
     }
   }
 
+  Future<void> _openCalendar() async {
+    final generation = widget.client.sessionGeneration;
+    var changed = false;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => CommuteCalendarPage(
+          client: widget.client,
+          onReservationChanged: (_) => changed = true,
+        ),
+      ),
+    );
+    if (mounted && changed && generation == widget.client.sessionGeneration) {
+      await _load();
+    }
+  }
+
   void _openDetails(Reservation reservation) {
     Navigator.of(context).push(
       MaterialPageRoute(
@@ -240,11 +256,7 @@ class _ReservationTripsTabState extends State<ReservationTripsTab> {
       Align(
         alignment: Alignment.centerRight,
         child: TextButton.icon(
-          onPressed: () => Navigator.of(context).push<void>(
-            MaterialPageRoute(
-              builder: (_) => CommuteCalendarPage(client: widget.client),
-            ),
-          ),
+          onPressed: _openCalendar,
           icon: const Icon(Icons.calendar_month_outlined, size: 18),
           label: const Text('Commute calendar'),
         ),
