@@ -42,9 +42,10 @@ class CompletedRideSummary extends StatelessWidget {
                 CircleAvatar(
                   radius: 15,
                   backgroundColor: c.actionPrimaryDefault,
-                  child: Text(
-                    '✓',
-                    style: TextStyle(color: c.actionOnPrimary, fontSize: 18),
+                  child: Icon(
+                    Icons.check_rounded,
+                    color: c.actionOnPrimary,
+                    size: 18,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -67,6 +68,7 @@ class CompletedRideSummary extends StatelessWidget {
                 color: c.onSurfaceStrong,
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
+                fontFamilyFallback: const ['Inter'],
               ),
             ),
             const SizedBox(height: 6),

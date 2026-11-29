@@ -161,7 +161,18 @@ Fixture parityFixture(String phase) {
       return jsonResponse({'data': account('Kofi Mensah')});
     }
     if (r.path == '/v1/me/membership') {
-      return jsonResponse({'data': membership()});
+      final plan = membership();
+      return jsonResponse({
+        'data': phase == 'completed'
+            ? {
+                ...plan,
+                'entitlements': {
+                  ...(plan['entitlements']! as Map),
+                  'remainingRides': 11,
+                },
+              }
+            : plan,
+      });
     }
     if (r.path == '/v1/me/reservations') {
       final todayOnly =
@@ -691,11 +702,6 @@ void main() {
           final f = parityFixture(phase);
           addTearDown(f.api.dispose);
           await mountParity(tester, f, dark: dark, fonts: true);
-          final repaint = tester.binding.reassembleApplication();
-          await tester.pump();
-          await tester.pump();
-          await repaint;
-          await tester.pumpAndSettle();
           expect(
             find.byKey(const ValueKey('dock-home')).hitTestable(),
             findsOneWidget,
