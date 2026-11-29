@@ -72,6 +72,8 @@ import 'package:trotxi_api_client/src/model/device.dart';
 import 'package:trotxi_api_client/src/model/device_input.dart';
 import 'package:trotxi_api_client/src/model/device_response.dart';
 import 'package:trotxi_api_client/src/model/driver.dart';
+import 'package:trotxi_api_client/src/model/driver_contact.dart';
+import 'package:trotxi_api_client/src/model/driver_contact_response.dart';
 import 'package:trotxi_api_client/src/model/driver_credential.dart';
 import 'package:trotxi_api_client/src/model/driver_credential_email.dart';
 import 'package:trotxi_api_client/src/model/driver_credential_sms.dart';
@@ -142,6 +144,8 @@ import 'package:trotxi_api_client/src/model/notification_preferences_input.dart'
 import 'package:trotxi_api_client/src/model/notification_preferences_response.dart';
 import 'package:trotxi_api_client/src/model/notification_read_count.dart';
 import 'package:trotxi_api_client/src/model/notification_read_count_response.dart';
+import 'package:trotxi_api_client/src/model/notification_unread_count.dart';
+import 'package:trotxi_api_client/src/model/notification_unread_count_response.dart';
 import 'package:trotxi_api_client/src/model/operator_access_input.dart';
 import 'package:trotxi_api_client/src/model/operator_command_result.dart';
 import 'package:trotxi_api_client/src/model/operator_command_result_response.dart';
@@ -205,6 +209,9 @@ import 'package:trotxi_api_client/src/model/ops_work_request_page.dart';
 import 'package:trotxi_api_client/src/model/ops_work_request_response.dart';
 import 'package:trotxi_api_client/src/model/optional_personal_pause.dart';
 import 'package:trotxi_api_client/src/model/optional_personal_pause_response.dart';
+import 'package:trotxi_api_client/src/model/optional_trip_share.dart';
+import 'package:trotxi_api_client/src/model/optional_trip_share_response.dart';
+import 'package:trotxi_api_client/src/model/optional_trip_share_share.dart';
 import 'package:trotxi_api_client/src/model/pass.dart';
 import 'package:trotxi_api_client/src/model/pass_response.dart';
 import 'package:trotxi_api_client/src/model/passkey_authentication_options.dart';
@@ -327,6 +334,9 @@ import 'package:trotxi_api_client/src/model/schedule_response.dart';
 import 'package:trotxi_api_client/src/model/service_day_input.dart';
 import 'package:trotxi_api_client/src/model/session.dart';
 import 'package:trotxi_api_client/src/model/session_page.dart';
+import 'package:trotxi_api_client/src/model/shared_trip.dart';
+import 'package:trotxi_api_client/src/model/shared_trip_journey.dart';
+import 'package:trotxi_api_client/src/model/shared_trip_response.dart';
 import 'package:trotxi_api_client/src/model/standby_application.dart';
 import 'package:trotxi_api_client/src/model/standby_application_offer.dart';
 import 'package:trotxi_api_client/src/model/standby_application_page.dart';
@@ -359,6 +369,12 @@ import 'package:trotxi_api_client/src/model/trip_generation_input.dart';
 import 'package:trotxi_api_client/src/model/trip_input.dart';
 import 'package:trotxi_api_client/src/model/trip_page.dart';
 import 'package:trotxi_api_client/src/model/trip_response.dart';
+import 'package:trotxi_api_client/src/model/trip_share.dart';
+import 'package:trotxi_api_client/src/model/trip_share_access.dart';
+import 'package:trotxi_api_client/src/model/trip_share_access_response.dart';
+import 'package:trotxi_api_client/src/model/trip_share_decision.dart';
+import 'package:trotxi_api_client/src/model/trip_share_request.dart';
+import 'package:trotxi_api_client/src/model/trip_share_response.dart';
 import 'package:trotxi_api_client/src/model/trip_summary.dart';
 import 'package:trotxi_api_client/src/model/trip_summary_response.dart';
 import 'package:trotxi_api_client/src/model/vehicle.dart';
@@ -439,6 +455,8 @@ part 'serializers.g.dart';
   DeviceInput,
   DeviceResponse,
   Driver,
+  DriverContact,
+  DriverContactResponse,
   DriverCredential,
   DriverCredentialEmail,
   DriverCredentialSms,
@@ -509,6 +527,8 @@ part 'serializers.g.dart';
   NotificationPreferencesResponse,
   NotificationReadCount,
   NotificationReadCountResponse,
+  NotificationUnreadCount,
+  NotificationUnreadCountResponse,
   OperatorAccessInput,
   OperatorCommandResult,
   OperatorCommandResultResponse,
@@ -572,6 +592,9 @@ part 'serializers.g.dart';
   OpsWorkRequestResponse,
   OptionalPersonalPause,
   OptionalPersonalPauseResponse,
+  OptionalTripShare,
+  OptionalTripShareResponse,
+  OptionalTripShareShare,
   Pass,
   PassResponse,
   PasskeyAuthenticationOptions,
@@ -694,6 +717,9 @@ part 'serializers.g.dart';
   ServiceDayInput,
   Session,
   SessionPage,
+  SharedTrip,
+  SharedTripJourney,
+  SharedTripResponse,
   StandbyApplication,
   StandbyApplicationOffer,
   StandbyApplicationPage,
@@ -726,6 +752,12 @@ part 'serializers.g.dart';
   TripInput,
   TripPage,
   TripResponse,
+  TripShare,
+  TripShareAccess,
+  TripShareAccessResponse,
+  TripShareDecision,
+  TripShareRequest,
+  TripShareResponse,
   TripSummary,
   TripSummaryResponse,
   Vehicle,

@@ -235,7 +235,7 @@ class _TrotxiCommuterAppState extends State<TrotxiCommuterApp>
     }
     messenger.showSnackBar(
       SnackBar(
-        content: const Text('Your commute needs a response.'),
+        content: const Text('You have a new Trotxi update.'),
         action: SnackBarAction(label: 'View', onPressed: _openInbox),
       ),
     );

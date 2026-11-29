@@ -23,6 +23,7 @@ export type ComposedServices = Partial<
     | 'config'
     | 'refunds'
     | 'inbox'
+    | 'sharing'
   >
 >;
 export function createReplacementApp(

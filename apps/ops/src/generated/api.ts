@@ -1187,6 +1187,143 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/me/reservations/{id}/sharing': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** get Reservation Sharing */
+    get: operations['getReservationSharing'];
+    put?: never;
+    /** create Trip Share */
+    post: operations['createTripShare'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/me/trip-shares/{id}/revoke': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** revoke Trip Share */
+    post: operations['revokeTripShare'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/me/trip-share-access/{id}/decision': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** decide Trip Share Access */
+    post: operations['decideTripShareAccess'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/me/shared-trips/request-access': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** request Trip Share Access */
+    post: operations['requestTripShareAccess'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/me/shared-trips/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** get Shared Trip */
+    get: operations['getSharedTrip'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/me/shared-trips/{id}/withdraw': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** withdraw Shared Trip */
+    post: operations['withdrawSharedTrip'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/me/reservations/{id}/driver-contact': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** get Reservation Driver Contact */
+    get: operations['getReservationDriverContact'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/me/notifications/unread-count': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** get Notification Unread Count */
+    get: operations['getNotificationUnreadCount'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/v1/me/reservations/{id}/rating': {
     parameters: {
       query?: never;
@@ -3297,6 +3434,16 @@ export interface components {
       updatedAt: string;
       version: number;
     };
+    DriverContact: {
+      available: boolean;
+      name: string | null;
+      phone: string | null;
+      /** @enum {string|null} */
+      reason: 'not_assigned' | 'not_available' | 'journey_ended' | null;
+    };
+    DriverContactResponse: {
+      data: components['schemas']['DriverContact'];
+    };
     DriverEdit: {
       name?: string;
       phone?: string | null;
@@ -3736,6 +3883,12 @@ export interface components {
     };
     NotificationReadCountResponse: {
       data: components['schemas']['NotificationReadCount'];
+    };
+    NotificationUnreadCount: {
+      unreadCount: number;
+    };
+    NotificationUnreadCountResponse: {
+      data: components['schemas']['NotificationUnreadCount'];
     };
     OperatorAccessInput: {
       /** @enum {string} */
@@ -4338,6 +4491,30 @@ export interface components {
     } | null;
     OptionalPersonalPauseResponse: {
       data: components['schemas']['OptionalPersonalPause'];
+    };
+    OptionalTripShare: {
+      share: {
+        id: string;
+        reservationId: string;
+        /** Format: uri */
+        shareUrl: string | null;
+        editToken: string;
+        /** @enum {string} */
+        state: 'active' | 'revoked' | 'expired' | 'ended';
+        /** Format: date-time */
+        expiresAt: string;
+        /** Format: date-time */
+        revokedAt: string | null;
+        requests: components['schemas']['TripShareAccess'][];
+        /** Format: date-time */
+        createdAt: string;
+        /** Format: date-time */
+        updatedAt: string;
+        version: number;
+      } | null;
+    };
+    OptionalTripShareResponse: {
+      data: components['schemas']['OptionalTripShare'];
     };
     Pass: {
       reservationId: string;
@@ -5014,10 +5191,14 @@ export interface components {
         | 'credit_converted'
         | 'trip_changed'
         | 'trip_cancelled'
-        | 'standby_offered';
+        | 'standby_offered'
+        | 'trip_sharing_request'
+        | 'trip_sharing_approved'
+        | 'trip_sharing_declined'
+        | 'trip_sharing_revoked';
       target: {
         /** @enum {string} */
-        type: 'reservation' | 'credit' | 'standby';
+        type: 'reservation' | 'credit' | 'standby' | 'shared_trip';
         id: string;
       };
       /** Format: date-time */
@@ -5153,6 +5334,45 @@ export interface components {
       page: {
         nextCursor: string | null;
       };
+    };
+    SharedTrip: {
+      id: string;
+      /** @enum {string} */
+      state:
+        | 'pending'
+        | 'approved'
+        | 'declined'
+        | 'revoked'
+        | 'withdrawn'
+        | 'expired'
+        | 'ended'
+        | 'unavailable';
+      ownerName: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      expiresAt: string;
+      journey: {
+        routeName: string;
+        ownerName: string;
+        vehiclePlate: string | null;
+        pickupStop: {
+          occurrenceId: string;
+          name: string;
+          location: components['schemas']['Point'];
+          ordinal: number;
+        } | null;
+        dropoffStop: {
+          occurrenceId: string;
+          name: string;
+          location: components['schemas']['Point'];
+          ordinal: number;
+        } | null;
+        live: components['schemas']['LiveTrip'];
+      } | null;
+    };
+    SharedTripResponse: {
+      data: components['schemas']['SharedTrip'];
     };
     StandbyApplication: {
       id: string;
@@ -5393,6 +5613,55 @@ export interface components {
     };
     TripResponse: {
       data: components['schemas']['Trip'];
+    };
+    TripShare: {
+      id: string;
+      reservationId: string;
+      /** Format: uri */
+      shareUrl: string | null;
+      editToken: string;
+      /** @enum {string} */
+      state: 'active' | 'revoked' | 'expired' | 'ended';
+      /** Format: date-time */
+      expiresAt: string;
+      /** Format: date-time */
+      revokedAt: string | null;
+      requests: components['schemas']['TripShareAccess'][];
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+      version: number;
+    };
+    TripShareAccess: {
+      id: string;
+      recipientName: string;
+      recipientHint: string;
+      editToken: string;
+      /** @enum {string} */
+      state: 'pending' | 'approved' | 'declined' | 'revoked' | 'withdrawn';
+      /** Format: date-time */
+      approvedAt: string | null;
+      /** Format: date-time */
+      decidedAt: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+      version: number;
+    };
+    TripShareAccessResponse: {
+      data: components['schemas']['TripShareAccess'];
+    };
+    TripShareDecision: {
+      /** @enum {string} */
+      decision: 'approve' | 'decline' | 'revoke';
+    };
+    TripShareRequest: {
+      token: string;
+    };
+    TripShareResponse: {
+      data: components['schemas']['TripShare'];
     };
     TripSummary: {
       tripId: string;
@@ -5782,10 +6051,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -5833,8 +6102,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -5878,8 +6147,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -5926,8 +6195,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -5976,8 +6245,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -6026,8 +6295,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -6075,10 +6344,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -6122,10 +6391,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -6169,10 +6438,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -6218,10 +6487,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -6264,10 +6533,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -6311,10 +6580,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -6357,10 +6626,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -6401,10 +6670,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -6445,10 +6714,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -6491,10 +6760,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -6536,10 +6805,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -6585,10 +6854,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -6632,10 +6901,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -6679,10 +6948,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -6726,10 +6995,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -6774,10 +7043,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -6821,10 +7090,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -6868,10 +7137,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -6915,10 +7184,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -6959,10 +7228,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -7005,10 +7274,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -7050,10 +7319,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -7097,10 +7366,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -7142,10 +7411,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -7188,8 +7457,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -7235,10 +7504,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -7283,10 +7552,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -7331,10 +7600,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -7379,10 +7648,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -7424,10 +7693,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -7473,10 +7742,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -7519,10 +7788,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -7568,10 +7837,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -7614,10 +7883,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -7663,10 +7932,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -7717,10 +7986,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -7765,10 +8034,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -7816,10 +8085,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -7865,10 +8134,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -7928,8 +8197,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -7973,8 +8242,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -8024,10 +8293,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -8072,10 +8341,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -8125,10 +8394,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -8173,10 +8442,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -8221,10 +8490,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -8268,10 +8537,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -8311,6 +8580,8 @@ export interface operations {
         limit?: number;
         /** @description Only unread notifications. */
         unreadOnly?: boolean;
+        /** @description Opt in to sharing notification kinds supported by this client. */
+        includeSharing?: boolean;
       };
       header: {
         /**
@@ -8324,10 +8595,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -8370,10 +8641,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -8415,10 +8686,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -8462,10 +8733,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -8510,10 +8781,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -8563,10 +8834,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -8609,10 +8880,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -8655,10 +8926,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -8704,10 +8975,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -8747,10 +9018,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -8793,10 +9064,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -8844,10 +9115,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -8897,10 +9168,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -8947,8 +9218,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -9003,10 +9274,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -9051,10 +9322,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -9102,10 +9373,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -9157,10 +9428,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -9205,10 +9476,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -9265,10 +9536,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -9311,10 +9582,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -9344,6 +9615,449 @@ export interface operations {
       503: components['responses']['Error503'];
     };
   };
+  getReservationSharing: {
+    parameters: {
+      query?: never;
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example commuter
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /**
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
+         * @example ios
+         */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OptionalTripShareResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  createTripShare: {
+    parameters: {
+      query?: never;
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example commuter
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /**
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
+         * @example ios
+         */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TripShareResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      409: components['responses']['Error409'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  revokeTripShare: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Missing = 428; stale = 412. Reload the current preferences and retry with its ETag. */
+        'If-Match': string;
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example commuter
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /**
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
+         * @example ios
+         */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TripShareResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      409: components['responses']['Error409'];
+      412: components['responses']['Error412'];
+      426: components['responses']['Error426'];
+      428: components['responses']['Error428'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  decideTripShareAccess: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Missing = 428; stale = 412. Reload the current preferences and retry with its ETag. */
+        'If-Match': string;
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example commuter
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /**
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
+         * @example ios
+         */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['TripShareDecision'];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TripShareAccessResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      409: components['responses']['Error409'];
+      412: components['responses']['Error412'];
+      426: components['responses']['Error426'];
+      428: components['responses']['Error428'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  requestTripShareAccess: {
+    parameters: {
+      query?: never;
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example commuter
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /**
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
+         * @example ios
+         */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['TripShareRequest'];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SharedTripResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      409: components['responses']['Error409'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  getSharedTrip: {
+    parameters: {
+      query?: never;
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example commuter
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /**
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
+         * @example ios
+         */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SharedTripResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  withdrawSharedTrip: {
+    parameters: {
+      query?: never;
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example commuter
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /**
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
+         * @example ios
+         */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SharedTripResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      409: components['responses']['Error409'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  getReservationDriverContact: {
+    parameters: {
+      query?: never;
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example commuter
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /**
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
+         * @example ios
+         */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DriverContactResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  getNotificationUnreadCount: {
+    parameters: {
+      query?: never;
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example commuter
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /**
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
+         * @example ios
+         */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['NotificationUnreadCountResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
   rateReservation: {
     parameters: {
       query?: never;
@@ -9361,10 +10075,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -9421,10 +10135,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -9476,10 +10190,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -9522,10 +10236,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -9570,8 +10284,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -9617,8 +10331,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -9668,10 +10382,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -9717,10 +10431,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -9768,10 +10482,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -9820,10 +10534,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -9863,10 +10577,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -9916,10 +10630,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -9962,10 +10676,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -10008,10 +10722,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -10055,10 +10769,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -10112,10 +10826,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -10158,10 +10872,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -10206,10 +10920,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -10265,10 +10979,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -10311,10 +11025,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -10359,10 +11073,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -10409,10 +11123,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -10458,10 +11172,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -10509,10 +11223,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -10564,10 +11278,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -10617,10 +11331,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -10670,10 +11384,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -10725,10 +11439,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -10773,10 +11487,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -10831,10 +11545,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -10879,10 +11593,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -10932,10 +11646,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -10984,10 +11698,10 @@ export interface operations {
          */
         'X-Trotxi-Build': number;
         /**
-         * @description Required for commuter/driver, absent for ops/worker.
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
          * @example ios
          */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -11034,8 +11748,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -11079,8 +11793,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -11131,8 +11845,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -11188,8 +11902,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -11233,8 +11947,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -11285,8 +11999,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -11342,8 +12056,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -11387,8 +12101,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -11439,8 +12153,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -11496,8 +12210,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -11541,8 +12255,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -11593,8 +12307,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -11656,8 +12370,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -11701,8 +12415,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -11749,8 +12463,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -11796,8 +12510,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -11848,8 +12562,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -11904,8 +12618,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -11960,8 +12674,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -12017,8 +12731,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -12067,8 +12781,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -12110,8 +12824,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -12153,8 +12867,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -12200,8 +12914,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -12253,8 +12967,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -12305,8 +13019,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -12353,8 +13067,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -12413,8 +13127,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -12461,8 +13175,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -12504,8 +13218,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -12552,8 +13266,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -12597,8 +13311,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -12652,8 +13366,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -12697,8 +13411,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -12752,8 +13466,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -12797,8 +13511,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -12850,8 +13564,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -12897,8 +13611,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -12947,8 +13661,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -12997,8 +13711,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -13054,8 +13768,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -13113,8 +13827,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -13160,8 +13874,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -13217,8 +13931,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -13269,8 +13983,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -13316,8 +14030,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -13375,8 +14089,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -13422,8 +14136,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -13478,8 +14192,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -13532,8 +14246,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -13584,8 +14298,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -13634,8 +14348,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -13685,8 +14399,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -13732,8 +14446,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -13787,8 +14501,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -13834,8 +14548,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         plan: 'weekly' | 'biweekly' | 'monthly';
@@ -13891,8 +14605,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -13938,8 +14652,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         app: 'commuter' | 'driver';
@@ -13998,8 +14712,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -14050,8 +14764,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -14100,8 +14814,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -14143,8 +14857,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -14192,8 +14906,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -14246,8 +14960,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -14300,8 +15014,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -14358,8 +15072,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -14403,8 +15117,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -14455,8 +15169,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path: {
         id: string;
@@ -14507,8 +15221,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -14553,8 +15267,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -14599,8 +15313,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -14645,8 +15359,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -14691,8 +15405,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -14737,8 +15451,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -14783,8 +15497,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -14829,8 +15543,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -14875,8 +15589,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -14921,8 +15635,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;
@@ -14967,8 +15681,8 @@ export interface operations {
          * @example 1
          */
         'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. */
-        'X-Trotxi-Platform'?: 'ios' | 'android';
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
       };
       path?: never;
       cookie?: never;

@@ -147,6 +147,7 @@ test('ACR-08 forward upgrade scrubs settled task identities and refuses to disca
     '053_security_lifecycle.sql',
     '054_journey_confirmation.sql',
     '055_scheduler_observation.sql',
+    '056_trip_sharing.sql',
   ]);
   assert.deepEqual(
     (

@@ -19,7 +19,7 @@ abstract class RiderNotificationTarget
     implements Built<RiderNotificationTarget, RiderNotificationTargetBuilder> {
   @BuiltValueField(wireName: r'type')
   RiderNotificationTargetTypeEnum get type;
-  // enum typeEnum {  reservation,  credit,  standby,  };
+  // enum typeEnum {  reservation,  credit,  standby,  shared_trip,  };
 
   @BuiltValueField(wireName: r'id')
   String get id;
@@ -142,6 +142,9 @@ class RiderNotificationTargetTypeEnum extends EnumClass {
   @BuiltValueEnumConst(wireName: r'standby')
   static const RiderNotificationTargetTypeEnum standby =
       _$riderNotificationTargetTypeEnum_standby;
+  @BuiltValueEnumConst(wireName: r'shared_trip')
+  static const RiderNotificationTargetTypeEnum sharedTrip =
+      _$riderNotificationTargetTypeEnum_sharedTrip;
 
   static Serializer<RiderNotificationTargetTypeEnum> get serializer =>
       _$riderNotificationTargetTypeEnumSerializer;

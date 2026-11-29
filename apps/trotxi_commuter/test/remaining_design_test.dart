@@ -119,6 +119,11 @@ Fixture _fixture(String pageName) {
     (i) => i is wire.AuthInterceptor,
   );
   fixture.reply = (r) {
+    if (r.path == '/v1/me/notifications/unread-count') {
+      return jsonResponse({
+        'data': {'unreadCount': 1},
+      });
+    }
     if (r.path == '/v1/me') {
       return jsonResponse({
         'data': {
@@ -537,6 +542,42 @@ void main() {
         testWidgets('render $name ${dark ? 'dark' : 'light'}', (tester) async {
           final f = _fixture(name);
           addTearDown(f.api.dispose);
+          if (name == 'inbox') {
+            final original = f.reply;
+            final now = DateTime.now().toUtc();
+            f.reply = (r) {
+              if (r.path == '/v1/me/notifications/unread-count') {
+                return jsonResponse({
+                  'data': {'unreadCount': 2},
+                });
+              }
+              if (r.path == '/v1/me/notifications') {
+                return jsonResponse(
+                  page([
+                    for (final (index, kind) in [
+                      'trip_sharing_request',
+                      'seat_held',
+                      'trip_changed',
+                    ].indexed)
+                      {
+                        'id': '00000000-0000-4000-8000-00000000000$index',
+                        'kind': kind,
+                        'target': {
+                          'type': 'reservation',
+                          'id': '00000000-0000-4000-8000-000000000010',
+                        },
+                        'createdAt': now
+                            .subtract(Duration(minutes: 3 + index * 20))
+                            .toIso8601String(),
+                        'readAt': index == 2 ? now.toIso8601String() : null,
+                      },
+                  ]),
+                );
+              }
+              return original(r);
+            };
+          }
+
           final alerts = CommuterNotifications(
             api: f.api,
             openInbox: () {},

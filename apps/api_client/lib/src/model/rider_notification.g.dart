@@ -22,6 +22,16 @@ const RiderNotificationKindEnum _$riderNotificationKindEnum_tripCancelled =
     const RiderNotificationKindEnum._('tripCancelled');
 const RiderNotificationKindEnum _$riderNotificationKindEnum_standbyOffered =
     const RiderNotificationKindEnum._('standbyOffered');
+const RiderNotificationKindEnum _$riderNotificationKindEnum_tripSharingRequest =
+    const RiderNotificationKindEnum._('tripSharingRequest');
+const RiderNotificationKindEnum
+    _$riderNotificationKindEnum_tripSharingApproved =
+    const RiderNotificationKindEnum._('tripSharingApproved');
+const RiderNotificationKindEnum
+    _$riderNotificationKindEnum_tripSharingDeclined =
+    const RiderNotificationKindEnum._('tripSharingDeclined');
+const RiderNotificationKindEnum _$riderNotificationKindEnum_tripSharingRevoked =
+    const RiderNotificationKindEnum._('tripSharingRevoked');
 
 RiderNotificationKindEnum _$riderNotificationKindEnumValueOf(String name) {
   switch (name) {
@@ -41,6 +51,14 @@ RiderNotificationKindEnum _$riderNotificationKindEnumValueOf(String name) {
       return _$riderNotificationKindEnum_tripCancelled;
     case 'standbyOffered':
       return _$riderNotificationKindEnum_standbyOffered;
+    case 'tripSharingRequest':
+      return _$riderNotificationKindEnum_tripSharingRequest;
+    case 'tripSharingApproved':
+      return _$riderNotificationKindEnum_tripSharingApproved;
+    case 'tripSharingDeclined':
+      return _$riderNotificationKindEnum_tripSharingDeclined;
+    case 'tripSharingRevoked':
+      return _$riderNotificationKindEnum_tripSharingRevoked;
     default:
       throw ArgumentError(name);
   }
@@ -56,6 +74,10 @@ final BuiltSet<RiderNotificationKindEnum> _$riderNotificationKindEnumValues =
   _$riderNotificationKindEnum_tripChanged,
   _$riderNotificationKindEnum_tripCancelled,
   _$riderNotificationKindEnum_standbyOffered,
+  _$riderNotificationKindEnum_tripSharingRequest,
+  _$riderNotificationKindEnum_tripSharingApproved,
+  _$riderNotificationKindEnum_tripSharingDeclined,
+  _$riderNotificationKindEnum_tripSharingRevoked,
 ]);
 
 Serializer<RiderNotificationKindEnum> _$riderNotificationKindEnumSerializer =
@@ -72,6 +94,10 @@ class _$RiderNotificationKindEnumSerializer
     'tripChanged': 'trip_changed',
     'tripCancelled': 'trip_cancelled',
     'standbyOffered': 'standby_offered',
+    'tripSharingRequest': 'trip_sharing_request',
+    'tripSharingApproved': 'trip_sharing_approved',
+    'tripSharingDeclined': 'trip_sharing_declined',
+    'tripSharingRevoked': 'trip_sharing_revoked',
   };
   static const Map<Object, String> _fromWire = const <Object, String>{
     'seat_ask': 'seatAsk',
@@ -82,6 +108,10 @@ class _$RiderNotificationKindEnumSerializer
     'trip_changed': 'tripChanged',
     'trip_cancelled': 'tripCancelled',
     'standby_offered': 'standbyOffered',
+    'trip_sharing_request': 'tripSharingRequest',
+    'trip_sharing_approved': 'tripSharingApproved',
+    'trip_sharing_declined': 'tripSharingDeclined',
+    'trip_sharing_revoked': 'tripSharingRevoked',
   };
 
   @override

@@ -231,9 +231,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -352,9 +352,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "responses": {
@@ -462,9 +462,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -586,9 +586,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -710,9 +710,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -834,9 +834,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -933,9 +933,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -1024,9 +1024,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -1115,9 +1115,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -1212,9 +1212,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -1303,9 +1303,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -1397,9 +1397,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -1488,9 +1488,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -1572,9 +1572,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -1660,9 +1660,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -1759,9 +1759,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -1853,9 +1853,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -1957,9 +1957,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -2054,9 +2054,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -2147,9 +2147,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -2241,9 +2241,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -2338,9 +2338,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -2436,9 +2436,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -2529,9 +2529,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -2620,9 +2620,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -2705,9 +2705,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -2804,9 +2804,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -2898,9 +2898,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -2995,9 +2995,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -3089,9 +3089,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -3196,9 +3196,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -3292,9 +3292,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -3402,9 +3402,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -3499,9 +3499,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -3620,9 +3620,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -3730,9 +3730,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -3814,9 +3814,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -3911,9 +3911,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -4015,9 +4015,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -4114,9 +4114,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -4218,9 +4218,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -4345,9 +4345,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -4454,9 +4454,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -4576,9 +4576,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -4691,9 +4691,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -4868,9 +4868,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "responses": {
@@ -4988,9 +4988,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -5099,9 +5099,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -5204,9 +5204,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -5320,9 +5320,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -5430,9 +5430,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -5548,9 +5548,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -5643,9 +5643,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -5749,6 +5749,16 @@
             "description": "Only unread notifications."
           },
           {
+            "name": "includeSharing",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Opt in to sharing notification kinds supported by this client."
+          },
+          {
             "name": "X-Trotxi-Client",
             "in": "header",
             "required": true,
@@ -5777,9 +5787,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -5877,9 +5887,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -5981,9 +5991,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -6075,9 +6085,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -6183,9 +6193,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -6301,9 +6311,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -6611,9 +6621,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -6708,9 +6718,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -6812,9 +6822,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -6899,9 +6909,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -6998,9 +7008,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -7113,9 +7123,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -7246,9 +7256,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -7350,9 +7360,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -7496,9 +7506,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -7686,9 +7696,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -7805,9 +7815,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -7999,9 +8009,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -8116,9 +8126,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -8268,9 +8278,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -8386,9 +8396,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -8443,6 +8453,1010 @@
         "x-delivery-stage": "post-cutover",
         "x-requirement": "Rider detail for upcoming and historical reservations outside the list date window",
         "x-existing-endpoint-assessment": "The owned list carries identifiers only; the signed-in trip read omits stops and route name and hides archived routes."
+      }
+    },
+    "/v1/me/reservations/{id}/sharing": {
+      "get": {
+        "operationId": "getReservationSharing",
+        "summary": "get Reservation Sharing",
+        "tags": ["rider_own"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-Trotxi-Client",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["commuter", "driver", "ops", "worker"]
+            },
+            "description": "Compatibility metadata only, never grants a role.",
+            "example": "commuter"
+          },
+          {
+            "name": "X-Trotxi-Build",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "description": "Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.",
+            "example": 1
+          },
+          {
+            "name": "X-Trotxi-Platform",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["ios", "android", "web"]
+            },
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
+            "example": "ios"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptionalTripShareResponse"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Opaque resource version; required on protected edits."
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "426": {
+            "$ref": "#/components/responses/Error426"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-authorization": "rider_own",
+        "x-retry": "safe_read",
+        "x-sensitive": false,
+        "x-implementation-status": "design_only",
+        "x-delivery-stage": "post-cutover",
+        "x-requirement": "Approved account-bound trip sharing, owned driver contact and authoritative inbox count",
+        "x-existing-endpoint-assessment": "An invitation is not access: the owner approves each recipient, revocation is checked before every live read, and driver contact stays on the owned confirmed journey."
+      },
+      "post": {
+        "operationId": "createTripShare",
+        "summary": "create Trip Share",
+        "tags": ["rider_own"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-Trotxi-Client",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["commuter", "driver", "ops", "worker"]
+            },
+            "description": "Compatibility metadata only, never grants a role.",
+            "example": "commuter"
+          },
+          {
+            "name": "X-Trotxi-Build",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "description": "Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.",
+            "example": 1
+          },
+          {
+            "name": "X-Trotxi-Platform",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["ios", "android", "web"]
+            },
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
+            "example": "ios"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripShareResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "426": {
+            "$ref": "#/components/responses/Error426"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-authorization": "rider_own",
+        "x-retry": "idempotent_state",
+        "x-sensitive": true,
+        "x-implementation-status": "design_only",
+        "x-delivery-stage": "post-cutover",
+        "x-requirement": "Approved account-bound trip sharing, owned driver contact and authoritative inbox count",
+        "x-existing-endpoint-assessment": "An invitation is not access: the owner approves each recipient, revocation is checked before every live read, and driver contact stays on the owned confirmed journey."
+      }
+    },
+    "/v1/me/trip-shares/{id}/revoke": {
+      "post": {
+        "operationId": "revokeTripShare",
+        "summary": "revoke Trip Share",
+        "tags": ["rider_own"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Missing = 428; stale = 412. Reload the current preferences and retry with its ETag."
+          },
+          {
+            "name": "X-Trotxi-Client",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["commuter", "driver", "ops", "worker"]
+            },
+            "description": "Compatibility metadata only, never grants a role.",
+            "example": "commuter"
+          },
+          {
+            "name": "X-Trotxi-Build",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "description": "Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.",
+            "example": 1
+          },
+          {
+            "name": "X-Trotxi-Platform",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["ios", "android", "web"]
+            },
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
+            "example": "ios"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripShareResponse"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Opaque resource version; required on protected edits."
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "412": {
+            "$ref": "#/components/responses/Error412"
+          },
+          "426": {
+            "$ref": "#/components/responses/Error426"
+          },
+          "428": {
+            "$ref": "#/components/responses/Error428"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-authorization": "rider_own",
+        "x-retry": "conditional_state",
+        "x-sensitive": true,
+        "x-implementation-status": "design_only",
+        "x-delivery-stage": "post-cutover",
+        "x-requirement": "Approved account-bound trip sharing, owned driver contact and authoritative inbox count",
+        "x-existing-endpoint-assessment": "An invitation is not access: the owner approves each recipient, revocation is checked before every live read, and driver contact stays on the owned confirmed journey."
+      }
+    },
+    "/v1/me/trip-share-access/{id}/decision": {
+      "post": {
+        "operationId": "decideTripShareAccess",
+        "summary": "decide Trip Share Access",
+        "tags": ["rider_own"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Missing = 428; stale = 412. Reload the current preferences and retry with its ETag."
+          },
+          {
+            "name": "X-Trotxi-Client",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["commuter", "driver", "ops", "worker"]
+            },
+            "description": "Compatibility metadata only, never grants a role.",
+            "example": "commuter"
+          },
+          {
+            "name": "X-Trotxi-Build",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "description": "Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.",
+            "example": 1
+          },
+          {
+            "name": "X-Trotxi-Platform",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["ios", "android", "web"]
+            },
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
+            "example": "ios"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TripShareDecision"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripShareAccessResponse"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Opaque resource version; required on protected edits."
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "412": {
+            "$ref": "#/components/responses/Error412"
+          },
+          "426": {
+            "$ref": "#/components/responses/Error426"
+          },
+          "428": {
+            "$ref": "#/components/responses/Error428"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-authorization": "rider_own",
+        "x-retry": "conditional_state",
+        "x-sensitive": false,
+        "x-implementation-status": "design_only",
+        "x-delivery-stage": "post-cutover",
+        "x-requirement": "Approved account-bound trip sharing, owned driver contact and authoritative inbox count",
+        "x-existing-endpoint-assessment": "An invitation is not access: the owner approves each recipient, revocation is checked before every live read, and driver contact stays on the owned confirmed journey."
+      }
+    },
+    "/v1/me/shared-trips/request-access": {
+      "post": {
+        "operationId": "requestTripShareAccess",
+        "summary": "request Trip Share Access",
+        "tags": ["rider_own"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Trotxi-Client",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["commuter", "driver", "ops", "worker"]
+            },
+            "description": "Compatibility metadata only, never grants a role.",
+            "example": "commuter"
+          },
+          {
+            "name": "X-Trotxi-Build",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "description": "Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.",
+            "example": 1
+          },
+          {
+            "name": "X-Trotxi-Platform",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["ios", "android", "web"]
+            },
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
+            "example": "ios"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TripShareRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedTripResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "426": {
+            "$ref": "#/components/responses/Error426"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-authorization": "rider_own",
+        "x-retry": "idempotent_state",
+        "x-sensitive": true,
+        "x-implementation-status": "design_only",
+        "x-delivery-stage": "post-cutover",
+        "x-requirement": "Approved account-bound trip sharing, owned driver contact and authoritative inbox count",
+        "x-existing-endpoint-assessment": "An invitation is not access: the owner approves each recipient, revocation is checked before every live read, and driver contact stays on the owned confirmed journey."
+      }
+    },
+    "/v1/me/shared-trips/{id}": {
+      "get": {
+        "operationId": "getSharedTrip",
+        "summary": "get Shared Trip",
+        "tags": ["rider_own"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-Trotxi-Client",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["commuter", "driver", "ops", "worker"]
+            },
+            "description": "Compatibility metadata only, never grants a role.",
+            "example": "commuter"
+          },
+          {
+            "name": "X-Trotxi-Build",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "description": "Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.",
+            "example": 1
+          },
+          {
+            "name": "X-Trotxi-Platform",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["ios", "android", "web"]
+            },
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
+            "example": "ios"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedTripResponse"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Opaque resource version; required on protected edits."
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "426": {
+            "$ref": "#/components/responses/Error426"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-authorization": "rider_own",
+        "x-retry": "safe_read",
+        "x-sensitive": false,
+        "x-implementation-status": "design_only",
+        "x-delivery-stage": "post-cutover",
+        "x-requirement": "Approved account-bound trip sharing, owned driver contact and authoritative inbox count",
+        "x-existing-endpoint-assessment": "An invitation is not access: the owner approves each recipient, revocation is checked before every live read, and driver contact stays on the owned confirmed journey."
+      }
+    },
+    "/v1/me/shared-trips/{id}/withdraw": {
+      "post": {
+        "operationId": "withdrawSharedTrip",
+        "summary": "withdraw Shared Trip",
+        "tags": ["rider_own"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-Trotxi-Client",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["commuter", "driver", "ops", "worker"]
+            },
+            "description": "Compatibility metadata only, never grants a role.",
+            "example": "commuter"
+          },
+          {
+            "name": "X-Trotxi-Build",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "description": "Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.",
+            "example": 1
+          },
+          {
+            "name": "X-Trotxi-Platform",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["ios", "android", "web"]
+            },
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
+            "example": "ios"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedTripResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "426": {
+            "$ref": "#/components/responses/Error426"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-authorization": "rider_own",
+        "x-retry": "idempotent_state",
+        "x-sensitive": false,
+        "x-implementation-status": "design_only",
+        "x-delivery-stage": "post-cutover",
+        "x-requirement": "Approved account-bound trip sharing, owned driver contact and authoritative inbox count",
+        "x-existing-endpoint-assessment": "An invitation is not access: the owner approves each recipient, revocation is checked before every live read, and driver contact stays on the owned confirmed journey."
+      }
+    },
+    "/v1/me/reservations/{id}/driver-contact": {
+      "get": {
+        "operationId": "getReservationDriverContact",
+        "summary": "get Reservation Driver Contact",
+        "tags": ["rider_own"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-Trotxi-Client",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["commuter", "driver", "ops", "worker"]
+            },
+            "description": "Compatibility metadata only, never grants a role.",
+            "example": "commuter"
+          },
+          {
+            "name": "X-Trotxi-Build",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "description": "Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.",
+            "example": 1
+          },
+          {
+            "name": "X-Trotxi-Platform",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["ios", "android", "web"]
+            },
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
+            "example": "ios"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DriverContactResponse"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Opaque resource version; required on protected edits."
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "426": {
+            "$ref": "#/components/responses/Error426"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-authorization": "rider_own",
+        "x-retry": "safe_read",
+        "x-sensitive": true,
+        "x-implementation-status": "design_only",
+        "x-delivery-stage": "post-cutover",
+        "x-requirement": "Approved account-bound trip sharing, owned driver contact and authoritative inbox count",
+        "x-existing-endpoint-assessment": "An invitation is not access: the owner approves each recipient, revocation is checked before every live read, and driver contact stays on the owned confirmed journey."
+      }
+    },
+    "/v1/me/notifications/unread-count": {
+      "get": {
+        "operationId": "getNotificationUnreadCount",
+        "summary": "get Notification Unread Count",
+        "tags": ["rider_own"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Trotxi-Client",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["commuter", "driver", "ops", "worker"]
+            },
+            "description": "Compatibility metadata only, never grants a role.",
+            "example": "commuter"
+          },
+          {
+            "name": "X-Trotxi-Build",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "description": "Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.",
+            "example": 1
+          },
+          {
+            "name": "X-Trotxi-Platform",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["ios", "android", "web"]
+            },
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
+            "example": "ios"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationUnreadCountResponse"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Opaque resource version; required on protected edits."
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "426": {
+            "$ref": "#/components/responses/Error426"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-authorization": "rider_own",
+        "x-retry": "safe_read",
+        "x-sensitive": false,
+        "x-implementation-status": "design_only",
+        "x-delivery-stage": "post-cutover",
+        "x-requirement": "Approved account-bound trip sharing, owned driver contact and authoritative inbox count",
+        "x-existing-endpoint-assessment": "An invitation is not access: the owner approves each recipient, revocation is checked before every live read, and driver contact stays on the owned confirmed journey."
       }
     },
     "/v1/me/reservations/{id}/rating": {
@@ -8506,9 +9520,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -8653,9 +9667,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -8796,9 +9810,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -8896,9 +9910,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -9021,9 +10035,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -9132,9 +10146,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "responses": {
@@ -9251,9 +10265,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -9353,9 +10367,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -9475,9 +10489,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -9585,9 +10599,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -9736,9 +10750,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -9888,9 +10902,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -10030,9 +11044,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -10139,9 +11153,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -10360,9 +11374,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -10504,9 +11518,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -10611,9 +11625,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -10717,9 +11731,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -10896,9 +11910,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -11003,9 +12017,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -11109,9 +12123,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -11226,9 +12240,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -11338,9 +12352,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -11461,9 +12475,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -11586,9 +12600,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -11708,9 +12722,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -11852,9 +12866,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -11988,9 +13002,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -12094,9 +13108,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -12236,9 +13250,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -12342,9 +13356,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -12472,9 +13486,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -12586,9 +13600,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker.",
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
             "example": "ios"
           }
         ],
@@ -12706,9 +13720,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "responses": {
@@ -12811,9 +13825,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -12951,9 +13965,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -13088,9 +14102,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "responses": {
@@ -13193,9 +14207,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -13333,9 +14347,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -13470,9 +14484,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "responses": {
@@ -13575,9 +14589,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -13715,9 +14729,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -13852,9 +14866,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "responses": {
@@ -13957,9 +14971,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -14097,9 +15111,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -14265,9 +15279,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "responses": {
@@ -14370,9 +15384,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -14488,9 +15502,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "responses": {
@@ -14607,9 +15621,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -14742,9 +15756,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -14888,9 +15902,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -15034,9 +16048,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -15171,9 +16185,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "responses": {
@@ -15303,9 +16317,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "responses": {
@@ -15402,9 +16416,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "responses": {
@@ -15510,9 +16524,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "responses": {
@@ -15629,9 +16643,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -15755,9 +16769,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "responses": {
@@ -15897,9 +16911,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "responses": {
@@ -16019,9 +17033,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "responses": {
@@ -16203,9 +17217,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "responses": {
@@ -16322,9 +17336,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "responses": {
@@ -16420,9 +17434,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "responses": {
@@ -16541,9 +17555,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "responses": {
@@ -16649,9 +17663,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -16794,9 +17808,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "responses": {
@@ -16902,9 +17916,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -17047,9 +18061,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "responses": {
@@ -17152,9 +18166,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -17281,9 +18295,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -17420,9 +18434,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "responses": {
@@ -17539,9 +18553,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "responses": {
@@ -17679,9 +18693,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -17828,9 +18842,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -17975,9 +18989,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "responses": {
@@ -18103,9 +19117,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -18250,9 +19264,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "responses": {
@@ -18379,9 +19393,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "responses": {
@@ -18507,9 +19521,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -18654,9 +19668,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "responses": {
@@ -18782,9 +19796,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -18928,9 +19942,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -19063,9 +20077,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -19192,9 +20206,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -19313,9 +20327,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -19439,9 +20453,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "responses": {
@@ -19554,9 +20568,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -19685,9 +20699,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "responses": {
@@ -19812,9 +20826,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -19949,9 +20963,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "responses": {
@@ -20085,9 +21099,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -20232,9 +21246,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "responses": {
@@ -20371,9 +21385,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "responses": {
@@ -20504,9 +21518,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "responses": {
@@ -20613,9 +21627,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "responses": {
@@ -20743,9 +21757,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -20881,9 +21895,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -21034,9 +22048,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -21162,9 +22176,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -21294,9 +22308,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "responses": {
@@ -21425,9 +22439,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -21545,9 +22559,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -21648,9 +22662,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -21751,9 +22765,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -21854,9 +22868,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -21957,9 +22971,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -22060,9 +23074,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -22163,9 +23177,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -22266,9 +23280,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -22369,9 +23383,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -22475,9 +23489,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -22581,9 +23595,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["ios", "android"]
+              "enum": ["ios", "android", "web"]
             },
-            "description": "Required for commuter/driver, absent for ops/worker."
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
           }
         ],
         "requestBody": {
@@ -24173,6 +25187,43 @@
           "updatedAt",
           "version"
         ],
+        "additionalProperties": false
+      },
+      "DriverContact": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "phone": {
+            "nullable": true,
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "reason": {
+            "nullable": true,
+            "type": "string",
+            "enum": ["not_assigned", "not_available", "journey_ended"]
+          }
+        },
+        "required": ["available", "name", "phone", "reason"],
+        "additionalProperties": false
+      },
+      "DriverContactResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DriverContact"
+          }
+        },
+        "required": ["data"],
         "additionalProperties": false
       },
       "DriverEdit": {
@@ -25836,6 +26887,28 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/NotificationReadCount"
+          }
+        },
+        "required": ["data"],
+        "additionalProperties": false
+      },
+      "NotificationUnreadCount": {
+        "type": "object",
+        "properties": {
+          "unreadCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": ["unreadCount"],
+        "additionalProperties": false
+      },
+      "NotificationUnreadCountResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/NotificationUnreadCount"
           }
         },
         "required": ["data"],
@@ -28258,6 +29331,100 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/OptionalPersonalPause"
+          }
+        },
+        "required": ["data"],
+        "additionalProperties": false
+      },
+      "OptionalTripShare": {
+        "type": "object",
+        "properties": {
+          "share": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "reservationId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "shareUrl": {
+                "nullable": true,
+                "type": "string",
+                "format": "uri"
+              },
+              "editToken": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "state": {
+                "type": "string",
+                "enum": ["active", "revoked", "expired", "ended"]
+              },
+              "expiresAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "revokedAt": {
+                "nullable": true,
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "requests": {
+                "maxItems": 25,
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/TripShareAccess"
+                }
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "id",
+              "reservationId",
+              "shareUrl",
+              "editToken",
+              "state",
+              "expiresAt",
+              "revokedAt",
+              "requests",
+              "createdAt",
+              "updatedAt",
+              "version"
+            ],
+            "additionalProperties": false,
+            "nullable": true
+          }
+        },
+        "required": ["share"],
+        "additionalProperties": false
+      },
+      "OptionalTripShareResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/OptionalTripShare"
           }
         },
         "required": ["data"],
@@ -30753,7 +31920,11 @@
               "credit_converted",
               "trip_changed",
               "trip_cancelled",
-              "standby_offered"
+              "standby_offered",
+              "trip_sharing_request",
+              "trip_sharing_approved",
+              "trip_sharing_declined",
+              "trip_sharing_revoked"
             ]
           },
           "target": {
@@ -30761,7 +31932,7 @@
             "properties": {
               "type": {
                 "type": "string",
-                "enum": ["reservation", "credit", "standby"]
+                "enum": ["reservation", "credit", "standby", "shared_trip"]
               },
               "id": {
                 "type": "string",
@@ -31284,6 +32455,143 @@
           }
         },
         "required": ["data", "page"],
+        "additionalProperties": false
+      },
+      "SharedTrip": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "declined",
+              "revoked",
+              "withdrawn",
+              "expired",
+              "ended",
+              "unavailable"
+            ]
+          },
+          "ownerName": {
+            "nullable": true,
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "journey": {
+            "type": "object",
+            "properties": {
+              "routeName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "ownerName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "vehiclePlate": {
+                "nullable": true,
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 32
+              },
+              "pickupStop": {
+                "nullable": true,
+                "type": "object",
+                "properties": {
+                  "occurrenceId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "location": {
+                    "$ref": "#/components/schemas/Point"
+                  },
+                  "ordinal": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": ["occurrenceId", "name", "location", "ordinal"],
+                "additionalProperties": false
+              },
+              "dropoffStop": {
+                "nullable": true,
+                "type": "object",
+                "properties": {
+                  "occurrenceId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "location": {
+                    "$ref": "#/components/schemas/Point"
+                  },
+                  "ordinal": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": ["occurrenceId", "name", "location", "ordinal"],
+                "additionalProperties": false
+              },
+              "live": {
+                "$ref": "#/components/schemas/LiveTrip"
+              }
+            },
+            "required": [
+              "routeName",
+              "ownerName",
+              "vehiclePlate",
+              "pickupStop",
+              "dropoffStop",
+              "live"
+            ],
+            "additionalProperties": false,
+            "nullable": true
+          }
+        },
+        "required": ["id", "state", "ownerName", "createdAt", "expiresAt", "journey"],
+        "additionalProperties": false
+      },
+      "SharedTripResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SharedTrip"
+          }
+        },
+        "required": ["data"],
         "additionalProperties": false
       },
       "StandbyApplication": {
@@ -32221,6 +33529,193 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/Trip"
+          }
+        },
+        "required": ["data"],
+        "additionalProperties": false
+      },
+      "TripShare": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "reservationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "shareUrl": {
+            "nullable": true,
+            "type": "string",
+            "format": "uri"
+          },
+          "editToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "state": {
+            "type": "string",
+            "enum": ["active", "revoked", "expired", "ended"]
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "revokedAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "requests": {
+            "maxItems": 25,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripShareAccess"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "reservationId",
+          "shareUrl",
+          "editToken",
+          "state",
+          "expiresAt",
+          "revokedAt",
+          "requests",
+          "createdAt",
+          "updatedAt",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "TripShareAccess": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "recipientName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "recipientHint": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "editToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "state": {
+            "type": "string",
+            "enum": ["pending", "approved", "declined", "revoked", "withdrawn"]
+          },
+          "approvedAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "decidedAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "recipientName",
+          "recipientHint",
+          "editToken",
+          "state",
+          "approvedAt",
+          "decidedAt",
+          "createdAt",
+          "updatedAt",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "TripShareAccessResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TripShareAccess"
+          }
+        },
+        "required": ["data"],
+        "additionalProperties": false
+      },
+      "TripShareDecision": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": ["approve", "decline", "revoke"]
+          }
+        },
+        "required": ["decision"],
+        "additionalProperties": false
+      },
+      "TripShareRequest": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$"
+          }
+        },
+        "required": ["token"],
+        "additionalProperties": false
+      },
+      "TripShareResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TripShare"
           }
         },
         "required": ["data"],

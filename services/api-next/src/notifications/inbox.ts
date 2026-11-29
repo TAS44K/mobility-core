@@ -1,3 +1,4 @@
+import { materializeSharingNotices } from './sharing.js';
 import { beginTransaction } from '../db/transaction.js';
 import type { Pool, PoolClient } from 'pg';
 import { cursorCodec } from '../transport/cursor.js';
@@ -10,6 +11,7 @@ export const inboxOperations = [
   'markAllNotificationsRead',
   'getNotificationPreferences',
   'updateNotificationPreferences',
+  'getNotificationUnreadCount',
 ] as const;
 export type InboxOperation = (typeof inboxOperations)[number];
 
@@ -69,6 +71,7 @@ export class RiderInbox {
       );
       if (!owner.rowCount) fail(403, 'forbidden', 'This operation is for commuters only.');
       await this.options.authorizeSession(c, actor);
+      await materializeSharingNotices(c, actor.userId);
       const result = await work(c);
       await c.query('COMMIT');
       return result;
@@ -86,7 +89,10 @@ export class RiderInbox {
     const unreadOnly = query.unreadOnly === 'true';
     if (query.unreadOnly !== undefined && !['true', 'false'].includes(query.unreadOnly))
       fail(400, 'invalid_query', 'Invalid unread filter.');
-    const context = `${actor.userId}:notifications:${unreadOnly}`;
+    const includeSharing = query.includeSharing === 'true';
+    if (query.includeSharing !== undefined && !['true', 'false'].includes(query.includeSharing))
+      fail(400, 'invalid_query', 'Invalid sharing filter.');
+    const context = `${actor.userId}:notifications:${unreadOnly}${includeSharing ? ':sharing' : ''}`;
     const cursor = query.cursor ? this.cursors.decode(query.cursor, context, this.now()) : null;
     return this.tx(actor, false, async (c) => {
       const rows = (
@@ -94,9 +100,17 @@ export class RiderInbox {
           `SELECT n.*,to_char(n.created_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS cursor_time
          FROM app.rider_notifications n WHERE n.user_id=$1
            AND ($2::boolean=false OR n.read_at IS NULL)
+           AND ($6::boolean OR n.kind NOT LIKE 'trip_sharing_%')
            AND ($3::timestamptz IS NULL OR (n.created_at,n.id)<($3::timestamptz,$4::uuid))
          ORDER BY n.created_at DESC,n.id DESC LIMIT $5`,
-          [actor.userId, unreadOnly, cursor?.time ?? null, cursor?.id ?? null, limit + 1],
+          [
+            actor.userId,
+            unreadOnly,
+            cursor?.time ?? null,
+            cursor?.id ?? null,
+            limit + 1,
+            includeSharing,
+          ],
         )
       ).rows;
       const last = rows[limit - 1];
@@ -143,6 +157,21 @@ export class RiderInbox {
         [actor.userId],
       );
       return { status: 200, headers: {}, body: { data: { readCount: result.rowCount ?? 0 } } };
+    });
+  }
+  async unreadCount(actor: Actor): Promise<Outcome> {
+    return this.tx(actor, false, async (c) => {
+      const row = (
+        await c.query(
+          'SELECT count(*)::integer AS n FROM app.rider_notifications WHERE user_id=$1 AND read_at IS NULL',
+          [actor.userId],
+        )
+      ).rows[0];
+      return {
+        status: 200,
+        headers: { 'cache-control': 'no-store' },
+        body: { data: { unreadCount: row.n } },
+      };
     });
   }
   private async preferences(c: PoolClient, userId: string): Promise<Preferences> {

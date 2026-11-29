@@ -566,6 +566,117 @@ class CommuterDataClient {
   }
 
   /// Load one bounded page; the screen requests the next cursor on demand.
+  Future<TripShare?> reservationSharing(String id) async {
+    final value =
+        (await _read((extra) => client.getRiderOwnApi().getReservationSharing(
+                  id: id,
+                  xTrotxiClient: metadata.app,
+                  xTrotxiBuild: metadata.build,
+                  xTrotxiPlatform: metadata.platform,
+                  extra: extra,
+                )))
+            .data
+            .share;
+    if (value == null) return null;
+    return TripShare((b) => b
+      ..id = value.id
+      ..reservationId = value.reservationId
+      ..shareUrl = value.shareUrl
+      ..editToken = value.editToken
+      ..state = TripShareStateEnum.valueOf(value.state.name)
+      ..expiresAt = value.expiresAt
+      ..revokedAt = value.revokedAt
+      ..requests.replace(value.requests)
+      ..createdAt = value.createdAt
+      ..updatedAt = value.updatedAt
+      ..version = value.version);
+  }
+
+  Future<TripShare> createTripShare(String id) async => (await _read(
+        (extra) => client.getRiderOwnApi().createTripShare(
+              id: id,
+              xTrotxiClient: metadata.app,
+              xTrotxiBuild: metadata.build,
+              xTrotxiPlatform: metadata.platform,
+              extra: extra,
+            ),
+      ))
+          .data;
+
+  Future<TripShare> revokeTripShare(TripShare share) async => (await _read(
+        (extra) => client.getRiderOwnApi().revokeTripShare(
+              id: share.id,
+              ifMatch: share.editToken,
+              xTrotxiClient: metadata.app,
+              xTrotxiBuild: metadata.build,
+              xTrotxiPlatform: metadata.platform,
+              extra: extra,
+            ),
+      ))
+          .data;
+
+  Future<TripShareAccess> decideTripShareAccess(
+    TripShareAccess access,
+    TripShareDecisionDecisionEnum decision,
+  ) async =>
+      (await _read(
+        (extra) => client.getRiderOwnApi().decideTripShareAccess(
+              id: access.id,
+              ifMatch: access.editToken,
+              tripShareDecision:
+                  TripShareDecision((b) => b..decision = decision),
+              xTrotxiClient: metadata.app,
+              xTrotxiBuild: metadata.build,
+              xTrotxiPlatform: metadata.platform,
+              extra: extra,
+            ),
+      ))
+          .data;
+
+  Future<SharedTrip> sharedTrip(String id) async => (await _read(
+        (extra) => client.getRiderOwnApi().getSharedTrip(
+              id: id,
+              xTrotxiClient: metadata.app,
+              xTrotxiBuild: metadata.build,
+              xTrotxiPlatform: metadata.platform,
+              extra: extra,
+            ),
+      ))
+          .data;
+
+  Future<SharedTrip> withdrawSharedTrip(String id) async => (await _read(
+        (extra) => client.getRiderOwnApi().withdrawSharedTrip(
+              id: id,
+              xTrotxiClient: metadata.app,
+              xTrotxiBuild: metadata.build,
+              xTrotxiPlatform: metadata.platform,
+              extra: extra,
+            ),
+      ))
+          .data;
+
+  Future<DriverContact> driverContact(String id) async => (await _read(
+        (extra) => client.getRiderOwnApi().getReservationDriverContact(
+              id: id,
+              xTrotxiClient: metadata.app,
+              xTrotxiBuild: metadata.build,
+              xTrotxiPlatform: metadata.platform,
+              extra: extra,
+            ),
+      ))
+          .data;
+
+  Future<int> notificationUnreadCount() async => (await _read(
+        (extra) => client.getRiderOwnApi().getNotificationUnreadCount(
+              xTrotxiClient: metadata.app,
+              xTrotxiBuild: metadata.build,
+              xTrotxiPlatform: metadata.platform,
+              extra: extra,
+            ),
+      ))
+          .data
+          .unreadCount;
+
   Future<RiderNotificationPage> notificationPage({
     String? cursor,
     bool unreadOnly = false,
@@ -577,6 +688,7 @@ class CommuterDataClient {
             cursor: cursor,
             limit: 30,
             unreadOnly: unreadOnly,
+            includeSharing: true,
             extra: extra,
           ));
 

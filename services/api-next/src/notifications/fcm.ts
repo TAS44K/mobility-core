@@ -13,7 +13,7 @@ export interface PushSender {
     token: string,
     notificationId: string,
     resourceId: string,
-    kind?: 'reservation_prompt' | 'driver_assignment',
+    kind?: 'reservation_prompt' | 'driver_assignment' | 'inbox_update',
   ): Promise<string>;
 }
 /** Fixed Google endpoints; service-account token_uri is never used as a URL. */
@@ -111,7 +111,7 @@ export class FcmSender implements PushSender {
     token: string,
     notificationId: string,
     reservationId: string,
-    kind: 'reservation_prompt' | 'driver_assignment' = 'reservation_prompt',
+    kind: 'reservation_prompt' | 'driver_assignment' | 'inbox_update' = 'reservation_prompt',
   ): Promise<string> {
     try {
       const access = await this.access();
@@ -127,14 +127,20 @@ export class FcmSender implements PushSender {
               token,
               notification: {
                 title:
-                  kind === 'driver_assignment' ? 'Your schedule changed' : 'Confirm your commute',
+                  kind === 'inbox_update'
+                    ? 'Your Trotxi inbox has an update'
+                    : kind === 'driver_assignment'
+                      ? 'Your schedule changed'
+                      : 'Confirm your commute',
                 body:
-                  kind === 'driver_assignment'
-                    ? 'Open Trotxi Driver to refresh your assignments.'
-                    : 'Open Trotxi to confirm or decline your upcoming trip.',
+                  kind === 'inbox_update'
+                    ? 'Open Trotxi to review your trip-sharing update.'
+                    : kind === 'driver_assignment'
+                      ? 'Open Trotxi Driver to refresh your assignments.'
+                      : 'Open Trotxi to confirm or decline your upcoming trip.',
               },
               data:
-                kind === 'driver_assignment'
+                kind !== 'reservation_prompt'
                   ? { type: kind, notificationId }
                   : { type: kind, notificationId, reservationId },
               android: { ttl: '300s', collapse_key: notificationId },

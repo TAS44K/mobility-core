@@ -16,7 +16,6 @@ typedef TripMapBuilder =
 Widget buildTripMap(CommuterTripSnapshot snapshot, TrotxiMapStyle style) =>
     TripMapCanvas(snapshot: snapshot, style: style);
 
-@visibleForTesting
 Duration? tripTrackingPollDelay(
   wire.LiveTripStateEnum state,
   Duration liveInterval,
@@ -29,7 +28,6 @@ Duration? tripTrackingPollDelay(
 
 final _pollJitter = math.Random();
 
-@visibleForTesting
 Duration jitterTripTrackingDelay(
   Duration delay, {
   double? sample,

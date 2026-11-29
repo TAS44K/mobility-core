@@ -42,6 +42,8 @@ import { failureLog, loggerOptions } from '../observability/logging.js';
 import { recordJob } from '../observability/metrics.js';
 import type { MaintenanceAudit } from '../runtime/maintenance-audit.js';
 import { inboxOperations } from '../notifications/inbox.js';
+import { sharingOperations } from '../transport/trip-sharing.js';
+import type { TripSharing, SharingOperation } from '../transport/trip-sharing.js';
 import { autoRenewalOperations } from '../payments/auto-renewal.js';
 import { maintenanceOperations } from '../auth/ops-permissions.js';
 import type { AutoRenewals, AutoRenewalOperation } from '../payments/auto-renewal.js';
@@ -132,6 +134,7 @@ export interface AppOptions extends Dependencies {
   membership?: MembershipService;
   standby?: StandbyService;
   inbox?: RiderInbox;
+  sharing?: TripSharing;
   pricing?: Pricing;
   account?: AccountService;
   config?: ConfigService;
@@ -359,6 +362,7 @@ export async function createTransportApp(options: AppOptions) {
       const membershipEndpoint = (membershipOperations as readonly string[]).includes(name);
       const standbyEndpoint = (standbyOperations as readonly string[]).includes(name);
       const inboxEndpoint = (inboxOperations as readonly string[]).includes(name);
+      const sharingEndpoint = (sharingOperations as readonly string[]).includes(name);
       const boardingEndpoint = (boardingOperations as readonly string[]).includes(name);
       const pricingEndpoint = (pricingOperations as readonly string[]).includes(name);
       const purchaseEndpoint = (purchaseOperations as readonly string[]).includes(name);
@@ -374,6 +378,7 @@ export async function createTransportApp(options: AppOptions) {
       if (membershipEndpoint && !options.membership) continue;
       if (standbyEndpoint && !options.standby) continue;
       if (inboxEndpoint && !options.inbox) continue;
+      if (sharingEndpoint && !options.sharing) continue;
       if (paymentEndpoint && !options.payments) continue;
       const autoRenewalEndpoint = (autoRenewalOperations as readonly string[]).includes(name);
       if (autoRenewalEndpoint && !options.autoRenewals) continue;
@@ -510,6 +515,21 @@ export async function createTransportApp(options: AppOptions) {
           // client's own rules changes.
           const workerClient = scheduled && client === 'worker';
           const platformless = client === 'ops' || workerClient;
+          const sharingWeb =
+            client === 'commuter' &&
+            platform === 'web' &&
+            (sharingEndpoint ||
+              [
+                'signInPhonePassword',
+                'signInEmail',
+                'refreshSession',
+                'logoutSession',
+                'getAccount',
+                'getTermsStatus',
+                'acceptTerms',
+                'getGeometry',
+              ].includes(name));
+
           if (
             // A photo belongs to the person, not to the app they happen to
             // be holding, and the manifest a driver reads shows the rider's.
@@ -528,6 +548,7 @@ export async function createTransportApp(options: AppOptions) {
                             autoRenewalEndpoint ||
                             (standbyEndpoint && !ops) ||
                             inboxEndpoint ||
+                            sharingEndpoint ||
                             purchaseEndpoint ||
                             accountEndpoint ||
                             name === 'previewPurchase' ||
@@ -538,7 +559,9 @@ export async function createTransportApp(options: AppOptions) {
             (name === 'signInDriver' && client !== 'driver') ||
             typeof build !== 'string' ||
             !/^[1-9]\d{0,8}$/.test(build) ||
-            (platformless ? platform !== undefined : !['ios', 'android'].includes(String(platform)))
+            (platformless
+              ? platform !== undefined
+              : !(sharingWeb || ['ios', 'android'].includes(String(platform))))
           )
             fail(
               400,
@@ -549,16 +572,18 @@ export async function createTransportApp(options: AppOptions) {
           // sends no platform either. Holding it to the operations console's
           // floor would stop retention and period close the moment somebody
           // raised that floor to push an upgrade.
-          const floor = workerClient
-            ? 0
-            : platformless
-              ? floors.ops
-              : options.config
-                ? await options.config.minimumBuild(
-                    client as 'driver' | 'commuter',
-                    platform as 'ios' | 'android',
-                  )
-                : floors[client as 'driver' | 'commuter'][platform as 'ios' | 'android'];
+          const floor = sharingWeb
+            ? 1
+            : workerClient
+              ? 0
+              : platformless
+                ? floors.ops
+                : options.config
+                  ? await options.config.minimumBuild(
+                      client as 'driver' | 'commuter',
+                      platform as 'ios' | 'android',
+                    )
+                  : floors[client as 'driver' | 'commuter'][platform as 'ios' | 'android'];
           if (Number(build) < floor)
             fail(426, 'client_upgrade_required', 'Update the application before continuing.');
           if (!actor) return; // Public catalog remains IP-limited; no identity fallback.
@@ -814,6 +839,18 @@ export async function createTransportApp(options: AppOptions) {
                   )
                 : await options.purchases!.create(actor!, (request.body ?? {}) as Body, key);
             }
+          } else if (sharingEndpoint) {
+            if (!input && request.body !== undefined)
+              fail(400, 'invalid_request', 'This operation has no request body.');
+            if (Object.keys(request.query as object).length)
+              fail(400, 'invalid_query', 'Unsupported query parameters.');
+            result = await options.sharing!.execute(
+              actor!,
+              name as SharingOperation,
+              (request.params as { id?: string }).id,
+              (request.body ?? {}) as Body,
+              request.headers['if-match'] as string | undefined,
+            );
           } else if (inboxEndpoint) {
             if (!input && request.body !== undefined)
               fail(400, 'invalid_request', 'This operation has no request body.');
@@ -827,7 +864,9 @@ export async function createTransportApp(options: AppOptions) {
               )
             )
               fail(400, 'invalid_query', 'Unsupported query parameters.');
-            if (name === 'listNotifications') result = await options.inbox!.list(actor, query);
+            if (name === 'getNotificationUnreadCount')
+              result = await options.inbox!.unreadCount(actor);
+            else if (name === 'listNotifications') result = await options.inbox!.list(actor, query);
             else if (name === 'markNotificationRead')
               result = await options.inbox!.markRead(actor, (request.params as { id: string }).id);
             else if (name === 'markAllNotificationsRead')

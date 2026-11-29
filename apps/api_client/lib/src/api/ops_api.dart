@@ -125,7 +125,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [reservationAllocationInput]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -245,7 +245,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [tripAssignment]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -365,7 +365,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [reasonInput]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -484,7 +484,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [reasonInput]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -604,7 +604,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [credentialAction]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -695,7 +695,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [roleEdit]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -815,7 +815,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [restrictionInput]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -933,7 +933,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [commuteSlotInput]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -1047,7 +1047,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [driverInput]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -1161,7 +1161,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [fareInput]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -1278,7 +1278,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [patternInput]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -1392,7 +1392,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [patternVersionInput]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -1510,7 +1510,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [routeInput]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -1623,7 +1623,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [scheduleInput]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -1736,7 +1736,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [stopInput]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -1849,7 +1849,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [traceHoldInput]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -1962,7 +1962,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [tripInput]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -2075,7 +2075,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [vehicleInput]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -2190,7 +2190,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [commuteDecision]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -2311,7 +2311,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [workDecision]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -2432,7 +2432,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [incidentDecision]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -2553,7 +2553,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [riderErasureInput]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -2670,7 +2670,7 @@ class OpsApi {
   /// * [id]
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -2765,7 +2765,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [date] - Service day to show. Defaults to today in Accra; set it to review a past day.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -2866,7 +2866,7 @@ class OpsApi {
   /// * [versionId]
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -2967,7 +2967,7 @@ class OpsApi {
   /// * [id]
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -3062,7 +3062,7 @@ class OpsApi {
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [fromDate] - Inclusive reporting day.
   /// * [toDate] - Inclusive reporting day.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -3164,7 +3164,7 @@ class OpsApi {
   /// * [id]
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -3257,7 +3257,7 @@ class OpsApi {
   /// Parameters:
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -3346,7 +3346,7 @@ class OpsApi {
   /// Parameters:
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -3438,7 +3438,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [refundInitiationInput]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -3556,7 +3556,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [operatorInvitationInput]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -3671,7 +3671,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [credentialIssue]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -3789,7 +3789,7 @@ class OpsApi {
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [cursor] - Opaque cursor bound to caller, sort and filters.
   /// * [limit] - Page size. No silent truncation.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -3897,7 +3897,7 @@ class OpsApi {
   /// * [cursor] - Opaque cursor bound to caller, sort and filters.
   /// * [limit] - Page size. No silent truncation.
   /// * [routeId] - Filter within caller scope; never expands authorization.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -4005,7 +4005,7 @@ class OpsApi {
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [cursor] - Opaque cursor bound to caller, sort and filters.
   /// * [limit] - Page size. No silent truncation.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -4112,7 +4112,7 @@ class OpsApi {
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [cursor] - Opaque cursor bound to caller, sort and filters.
   /// * [limit] - Page size. No silent truncation.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -4215,7 +4215,7 @@ class OpsApi {
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [cursor] - Opaque cursor bound to caller, sort and filters.
   /// * [limit] - Page size. No silent truncation.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -4324,7 +4324,7 @@ class OpsApi {
   /// * [targetId] - Exact resource ID.
   /// * [fromDate] - Earliest UTC date, inclusive.
   /// * [toDate] - Latest UTC date, inclusive.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -4452,7 +4452,7 @@ class OpsApi {
   /// * [cursor] - Opaque cursor bound to caller, sort and filters.
   /// * [limit] - Page size. No silent truncation.
   /// * [filter] - attention: declined, unconfirmed or waiting on a new offer. open: not yet paid or ended.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -4560,7 +4560,7 @@ class OpsApi {
   /// * [cursor] - Opaque cursor bound to caller, sort and filters.
   /// * [limit] - Page size. No silent truncation.
   /// * [status] - Must match the resource state enum; unknown values return 400.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -4669,7 +4669,7 @@ class OpsApi {
   /// * [limit] - Page size. No silent truncation.
   /// * [channel] - Delivery channel.
   /// * [state] - Provider delivery state.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -4781,7 +4781,7 @@ class OpsApi {
   /// * [cursor] - Opaque cursor bound to caller, sort and filters.
   /// * [limit] - Page size. No silent truncation.
   /// * [status] - Must match the resource state enum; unknown values return 400.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -4888,7 +4888,7 @@ class OpsApi {
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [cursor] - Opaque cursor bound to caller, sort and filters.
   /// * [limit] - Page size. No silent truncation.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -4992,7 +4992,7 @@ class OpsApi {
   /// * [cursor] - Opaque cursor bound to caller, sort and filters.
   /// * [limit] - Page size. No silent truncation.
   /// * [status] - Must match the resource state enum; unknown values return 400.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -5099,7 +5099,7 @@ class OpsApi {
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [cursor] - Opaque cursor bound to caller, sort and filters.
   /// * [limit] - Page size. No silent truncation.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -5204,7 +5204,7 @@ class OpsApi {
   /// * [limit] - Page size. No silent truncation.
   /// * [fromDate] - Optional inclusive Africa/Accra purchase-creation day. With no date filters, returns all purchase history, including unresolved purchases. No default recency cutoff.
   /// * [toDate] - Optional inclusive purchase-creation day; if both bounds are supplied, toDate must not precede fromDate.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -5316,7 +5316,7 @@ class OpsApi {
   /// * [cursor] - Opaque cursor bound to caller, sort and filters.
   /// * [limit] - Page size. No silent truncation.
   /// * [q] - Name, phone or email, partial.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -5422,7 +5422,7 @@ class OpsApi {
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [cursor] - Opaque cursor bound to caller, sort and filters.
   /// * [limit] - Page size. No silent truncation.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -5530,7 +5530,7 @@ class OpsApi {
   /// * [plan] - Requested plan.
   /// * [day] - Travel weekday: Monday=1, Sunday=7.
   /// * [q] - Literal partial rider name. Route demand totals respect these filters except routeId and pagination.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -5651,7 +5651,7 @@ class OpsApi {
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [cursor] - Opaque cursor bound to caller, sort and filters.
   /// * [limit] - Page size. No silent truncation.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -5754,7 +5754,7 @@ class OpsApi {
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [cursor] - Opaque cursor bound to caller, sort and filters.
   /// * [limit] - Page size. No silent truncation.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -5860,7 +5860,7 @@ class OpsApi {
   /// * [fromDate] - Africa/Accra day; paired with toDate. Default last/current 7 days; maximum 31 days.
   /// * [toDate] - Inclusive; paired with fromDate.
   /// * [routeId] - Filter within caller scope; never expands authorization.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -5975,7 +5975,7 @@ class OpsApi {
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [cursor] - Opaque cursor bound to caller, sort and filters.
   /// * [limit] - Page size. No silent truncation.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -6079,7 +6079,7 @@ class OpsApi {
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [cursor] - Opaque cursor bound to caller, sort and filters.
   /// * [limit] - Page size. No silent truncation.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -6186,7 +6186,7 @@ class OpsApi {
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [cursor] - Opaque cursor bound to caller, sort and filters.
   /// * [limit] - Page size. No silent truncation.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -6290,7 +6290,7 @@ class OpsApi {
   /// * [cursor] - Opaque cursor bound to caller, sort and filters.
   /// * [limit] - Page size. No silent truncation.
   /// * [status] - Must match the resource state enum; unknown values return 400.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -6397,7 +6397,7 @@ class OpsApi {
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [cursor] - Opaque cursor bound to caller, sort and filters.
   /// * [limit] - Page size. No silent truncation.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -6499,7 +6499,7 @@ class OpsApi {
   /// * [id]
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -6595,7 +6595,7 @@ class OpsApi {
   /// * [cursor] - Opaque cursor bound to caller, sort and filters.
   /// * [limit] - Page size. No silent truncation.
   /// * [routeId] - Filter within caller scope; never expands authorization.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -6702,7 +6702,7 @@ class OpsApi {
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [cursor] - Opaque cursor bound to caller, sort and filters.
   /// * [limit] - Page size. No silent truncation.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -6806,7 +6806,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [standbyOfferInput]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -6927,7 +6927,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [publishVersionInput]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -7057,7 +7057,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [reasonInput]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -7185,7 +7185,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [reasonInput]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -7306,7 +7306,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [tripEdit]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -7426,7 +7426,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [reasonInput]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -7544,7 +7544,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [pinResetInput]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -7661,7 +7661,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [reasonInput]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -7749,7 +7749,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [reviewDecision]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -7870,7 +7870,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [reasonInput]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -7988,7 +7988,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [maintenanceInput]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -8103,7 +8103,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [minimumVersionEdit]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -8231,7 +8231,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [driverEdit]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -8351,7 +8351,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [operatorAccessInput]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -8471,7 +8471,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [pricingEdit]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -8592,7 +8592,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [routeEdit]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -8713,7 +8713,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [stopEdit]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -8834,7 +8834,7 @@ class OpsApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [vehicleEdit]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request

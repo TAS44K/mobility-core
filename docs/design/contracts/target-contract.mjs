@@ -219,8 +219,12 @@ named(
       'trip_changed',
       'trip_cancelled',
       'standby_offered',
+      'trip_sharing_request',
+      'trip_sharing_approved',
+      'trip_sharing_declined',
+      'trip_sharing_revoked',
     ]),
-    target: obj({ type: z.enum(['reservation', 'credit', 'standby']), id }),
+    target: obj({ type: z.enum(['reservation', 'credit', 'standby', 'shared_trip']), id }),
     createdAt: instant,
     readAt: instant.nullable(),
   }),
@@ -1103,6 +1107,79 @@ named(
     serverTime: instant,
   }),
 );
+// Account-bound sharing: no journey fields are populated before approval.
+named(
+  'TripShareAccess',
+  obj({
+    id,
+    recipientName: text(),
+    recipientHint: text(),
+    editToken: text(128),
+    state: z.enum(['pending', 'approved', 'declined', 'revoked', 'withdrawn']),
+    approvedAt: instant.nullable(),
+    decidedAt: instant.nullable(),
+    ...audit,
+  }),
+);
+named(
+  'TripShare',
+  obj({
+    id,
+    reservationId: id,
+    shareUrl: z.url().nullable(),
+    editToken: text(128),
+    state: z.enum(['active', 'revoked', 'expired', 'ended']),
+    expiresAt: instant,
+    revokedAt: instant.nullable(),
+    requests: z.array(schemas.TripShareAccess).max(25),
+    ...audit,
+  }),
+);
+named('OptionalTripShare', obj({ share: schemas.TripShare.nullable() }));
+named('TripShareRequest', obj({ token: z.string().regex(/^[A-Za-z0-9_-]{43}$/) }));
+named('TripShareDecision', obj({ decision: z.enum(['approve', 'decline', 'revoke']) }));
+named(
+  'SharedTripJourney',
+  obj({
+    routeName: text(),
+    ownerName: text(),
+    vehiclePlate: text(32).nullable(),
+    pickupStop: reservationStop.nullable(),
+    dropoffStop: reservationStop.nullable(),
+    live: schemas.LiveTrip,
+  }),
+);
+named(
+  'SharedTrip',
+  obj({
+    id,
+    state: z.enum([
+      'pending',
+      'approved',
+      'declined',
+      'revoked',
+      'withdrawn',
+      'expired',
+      'ended',
+      'unavailable',
+    ]),
+    ownerName: text().nullable(),
+    createdAt: instant,
+    expiresAt: instant,
+    journey: schemas.SharedTripJourney.nullable(),
+  }),
+);
+named(
+  'DriverContact',
+  obj({
+    available: z.boolean(),
+    name: text().nullable(),
+    phone: text(32).nullable(),
+    reason: z.enum(['not_assigned', 'not_available', 'journey_ended']).nullable(),
+  }),
+);
+named('NotificationUnreadCount', obj({ unreadCount: count }));
+
 named(
   'ManifestRider',
   obj({
@@ -2165,6 +2242,46 @@ for (const [path, name, type] of [
     get(`/v1/me/${path}/{id}`, `get${type}`, type, { access: 'rider_own' });
 }
 get('/v1/me/reservations/{id}', 'getReservation', 'ReservationDetail', {
+  access: 'rider_own',
+});
+get('/v1/me/reservations/{id}/sharing', 'getReservationSharing', 'OptionalTripShare', {
+  access: 'rider_own',
+});
+post('/v1/me/reservations/{id}/sharing', 'createTripShare', null, 'TripShare', {
+  access: 'rider_own',
+  retry: 'idempotent_state',
+  sensitive: true,
+});
+post('/v1/me/trip-shares/{id}/revoke', 'revokeTripShare', null, 'TripShare', {
+  access: 'rider_own',
+  etag: true,
+  retry: 'conditional_state',
+  sensitive: true,
+});
+post(
+  '/v1/me/trip-share-access/{id}/decision',
+  'decideTripShareAccess',
+  'TripShareDecision',
+  'TripShareAccess',
+  { access: 'rider_own', etag: true, retry: 'conditional_state' },
+);
+post(
+  '/v1/me/shared-trips/request-access',
+  'requestTripShareAccess',
+  'TripShareRequest',
+  'SharedTrip',
+  { access: 'rider_own', retry: 'idempotent_state', sensitive: true },
+);
+get('/v1/me/shared-trips/{id}', 'getSharedTrip', 'SharedTrip', { access: 'rider_own' });
+post('/v1/me/shared-trips/{id}/withdraw', 'withdrawSharedTrip', null, 'SharedTrip', {
+  access: 'rider_own',
+  retry: 'idempotent_state',
+});
+get('/v1/me/reservations/{id}/driver-contact', 'getReservationDriverContact', 'DriverContact', {
+  access: 'rider_own',
+  sensitive: true,
+});
+get('/v1/me/notifications/unread-count', 'getNotificationUnreadCount', 'NotificationUnreadCount', {
   access: 'rider_own',
 });
 post('/v1/me/reservations/{id}/rating', 'rateReservation', 'RideRatingInput', 'RideRating', {

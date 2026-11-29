@@ -150,7 +150,11 @@ class CommuterNotifications extends ChangeNotifier {
   }
 
   bool _isRidePrompt(RemoteMessage message) =>
-      !_disposed && message.data['type'] == 'reservation_prompt';
+      !_disposed &&
+      const [
+        'reservation_prompt',
+        'inbox_update',
+      ].contains(message.data['type']);
 
   void _foreground(RemoteMessage message) {
     if (_owner == null || !_isRidePrompt(message)) return;

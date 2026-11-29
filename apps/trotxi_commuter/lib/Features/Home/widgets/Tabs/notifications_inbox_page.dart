@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import '../Trips/trip_sharing_page.dart';
+import '../Trips/shared_trip_page.dart';
 import 'package:trotxi_client/trotxi_client.dart';
 import 'package:trotxi_commuter/core/api/commuter_api.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Trips/trip_details_page.dart';
@@ -23,6 +25,7 @@ class _NotificationsInboxPageState extends State<NotificationsInboxPage> {
   bool _loading = true;
   bool _loadingMore = false;
   bool _unreadOnly = false;
+  int _unreadCount = 0;
   Object? _error;
   int _requestRevision = 0;
 
@@ -50,12 +53,16 @@ class _NotificationsInboxPageState extends State<NotificationsInboxPage> {
         cursor: more ? _cursor : null,
         unreadOnly: unreadOnly,
       );
+      final count = more
+          ? _unreadCount
+          : await widget.client.notificationUnreadCount();
       if (!mounted ||
           generation != widget.client.sessionGeneration ||
           revision != _requestRevision) {
         return;
       }
       setState(() {
+        _unreadCount = count;
         if (!more) _items.clear();
         final known = _items.map((item) => item.id).toSet();
         _items.addAll(page.data.where((item) => known.add(item.id)));
@@ -97,13 +104,37 @@ class _NotificationsInboxPageState extends State<NotificationsInboxPage> {
         );
         if (!mounted) return;
         final index = _items.indexWhere((item) => item.id == notification.id);
-        if (index >= 0) setState(() => _items[index] = changed);
+        if (index >= 0) {
+          setState(() {
+            _items[index] = changed;
+            if (_unreadCount > 0) _unreadCount--;
+          });
+        }
       }
     } catch (_) {
       if (mounted) _message('Could not mark this notification as read.');
     }
     if (!mounted) return;
-    if (notification.target.type ==
+    if (notification.kind == RiderNotificationKindEnum.tripSharingRequest) {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => TripSharingPage(
+            client: widget.client,
+            reservationId: notification.target.id,
+          ),
+        ),
+      );
+    } else if (notification.target.type ==
+        RiderNotificationTargetTypeEnum.sharedTrip) {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => SharedTripPage(
+            client: widget.client,
+            accessId: notification.target.id,
+          ),
+        ),
+      );
+    } else if (notification.target.type ==
         RiderNotificationTargetTypeEnum.reservation) {
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
@@ -165,8 +196,11 @@ class _NotificationsInboxPageState extends State<NotificationsInboxPage> {
     return Scaffold(
       backgroundColor: colors.backgroundDefault,
       appBar: AppBar(
-        title: const Text('Inbox'),
-        backgroundColor: colors.backgroundDefault,
+        title: const Text(
+          'Notifications',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         actions: [
           IconButton(
             onPressed: _loading ? null : _markAll,
@@ -178,121 +212,92 @@ class _NotificationsInboxPageState extends State<NotificationsInboxPage> {
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 680),
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-                child: _InboxFilter(
+          child: RefreshIndicator(
+            onRefresh: _load,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+              children: [
+                const Text('Your journeys, bookings and account updates.'),
+                const SizedBox(height: 20),
+                _InboxFilter(
                   unreadOnly: _unreadOnly,
+                  unreadCount: _unreadCount,
                   onChanged: (value) {
                     if (value == _unreadOnly) return;
                     setState(() => _unreadOnly = value);
                     _load();
                   },
                 ),
-              ),
-              Expanded(
-                child: RefreshIndicator(
-                  onRefresh: _load,
-                  child: _loading
-                      ? const Center(child: CircularProgressIndicator())
-                      : _error != null && _items.isEmpty
-                      ? ListView(
-                          children: [
-                            const SizedBox(height: 80),
-                            Center(
-                              child: Text(
-                                'Could not load notifications.',
-                                style: AppTypography.body,
-                              ),
-                            ),
-                            Center(
-                              child: TextButton(
-                                onPressed: _load,
-                                child: const Text('Retry'),
-                              ),
-                            ),
-                          ],
-                        )
-                      : _items.isEmpty
-                      ? ListView(
-                          padding: const EdgeInsets.fromLTRB(20, 48, 20, 20),
-                          children: [
-                            Icon(
-                              Icons.notifications_none_rounded,
-                              size: 38,
-                              color: colors.actionSecondary,
-                            ),
-                            const SizedBox(height: 16),
-                            Text(
-                              _unreadOnly
-                                  ? 'All caught up'
-                                  : 'Nothing here yet',
-                              textAlign: TextAlign.center,
-                              style: AppTypography.title.copyWith(
-                                color: colors.textPrimary,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              _unreadOnly
-                                  ? 'New ride updates will appear here.'
-                                  : 'We will show your offers, ride updates and payment notices here.',
-                              textAlign: TextAlign.center,
-                              style: AppTypography.bodySmall.copyWith(
-                                color: colors.textSecondary,
-                              ),
-                            ),
-                          ],
-                        )
-                      : ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
-                          itemCount: _items.length + (_cursor != null ? 1 : 0),
-                          separatorBuilder: (_, _) => const SizedBox(height: 8),
-                          itemBuilder: (context, index) {
-                            if (index == _items.length) {
-                              return Center(
-                                child: TextButton(
-                                  onPressed: _loadingMore
-                                      ? null
-                                      : () => _load(more: true),
-                                  child: Text(
-                                    _loadingMore ? 'Loading…' : 'Load more',
-                                  ),
-                                ),
-                              );
-                            }
-                            final item = _items[index];
-                            final copy = notificationCopy(item.kind);
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                if (_startsDay(index)) ...[
-                                  Padding(
-                                    padding: EdgeInsets.only(
-                                      top: index == 0 ? 0 : 12,
-                                      bottom: 8,
-                                    ),
-                                    child: Text(
-                                      _dayLabel(item.createdAt),
-                                      style: AppTypography.label.copyWith(
-                                        color: colors.textPrimary,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                                _InboxItem(
-                                  item: item,
-                                  copy: copy,
-                                  onTap: () => _open(item),
-                                ),
-                              ],
-                            );
-                          },
-                        ),
+                const SizedBox(height: 16),
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 12,
+                  children: [
+                    Text('Recent updates', style: AppTypography.label),
+                    TextButton(
+                      onPressed: _loading || _unreadCount == 0
+                          ? null
+                          : _markAll,
+                      child: const Text('Mark all as read'),
+                    ),
+                  ],
                 ),
-              ),
-            ],
+                if (_loading)
+                  const Padding(
+                    padding: EdgeInsets.all(32),
+                    child: Center(child: CircularProgressIndicator()),
+                  ),
+                if (_error != null) ...[
+                  const Text('Could not load notifications.'),
+                  TextButton(onPressed: _load, child: const Text('Retry')),
+                ],
+                if (!_loading && _error == null && _items.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 40),
+                    child: Column(
+                      children: [
+                        Icon(
+                          Icons.notifications_none_rounded,
+                          size: 38,
+                          color: colors.actionSecondary,
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          _unreadOnly ? 'All caught up' : 'Nothing here yet',
+                          style: AppTypography.title,
+                        ),
+                        const SizedBox(height: 6),
+                        const Text(
+                          'New journey, sharing and account updates will appear here.',
+                        ),
+                      ],
+                    ),
+                  ),
+                for (var index = 0; index < _items.length; index++) ...[
+                  if (_startsDay(index))
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: Text(
+                        _dayLabel(_items[index].createdAt),
+                        style: AppTypography.label,
+                      ),
+                    ),
+                  _InboxItem(
+                    item: _items[index],
+                    copy: notificationCopy(_items[index].kind),
+                    onTap: () => _open(_items[index]),
+                  ),
+                  const SizedBox(height: 8),
+                ],
+                if (_cursor != null)
+                  TextButton(
+                    onPressed: _loadingMore ? null : () => _load(more: true),
+                    child: Text(_loadingMore ? 'Loading…' : 'Load more'),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
@@ -301,7 +306,13 @@ class _NotificationsInboxPageState extends State<NotificationsInboxPage> {
 }
 
 class _InboxFilter extends StatelessWidget {
-  const _InboxFilter({required this.unreadOnly, required this.onChanged});
+  const _InboxFilter({
+    required this.unreadOnly,
+    required this.unreadCount,
+    required this.onChanged,
+  });
+
+  final int unreadCount;
 
   final bool unreadOnly;
   final ValueChanged<bool> onChanged;
@@ -310,7 +321,7 @@ class _InboxFilter extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     return Container(
-      height: 44,
+      height: 48 + (MediaQuery.textScalerOf(context).scale(14) - 14) * 2,
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: colors.surfaceElevated,
@@ -318,8 +329,12 @@ class _InboxFilter extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final entry in const [(false, 'All'), (true, 'Unread')])
+          for (final entry in [
+            (false, 'All'),
+            (true, unreadCount == 0 ? 'Unread' : 'Unread · $unreadCount'),
+          ])
             Expanded(
               child: Semantics(
                 selected: unreadOnly == entry.$1,
@@ -332,7 +347,7 @@ class _InboxFilter extends StatelessWidget {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: unreadOnly == entry.$1
-                          ? colors.backgroundDefault
+                          ? colors.actionPrimaryDefault
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(10),
                     ),
@@ -340,7 +355,7 @@ class _InboxFilter extends StatelessWidget {
                       entry.$2,
                       style: AppTypography.label.copyWith(
                         color: unreadOnly == entry.$1
-                            ? colors.actionSecondary
+                            ? Colors.white
                             : colors.textSecondary,
                       ),
                     ),
@@ -398,6 +413,13 @@ class _InboxItem extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
+                      notificationCategory(item.kind),
+                      style: AppTypography.caption.copyWith(
+                        color: colors.actionSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
                       copy.$1,
                       style: AppTypography.label.copyWith(
                         color: colors.textPrimary,
@@ -413,7 +435,7 @@ class _InboxItem extends StatelessWidget {
                     ),
                     const SizedBox(height: 5),
                     Text(
-                      DateFormat('h:mm a').format(item.createdAt.toLocal()),
+                      notificationRelativeTime(item.createdAt),
                       style: AppTypography.caption.copyWith(
                         color: colors.textTertiary,
                       ),
@@ -443,47 +465,88 @@ class _InboxItem extends StatelessWidget {
 
 /// No provider content or mutable route label is embedded in a push payload.
 /// The first-party target is opened after this safe, local copy is shown.
-(String, String, IconData) notificationCopy(RiderNotificationKindEnum kind) =>
-    switch (kind) {
-      RiderNotificationKindEnum.seatAsk => (
-        'Confirm your ride',
-        'Tell us whether you’re travelling.',
-        Icons.event_seat_outlined,
-      ),
-      RiderNotificationKindEnum.seatHeld => (
-        'Ride confirmed',
-        'Your seat is reserved.',
-        Icons.check_circle_outline,
-      ),
-      RiderNotificationKindEnum.seatUnseated => (
-        'Seat unavailable',
-        'Open your trip for the latest status.',
-        Icons.info_outline,
-      ),
-      RiderNotificationKindEnum.rideUsed => (
-        'Ride used',
-        'One ride was deducted when you boarded.',
-        Icons.directions_bus_outlined,
-      ),
-      RiderNotificationKindEnum.creditConverted => (
-        'Ride Credit added',
-        'Unused rides were converted to your wallet.',
-        Icons.account_balance_wallet_outlined,
-      ),
-      RiderNotificationKindEnum.tripChanged => (
-        'Trip updated',
-        'Your trip details have changed.',
-        Icons.update_outlined,
-      ),
-      RiderNotificationKindEnum.tripCancelled => (
-        'Trip cancelled',
-        'Open your trip for the latest status.',
-        Icons.event_busy_outlined,
-      ),
-      RiderNotificationKindEnum.standbyOffered => (
-        'A place is available',
-        'Review your standby offer before it expires.',
-        Icons.hourglass_bottom,
-      ),
-      _ => ('Trip update', 'Open for details.', Icons.notifications_outlined),
-    };
+(String, String, IconData) notificationCopy(
+  RiderNotificationKindEnum kind,
+) => switch (kind) {
+  RiderNotificationKindEnum.tripSharingRequest => (
+    'Someone wants to follow your trip',
+    'Review this request before sharing any journey or location details.',
+    Icons.person_add_outlined,
+  ),
+  RiderNotificationKindEnum.tripSharingApproved => (
+    'Trip sharing approved',
+    'You can now follow the journey. Open to check the latest status.',
+    Icons.share_outlined,
+  ),
+  RiderNotificationKindEnum.tripSharingDeclined => (
+    'Sharing request declined',
+    'The rider did not approve your request. No journey details were shared.',
+    Icons.person_off_outlined,
+  ),
+  RiderNotificationKindEnum.tripSharingRevoked => (
+    'Trip sharing stopped',
+    'Access to this journey has been removed.',
+    Icons.link_off,
+  ),
+  RiderNotificationKindEnum.seatAsk => (
+    'Confirm your ride',
+    'Tell us whether you’re travelling.',
+    Icons.event_seat_outlined,
+  ),
+  RiderNotificationKindEnum.seatHeld => (
+    'Ride confirmed',
+    'Your seat is reserved.',
+    Icons.check_circle_outline,
+  ),
+  RiderNotificationKindEnum.seatUnseated => (
+    'Seat unavailable',
+    'Open your trip for the latest status.',
+    Icons.info_outline,
+  ),
+  RiderNotificationKindEnum.rideUsed => (
+    'Ride used',
+    'One ride was deducted when you boarded.',
+    Icons.directions_bus_outlined,
+  ),
+  RiderNotificationKindEnum.creditConverted => (
+    'Ride Credit added',
+    'Unused rides were converted to your wallet.',
+    Icons.account_balance_wallet_outlined,
+  ),
+  RiderNotificationKindEnum.tripChanged => (
+    'Trip updated',
+    'Your trip details have changed.',
+    Icons.update_outlined,
+  ),
+  RiderNotificationKindEnum.tripCancelled => (
+    'Trip cancelled',
+    'Open your trip for the latest status.',
+    Icons.event_busy_outlined,
+  ),
+  RiderNotificationKindEnum.standbyOffered => (
+    'A place is available',
+    'Review your standby offer before it expires.',
+    Icons.hourglass_bottom,
+  ),
+  _ => ('Trip update', 'Open for details.', Icons.notifications_outlined),
+};
+
+String notificationCategory(RiderNotificationKindEnum kind) {
+  if (kind.name.startsWith('tripSharing')) return 'TRIP SHARING';
+  if (kind == RiderNotificationKindEnum.creditConverted) return 'PAYMENT';
+  if (kind == RiderNotificationKindEnum.seatAsk ||
+      kind == RiderNotificationKindEnum.seatHeld ||
+      kind == RiderNotificationKindEnum.standbyOffered) {
+    return 'BOOKING';
+  }
+  return 'TRIP UPDATE';
+}
+
+String notificationRelativeTime(DateTime createdAt, {DateTime? now}) {
+  final age = (now ?? DateTime.now()).difference(createdAt);
+  if (age.inMinutes < 1) return 'Just now';
+  if (age.inHours < 1) return '${age.inMinutes} min ago';
+  if (age.inDays < 1) return '${age.inHours} hr ago';
+  if (age.inDays == 1) return 'Yesterday';
+  return DateFormat('d MMM').format(createdAt.toLocal());
+}

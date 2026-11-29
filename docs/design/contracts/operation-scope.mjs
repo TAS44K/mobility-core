@@ -77,6 +77,22 @@ export const operationScope = [
     'Self-service deletion requires an active owner session; Ops only had erasure visibility and could not close inaccessible commuter accounts.',
   ],
   ...[
+    'getReservationSharing',
+    'createTripShare',
+    'revokeTripShare',
+    'decideTripShareAccess',
+    'requestTripShareAccess',
+    'getSharedTrip',
+    'withdrawSharedTrip',
+    'getReservationDriverContact',
+    'getNotificationUnreadCount',
+  ].map((name) => [
+    name,
+    'post-cutover',
+    'Approved account-bound trip sharing, owned driver contact and authoritative inbox count',
+    'An invitation is not access: the owner approves each recipient, revocation is checked before every live read, and driver contact stays on the owned confirmed journey.',
+  ]),
+  ...[
     'listNotifications',
     'markNotificationRead',
     'markAllNotificationsRead',

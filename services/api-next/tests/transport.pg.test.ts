@@ -404,7 +404,8 @@ test('MIG-01 clean install records hashes, rerun is no-op, historical drift fail
     // 047 adds verified commuter email credentials and single-use challenges.
     // 049 adds private, reservation-owned ride ratings. 051 adds immutable
     // commuter Terms acceptance records.
-    assert.equal(tables.rows[0].n, 114);
+    // 056 adds account-bound trip invitations and recipient decisions.
+    assert.equal(tables.rows[0].n, 116);
     assert.deepEqual(
       (
         await pool.query(

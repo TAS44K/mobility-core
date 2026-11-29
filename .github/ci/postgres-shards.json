@@ -8,7 +8,8 @@
       "tests/pricing.pg.test.ts",
       "tests/push.pg.test.ts",
       "tests/transport-commands.pg.test.ts",
-      "tests/trips.pg.test.ts"
+      "tests/trips.pg.test.ts",
+      "tests/trip-sharing.pg.test.ts"
     ]
   },
   {

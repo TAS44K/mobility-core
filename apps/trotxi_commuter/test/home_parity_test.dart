@@ -527,8 +527,7 @@ void main() {
             final target = find.byKey(ValueKey('dock-$tab'));
             expect(tester.getSize(target).width, greaterThanOrEqualTo(44));
           }
-          expect(find.text('Call driver'), findsNothing);
-          expect(find.text('Share trip'), findsNothing);
+
           if (phase == 'ready') {
             expect(find.text('Your van is here'), findsOneWidget);
           }
@@ -537,6 +536,15 @@ void main() {
           }
           if (phase == 'awaiting') {
             expect(find.text('Confirm tomorrow’s ride'), findsOneWidget);
+          }
+          if (phase != 'completed') {
+            await tester.scrollUntilVisible(
+              find.text('Quick actions'),
+              150,
+              scrollable: find.byType(Scrollable).first,
+            );
+            expect(find.text('Call driver'), findsOneWidget);
+            expect(find.text('Share trip'), findsOneWidget);
           }
           await tester.drag(
             find.byType(Scrollable).first,
@@ -635,7 +643,7 @@ void main() {
         f.requests.where((r) => r.path.endsWith('/seat-new')),
         hasLength(1),
       );
-      expect(find.text('Pickup info'), findsNothing);
+      expect(find.text('Pickup info'), findsOneWidget);
       expect(find.text('Pickup · Adenta'), findsNothing);
       delayed.complete(
         jsonResponse({

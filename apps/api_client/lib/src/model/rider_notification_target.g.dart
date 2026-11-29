@@ -14,6 +14,9 @@ const RiderNotificationTargetTypeEnum _$riderNotificationTargetTypeEnum_credit =
 const RiderNotificationTargetTypeEnum
     _$riderNotificationTargetTypeEnum_standby =
     const RiderNotificationTargetTypeEnum._('standby');
+const RiderNotificationTargetTypeEnum
+    _$riderNotificationTargetTypeEnum_sharedTrip =
+    const RiderNotificationTargetTypeEnum._('sharedTrip');
 
 RiderNotificationTargetTypeEnum _$riderNotificationTargetTypeEnumValueOf(
     String name) {
@@ -24,6 +27,8 @@ RiderNotificationTargetTypeEnum _$riderNotificationTargetTypeEnumValueOf(
       return _$riderNotificationTargetTypeEnum_credit;
     case 'standby':
       return _$riderNotificationTargetTypeEnum_standby;
+    case 'sharedTrip':
+      return _$riderNotificationTargetTypeEnum_sharedTrip;
     default:
       throw ArgumentError(name);
   }
@@ -35,6 +40,7 @@ final BuiltSet<RiderNotificationTargetTypeEnum>
   _$riderNotificationTargetTypeEnum_reservation,
   _$riderNotificationTargetTypeEnum_credit,
   _$riderNotificationTargetTypeEnum_standby,
+  _$riderNotificationTargetTypeEnum_sharedTrip,
 ]);
 
 Serializer<RiderNotificationTargetTypeEnum>
@@ -47,11 +53,13 @@ class _$RiderNotificationTargetTypeEnumSerializer
     'reservation': 'reservation',
     'credit': 'credit',
     'standby': 'standby',
+    'sharedTrip': 'shared_trip',
   };
   static const Map<Object, String> _fromWire = const <Object, String>{
     'reservation': 'reservation',
     'credit': 'credit',
     'standby': 'standby',
+    'shared_trip': 'sharedTrip',
   };
 
   @override

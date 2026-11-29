@@ -120,6 +120,33 @@ export class Trips {
     return this.live(client, actor, trip);
   }
 
+  /** Internal delegation only. The sharing service first authorizes the real
+   * recipient and locks their current consent. It never borrows the owner's
+   * session or grants the recipient access to the general live-trip route. */
+  async snapshotForSharing(
+    client: PoolClient,
+    ownerUserId: string,
+    id: string,
+  ): Promise<Body | null> {
+    const trip = (
+      await client.query(
+        `SELECT t.*,r.id AS route_id,p.id AS pattern_id,p.direction,v.label AS vehicle_label,sc.service_window
+      FROM app.trips t JOIN app.service_schedules sc ON sc.id=t.schedule_id AND sc.pattern_version_id=t.pattern_version_id
+      JOIN app.route_pattern_versions pv ON pv.id=t.pattern_version_id AND pv.state<>'draft'
+      JOIN app.route_patterns p ON p.id=pv.pattern_id JOIN app.routes r ON r.id=p.route_id AND r.archived_at IS NULL
+      LEFT JOIN app.vehicles v ON v.id=t.vehicle_id WHERE t.id=$1`,
+        [tripId(id)],
+      )
+    ).rows[0];
+    if (!trip) return null;
+    const entitled = await this.entitlement(client, { userId: ownerUserId }, trip, false);
+    if (!entitled) return null;
+    return {
+      ...(await this.sharedLive(client, trip)),
+      riderPickupOccurrenceId: entitled.pickupOccurrenceId,
+    };
+  }
+
   private async list(
     client: PoolClient,
     actor: Actor,
@@ -318,12 +345,13 @@ export class Trips {
    */
   private async entitlement(
     client: PoolClient,
-    actor: Actor,
+    actor: Pick<Actor, 'userId'>,
     trip: QueryResultRow,
+    lockUser = true,
   ): Promise<{ pickupOccurrenceId: string | null } | null> {
     const user = (
       await client.query(
-        'SELECT role FROM app.users WHERE id=$1 AND deleted_at IS NULL FOR SHARE',
+        `SELECT role FROM app.users WHERE id=$1 AND deleted_at IS NULL${lockUser ? ' FOR SHARE' : ''}`,
         [actor.userId],
       )
     ).rows[0];
