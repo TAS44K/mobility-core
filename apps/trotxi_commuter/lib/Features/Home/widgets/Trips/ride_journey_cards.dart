@@ -473,10 +473,23 @@ class JourneyProgress extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.appColors;
+    final routeStops = snapshot.stops;
     final stops = riderJourneyStops(snapshot, detail);
-    final reached = stops.indexWhere(
+    final arrival = routeStops.indexWhere(
       (s) => s.id == snapshot.live.lastReachedStopOccurrenceId,
     );
+    final first = stops.isEmpty
+        ? -1
+        : routeStops.indexWhere((s) => s.id == stops.first.id);
+    final last = stops.isEmpty
+        ? -1
+        : routeStops.indexWhere((s) => s.id == stops.last.id);
+    // Arrivals belong to the full route. Keep the rider's leg complete as
+    // the bus continues beyond their drop-off, without advancing before pickup.
+    final reached = arrival < 0 || first < 0
+        ? -1
+        : (arrival - first).clamp(-1, stops.length - 1);
+    final beyondDropoff = last >= 0 && arrival > last;
     return AppSurface(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -493,7 +506,9 @@ class JourneyProgress extends StatelessWidget {
           Text(
             reached < 0
                 ? 'Waiting for a recorded stop arrival.'
-                : 'Last arrival · ${stops[reached].name} · Stop ${reached + 1} of ${stops.length}',
+                : beyondDropoff
+                ? 'Bus passed your drop-off · ${stops.last.name} · Stop ${reached + 1} of ${stops.length}'
+                : 'Last arrival · ${routeStops[arrival].name} · Stop ${reached + 1} of ${stops.length}',
             style: AppTypography.caption.copyWith(
               fontSize: 10,
               color: c.textSecondary,
