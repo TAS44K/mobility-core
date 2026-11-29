@@ -23,6 +23,7 @@ import { SmsSendError } from '../src/notifications/mnotify.js';
 import { EmailSendError } from '../src/notifications/resend.js';
 import type { EmailMessage } from '../src/notifications/resend.js';
 import { grantRuntime, migrate, readMigrations } from '../src/db/migrate.js';
+import { migratedTemplates } from './helpers/migrated-template.js';
 
 const value = process.env.HARNESS_ADMIN_DATABASE_URL;
 if (!value || process.env.HARNESS_ALLOW_CREATE_DATABASES !== '1')
@@ -42,6 +43,7 @@ const run = randomBytes(5).toString('hex'),
   owned: string[] = [],
   roles: string[] = [],
   evidence: string[] = [];
+const templates = migratedTemplates(admin, url, migrations, run, (name) => owned.push(name));
 let serial = 0;
 const pair = await generateKeyPair('RS256'),
   jwk = await exportJWK(pair.publicKey);
@@ -110,13 +112,12 @@ async function setup(
   const n = ++serial,
     name = `trotxi_harness_${run}_driver_${n}`,
     role = `trotxi_runtime_driver_${run}_${n}`;
-  await admin.query(`CREATE DATABASE "${name}"`);
+  await templates.clone(name);
   owned.push(name);
   const db = new URL(url);
   db.pathname = `/${name}`;
   const owner = new pg.Pool({ connectionString: db.href, max: 5 });
   t.after(() => owner.end());
-  await migrate(owner, migrations);
   await admin.query(`CREATE ROLE "${role}" LOGIN PASSWORD 'runtime-test-only'`);
   roles.push(role);
   await grantRuntime(owner, role);
