@@ -54,3 +54,14 @@ Internal conversations require an authenticated deployment with the branch API a
 | Escalate a case | 2761:66800, 2761:66770 | Record the escalation, reason and assignee and reopen its history with the required permissions. |
 | Schedule a report | 2915:11705, 2915:10442 | Save a schedule, run it for the requested period and verify delivery and its audit entry. |
 | Review privileged access | 3413:1619, 3413:788 | Verify the review decision, enforcement and audit record using isolated roles. |
+
+### Driver interaction evidence · 29 November 2026
+
+The [render comparison](evidence/driver-desktop.webp) places the Figma export beside the regular Ops app at 1440 × 1024. The [Chromium test](tests/driver-states.mjs) runs against that app with browser-local responses. Coordinates below are CSS pixels measured from the top-left of the viewport. Both appearances produced the listed rectangles.
+
+| Scenario | Light frame | Dark frame | Measured app bounds (x, y, width, height) | Interactions exercised |
+| --- | --- | --- | --- | --- |
+| Expanded driver coverage | 2367:10466 | 2367:9981 | Panel (114, 228, 1299, 764). Return button (1165, 928, 220, 42). | Open from roster, count two distinct active trips with positions, turn location layer off and on, return to roster. |
+| Driver search — No results | 2367:11432 | 2367:10947 | Panel (509, 228, 904, 764). Heading (549, 529, 824, 36). Description (549, 585, 824, 44). Clear search (871, 649, 180, 42). | Enter an unmatched query in a populated roster, clear it and recover the original driver. |
+
+Availability counts active driver records. An exact total requires a reported availability flag for every active driver. The test checks an unknown total with partial coverage and zero with complete coverage. Map values come from reported positions on active trips. Remaining map comparisons include the source frame’s route traces, status legend and marker-detail treatment.

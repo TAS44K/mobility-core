@@ -37,6 +37,7 @@ export function FleetDirectory({ view, query, add, manageDriver, manageVehicle }
   const allDrivers = query.data?.drivers ?? [],
     allVehicles = query.data?.vehicles ?? [];
   const activeDrivers = allDrivers.filter((d) => !d.archived);
+  const availabilityKnown = activeDrivers.every((d) => d.availableNow != null);
   const isAssigned = (id: string) =>
     runs.some((r) => r.driverId === id && ['scheduled', 'active'].includes(r.status));
   const searchDriver = (d: Driver) =>
@@ -52,7 +53,7 @@ export function FleetDirectory({ view, query, add, manageDriver, manageVehicle }
     (d) =>
       searchDriver(d) &&
       (filter === 'All' ||
-        (filter === 'Available' && d.availableNow === true) ||
+        (filter === 'Available' && !d.archived && d.availableNow === true) ||
         (filter === 'Assigned' && isAssigned(d.id)) ||
         (filter === 'Attention' && !d.archived && (!d.licenseNumber || !d.credential))),
   );
@@ -93,11 +94,13 @@ export function FleetDirectory({ view, query, add, manageDriver, manageVehicle }
           label: 'Available now',
           art: 'available-now',
           value:
-            query.data &&
-            (!activeDrivers.length || activeDrivers.some((d) => d.availableNow != null))
+            query.data && availabilityKnown
               ? activeDrivers.filter((d) => d.availableNow).length
               : undefined,
-          note: 'Confirmed availability windows',
+          note:
+            query.data && !availabilityKnown
+              ? 'Availability partially reported'
+              : 'Confirmed availability windows',
         },
         {
           label: 'Driver compliance',
@@ -156,9 +159,9 @@ export function FleetDirectory({ view, query, add, manageDriver, manageVehicle }
               empty={
                 !drivers.length
                   ? filter === 'Available'
-                    ? activeDrivers.some((d) => d.availableNow != null)
+                    ? availabilityKnown
                       ? 'No confirmed available drivers match.'
-                      : 'Shift availability is unreported.'
+                      : 'Shift availability is incomplete.'
                     : 'No matching drivers.'
                   : undefined
               }
@@ -199,7 +202,7 @@ export function FleetDirectory({ view, query, add, manageDriver, manageVehicle }
               <DirectoryMap
                 title="Driver coverage · live"
                 expand={{ active: expanded, toggle: () => setExpanded(!expanded) }}
-                markers={projectedRuns(current ? assigned : runs)}
+                markers={projectedRuns(!expanded && current ? assigned : runs)}
                 available={activity.data !== null}
               />
               <DirectoryPanel title={current?.name ?? 'Driver inspector'}>

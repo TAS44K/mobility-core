@@ -115,15 +115,27 @@ export function DirectoryMap({
     <section className="rk-home-map rk-directory-map" aria-label={title}>
       <div className="rk-map-title">
         <h2>{title}</h2>
-        {expand && (
+        {expand?.active && (
+          <small>
+            {available ? `${markers.length} reported trip positions` : 'Trip positions unavailable'}
+          </small>
+        )}
+        {expand && !expand.active && (
           <button type="button" aria-pressed={expand.active} onClick={expand.toggle}>
-            {expand.active ? 'Collapse map' : 'Expand map'}
+            Expand map
           </button>
         )}
       </div>
       <Suspense fallback={<div className="map-loading">Opening map…</div>}>
         <MapPanel markers={markers} positionsAvailable={available} line={line} />
       </Suspense>
+      {expand?.active && (
+        <div className="rk-map-return">
+          <button type="button" onClick={expand.toggle}>
+            Back to driver roster
+          </button>
+        </div>
+      )}
     </section>
   );
 }
