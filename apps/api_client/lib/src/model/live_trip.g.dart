@@ -92,6 +92,8 @@ class _$LiveTrip extends LiveTrip {
   @override
   final String? riderPickupOccurrenceId;
   @override
+  final String? lastReachedStopOccurrenceId;
+  @override
   final LiveTripStateEnum state;
   @override
   final LiveTripPosition? position;
@@ -109,6 +111,7 @@ class _$LiveTrip extends LiveTrip {
       required this.patternVersionId,
       this.geometryId,
       this.riderPickupOccurrenceId,
+      this.lastReachedStopOccurrenceId,
       required this.state,
       this.position,
       required this.etas,
@@ -130,6 +133,7 @@ class _$LiveTrip extends LiveTrip {
         patternVersionId == other.patternVersionId &&
         geometryId == other.geometryId &&
         riderPickupOccurrenceId == other.riderPickupOccurrenceId &&
+        lastReachedStopOccurrenceId == other.lastReachedStopOccurrenceId &&
         state == other.state &&
         position == other.position &&
         etas == other.etas &&
@@ -144,6 +148,7 @@ class _$LiveTrip extends LiveTrip {
     _$hash = $jc(_$hash, patternVersionId.hashCode);
     _$hash = $jc(_$hash, geometryId.hashCode);
     _$hash = $jc(_$hash, riderPickupOccurrenceId.hashCode);
+    _$hash = $jc(_$hash, lastReachedStopOccurrenceId.hashCode);
     _$hash = $jc(_$hash, state.hashCode);
     _$hash = $jc(_$hash, position.hashCode);
     _$hash = $jc(_$hash, etas.hashCode);
@@ -160,6 +165,7 @@ class _$LiveTrip extends LiveTrip {
           ..add('patternVersionId', patternVersionId)
           ..add('geometryId', geometryId)
           ..add('riderPickupOccurrenceId', riderPickupOccurrenceId)
+          ..add('lastReachedStopOccurrenceId', lastReachedStopOccurrenceId)
           ..add('state', state)
           ..add('position', position)
           ..add('etas', etas)
@@ -193,6 +199,12 @@ class LiveTripBuilder implements Builder<LiveTrip, LiveTripBuilder> {
   set riderPickupOccurrenceId(String? riderPickupOccurrenceId) =>
       _$this._riderPickupOccurrenceId = riderPickupOccurrenceId;
 
+  String? _lastReachedStopOccurrenceId;
+  String? get lastReachedStopOccurrenceId =>
+      _$this._lastReachedStopOccurrenceId;
+  set lastReachedStopOccurrenceId(String? lastReachedStopOccurrenceId) =>
+      _$this._lastReachedStopOccurrenceId = lastReachedStopOccurrenceId;
+
   LiveTripStateEnum? _state;
   LiveTripStateEnum? get state => _$this._state;
   set state(LiveTripStateEnum? state) => _$this._state = state;
@@ -223,6 +235,7 @@ class LiveTripBuilder implements Builder<LiveTrip, LiveTripBuilder> {
       _patternVersionId = $v.patternVersionId;
       _geometryId = $v.geometryId;
       _riderPickupOccurrenceId = $v.riderPickupOccurrenceId;
+      _lastReachedStopOccurrenceId = $v.lastReachedStopOccurrenceId;
       _state = $v.state;
       _position = $v.position?.toBuilder();
       _etas = $v.etas.toBuilder();
@@ -257,6 +270,7 @@ class LiveTripBuilder implements Builder<LiveTrip, LiveTripBuilder> {
                 patternVersionId, r'LiveTrip', 'patternVersionId'),
             geometryId: geometryId,
             riderPickupOccurrenceId: riderPickupOccurrenceId,
+            lastReachedStopOccurrenceId: lastReachedStopOccurrenceId,
             state: BuiltValueNullFieldError.checkNotNull(
                 state, r'LiveTrip', 'state'),
             position: _position?.build(),

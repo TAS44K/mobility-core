@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:trotxi_commuter/Features/Home/widgets/Tabs/trip_tracking_page.dart';
 import 'package:flutter/material.dart';
 import 'package:trotxi_commuter/core/api/commuter_api.dart';
 import 'package:trotxi_commuter/Features/Home/models/home_ride_lifecycle_state.dart';
@@ -63,8 +64,15 @@ class _LazyIndexedStackState extends State<LazyIndexedStack> {
 }
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key, required this.client});
+  const HomePage({
+    super.key,
+    required this.client,
+    this.mapBuilder = buildTripMap,
+    this.now = DateTime.now,
+  });
   final CommuterApi client;
+  final TripMapBuilder mapBuilder;
+  final DateTime Function() now;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -308,6 +316,8 @@ class _HomePageState extends State<HomePage> {
     final pages = [
       HomeTab(
         client: widget.client,
+        mapBuilder: widget.mapBuilder,
+        now: widget.now,
         isActive: _selected == CommuterDestination.home,
         userData: userData,
         onShowBoardingPass: _showBoardingPass,

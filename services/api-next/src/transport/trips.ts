@@ -41,6 +41,7 @@ type SharedLive = {
   tripId: string;
   patternVersionId: string;
   geometryId: string | null;
+  lastReachedStopOccurrenceId: string | null;
   state: 'not_started' | 'awaiting_fix' | 'live' | 'stale' | 'ended';
   position: Body | null;
   etas: Body[];
@@ -280,6 +281,7 @@ export class Trips {
       trip: view(trip),
       tripId: trip.id,
       patternVersionId: trip.pattern_version_id,
+      lastReachedStopOccurrenceId: trip.current_stop_occurrence_id ?? null,
       geometryId: (await this.geometry(client, trip.pattern_version_id)) ?? null,
       state,
       position:

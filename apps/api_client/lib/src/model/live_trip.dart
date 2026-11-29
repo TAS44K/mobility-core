@@ -20,6 +20,7 @@ part 'live_trip.g.dart';
 /// * [patternVersionId]
 /// * [geometryId]
 /// * [riderPickupOccurrenceId]
+/// * [lastReachedStopOccurrenceId] - Last stop arrival recorded by the driver or Operations. This is progress evidence, not proof that the vehicle remains at that stop.
 /// * [state]
 /// * [position]
 /// * [etas]
@@ -41,6 +42,10 @@ abstract class LiveTrip implements Built<LiveTrip, LiveTripBuilder> {
 
   @BuiltValueField(wireName: r'riderPickupOccurrenceId')
   String? get riderPickupOccurrenceId;
+
+  /// Last stop arrival recorded by the driver or Operations. This is progress evidence, not proof that the vehicle remains at that stop.
+  @BuiltValueField(wireName: r'lastReachedStopOccurrenceId')
+  String? get lastReachedStopOccurrenceId;
 
   @BuiltValueField(wireName: r'state')
   LiveTripStateEnum get state;
@@ -107,6 +112,13 @@ class _$LiveTripSerializer implements PrimitiveSerializer<LiveTrip> {
             object.riderPickupOccurrenceId,
             specifiedType: const FullType.nullable(String),
           );
+    if (object.lastReachedStopOccurrenceId != null) {
+      yield r'lastReachedStopOccurrenceId';
+      yield serializers.serialize(
+        object.lastReachedStopOccurrenceId,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     yield r'state';
     yield serializers.serialize(
       object.state,
@@ -190,6 +202,14 @@ class _$LiveTripSerializer implements PrimitiveSerializer<LiveTrip> {
           ) as String?;
           if (valueDes == null) continue;
           result.riderPickupOccurrenceId = valueDes;
+          break;
+        case r'lastReachedStopOccurrenceId':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.lastReachedStopOccurrenceId = valueDes;
           break;
         case r'state':
           final valueDes = serializers.deserialize(
