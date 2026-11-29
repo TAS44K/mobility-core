@@ -16,12 +16,15 @@ import 'package:trotxi_api_client/src/model/commute_request_page.dart';
 import 'package:trotxi_api_client/src/model/commute_request_response.dart';
 import 'package:trotxi_api_client/src/model/credit_entry_page.dart';
 import 'package:trotxi_api_client/src/model/date.dart';
+import 'package:trotxi_api_client/src/model/driver_contact_response.dart';
 import 'package:trotxi_api_client/src/model/error_response.dart';
 import 'package:trotxi_api_client/src/model/membership_response.dart';
 import 'package:trotxi_api_client/src/model/notification_preferences_input.dart';
 import 'package:trotxi_api_client/src/model/notification_preferences_response.dart';
 import 'package:trotxi_api_client/src/model/notification_read_count_response.dart';
+import 'package:trotxi_api_client/src/model/notification_unread_count_response.dart';
 import 'package:trotxi_api_client/src/model/optional_personal_pause_response.dart';
+import 'package:trotxi_api_client/src/model/optional_trip_share_response.dart';
 import 'package:trotxi_api_client/src/model/pass_response.dart';
 import 'package:trotxi_api_client/src/model/personal_pause_input.dart';
 import 'package:trotxi_api_client/src/model/personal_pause_preview_response.dart';
@@ -45,9 +48,14 @@ import 'package:trotxi_api_client/src/model/ride_rating_input.dart';
 import 'package:trotxi_api_client/src/model/ride_rating_response.dart';
 import 'package:trotxi_api_client/src/model/rider_notification_page.dart';
 import 'package:trotxi_api_client/src/model/rider_notification_response.dart';
+import 'package:trotxi_api_client/src/model/shared_trip_response.dart';
 import 'package:trotxi_api_client/src/model/standby_application_page.dart';
 import 'package:trotxi_api_client/src/model/standby_application_response.dart';
 import 'package:trotxi_api_client/src/model/standby_join_input.dart';
+import 'package:trotxi_api_client/src/model/trip_share_access_response.dart';
+import 'package:trotxi_api_client/src/model/trip_share_decision.dart';
+import 'package:trotxi_api_client/src/model/trip_share_request.dart';
+import 'package:trotxi_api_client/src/model/trip_share_response.dart';
 import 'package:trotxi_api_client/src/model/verification_status_response.dart';
 
 class RiderOwnApi {
@@ -65,7 +73,7 @@ class RiderOwnApi {
   /// * [idempotencyKey] - Caller + operation + target scoped; payload mismatch = 409. Never log secrets.
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -161,7 +169,7 @@ class RiderOwnApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [phoneVerificationConfirm]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -273,7 +281,7 @@ class RiderOwnApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [commuteRequestInput]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -387,7 +395,7 @@ class RiderOwnApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [personalPauseInput]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -501,7 +509,7 @@ class RiderOwnApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [purchaseInput]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -606,6 +614,100 @@ class RiderOwnApi {
     );
   }
 
+  /// create Trip Share
+  ///
+  ///
+  /// Parameters:
+  /// * [id]
+  /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
+  /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [TripShareResponse] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<TripShareResponse>> createTripShare({
+    required String id,
+    required String xTrotxiClient,
+    int xTrotxiBuild = 1,
+    String? xTrotxiPlatform,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/me/reservations/{id}/sharing'.replaceAll(
+        '{' r'id' '}',
+        encodeQueryParameter(_serializers, id, const FullType(String))
+            .toString());
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{
+        r'X-Trotxi-Client': xTrotxiClient,
+        r'X-Trotxi-Build': xTrotxiBuild,
+        if (xTrotxiPlatform != null) r'X-Trotxi-Platform': xTrotxiPlatform,
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    TripShareResponse? _responseData;
+
+    try {
+      final rawResponse = _response.data;
+      _responseData = rawResponse == null
+          ? null
+          : _serializers.deserialize(
+              rawResponse,
+              specifiedType: const FullType(TripShareResponse),
+            ) as TripShareResponse;
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<TripShareResponse>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
   /// decide Reservation
   ///
   ///
@@ -614,7 +716,7 @@ class RiderOwnApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [reservationDecision]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -720,13 +822,132 @@ class RiderOwnApi {
     );
   }
 
+  /// decide Trip Share Access
+  ///
+  ///
+  /// Parameters:
+  /// * [id]
+  /// * [ifMatch] - Missing = 428; stale = 412. Reload the current preferences and retry with its ETag.
+  /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
+  /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+  /// * [tripShareDecision]
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [TripShareAccessResponse] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<TripShareAccessResponse>> decideTripShareAccess({
+    required String id,
+    required String ifMatch,
+    required String xTrotxiClient,
+    int xTrotxiBuild = 1,
+    required TripShareDecision tripShareDecision,
+    String? xTrotxiPlatform,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/me/trip-share-access/{id}/decision'.replaceAll(
+        '{' r'id' '}',
+        encodeQueryParameter(_serializers, id, const FullType(String))
+            .toString());
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{
+        r'If-Match': ifMatch,
+        r'X-Trotxi-Client': xTrotxiClient,
+        r'X-Trotxi-Build': xTrotxiBuild,
+        if (xTrotxiPlatform != null) r'X-Trotxi-Platform': xTrotxiPlatform,
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+      const _type = FullType(TripShareDecision);
+      _bodyData =
+          _serializers.serialize(tripShareDecision, specifiedType: _type);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    TripShareAccessResponse? _responseData;
+
+    try {
+      final rawResponse = _response.data;
+      _responseData = rawResponse == null
+          ? null
+          : _serializers.deserialize(
+              rawResponse,
+              specifiedType: const FullType(TripShareAccessResponse),
+            ) as TripShareAccessResponse;
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<TripShareAccessResponse>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
   /// get Auto Renewal
   ///
   ///
   /// Parameters:
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -815,7 +1036,7 @@ class RiderOwnApi {
   /// Parameters:
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -904,7 +1125,7 @@ class RiderOwnApi {
   /// Parameters:
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -987,13 +1208,102 @@ class RiderOwnApi {
     );
   }
 
+  /// get Notification Unread Count
+  ///
+  ///
+  /// Parameters:
+  /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
+  /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [NotificationUnreadCountResponse] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<NotificationUnreadCountResponse>> getNotificationUnreadCount({
+    required String xTrotxiClient,
+    int xTrotxiBuild = 1,
+    String? xTrotxiPlatform,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/me/notifications/unread-count';
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        r'X-Trotxi-Client': xTrotxiClient,
+        r'X-Trotxi-Build': xTrotxiBuild,
+        if (xTrotxiPlatform != null) r'X-Trotxi-Platform': xTrotxiPlatform,
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    NotificationUnreadCountResponse? _responseData;
+
+    try {
+      final rawResponse = _response.data;
+      _responseData = rawResponse == null
+          ? null
+          : _serializers.deserialize(
+              rawResponse,
+              specifiedType: const FullType(NotificationUnreadCountResponse),
+            ) as NotificationUnreadCountResponse;
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<NotificationUnreadCountResponse>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
   /// get Personal Pause
   ///
   ///
   /// Parameters:
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -1083,7 +1393,7 @@ class RiderOwnApi {
   /// * [id]
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -1177,7 +1487,7 @@ class RiderOwnApi {
   /// * [id]
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -1264,13 +1574,295 @@ class RiderOwnApi {
     );
   }
 
+  /// get Reservation Driver Contact
+  ///
+  ///
+  /// Parameters:
+  /// * [id]
+  /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
+  /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [DriverContactResponse] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<DriverContactResponse>> getReservationDriverContact({
+    required String id,
+    required String xTrotxiClient,
+    int xTrotxiBuild = 1,
+    String? xTrotxiPlatform,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/me/reservations/{id}/driver-contact'.replaceAll(
+        '{' r'id' '}',
+        encodeQueryParameter(_serializers, id, const FullType(String))
+            .toString());
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        r'X-Trotxi-Client': xTrotxiClient,
+        r'X-Trotxi-Build': xTrotxiBuild,
+        if (xTrotxiPlatform != null) r'X-Trotxi-Platform': xTrotxiPlatform,
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    DriverContactResponse? _responseData;
+
+    try {
+      final rawResponse = _response.data;
+      _responseData = rawResponse == null
+          ? null
+          : _serializers.deserialize(
+              rawResponse,
+              specifiedType: const FullType(DriverContactResponse),
+            ) as DriverContactResponse;
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<DriverContactResponse>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// get Reservation Sharing
+  ///
+  ///
+  /// Parameters:
+  /// * [id]
+  /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
+  /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [OptionalTripShareResponse] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<OptionalTripShareResponse>> getReservationSharing({
+    required String id,
+    required String xTrotxiClient,
+    int xTrotxiBuild = 1,
+    String? xTrotxiPlatform,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/me/reservations/{id}/sharing'.replaceAll(
+        '{' r'id' '}',
+        encodeQueryParameter(_serializers, id, const FullType(String))
+            .toString());
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        r'X-Trotxi-Client': xTrotxiClient,
+        r'X-Trotxi-Build': xTrotxiBuild,
+        if (xTrotxiPlatform != null) r'X-Trotxi-Platform': xTrotxiPlatform,
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    OptionalTripShareResponse? _responseData;
+
+    try {
+      final rawResponse = _response.data;
+      _responseData = rawResponse == null
+          ? null
+          : _serializers.deserialize(
+              rawResponse,
+              specifiedType: const FullType(OptionalTripShareResponse),
+            ) as OptionalTripShareResponse;
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<OptionalTripShareResponse>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// get Shared Trip
+  ///
+  ///
+  /// Parameters:
+  /// * [id]
+  /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
+  /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [SharedTripResponse] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<SharedTripResponse>> getSharedTrip({
+    required String id,
+    required String xTrotxiClient,
+    int xTrotxiBuild = 1,
+    String? xTrotxiPlatform,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/me/shared-trips/{id}'.replaceAll(
+        '{' r'id' '}',
+        encodeQueryParameter(_serializers, id, const FullType(String))
+            .toString());
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        r'X-Trotxi-Client': xTrotxiClient,
+        r'X-Trotxi-Build': xTrotxiBuild,
+        if (xTrotxiPlatform != null) r'X-Trotxi-Platform': xTrotxiPlatform,
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    SharedTripResponse? _responseData;
+
+    try {
+      final rawResponse = _response.data;
+      _responseData = rawResponse == null
+          ? null
+          : _serializers.deserialize(
+              rawResponse,
+              specifiedType: const FullType(SharedTripResponse),
+            ) as SharedTripResponse;
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<SharedTripResponse>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
   /// get Verification
   ///
   ///
   /// Parameters:
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -1361,7 +1953,7 @@ class RiderOwnApi {
   /// * [idempotencyKey] - Caller + operation + target scoped; payload mismatch = 409. Never log secrets.
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -1458,7 +2050,7 @@ class RiderOwnApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [standbyJoinInput]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -1573,7 +2165,7 @@ class RiderOwnApi {
   /// * [cursor] - Opaque cursor bound to caller, sort and filters.
   /// * [limit] - Page size. No silent truncation.
   /// * [status] - Must match the resource state enum; unknown values return 400.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -1682,7 +2274,7 @@ class RiderOwnApi {
   /// * [limit] - Page size. No silent truncation.
   /// * [fromDate] - Africa/Accra day; paired with toDate. Default last/current 7 days; maximum 31 days.
   /// * [toDate] - Inclusive; paired with fromDate.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -1793,7 +2385,7 @@ class RiderOwnApi {
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [cursor] - Opaque cursor bound to caller, sort and filters.
   /// * [limit] - Page size. No silent truncation.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -1897,7 +2489,8 @@ class RiderOwnApi {
   /// * [cursor] - Opaque cursor bound to caller, sort and filters.
   /// * [limit] - Page size. No silent truncation.
   /// * [unreadOnly] - Only unread notifications.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [includeSharing] - Opt in to sharing notification kinds supported by this client.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -1913,6 +2506,7 @@ class RiderOwnApi {
     String? cursor,
     int? limit = 30,
     bool? unreadOnly = false,
+    bool? includeSharing = false,
     String? xTrotxiPlatform,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
@@ -1953,6 +2547,9 @@ class RiderOwnApi {
       if (unreadOnly != null)
         r'unreadOnly': encodeQueryParameter(
             _serializers, unreadOnly, const FullType(bool)),
+      if (includeSharing != null)
+        r'includeSharing': encodeQueryParameter(
+            _serializers, includeSharing, const FullType(bool)),
     };
 
     final _response = await _dio.request<Object>(
@@ -2006,7 +2603,7 @@ class RiderOwnApi {
   /// * [limit] - Page size. No silent truncation.
   /// * [fromDate] - Optional inclusive Africa/Accra purchase-creation day. With no date filters, returns all purchase history, including unresolved purchases. No default recency cutoff.
   /// * [toDate] - Optional inclusive purchase-creation day; if both bounds are supplied, toDate must not precede fromDate.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -2119,7 +2716,7 @@ class RiderOwnApi {
   /// * [limit] - Page size. No silent truncation.
   /// * [fromDate] - Africa/Accra day; paired with toDate. Default last/current 7 days; maximum 31 days.
   /// * [toDate] - Inclusive; paired with fromDate.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -2232,7 +2829,7 @@ class RiderOwnApi {
   /// * [limit] - Page size. No silent truncation.
   /// * [fromDate] - Africa/Accra day; paired with toDate. Default last/current 7 days; maximum 31 days.
   /// * [toDate] - Inclusive; paired with fromDate.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -2341,7 +2938,7 @@ class RiderOwnApi {
   /// Parameters:
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -2431,7 +3028,7 @@ class RiderOwnApi {
   /// * [id]
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -2525,7 +3122,7 @@ class RiderOwnApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [personalPauseInput]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -2636,7 +3233,7 @@ class RiderOwnApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [purchaseQuoteInput]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -2749,7 +3346,7 @@ class RiderOwnApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [rideRatingInput]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -2864,7 +3461,7 @@ class RiderOwnApi {
   /// Parameters:
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -2918,6 +3515,117 @@ class RiderOwnApi {
     return _response;
   }
 
+  /// request Trip Share Access
+  ///
+  ///
+  /// Parameters:
+  /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
+  /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+  /// * [tripShareRequest]
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [SharedTripResponse] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<SharedTripResponse>> requestTripShareAccess({
+    required String xTrotxiClient,
+    int xTrotxiBuild = 1,
+    required TripShareRequest tripShareRequest,
+    String? xTrotxiPlatform,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/me/shared-trips/request-access';
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{
+        r'X-Trotxi-Client': xTrotxiClient,
+        r'X-Trotxi-Build': xTrotxiBuild,
+        if (xTrotxiPlatform != null) r'X-Trotxi-Platform': xTrotxiPlatform,
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+      const _type = FullType(TripShareRequest);
+      _bodyData =
+          _serializers.serialize(tripShareRequest, specifiedType: _type);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    SharedTripResponse? _responseData;
+
+    try {
+      final rawResponse = _response.data;
+      _responseData = rawResponse == null
+          ? null
+          : _serializers.deserialize(
+              rawResponse,
+              specifiedType: const FullType(SharedTripResponse),
+            ) as SharedTripResponse;
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<SharedTripResponse>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
   /// resume Personal Pause
   ///
   ///
@@ -2927,7 +3635,7 @@ class RiderOwnApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [personalResumeInput]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -3037,6 +3745,103 @@ class RiderOwnApi {
     );
   }
 
+  /// revoke Trip Share
+  ///
+  ///
+  /// Parameters:
+  /// * [id]
+  /// * [ifMatch] - Missing = 428; stale = 412. Reload the current preferences and retry with its ETag.
+  /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
+  /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [TripShareResponse] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<TripShareResponse>> revokeTripShare({
+    required String id,
+    required String ifMatch,
+    required String xTrotxiClient,
+    int xTrotxiBuild = 1,
+    String? xTrotxiPlatform,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/me/trip-shares/{id}/revoke'.replaceAll(
+        '{' r'id' '}',
+        encodeQueryParameter(_serializers, id, const FullType(String))
+            .toString());
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{
+        r'If-Match': ifMatch,
+        r'X-Trotxi-Client': xTrotxiClient,
+        r'X-Trotxi-Build': xTrotxiBuild,
+        if (xTrotxiPlatform != null) r'X-Trotxi-Platform': xTrotxiPlatform,
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    TripShareResponse? _responseData;
+
+    try {
+      final rawResponse = _response.data;
+      _responseData = rawResponse == null
+          ? null
+          : _serializers.deserialize(
+              rawResponse,
+              specifiedType: const FullType(TripShareResponse),
+            ) as TripShareResponse;
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<TripShareResponse>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
   /// set Auto Renewal
   ///
   ///
@@ -3044,7 +3849,7 @@ class RiderOwnApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [autoRenewalInput]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -3155,7 +3960,7 @@ class RiderOwnApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [phoneVerificationStart]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -3267,7 +4072,7 @@ class RiderOwnApi {
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
   /// * [notificationPreferencesInput]
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -3382,7 +4187,7 @@ class RiderOwnApi {
   /// * [idempotencyKey] - Caller + operation + target scoped; payload mismatch = 409. Never log secrets.
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -3471,6 +4276,100 @@ class RiderOwnApi {
     );
   }
 
+  /// withdraw Shared Trip
+  ///
+  ///
+  /// Parameters:
+  /// * [id]
+  /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
+  /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [SharedTripResponse] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<SharedTripResponse>> withdrawSharedTrip({
+    required String id,
+    required String xTrotxiClient,
+    int xTrotxiBuild = 1,
+    String? xTrotxiPlatform,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/me/shared-trips/{id}/withdraw'.replaceAll(
+        '{' r'id' '}',
+        encodeQueryParameter(_serializers, id, const FullType(String))
+            .toString());
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{
+        r'X-Trotxi-Client': xTrotxiClient,
+        r'X-Trotxi-Build': xTrotxiBuild,
+        if (xTrotxiPlatform != null) r'X-Trotxi-Platform': xTrotxiPlatform,
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    SharedTripResponse? _responseData;
+
+    try {
+      final rawResponse = _response.data;
+      _responseData = rawResponse == null
+          ? null
+          : _serializers.deserialize(
+              rawResponse,
+              specifiedType: const FullType(SharedTripResponse),
+            ) as SharedTripResponse;
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<SharedTripResponse>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
   /// withdraw Standby
   ///
   ///
@@ -3478,7 +4377,7 @@ class RiderOwnApi {
   /// * [id]
   /// * [xTrotxiClient] - Compatibility metadata only, never grants a role.
   /// * [xTrotxiBuild] - Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
-  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker.
+  /// * [xTrotxiPlatform] - Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request

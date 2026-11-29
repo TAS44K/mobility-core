@@ -34,6 +34,7 @@ import { DriverSms } from '../notifications/driver-sms.js';
 import { FcmSender } from '../notifications/fcm.js';
 import { PushNotifications } from '../notifications/push.js';
 import { RiderInbox } from '../notifications/inbox.js';
+import { TripSharing } from '../transport/trip-sharing.js';
 import type { RuntimeConfig } from './config.js';
 import { MaintenanceAudit } from './maintenance-audit.js';
 
@@ -337,6 +338,13 @@ export async function composeBackend(config: RuntimeConfig): Promise<Backend> {
         });
         return {
           inbox,
+          sharing: new TripSharing({
+            pool,
+            cursorSecret: config.keys.cursorSecret,
+            encryptionKey: config.keys.device,
+            webOrigin: config.opsOrigin,
+            authorizeSession,
+          }),
           pricing,
           refunds: new RefundInitiation({
             pool,

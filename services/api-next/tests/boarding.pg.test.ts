@@ -760,6 +760,7 @@ test('BRD-17: 014 to 015 upgrade preserves funded reservations and recorded migr
     '053_security_lifecycle.sql',
     '054_journey_confirmation.sql',
     '055_scheduler_observation.sql',
+    '056_trip_sharing.sql',
   ]);
   await grantRuntime(f.owner, f.role);
   assert.deepEqual(

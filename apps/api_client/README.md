@@ -53,7 +53,7 @@ final String idempotencyKey = idempotencyKey_example; // String | Caller + opera
 final String xTrotxiClient = driver; // String | Compatibility metadata only, never grants a role.
 final int xTrotxiBuild = 1; // int | Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
 final BoardingInput boardingInput = ; // BoardingInput |
-final String xTrotxiPlatform = ios; // String | Required for commuter/driver, absent for ops/worker.
+final String xTrotxiPlatform = ios; // String | Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
 
 try {
     final response = await api.boardRider(id, idempotencyKey, xTrotxiClient, xTrotxiBuild, boardingInput, xTrotxiPlatform);
@@ -180,6 +180,7 @@ Class | Method | HTTP request | Description
 [*OpsOrScopedWorkerApi*](doc/OpsOrScopedWorkerApi.md) | [**runTripGeneration**](doc/OpsOrScopedWorkerApi.md#runtripgeneration) | **POST** /v1/ops/maintenance/trip-generation | run Trip Generation
 [*ProviderSignatureApi*](doc/ProviderSignatureApi.md) | [**receivePaystackWebhook**](doc/ProviderSignatureApi.md#receivepaystackwebhook) | **POST** /webhooks/paystack | receive Paystack Webhook
 [*PublicApi*](doc/PublicApi.md) | [**completeEmailAccess**](doc/PublicApi.md#completeemailaccess) | **POST** /v1/auth/email/complete | complete Email Access
+[*PublicApi*](doc/PublicApi.md) | [**confirmContactEmail**](doc/PublicApi.md#confirmcontactemail) | **POST** /v1/auth/email/verify | confirm Contact Email
 [*PublicApi*](doc/PublicApi.md) | [**getBootstrap**](doc/PublicApi.md#getbootstrap) | **GET** /bootstrap | get Bootstrap
 [*PublicApi*](doc/PublicApi.md) | [**getBuild**](doc/PublicApi.md#getbuild) | **GET** /version | get Build
 [*PublicApi*](doc/PublicApi.md) | [**getGeometry**](doc/PublicApi.md#getgeometry) | **GET** /v1/route-geometries/{id} | get Geometry
@@ -201,19 +202,26 @@ Class | Method | HTTP request | Description
 [*PublicApi*](doc/PublicApi.md) | [**signInEmail**](doc/PublicApi.md#signinemail) | **POST** /v1/auth/email/login | sign In Email
 [*PublicApi*](doc/PublicApi.md) | [**signInGoogle**](doc/PublicApi.md#signingoogle) | **POST** /v1/auth/google | sign In Google
 [*PublicApi*](doc/PublicApi.md) | [**signInOpsGoogle**](doc/PublicApi.md#signinopsgoogle) | **POST** /v1/auth/ops/google | sign In Ops Google
+[*PublicApi*](doc/PublicApi.md) | [**signInPhonePassword**](doc/PublicApi.md#signinphonepassword) | **POST** /v1/auth/phone/password | sign In Phone Password
 [*PublicApi*](doc/PublicApi.md) | [**verifyPhoneSignIn**](doc/PublicApi.md#verifyphonesignin) | **POST** /v1/auth/phone/verify | verify Phone Sign In
 [*RiderOwnApi*](doc/RiderOwnApi.md) | [**acceptStandbyOffer**](doc/RiderOwnApi.md#acceptstandbyoffer) | **POST** /v1/me/standby/{id}/accept | accept Standby Offer
 [*RiderOwnApi*](doc/RiderOwnApi.md) | [**confirmPhoneVerification**](doc/RiderOwnApi.md#confirmphoneverification) | **POST** /v1/me/phone-verification/confirm | confirm Phone Verification
 [*RiderOwnApi*](doc/RiderOwnApi.md) | [**createCommuteRequest**](doc/RiderOwnApi.md#createcommuterequest) | **POST** /v1/me/commute-requests | create Commute Request
 [*RiderOwnApi*](doc/RiderOwnApi.md) | [**createPersonalPause**](doc/RiderOwnApi.md#createpersonalpause) | **POST** /v1/me/membership/pauses | create Personal Pause
 [*RiderOwnApi*](doc/RiderOwnApi.md) | [**createPurchase**](doc/RiderOwnApi.md#createpurchase) | **POST** /v1/me/purchases | create Purchase
+[*RiderOwnApi*](doc/RiderOwnApi.md) | [**createTripShare**](doc/RiderOwnApi.md#createtripshare) | **POST** /v1/me/reservations/{id}/sharing | create Trip Share
 [*RiderOwnApi*](doc/RiderOwnApi.md) | [**decideReservation**](doc/RiderOwnApi.md#decidereservation) | **POST** /v1/me/reservation-decisions | decide Reservation
+[*RiderOwnApi*](doc/RiderOwnApi.md) | [**decideTripShareAccess**](doc/RiderOwnApi.md#decidetripshareaccess) | **POST** /v1/me/trip-share-access/{id}/decision | decide Trip Share Access
 [*RiderOwnApi*](doc/RiderOwnApi.md) | [**getAutoRenewal**](doc/RiderOwnApi.md#getautorenewal) | **GET** /v1/me/auto-renewal | get Auto Renewal
 [*RiderOwnApi*](doc/RiderOwnApi.md) | [**getMembership**](doc/RiderOwnApi.md#getmembership) | **GET** /v1/me/membership | get Membership
 [*RiderOwnApi*](doc/RiderOwnApi.md) | [**getNotificationPreferences**](doc/RiderOwnApi.md#getnotificationpreferences) | **GET** /v1/me/notification-preferences | get Notification Preferences
+[*RiderOwnApi*](doc/RiderOwnApi.md) | [**getNotificationUnreadCount**](doc/RiderOwnApi.md#getnotificationunreadcount) | **GET** /v1/me/notifications/unread-count | get Notification Unread Count
 [*RiderOwnApi*](doc/RiderOwnApi.md) | [**getPersonalPause**](doc/RiderOwnApi.md#getpersonalpause) | **GET** /v1/me/membership/pause | get Personal Pause
 [*RiderOwnApi*](doc/RiderOwnApi.md) | [**getPurchase**](doc/RiderOwnApi.md#getpurchase) | **GET** /v1/me/purchases/{id} | get Purchase
 [*RiderOwnApi*](doc/RiderOwnApi.md) | [**getReservation**](doc/RiderOwnApi.md#getreservation) | **GET** /v1/me/reservations/{id} | get Reservation
+[*RiderOwnApi*](doc/RiderOwnApi.md) | [**getReservationDriverContact**](doc/RiderOwnApi.md#getreservationdrivercontact) | **GET** /v1/me/reservations/{id}/driver-contact | get Reservation Driver Contact
+[*RiderOwnApi*](doc/RiderOwnApi.md) | [**getReservationSharing**](doc/RiderOwnApi.md#getreservationsharing) | **GET** /v1/me/reservations/{id}/sharing | get Reservation Sharing
+[*RiderOwnApi*](doc/RiderOwnApi.md) | [**getSharedTrip**](doc/RiderOwnApi.md#getsharedtrip) | **GET** /v1/me/shared-trips/{id} | get Shared Trip
 [*RiderOwnApi*](doc/RiderOwnApi.md) | [**getVerification**](doc/RiderOwnApi.md#getverification) | **GET** /v1/me/verification | get Verification
 [*RiderOwnApi*](doc/RiderOwnApi.md) | [**issuePass**](doc/RiderOwnApi.md#issuepass) | **POST** /v1/me/reservations/{id}/pass | issue Pass
 [*RiderOwnApi*](doc/RiderOwnApi.md) | [**joinStandby**](doc/RiderOwnApi.md#joinstandby) | **POST** /v1/me/standby | join Standby
@@ -230,13 +238,18 @@ Class | Method | HTTP request | Description
 [*RiderOwnApi*](doc/RiderOwnApi.md) | [**previewPurchase**](doc/RiderOwnApi.md#previewpurchase) | **POST** /v1/me/purchase-quotes | preview Purchase
 [*RiderOwnApi*](doc/RiderOwnApi.md) | [**rateReservation**](doc/RiderOwnApi.md#ratereservation) | **POST** /v1/me/reservations/{id}/rating | rate Reservation
 [*RiderOwnApi*](doc/RiderOwnApi.md) | [**removeAutoRenewalCard**](doc/RiderOwnApi.md#removeautorenewalcard) | **DELETE** /v1/me/auto-renewal/card | remove Auto Renewal Card
+[*RiderOwnApi*](doc/RiderOwnApi.md) | [**requestTripShareAccess**](doc/RiderOwnApi.md#requesttripshareaccess) | **POST** /v1/me/shared-trips/request-access | request Trip Share Access
 [*RiderOwnApi*](doc/RiderOwnApi.md) | [**resumePersonalPause**](doc/RiderOwnApi.md#resumepersonalpause) | **POST** /v1/me/membership/pauses/{id}/resume | resume Personal Pause
+[*RiderOwnApi*](doc/RiderOwnApi.md) | [**revokeTripShare**](doc/RiderOwnApi.md#revoketripshare) | **POST** /v1/me/trip-shares/{id}/revoke | revoke Trip Share
 [*RiderOwnApi*](doc/RiderOwnApi.md) | [**setAutoRenewal**](doc/RiderOwnApi.md#setautorenewal) | **PUT** /v1/me/auto-renewal | set Auto Renewal
 [*RiderOwnApi*](doc/RiderOwnApi.md) | [**startPhoneVerification**](doc/RiderOwnApi.md#startphoneverification) | **POST** /v1/me/phone-verification/start | start Phone Verification
 [*RiderOwnApi*](doc/RiderOwnApi.md) | [**updateNotificationPreferences**](doc/RiderOwnApi.md#updatenotificationpreferences) | **PATCH** /v1/me/notification-preferences | update Notification Preferences
 [*RiderOwnApi*](doc/RiderOwnApi.md) | [**withdrawCommuteRequest**](doc/RiderOwnApi.md#withdrawcommuterequest) | **POST** /v1/me/commute-requests/{id}/withdraw | withdraw Commute Request
+[*RiderOwnApi*](doc/RiderOwnApi.md) | [**withdrawSharedTrip**](doc/RiderOwnApi.md#withdrawsharedtrip) | **POST** /v1/me/shared-trips/{id}/withdraw | withdraw Shared Trip
 [*RiderOwnApi*](doc/RiderOwnApi.md) | [**withdrawStandby**](doc/RiderOwnApi.md#withdrawstandby) | **POST** /v1/me/standby/{id}/withdraw | withdraw Standby
+[*SelfApi*](doc/SelfApi.md) | [**acceptTerms**](doc/SelfApi.md#acceptterms) | **POST** /v1/me/terms | accept Terms
 [*SelfApi*](doc/SelfApi.md) | [**changePassword**](doc/SelfApi.md#changepassword) | **POST** /v1/me/password | change Password
+[*SelfApi*](doc/SelfApi.md) | [**completePhoneRegistration**](doc/SelfApi.md#completephoneregistration) | **POST** /v1/me/phone-registration | complete Phone Registration
 [*SelfApi*](doc/SelfApi.md) | [**deleteAvatar**](doc/SelfApi.md#deleteavatar) | **DELETE** /v1/me/avatar | delete Avatar
 [*SelfApi*](doc/SelfApi.md) | [**eraseAccount**](doc/SelfApi.md#eraseaccount) | **DELETE** /v1/me | erase Account
 [*SelfApi*](doc/SelfApi.md) | [**finishEmailLink**](doc/SelfApi.md#finishemaillink) | **POST** /v1/me/email-access/complete | finish Email Link
@@ -246,8 +259,10 @@ Class | Method | HTTP request | Description
 [*SelfApi*](doc/SelfApi.md) | [**getAvatar**](doc/SelfApi.md#getavatar) | **GET** /v1/me/avatar | get Avatar
 [*SelfApi*](doc/SelfApi.md) | [**getEmailAccess**](doc/SelfApi.md#getemailaccess) | **GET** /v1/me/email-access | get Email Access
 [*SelfApi*](doc/SelfApi.md) | [**getPasskeyStatus**](doc/SelfApi.md#getpasskeystatus) | **GET** /v1/auth/passkeys | get Passkey Status
+[*SelfApi*](doc/SelfApi.md) | [**getTermsStatus**](doc/SelfApi.md#gettermsstatus) | **GET** /v1/me/terms | get Terms Status
 [*SelfApi*](doc/SelfApi.md) | [**listSessions**](doc/SelfApi.md#listsessions) | **GET** /v1/me/sessions | list Sessions
 [*SelfApi*](doc/SelfApi.md) | [**registerDevice**](doc/SelfApi.md#registerdevice) | **POST** /v1/me/devices | register Device
+[*SelfApi*](doc/SelfApi.md) | [**resendContactEmail**](doc/SelfApi.md#resendcontactemail) | **POST** /v1/me/email-access/verify | resend Contact Email
 [*SelfApi*](doc/SelfApi.md) | [**revokeSession**](doc/SelfApi.md#revokesession) | **DELETE** /v1/me/sessions/{id} | revoke Session
 [*SelfApi*](doc/SelfApi.md) | [**startEmailLink**](doc/SelfApi.md#startemaillink) | **POST** /v1/me/email-access/link | start Email Link
 [*SelfApi*](doc/SelfApi.md) | [**startPasskeyAuthentication**](doc/SelfApi.md#startpasskeyauthentication) | **POST** /v1/auth/passkeys/authentication/options | start Passkey Authentication
@@ -303,6 +318,7 @@ Class | Method | HTTP request | Description
  - [CommuteSlotInput](doc/CommuteSlotInput.md)
  - [CommuteSlotPage](doc/CommuteSlotPage.md)
  - [CommuteSlotResponse](doc/CommuteSlotResponse.md)
+ - [ContactEmailVerify](doc/ContactEmailVerify.md)
  - [CredentialAction](doc/CredentialAction.md)
  - [CredentialIssue](doc/CredentialIssue.md)
  - [CredentialSecret](doc/CredentialSecret.md)
@@ -317,6 +333,8 @@ Class | Method | HTTP request | Description
  - [DeviceInput](doc/DeviceInput.md)
  - [DeviceResponse](doc/DeviceResponse.md)
  - [Driver](doc/Driver.md)
+ - [DriverContact](doc/DriverContact.md)
+ - [DriverContactResponse](doc/DriverContactResponse.md)
  - [DriverCredential](doc/DriverCredential.md)
  - [DriverCredentialEmail](doc/DriverCredentialEmail.md)
  - [DriverCredentialSms](doc/DriverCredentialSms.md)
@@ -352,7 +370,6 @@ Class | Method | HTTP request | Description
  - [FareResponse](doc/FareResponse.md)
  - [Geometry](doc/Geometry.md)
  - [GeometryResponse](doc/GeometryResponse.md)
- - [GeometryStopDistancesInner](doc/GeometryStopDistancesInner.md)
  - [GoogleSignIn](doc/GoogleSignIn.md)
  - [Health](doc/Health.md)
  - [Incident](doc/Incident.md)
@@ -388,6 +405,8 @@ Class | Method | HTTP request | Description
  - [NotificationPreferencesResponse](doc/NotificationPreferencesResponse.md)
  - [NotificationReadCount](doc/NotificationReadCount.md)
  - [NotificationReadCountResponse](doc/NotificationReadCountResponse.md)
+ - [NotificationUnreadCount](doc/NotificationUnreadCount.md)
+ - [NotificationUnreadCountResponse](doc/NotificationUnreadCountResponse.md)
  - [OperatorAccessInput](doc/OperatorAccessInput.md)
  - [OperatorCommandResult](doc/OperatorCommandResult.md)
  - [OperatorCommandResultResponse](doc/OperatorCommandResultResponse.md)
@@ -419,8 +438,9 @@ Class | Method | HTTP request | Description
  - [OpsPurchaseAttemptsInnerReceivedAmount](doc/OpsPurchaseAttemptsInnerReceivedAmount.md)
  - [OpsPurchaseCheckout](doc/OpsPurchaseCheckout.md)
  - [OpsPurchaseOfferTerms](doc/OpsPurchaseOfferTerms.md)
- - [OpsPurchasePage](doc/OpsPurchasePage.md)
  - [OpsPurchaseResponse](doc/OpsPurchaseResponse.md)
+ - [OpsPurchaseRow](doc/OpsPurchaseRow.md)
+ - [OpsPurchaseRowPage](doc/OpsPurchaseRowPage.md)
  - [OpsReportSummary](doc/OpsReportSummary.md)
  - [OpsReportSummaryDelivery](doc/OpsReportSummaryDelivery.md)
  - [OpsReportSummaryPayments](doc/OpsReportSummaryPayments.md)
@@ -450,6 +470,9 @@ Class | Method | HTTP request | Description
  - [OpsWorkRequestResponse](doc/OpsWorkRequestResponse.md)
  - [OptionalPersonalPause](doc/OptionalPersonalPause.md)
  - [OptionalPersonalPauseResponse](doc/OptionalPersonalPauseResponse.md)
+ - [OptionalTripShare](doc/OptionalTripShare.md)
+ - [OptionalTripShareResponse](doc/OptionalTripShareResponse.md)
+ - [OptionalTripShareShare](doc/OptionalTripShareShare.md)
  - [Pass](doc/Pass.md)
  - [PassResponse](doc/PassResponse.md)
  - [PasskeyAuthenticationOptions](doc/PasskeyAuthenticationOptions.md)
@@ -491,6 +514,8 @@ Class | Method | HTTP request | Description
  - [PersonalResumeInput](doc/PersonalResumeInput.md)
  - [PhoneChallenge](doc/PhoneChallenge.md)
  - [PhoneChallengeResponse](doc/PhoneChallengeResponse.md)
+ - [PhonePasswordSignIn](doc/PhonePasswordSignIn.md)
+ - [PhoneRegistration](doc/PhoneRegistration.md)
  - [PhoneSignInRequest](doc/PhoneSignInRequest.md)
  - [PhoneSignInVerify](doc/PhoneSignInVerify.md)
  - [PhoneVerificationConfirm](doc/PhoneVerificationConfirm.md)
@@ -534,6 +559,7 @@ Class | Method | HTTP request | Description
  - [ReservationDetail](doc/ReservationDetail.md)
  - [ReservationDetailPickupStop](doc/ReservationDetailPickupStop.md)
  - [ReservationDetailRating](doc/ReservationDetailRating.md)
+ - [ReservationDetailReceipt](doc/ReservationDetailReceipt.md)
  - [ReservationDetailResponse](doc/ReservationDetailResponse.md)
  - [ReservationDetailRoute](doc/ReservationDetailRoute.md)
  - [ReservationDetailTrip](doc/ReservationDetailTrip.md)
@@ -569,6 +595,9 @@ Class | Method | HTTP request | Description
  - [ServiceDayInput](doc/ServiceDayInput.md)
  - [Session](doc/Session.md)
  - [SessionPage](doc/SessionPage.md)
+ - [SharedTrip](doc/SharedTrip.md)
+ - [SharedTripJourney](doc/SharedTripJourney.md)
+ - [SharedTripResponse](doc/SharedTripResponse.md)
  - [StandbyApplication](doc/StandbyApplication.md)
  - [StandbyApplicationOffer](doc/StandbyApplicationOffer.md)
  - [StandbyApplicationPage](doc/StandbyApplicationPage.md)
@@ -585,6 +614,9 @@ Class | Method | HTTP request | Description
  - [StopPage](doc/StopPage.md)
  - [StopResponse](doc/StopResponse.md)
  - [SubscriptionOfferLeg](doc/SubscriptionOfferLeg.md)
+ - [TermsAcceptance](doc/TermsAcceptance.md)
+ - [TermsStatus](doc/TermsStatus.md)
+ - [TermsStatusResponse](doc/TermsStatusResponse.md)
  - [Tokens](doc/Tokens.md)
  - [TokensResponse](doc/TokensResponse.md)
  - [TraceHold](doc/TraceHold.md)
@@ -598,6 +630,12 @@ Class | Method | HTTP request | Description
  - [TripInput](doc/TripInput.md)
  - [TripPage](doc/TripPage.md)
  - [TripResponse](doc/TripResponse.md)
+ - [TripShare](doc/TripShare.md)
+ - [TripShareAccess](doc/TripShareAccess.md)
+ - [TripShareAccessResponse](doc/TripShareAccessResponse.md)
+ - [TripShareDecision](doc/TripShareDecision.md)
+ - [TripShareRequest](doc/TripShareRequest.md)
+ - [TripShareResponse](doc/TripShareResponse.md)
  - [TripSummary](doc/TripSummary.md)
  - [TripSummaryResponse](doc/TripSummaryResponse.md)
  - [Vehicle](doc/Vehicle.md)

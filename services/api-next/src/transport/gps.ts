@@ -606,6 +606,14 @@ export class Gps {
    */
   private async purge(client: PoolClient, limit: number): Promise<Outcome> {
     const result = started();
+    // Reuse the existing bounded daily worker to erase expired invitation
+    // material. Consent metadata has no copied contact details or GPS.
+    const expiredShares = await client.query(
+      `UPDATE app.trip_shares SET revoked_at=clock_timestamp(),revocation_reason='expired',token_digest=NULL,token_ciphertext=NULL
+      WHERE id IN (SELECT id FROM app.trip_shares WHERE revoked_at IS NULL AND expires_at<=clock_timestamp()
+        ORDER BY expires_at,id LIMIT $1 FOR UPDATE SKIP LOCKED) RETURNING id`,
+      [limit],
+    );
     const deadline = await retentionDeadline(client);
     const held = `NOT EXISTS (SELECT 1 FROM app.trace_holds h
       WHERE h.trip_id=%s.trip_id AND h.state='active'
@@ -621,7 +629,8 @@ export class Gps {
         [deadline, limit],
       )
     ).rows;
-    result.considered = due.length;
+    result.considered = due.length + (expiredShares.rowCount ?? 0);
+    result.succeeded += expiredShares.rowCount ?? 0;
     for (const { trip_id: tripId, ids } of due)
       await perResource(client, result, tripId, async () => {
         // Hold creation takes this same lock, so a hold committed while the

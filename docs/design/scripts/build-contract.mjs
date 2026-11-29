@@ -159,6 +159,11 @@ for (const o of operations) {
   if (o.operationId === 'listNotifications')
     parameters.push(
       query('unreadOnly', { type: 'boolean', default: false }, 'Only unread notifications.'),
+      query(
+        'includeSharing',
+        { type: 'boolean', default: false },
+        'Opt in to sharing notification kinds supported by this client.',
+      ),
     );
   // The board's morning/evening toggle. Required, not defaulted: the schema is
   // explicit that the service window is stated and never inferred from a
@@ -334,16 +339,16 @@ for (const o of operations) {
       client === 'ops'
         ? header(
             'X-Trotxi-Platform',
-            { type: 'string', enum: ['ios', 'android'] },
+            { type: 'string', enum: ['ios', 'android', 'web'] },
             false,
-            'Required for commuter/driver, absent for ops/worker.',
+            'Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.',
           )
         : merge(
             header(
               'X-Trotxi-Platform',
-              { type: 'string', enum: ['ios', 'android'] },
+              { type: 'string', enum: ['ios', 'android', 'web'] },
               false,
-              'Required for commuter/driver, absent for ops/worker.',
+              'Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.',
             ),
             'ios',
           ),

@@ -1,3 +1,4 @@
+import { materializeSharingPush } from './sharing.js';
 import { createDecipheriv } from 'node:crypto';
 import type { Pool } from 'pg';
 import { PushSendError } from './fcm.js';
@@ -12,6 +13,7 @@ export class PushNotifications {
   async drain(limit = 100) {
     if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new Error('invalid_push_limit');
     const { pool } = this.options;
+    await materializeSharingPush(pool, limit);
     // Both the removed and newly assigned driver need to refresh their roster.
     // Events are committed with commands, so rollback/replay creates no alert.
     await pool.query(
@@ -35,6 +37,17 @@ export class PushNotifications {
       WHERE r.status='pending' AND NOT r.journey_confirmed AND t.status='scheduled' AND t.scheduled_at>clock_timestamp()
         AND NOT EXISTS(SELECT 1 FROM app.push_deliveries n WHERE n.reservation_id=r.id AND n.device_id=d.id)
       ORDER BY p.created_at,r.id,d.id LIMIT $1 ON CONFLICT DO NOTHING`,
+      [limit],
+    );
+    await pool.query(
+      `INSERT INTO app.push_deliveries(rider_notification_id,device_id,user_id)
+       SELECT n.id,d.id,n.user_id FROM app.rider_notifications n
+       JOIN app.users u ON u.id=n.user_id AND u.role='commuter' AND u.deleted_at IS NULL
+       JOIN app.push_devices d ON d.user_id=n.user_id AND d.revoked_at IS NULL AND d.token_ciphertext IS NOT NULL
+       WHERE n.kind IN ('trip_sharing_request','trip_sharing_approved','trip_sharing_declined','trip_sharing_revoked')
+         AND n.created_at>clock_timestamp()-interval '24 hours'
+         AND NOT EXISTS(SELECT 1 FROM app.push_deliveries p WHERE p.rider_notification_id=n.id AND p.device_id=d.id AND p.user_id=n.user_id)
+       ORDER BY n.created_at,n.id,d.id LIMIT $1 ON CONFLICT DO NOTHING`,
       [limit],
     );
     const candidates = (
@@ -75,22 +88,36 @@ export class PushNotifications {
         const device = (
           await c.query('SELECT * FROM app.push_devices WHERE id=$1 FOR UPDATE', [row.device_id])
         ).rows[0];
-        const eligible = row.trip_event_id
+        const eligible = row.rider_notification_id
           ? (
               await c.query(
-                `SELECT e.id FROM app.trip_events e JOIN app.drivers dr
+                `SELECT n.id FROM app.rider_notifications n
+              JOIN app.trip_share_access a ON a.id=n.source_id JOIN app.trip_shares s ON s.id=a.share_id
+              JOIN app.users owner ON owner.id=s.owner_user_id AND owner.deleted_at IS NULL
+              WHERE n.id=$1 AND n.user_id=$2 AND n.created_at>clock_timestamp()-interval '24 hours'
+                AND ((n.kind='trip_sharing_request' AND s.owner_user_id=$2 AND a.state='pending' AND s.revoked_at IS NULL AND s.expires_at>clock_timestamp())
+                  OR (a.recipient_user_id=$2 AND ((n.kind='trip_sharing_approved' AND a.state='approved' AND s.revoked_at IS NULL AND s.expires_at>clock_timestamp())
+                    OR (n.kind='trip_sharing_declined' AND a.state='declined') OR (n.kind='trip_sharing_revoked' AND a.state='revoked'))))
+`,
+                [row.rider_notification_id, row.user_id],
+              )
+            ).rowCount
+          : row.trip_event_id
+            ? (
+                await c.query(
+                  `SELECT e.id FROM app.trip_events e JOIN app.drivers dr
             ON dr.id::text IN (e.before_state->>'assignedDriverId',e.after_state->>'assignedDriverId')
             JOIN app.users u ON u.id=dr.user_id
             WHERE e.id=$1 AND u.id=$2 AND u.role='driver' AND u.deleted_at IS NULL
               AND dr.archived_at IS NULL AND e.created_at>clock_timestamp()-interval '24 hours'
               AND EXISTS(SELECT 1 FROM app.auth_sessions s WHERE s.user_id=u.id AND s.revoked_at IS NULL AND s.expires_at>clock_timestamp())
             FOR SHARE OF dr,u`,
-                [row.trip_event_id, row.user_id],
-              )
-            ).rowCount
-          : (
-              await c.query(
-                `SELECT r.id FROM app.reservations r JOIN app.trips t ON t.id=r.trip_id
+                  [row.trip_event_id, row.user_id],
+                )
+              ).rowCount
+            : (
+                await c.query(
+                  `SELECT r.id FROM app.reservations r JOIN app.trips t ON t.id=r.trip_id
           JOIN app.billing_periods b ON b.id=r.period_id JOIN app.users u ON u.id=r.user_id
           WHERE r.id=$1 AND r.user_id=$2 AND u.deleted_at IS NULL AND r.status='pending' AND NOT r.journey_confirmed
             AND t.status='scheduled' AND t.scheduled_at>clock_timestamp() AND b.state='open'
@@ -99,9 +126,9 @@ export class PushNotifications {
             AND NOT EXISTS(SELECT 1 FROM app.payment_access_blocks p WHERE p.period_id=b.id AND p.released_at IS NULL)
             AND NOT EXISTS(SELECT 1 FROM app.account_restrictions p WHERE p.user_id=r.user_id AND p.released_at IS NULL)
           FOR SHARE OF r,t,b`,
-                [row.reservation_id, row.user_id],
-              )
-            ).rowCount;
+                  [row.reservation_id, row.user_id],
+                )
+              ).rowCount;
         if (
           !eligible ||
           !device ||
@@ -136,8 +163,12 @@ export class PushNotifications {
             providerId = await this.options.sender.send(
               token,
               row.id,
-              row.reservation_id ?? row.trip_event_id,
-              row.trip_event_id ? 'driver_assignment' : 'reservation_prompt',
+              row.reservation_id ?? row.trip_event_id ?? row.rider_notification_id,
+              row.rider_notification_id
+                ? 'inbox_update'
+                : row.trip_event_id
+                  ? 'driver_assignment'
+                  : 'reservation_prompt',
             );
           } catch (error) {
             const dead = error instanceof PushSendError && error.invalidToken;

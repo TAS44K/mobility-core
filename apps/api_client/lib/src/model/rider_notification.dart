@@ -26,7 +26,7 @@ abstract class RiderNotification
 
   @BuiltValueField(wireName: r'kind')
   RiderNotificationKindEnum get kind;
-  // enum kindEnum {  seat_ask,  seat_held,  seat_unseated,  ride_used,  credit_converted,  trip_changed,  trip_cancelled,  standby_offered,  };
+  // enum kindEnum {  seat_ask,  seat_held,  seat_unseated,  ride_used,  credit_converted,  trip_changed,  trip_cancelled,  standby_offered,  trip_sharing_request,  trip_sharing_approved,  trip_sharing_declined,  trip_sharing_revoked,  };
 
   @BuiltValueField(wireName: r'target')
   RiderNotificationTarget get target;
@@ -205,6 +205,18 @@ class RiderNotificationKindEnum extends EnumClass {
   @BuiltValueEnumConst(wireName: r'standby_offered')
   static const RiderNotificationKindEnum standbyOffered =
       _$riderNotificationKindEnum_standbyOffered;
+  @BuiltValueEnumConst(wireName: r'trip_sharing_request')
+  static const RiderNotificationKindEnum tripSharingRequest =
+      _$riderNotificationKindEnum_tripSharingRequest;
+  @BuiltValueEnumConst(wireName: r'trip_sharing_approved')
+  static const RiderNotificationKindEnum tripSharingApproved =
+      _$riderNotificationKindEnum_tripSharingApproved;
+  @BuiltValueEnumConst(wireName: r'trip_sharing_declined')
+  static const RiderNotificationKindEnum tripSharingDeclined =
+      _$riderNotificationKindEnum_tripSharingDeclined;
+  @BuiltValueEnumConst(wireName: r'trip_sharing_revoked')
+  static const RiderNotificationKindEnum tripSharingRevoked =
+      _$riderNotificationKindEnum_tripSharingRevoked;
 
   static Serializer<RiderNotificationKindEnum> get serializer =>
       _$riderNotificationKindEnumSerializer;
