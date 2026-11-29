@@ -12,6 +12,8 @@ class _$ReservationDetail extends ReservationDetail {
   @override
   final ReservationDetailRating? rating;
   @override
+  final ReservationDetailReceipt? receipt;
+  @override
   final ReservationDetailRoute? route;
   @override
   final ReservationDetailTrip? trip;
@@ -27,6 +29,7 @@ class _$ReservationDetail extends ReservationDetail {
   _$ReservationDetail._(
       {required this.reservation,
       this.rating,
+      this.receipt,
       this.route,
       this.trip,
       this.pickupStop,
@@ -46,6 +49,7 @@ class _$ReservationDetail extends ReservationDetail {
     return other is ReservationDetail &&
         reservation == other.reservation &&
         rating == other.rating &&
+        receipt == other.receipt &&
         route == other.route &&
         trip == other.trip &&
         pickupStop == other.pickupStop &&
@@ -57,6 +61,7 @@ class _$ReservationDetail extends ReservationDetail {
     var _$hash = 0;
     _$hash = $jc(_$hash, reservation.hashCode);
     _$hash = $jc(_$hash, rating.hashCode);
+    _$hash = $jc(_$hash, receipt.hashCode);
     _$hash = $jc(_$hash, route.hashCode);
     _$hash = $jc(_$hash, trip.hashCode);
     _$hash = $jc(_$hash, pickupStop.hashCode);
@@ -70,6 +75,7 @@ class _$ReservationDetail extends ReservationDetail {
     return (newBuiltValueToStringHelper(r'ReservationDetail')
           ..add('reservation', reservation)
           ..add('rating', rating)
+          ..add('receipt', receipt)
           ..add('route', route)
           ..add('trip', trip)
           ..add('pickupStop', pickupStop)
@@ -92,6 +98,12 @@ class ReservationDetailBuilder
   ReservationDetailRatingBuilder get rating =>
       _$this._rating ??= ReservationDetailRatingBuilder();
   set rating(ReservationDetailRatingBuilder? rating) => _$this._rating = rating;
+
+  ReservationDetailReceiptBuilder? _receipt;
+  ReservationDetailReceiptBuilder get receipt =>
+      _$this._receipt ??= ReservationDetailReceiptBuilder();
+  set receipt(ReservationDetailReceiptBuilder? receipt) =>
+      _$this._receipt = receipt;
 
   ReservationDetailRouteBuilder? _route;
   ReservationDetailRouteBuilder get route =>
@@ -124,6 +136,7 @@ class ReservationDetailBuilder
     if ($v != null) {
       _reservation = $v.reservation.toBuilder();
       _rating = $v.rating?.toBuilder();
+      _receipt = $v.receipt?.toBuilder();
       _route = $v.route?.toBuilder();
       _trip = $v.trip?.toBuilder();
       _pickupStop = $v.pickupStop?.toBuilder();
@@ -153,6 +166,7 @@ class ReservationDetailBuilder
           _$ReservationDetail._(
             reservation: reservation.build(),
             rating: _rating?.build(),
+            receipt: _receipt?.build(),
             route: _route?.build(),
             trip: _trip?.build(),
             pickupStop: _pickupStop?.build(),
@@ -165,6 +179,8 @@ class ReservationDetailBuilder
         reservation.build();
         _$failedField = 'rating';
         _rating?.build();
+        _$failedField = 'receipt';
+        _receipt?.build();
         _$failedField = 'route';
         _route?.build();
         _$failedField = 'trip';

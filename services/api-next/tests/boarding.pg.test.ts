@@ -227,6 +227,46 @@ async function seat(t: TestContext, aux = false) {
   return { ...f, period, run: trip, reservation: r };
 }
 
+test('RECEIPT-01: completed rider receipt is owned, ledger-backed and unchanged by a later journey', async (t) => {
+  const f = await seat(t);
+  const path = `/v1/me/reservations/${f.reservation.id}`;
+  assert.equal((await f.request('GET', path, undefined, 'rider')).data.receipt, null);
+  await f.request('GET', path, undefined, 'other', 404);
+  await f.board(f.run.id, { kind: 'photo', reservationId: f.reservation.id });
+  await f.start(f.run.id);
+  assert.equal((await f.request('GET', path, undefined, 'rider')).data.receipt, null);
+  await f.owner.query(
+    "UPDATE app.trips SET status='completed',completed_at=clock_timestamp() WHERE id=$1",
+    [f.run.id],
+  );
+  const before = await f.counts();
+  const receipt = (await f.request('GET', path, undefined, 'rider')).data.receipt;
+  const debit = (
+    await f.owner.query('SELECT id,delta_rides FROM app.ride_entries WHERE reservation_id=$1', [
+      f.reservation.id,
+    ])
+  ).rows[0];
+  const balance = (
+    await f.owner.query(
+      'SELECT sum(delta_rides)::integer AS n FROM app.ride_entries WHERE period_id=$1',
+      [f.reservation.periodId ?? f.period.id],
+    )
+  ).rows[0].n;
+  assert.equal(receipt.reference, debit.id);
+  assert.equal(receipt.ridesUsed, -debit.delta_rides);
+  assert.equal(receipt.ridesRemainingAfter, balance);
+  assert.equal(receipt.plan, f.input.plan);
+  assert.ok(Number.isFinite(Date.parse(receipt.rideDeductedAt)));
+  assert.ok(Number.isFinite(Date.parse(receipt.tripCompletedAt)));
+  assert.deepEqual(await f.counts(), before, 'Receipt reads cannot settle another ride');
+  const later = await f.trip('return', '2026-01-03');
+  const second = await f.reserve(f.actor, 'return', '2026-01-03');
+  f.setNow('2026-01-03T06:35:00Z');
+  await f.board(later.id, { kind: 'photo', reservationId: second.id });
+  assert.deepEqual((await f.request('GET', path, undefined, 'rider')).data.receipt, receipt);
+  await f.request('GET', path, undefined, 'other', 404);
+});
+
 test('RATING-01: only the boarded rider can rate a completed trip, exactly once without another ride debit', async (t) => {
   const f = await seat(t);
   const path = `/v1/me/reservations/${f.reservation.id}/rating`;
@@ -410,6 +450,17 @@ test('BRD-03: charged no-show can board late by photo, preserving its debit and 
   });
   assert.deepEqual((await f.owner.query('SELECT * FROM app.reservation_charges')).rows, before);
   assert.equal((await f.mark(f.run.id, f.reservation.id)).status, 'boarded');
+  await f.owner.query(
+    "UPDATE app.trips SET status='completed',completed_at=clock_timestamp() WHERE id=$1",
+    [f.run.id],
+  );
+  const receipt = (
+    await f.request('GET', `/v1/me/reservations/${f.reservation.id}`, undefined, 'rider')
+  ).data.receipt;
+  assert.equal(receipt.rideDeductedAt, before[0].charged_at.toISOString());
+  assert.equal(receipt.ridesUsed, 1);
+  assert.equal(Object.hasOwn(receipt, 'boardingRecordedAt'), false);
+
   assert.equal((await f.counts()).debits, 1);
   assert.equal(
     (await f.owner.query('SELECT reason FROM app.ride_entries WHERE reservation_id IS NOT NULL'))

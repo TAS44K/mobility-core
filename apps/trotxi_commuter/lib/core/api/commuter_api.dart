@@ -50,6 +50,7 @@ class CommuterApi extends CommuterDataClient {
   final ValueNotifier<bool> upgradeRequired;
   final stage = ValueNotifier(CommuterStage.loading);
   final identityRevision = ValueNotifier(0);
+  final membershipRevision = ValueNotifier(0);
   wire.Account? currentAccount;
   String? authNotice;
   wire.TrotxiException? startupError;
@@ -63,6 +64,23 @@ class CommuterApi extends CommuterDataClient {
       (stage.value == CommuterStage.ready ||
           stage.value == CommuterStage.signedOut) &&
       _enabledFeatures.contains(key);
+
+  @override
+  Future<wire.PersonalPause> createPause(
+    wire.Date start,
+    wire.Date resume,
+  ) async {
+    final result = await super.createPause(start, resume);
+    membershipRevision.value++;
+    return result;
+  }
+
+  @override
+  Future<wire.PersonalPause> resumePause(String id, wire.Date resume) async {
+    final result = await super.resumePause(id, resume);
+    membershipRevision.value++;
+    return result;
+  }
 
   void _cleared() {
     if (_closed) return;
@@ -242,6 +260,7 @@ class CommuterApi extends CommuterDataClient {
     super.dispose();
     stage.dispose();
     identityRevision.dispose();
+    membershipRevision.dispose();
     upgradeRequired.dispose();
   }
 }

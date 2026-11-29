@@ -252,8 +252,8 @@ void main() {
       await settle(tester);
       expect(tester.getRect(find.text('Your journey is confirmed')), bounds);
       expect(find.text('Adenta to Airport City'), findsWidgets);
-      expect(find.text('Adenta'), findsWidgets);
-      expect(find.text('Airport City'), findsWidgets);
+      expect(find.text('Pickup · Adenta'), findsWidgets);
+      expect(find.text('Drop-off · Airport City'), findsWidgets);
       expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(find.text('Show boarding pass'), findsOneWidget);
       // A second pull shares the running reservation read instead of restarting it.

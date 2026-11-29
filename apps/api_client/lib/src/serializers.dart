@@ -291,6 +291,7 @@ import 'package:trotxi_api_client/src/model/reservation_decision_result_response
 import 'package:trotxi_api_client/src/model/reservation_detail.dart';
 import 'package:trotxi_api_client/src/model/reservation_detail_pickup_stop.dart';
 import 'package:trotxi_api_client/src/model/reservation_detail_rating.dart';
+import 'package:trotxi_api_client/src/model/reservation_detail_receipt.dart';
 import 'package:trotxi_api_client/src/model/reservation_detail_response.dart';
 import 'package:trotxi_api_client/src/model/reservation_detail_route.dart';
 import 'package:trotxi_api_client/src/model/reservation_detail_trip.dart';
@@ -657,6 +658,7 @@ part 'serializers.g.dart';
   ReservationDetail,
   ReservationDetailPickupStop,
   ReservationDetailRating,
+  ReservationDetailReceipt,
   ReservationDetailResponse,
   ReservationDetailRoute,
   ReservationDetailTrip,

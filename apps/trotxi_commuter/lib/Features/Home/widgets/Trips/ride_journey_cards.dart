@@ -19,10 +19,12 @@ class CompletedRideSummary extends StatelessWidget {
     super.key,
     required this.detail,
     required this.onDetails,
+    this.onReceipt,
     this.remainingRides,
   });
   final wire.ReservationDetail? detail;
   final VoidCallback onDetails;
+  final VoidCallback? onReceipt;
   final int? remainingRides;
 
   @override
@@ -137,8 +139,10 @@ class CompletedRideSummary extends StatelessWidget {
                   if (remainingRides != null)
                     _RideStat('Remaining', '$remainingRides rides'),
                   TextButton(
-                    onPressed: onDetails,
-                    child: const Text('View trip'),
+                    onPressed: onReceipt ?? onDetails,
+                    child: Text(
+                      onReceipt == null ? 'View trip' : 'View receipt',
+                    ),
                   ),
                 ],
               ),

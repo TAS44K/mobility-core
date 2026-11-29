@@ -6,6 +6,8 @@ import 'package:trotxi_commuter/Features/Home/widgets/Tabs/auto_renewal_page.dar
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/checkout_page.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/notifications_inbox_page.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/standby_page.dart';
+import 'package:trotxi_commuter/Features/Home/widgets/Tabs/plan_pause_page.dart';
+import 'package:trotxi_commuter/Features/Home/widgets/Tabs/credit_history_page.dart';
 import 'package:trotxi_commuter/core/api/commuter_api.dart';
 import 'package:trotxi_commuter/core/config/layout/responsive_layout.dart';
 import 'package:trotxi_commuter/core/config/theme/app_colors.dart';
@@ -40,7 +42,8 @@ class _WalletTabState extends State<WalletTab> {
   Object? _error;
   bool _loading = true;
 
-  RiderOwnApi get _riderApi => widget.client.getRiderOwnApi();
+  int _loadRevision = 0;
+  late final int _session = widget.client.sessionGeneration;
 
   @override
   void initState() {
@@ -49,32 +52,30 @@ class _WalletTabState extends State<WalletTab> {
   }
 
   Future<void> _load() async {
+    if (_session != widget.client.sessionGeneration) return;
+    final revision = ++_loadRevision;
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      final membershipFuture = _riderApi.getMembership(
-        xTrotxiClient: widget.client.metadata.app,
-        xTrotxiBuild: widget.client.metadata.build,
-        xTrotxiPlatform: widget.client.metadata.platform,
-      );
-      final purchasesFuture = _riderApi.listPurchases(
-        xTrotxiClient: widget.client.metadata.app,
-        xTrotxiBuild: widget.client.metadata.build,
-        xTrotxiPlatform: widget.client.metadata.platform,
-        limit: 30,
-      );
-      final membershipResponse = await membershipFuture;
-      final purchasesResponse = await purchasesFuture;
-      if (!mounted) return;
+      final (membership, purchases) = await (
+        widget.client.membership(),
+        widget.client.recentPurchases(limit: 30),
+      ).wait;
+      widget.client.ensureSession(_session);
+      if (!mounted || revision != _loadRevision) return;
       setState(() {
-        _membership = membershipResponse.data?.data;
-        _purchases = purchasesResponse.data?.data.toList() ?? const [];
+        _membership = membership;
+        _purchases = purchases;
         _loading = false;
       });
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted ||
+          revision != _loadRevision ||
+          _session != widget.client.sessionGeneration) {
+        return;
+      }
       setState(() {
         _error = error;
         _loading = false;
@@ -109,6 +110,13 @@ class _WalletTabState extends State<WalletTab> {
   Future<void> _openPayments() async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(builder: (_) => CheckoutPage(client: widget.client)),
+    );
+    if (mounted) await _load();
+  }
+
+  Future<void> _openPause() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => PlanPausePage(client: widget.client)),
     );
     if (mounted) await _load();
   }
@@ -200,6 +208,19 @@ class _WalletTabState extends State<WalletTab> {
       ),
       const SizedBox(height: 12),
       _PlanUsageCard(membership: membership),
+      const SizedBox(height: 8),
+      _PlanAction(
+        title: 'Ride Credit history',
+        subtitle: 'See where credit came from and how it was used',
+        onTap: () async {
+          await Navigator.of(context).push<void>(
+            MaterialPageRoute(
+              builder: (_) => CreditHistoryPage(client: widget.client),
+            ),
+          );
+          if (mounted) await _load();
+        },
+      ),
       const SizedBox(height: 24),
       Text(
         'Manage',
@@ -235,6 +256,14 @@ class _WalletTabState extends State<WalletTab> {
         subtitle: 'Manage payments and receipts',
         onTap: _openPayments,
       ),
+      if (coverage != null) ...[
+        const SizedBox(height: 8),
+        _PlanAction(
+          title: 'Pause & resume',
+          subtitle: 'Plan a break while preserving unused rides',
+          onTap: _openPause,
+        ),
+      ],
     ];
   }
 }

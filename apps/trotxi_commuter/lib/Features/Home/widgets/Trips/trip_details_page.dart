@@ -9,6 +9,7 @@ import 'package:trotxi_commuter/core/config/theme/app_colors.dart';
 import 'package:trotxi_commuter/core/config/theme/app_typography.dart';
 import 'ride_rating_card.dart';
 import 'confirm_ride_page.dart';
+import 'trip_receipt_page.dart';
 
 String _formatWeekdayDay(DateTime date) =>
     DateFormat('EEE · d MMM').format(date).toUpperCase();
@@ -509,6 +510,23 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
     ReservationDetail detail,
     TripOutcome outcome,
   ) {
+    if (outcome == TripOutcome.completed) {
+      return [
+        const SizedBox(height: 24),
+        OutlinedButton.icon(
+          onPressed: () => Navigator.of(context).push<void>(
+            MaterialPageRoute(
+              builder: (_) => TripReceiptPage(
+                client: widget.client,
+                reservationId: detail.reservation.id,
+              ),
+            ),
+          ),
+          icon: const Icon(Icons.receipt_long_outlined),
+          label: const Text('View receipt'),
+        ),
+      ];
+    }
     if (outcome == TripOutcome.pending) {
       return [
         const SizedBox(height: 24),

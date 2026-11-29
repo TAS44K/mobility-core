@@ -31,7 +31,7 @@ abstract class CreditEntry implements Built<CreditEntry, CreditEntryBuilder> {
 
   @BuiltValueField(wireName: r'reason')
   CreditEntryReasonEnum get reason;
-  // enum reasonEnum {  month_end_conversion,  purchase_applied,  refund_restored,  conversion_reversed,  adjustment,  };
+  // enum reasonEnum {  month_end_conversion,  purchase_applied,  refund_restored,  refund_conversion_recovered,  conversion_reversed,  adjustment,  };
 
   @BuiltValueField(wireName: r'createdAt')
   DateTime get createdAt;
@@ -198,6 +198,9 @@ class CreditEntryReasonEnum extends EnumClass {
   @BuiltValueEnumConst(wireName: r'refund_restored')
   static const CreditEntryReasonEnum refundRestored =
       _$creditEntryReasonEnum_refundRestored;
+  @BuiltValueEnumConst(wireName: r'refund_conversion_recovered')
+  static const CreditEntryReasonEnum refundConversionRecovered =
+      _$creditEntryReasonEnum_refundConversionRecovered;
   @BuiltValueEnumConst(wireName: r'conversion_reversed')
   static const CreditEntryReasonEnum conversionReversed =
       _$creditEntryReasonEnum_conversionReversed;

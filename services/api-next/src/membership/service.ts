@@ -1398,7 +1398,14 @@ export class MembershipService {
         const row = (
           await c.query(
             `SELECT r.*,t.id AS detail_trip_id,t.scheduled_at AS trip_scheduled_at,
-              t.status AS trip_status,v.label AS vehicle_label,v.plate AS vehicle_plate,
+              t.status AS trip_status,t.completed_at AS trip_completed_at,
+              v.label AS vehicle_label,v.plate AS vehicle_plate,
+              debit.id AS debit_id,debit.delta_rides AS rides_debited,receipt_purchase.plan AS receipt_plan,
+              CASE WHEN debit.id IS NOT NULL AND r.status='boarded' AND t.status='completed' THEN
+                (SELECT coalesce(sum(e.delta_rides),0)::integer FROM app.ride_entries e
+                  WHERE e.user_id=r.user_id AND e.period_id=r.period_id
+                  AND (e.created_at,e.id)<=(debit.created_at,debit.id))
+                ELSE NULL END AS rides_after_debit,
               rating.stars AS rating_stars,rating.rated_at,
               rt.id AS route_id,rt.name AS route_name,
               pickup.name AS pickup_name,pickup.latitude AS pickup_latitude,
@@ -1408,6 +1415,9 @@ export class MembershipService {
             FROM app.reservations r
             LEFT JOIN app.trips t ON t.id=r.trip_id
             LEFT JOIN app.ride_ratings rating ON rating.reservation_id=r.id
+            LEFT JOIN app.ride_entries debit ON debit.reservation_id=r.id AND debit.user_id=r.user_id
+            LEFT JOIN app.billing_periods receipt_period ON receipt_period.id=r.period_id AND receipt_period.user_id=r.user_id
+            LEFT JOIN app.purchases receipt_purchase ON receipt_purchase.id=receipt_period.purchase_id AND receipt_purchase.user_id=r.user_id
             LEFT JOIN app.vehicles v ON v.id=t.vehicle_id
             LEFT JOIN app.route_pattern_versions pv ON pv.id=r.pattern_version_id
             LEFT JOIN app.route_patterns p ON p.id=pv.pattern_id
@@ -1439,6 +1449,17 @@ export class MembershipService {
           body: {
             data: {
               reservation: this.reservationView(row),
+              receipt:
+                row.status === 'boarded' && row.trip_status === 'completed' && row.debit_id !== null
+                  ? {
+                      reference: row.debit_id,
+                      plan: row.receipt_plan,
+                      rideDeductedAt: iso(row.settled_at),
+                      tripCompletedAt: iso(row.trip_completed_at),
+                      ridesUsed: -row.rides_debited,
+                      ridesRemainingAfter: row.rides_after_debit,
+                    }
+                  : null,
               rating:
                 row.rating_stars === null
                   ? null

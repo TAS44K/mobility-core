@@ -298,6 +298,7 @@ export 'package:trotxi_api_client/src/model/reservation_decision_result_response
 export 'package:trotxi_api_client/src/model/reservation_detail.dart';
 export 'package:trotxi_api_client/src/model/reservation_detail_pickup_stop.dart';
 export 'package:trotxi_api_client/src/model/reservation_detail_rating.dart';
+export 'package:trotxi_api_client/src/model/reservation_detail_receipt.dart';
 export 'package:trotxi_api_client/src/model/reservation_detail_response.dart';
 export 'package:trotxi_api_client/src/model/reservation_detail_route.dart';
 export 'package:trotxi_api_client/src/model/reservation_detail_trip.dart';

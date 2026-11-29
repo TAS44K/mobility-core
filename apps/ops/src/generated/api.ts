@@ -3213,6 +3213,7 @@ export interface components {
         | 'month_end_conversion'
         | 'purchase_applied'
         | 'refund_restored'
+        | 'refund_conversion_recovered'
         | 'conversion_reversed'
         | 'adjustment';
       /** Format: date-time */
@@ -4890,6 +4891,17 @@ export interface components {
         stars: number;
         /** Format: date-time */
         ratedAt: string;
+      } | null;
+      receipt?: {
+        reference: string;
+        /** @enum {string} */
+        plan: 'weekly' | 'biweekly' | 'monthly' | 'annual';
+        /** Format: date-time */
+        rideDeductedAt: string;
+        /** Format: date-time */
+        tripCompletedAt: string;
+        ridesUsed: number;
+        ridesRemainingAfter: number;
       } | null;
       /** @description Current corridor name; the reservation does not snapshot route renames. */
       route: {

@@ -109,8 +109,9 @@ Future<void> mountHome(
   double scale = 1,
   Size size = const Size(390, 844),
 }) async {
-  await tester.binding.setSurfaceSize(size);
-  addTearDown(() => tester.binding.setSurfaceSize(null));
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = size;
+  addTearDown(tester.view.reset);
   final controller = AppThemeController(
     initialMode: dark ? ThemeMode.dark : ThemeMode.light,
   );
