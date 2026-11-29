@@ -7,10 +7,14 @@ export function OpsArtwork({
   name,
   className,
   inverse = false,
+  workspace = 'platform',
+  format = 'svg',
 }: {
   name: string;
   className?: string;
   inverse?: boolean;
+  workspace?: 'platform' | 'home' | 'dispatch';
+  format?: 'svg' | 'png' | 'webp';
 }) {
   const theme = useContext(OpsAppearance);
   const appearance = inverse ? (theme === 'light' ? 'dark' : 'light') : theme;
@@ -19,7 +23,7 @@ export function OpsArtwork({
       alt=""
       aria-hidden="true"
       className={className}
-      src={`/figma/platform/${appearance}/${name}.svg`}
+      src={`/figma/${workspace}/${appearance}/${name}.${format}`}
     />
   );
 }

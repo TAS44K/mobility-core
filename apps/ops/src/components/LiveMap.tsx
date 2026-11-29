@@ -68,8 +68,10 @@ export function LiveMap({
   markers,
   line = emptyLine,
   onMapClick,
+  positionsAvailable = true,
 }: {
   markers: Marker[];
+  positionsAvailable?: boolean;
   line?: Point[];
   onMapClick?: (point: Point) => void;
 }) {
@@ -247,7 +249,8 @@ export function LiveMap({
     if (source && map.current) frameLine(map.current, [...line, ...currentMarkers.current]);
   }, [line]);
 
-  if (!configReady || failed) return <MapFallback markers={markers} failed={failed} />;
+  if (!configReady || failed)
+    return <MapFallback markers={markers} failed={failed} available={positionsAvailable} />;
   return (
     <div className="live-map-shell">
       <div
@@ -264,11 +267,19 @@ export function LiveMap({
   );
 }
 
-function MapFallback({ markers, failed }: { markers: Marker[]; failed: boolean }) {
+function MapFallback({
+  markers,
+  failed,
+  available,
+}: {
+  markers: Marker[];
+  failed: boolean;
+  available: boolean;
+}) {
   return (
     <div className="map-placeholder">
       <div className="map-copy">
-        <strong>{markers.length} buses reporting</strong>
+        <strong>{available ? markers.length + ' buses reporting' : 'Accra network'}</strong>
         <div className="muted">
           {failed
             ? 'The map style could not be loaded. Live trip data remains available in the table.'

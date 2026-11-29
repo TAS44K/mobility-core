@@ -266,7 +266,7 @@ it('uses one board, filters assignment work and paginates with the server cursor
   );
   show('/trips?date=2026-09-25');
   await screen.findByRole('table');
-  expect(screen.queryByRole('region', { name: 'Assignment queue' })).not.toBeInTheDocument();
+  expect(screen.getByRole('region', { name: 'Assignment queue' })).toBeInTheDocument();
   expect(screen.getAllByRole('button', { name: 'Open' })).toHaveLength(2);
   fireEvent.click(screen.getByRole('button', { name: 'Needs assignment' }));
   expect(screen.getAllByRole('button', { name: 'Open' })).toHaveLength(1);
@@ -298,4 +298,49 @@ it('explains missing route labels without blocking dispatch', async () => {
   expect(await screen.findByText(/Route names could not be loaded/)).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Retry route names' })).toBeEnabled();
   expect(screen.getByText('No departures match this view.')).toBeInTheDocument();
+});
+
+it('filters by the published service window independently of direction and opens the queue record', async () => {
+  get.mockImplementation(async (path: string) => ({
+    data: {
+      data:
+        path === '/v1/ops/service-schedules'
+          ? [
+              { id: 'early', serviceWindow: 'morning' },
+              { id: 'late', serviceWindow: 'evening' },
+            ]
+          : path === '/v1/ops/trips'
+            ? ['early', 'late'].map((id, i) => ({
+                id,
+                scheduleId: id,
+                routeId: id,
+                assignedDriverId: null,
+                vehicleId: 'v' + i,
+                vehiclePlate: 'PLATE-' + id,
+                scheduledAt: '2026-09-25T06:00:00Z',
+                serviceDate: '2026-09-25',
+                direction: 'return',
+                status: 'scheduled',
+                stops: [],
+              }))
+            : path === '/v1/ops/routes'
+              ? [
+                  { id: 'early', name: 'Early route' },
+                  { id: 'late', name: 'Late route' },
+                ]
+              : path === '/v1/ops/overview'
+                ? { trips: [] }
+                : path === '/v1/ops/trips/{id}/manifest'
+                  ? { riders: [] }
+                  : [],
+      page: { nextCursor: null },
+    },
+  }));
+  show('/trips?date=2026-09-25&direction=return');
+  await screen.findByText('PLATE-late');
+  fireEvent.click(screen.getByRole('button', { name: 'Morning' }));
+  await waitFor(() => expect(screen.queryByText('PLATE-late')).not.toBeInTheDocument());
+  const queue = screen.getByRole('region', { name: 'Assignment queue' });
+  fireEvent.click(within(queue).getByRole('button', { name: /Early route/ }));
+  expect(await screen.findByRole('complementary', { name: 'Trip detail' })).toBeInTheDocument();
 });

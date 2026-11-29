@@ -224,42 +224,43 @@
   border-radius: 31px;
   background: var(--rk-canvas);
 }
-/* The left edge of the settings canvas carries the original organic navigation selection. */
+/* Each workspace export carries its selection at a different height on the rail. */
 @media (min-width: 851px) and (min-height: 900px) {
-  .rk-platform-shell::before {
+  .rk-organic-shell::before {
     content: '';
     position: fixed;
     z-index: -1;
-    top: 14px;
+    top: calc(14px + var(--rk-review-offset, 0px));
     bottom: 16px;
     left: 24px;
     right: 10px;
     pointer-events: none;
     border: solid transparent;
-    border-width: 735px 32px 32px 80px;
-    border-image: var(--rk-art-canvas) 735 32 32 80 fill stretch;
+    border-width: var(--rk-canvas-cut, 735px) 32px 32px 80px;
+    border-image: var(--rk-art-canvas) var(--rk-canvas-slice, 735) 32 32 80 fill stretch;
   }
   /* Continue the same canvas edge across the rail while leaving its links above it. */
-  .rk-platform-shell .rk-rail {
+  .rk-organic-shell .rk-rail {
     position: relative;
   }
-  .rk-platform-shell .rk-rail::before {
+  .rk-organic-shell .rk-rail::before {
     content: '';
     position: absolute;
-    top: 658px;
+    top: calc(var(--rk-rail-art-y, 660px) - 2px);
     left: 2px;
     width: 76px;
     height: 84px;
     pointer-events: none;
-    background: var(--rk-art-canvas) 0 -660px / 1408px 994px no-repeat;
+    background: var(--rk-art-canvas) 0 calc(0px - var(--rk-rail-art-y, 660px)) / 1408px 994px
+      no-repeat;
   }
-  .rk-platform-shell .rk-rail-links {
+  .rk-organic-shell .rk-rail-links {
     position: relative;
   }
-  .rk-platform-shell .rk-rail-link.is-active {
+  .rk-organic-shell .rk-rail-link.is-active {
     background: transparent;
   }
-  .rk-platform-shell .rk-workspace {
+  .rk-organic-shell .rk-workspace {
     background: transparent;
     border-color: transparent;
   }

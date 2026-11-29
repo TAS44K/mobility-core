@@ -59,6 +59,9 @@ export function Shell({
   const [directoryOpen, setDirectoryOpen] = useState(false);
   const [search, setSearch] = useState('');
   const platform = location.pathname.replace(/\/$/, '') === '/platform';
+  const home = location.pathname === '/';
+  const dispatch = location.pathname.replace(/\/$/, '') === '/trips';
+  const screen = platform ? 'platform' : home ? 'home' : dispatch ? 'dispatch' : null;
   const sectionId = new URLSearchParams(location.search).get('section');
   const currentSection = settingsSections.find((s) => s.id === sectionId);
   const directory = [
@@ -102,7 +105,7 @@ export function Shell({
     />
   );
   return (
-    <div className={'rk-shell' + (platform ? ' rk-platform-shell' : '')}>
+    <div className={'rk-shell' + (screen ? ' rk-organic-shell rk-' + screen + '-shell' : '')}>
       <aside className="rk-sidebar" aria-label="Operations navigation">
         <div className="rk-rail">
           <Link className="rk-brand" to="/" aria-label="Trotxi operations home">
@@ -123,7 +126,15 @@ export function Shell({
                     return (
                       <>
                         <span className={'rk-nav-art rk-nav-' + d.art}>
-                          <OpsArtwork name={d.art} inverse={inverse} />
+                          {home && d.path === '/' ? (
+                            <OpsArtwork workspace="home" name="nav-home" />
+                          ) : !platform && d.path === '/platform' ? (
+                            <OpsArtwork workspace="home" name="nav-settings" />
+                          ) : dispatch && d.path === '/trips' && appearance === 'light' ? (
+                            <OpsArtwork workspace="dispatch" name="dispatch-selected" />
+                          ) : (
+                            <OpsArtwork name={d.art} inverse={inverse} />
+                          )}
                           {d.path === '/delivery' && (
                             <OpsArtwork
                               className="rk-message-people"
@@ -157,7 +168,13 @@ export function Shell({
             <NavigationRegular />
           </button>
           <div className="rk-identity">
-            {platform ? <h1>Platform settings</h1> : <strong>{currentTitle}</strong>}
+            {screen ? (
+              <h1>{dispatch ? 'Dispatch' : currentTitle}</h1>
+            ) : (
+              <strong>{currentTitle}</strong>
+            )}
+            {home && <span>Accra network · Live operations · Home</span>}
+            {dispatch && <span>Accra network · Dispatch operations · Dispatch board</span>}
             {platform && (
               <span>
                 Configuration, policy and access · {currentSection?.name ?? 'Settings overview'}
