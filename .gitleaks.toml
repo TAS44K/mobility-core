@@ -51,6 +51,12 @@ regexes = ['''^\s*"FIREBASE_(ANDROID|IOS)_API_KEY":\s*"AIza[0-9A-Za-z_-]{35}",?\
 [[rules]]
 id = "generic-api-key"
 [[rules.allowlists]]
+description = "Public Figma file identifier in the desktop review inventory"
+condition = "AND"
+paths = ['''^apps/ops/review/desktop-states\.json$''']
+regexTarget = "line"
+regexes = ['''^\s*"fileKey":\s*"3QUXXUAFlm9fQl5gPnzZBC",?\s*$''']
+[[rules.allowlists]]
 description = "Approved public iOS Firebase client identities"
 condition = "AND"
 paths = ['''^apps/trotxi_client/lib/(approved_firebase_options|mobile_build_config)\.dart$''']

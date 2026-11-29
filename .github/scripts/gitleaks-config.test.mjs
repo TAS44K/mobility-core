@@ -9,7 +9,7 @@ import test from 'node:test';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
-test('Gitleaks exceptions cover only reviewed public identities and SDK inventory prose', () => {
+test('Gitleaks exceptions cover only reviewed public identifiers and SDK inventory prose', () => {
   const fixture = mkdtempSync(join(tmpdir(), 'trotxi-gitleaks-'));
   const write = (path, content) => {
     const target = join(fixture, path);
@@ -90,6 +90,18 @@ test('Gitleaks exceptions cover only reviewed public identities and SDK inventor
       `${renderTarget}\nSERVER_API_KEY="${google}"\nPAYMENT_TOKEN="${payment}"\n`,
     );
     write('tool/tests/unreviewed.py', renderTarget);
+
+    const figmaFileKey = ['3QUXXUA', 'Flm9fQl5gPnzZBC'].join('');
+    const unreviewedFileKey = randomBytes(32).toString('hex');
+    const figmaInventoryPath = 'apps/ops/review/desktop-states.json';
+    write(
+      figmaInventoryPath,
+      `"fileKey": "${figmaFileKey}",\n` +
+        `"fileKey": "${unreviewedFileKey}",\n` +
+        `"SERVER_API_KEY": "${google}",\n` +
+        `"PAYMENT_TOKEN": "${payment}"\n`,
+    );
+    write('apps/ops/review/unreviewed.json', json({ fileKey: figmaFileKey }));
 
     const docker = process.env.GITLEAKS_DOCKER === '1';
     const prefix = docker
@@ -181,6 +193,31 @@ test('Gitleaks exceptions cover only reviewed public identities and SDK inventor
       found('tool/tests/unreviewed.py', 'generic-api-key').length,
       1,
       'Resource ID exception does not cover other paths',
+    );
+    const figmaFindings = found(figmaInventoryPath, 'generic-api-key');
+    assert.equal(
+      figmaFindings.filter((f) => f.StartLine === 1).length,
+      0,
+      'Reviewed public Figma file identifier is allowed at its inventory field',
+    );
+    assert.equal(
+      figmaFindings.filter((f) => f.StartLine === 2).length,
+      1,
+      'A different key in the same field and path is still detected',
+    );
+    assert.equal(
+      found(figmaInventoryPath, 'gcp-api-key').length,
+      1,
+      'Server credentials in the same inventory are still detected',
+    );
+    assert.ok(
+      findings.some((f) => f.File.endsWith(figmaInventoryPath) && f.StartLine === 4),
+      'Payment credentials in the same inventory are still detected',
+    );
+    assert.equal(
+      found('apps/ops/review/unreviewed.json', 'generic-api-key').length,
+      1,
+      'Figma identifier exception does not cover other paths',
     );
   } finally {
     rmSync(fixture, { recursive: true, force: true });
