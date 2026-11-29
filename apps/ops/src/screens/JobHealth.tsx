@@ -42,13 +42,13 @@ const descriptions: Record<string, { label: string; detail: string }> = {
     detail: 'Settle eligible unboarded rides once the service day is ending.',
   },
 };
-const queueNames: Record<string, string> = {
+export const queueNames: Record<string, string> = {
   email: 'Email',
   push: 'Phone notifications',
   driver_sms: 'Driver credential SMS',
   payment_events: 'Payment events',
 };
-const statusNames: Record<string, string> = {
+export const statusNames: Record<string, string> = {
   disabled: 'Disabled',
   waiting: 'Waiting',
   running: 'Completion pending',
@@ -56,9 +56,9 @@ const statusNames: Record<string, string> = {
   overdue: 'Overdue',
   failed: 'Failed or interrupted',
 };
-export function JobHealth() {
+export function useJobHealth() {
   const { session } = useAuth();
-  const query = useQuery<components['schemas']['OpsSystemHealth']>(
+  return useQuery<components['schemas']['OpsSystemHealth']>(
     async (signal) => {
       const response = await session.client.GET('/v1/ops/system-health', {
         params: { header: opsHeaders },
@@ -69,7 +69,13 @@ export function JobHealth() {
     },
     [session],
   );
-  const health = query.data;
+}
+export function JobHealth() {
+  const query = useJobHealth();
+  return <JobHealthReport query={query} />;
+}
+export function JobHealthReport({ query }: { query: ReturnType<typeof useJobHealth> }) {
+  const health = query.error ? null : query.data;
   return (
     <>
       {query.error && <ErrorState message={query.error} retry={query.retry} />}
@@ -107,6 +113,11 @@ export function JobHealth() {
                   </tr>
                 </thead>
                 <tbody>
+                  {!health.groups.length && (
+                    <tr>
+                      <td colSpan={5}>No job groups were reported.</td>
+                    </tr>
+                  )}
                   {health.groups.map((group) => (
                     <tr key={group.name}>
                       <td>
@@ -151,6 +162,11 @@ export function JobHealth() {
                 </tr>
               </thead>
               <tbody>
+                {!health.queues.length && (
+                  <tr>
+                    <td colSpan={5}>No queues were reported.</td>
+                  </tr>
+                )}
                 {health.queues.map((queue) => (
                   <tr key={queue.name}>
                     <td>{queueNames[queue.name]}</td>

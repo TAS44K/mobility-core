@@ -6,6 +6,7 @@ import { PasskeyGate, AuthFrame } from './auth/PasskeyGate';
 import { SignIn } from './auth/SignIn';
 import { LoadingPage } from './components/Page';
 import { Shell } from './components/Shell';
+import { OpsAppearance } from './components/OpsArtwork';
 import { trotxiDark, trotxiLight } from './theme';
 import { CommuterEmailAccess } from './auth/CommuterEmailAccess';
 
@@ -69,13 +70,15 @@ export function App() {
       data-theme={appearance}
       style={{ minHeight: '100vh' }}
     >
-      {window.location.pathname === '/account-access' ? (
-        <CommuterEmailAccess />
-      ) : (
-        <AuthProvider>
-          <Entry appearance={appearance} toggleAppearance={toggleAppearance} />
-        </AuthProvider>
-      )}
+      <OpsAppearance.Provider value={appearance}>
+        {window.location.pathname === '/account-access' ? (
+          <CommuterEmailAccess />
+        ) : (
+          <AuthProvider>
+            <Entry appearance={appearance} toggleAppearance={toggleAppearance} />
+          </AuthProvider>
+        )}
+      </OpsAppearance.Provider>
     </FluentProvider>
   );
 }
