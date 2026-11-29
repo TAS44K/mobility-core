@@ -1,0 +1,1 @@
+async function*e(e){let t,n=new Set;do{let r=await e(t);if(yield r.data,t=r.page?.nextCursor??void 0,t&&n.has(t))throw Error(`The next page could not be loaded.`);t&&n.add(t)}while(t)}export{e as t};

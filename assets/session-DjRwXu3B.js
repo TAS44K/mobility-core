@@ -1,0 +1,1 @@
+if(typeof window<`u`){let e=new URLSearchParams(window.location.hash.slice(1)).get(`invite`);e&&/^[A-Za-z0-9_-]{43}$/.test(e)&&window.history.replaceState(null,``,window.location.pathname+window.location.search)}var e={"X-Trotxi-Client":`ops`,"X-Trotxi-Build":1};``.replace(/\/$/,``);export{e as t};
