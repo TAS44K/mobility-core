@@ -1,0 +1,1 @@
+function e(e){if(!e||!/^\d{4}-\d{2}-\d{2}$/.test(e))return null;let t=new Date(`${e}T00:00:00Z`);return Number.isFinite(t.getTime())&&t.toISOString().slice(0,10)===e?e:null}function t(t,n){let r=new URLSearchParams;return e(t??null)&&r.set(`date`,t),n&&(r.set(`search`,n),r.set(`trip`,n)),`/trips?${r}`}export{t as n,e as t};
