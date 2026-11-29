@@ -14,9 +14,9 @@ import production_keygen as keygen
 
 def manifest():
     values = launch.load(launch.TEMPLATE)
-    values.update(apiOrigin="https://api.production.trotxi.com", opsOrigin="https://ops.production.trotxi.com",
+    values.update(apiOrigin="https://api.production.trotxi.com", opsOrigin="https://ops.trotxi.com",
                   realm="production-1", googleClientId="123456789012-reviewed.apps.googleusercontent.com")
-    values["render"].update(apiServiceId="srv-" + "a" * 20, opsServiceId="srv-" + "b" * 20)
+    values["render"].update(apiServiceId="srv-" + "a" * 20)
     values["database"].update(host="production-database.render.com", name="trotxi", ownerRole="trotxi")
     values["firebase"].update(projectId="trotxi-production", senderId="123456789012")
     for index, app in enumerate(launch.APPS):
@@ -50,16 +50,17 @@ class LaunchTests(unittest.TestCase):
             self.assertEqual(runtime["ALLOW_LIVE_PAYMENTS"], "no")
             self.assertEqual(runtime["PAYSTACK_SECRET_KEY"], "")
             blueprint = launch.load(output / "render.production.json")
-            self.assertEqual(len(blueprint["services"]), 2)
+            self.assertEqual(len(blueprint["services"]), 1)
             self.assertFalse(blueprint["services"][0]["autoDeploy"])
             self.assertEqual(blueprint["services"][0]["healthCheckPath"], "/readyz")
             for item in blueprint["services"][0]["envVars"]:
                 if item["key"].endswith("_KEY") or item["key"] == "RUNTIME_DATABASE_URL":
                     self.assertEqual(item, {"key": item["key"], "sync": False})
-            ops = blueprint["services"][1]
-            self.assertEqual(ops["runtime"], "static")
-            self.assertFalse(ops["autoDeploy"])
-            self.assertIn(values["apiOrigin"], next(h["value"] for h in ops["headers"] if h["name"] == "Content-Security-Policy"))
+            ops = launch.load(output / "ops.pages.json")
+            self.assertEqual(ops["projectName"], "trotxi-ops-prod")
+            self.assertEqual(ops["opsOrigin"], values["opsOrigin"])
+            self.assertEqual(ops["apiOrigin"], values["apiOrigin"])
+            self.assertEqual(ops["googleClientId"], values["googleClientId"])
             self.assertNotIn("staging", json.dumps(blueprint))
             with self.assertRaises(ValueError):
                 launch.generate(values, output)

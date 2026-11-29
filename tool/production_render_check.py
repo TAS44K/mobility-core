@@ -2,17 +2,17 @@
 import argparse
 import json
 import os
+import re
 import urllib.request
 from production_launch import load, validate
-from production_smoke import NoRedirect
+from production_smoke import NoRedirect, check_ops
 
 
-def validate_services(manifest, runtime, api, api_values, ops, ops_values):
-    for service, expected_type in [(api, "web_service"), (ops, "static_site")]:
-        if service.get("type") != expected_type or service.get("branch") != "main" or \
-           service.get("repo", "").removesuffix(".git").lower() != "https://github.com/trotxi/mobility-core" or \
-           service.get("autoDeploy") not in [False, "no"] or service.get("suspended") != "not_suspended":
-            raise ValueError("Service identity, deployment policy or hosting status mismatch.")
+def validate_services(manifest, runtime, api, api_values):
+    if api.get("type") != "web_service" or api.get("branch") != "main" or \
+       api.get("repo", "").removesuffix(".git").lower() != "https://github.com/trotxi/mobility-core" or \
+       api.get("autoDeploy") not in [False, "no"] or api.get("suspended") != "not_suspended":
+        raise ValueError("Service identity, deployment policy or hosting status mismatch.")
     expected_plan = manifest["render"]["apiPlan"]
     plans = {"starter": {"starter", "0.5c-512mb"}, "standard": {"standard", "1c-2g"}, "pro": {"pro", "2c-4g"}}
     if api.get("serviceDetails", {}).get("plan") not in plans[expected_plan]:
@@ -23,9 +23,6 @@ def validate_services(manifest, runtime, api, api_values, ops, ops_values):
     forbidden = {"MIGRATION_DATABASE_URL", "DATABASE_URL", "JWT_SECRET", "PRODUCTION_WORKER_DATABASE_URL", "RENDER_API_KEY"}
     if forbidden.intersection(api_values) or any(key.startswith("REPLACEMENT_") for key in api_values):
         raise ValueError("Installer or legacy credentials are present on the API.")
-    for key, expected in {"VITE_API_BASE_URL": manifest["apiOrigin"], "VITE_GOOGLE_CLIENT_ID": manifest["googleClientId"], "VITE_OPS_BUILD": "1"}.items():
-        if ops_values.get(key) != expected:
-            raise ValueError("Ops build settings differ from the approved manifest.")
 
 
 def get(path):
@@ -74,11 +71,15 @@ if __name__ == "__main__":
     parser.add_argument("--runtime-file", required=True)
     args = parser.parse_args()
     try:
+        sha = os.environ.get("RELEASE_SHA", "")
+        if not re.fullmatch(r"[a-f0-9]{40}", sha):
+            raise ValueError("Set RELEASE_SHA to the exact reviewed release commit.")
         manifest = validate(load(args.manifest))
         runtime = load(args.runtime_file)
-        api, ops = (manifest["render"][key] for key in ["apiServiceId", "opsServiceId"])
-        no_linked_groups(get("env-groups?limit=100"), {api, ops})
-        validate_services(manifest, runtime, get("services/" + api), env_values(api), get("services/" + ops), env_values(ops))
-        print("Render targets, always-on hosting and production configuration match. No settings changed.")
+        api = manifest["render"]["apiServiceId"]
+        no_linked_groups(get("env-groups?limit=100"), {api})
+        validate_services(manifest, runtime, get("services/" + api), env_values(api))
+        check_ops(manifest, sha)
+        print("Render API, always-on hosting and Cloudflare Ops configuration match. No settings changed.")
     except Exception:
-        raise SystemExit("Production deployment blocked: Render services and settings must match the approved inputs before migrations. No provider values are logged.")
+        raise SystemExit("Production deployment blocked: check RELEASE_SHA, the Render API settings and the matching Cloudflare Ops build before migrations. No provider values are logged.")

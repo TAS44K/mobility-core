@@ -14,7 +14,8 @@ login while isolating the production project, service or key.
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
 | Paystack                | Approved production business setup, test keys for preparation, live keys for approved launch, production `/webhooks/paystack` URL    | Never put live keys on staging; do not rotate staging credentials during setup                                                 |
 | Firebase / Google Cloud | A new production project with four app registrations, dedicated FCM service account and a production Google web OAuth client for Ops | No staging project/sender/client IDs; restrict production access and test the signed app identities                            |
-| Render                  | Production API and Ops services, always-on API plan when approved                                                                    | Reuse the existing `trotxi-api-prod` if retained; do not accidentally create a duplicate or inherit staging environment groups |
+| Render                  | Production API service, always-on API plan when approved                                                                             | Reuse the existing `trotxi-api-prod` if retained; do not accidentally create a duplicate or inherit staging environment groups |
+| Cloudflare Pages        | Production Ops at `ops.trotxi.com`, project `trotxi-ops-prod`                                                                        | Separate from staging and the existing legal project; deploy reviewed static assets only                                       |
 | PostgreSQL              | A separate production database, owner/API/worker logins, backups and restore target                                                  | No shared staging database, passwords, data copy or migration-owner login on the API                                           |
 | Cloudflare R2           | Separate production avatar and erasure-journal buckets, each with its own bucket-scoped access key                                   | Keep both buckets private and preserve existing website/mail DNS                                                               |
 | Resend                  | A dedicated production sending-only key for the approved notification domain                                                         | Reuse the verified company domain where appropriate; no full-access key on the API                                             |
@@ -77,7 +78,7 @@ private key, password, token or service-account JSON belongs in this manifest.
 
 | Input                                              | Where it comes from                                                                                                       |
 | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| API/Ops HTTPS origins and Render IDs               | The approved production services and any custom-domain setup                                                              |
+| API/Ops HTTPS origins and Render API ID            | The approved production services and any custom-domain setup                                                              |
 | Public legal origin                                | `https://legal.trotxi.com`, subject to the live smoke check                                                               |
 | Session realm                                      | A dedicated `production-*` realm, separate from staging                                                                   |
 | Database hostname/name and three role names        | The new production database, using its externally verified TLS hostname                                                   |
@@ -95,7 +96,7 @@ python3 tool/production_launch.py generate --manifest /absolute/private/manifest
 The generator refuses staging destinations/identities, incomplete input, reused
 app IDs, unsafe database roles and a sleeping API plan. It creates both app
 definition files, matching Android Firebase inputs, a production policy snippet,
-API/Ops hosting configuration, Ops public build settings and an empty runtime
+Render API configuration, Cloudflare `ops.pages.json`, Ops public build settings and an empty runtime
 template. Existing output directories are never overwritten. Review provider
 settings and the public Firebase key restrictions before accepting the output.
 
@@ -149,7 +150,7 @@ Provision independent owner, API and worker database logins. Runtime logins
 must have no owner-role membership, schema creation, replication, database/role
 creation or row-security bypass. URL credentials stay private; all three URLs
 must use the manifest's hostname/database and `sslmode=verify-full`. No insecure
-TLS override is supported. Configure production settings directly on each Render
+TLS override is supported. Configure production API settings directly on its Render
 service, without linked environment groups, so the preflight can inspect the
 complete configuration. Keep automatic deploys off.
 
@@ -218,6 +219,11 @@ is deleted and the old token stops working.
 
 ## Deployment and checks
 
+Prepare production Ops through [the Cloudflare Pages guide](../../apps/ops/PRODUCTION.md).
+The launch manifest no longer needs a Render Ops service ID. Publish the reviewed
+Ops build to Pages separately before running the combined production smoke check.
+Never deploy an active dashboard with staging credentials.
+
 First apply the approved hosting settings without starting schedules. The
 read-only Render check refuses sleeping/suspended services, wrong repositories
 or branches, automatic deploys, settings drift and installer credentials on the API:
@@ -226,6 +232,9 @@ or branches, automatic deploys, settings drift and installer credentials on the 
 python3 tool/production_render_check.py --manifest /absolute/private/manifest.json --runtime-file /absolute/private/runtime.json
 ```
 
+Set `RELEASE_SHA` to the reviewed full source commit and publish the matching
+Ops assets before this preflight, including on the first launch. Its static
+configuration checks do not require the API or database to be running yet.
 It requires an existing securely loaded `RENDER_API_KEY` and reads service
 configuration without changing it. No raw provider values are logged. It refuses
 linked environment groups and a truncated inventory rather than claiming those
@@ -236,7 +245,7 @@ manually started on main. Its default mode validates configuration only. Actual
 deployment additionally requires `PRODUCTION_DEPLOY_ENABLED=true`, an independent
 environment approval and the explicit deploy input. It requires the selected
 commit's full CI, Security and Mobile artifacts workflows to have passed, checks
-actual Render settings before migration, deploys that exact commit, then runs
+actual Render API settings before migration, deploys that exact API commit, then runs
 read-only checks. It does not configure Render variables or resume a service.
 
 Backend-only main commits do not automatically trigger `Mobile artifacts`.
@@ -267,7 +276,8 @@ current unsupported private-repository approval setup.**
 
 For the controlled manual path, the owner uses the same checks and installer
 from a clean checkout of the reviewed main commit, verifies full CI, and deploys
-that exact commit through Render's dashboard. There is no need to grant a
+that exact API commit through Render's dashboard, and the Ops assets through
+Cloudflare Pages. There is no need to grant a
 workflow signing credentials or pretend a local process is a GitHub workflow.
 Set `RELEASE_SHA` to the approved full commit and run the final read-only check:
 

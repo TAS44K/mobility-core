@@ -115,17 +115,15 @@ class GuardTests(unittest.TestCase):
         values = manifest()
         api = {"type": "web_service", "branch": "main", "repo": "https://github.com/TROTXI/mobility-core",
                "autoDeploy": "no", "suspended": "not_suspended", "serviceDetails": {"plan": "starter"}}
-        ops = dict(api, type="static_site")
         runtime = {"SCHEDULER_ENABLED": "false", "RUNTIME_DATABASE_URL": "synthetic-runtime"}
-        ops_values = {"VITE_API_BASE_URL": values["apiOrigin"], "VITE_GOOGLE_CLIENT_ID": values["googleClientId"], "VITE_OPS_BUILD": "1"}
-        render.validate_services(values, runtime, api, runtime, ops, ops_values)
+        render.validate_services(values, runtime, api, runtime)
         for change in [{"serviceDetails": {"plan": "free"}}, {"suspended": "suspended"}, {"autoDeploy": "yes"}, {"branch": "feature"}]:
             with self.assertRaises(ValueError):
-                render.validate_services(values, runtime, dict(api, **change), runtime, ops, ops_values)
+                render.validate_services(values, runtime, dict(api, **change), runtime)
         for actual in [dict(runtime, MIGRATION_DATABASE_URL="owner"), dict(runtime, SCHEDULER_ENABLED="true"), {}]:
             with self.assertRaises(ValueError):
-                render.validate_services(values, runtime, api, actual, ops, ops_values)
-        targets = {values["render"]["apiServiceId"], values["render"]["opsServiceId"]}
+                render.validate_services(values, runtime, api, actual)
+        targets = {values["render"]["apiServiceId"]}
         render.no_linked_groups([], targets)
         render.no_linked_groups([{"envGroup": {"serviceLinks": [{"id": "srv-unrelated"}]}}], targets)
         with self.assertRaises(ValueError):
@@ -142,6 +140,11 @@ class GuardTests(unittest.TestCase):
             values["apiOrigin"] + "/docs": (404, {}, b''),
             values["apiOrigin"] + "/docs/json": (404, {}, b''),
             values["opsOrigin"] + "/": (200, {"Content-Security-Policy": csp}, b'Trotxi Operations'),
+            values["opsOrigin"] + "/deployment.json": (200, {}, json.dumps({
+                "environment": "production", "status": "active", "commit": sha,
+                "projectName": "trotxi-ops-prod", "apiOrigin": values["apiOrigin"],
+                "opsOrigin": values["opsOrigin"], "googleClientId": values["googleClientId"],
+            }).encode()),
         }
         for path in ["terms", "driver-terms", "privacy", "delete-account"]:
             responses[values["publicSiteOrigin"] + "/" + path] = (200, {}, b'<html>Terms Privacy privacy@trotxi.com</html>')
@@ -154,9 +157,18 @@ class GuardTests(unittest.TestCase):
             (values["publicSiteOrigin"] + "/privacy", (200, {}, b'<html>homepage</html>')),
             (values["publicSiteOrigin"] + "/terms", (200, {}, b'<html>Terms Version 1999-01-01</html>')),
             (values["opsOrigin"] + "/", (200, {"content-security-policy": "default-src *"}, b'Trotxi Operations')),
+            (values["opsOrigin"] + "/deployment.json", (200, {}, b'{"environment":"production","status":"pending"}')),
+            (values["opsOrigin"] + "/deployment.json", (200, {}, b'[]')),
         ]:
             with self.subTest(url=url), self.assertRaises(ValueError):
                 smoke.smoke(values, sha, dict(responses, **{url: response}).__getitem__)
+        metadata_url = values["opsOrigin"] + "/deployment.json"
+        original = json.loads(responses[metadata_url][2])
+        for field, bad in [("googleClientId", "wrong.apps.googleusercontent.com"),
+                           ("apiOrigin", "https://wrong.trotxi.com"), ("commit", "b" * 40)]:
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                bad_metadata = (200, {}, json.dumps(dict(original, **{field: bad})).encode())
+                smoke.check_ops(values, sha, dict(responses, **{metadata_url: bad_metadata}).__getitem__)
 
 
 if __name__ == "__main__":

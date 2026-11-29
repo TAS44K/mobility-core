@@ -124,19 +124,25 @@ describe('public legal and account-information pages', () => {
     expect(current).toContain('before a bus is assigned');
     expect(current).toContain('without allocation');
     expect(current).not.toBe(previous);
+    // Each legal document may have many fragment links. Parse it once so the
+    // same assertions stay within the test budget even under parallel CI load.
+    const documents = new Map();
+    const documentFor = (name) => {
+      if (!documents.has(name)) {
+        documents.set(
+          name,
+          new DOMParser().parseFromString(readFileSync(`public/${name}.html`, 'utf8'), 'text/html'),
+        );
+      }
+      return documents.get(name);
+    };
     for (const page of ['terms', 'driver-terms', 'privacy', 'delete-account']) {
-      const doc = new DOMParser().parseFromString(
-        readFileSync(`public/${page}.html`, 'utf8'),
-        'text/html',
-      );
+      const doc = documentFor(page);
       for (const link of doc.querySelectorAll('a[href]')) {
         const url = new URL(link.getAttribute('href'), `https://www.trotxi.com/${page}`);
         if (url.origin !== 'https://www.trotxi.com' || !url.hash) continue;
         const name = url.pathname.slice(1).replace(/\.html$/, '');
-        const target = new DOMParser().parseFromString(
-          readFileSync(`public/${name}.html`, 'utf8'),
-          'text/html',
-        );
+        const target = documentFor(name);
         expect(target.getElementById(url.hash.slice(1)), url.href).not.toBeNull();
       }
     }
