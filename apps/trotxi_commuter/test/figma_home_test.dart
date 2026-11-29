@@ -177,8 +177,13 @@ void main() {
           size: const Size(320, 720),
         );
         expect(tester.takeException(), isNull);
-        expect(find.text('Call driver'), findsNothing);
-        expect(find.text('Share trip'), findsNothing);
+        await tester.scrollUntilVisible(
+          find.text('Quick actions'),
+          150,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(find.text('Call driver'), findsOneWidget);
+        expect(find.text('Share trip'), findsOneWidget);
         for (final name in ['home', 'trips', 'wallet', 'profile', 'search']) {
           final target = find.byKey(ValueKey('dock-$name'));
           expect(tester.getSize(target).width, greaterThanOrEqualTo(44));
@@ -254,7 +259,7 @@ void main() {
     await mountHome(tester, f);
     expect(find.text('Plan your commute'), findsOneWidget);
     expect(find.text('Commute plan active'), findsNothing);
-    expect(find.text('Pickup info'), findsNothing);
+    expect(find.text('Pickup info'), findsOneWidget);
     expect(
       find.text('Your next reservation will appear here.'),
       findsOneWidget,

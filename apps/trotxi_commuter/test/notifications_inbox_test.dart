@@ -21,6 +21,32 @@ void main() {
     }
   });
 
+  test('notification labels use relative time without a refresh timer', () {
+    final now = DateTime.utc(2026, 11, 28, 12);
+    expect(
+      notificationRelativeTime(
+        now.subtract(const Duration(seconds: 30)),
+        now: now,
+      ),
+      'Just now',
+    );
+    expect(
+      notificationRelativeTime(
+        now.subtract(const Duration(minutes: 12)),
+        now: now,
+      ),
+      '12 min ago',
+    );
+    expect(
+      notificationCategory(RiderNotificationKindEnum.tripSharingRequest),
+      'TRIP SHARING',
+    );
+    expect(
+      notificationCategory(RiderNotificationKindEnum.creditConverted),
+      'PAYMENT',
+    );
+  });
+
   testWidgets('minute-level saved ask time opens a valid time picker', (
     tester,
   ) async {
@@ -83,6 +109,11 @@ void main() {
       'readAt': timestamp,
     };
     fixture.reply = (request) {
+      if (request.path == '/v1/me/notifications/unread-count') {
+        return jsonResponse({
+          'data': {'unreadCount': 1},
+        });
+      }
       if (request.path == '/v1/me/notifications/read') {
         return jsonResponse({
           'data': {'readCount': 1},

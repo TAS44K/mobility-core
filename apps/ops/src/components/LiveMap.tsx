@@ -5,7 +5,7 @@ import { Protocol } from 'pmtiles';
 import { useEffect, useRef, useState } from 'react';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { mapStyleFromBootstrap } from '../api/map-config';
-import { apiBaseUrl } from '../api/session';
+const apiBaseUrl = String(import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
 
 type Marker = {
   id: string;

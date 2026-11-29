@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:math';
+import 'package:url_launcher/url_launcher.dart';
+import '../Trips/trip_sharing_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trotxi_client/trotxi_client.dart' as wire;
@@ -259,35 +261,102 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
     }
   }
 
+  void _actionMessage(String message) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _callDriver(wire.ReservationDetail? detail) async {
+    if (detail == null) {
+      _actionMessage('Confirm your journey first.');
+      return;
+    }
+    final generation = widget.client.sessionGeneration;
+    try {
+      final contact = await widget.client.driverContact(detail.reservation.id);
+      if (!mounted || generation != widget.client.sessionGeneration) return;
+      if (!contact.available || contact.phone == null) {
+        _actionMessage(
+          contact.reason == wire.DriverContactReasonEnum.notAssigned
+              ? 'Your driver has not been assigned yet. Contact will appear here when available.'
+              : 'Driver contact is not available for this journey. Please contact support.',
+        );
+        return;
+      }
+      final accepted = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Call your driver?'),
+          content: Text(contact.name ?? 'Your assigned driver'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Call driver'),
+            ),
+          ],
+        ),
+      );
+      if (accepted != true ||
+          !mounted ||
+          generation != widget.client.sessionGeneration) {
+        return;
+      }
+      // Assignment may change while the confirmation dialog is open.
+      final current = await widget.client.driverContact(detail.reservation.id);
+      if (!mounted || generation != widget.client.sessionGeneration) return;
+      if (!current.available ||
+          current.phone == null ||
+          current.phone != contact.phone) {
+        _actionMessage('Driver details changed. Please try again.');
+        return;
+      }
+      if (!await launchUrl(Uri(scheme: 'tel', path: current.phone))) {
+        if (mounted) _actionMessage('Calling is not available on this device.');
+      }
+    } catch (_) {
+      if (mounted && generation == widget.client.sessionGeneration) {
+        _actionMessage('Could not load driver contact. Try again.');
+      }
+    }
+  }
+
   List<QuickAction> _quickActions(wire.ReservationDetail? detail) => [
-    if (detail?.pickupStop != null)
-      QuickAction(
-        icon: Icons.info_outline,
-        figmaIcon: CommuterIcon.info,
-        label: 'Pickup info',
-        onTap: () async {
-          await Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => TripDetailsPage(
+    QuickAction(
+      icon: Icons.info_outline,
+      figmaIcon: CommuterIcon.info,
+      label: 'Pickup info',
+      onTap: () => detail == null
+          ? _actionMessage('Confirm your journey to see pickup details.')
+          : _openRidePage(
+              TripDetailsPage(
                 client: widget.client,
-                reservationId: detail!.reservation.id,
+                reservationId: detail.reservation.id,
               ),
             ),
-          );
-          if (mounted) refreshHomeOverview(ref, widget.client);
-        },
-      ),
-    if (_lastRide is RideBoarded && detail != null)
-      QuickAction(
-        icon: Icons.receipt_long_outlined,
-        label: 'Trip details',
-        onTap: () => _openRidePage(
-          TripDetailsPage(
-            client: widget.client,
-            reservationId: detail.reservation.id,
-          ),
-        ),
-      ),
+    ),
+    QuickAction(
+      icon: Icons.phone_outlined,
+      label: 'Call driver',
+      onTap: () => _callDriver(detail),
+    ),
+    QuickAction(
+      icon: Icons.share_outlined,
+      label: 'Share trip',
+      onTap: () => detail == null
+          ? _actionMessage('Confirm your journey before sharing it.')
+          : _openRidePage(
+              TripSharingPage(
+                client: widget.client,
+                reservationId: detail.reservation.id,
+              ),
+              refreshOnReturn: false,
+            ),
+    ),
     QuickAction(
       icon: Icons.help_outline_rounded,
       label: 'Support',

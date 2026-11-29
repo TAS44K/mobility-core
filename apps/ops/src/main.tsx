@@ -1,10 +1,16 @@
-import { StrictMode } from 'react';
+import { StrictMode, lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
-import { App } from './App';
-import './styles.css';
-
+const sharing = window.location.pathname.replace(/\/$/, '') === '/shared-trip';
+const Root = sharing
+  ? lazy(() =>
+      import('./sharing/SharedTripApp').then((module) => ({ default: module.SharedTripApp })),
+    )
+  : lazy(() => import('./App').then((module) => ({ default: module.App })));
+if (!sharing) void import('./styles.css');
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <Suspense fallback={<p>Loading Trotxi…</p>}>
+      <Root />
+    </Suspense>
   </StrictMode>,
 );
