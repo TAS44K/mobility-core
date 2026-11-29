@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trotxi_driver/core/api/driver_api.dart';
+import 'package:trotxi_driver/core/config/corridor_time.dart';
 import 'package:trotxi_driver/core/state/driver_location_controller.dart';
 import 'package:trotxi_driver/data/position_publisher.dart';
 import 'package:trotxi_driver/data/trips_repository.dart';
@@ -33,6 +34,7 @@ class _Trips implements TripsRepository {
   Completer<List<DriverRun>>? pending;
   int reads = 0;
   Object? error;
+  bool filterDates = false;
   @override
   Future<List<DriverRun>> myRuns({
     String? date,
@@ -45,7 +47,15 @@ class _Trips implements TripsRepository {
     ); // An overnight active trip must not be filtered out.
     reads++;
     if (error != null) throw error!;
-    return pending?.future ?? runs;
+    final result = pending == null ? runs : await pending!.future;
+    if (!filterDates) return result;
+    return result.where((run) {
+      final day = CorridorTime.day(run.scheduledAt);
+      return from != null &&
+          to != null &&
+          day.compareTo(from) >= 0 &&
+          day.compareTo(to) <= 0;
+    }).toList();
   }
 
   @override
@@ -77,6 +87,28 @@ void main() {
     controller.dispose();
     publisher.dispose();
   });
+
+  test(
+    'cold restore and roster refresh retain GPS for a next-day active trip',
+    () async {
+      final tomorrow = DateTime.now().toUtc().add(const Duration(days: 1));
+      trips.filterDates = true;
+      trips.runs = [
+        DriverRun(
+          id: 'early-trip',
+          routeId: 'route',
+          routeName: 'Madina - Circle',
+          scheduledAt: tomorrow,
+          status: RunStatus.active,
+        ),
+      ];
+      controller.setSessionReady(true);
+      await _tick();
+      expect(publisher.active, 'early-trip');
+      await controller.refresh();
+      expect(publisher.active, 'early-trip');
+    },
+  );
 
   test('no session or only scheduled trips never starts sharing', () async {
     trips.runs = [_run(RunStatus.scheduled)];
