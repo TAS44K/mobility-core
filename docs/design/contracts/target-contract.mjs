@@ -503,6 +503,12 @@ named(
     patternVersionId: id,
     serviceWindow: z.enum(['morning', 'evening']),
     localDeparture: time,
+    plannedDurationMinutes: z
+      .int()
+      .min(1)
+      .max(1440)
+      .optional()
+      .describe('Planned minutes from scheduled departure to the terminal stop.'),
     timeZone: z.literal('Africa/Accra'),
     weekdays: z.array(z.int().min(1).max(7)),
     effectiveFrom: date,
@@ -520,6 +526,12 @@ named(
     patternVersionId: id,
     serviceWindow: z.enum(['morning', 'evening']),
     localDeparture: time,
+    plannedDurationMinutes: z
+      .int()
+      .min(1)
+      .max(1440)
+      .optional()
+      .describe('Planned minutes from scheduled departure to the terminal stop.'),
     timeZone: z.literal('Africa/Accra'),
     weekdays: z.array(z.int().min(1).max(7)).min(1).max(7),
     effectiveFrom: date,
@@ -1284,6 +1296,7 @@ named('WorkDecision', obj({ status: z.enum(['approved', 'declined']), decisionNo
 // Where operations emails sign-in instructions. Not a verified identity and
 // never used to sign in or recover an account.
 const driverEmail = z.email().max(320);
+const availabilityWindow = obj({ from: instant, until: instant });
 named(
   'DriverInput',
   obj({
@@ -1291,6 +1304,7 @@ named(
     phone: text().optional(),
     email: driverEmail.optional(),
     licenseNumber: text().optional(),
+    availability: availabilityWindow.optional(),
     userId: id.optional(),
   }),
 );
@@ -1302,6 +1316,8 @@ named(
     phone: text().nullable(),
     email: driverEmail.nullable(),
     licenseNumber: text().nullable(),
+    availability: availabilityWindow.nullable().optional(),
+    availableNow: z.boolean().nullable().optional(),
     userId: id.nullable(),
     archived: z.boolean(),
     credential: obj({
@@ -1338,6 +1354,7 @@ named(
     phone: text().nullable().optional(),
     email: driverEmail.nullable().optional(),
     licenseNumber: text().nullable().optional(),
+    availability: availabilityWindow.nullable().optional(),
     userId: id.nullable().optional(),
     archived: z.boolean().optional(),
   }),
@@ -1747,6 +1764,8 @@ named(
       'fleet',
       'driver',
       'membership',
+      'standby',
+      'communications',
       'boarding',
       'pricing',
       'configuration',
@@ -1801,6 +1820,38 @@ named(
   }),
 );
 named(
+  'OpsReliefReview',
+  obj({
+    tripId: id,
+    vehicleId: id.nullable(),
+    checkedAt: instant,
+    total: count,
+    candidates: z.array(
+      obj({
+        driverId: id,
+        name: text(),
+        passed: count,
+        total: count,
+        percent: z.int().min(0).max(100),
+        status: z.enum(['matched', 'needs_confirmation', 'unavailable']),
+        checks: z.array(
+          obj({
+            key: z.enum([
+              'driverCredentials',
+              'confirmedWindow',
+              'leaveClear',
+              'driverSchedule',
+              'vehicleSeats',
+              'vehicleSchedule',
+            ]),
+            state: z.enum(['met', 'failed', 'unknown']),
+          }),
+        ),
+      }),
+    ),
+  }),
+);
+named(
   'OpsReportSummary',
   obj({
     generatedAt: instant,
@@ -1811,6 +1862,9 @@ named(
       occupiedSeats: count.optional(),
       availableSeats: count.optional(),
       measuredDepartures: count.optional(),
+      measuredArrivals: count.optional(),
+      onTimeArrivals: count.optional(),
+      arrivalToleranceMinutes: count.optional(),
       total: count,
       completed: count,
       cancelled: count,
@@ -2408,6 +2462,7 @@ for (const [path, type, input] of [
   post(`/v1/ops/${path}`, `create${type}`, input, type, { status: 201 });
   edit('patch', `/v1/ops/${path}/{id}`, `update${type}`, `${type}Edit`, type);
 }
+get('/v1/ops/trips/{id}/relief-candidates', 'getOpsReliefCandidates', 'OpsReliefReview');
 list('/v1/ops/trips', 'listOpsTrips', 'OpsTrip');
 get('/v1/ops/trips/{id}/manifest', 'getOpsManifest', 'Manifest', { sensitive: true });
 post(

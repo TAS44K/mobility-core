@@ -56,7 +56,21 @@ export function RiderDirectory({
   next,
   hasPrev,
   hasNext,
+  order,
+  setOrder,
+  filter,
+  setFilter,
+  route,
+  setRoute,
+  routes,
 }: {
+  order: 'oldest' | 'name' | 'route';
+  setOrder: (order: 'oldest' | 'name' | 'route') => void;
+  filter: 'All' | 'Active' | 'Paused';
+  setFilter: (filter: 'All' | 'Active' | 'Paused') => void;
+  route: string;
+  setRoute: (route: string) => void;
+  routes: components['schemas']['Route'][];
   query: {
     data: components['schemas']['OpsRiderPage'] | null;
     error: string;
@@ -72,17 +86,10 @@ export function RiderDirectory({
   hasPrev: boolean;
   hasNext: boolean;
 }) {
-  const [filter, setFilter] = useState('All'),
-    [sort, setSort] = useState('Directory order'),
-    [selected, setSelected] = useState(''),
+  const [selected, setSelected] = useState(''),
     [tab, setTab] = useState('Overview');
   const activity = useDirectoryActivity();
-  const rows = [...(query.data?.data ?? [])].filter(
-    (r) => filter === 'All' || r.status === filter.toLowerCase(),
-  );
-  if (sort === 'Name') rows.sort((a, b) => a.displayName.localeCompare(b.displayName));
-  else if (sort === 'Route')
-    rows.sort((a, b) => (a.routeName ?? '').localeCompare(b.routeName ?? ''));
+  const rows = query.data?.data ?? [];
   const rider = rows.find((r) => r.id === selected) ?? rows[0],
     runs = rider?.routeName
       ? (activity.data ?? []).filter((r) => r.routeName === rider.routeName)
@@ -102,21 +109,34 @@ export function RiderDirectory({
           <div className="rk-actions">
             <Pills
               label="Rider filters"
-              items={['All', 'Active', 'Paused']}
+              items={['All', 'Active', 'Paused'] as const}
               selected={filter}
               onSelect={setFilter}
             />
             <Link to="/support">Support</Link>
             <Link to="/standby">Waitlist</Link>
           </div>
-          <label>
-            Sort{' '}
-            <select value={sort} onChange={(e) => setSort(e.target.value)}>
-              {['Directory order', 'Name', 'Route'].map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </select>
-          </label>
+          <div className="rk-directory-filters">
+            <label>
+              Route
+              <select value={route} onChange={(e) => setRoute(e.target.value)}>
+                <option value="">All routes</option>
+                {routes.map((r) => (
+                  <option value={r.id} key={r.id}>
+                    {r.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Sort
+              <select value={order} onChange={(e) => setOrder(e.target.value as typeof order)}>
+                <option value="oldest">Oldest first</option>
+                <option value="name">Name A–Z</option>
+                <option value="route">Route A–Z</option>
+              </select>
+            </label>
+          </div>
           <ReadState
             query={query}
             empty={!rows.length ? 'No matching riders on this page.' : undefined}

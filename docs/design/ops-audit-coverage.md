@@ -24,6 +24,8 @@
 
 The read does not imply that every event is an administrator action: driver and rider operations also appear in some of these tables. “Actor” means the user whose ID the durable source recorded. The current user row supplies a display name for convenience; it is not a historical role assertion.
 
+Internal conversation creation, sending and read acknowledgements have immutable `transport_commands` receipts. The communications audit shows the operator, operation, receipt ID and timestamp. Message text and participants are accessible through the conversation membership check.
+
 `services/api-next/tests/ops-audit-coverage.test.ts` pins every published Ops mutation to one of these sources and pins the full scheduled-job list to the worker run recorder. Adding a privileged operation or scheduled job without reviewing its evidence makes CI fail. The sampled read tests cover role grants, payment decisions, trip assignments, configuration changes and manual maintenance. Audit reads require an authenticated Ops session; commuter and driver routes expose none of these rows. The two maintenance tables are append-only and have no automatic deletion job. They contain only IDs, a bounded operation name, origin, status, counts and timestamps, so they remain available for the lifetime of this staging database unless a separate retention policy is approved. Database backups may retain older copies under the hosting provider's policy.
 
 ## Explicit limits

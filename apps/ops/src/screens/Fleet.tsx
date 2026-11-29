@@ -1,4 +1,5 @@
-import { readPages } from '../api/read-pages';
+import { accraLocalToIso, formatAccraTime } from '../api/accra-time';
+import { collectPages } from '../api/read-pages';
 import { Button, Input, Tab, TabList } from '@fluentui/react-components';
 import { AddRegular, ArrowClockwiseRegular, SearchRegular } from '@fluentui/react-icons';
 import { useEffect, useState } from 'react';
@@ -65,6 +66,8 @@ export function Fleet({ view = 'drivers' }: { view?: 'drivers' | 'vehicles' }) {
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
+  const [availableFrom, setAvailableFrom] = useState('');
+  const [availableUntil, setAvailableUntil] = useState('');
   const [license, setLicense] = useState('');
   const [userId, setUserId] = useState('');
   const [plate, setPlate] = useState('');
@@ -91,15 +94,8 @@ export function Fleet({ view = 'drivers' }: { view?: 'drivers' | 'vehicles' }) {
 
   const query = useQuery<{ drivers: Driver[]; vehicles: Vehicle[] }>(
     async (signal) => {
-      const collect = async <T,>(
-        load: (cursor?: string) => Promise<{ data: T[]; page?: { nextCursor?: string | null } }>,
-      ) => {
-        const all: T[] = [];
-        for await (const page of readPages<T>(load)) all.push(...page);
-        return all;
-      };
       const [drivers, vehicles] = await Promise.all([
-        collect<Driver>(async (cursor) => {
+        collectPages<Driver>(async (cursor) => {
           const r = await session.client.GET('/v1/ops/drivers', {
             params: { query: { limit: 200, cursor }, header: opsHeaders },
             signal,
@@ -107,7 +103,7 @@ export function Fleet({ view = 'drivers' }: { view?: 'drivers' | 'vehicles' }) {
           if (r.error) throw Error(r.error.error.message);
           return r.data;
         }),
-        collect<Vehicle>(async (cursor) => {
+        collectPages<Vehicle>(async (cursor) => {
           const r = await session.client.GET('/v1/ops/vehicles', {
             params: { query: { limit: 200, cursor }, header: opsHeaders },
             signal,
@@ -145,6 +141,8 @@ export function Fleet({ view = 'drivers' }: { view?: 'drivers' | 'vehicles' }) {
       setPhone('');
       setEmail('');
       setOnboardNow(true);
+      setAvailableFrom('');
+      setAvailableUntil('');
       setLicense('');
       setUserId('');
       setArchived(false);
@@ -152,6 +150,8 @@ export function Fleet({ view = 'drivers' }: { view?: 'drivers' | 'vehicles' }) {
       setName(selectedDriver.name);
       setPhone(selectedDriver.phone ?? '');
       setEmail(selectedDriver.email ?? '');
+      setAvailableFrom(selectedDriver.availability?.from.slice(0, 16) ?? '');
+      setAvailableUntil(selectedDriver.availability?.until.slice(0, 16) ?? '');
       setLicense(selectedDriver.licenseNumber ?? '');
       setUserId(selectedDriver.userId ?? '');
       setArchived(selectedDriver.archived);
@@ -194,6 +194,16 @@ export function Fleet({ view = 'drivers' }: { view?: 'drivers' | 'vehicles' }) {
             <Detail
               label="App account"
               value={selectedDriver.userId ? 'Linked' : 'Invite pending'}
+            />
+            <Detail
+              label="Confirmed availability window"
+              value={
+                selectedDriver.availability
+                  ? formatAccraTime(selectedDriver.availability.from) +
+                    ' – ' +
+                    formatAccraTime(selectedDriver.availability.until)
+                  : 'Unreported'
+              }
             />
             <Detail label="State" value={selectedDriver.archived ? 'Archived' : 'Operating'} />
             <Detail
@@ -393,6 +403,25 @@ export function Fleet({ view = 'drivers' }: { view?: 'drivers' | 'vehicles' }) {
                 onChange={(event) => setUserId(event.target.value)}
               />
             </label>
+            <fieldset>
+              <legend>Confirmed availability window (Accra time)</legend>
+              <label>
+                Available from
+                <input
+                  type="datetime-local"
+                  value={availableFrom}
+                  onChange={(e) => setAvailableFrom(e.target.value)}
+                />
+              </label>
+              <label>
+                Available until
+                <input
+                  type="datetime-local"
+                  value={availableUntil}
+                  onChange={(e) => setAvailableUntil(e.target.value)}
+                />
+              </label>
+            </fieldset>
             {mode === 'driver-edit' && (
               <label className="check-row">
                 <input
@@ -581,6 +610,15 @@ export function Fleet({ view = 'drivers' }: { view?: 'drivers' | 'vehicles' }) {
 
   async function submit() {
     const mutation = { ...opsHeaders, 'Idempotency-Key': keys.primary };
+    let availability: { from: string; until: string } | null = null;
+    if ((mode === 'driver-create' || mode === 'driver-edit') && (availableFrom || availableUntil)) {
+      if (!availableFrom || !availableUntil || availableFrom >= availableUntil)
+        throw new Error('Choose a start and a later end for the confirmed window.');
+      availability = {
+        from: accraLocalToIso(availableFrom),
+        until: accraLocalToIso(availableUntil),
+      };
+    }
     if (mode === 'driver-create') {
       let driver = created;
       if (!driver) {
@@ -591,6 +629,7 @@ export function Fleet({ view = 'drivers' }: { view?: 'drivers' | 'vehicles' }) {
             ...(phone ? { phone } : {}),
             ...(email ? { email } : {}),
             ...(license ? { licenseNumber: license } : {}),
+            ...(availability ? { availability } : {}),
             ...(userId ? { userId } : {}),
           },
         });
@@ -620,6 +659,10 @@ export function Fleet({ view = 'drivers' }: { view?: 'drivers' | 'vehicles' }) {
           phone: phone || null,
           email: email || null,
           licenseNumber: license || null,
+          ...(availableFrom !== (selectedDriver.availability?.from.slice(0, 16) ?? '') ||
+          availableUntil !== (selectedDriver.availability?.until.slice(0, 16) ?? '')
+            ? { availability }
+            : {}),
           userId: userId || null,
           archived,
         },

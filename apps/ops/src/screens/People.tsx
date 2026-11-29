@@ -28,7 +28,7 @@ export function People() {
   const [compose, setCompose] = useState(false);
   const [to, setTo] = useState<string[]>([]);
   const [subject, setSubject] = useState('');
-  const [draft, setDraft] = useState('');
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const receipt = useRef({ input: '', key: '' });
@@ -85,6 +85,9 @@ export function People() {
   );
   const colleague = peers.find((p) => p.id === person) ?? peers[0];
   const threadId = view === 'Inbox' && !compose ? thread?.id : undefined;
+  const draftKey = compose ? 'new' : (threadId ?? '');
+  const draft = drafts[draftKey] ?? '';
+  const setDraft = (value: string) => setDrafts((prior) => ({ ...prior, [draftKey]: value }));
   const messages = useQuery<Message[]>(
     async (signal) => {
       if (!threadId) return [];
@@ -109,13 +112,12 @@ export function People() {
     setFilter('All');
     setCompose(false);
     setError('');
-    setDraft('');
   }
   function start(ids: string[] = []) {
     setCompose(true);
     setView('Inbox');
     setTo(ids);
-    setDraft('');
+    setDrafts((prior) => ({ ...prior, new: '' }));
     setSubject('');
     setError('');
   }
@@ -211,7 +213,6 @@ export function People() {
                     aria-pressed={t.id === threadId}
                     onClick={() => {
                       setCurrent(t.id);
-                      setDraft('');
                       setError('');
                       setCompose(false);
                     }}
@@ -334,7 +335,10 @@ export function People() {
                 placeholder="Write a message…"
                 value={draft}
                 maxLength={4000}
-                onChange={(e) => setDraft(e.target.value)}
+                onChange={(e) => {
+                  if (!compose && threadId) setCurrent(threadId);
+                  setDraft(e.target.value);
+                }}
               />
               {compose && (
                 <Button type="button" disabled={busy} onClick={() => setCompose(false)}>

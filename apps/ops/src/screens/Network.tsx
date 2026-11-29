@@ -151,6 +151,7 @@ export function Network() {
   const [reason, setReason] = useState('');
   const [patternVersionId, setPatternVersionId] = useState('');
   const [serviceWindow, setServiceWindow] = useState<'morning' | 'evening'>('morning');
+  const [runningTime, setRunningTime] = useState('');
   const [localDeparture, setLocalDeparture] = useState('06:30');
   const [selectedWeekdays, setSelectedWeekdays] = useState([1, 2, 3, 4, 5]);
   const [amountGhs, setAmountGhs] = useState('6');
@@ -376,6 +377,7 @@ export function Network() {
     } else if (kind === 'version-publish') {
       setEffectiveFrom(new Date().toISOString().slice(0, 16));
     } else if (kind === 'schedule-create') {
+      setRunningTime('');
       setPatternVersionId('');
       setEffectiveFrom(today());
       setEffectiveTo('');
@@ -809,6 +811,9 @@ export function Network() {
                         </td>
                         <td>
                           <strong>{schedule.localDeparture}</strong>
+                          {schedule.plannedDurationMinutes && (
+                            <small>{schedule.plannedDurationMinutes} min to terminal</small>
+                          )}
                           <div className="muted">Africa/Accra</div>
                         </td>
                         <td>
@@ -1348,6 +1353,18 @@ export function Network() {
                 onChange={(event) => setLocalDeparture(event.target.value)}
               />
             </label>
+            <label>
+              Planned time to the final stop (minutes)
+              <input
+                type="number"
+                min="1"
+                max="1440"
+                step="1"
+                value={runningTime}
+                onChange={(e) => setRunningTime(e.target.value)}
+                placeholder="Optional"
+              />
+            </label>
             <div className="choice-grid">
               {weekdays.map(([id, label]) => (
                 <label className="check-row" key={id}>
@@ -1638,6 +1655,9 @@ export function Network() {
       );
       if (response.error) throw new Error(response.error.error.message);
     } else if (dialog === 'schedule-create') {
+      const duration = Number(runningTime);
+      if (runningTime && (!Number.isInteger(duration) || duration < 1 || duration > 1440))
+        throw new Error('Enter a whole running time between 1 and 1440 minutes.');
       const response = await session.client.POST('/v1/ops/service-schedules', {
         params: { header: mutation },
         body: {
@@ -1645,6 +1665,7 @@ export function Network() {
           patternVersionId,
           serviceWindow,
           localDeparture,
+          ...(runningTime && { plannedDurationMinutes: duration }),
           timeZone: 'Africa/Accra',
           weekdays: selectedWeekdays,
           effectiveFrom,

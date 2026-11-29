@@ -1,3 +1,4 @@
+import { ReliefReview } from './ReliefReview';
 import { Button, Input, Tab, TabList } from '@fluentui/react-components';
 import { AddRegular, ArrowClockwiseRegular } from '@fluentui/react-icons';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
@@ -12,7 +13,7 @@ import { formatAccraClock, accraLocalToIso } from '../api/accra-time';
 import { ActionDialog } from '../components/ActionDialog';
 import { OpsArtwork } from '../components/OpsArtwork';
 import { WorkspaceMetric } from '../components/WorkspaceMetric';
-import { readPages } from '../api/read-pages';
+import { readPages, collectPages } from '../api/read-pages';
 import { simultaneousAssignments } from './dispatch-conflicts';
 import { dispatchDate } from './dispatch-context';
 
@@ -85,6 +86,7 @@ export function Trips() {
   const [scheduledAt, setScheduledAt] = useState('');
   const [driverId, setDriverId] = useState('');
   const [vehicleId, setVehicleId] = useState('');
+  const [reliefTrip, setReliefTrip] = useState('');
   const [reason, setReason] = useState('');
   const [queueView, setQueueView] = useState<'assignment' | 'ready' | 'conflicts'>('assignment');
 
@@ -120,13 +122,23 @@ export function Trips() {
   }>(
     async (signal) => {
       const [drivers, vehicles, schedules, routes, patterns] = await Promise.all([
-        session.client.GET('/v1/ops/drivers', {
-          params: { query: { limit: 200 }, header: opsHeaders },
-          signal,
+        collectPages<Driver>(async (cursor) => {
+          const r = await session.client.GET('/v1/ops/drivers', {
+            params: { query: { limit: 200, cursor }, header: opsHeaders },
+            signal,
+          });
+          if (r.error) throw Error(r.error.error.message);
+          if (!r.data) throw Error('The driver roster is unavailable.');
+          return r.data;
         }),
-        session.client.GET('/v1/ops/vehicles', {
-          params: { query: { limit: 200 }, header: opsHeaders },
-          signal,
+        collectPages<Vehicle>(async (cursor) => {
+          const r = await session.client.GET('/v1/ops/vehicles', {
+            params: { query: { limit: 200, cursor }, header: opsHeaders },
+            signal,
+          });
+          if (r.error) throw Error(r.error.error.message);
+          if (!r.data) throw Error('The vehicle roster is unavailable.');
+          return r.data;
         }),
         (async () => {
           const rows: Schedule[] = [];
@@ -150,14 +162,9 @@ export function Trips() {
           signal,
         }),
       ]);
-      const failure = drivers.error ?? vehicles.error;
-      if (failure) throw new Error(failure.error.message);
-      if (!drivers.data || !vehicles.data) {
-        throw new Error('The dispatch board returned an incomplete response.');
-      }
       return {
-        drivers: drivers.data.data,
-        vehicles: vehicles.data.data,
+        drivers,
+        vehicles,
         schedules,
         // Route names only label schedules; a failed read leaves them plain.
         routes: routes.data?.data ?? [],
@@ -349,6 +356,11 @@ export function Trips() {
   );
 
   const consoleOpen = !!selected || searchParams.get('view') === 'console';
+  const roster = catalogQuery.data?.drivers.filter((d) => !d.archived);
+  const confirmedAvailable =
+    roster && (!roster.length || roster.some((d) => d.availableNow != null))
+      ? roster.filter((d) => d.availableNow).length
+      : undefined;
   const selectedRun = liveQuery.data?.find((t) => t.tripId === selected?.id);
   const loadPercent = selectedRun?.capacity
     ? Math.round((100 * selectedRun.boarded) / selectedRun.capacity) + '%'
@@ -366,7 +378,10 @@ export function Trips() {
   };
 
   return (
-    <main className="rk-dispatch" aria-label={consoleOpen ? 'Trip console' : 'Dispatch'}>
+    <main
+      className={consoleOpen ? 'rk-console-page' : 'rk-dispatch'}
+      aria-label={consoleOpen ? 'Trip console' : 'Dispatch'}
+    >
       {!consoleOpen && (
         <>
           <div className="rk-metrics" aria-label="Dispatch indicators">
@@ -388,8 +403,8 @@ export function Trips() {
                 },
                 {
                   label: 'Available drivers',
-                  value: undefined,
-                  note: 'Shift availability unavailable',
+                  value: confirmedAvailable,
+                  note: 'Confirmed availability now',
                   artwork: 'available-drivers',
                   view: null,
                 },
@@ -784,20 +799,18 @@ export function Trips() {
           </div>
           {selected ? (
             <>
-              <div className="rk-trip-heading">
-                <div>
-                  <h2>
+              <div className="rk-trip-panels">
+                <section className="trip-detail-card" aria-label="Trip overview">
+                  <div className="rk-trip-heading">
+                    <h3>Trip overview</h3>
+                    <Button appearance="subtle" onClick={closeDetail}>
+                      Back to dispatch
+                    </Button>
+                  </div>
+                  <h2 className="rk-trip-description">
                     {routeName(selected)} · {selected.direction} · {when(selected.scheduledAt)} ·
                     Bus run {selected.runNumber ?? 1}
                   </h2>
-                </div>
-                <Button appearance="subtle" onClick={closeDetail}>
-                  Back to dispatch
-                </Button>
-              </div>
-              <div className="rk-trip-panels">
-                <section className="trip-detail-card" aria-label="Trip overview">
-                  <h3>Trip overview</h3>
                   <dl className="detail-grid">
                     <div>
                       <dt>Service date</dt>
@@ -912,79 +925,84 @@ export function Trips() {
                   )}
                 </section>
                 <section className="trip-detail-card" aria-label="Current assignment">
-                  <h3>Current assignment</h3>
-                  <dl className="trip-assignment-list">
-                    <div>
-                      <dt>Driver</dt>
-                      <dd>
-                        {selected.assignedDriverId
-                          ? (driverById.get(selected.assignedDriverId)?.name ??
-                            selected.assignedDriverId)
-                          : 'Unassigned'}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Vehicle</dt>
-                      <dd>{selected.vehiclePlate ?? selected.vehicleLabel ?? 'Unassigned'}</dd>
-                    </div>
-                    <div>
-                      <dt>Departure time</dt>
-                      <dd>{when(selected.scheduledAt)}</dd>
-                    </div>
-                  </dl>
-                  <div className="drawer-actions">
-                    <Button
-                      appearance="primary"
-                      onClick={() => {
-                        setDriverId(selected.assignedDriverId ?? '');
-                        setVehicleId(selected.vehicleId ?? '');
+                  {reliefTrip === selected.id && selected.status === 'scheduled' ? (
+                    <ReliefReview
+                      key={selected.id}
+                      tripId={selected.id}
+                      assignedVehicle={selected.vehicleId}
+                      vehicles={query.data?.vehicles ?? []}
+                      cancel={() => setReliefTrip('')}
+                      select={(driver, vehicle) => {
+                        setDriverId(driver);
+                        setVehicleId(vehicle);
                         openAction('assign');
                       }}
-                    >
-                      Edit assignment
-                    </Button>
-                    <Button
-                      onClick={() => {
-                        setScheduledAt(new Date(selected.scheduledAt).toISOString().slice(0, 16));
-                        openAction('reschedule');
-                      }}
-                    >
-                      Reschedule
-                    </Button>
-                    <Button
-                      appearance="subtle"
-                      disabled={selected.status === 'cancelled' || selected.status === 'completed'}
-                      onClick={() => openAction('cancel')}
-                    >
-                      Cancel trip
-                    </Button>
-                  </div>
+                    />
+                  ) : (
+                    <>
+                      <h3>Current assignment</h3>
+                      <dl className="trip-assignment-list">
+                        <div>
+                          <dt>Driver</dt>
+                          <dd>
+                            {selected.assignedDriverId
+                              ? (driverById.get(selected.assignedDriverId)?.name ??
+                                selected.assignedDriverId)
+                              : 'Unassigned'}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>Vehicle</dt>
+                          <dd>{selected.vehiclePlate ?? selected.vehicleLabel ?? 'Unassigned'}</dd>
+                        </div>
+                        <div>
+                          <dt>Departure time</dt>
+                          <dd>{when(selected.scheduledAt)}</dd>
+                        </div>
+                      </dl>
+                      <div className="drawer-actions">
+                        {selected.status === 'scheduled' && (
+                          <Button onClick={() => setReliefTrip(selected.id)}>
+                            Suggest relief match
+                          </Button>
+                        )}
+                        <Button
+                          appearance="primary"
+                          onClick={() => {
+                            setDriverId(selected.assignedDriverId ?? '');
+                            setVehicleId(selected.vehicleId ?? '');
+                            openAction('assign');
+                          }}
+                        >
+                          Edit assignment
+                        </Button>
+                        <Button
+                          onClick={() => {
+                            setScheduledAt(
+                              new Date(selected.scheduledAt).toISOString().slice(0, 16),
+                            );
+                            openAction('reschedule');
+                          }}
+                        >
+                          Reschedule
+                        </Button>
+                        <Button
+                          appearance="subtle"
+                          disabled={
+                            selected.status === 'cancelled' || selected.status === 'completed'
+                          }
+                          onClick={() => openAction('cancel')}
+                        >
+                          Cancel trip
+                        </Button>
+                      </div>
+                    </>
+                  )}
                 </section>
               </div>
             </>
           ) : (
             <>
-              <div className="rk-trip-heading">
-                <label>
-                  Departure{' '}
-                  <select
-                    aria-label="Choose a departure"
-                    value=""
-                    onChange={(e) => {
-                      const trip = query.data?.trips.find((t) => t.id === e.target.value);
-                      if (trip) selectTrip(trip);
-                    }}
-                  >
-                    <option value="">Choose a departure</option>
-                    {query.data?.trips.map((t) => (
-                      <option value={t.id} key={t.id}>
-                        {routeName(t)} · {formatAccraClock(t.scheduledAt)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <Button onClick={closeDetail}>Back to dispatch</Button>
-              </div>
               <div className="rk-trip-panels">
                 {[
                   ['Trip overview', 'Select a departure to see route progress.'],
@@ -993,6 +1011,29 @@ export function Trips() {
                 ].map(([title, copy]) => (
                   <section key={title} aria-label={title}>
                     <h3>{title}</h3>
+                    {title === 'Trip overview' && (
+                      <div className="rk-trip-picker">
+                        <label>
+                          Departure{' '}
+                          <select
+                            aria-label="Choose a departure"
+                            value=""
+                            onChange={(e) => {
+                              const trip = query.data?.trips.find((t) => t.id === e.target.value);
+                              if (trip) selectTrip(trip);
+                            }}
+                          >
+                            <option value="">Choose a departure</option>
+                            {query.data?.trips.map((t) => (
+                              <option value={t.id} key={t.id}>
+                                {routeName(t)} · {formatAccraClock(t.scheduledAt)}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <Button onClick={closeDetail}>Back to dispatch</Button>
+                      </div>
+                    )}
                     <p className="rk-directory-empty">{copy}</p>
                   </section>
                 ))}
@@ -1062,6 +1103,7 @@ export function Trips() {
                 body: { driverId: driverId || null, vehicleId: vehicleId || null },
               });
               if (response.error) throw new Error(response.error.error.message);
+              setReliefTrip('');
             } else if (mode === 'reschedule') {
               const response = await session.client.PATCH('/v1/ops/trips/{id}', {
                 params: { path: { id: actionTrip.id }, header },

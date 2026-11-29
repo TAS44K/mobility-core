@@ -234,6 +234,8 @@ export function Audit() {
                         'fleet',
                         'driver',
                         'membership',
+                        'standby',
+                        'communications',
                         'boarding',
                         'pricing',
                         'configuration',

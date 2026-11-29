@@ -12,3 +12,12 @@ export async function* readPages<T>(
     if (cursor) visited.add(cursor);
   } while (cursor);
 }
+
+/** Collect every page for bounded operations catalogues such as the vehicle and driver roster. */
+export async function collectPages<T>(
+  next: (cursor?: string) => Promise<{ data: T[]; page?: { nextCursor?: string | null } }>,
+) {
+  const all: T[] = [];
+  for await (const page of readPages<T>(next)) all.push(...page);
+  return all;
+}

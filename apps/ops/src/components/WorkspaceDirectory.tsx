@@ -96,16 +96,23 @@ export function DirectoryMap({
   markers,
   available,
   line,
+  expand,
 }: {
   title: string;
   markers: ComponentProps<typeof MapPanel>['markers'];
   available: boolean;
   line?: ComponentProps<typeof MapPanel>['line'];
+  expand?: { active: boolean; toggle: () => void };
 }) {
   return (
     <section className="rk-home-map rk-directory-map" aria-label={title}>
       <div className="rk-map-title">
         <h2>{title}</h2>
+        {expand && (
+          <button type="button" aria-pressed={expand.active} onClick={expand.toggle}>
+            {expand.active ? 'Collapse map' : 'Expand map'}
+          </button>
+        )}
       </div>
       <Suspense fallback={<div className="map-loading">Opening map…</div>}>
         <MapPanel markers={markers} positionsAvailable={available} line={line} />

@@ -190,8 +190,22 @@ for (const o of operations) {
       query(
         'q',
         { type: 'string', minLength: 1, maxLength: 100 },
-        'Name, phone or email, partial.',
+        'Partial commuter name, phone, email or route.',
       ),
+    );
+  if (o.operationId === 'listOpsRiders')
+    parameters.push(
+      query(
+        'order',
+        { type: 'string', enum: ['newest', 'oldest', 'name', 'route'] },
+        'Directory ordering, applied before pagination.',
+      ),
+      query(
+        'status',
+        { type: 'string', enum: ['active', 'paused', 'lapsed', 'none'] },
+        'Current membership state.',
+      ),
+      query('routeId', { type: 'string', format: 'uuid' }, 'Exact current route.'),
     );
   if (o.operationId === 'listOpsStandby')
     parameters.push(
@@ -241,6 +255,14 @@ for (const o of operations) {
       query('targetId', { type: 'string', minLength: 1, maxLength: 128 }, 'Exact resource ID.'),
       query('fromDate', { type: 'string', format: 'date' }, 'Earliest UTC date, inclusive.'),
       query('toDate', { type: 'string', format: 'date' }, 'Latest UTC date, inclusive.'),
+    );
+  if (o.operationId === 'getOpsReliefCandidates')
+    parameters.push(
+      query(
+        'vehicleId',
+        { type: 'string', format: 'uuid' },
+        'Proposed vehicle; defaults to the existing assignment.',
+      ),
     );
   if (o.operationId === 'getOpsReportSummary')
     parameters.push(

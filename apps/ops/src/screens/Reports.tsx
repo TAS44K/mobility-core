@@ -135,6 +135,9 @@ export function Reports() {
       ['total_trips', r.trips.total],
       ['boarded', r.trips.boarded],
       ['no_shows', r.trips.noShows],
+      ['measured_terminal_arrivals', r.trips.measuredArrivals ?? ''],
+      ['on_time_terminal_arrivals', r.trips.onTimeArrivals ?? ''],
+      ['arrival_tolerance_minutes', r.trips.arrivalToleranceMinutes ?? ''],
       ['open_payment_reviews', r.payments.openReviews],
       ...groups.flatMap((g) => reportRows(r, g)),
     ];
@@ -161,7 +164,19 @@ export function Reports() {
           {
             label: 'On-time performance',
             art: 'on-time-performance',
-            note: 'Arrival target unavailable',
+            value:
+              r?.trips.measuredArrivals && r.trips.onTimeArrivals != null
+                ? Math.round((100 * r.trips.onTimeArrivals) / r.trips.measuredArrivals) + '%'
+                : undefined,
+            note:
+              r?.trips.measuredArrivals != null
+                ? r.trips.onTimeArrivals +
+                  ' of ' +
+                  r.trips.measuredArrivals +
+                  ' measured arrivals · +' +
+                  r.trips.arrivalToleranceMinutes +
+                  ' min'
+                : 'Final stop · recorded arrivals',
           },
           {
             label: 'Average occupancy',

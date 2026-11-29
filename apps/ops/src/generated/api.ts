@@ -1977,6 +1977,23 @@ export interface paths {
     patch: operations['updateDriver'];
     trace?: never;
   };
+  '/v1/ops/trips/{id}/relief-candidates': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** get Ops Relief Candidates */
+    get: operations['getOpsReliefCandidates'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/v1/ops/trips': {
     parameters: {
       query?: never;
@@ -3450,6 +3467,13 @@ export interface components {
       /** Format: email */
       email: string | null;
       licenseNumber: string | null;
+      availability?: {
+        /** Format: date-time */
+        from: string;
+        /** Format: date-time */
+        until: string;
+      } | null;
+      availableNow?: boolean | null;
       userId: string | null;
       archived: boolean;
       credential: {
@@ -3503,6 +3527,12 @@ export interface components {
       /** Format: email */
       email?: string | null;
       licenseNumber?: string | null;
+      availability?: {
+        /** Format: date-time */
+        from: string;
+        /** Format: date-time */
+        until: string;
+      } | null;
       userId?: string | null;
       archived?: boolean;
     };
@@ -3512,6 +3542,12 @@ export interface components {
       /** Format: email */
       email?: string;
       licenseNumber?: string;
+      availability?: {
+        /** Format: date-time */
+        from: string;
+        /** Format: date-time */
+        until: string;
+      };
       userId?: string;
     };
     DriverPage: {
@@ -3991,6 +4027,8 @@ export interface components {
         | 'fleet'
         | 'driver'
         | 'membership'
+        | 'standby'
+        | 'communications'
         | 'boarding'
         | 'pricing'
         | 'configuration'
@@ -4333,6 +4371,37 @@ export interface components {
         nextCursor: string | null;
       };
     };
+    OpsReliefReview: {
+      tripId: string;
+      vehicleId: string | null;
+      /** Format: date-time */
+      checkedAt: string;
+      total: number;
+      candidates: {
+        driverId: string;
+        name: string;
+        passed: number;
+        total: number;
+        percent: number;
+        /** @enum {string} */
+        status: 'matched' | 'needs_confirmation' | 'unavailable';
+        checks: {
+          /** @enum {string} */
+          key:
+            | 'driverCredentials'
+            | 'confirmedWindow'
+            | 'leaveClear'
+            | 'driverSchedule'
+            | 'vehicleSeats'
+            | 'vehicleSchedule';
+          /** @enum {string} */
+          state: 'met' | 'failed' | 'unknown';
+        }[];
+      }[];
+    };
+    OpsReliefReviewResponse: {
+      data: components['schemas']['OpsReliefReview'];
+    };
     OpsReportSummary: {
       /** Format: date-time */
       generatedAt: string;
@@ -4350,6 +4419,9 @@ export interface components {
         occupiedSeats?: number;
         availableSeats?: number;
         measuredDepartures?: number;
+        measuredArrivals?: number;
+        onTimeArrivals?: number;
+        arrivalToleranceMinutes?: number;
         total: number;
         completed: number;
         cancelled: number;
@@ -5369,6 +5441,8 @@ export interface components {
       /** @enum {string} */
       serviceWindow: 'morning' | 'evening';
       localDeparture: string;
+      /** @description Planned minutes from scheduled departure to the terminal stop. */
+      plannedDurationMinutes?: number;
       /** @enum {string} */
       timeZone: 'Africa/Accra';
       weekdays: number[];
@@ -5397,6 +5471,8 @@ export interface components {
       /** @enum {string} */
       serviceWindow: 'morning' | 'evening';
       localDeparture: string;
+      /** @description Planned minutes from scheduled departure to the terminal stop. */
+      plannedDurationMinutes?: number;
       /** @enum {string} */
       timeZone: 'Africa/Accra';
       weekdays: number[];
@@ -12455,6 +12531,54 @@ export interface operations {
       503: components['responses']['Error503'];
     };
   };
+  getOpsReliefCandidates: {
+    parameters: {
+      query?: {
+        /** @description Proposed vehicle; defaults to the existing assignment. */
+        vehicleId?: string;
+      };
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OpsReliefReviewResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
   listOpsTrips: {
     parameters: {
       query?: {
@@ -12877,8 +13001,14 @@ export interface operations {
         cursor?: string;
         /** @description Page size. No silent truncation. */
         limit?: number;
-        /** @description Name, phone or email, partial. */
+        /** @description Partial commuter name, phone, email or route. */
         q?: string;
+        /** @description Directory ordering, applied before pagination. */
+        order?: 'newest' | 'oldest' | 'name' | 'route';
+        /** @description Current membership state. */
+        status?: 'active' | 'paused' | 'lapsed' | 'none';
+        /** @description Exact current route. */
+        routeId?: string;
       };
       header: {
         /**

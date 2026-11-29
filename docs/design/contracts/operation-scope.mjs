@@ -493,6 +493,12 @@ export const operationScope = [
     'The append-only domain event tables retain evidence but no endpoint presents their shared actor, action, target and time to administrators.',
   ],
   [
+    'getOpsReliefCandidates',
+    'post-cutover',
+    'Figma Dispatch: review relief crew for a scheduled trip',
+    'The existing assignment command writes a chosen crew. Dispatch needs an evidence-backed comparison before selecting the replacement driver.',
+  ],
+  [
     'getOpsReportSummary',
     'post-cutover',
     'Figma 14: operational reporting for the pilot',

@@ -471,6 +471,9 @@ export class Catalog {
         patternVersionId: r.pattern_version_id,
         serviceWindow: r.service_window,
         localDeparture: String(r.local_departure).slice(0, 5),
+        ...(r.planned_duration_minutes != null && {
+          plannedDurationMinutes: r.planned_duration_minutes,
+        }),
         timeZone: r.time_zone,
         weekdays: r.weekdays,
         effectiveFrom: r.effective_from,

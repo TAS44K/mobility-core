@@ -1,3 +1,4 @@
+import { accraReference } from '../accra-reference-plugin';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
@@ -27,7 +28,7 @@ export default defineConfig({
   root,
   base: './',
   publicDir: false,
-  plugins: [react(), reviewResources],
+  plugins: [react(), accraReference(), reviewResources],
   define: {
     'import.meta.env.VITE_OPS_REVIEW_REVISION': JSON.stringify(revision),
     'import.meta.env.VITE_API_BASE_URL': JSON.stringify(''),

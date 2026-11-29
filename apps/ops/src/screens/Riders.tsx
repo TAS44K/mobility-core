@@ -1,3 +1,4 @@
+import { collectPages } from '../api/read-pages';
 import { Button, Input } from '@fluentui/react-components';
 import { SearchRegular } from '@fluentui/react-icons';
 import { useEffect, useState } from 'react';
@@ -28,6 +29,9 @@ type Summary = components['schemas']['OpsRiderSummary'];
 export function Riders() {
   const { session } = useAuth();
   const [search, setSearch] = useDirectorySearch();
+  const [order, setOrder] = useState<'oldest' | 'name' | 'route'>('oldest');
+  const [status, setStatus] = useState<'All' | 'Active' | 'Paused'>('All');
+  const [route, setRoute] = useState('');
   const [searchFilter, setSearchFilter] = useState('');
   const [cursors, setCursors] = useState<string[]>([]);
   useEffect(() => {
@@ -50,6 +54,9 @@ export function Riders() {
         params: {
           query: {
             limit: 200,
+            order,
+            ...(status !== 'All' && { status: status.toLowerCase() as 'active' | 'paused' }),
+            ...(route && { routeId: route }),
             ...(searchFilter ? { q: searchFilter } : {}),
             ...(cursors.length ? { cursor: cursors[cursors.length - 1] } : {}),
           },
@@ -60,7 +67,19 @@ export function Riders() {
       if (riders.error) throw new Error(riders.error.error.message);
       return riders.data;
     },
-    [session, searchFilter, cursors],
+    [session, searchFilter, cursors, order, status, route],
+  );
+  const routes = useQuery(
+    async (signal) =>
+      collectPages<components['schemas']['Route']>(async (cursor) => {
+        const r = await session.client.GET('/v1/ops/routes', {
+          params: { header: opsHeaders, query: { limit: 200, cursor } },
+          signal,
+        });
+        if (r.error) throw Error(r.error.error.message);
+        return r.data;
+      }),
+    [session],
   );
   const summaryQuery = useQuery<Summary>(
     async (signal) => {
@@ -78,6 +97,22 @@ export function Riders() {
     <>
       <RiderDirectory
         query={query}
+        order={order}
+        setOrder={(v) => {
+          setCursors([]);
+          setOrder(v);
+        }}
+        filter={status}
+        setFilter={(v) => {
+          setCursors([]);
+          setStatus(v);
+        }}
+        route={route}
+        routes={routes.data ?? []}
+        setRoute={(v) => {
+          setCursors([]);
+          setRoute(v);
+        }}
         summary={summary}
         search={search}
         setSearch={setSearch}

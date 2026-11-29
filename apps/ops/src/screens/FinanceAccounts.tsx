@@ -13,6 +13,7 @@ import {
   useDirectorySearch,
 } from '../components/WorkspaceDirectory';
 import { money } from '../components/Page';
+const firstPage: string[] = [];
 type Rider = components['schemas']['OpsRider'];
 export function FinanceAccounts({
   children,
@@ -30,7 +31,13 @@ export function FinanceAccounts({
   const { session } = useAuth(),
     [q, setQ] = useDirectorySearch(),
     [kind, setKind] = useState('All'),
-    [cursors, setCursors] = useState<string[]>([]);
+    [pagination, setPagination] = useState<{ search: string; cursors: string[] }>({
+      search: '',
+      cursors: [],
+    });
+  const search = q.trim();
+  const cursors = pagination.search === search ? pagination.cursors : firstPage;
+  const setCursors = (next: string[]) => setPagination({ search, cursors: next });
   const accounts = useQuery(
     async (signal) => {
       const r = await session.client.GET('/v1/ops/riders', {

@@ -30,6 +30,7 @@ export function FleetDirectory({ view, query, add, manageDriver, manageVehicle }
   const [group, setGroup] = useState('By route'),
     [inspect, setInspect] = useState('Overview'),
     [routeGroup, setRouteGroup] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState(false);
   const activity = useDirectoryActivity(),
     runs = activity.data ?? [],
     needle = search.trim().toLowerCase();
@@ -41,6 +42,7 @@ export function FleetDirectory({ view, query, add, manageDriver, manageVehicle }
   const searchDriver = (d: Driver) =>
     [
       d.name,
+      d.id,
       d.email,
       d.phone,
       d.licenseNumber,
@@ -50,8 +52,12 @@ export function FleetDirectory({ view, query, add, manageDriver, manageVehicle }
     (d) =>
       searchDriver(d) &&
       (filter === 'All' ||
+        (filter === 'Available' && d.availableNow === true) ||
         (filter === 'Assigned' && isAssigned(d.id)) ||
         (filter === 'Attention' && !d.archived && (!d.licenseNumber || !d.credential))),
+  );
+  const noMatches = Boolean(
+    needle && query.data && activity.data && !drivers.length && filter !== 'Available',
   );
   const current = drivers.find((d) => d.id === selection) ?? drivers[0];
   const assigned = runs.filter((r) => r.driverId === current?.id);
@@ -83,7 +89,16 @@ export function FleetDirectory({ view, query, add, manageDriver, manageVehicle }
           value: query.data ? activeDrivers.length : undefined,
           note: 'Operating driver records',
         },
-        { label: 'Available now', art: 'available-now', note: 'Shift availability unreported' },
+        {
+          label: 'Available now',
+          art: 'available-now',
+          value:
+            query.data &&
+            (!activeDrivers.length || activeDrivers.some((d) => d.availableNow != null))
+              ? activeDrivers.filter((d) => d.availableNow).length
+              : undefined,
+          note: 'Confirmed availability windows',
+        },
         {
           label: 'Driver compliance',
           art: 'driver-compliance',
@@ -117,15 +132,16 @@ export function FleetDirectory({ view, query, add, manageDriver, manageVehicle }
     <main className="rk-directory-page">
       <Metrics workspace={isDrivers ? 'drivers' : 'fleet'} items={cards} />
       {isDrivers ? (
-        <div className="rk-directory-board">
-          <DirectoryPanel
-            title="Driver directory"
-            actions={<Button onClick={add}>Add driver</Button>}
-          >
+        <div
+          className={
+            'rk-directory-board' + (expanded && !noMatches ? ' rk-expanded-directory-map' : '')
+          }
+        >
+          <DirectoryPanel title="Driver roster" actions={<Button onClick={add}>Add driver</Button>}>
             <input
               type="search"
               aria-label="Find a driver"
-              placeholder="Find a driver or route"
+              placeholder="Find a driver, ID or route"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -140,7 +156,9 @@ export function FleetDirectory({ view, query, add, manageDriver, manageVehicle }
               empty={
                 !drivers.length
                   ? filter === 'Available'
-                    ? 'Shift availability is unreported.'
+                    ? activeDrivers.some((d) => d.availableNow != null)
+                      ? 'No confirmed available drivers match.'
+                      : 'Shift availability is unreported.'
                     : 'No matching drivers.'
                   : undefined
               }
@@ -168,75 +186,90 @@ export function FleetDirectory({ view, query, add, manageDriver, manageVehicle }
               <Link to="/fleet">Vehicle directory</Link>
             </div>
           </DirectoryPanel>
-          <DirectoryMap
-            title="Driver operations map"
-            markers={projectedRuns(current ? assigned : runs)}
-            available={activity.data !== null}
-          />
-          <DirectoryPanel title={current?.name ?? 'Driver inspector'}>
-            <Pills
-              items={['Overview', 'Schedule', 'Performance', 'Compliance', 'Comms']}
-              selected={inspect}
-              onSelect={setInspect}
-              label="Driver inspector"
-            />
-            {current ? (
-              <>
-                <Facts
-                  rows={
-                    inspect === 'Overview'
-                      ? [
-                          ['Driver', current.name],
-                          ['Licence', current.licenseNumber],
-                        ]
-                      : inspect === 'Compliance'
-                        ? [
-                            ['Licence on file', current.licenseNumber],
-                            ['App credentials', current.credential ? 'Issued' : 'Not issued'],
-                          ]
-                        : inspect === 'Comms'
-                          ? [
-                              ['Phone', current.phone],
-                              ['Email', current.email],
-                            ]
-                          : inspect === 'Schedule'
-                            ? [
-                                [
-                                  'Assigned departures today',
-                                  activity.data ? assigned.length : null,
-                                ],
-                                [
-                                  'Routes',
-                                  [
-                                    ...new Set(assigned.map((r) => r.routeName).filter(Boolean)),
-                                  ].join(', ') || null,
-                                ],
-                              ]
-                            : [
-                                [
-                                  'Completed trips today',
-                                  activity.data
-                                    ? assigned.filter((r) => r.status === 'completed').length
-                                    : null,
-                                ],
-                              ]
-                  }
+          {noMatches ? (
+            <section className="rk-search-empty" aria-label="Driver search results">
+              <h2>No matching drivers</h2>
+              <p>No drivers match “{search.trim()}”. Try another name, ID or route.</p>
+              <button type="button" onClick={() => setSearch('')}>
+                Clear search
+              </button>
+            </section>
+          ) : (
+            <>
+              <DirectoryMap
+                title="Driver coverage · live"
+                expand={{ active: expanded, toggle: () => setExpanded(!expanded) }}
+                markers={projectedRuns(current ? assigned : runs)}
+                available={activity.data !== null}
+              />
+              <DirectoryPanel title={current?.name ?? 'Driver inspector'}>
+                <Pills
+                  items={['Overview', 'Schedule', 'Performance', 'Compliance', 'Comms']}
+                  selected={inspect}
+                  onSelect={setInspect}
+                  label="Driver inspector"
                 />
-                <div className="rk-actions">
-                  {current.phone && <a href={'tel:' + current.phone}>Call driver</a>}
-                  {current.email && <a href={'mailto:' + current.email}>Email driver</a>}
-                  <Button onClick={() => manageDriver(current)}>Open driver profile</Button>
-                  <Link to={'/trips?search=' + encodeURIComponent(current.name)}>
-                    Dispatch assignments
-                  </Link>
-                </div>
-              </>
-            ) : (
-              <p className="rk-directory-empty">
-                Select a driver to inspect their assignment and readiness.
-              </p>
-            )}
-          </DirectoryPanel>
+                {current ? (
+                  <>
+                    <Facts
+                      rows={
+                        inspect === 'Overview'
+                          ? [
+                              ['Driver', current.name],
+                              ['Licence', current.licenseNumber],
+                            ]
+                          : inspect === 'Compliance'
+                            ? [
+                                ['Licence on file', current.licenseNumber],
+                                ['App credentials', current.credential ? 'Issued' : 'Not issued'],
+                              ]
+                            : inspect === 'Comms'
+                              ? [
+                                  ['Phone', current.phone],
+                                  ['Email', current.email],
+                                ]
+                              : inspect === 'Schedule'
+                                ? [
+                                    [
+                                      'Assigned departures today',
+                                      activity.data ? assigned.length : null,
+                                    ],
+                                    [
+                                      'Routes',
+                                      [
+                                        ...new Set(
+                                          assigned.map((r) => r.routeName).filter(Boolean),
+                                        ),
+                                      ].join(', ') || null,
+                                    ],
+                                  ]
+                                : [
+                                    [
+                                      'Completed trips today',
+                                      activity.data
+                                        ? assigned.filter((r) => r.status === 'completed').length
+                                        : null,
+                                    ],
+                                  ]
+                      }
+                    />
+                    <div className="rk-actions">
+                      {current.phone && <a href={'tel:' + current.phone}>Call driver</a>}
+                      {current.email && <a href={'mailto:' + current.email}>Email driver</a>}
+                      <Button onClick={() => manageDriver(current)}>Open driver profile</Button>
+                      <Link to={'/trips?search=' + encodeURIComponent(current.name)}>
+                        Dispatch assignments
+                      </Link>
+                    </div>
+                  </>
+                ) : (
+                  <p className="rk-directory-empty">
+                    Select a driver to inspect their assignment and readiness.
+                  </p>
+                )}
+              </DirectoryPanel>
+            </>
+          )}
         </div>
       ) : (
         <DirectoryPanel

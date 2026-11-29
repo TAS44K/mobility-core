@@ -72,6 +72,7 @@ const RIDER_STATE = `
       END AS status,
       CASE WHEN b.period_id IS NOT NULL THEN p.plan END AS plan,
       CASE WHEN b.period_id IS NOT NULL THEN ro.name END AS route_name,
+      CASE WHEN b.period_id IS NOT NULL THEN ro.id END AS route_id,
       CASE WHEN b.period_id IS NOT NULL THEN COALESCE(r.remaining, 0) END AS rides_left,
       CASE WHEN b.period_id IS NOT NULL THEN COALESCE(r.used, 0) END AS rides_used,
       (COALESCE(c.total, 0) - COALESCE(h.total, 0))::bigint AS available_credit
@@ -83,15 +84,30 @@ const RIDER_STATE = `
     LEFT JOIN held h ON h.user_id = b.id
   )`;
 
-const LIST = `${RIDER_STATE}
-  SELECT id, display_name, phone, email, role, version, status, plan, route_name, rides_left,
-    available_credit, created_at,
-    to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS cursor_time
-  FROM rider_state
-  WHERE ($2::text IS NULL OR display_name ILIKE $2 OR phone ILIKE $2 OR email ILIKE $2)
-    AND ($3::timestamptz IS NULL OR (created_at, id) < ($3::timestamptz, $4::uuid))
-  ORDER BY created_at DESC, id DESC
-  LIMIT $5`;
+const sortColumns = {
+  newest: 'created_at DESC, id DESC',
+  oldest: 'created_at, id',
+  name: "lower(coalesce(nullif(display_name,''),'Rider')), id",
+  route: "route_name IS NULL, lower(coalesce(route_name,'')), id",
+} as const;
+
+function riderPage(order: keyof typeof sortColumns) {
+  const sort = sortColumns[order];
+  const compare = order === 'oldest' ? '>' : '<';
+  const seek =
+    order === 'newest' || order === 'oldest'
+      ? '(r.created_at,r.id) ' + compare + ' ($3::timestamptz,$4::uuid)'
+      : order === 'name'
+        ? "(lower(coalesce(nullif(r.display_name,''),'Rider')),r.id) > (SELECT lower(coalesce(nullif(a.display_name,''),'Rider')),a.id FROM rider_state a WHERE a.id=$4)"
+        : "(r.route_name IS NULL,lower(coalesce(r.route_name,'')),r.id) > (SELECT a.route_name IS NULL,lower(coalesce(a.route_name,'')),a.id FROM rider_state a WHERE a.id=$4)";
+  return `${RIDER_STATE}
+    SELECT id, display_name,phone,email,role,version,status,plan,route_name,rides_left,available_credit,created_at,
+      to_char(created_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS cursor_time
+    FROM rider_state r
+    WHERE ($2::text IS NULL OR display_name ILIKE $2 OR phone ILIKE $2 OR email ILIKE $2 OR route_name ILIKE $2)
+      AND ($6::text IS NULL OR status=$6) AND ($7::uuid IS NULL OR route_id=$7)
+      AND ($3::timestamptz IS NULL OR $4::uuid IS NULL OR ${seek}) ORDER BY ${sort} LIMIT $5`;
+}
 
 const SUMMARY = `${RIDER_STATE}
   SELECT
@@ -262,10 +278,28 @@ export async function readRiders(
   const q = pattern(query.q);
   // Bound to the caller and the search, so a cursor from one search cannot be
   // replayed against another and silently skip the riders it would have shown.
-  const context = `riders:${operation}:${actor.userId}:${q ?? ''}`;
+  const order = query.order ?? 'newest';
+  if (!Object.hasOwn(sortColumns, order)) fail(400, 'invalid_query', 'Invalid rider order.');
+  if (query.status && !['active', 'paused', 'lapsed', 'none'].includes(query.status))
+    fail(400, 'invalid_query', 'Invalid membership status.');
+  if (query.routeId && !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(query.routeId))
+    fail(400, 'invalid_query', 'Invalid route.');
+  const baseContext = `riders:${operation}:${actor.userId}:${q ?? ''}`;
+  const context =
+    !query.order && !query.status && !query.routeId
+      ? baseContext
+      : baseContext + JSON.stringify([order, query.status, query.routeId]);
   const cursor = query.cursor ? cursors.decode(query.cursor, context, now) : null;
   const rows = (
-    await client.query(LIST, [now, q, cursor?.time ?? null, cursor?.id ?? null, limit + 1])
+    await client.query(riderPage(order as keyof typeof sortColumns), [
+      now,
+      q,
+      cursor?.time ?? null,
+      cursor?.id ?? null,
+      limit + 1,
+      query.status ?? null,
+      query.routeId ?? null,
+    ])
   ).rows;
   const page = rows.slice(0, limit);
   const last = page[page.length - 1];

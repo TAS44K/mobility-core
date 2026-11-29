@@ -86,6 +86,9 @@ test('OPS-READ-02 filters are validated and cursors are bound to them', async (t
     (await f.get('/v1/ops/audit-events?fromDate=2026-12-31&toDate=2026-01-01')).statusCode,
     400,
   );
+  for (const dates of ['toDate=2026-99-99', 'fromDate=2026-02-30', 'toDate=0000-01-02']) {
+    assert.equal((await f.get('/v1/ops/reports/summary?' + dates)).statusCode, 400);
+  }
   await f.owner.query(
     "INSERT INTO app.admin_passkey_events(user_id,actor_user_id,action) VALUES ($1,$1,'verified'),($1,$1,'registered')",
     [f.adminId],
@@ -457,6 +460,10 @@ test('operator messages serialize direct threads, bind reads to participants, pa
   assert.equal((await request('GET', root, 'peer')).json().data[0].unread, 2);
   await request('POST', thread + '/read', 'peer', 'read-first', { throughMessageId: messageId });
   assert.equal((await request('GET', root, 'peer')).json().data[0].unread, 1);
+  const audit = await f.get('/v1/ops/audit-events?area=communications');
+  assert.equal(audit.statusCode, 200, audit.body);
+  assert.ok(audit.json().data.some((r: { action: string }) => r.action === 'sendOpsMessage'));
+  assert.equal(audit.body.includes(msg.text), false);
   const latest = await request('GET', thread + '/messages?limit=1', 'peer');
   assert.equal(latest.json().data[0].text, 'Another message');
   const older = await request(
@@ -475,4 +482,164 @@ test('operator messages serialize direct threads, bind reads to participants, pa
     ).statusCode,
     404,
   );
+});
+async function timedSchedule(f: Awaited<ReturnType<typeof fixture>>, minutes: number) {
+  const response = await f.app.inject({
+    method: 'POST',
+    url: '/v1/ops/service-schedules',
+    headers: {
+      authorization: 'Bearer ops',
+      'x-trotxi-client': 'ops',
+      'x-trotxi-build': '9',
+      'idempotency-key': 'test-reviewed-service-schedule',
+    },
+    payload: {
+      departure: { kind: 'new' },
+      patternVersionId: f.input.legs[0]!.patternVersionId,
+      serviceWindow: 'morning',
+      localDeparture: '07:00',
+      plannedDurationMinutes: minutes,
+      timeZone: 'Africa/Accra',
+      weekdays: [1, 2, 3, 4, 5, 6, 7],
+      effectiveFrom: '2025-01-01',
+      effectiveTo: null,
+    },
+  });
+  assert.equal(response.statusCode, 201, response.body);
+  assert.equal(response.json().data.plannedDurationMinutes, minutes);
+  return response.json().data.id as string;
+}
+
+test('terminal-arrival reporting snapshots targets and keeps evidence and tolerance boundaries separate', async (t) => {
+  const f = await fixture(t);
+  const leg = f.input.legs[0]!;
+  const {
+    rows: [driver],
+  } = await f.owner.query("INSERT INTO app.drivers(name) VALUES ('Test captain') RETURNING id");
+  const {
+    rows: [vehicle],
+  } = await f.owner.query(
+    "INSERT INTO app.vehicles(plate,capacity) VALUES ('TEST-TIMING',16) RETURNING id",
+  );
+  const scheduled = await timedSchedule(f, 30);
+  const times = ['07:35:00', '07:35:01', '07:20:00', '07:40:00', '07:18:00'];
+  for (const [i, time] of times.entries()) {
+    const {
+      rows: [trip],
+    } = await f.owner.query(
+      `INSERT INTO app.trips(schedule_id,pattern_version_id,departure_id,service_date,scheduled_at,assigned_driver_id,vehicle_id,run_number)
+      SELECT id,pattern_version_id,departure_id,'2026-04-14','2026-04-14T07:00Z',$2,$3,$4 FROM app.service_schedules WHERE id=$1 RETURNING id`,
+      [i === 4 ? leg.scheduleId : scheduled, driver.id, vehicle.id, i + 1],
+    );
+    const started = await f.owner.query(
+      "UPDATE app.trips SET status='active',started_at='2026-04-14T07:02Z' WHERE id=$1 RETURNING planned_terminal_arrival_at,departure_seat_capacity",
+      [trip.id],
+    );
+    assert.equal(
+      started.rows[0].planned_terminal_arrival_at?.toISOString() ?? null,
+      i === 4 ? null : '2026-04-14T07:30:00.000Z',
+    );
+    assert.equal(started.rows[0].departure_seat_capacity, 16);
+    await f.owner.query(
+      'UPDATE app.trips SET current_stop_occurrence_id=$2,planned_terminal_arrival_at=NULL,departure_seat_capacity=1 WHERE id=$1',
+      [trip.id, leg.dropoffOccurrenceId],
+    );
+    if (i !== 2)
+      await f.owner.query(
+        `INSERT INTO app.trip_events(trip_id,actor_user_id,operation,before_state,after_state,created_at)
+      VALUES($1,$2,$3,'{}',jsonb_build_object('currentStopOccurrenceId',$4::text),$5::timestamptz)`,
+        [
+          trip.id,
+          f.adminId,
+          i === 3 ? 'correct_arrival' : 'arrive',
+          leg.dropoffOccurrenceId,
+          '2026-04-14T' + time + 'Z',
+        ],
+      );
+    await f.owner.query(
+      "UPDATE app.trips SET status='completed',completed_at='2026-04-14T08:00Z' WHERE id=$1",
+      [trip.id],
+    );
+  }
+  await f.owner.query('UPDATE app.vehicles SET capacity=40 WHERE id=$1', [vehicle.id]);
+  const details = await f.get('/v1/ops/reports/summary?fromDate=2026-04-14&toDate=2026-04-14');
+  assert.equal(details.statusCode, 200, details.body);
+  const r = details.json().data.trips;
+  assert.deepEqual(
+    [r.completed, r.measuredArrivals, r.onTimeArrivals, r.arrivalToleranceMinutes],
+    [5, 2, 1, 5],
+  );
+  assert.deepEqual([r.measuredDepartures, r.availableSeats], [5, 80]);
+});
+
+test('relief checks require evidence for the full service, exclude collisions and enforce operator access', async (t) => {
+  const f = await fixture(t);
+  const {
+    rows: [v],
+  } = await f.owner.query(
+    "INSERT INTO app.vehicles(plate,capacity) VALUES ('TEST-RELIEF',18) RETURNING id",
+  );
+  const {
+    rows: [u],
+  } = await f.owner.query("INSERT INTO app.users(role) VALUES ('driver') RETURNING id");
+  const {
+    rows: [d],
+  } = await f.owner.query(
+    "INSERT INTO app.drivers(user_id,name,license_number,available_from,available_until) VALUES ($1,'Test relief','TEST','2027-04-14T05:00Z','2027-04-14T09:00Z') RETURNING id",
+    [u.id],
+  );
+  await f.owner.query(
+    "INSERT INTO app.driver_credentials(driver_id,driver_code,pin_hash,must_change_pin) VALUES($1,'DR-AAAA',repeat('a',64),false)",
+    [d.id],
+  );
+  await f.owner.query("INSERT INTO app.drivers(name) VALUES ('Unconfirmed test')");
+  const scheduled = await timedSchedule(f, 45);
+  const {
+    rows: [trip],
+  } = await f.owner.query(
+    `INSERT INTO app.trips(schedule_id,pattern_version_id,departure_id,service_date,scheduled_at,vehicle_id)
+    SELECT id,pattern_version_id,departure_id,'2027-04-14','2027-04-14T07:00Z',$2 FROM app.service_schedules WHERE id=$1 RETURNING id`,
+    [scheduled, v.id],
+  );
+  const url = '/v1/ops/trips/' + trip.id + '/relief-candidates';
+  const load = async () => {
+    const r = await f.get(url);
+    assert.equal(r.statusCode, 200, r.body);
+    return r
+      .json()
+      .data.candidates.find((candidate: { driverId: string }) => candidate.driverId === d.id);
+  };
+  let candidate = await load();
+  assert.deepEqual([candidate.status, candidate.passed, candidate.percent], ['matched', 6, 100]);
+  await f.owner.query("UPDATE app.drivers SET available_until='2027-04-14T07:10Z' WHERE id=$1", [
+    d.id,
+  ]);
+  candidate = await load();
+  assert.equal(candidate.status, 'unavailable');
+  assert.equal(candidate.percent, 83);
+  await f.owner.query(
+    'UPDATE app.drivers SET available_from=NULL,available_until=NULL WHERE id=$1',
+    [d.id],
+  );
+  candidate = await load();
+  assert.equal(candidate.status, 'needs_confirmation');
+  await f.owner.query(
+    `INSERT INTO app.trips(schedule_id,pattern_version_id,departure_id,service_date,scheduled_at,assigned_driver_id,vehicle_id,run_number)
+    SELECT id,pattern_version_id,departure_id,'2027-04-14','2027-04-14T07:30Z',$2,$3,2 FROM app.service_schedules WHERE id=$1`,
+    [scheduled, d.id, v.id],
+  );
+  candidate = await load();
+  assert.equal(candidate.status, 'unavailable');
+  assert.deepEqual(
+    candidate.checks
+      .filter((v: { state: string }) => v.state === 'failed')
+      .map((v: { key: string }) => v.key),
+    ['driverSchedule', 'vehicleSchedule'],
+  );
+  const unauth = await f.app.inject({
+    method: 'GET',
+    url,
+    headers: { authorization: 'Bearer rider', 'x-trotxi-client': 'ops', 'x-trotxi-build': '9' },
+  });
+  assert.equal(unauth.statusCode, 403);
 });

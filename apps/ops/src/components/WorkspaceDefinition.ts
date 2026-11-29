@@ -23,7 +23,7 @@ export const workspaces: Record<
   },
   '/drivers': {
     title: 'Drivers & readiness',
-    subtitle: 'Accra network · Driver operations · Driver directory',
+    subtitle: 'Accra network · Driver operations · Driver roster',
     search: 'Search drivers, routes or assignments',
     rail: '/drivers',
     canvas: 'drivers',

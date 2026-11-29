@@ -158,7 +158,7 @@ it('debounces rider search without refetching summary counts', async () => {
     expect(client.GET).toHaveBeenCalledWith(
       '/v1/ops/riders',
       expect.objectContaining({
-        params: expect.objectContaining({ query: { limit: 200, q: 'Rider' } }),
+        params: expect.objectContaining({ query: { limit: 200, q: 'Rider', order: 'oldest' } }),
       }),
     ),
   );

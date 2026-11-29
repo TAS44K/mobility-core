@@ -2,6 +2,7 @@ import * as maplibregl from 'maplibre-gl';
 import type { GeoJSONSource, Map as MapLibreMap, MapLayerMouseEvent } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { Protocol } from 'pmtiles';
+import { accraReferenceStyle, readAccraReference } from './accra-reference';
 import { useEffect, useRef, useState } from 'react';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { OpsArtwork } from './OpsArtwork';
@@ -23,7 +24,6 @@ const emptyLine: Point[] = [];
 const noMarkers: Marker[] = [];
 let protocolReady = false;
 let workerReady = false;
-const overlayOnlyStyle = { version: 8 as const, sources: {}, layers: [] };
 
 function asGeoJson(markers: Marker[]) {
   return {
@@ -92,7 +92,8 @@ export function LiveMap({
   currentLine.current = visibleLine;
   const [bootstrap, setBootstrap] = useState<unknown>(null);
   const [configReady, setConfigReady] = useState(false);
-  const [baseMapFailed, setBaseMapFailed] = useState(false);
+  const [usingReference, setUsingReference] = useState(false);
+  const [referenceFailed, setReferenceFailed] = useState(false);
   const [appearance, setAppearance] = useState<'dark' | 'light'>(() =>
     document.querySelector('[data-theme]')?.getAttribute('data-theme') === 'dark'
       ? 'dark'
@@ -124,7 +125,7 @@ export function LiveMap({
         setBootstrap(body);
       })
       .catch((error: unknown) => {
-        if (!(error instanceof DOMException && error.name === 'AbortError')) setBaseMapFailed(true);
+        if (!(error instanceof DOMException && error.name === 'AbortError')) setBootstrap(null);
       })
       .finally(() => {
         if (!controller.signal.aborted) setConfigReady(true);
@@ -134,7 +135,8 @@ export function LiveMap({
 
   useEffect(() => {
     if (!container.current || !configReady) return;
-    if (styleUrl) setBaseMapFailed(false);
+    setUsingReference(!styleUrl);
+    setReferenceFailed(false);
     if (!workerReady) {
       // Bundle MapLibre's ESM worker before the first map creates one. Vite's
       // hashed production chunks cannot resolve its default relative URL.
@@ -144,13 +146,14 @@ export function LiveMap({
     if (!protocolReady) {
       const protocol = new Protocol();
       maplibregl.addProtocol('pmtiles', protocol.tile);
+      maplibregl.addProtocol('trotxi-reference', readAccraReference);
       protocolReady = true;
     }
     let instance: MapLibreMap;
     try {
       instance = new maplibregl.Map({
         container: container.current,
-        style: styleUrl ?? overlayOnlyStyle,
+        style: styleUrl ?? accraReferenceStyle(appearance),
         center: [-0.187, 5.6037],
         zoom: 11,
         attributionControl: false,
@@ -161,14 +164,10 @@ export function LiveMap({
     }
     instance.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
     instance.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
-    let loaded = false;
     let recovered = !styleUrl;
-    // `load` is a map-lifetime event. A failed remote style may be replaced
-    // before it fires; `style.load` also fires for the overlay-only recovery
-    // style, so the vehicle and route sources are installed in either case.
+    // setStyle removes all earlier overlays. Restore current geometry on each style.
     instance.on('style.load', () => {
-      if (loaded) return;
-      loaded = true;
+      if (instance.getSource(routeSourceId)) return;
       instance.addSource(routeSourceId, {
         type: 'geojson',
         data: asLineGeoJson(currentLine.current),
@@ -205,37 +204,44 @@ export function LiveMap({
           'circle-stroke-color': '#17151b',
         },
       });
-      instance.on('click', sourceId, (event: MapLayerMouseEvent) => {
-        const feature = event.features?.[0];
-        if (!feature || feature.geometry.type !== 'Point') return;
-        new maplibregl.Popup({ offset: 12 })
-          .setLngLat(feature.geometry.coordinates as [number, number])
-          .setText(String(feature.properties?.label ?? 'Vehicle'))
-          .addTo(instance);
-      });
-      instance.on('mouseenter', sourceId, () => {
-        instance.getCanvas().style.cursor = 'pointer';
-      });
-      instance.on('mouseleave', sourceId, () => {
-        instance.getCanvas().style.cursor = '';
-      });
-      instance.on('click', (event) => {
-        if (instance.queryRenderedFeatures(event.point, { layers: [sourceId] }).length) return;
-        clickHandler.current?.({ latitude: event.lngLat.lat, longitude: event.lngLat.lng });
-      });
       frameLine(instance, [...currentLine.current, ...currentMarkers.current]);
     });
-    instance.on('error', () => {
-      // Tile failures must not remove the vehicle and route overlays. If the
-      // style itself fails before loading, recover with an overlay-only map.
-      setBaseMapFailed(true);
-      if (!loaded && !recovered) {
-        recovered = true;
-        try {
-          instance.setStyle(overlayOnlyStyle);
-        } catch {
-          setFailed(true);
-        }
+    instance.on('click', sourceId, (event: MapLayerMouseEvent) => {
+      const feature = event.features?.[0];
+      if (!feature || feature.geometry.type !== 'Point') return;
+      new maplibregl.Popup({ offset: 12 })
+        .setLngLat(feature.geometry.coordinates as [number, number])
+        .setText(String(feature.properties?.label ?? 'Vehicle'))
+        .addTo(instance);
+    });
+    instance.on('mouseenter', sourceId, () => {
+      instance.getCanvas().style.cursor = 'pointer';
+    });
+    instance.on('mouseleave', sourceId, () => {
+      instance.getCanvas().style.cursor = '';
+    });
+    instance.on('click', (event) => {
+      if (instance.queryRenderedFeatures(event.point, { layers: [sourceId] }).length) return;
+      clickHandler.current?.({ latitude: event.lngLat.lat, longitude: event.lngLat.lng });
+    });
+    instance.on('error', (event) => {
+      // A failing basemap must not erase the latest real positions or route.
+      if (
+        event &&
+        'sourceId' in event &&
+        (event.sourceId === sourceId || event.sourceId === routeSourceId)
+      )
+        return;
+      if (recovered) {
+        setReferenceFailed(true);
+        return;
+      }
+      recovered = true;
+      setUsingReference(true);
+      try {
+        instance.setStyle(accraReferenceStyle(appearance), { diff: false });
+      } catch {
+        setFailed(true);
       }
     });
     const resize =
@@ -247,7 +253,7 @@ export function LiveMap({
       instance.remove();
       map.current = null;
     };
-  }, [configReady, styleUrl]);
+  }, [configReady, styleUrl, appearance]);
 
   useEffect(() => {
     const source = map.current?.getSource(sourceId) as GeoJSONSource | undefined;
@@ -300,9 +306,9 @@ export function LiveMap({
         ref={container}
         aria-label={onMapClick ? 'Route drawing map' : 'Live vehicle map'}
       />
-      {baseMapFailed && (
+      {usingReference && (
         <div className="map-meta" role="status">
-          Basemap unavailable. Vehicle positions and route are shown when available.
+          {referenceFailed ? 'Some map details are unavailable.' : 'Greater Accra · reference map'}
         </div>
       )}
     </div>

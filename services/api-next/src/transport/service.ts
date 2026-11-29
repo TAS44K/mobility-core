@@ -1,3 +1,4 @@
+import { reliefCandidates } from './relief.js';
 import { beginTransaction } from '../db/transaction.js';
 import type { AuthorizationContext } from '../auth/ops-permissions.js';
 import { createHash, randomUUID } from 'node:crypto';
@@ -51,6 +52,7 @@ export type Command =
 export type Read =
   | MessageRead
   | 'listSchedules'
+  | 'getOpsReliefCandidates'
   | 'listOpsTrips'
   | 'listDriverTrips'
   | FleetRead
@@ -523,8 +525,8 @@ export class TransportService {
     const row = (
       await client.query(
         `INSERT INTO app.service_schedules
-      (pattern_version_id,pattern_id,departure_id,service_window,local_departure,time_zone,weekdays,effective_from,effective_to)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
+      (pattern_version_id,pattern_id,departure_id,service_window,local_departure,time_zone,weekdays,effective_from,effective_to,planned_duration_minutes)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id`,
         [
           versionId,
           version.pattern_id,
@@ -535,6 +537,7 @@ export class TransportService {
           input.weekdays,
           input.effectiveFrom,
           input.effectiveTo,
+          input.plannedDurationMinutes ?? null,
         ],
       )
     ).rows[0];
@@ -838,6 +841,9 @@ export class TransportService {
       patternId: s.pattern_id,
       serviceWindow: s.service_window,
       localDeparture: s.local_departure.slice(0, 5),
+      ...(s.planned_duration_minutes != null && {
+        plannedDurationMinutes: s.planned_duration_minutes,
+      }),
       timeZone: s.time_zone,
       weekdays: s.weekdays,
       effectiveFrom: s.effective_from,
@@ -924,6 +930,15 @@ export class TransportService {
     actor = { ...actor, userId: resourceId(actor.userId) };
     return this.transaction(async (client) => {
       const driverId = await this.authorize(client, actor, operation);
+      if (operation === 'getOpsReliefCandidates') {
+        if (Object.keys(query).some((k) => k !== 'vehicleId'))
+          fail(400, 'invalid_query', 'Unknown relief filter.');
+        return reliefCandidates(
+          client,
+          resourceId(params.id),
+          query.vehicleId ? resourceId(query.vehicleId) : null,
+        );
+      }
       if ((fleetReads as readonly string[]).includes(operation))
         return this.fleet.read(client, operation as FleetRead, actor, query, driverId);
       if ((gpsReads as readonly string[]).includes(operation))

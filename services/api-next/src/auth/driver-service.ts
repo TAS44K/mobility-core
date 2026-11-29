@@ -41,12 +41,15 @@ type Row = {
   email: string | null;
   license_number: string | null;
   archived_at: Date | null;
+  available_from: Date | null;
+  available_until: Date | null;
   version: number;
   created_at: Date;
   updated_at: Date;
 };
 /** A driver as ops sees it: the row plus its credential and latest credential email. */
 type OpsRow = Row & {
+  available_now: boolean | null;
   driver_code: string | null;
   credential_status: string | null;
   must_change_pin: boolean | null;
@@ -68,7 +71,12 @@ type OpsRow = Row & {
  * which only governs how long ops can re-read the response.
  */
 export const TEMPORARY_PIN_HOURS = 72;
-const OPS_DRIVER = `SELECT d.*, c.driver_code, c.status AS credential_status, c.must_change_pin,
+const OPS_DRIVER = `SELECT d.*,
+  CASE WHEN d.archived_at IS NOT NULL OR EXISTS (SELECT 1 FROM app.driver_requests r WHERE r.driver_id=d.id
+      AND r.kind='leave' AND r.status='approved' AND (now() AT TIME ZONE 'Africa/Accra')::date BETWEEN r.from_date AND r.to_date)
+      OR EXISTS (SELECT 1 FROM app.trips t WHERE t.assigned_driver_id=d.id AND t.status='active') THEN false
+    WHEN d.available_from IS NULL THEN NULL
+    ELSE now() >= d.available_from AND now() < d.available_until END AS available_now, c.driver_code, c.status AS credential_status, c.must_change_pin,
     c.temporary_pin_expires_at, c.locked_until,
     m.kind AS mail_kind, m.state AS mail_state, m.failure_code AS mail_failure, m.created_at AS mail_created_at,
     s.state AS sms_state,s.created_at AS sms_created_at,s.operation AS sms_operation,
@@ -113,6 +121,11 @@ function view(row: OpsRow) {
     phone: row.phone,
     email: row.email,
     licenseNumber: row.license_number,
+    availability:
+      row.available_from && row.available_until
+        ? { from: row.available_from.toISOString(), until: row.available_until.toISOString() }
+        : null,
+    availableNow: row.available_now,
     archived: row.archived_at !== null,
     credential: row.driver_code
       ? {
@@ -329,6 +342,14 @@ export class DriverService {
       create = op === 'createDriver';
     const target = create ? 'collection' : self ? catalogId(actor.userId) : catalogId(rawTarget);
     const body = { ...input };
+    const availability = body.availability as { from?: string; until?: string } | null | undefined;
+    if (
+      availability != null &&
+      (!Number.isFinite(Date.parse(availability.from ?? '')) ||
+        !Number.isFinite(Date.parse(availability.until ?? '')) ||
+        Date.parse(availability.until!) <= Date.parse(availability.from!))
+    )
+      fail(400, 'invalid_availability', 'Availability must end after it starts.');
     if (typeof body.userId === 'string') body.userId = catalogId(body.userId);
     if (typeof body.code === 'string') body.code = normalizeDriverCode(body.code);
     if (typeof body.email === 'string') body.email = body.email.trim();
@@ -442,13 +463,15 @@ export class DriverService {
         if (typeof body.userId === 'string') await this.linkedUser(client, body.userId);
         driver = (
           await client.query<Row>(
-            'INSERT INTO app.drivers(name,phone,email,license_number,user_id) VALUES ($1,$2,$3,$4,$5) RETURNING *',
+            'INSERT INTO app.drivers(name,phone,email,license_number,user_id,available_from,available_until) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *',
             [
               name,
               body.phone ?? null,
               body.email ?? null,
               body.licenseNumber ?? null,
               body.userId ?? null,
+              availability?.from ?? null,
+              availability?.until ?? null,
             ],
           )
         ).rows[0]!;
@@ -497,6 +520,10 @@ export class DriverService {
           if (field === 'archived') value = value ? (driver!.archived_at ?? now) : null;
           values.push(value);
           sets.push(`${column}=$${values.length}`);
+        }
+        if (body.availability !== undefined) {
+          values.push(availability?.from ?? null, availability?.until ?? null);
+          sets.push('available_from=$' + (values.length - 1), 'available_until=$' + values.length);
         }
         const oldUser = driver!.user_id,
           oldEmail = driver!.email,

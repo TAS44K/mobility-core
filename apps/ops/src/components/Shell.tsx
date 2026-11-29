@@ -98,7 +98,7 @@ export function Shell({
   useEffect(() => {
     setDirectoryOpen(false);
     if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
-  }, [location.pathname]);
+  }, [location.pathname, tripConsole]);
   useEffect(() => {
     const keydown = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {

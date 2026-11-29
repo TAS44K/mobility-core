@@ -22,7 +22,7 @@
   --board-selected: #2b2831;
   --board-action: #624e74;
 }
-.rk-command-search input {
+[data-theme] .rk-command .rk-command-search input {
   flex: 1;
   min-width: 0;
   border: 0;
@@ -30,6 +30,7 @@
   outline-offset: 2px;
   background: transparent;
   color: inherit;
+  padding: 0;
   font: inherit;
 }
 .rk-command-search input::placeholder {
@@ -291,9 +292,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin: -4px 0 10px;
+  margin: 0;
 }
-.rk-trip-heading h2 {
+.rk-shell .rk-trip-description {
   font-size: 14px;
   margin: 0;
 }
@@ -301,7 +302,7 @@
   display: grid;
   grid-template-columns: minmax(0, 410fr) minmax(0, 430fr) minmax(0, 435fr);
   gap: 12px;
-  min-height: max(470px, calc(100dvh - 280px));
+  height: max(470px, calc(100dvh - 252px - var(--rk-review-offset, 0px)));
 }
 .rk-trip-panels .stop-item > img {
   width: 16px;
@@ -387,7 +388,7 @@
     min-width: 38px;
     flex: 1;
   }
-  .rk-command-search input {
+  [data-theme] .rk-command .rk-command-search input {
     display: block;
   }
 }
@@ -722,4 +723,150 @@
   border-radius: 16px;
   text-align: center;
   text-decoration: none;
+}
+
+.rk-trip-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.rk-trip-picker select {
+  max-width: 100%;
+}
+@media (max-width: 850px) {
+  .rk-trip-panels {
+    height: auto;
+  }
+}
+
+.rk-search-empty {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  text-align: center;
+  padding: 40px;
+  border: 1px solid #c9c0d3;
+  border-radius: 22px;
+  background: #fffdf7;
+  color: #231e29;
+}
+.rk-shell .rk-search-empty h2 {
+  font-size: 24px;
+  line-height: 36px;
+}
+.rk-search-empty p {
+  font-size: 14px;
+  line-height: 22px;
+  color: #6e6478;
+}
+.rk-search-empty button {
+  width: 180px;
+  height: 42px;
+  border-radius: 22px;
+  border: 0;
+  background: #6b636e;
+  color: #fffdf7;
+}
+[data-theme='dark'] .rk-search-empty {
+  background: #1b181e;
+  border-color: #40394b;
+  color: #f4efe5;
+}
+[data-theme='dark'] .rk-search-empty p {
+  color: #b5abbd;
+}
+[data-theme='dark'] .rk-search-empty button {
+  background: #6c4387;
+}
+.rk-directory-map .rk-map-title:has(button) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  right: 82px;
+}
+.rk-directory-map .rk-map-title button {
+  pointer-events: auto;
+  border: 1px solid var(--board-border);
+  border-radius: 20px;
+  padding: 5px 14px;
+  background: var(--board-panel);
+  color: var(--board-ink);
+}
+.rk-expanded-directory-map .rk-directory-map {
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+}
+.rk-expanded-directory-map > .rk-directory-panel {
+  display: none;
+}
+@media (max-width: 850px) {
+  .rk-search-empty {
+    grid-column: 1;
+    grid-row: auto;
+    min-height: 220px;
+  }
+}
+
+.rk-relief-review {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rk-relief-review label {
+  display: grid;
+  gap: 4px;
+}
+.rk-relief-review select {
+  min-width: 0;
+  max-width: 100%;
+}
+.rk-relief-review ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.rk-relief-review li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--board-border);
+  font-size: 12px;
+}
+
+@media (min-width: 851px) {
+  .rk-workspace:has(.rk-directory-page, .rk-console-page) {
+    padding-left: 17px;
+    padding-right: 16px;
+  }
+  .rk-workspace:has(.rk-directory-page, .rk-console-page) .rk-command {
+    margin-left: -2px;
+    margin-right: -2px;
+  }
+}
+
+.rk-directory-filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.rk-directory-filters label {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+@media (min-width: 1250px) {
+  .rk-command {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, min(43.52%, 650px)) minmax(0, 0.945fr);
+  }
+  .rk-command .rk-command-actions {
+    justify-self: end;
+  }
 }
