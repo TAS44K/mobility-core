@@ -80,10 +80,10 @@ def validate(manifest):
             and not manifest["googleClientId"].startswith("431341307838-"),
             "Use the approved production Google web client.")
     render = manifest["render"]
-    require(render["apiServiceId"] != render["opsServiceId"] and
-            all(re.fullmatch(r"srv-[a-z0-9]{16,32}", render[field])
-                and render[field] not in {"srv-d8suhkn7f7vs73bigd40", "srv-daqu7obncjis73bdki4g"}
-                for field in ["apiServiceId", "opsServiceId"]), "Supply distinct production Render service IDs.")
+    require(re.fullmatch(r"srv-[a-z0-9]{16,32}", render["apiServiceId"]) and
+            render["apiServiceId"] not in {"srv-d8suhkn7f7vs73bigd40", "srv-daqu7obncjis73bdki4g"},
+            "Supply the production Render API service ID.")
+    require(manifest["opsOrigin"] == "https://ops.trotxi.com", "Use the approved Cloudflare Ops domain.")
     require(render["region"] in {"frankfurt", "oregon", "ohio", "virginia", "singapore"},
             "Select a supported Render region.")
     require(render["apiPlan"] in {"starter", "standard", "pro"}, "Choose an always-on API plan.")
@@ -177,15 +177,15 @@ def generate(manifest, destination):
     secret_names = [key for key, value in runtime.items() if value == ""]
     env_vars = [{"key": key, "value": value} for key, value in runtime.items() if value != ""]
     env_vars += [{"key": key, "sync": False} for key in secret_names]
-    ops = json.loads((ROOT / "ops/production/ops.template.json").read_text()
-                     .replace("__API_ORIGIN__", manifest["apiOrigin"])
-                     .replace("__GOOGLE_CLIENT_ID__", manifest["googleClientId"]))
+    ops = load(ROOT / "ops/production/ops.pages.template.json")
+    ops.update(apiOrigin=manifest["apiOrigin"], googleClientId=manifest["googleClientId"])
+    write("ops.pages.json", ops)
     write("render.production.json", {"services": [{
         "type": "web", "name": "trotxi-api-prod", "runtime": "docker", "branch": "main",
         "repo": "https://github.com/TROTXI/mobility-core", "dockerfilePath": "services/api-next/Dockerfile",
         "dockerContext": ".", "plan": manifest["render"]["apiPlan"], "region": manifest["render"]["region"],
         "healthCheckPath": "/readyz", "autoDeploy": False, "envVars": env_vars,
-    }, ops]})
+    }]})
     write("runtime.template.json", runtime)
     write("ops.env.public", f"VITE_API_BASE_URL={manifest['apiOrigin']}\nVITE_GOOGLE_CLIENT_ID={manifest['googleClientId']}\nVITE_OPS_BUILD=1\n")
 

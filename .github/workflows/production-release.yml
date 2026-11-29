@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       deploy:
-        description: 'Install migrations and deploy API/Ops after configuration validation'
+        description: 'Install migrations and deploy API after configuration validation'
         type: boolean
         default: false
         required: true
@@ -80,6 +80,7 @@ jobs:
         if: inputs.deploy
         env:
           RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          RELEASE_SHA: ${{ github.sha }}
         run: python3 tool/production_render_check.py --manifest "$RUNNER_TEMP/trotxi-production/manifest.json" --runtime-file "$RUNNER_TEMP/trotxi-production/runtime.json"
       - name: Install the reviewed migration inventory
         if: inputs.deploy
@@ -105,16 +106,14 @@ jobs:
         run: |
           cd services/api-next
           node --import tsx ../../tool/production_backend.mjs --manifest "$RUNNER_TEMP/trotxi-production/manifest.json" --runtime-file "$RUNNER_TEMP/trotxi-production/runtime.json" --check-database --mode "$PRODUCTION_VALIDATION_MODE"
-      - name: Deploy the approved API and Ops commit
+      - name: Deploy the approved API commit
         if: inputs.deploy
         env:
           RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
           COMMIT_ID: ${{ github.sha }}
         run: |
           api=$(python3 -c 'import json,os; print(json.load(open(os.environ["RUNNER_TEMP"]+"/trotxi-production/manifest.json"))["render"]["apiServiceId"])')
-          ops=$(python3 -c 'import json,os; print(json.load(open(os.environ["RUNNER_TEMP"]+"/trotxi-production/manifest.json"))["render"]["opsServiceId"])')
           SERVICE_ID="$api" bash .github/scripts/render-deploy.sh
-          SERVICE_ID="$ops" bash .github/scripts/render-deploy.sh
       - name: Check the deployed revision, readiness, legal pages and Ops security
         if: inputs.deploy
         env:

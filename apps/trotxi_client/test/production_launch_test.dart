@@ -31,13 +31,12 @@ void main() {
               as Map<String, dynamic>;
       template.addAll({
         'apiOrigin': 'https://api.production.trotxi.com',
-        'opsOrigin': 'https://ops.production.trotxi.com',
+        'opsOrigin': 'https://ops.trotxi.com',
         'realm': 'production-test',
         'googleClientId': '123456789012-reviewed.apps.googleusercontent.com',
       });
       template['render'].addAll({
         'apiServiceId': 'srv-${List.filled(20, 'a').join()}',
-        'opsServiceId': 'srv-${List.filled(20, 'b').join()}',
       });
       template['database'].addAll({
         'host': 'production-database.render.com',

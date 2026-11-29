@@ -29,7 +29,8 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 def request(url):
     opener = urllib.request.build_opener(NoRedirect)
     try:
-        with opener.open(url, timeout=20) as response:
+        identified_request = urllib.request.Request(url, headers={"User-Agent": "Trotxi-Production-Smoke/1.0"})
+        with opener.open(identified_request, timeout=20) as response:
             body = response.read(512_001)
             if len(body) > 512_000:
                 raise ValueError("Response too large.")
@@ -38,6 +39,24 @@ def request(url):
         if error.code == 404:
             return 404, error.headers, b""
         raise
+
+
+def check_ops(manifest, sha=None, fetch=request):
+    api, ops = manifest["apiOrigin"], manifest["opsOrigin"]
+    status, headers, body = fetch(ops + "/")
+    csp = next((value for key, value in headers.items() if key.lower() == "content-security-policy"), "")
+    expected = load(Path(__file__).resolve().parents[1] / "ops/production/ops.template.json")
+    expected_csp = next(item["value"] for item in expected["headers"] if item["name"] == "Content-Security-Policy").replace("__API_ORIGIN__", api)
+    if status != 200 or b"Trotxi Operations" not in body or csp != expected_csp:
+        raise ValueError("Ops document or production CSP check failed.")
+    status, _, body = fetch(ops + "/deployment.json")
+    deployed = json.loads(body)
+    expected = {"environment": "production", "status": "active", "projectName": "trotxi-ops-prod",
+                "apiOrigin": api, "opsOrigin": ops, "googleClientId": manifest["googleClientId"]}
+    if sha:
+        expected["commit"] = sha
+    if status != 200 or not isinstance(deployed, dict) or any(deployed.get(key) != value for key, value in expected.items()):
+        raise ValueError("Ops production configuration or revision differs from the approved release.")
 
 
 def smoke(manifest, sha, fetch=request):
@@ -64,12 +83,7 @@ def smoke(manifest, sha, fetch=request):
             published = re.search(rb'Version\s+(\d{4}-\d{2}-\d{2})', body)
             if not published or published.group(1).decode() != versions[path]:
                 raise ValueError('Published terms and app/server acceptance versions differ.')
-    status, headers, body = fetch(ops + "/")
-    csp = next((value for key, value in headers.items() if key.lower() == "content-security-policy"), "")
-    expected = load(Path(__file__).resolve().parents[1] / "ops/production/ops.template.json")
-    expected_csp = next(item["value"] for item in expected["headers"] if item["name"] == "Content-Security-Policy").replace("__API_ORIGIN__", api)
-    if status != 200 or b"Trotxi Operations" not in body or csp != expected_csp:
-        raise ValueError("Ops document or production CSP check failed.")
+    check_ops(manifest, sha, fetch)
 
 
 if __name__ == "__main__":
