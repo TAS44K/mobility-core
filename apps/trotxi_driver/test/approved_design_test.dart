@@ -28,6 +28,7 @@ import 'package:trotxi_driver/Presentations/Support/pages/incident_support_page.
 import 'package:trotxi_driver/Presentations/Work/pages/work_requests_page.dart';
 import 'package:trotxi_driver/core/api/driver_api.dart';
 import 'package:trotxi_driver/core/config/theme/app_theme.dart';
+import 'package:trotxi_driver/core/config/corridor_time.dart';
 import 'package:trotxi_driver/core/config/theme/app_colors.dart';
 import 'package:trotxi_driver/core/config/theme/app_theme_controller.dart';
 import 'package:trotxi_driver/core/state/config_controller.dart';
@@ -119,13 +120,13 @@ class _Readiness implements DeviceReadinessService {
 }
 
 class _Trips implements TripsRepository {
-  _Trips({bool active = false})
+  _Trips({bool active = false, DateTime? scheduledAt})
     : run = DriverRun(
         id: 'trip-preview',
         routeId: 'route-preview',
         routeName: 'Circle - Madina',
         vehicleRegistration: 'GT 4821-22',
-        scheduledAt: DateTime.utc(2026, 10, 12, 6, 30),
+        scheduledAt: scheduledAt ?? DateTime.utc(2026, 10, 12, 6, 30),
         status: active ? RunStatus.active : RunStatus.scheduled,
       );
   final DriverRun run;
@@ -209,7 +210,13 @@ Future<_Trips> _show(
       null,
     ),
   );
-  final trips = _Trips(active: page != 'today' && page != 'pre-trip');
+  final serviceDay = CorridorTime.todayDate();
+  final trips = _Trips(
+    active: page != 'today' && page != 'pre-trip' && page != 'schedule',
+    scheduledAt: page == 'schedule'
+        ? DateTime.utc(serviceDay.year, serviceDay.month, serviceDay.day, 6, 30)
+        : null,
+  );
   final run = RunController(trips: trips, run: trips.run);
   final today = TodayController(
     trips: trips,
@@ -418,6 +425,25 @@ void main() {
     expect(find.byTooltip('Back'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets(
+    'schedule assignment opens pre-trip review and returns to the agenda',
+    (tester) async {
+      await _show(tester, 'schedule');
+      await tester.ensureVisible(find.text('Circle - Madina'));
+      await tester.tap(find.text('Circle - Madina'));
+      await tester.pumpAndSettle();
+      expect(find.byType(RunPage), findsOneWidget);
+      expect(find.text('Start trip'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SchedulePage), findsOneWidget);
+      expect(find.text('Circle - Madina'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
 
   const output = String.fromEnvironment('DESIGN_OUTPUT');
   for (final dark in [false, true]) {
