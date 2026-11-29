@@ -528,17 +528,6 @@
 .ps-metric-profile-updates {
   --ps-art-bg: #fff1d6;
   --ps-art-border: #f2d297;
-  border-color: #db6b2e;
-}
-.ps-metric-profile-updates::before {
-  content: '';
-  position: absolute;
-  left: -1px;
-  top: 11px;
-  bottom: 11px;
-  width: 4px;
-  border-radius: 3px;
-  background: #db6b2e;
 }
 [data-theme='dark'] .ps-metric-approvals {
   --ps-art-bg: #241d2c;
