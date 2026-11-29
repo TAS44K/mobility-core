@@ -225,7 +225,7 @@
   background: var(--rk-canvas);
 }
 /* The left edge of the settings canvas carries the original organic navigation selection. */
-@media (min-width: 851px) and (min-height: 800px) {
+@media (min-width: 851px) and (min-height: 900px) {
   .rk-platform-shell::before {
     content: '';
     position: fixed;
@@ -238,6 +238,26 @@
     border: solid transparent;
     border-width: 735px 32px 32px 80px;
     border-image: var(--rk-art-canvas) 735 32 32 80 fill stretch;
+  }
+  /* Continue the same canvas edge across the rail while leaving its links above it. */
+  .rk-platform-shell .rk-rail {
+    position: relative;
+  }
+  .rk-platform-shell .rk-rail::before {
+    content: '';
+    position: absolute;
+    top: 658px;
+    left: 2px;
+    width: 76px;
+    height: 84px;
+    pointer-events: none;
+    background: var(--rk-art-canvas) 0 -660px / 1408px 994px no-repeat;
+  }
+  .rk-platform-shell .rk-rail-links {
+    position: relative;
+  }
+  .rk-platform-shell .rk-rail-link.is-active {
+    background: transparent;
   }
   .rk-platform-shell .rk-workspace {
     background: transparent;
@@ -954,7 +974,7 @@
   overflow-x: auto;
 }
 
-@media (max-height: 799px) and (min-width: 851px) {
+@media (max-height: 899px) and (min-width: 851px) {
   .rk-sidebar {
     gap: 6px;
     height: calc(100dvh - 20px);
