@@ -9,7 +9,9 @@ import {
   MessageBar,
   MessageBarBody,
 } from '@fluentui/react-components';
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+
+import { ReviewContext } from './ReviewContext';
 
 export function ActionDialog({
   open,
@@ -35,6 +37,7 @@ export function ActionDialog({
   onConfirm: () => Promise<void>;
   children: ReactNode;
 }) {
+  const readOnly = useContext(ReviewContext);
   const [working, setWorking] = useState(false);
   const submitting = useRef(false);
   const formId = useId();
@@ -106,7 +109,7 @@ export function ActionDialog({
   }, [invalid, formId]);
   const [error, setError] = useState('');
   const confirm = async () => {
-    if (submitting.current || confirmDisabled) return;
+    if (submitting.current || confirmDisabled || readOnly) return;
     const errors = validate();
     if (errors.length) {
       errors[0].field.focus();
@@ -137,6 +140,7 @@ export function ActionDialog({
           <DialogTitle>{title}</DialogTitle>
           <DialogContent>
             {description && <p className="muted">{description}</p>}
+            {readOnly && <p className="muted">Changes are disabled in the branch preview.</p>}
             {error && (
               <MessageBar intent="error">
                 <MessageBarBody>{error}</MessageBarBody>
@@ -196,7 +200,7 @@ export function ActionDialog({
             </Button>
             <Button
               appearance="primary"
-              disabled={working || confirmDisabled}
+              disabled={working || confirmDisabled || readOnly}
               style={danger ? { background: '#a12a2a' } : undefined}
               type="submit"
               form={formId}

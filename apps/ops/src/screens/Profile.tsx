@@ -34,10 +34,12 @@ export function Profile() {
           size={64}
         />
         <div className="profile-summary-identity">
-          <h2>{account?.displayName}</h2>
-          <p>{account?.email ?? 'No email on record'}</p>
+          <h2>{account?.displayName ?? 'Operator profile'}</h2>
+          <p>{account?.email ?? 'Email unavailable'}</p>
         </div>
-        <span className="profile-role">Admin</span>
+        {account && (
+          <span className="profile-role">{account.isSuperadmin ? 'Superadmin' : 'Admin'}</span>
+        )}
       </section>
 
       <div className="profile-sections">

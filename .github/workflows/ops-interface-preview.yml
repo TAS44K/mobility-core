@@ -1,0 +1,49 @@
+name: Ops interface preview
+
+on:
+  push:
+    branches: [preview/ops-ui]
+
+concurrency:
+  group: ops-interface-preview
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    name: Build and publish the review interface
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @trotxi/ops typecheck
+      - run: pnpm --filter @trotxi/ops exec vitest run --maxWorkers=2
+      - name: Build the standalone review
+        env:
+          VITE_OPS_REVIEW_REVISION: ${{ github.sha }}
+        run: pnpm --filter @trotxi/ops build:review
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ops-ui-preview-assets
+          path: published-preview
+      - name: Publish this build to the preview asset branch
+        env:
+          SOURCE_REVISION: ${{ github.sha }}
+        run: |
+          rsync -a --delete --exclude='.git' apps/ops/review/dist/ published-preview/
+          git -C published-preview config user.name 'github-actions[bot]'
+          git -C published-preview config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C published-preview add --all
+          if ! git -C published-preview diff --cached --quiet; then
+            git -C published-preview commit -m "Publish Ops preview for $SOURCE_REVISION"
+            git -C published-preview push origin HEAD:refs/heads/ops-ui-preview-assets
+          fi

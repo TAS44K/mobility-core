@@ -222,9 +222,11 @@ export function Shell({
                   >
                     {appearance === 'dark' ? 'Light appearance' : 'Dark appearance'}
                   </MenuItem>
-                  <MenuItem icon={<SignOutRegular />} onClick={() => void session.logout()}>
-                    Sign out
-                  </MenuItem>
+                  {account && (
+                    <MenuItem icon={<SignOutRegular />} onClick={() => void session.logout()}>
+                      Sign out
+                    </MenuItem>
+                  )}
                 </MenuList>
               </MenuPopover>
             </Menu>
