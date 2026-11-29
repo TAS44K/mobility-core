@@ -18,6 +18,15 @@ Dispatch awards one point for each of six recorded assignment checks. It verifie
 
 [The Figma comparison index](desktop-states.json) records 665 desktop scenario pairs across 15 workspaces. Each pair identifies one dark frame and one light frame. The index includes 65 distinct prototype handoffs and counts duplicate handoff copies once. It is an inventory of design targets. Browser comparisons and workflow checks establish implementation status separately.
 
+Every branch build measures the header and nine major panels at the 1440 × 1024 source size, with a two-pixel tolerance. Chromium also opens 15 workspace destinations in both themes at 1366 × 768, 1440 × 900, 1920 × 1080 and 2560 × 1440. Each destination must render its heading and fit the viewport horizontally.
+
+| Desktop comparison | Light frame | Dark frame | Measured regions |
+| --- | --- | --- | --- |
+| Trip Console | 1270:1829 | 1268:851 | Overview, rider manifest, current assignment |
+| Drivers | 818:558 | 750:504 | Roster, coverage map, inspector |
+| People | 3241:960 | 3241:4 | Inbox, conversation |
+| Reports | 824:570 | 769:552 | Report library |
+
 The branch preview opens the same React components as the operational app. The header shows its build and connection status. Use the account menu or Ctrl+K to find workspaces. The sign-in layout is also available at [the review sign-in screen](https://trotxi-ops-branch-preview.baccahmike.chatgpt.site/#/access).
 
 Internal conversations require an authenticated deployment with the branch API and its database migrations. The preview never opens an account or sends a message. Occupancy uses recorded boardings and capacity captured at departure for completed trips in the selected service dates. The report displays the number of measured trips. Legacy departures without recorded capacity remain unmeasured.

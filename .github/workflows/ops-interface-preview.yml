@@ -49,6 +49,14 @@ jobs:
         env:
           VITE_OPS_REVIEW_REVISION: ${{ github.sha }}
         run: pnpm --filter @trotxi/ops build:review
+      - name: Compare the desktop layouts in Chromium
+        run: |
+          if command -v google-chrome >/dev/null; then
+            export OPS_TEST_CHROME="$(command -v google-chrome)"
+          else
+            pnpm --filter @trotxi/ops exec playwright-core install --with-deps chromium
+          fi
+          pnpm --filter @trotxi/ops check:desktop
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ops-ui-preview-assets

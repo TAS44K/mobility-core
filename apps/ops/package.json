@@ -7,6 +7,7 @@
   "scripts": {
     "codegen": "openapi-typescript ../../docs/design/contracts/replacement.openapi.json -o src/generated/api.ts",
     "dev": "vite",
+    "check:desktop": "node review/check-desktop.mjs",
     "build:review": "vite build --config review/vite.config.ts",
     "build": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json && vite build",
     "typecheck": "tsc --noEmit -p tsconfig.app.json --pretty false && tsc --noEmit -p tsconfig.node.json --pretty false",
@@ -35,6 +36,7 @@
     "@vitest/coverage-v8": "5.1.1",
     "jsdom": "^31.0.1",
     "openapi-typescript": "^7.13.0",
+    "playwright-core": "1.62.1",
     "typescript": "^6.0.3",
     "vite": "8.3.8",
     "vitest": "^5.1.1"
