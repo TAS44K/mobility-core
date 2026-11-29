@@ -1,56 +1,80 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { FluentProvider } from '@fluentui/react-components';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { trotxiLight } from '../theme';
 import { Shell } from './Shell';
 
+const { isSuperadmin } = vi.hoisted(() => ({ isSuperadmin: { value: true } }));
 vi.mock('../auth/AuthContext', () => ({
   useAuth: () => ({
-    account: { displayName: 'Test Operator', avatarUrl: null, isSuperadmin: true },
+    account: { displayName: 'Test Operator', avatarUrl: null, isSuperadmin: isSuperadmin.value },
     session: { logout: vi.fn() },
   }),
 }));
 
+function renderShell() {
+  const toggleAppearance = vi.fn();
+  render(
+    <FluentProvider theme={trotxiLight} data-theme="light">
+      <MemoryRouter initialEntries={['/']}>
+        <Routes>
+          <Route element={<Shell appearance="light" toggleAppearance={toggleAppearance} />}>
+            <Route index element={<div>Home screen</div>} />
+            <Route path="payments" element={<div>Payments screen</div>} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    </FluentProvider>,
+  );
+  return toggleAppearance;
+}
+
 describe('Ops navigation', () => {
-  it('groups work without hiding payment or access pages in More', async () => {
-    const toggleAppearance = vi.fn();
-    render(
-      <FluentProvider theme={trotxiLight} data-theme="light">
-        <MemoryRouter initialEntries={['/']}>
-          <Routes>
-            <Route element={<Shell appearance="light" toggleAppearance={toggleAppearance} />}>
-              <Route index element={<div>Home screen</div>} />
-              <Route path="payments" element={<div>Payments screen</div>} />
-            </Route>
-          </Routes>
-        </MemoryRouter>
-      </FluentProvider>,
+  it('links all nine rail destinations and keeps secondary workspaces searchable', async () => {
+    isSuperadmin.value = true;
+    const toggle = renderShell();
+    const rail = screen.getByRole('navigation', { name: 'Operations' });
+    expect(within(rail).getAllByRole('link')).toHaveLength(9);
+    expect(within(rail).getByRole('link', { name: 'Drivers' })).toHaveAttribute('href', '/drivers');
+    expect(within(rail).getByRole('link', { name: 'Settings, Platform settings' })).toHaveAttribute(
+      'href',
+      '/platform',
     );
-    expect(screen.getByText('Home screen')).toBeInTheDocument();
-    const home = screen.getByRole('link', { name: 'Trotxi operations home' });
-    expect(home.querySelector('img')).toHaveAttribute('src', '/trotxi-wordmark-light.png');
-    expect(home.querySelector('img')).toHaveAttribute('alt', '');
-    expect(screen.getByRole('link', { name: 'Live operations' })).toBeInTheDocument();
-    expect(screen.queryByRole('search')).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Payments' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Team & access' })).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: 'Fleet & drivers' })).toHaveLength(1);
-    expect(screen.queryByRole('link', { name: 'Drivers' })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Account menu for Test Operator' }));
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Dark appearance' }));
-    expect(toggleAppearance).toHaveBeenCalledOnce();
-    fireEvent.click(screen.getByRole('link', { name: 'Payments' }));
+    const brand = screen.getByRole('link', { name: 'Trotxi operations home' });
+    expect(brand.querySelector('img')).toHaveAttribute('src', '/figma/platform/light/brand.svg');
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to dark appearance' }));
+    expect(toggle).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole('button', { name: 'Search settings and workspaces' }));
+    const directory = await screen.findByRole('dialog');
+    expect(within(directory).getByRole('link', { name: 'Team & access' })).toHaveAttribute(
+      'href',
+      '/team',
+    );
+    fireEvent.change(within(directory).getByRole('searchbox'), { target: { value: 'paym' } });
+    fireEvent.click(within(directory).getByRole('link', { name: 'Payments' }));
     expect(await screen.findByText('Payments screen')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Open navigation' }));
-    expect(screen.getByRole('button', { name: 'Open navigation' })).toHaveAttribute(
-      'aria-expanded',
-      'true',
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('opens the same directory from the keyboard or mobile and observes team permissions', async () => {
+    isSuperadmin.value = false;
+    renderShell();
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+    let directory = await screen.findByRole('dialog');
+    expect(
+      within(directory).queryByRole('link', { name: 'Team & access' }),
+    ).not.toBeInTheDocument();
+    expect(within(directory).getByRole('link', { name: 'Security & compliance' })).toHaveAttribute(
+      'href',
+      '/platform?section=security',
     );
-    fireEvent.click(screen.getAllByRole('button', { name: 'Close navigation' })[0]);
-    expect(screen.getByRole('button', { name: 'Open navigation' })).toHaveAttribute(
-      'aria-expanded',
-      'false',
+    fireEvent.click(within(directory).getByRole('button', { name: 'Close navigation' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open navigation' }));
+    directory = await screen.findByRole('dialog');
+    expect(within(directory).getByRole('link', { name: 'Standby & offers' })).toHaveAttribute(
+      'href',
+      '/standby',
     );
   });
 });

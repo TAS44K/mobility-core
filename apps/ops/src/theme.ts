@@ -26,6 +26,7 @@ export const trotxiBrand: BrandVariants = {
 
 export const trotxiLight: Theme = {
   ...createLightTheme(trotxiBrand),
+  fontFamilyBase: "Poppins, 'Segoe UI', sans-serif",
   colorNeutralBackground1: '#f8f7fa',
   colorNeutralBackground2: '#f0edf3',
   colorNeutralForeground1: '#17151b',
@@ -36,6 +37,7 @@ export const trotxiLight: Theme = {
 
 export const trotxiDark: Theme = {
   ...createDarkTheme(trotxiBrand),
+  fontFamilyBase: "Poppins, 'Segoe UI', sans-serif",
   colorNeutralBackground1: '#17151b',
   colorNeutralBackground2: '#201c25',
   colorNeutralForeground1: '#f7f3fa',

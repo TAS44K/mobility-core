@@ -1,14 +1,23 @@
 import { Button, Tab, TabList } from '@fluentui/react-components';
 import { PlayRegular } from '@fluentui/react-icons';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import type { components } from '../generated/api';
 import { useAuth } from '../auth/AuthContext';
-import { Empty, ErrorState, LoadingRows, Page, Panel, StatusBadge, when } from '../components/Page';
+import { Empty, ErrorState, LoadingRows, Panel, StatusBadge, when } from '../components/Page';
 import { useQuery } from '../hooks/useQuery';
 import { opsHeaders } from '../api/session';
 import { accraLocalToIso } from '../api/accra-time';
 import { ActionDialog } from '../components/ActionDialog';
-import { JobHealth } from './JobHealth';
+import { JobHealthReport, useJobHealth } from './JobHealth';
+import { PlatformSettings } from './PlatformSettings';
+import {
+  platformOverview,
+  settingsSections,
+  type PlatformTool,
+  type SettingsSectionId,
+} from './platform-sections';
+import type { Bootstrap } from './platform-facts';
 import { ReasonField } from '../components/ReasonField';
 
 type Minimum = components['schemas']['MinimumVersion'];
@@ -97,8 +106,58 @@ const jobs = [
 type Job = (typeof jobs)[number];
 
 export function Platform() {
-  const { session } = useAuth();
-  const [tab, setTab] = useState<'health' | 'versions' | 'jobs' | 'traces'>('health');
+  const { session, account } = useAuth();
+  const [params, setParams] = useSearchParams();
+  const section =
+    settingsSections.find((item) => item.id === params.get('section')) ?? platformOverview;
+  const detail =
+    section.tabs.find((item) => item.toLowerCase() === params.get('view')?.toLowerCase()) ??
+    section.tabs[0];
+  const requestedTool = params.get('tool');
+  const tab: PlatformTool =
+    requestedTool === 'versions' || requestedTool === 'jobs' || requestedTool === 'traces'
+      ? requestedTool
+      : 'health';
+  const toolsHeading = useRef<HTMLHeadingElement>(null);
+  const preserveTabFocus = useRef(false);
+  function focusTools() {
+    toolsHeading.current?.focus({ preventScroll: true });
+    toolsHeading.current?.scrollIntoView?.({ block: 'start' });
+  }
+  useEffect(() => {
+    if (preserveTabFocus.current) {
+      preserveTabFocus.current = false;
+      return;
+    }
+    if (!requestedTool) return;
+    const frame = requestAnimationFrame(focusTools);
+    return () => cancelAnimationFrame(frame);
+  }, [requestedTool]);
+  function selectSection(id: SettingsSectionId | 'overview', nextView?: string) {
+    const next = new URLSearchParams();
+    if (id !== 'overview') next.set('section', id);
+    if (nextView) next.set('view', nextView.toLowerCase());
+    setParams(next, { preventScrollReset: true });
+  }
+  function openTool(value: PlatformTool, focusHeading = true) {
+    if (requestedTool === value) {
+      if (focusHeading) focusTools();
+      return;
+    }
+    preserveTabFocus.current = !focusHeading;
+    const next = new URLSearchParams(params);
+    next.set('tool', value);
+    setParams(next, { preventScrollReset: true });
+  }
+  const healthQuery = useJobHealth();
+  const bootstrap = useQuery<Bootstrap>(
+    async (signal) => {
+      const response = await session.client.GET('/bootstrap', { signal });
+      if (response.error) throw new Error(response.error.error.message);
+      return response.data;
+    },
+    [session],
+  );
   const [minimum, setMinimum] = useState<Minimum | null>(null);
   const [minimumBuild, setMinimumBuild] = useState(1);
   const [storeUrl, setStoreUrl] = useState('');
@@ -116,74 +175,87 @@ export function Platform() {
     tab === 'versions',
   );
   return (
-    <Page
-      title="Platform controls"
-      description="Check automatic jobs, manage releases and review GPS evidence holds. Your passkeys are in My profile."
-    >
-      <TabList
-        selectedValue={tab}
-        onTabSelect={(_, data) => setTab(data.value as typeof tab)}
-        style={{ marginBottom: 18 }}
-      >
-        <Tab value="health">System health</Tab>
-        <Tab value="versions">Minimum versions</Tab>
-        <Tab value="jobs">Manual jobs</Tab>
-        <Tab value="traces">Trace holds</Tab>
-      </TabList>
-      {tab === 'versions' && query.error && (
-        <ErrorState message={query.error} retry={query.retry} />
-      )}
-      {tab === 'health' && <JobHealth />}
-      {tab === 'versions' && (
-        <Panel title="Supported app builds">
-          {query.loading ? (
-            <LoadingRows />
-          ) : !query.data?.length ? (
-            <Empty />
-          ) : (
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>App</th>
-                  <th>Platform</th>
-                  <th>Minimum build</th>
-                  <th>API</th>
-                  <th>State</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {query.data.map((row) => (
-                  <tr key={`${row.app}-${row.platform}`}>
-                    <td>{row.app}</td>
-                    <td>{row.platform}</td>
-                    <td>{row.minSupportedBuild}</td>
-                    <td>v{row.apiMajor}</td>
-                    <td>
-                      <StatusBadge value="enforced" />
-                    </td>
-                    <td>
-                      <Button
-                        appearance="subtle"
-                        onClick={() => {
-                          setReason('');
-                          setMinimum(row);
-                          setMinimumBuild(row.minSupportedBuild);
-                          setStoreUrl(row.storeUrl);
-                        }}
-                      >
-                        Edit
-                      </Button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </Panel>
-      )}
-      {tab === 'jobs' && <MaintenanceJobs session={session} />}
-      {tab === 'traces' && <TraceHolds />}
+    <main className="ps-page" aria-label="Platform settings">
+      <PlatformSettings
+        section={section}
+        detail={detail}
+        select={selectSection}
+        openTool={openTool}
+        healthQuery={healthQuery}
+        bootstrap={bootstrap.error ? null : bootstrap.data}
+        bootstrapError={bootstrap.error}
+        account={account}
+      />
+      <section className="ps-tools" aria-labelledby="platform-tools">
+        <h2 id="platform-tools" ref={toolsHeading} tabIndex={-1}>
+          Operator tools
+        </h2>
+        <TabList
+          aria-label="Operator tools"
+          selectedValue={tab}
+          onTabSelect={(_, data) => openTool(data.value as PlatformTool, false)}
+        >
+          <Tab value="health">System health</Tab>
+          <Tab value="versions">Minimum versions</Tab>
+          <Tab value="jobs">Manual jobs</Tab>
+          <Tab value="traces">Trace holds</Tab>
+        </TabList>
+        {tab === 'health' && <JobHealthReport query={healthQuery} />}
+        {tab === 'versions' && (
+          <Panel title="Supported app builds">
+            {query.error ? (
+              <ErrorState message={query.error} retry={query.retry} />
+            ) : query.loading ? (
+              <LoadingRows />
+            ) : !query.data?.length ? (
+              <Empty />
+            ) : (
+              <div className="table-scroll">
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>App</th>
+                      <th>Platform</th>
+                      <th>Minimum build</th>
+                      <th>API</th>
+                      <th>State</th>
+                      <th />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {query.data.map((row) => (
+                      <tr key={`${row.app}-${row.platform}`}>
+                        <td>{row.app}</td>
+                        <td>{row.platform}</td>
+                        <td>{row.minSupportedBuild}</td>
+                        <td>v{row.apiMajor}</td>
+                        <td>
+                          <StatusBadge value="enforced" />
+                        </td>
+                        <td>
+                          <Button
+                            appearance="subtle"
+                            onClick={() => {
+                              setReason('');
+                              setMinimum(row);
+                              setMinimumBuild(row.minSupportedBuild);
+                              setStoreUrl(row.storeUrl);
+                            }}
+                          >
+                            Edit
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </Panel>
+        )}
+        {tab === 'jobs' && <MaintenanceJobs session={session} />}
+        {tab === 'traces' && <TraceHolds />}
+      </section>
       <ActionDialog
         open={Boolean(minimum)}
         title="Update minimum supported build"
@@ -227,7 +299,7 @@ export function Platform() {
         </label>
         <ReasonField value={reason} onChange={setReason} />
       </ActionDialog>
-    </Page>
+    </main>
   );
 }
 
@@ -461,47 +533,51 @@ function TraceHolds() {
         title="GPS evidence holds"
         action={<Button onClick={() => setCreating(true)}>Create hold</Button>}
       >
-        {query.loading ? (
+        {query.error ? (
+          <ErrorState message={query.error} retry={query.retry} />
+        ) : query.loading ? (
           <LoadingRows />
         ) : !query.data?.length ? (
           <Empty>No GPS evidence is currently held.</Empty>
         ) : (
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Incident</th>
-                <th>Trip</th>
-                <th>Evidence window</th>
-                <th>Review</th>
-                <th>State</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {query.data.map((row) => (
-                <tr key={row.id}>
-                  <td className="mono">{row.incidentId.slice(0, 8)}</td>
-                  <td className="mono">{row.tripId.slice(0, 8)}</td>
-                  <td>
-                    {when(row.receivedFrom)} – {when(row.receivedTo)}
-                  </td>
-                  <td>{when(row.reviewAt)}</td>
-                  <td>
-                    <StatusBadge value={row.state} />
-                  </td>
-                  <td>
-                    <Button
-                      appearance="subtle"
-                      disabled={row.state !== 'active'}
-                      onClick={() => setReleasing(row)}
-                    >
-                      Release
-                    </Button>
-                  </td>
+          <div className="table-scroll">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Incident</th>
+                  <th>Trip</th>
+                  <th>Evidence window</th>
+                  <th>Review</th>
+                  <th>State</th>
+                  <th />
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {query.data.map((row) => (
+                  <tr key={row.id}>
+                    <td className="mono">{row.incidentId.slice(0, 8)}</td>
+                    <td className="mono">{row.tripId.slice(0, 8)}</td>
+                    <td>
+                      {when(row.receivedFrom)} – {when(row.receivedTo)}
+                    </td>
+                    <td>{when(row.reviewAt)}</td>
+                    <td>
+                      <StatusBadge value={row.state} />
+                    </td>
+                    <td>
+                      <Button
+                        appearance="subtle"
+                        disabled={row.state !== 'active'}
+                        onClick={() => setReleasing(row)}
+                      >
+                        Release
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </Panel>
       <ActionDialog
