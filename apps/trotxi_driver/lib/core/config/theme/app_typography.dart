@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 
 /// The driver type scale.
 ///
-/// Shares the commuter app's bundled Inter family. One difference:
+/// Uses the Poppins family specified in the driver Figma file.
 /// [runTitle] and [counter] exist because the active-trip frames lean on two
 /// numbers a driver reads at a glance while moving — seats boarded against
 /// capacity, and stop N of M. Those are not body text and should not inherit
 /// body's line height.
 abstract final class AppTypography {
-  static const String fontFamily = 'Inter';
+  static const String fontFamily = 'Poppins';
 
   static const heading1 = TextStyle(
     fontFamily: fontFamily,

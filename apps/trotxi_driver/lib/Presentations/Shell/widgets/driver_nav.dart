@@ -76,8 +76,15 @@ class DriverNav extends StatelessWidget {
               // navigation). White with no border was the earlier build's guess and
               // left the bar floating with no edge against a near-white page.
               color: colors.surface,
-              borderRadius: AppRadii.circular(AppRadii.navBar),
+              borderRadius: AppRadii.circular(40),
               border: Border.all(color: colors.border),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: .08),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
+                ),
+              ],
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -102,7 +109,7 @@ class DriverNav extends StatelessWidget {
                 ),
                 _Item(
                   tab: DriverTab.scan,
-                  icon: Icons.qr_code_scanner,
+                  icon: Icons.qr_code_scanner_rounded,
                   label: 'Scan',
                   current: current,
                   onSelect: onSelect,
@@ -111,7 +118,7 @@ class DriverNav extends StatelessWidget {
                 ),
                 _Item(
                   tab: DriverTab.manifest,
-                  icon: Icons.list_alt_outlined,
+                  icon: Icons.format_list_bulleted_rounded,
                   label: 'Manifest',
                   current: current,
                   onSelect: onSelect,
@@ -120,8 +127,8 @@ class DriverNav extends StatelessWidget {
                 ),
                 _Item(
                   tab: DriverTab.me,
-                  icon: Icons.person_outline,
-                  label: 'Profile',
+                  icon: Icons.person_rounded,
+                  label: 'Me',
                   current: current,
                   onSelect: onSelect,
                   colors: colors,
@@ -190,7 +197,7 @@ class _Item extends StatelessWidget {
                 Stack(
                   clipBehavior: Clip.none,
                   children: [
-                    Icon(icon, size: 22, color: tone),
+                    Icon(icon, size: 20, color: tone),
                     if (alert && enabled)
                       Positioned(
                         right: -4,
@@ -209,7 +216,10 @@ class _Item extends StatelessWidget {
                 const SizedBox(height: AppSpacing.space4),
                 Text(
                   label,
-                  style: AppTypography.caption.copyWith(color: tone),
+                  style: AppTypography.caption.copyWith(
+                    color: tone,
+                    fontSize: 10,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),

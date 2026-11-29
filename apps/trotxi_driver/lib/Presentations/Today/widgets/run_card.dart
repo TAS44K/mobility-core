@@ -21,6 +21,7 @@ class RunCard extends StatelessWidget {
     this.primaryLabel,
     this.isBusy = false,
     this.onTap,
+    this.driverName,
   });
 
   final DriverRun run;
@@ -29,6 +30,7 @@ class RunCard extends StatelessWidget {
   final String? primaryLabel;
   final bool isBusy;
   final VoidCallback? onTap;
+  final String? driverName;
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +58,44 @@ class RunCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (!run.isFinished) ...[
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colors.page,
+                      borderRadius: BorderRadius.circular(28),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'LATER TODAY',
+                          style: AppTypography.chipLabel.copyWith(
+                            color: colors.textPrimary,
+                            fontSize: 10,
+                          ),
+                        ),
+                        if (driverName != null ||
+                            run.vehicleRegistration != null)
+                          Text(
+                            [
+                              driverName,
+                              run.vehicleRegistration,
+                            ].whereType<String>().join(' · '),
+                            style: AppTypography.bodySmall.copyWith(
+                              color: colors.textSecondary,
+                              fontSize: 11,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -86,6 +126,31 @@ class RunCard extends StatelessWidget {
                         : 'Cancelled',
                     style: AppTypography.caption.copyWith(
                       color: colors.textSecondary,
+                    ),
+                  ),
+                ],
+                if (!run.isFinished && onTap != null) ...[
+                  const SizedBox(height: 14),
+                  Text(
+                    run.vehicleId == null
+                        ? 'Scheduled · vehicle pending'
+                        : 'Scheduled · vehicle assigned',
+                    style: AppTypography.bodySmall.copyWith(
+                      color: colors.textSecondary,
+                      fontSize: 12,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: onTap,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: colors.surfaceStrong,
+                        foregroundColor: colors.textPrimary,
+                        shape: const StadiumBorder(),
+                      ),
+                      child: const Text('Details'),
                     ),
                   ),
                 ],

@@ -3,6 +3,7 @@
 // not actually change between themes.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trotxi_driver/core/config/theme/app_colors.dart';
 import 'package:trotxi_driver/core/config/theme/app_theme.dart';
@@ -10,6 +11,14 @@ import 'package:trotxi_driver/core/config/theme/app_theme_controller.dart';
 
 void main() {
   group('AppTheme', () {
+    testWidgets('every Poppins face is available from the app bundle', (
+      tester,
+    ) async {
+      for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+        final bytes = await rootBundle.load('assets/fonts/Poppins-$weight.ttf');
+        expect(bytes.lengthInBytes, greaterThan(0));
+      }
+    });
     test('both themes carry the AppColors extension', () {
       // Without this a `context.driverColors` call site throws a null assertion
       // at runtime rather than failing to compile.
@@ -36,7 +45,7 @@ void main() {
       expect(AppTheme.darkTheme.scaffoldBackgroundColor, AppColors.dark.page);
     });
 
-    test('all Material text roles use the commuter app Inter family', () {
+    test('all Material text roles use the driver design Poppins family', () {
       for (final theme in [AppTheme.lightTheme, AppTheme.darkTheme]) {
         for (final text in [theme.textTheme, theme.primaryTextTheme]) {
           for (final style in [
@@ -56,7 +65,7 @@ void main() {
             text.labelMedium,
             text.labelSmall,
           ]) {
-            expect(style?.fontFamily, 'Inter');
+            expect(style?.fontFamily, 'Poppins');
           }
         }
       }
@@ -66,7 +75,7 @@ void main() {
       for (final theme in [AppTheme.lightTheme, AppTheme.darkTheme]) {
         final colors = theme.extension<AppColors>()!;
         expect(theme.dialogTheme.backgroundColor, colors.surface);
-        expect(theme.dialogTheme.titleTextStyle?.fontFamily, 'Inter');
+        expect(theme.dialogTheme.titleTextStyle?.fontFamily, 'Poppins');
         expect(theme.bottomSheetTheme.backgroundColor, colors.surface);
         expect(
           theme.listTileTheme.subtitleTextStyle?.color,

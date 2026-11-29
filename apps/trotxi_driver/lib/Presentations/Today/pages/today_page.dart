@@ -13,6 +13,8 @@ import 'package:trotxi_driver/core/state/loadable.dart';
 import 'package:trotxi_driver/core/state/run_controller.dart';
 import 'package:trotxi_driver/core/state/today_controller.dart';
 import 'package:trotxi_driver/core/state/driver_notifications.dart';
+import 'package:trotxi_driver/core/state/session_controller.dart';
+import 'package:trotxi_driver/Presentations/Today/widgets/location_status.dart';
 import 'package:trotxi_driver/data/trips_repository.dart';
 
 /// Today (prototype frames 14 to 18).
@@ -127,14 +129,18 @@ class _TodayPageState extends State<TodayPage> {
     ].length;
 
     return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.space24,
+        horizontal: AppSpacing.space16,
         vertical: AppSpacing.space8,
       ),
       children: [
         Text(
           'Today',
-          style: AppTypography.heading1.copyWith(color: colors.textPrimary),
+          style: AppTypography.heading2.copyWith(
+            color: colors.textPrimary,
+            fontWeight: FontWeight.w700,
+          ),
         ),
         const SizedBox(height: AppSpacing.space4),
         Text(
@@ -145,8 +151,15 @@ class _TodayPageState extends State<TodayPage> {
           // The corridor's day, not the device's. The board below is fetched
           // for the corridor day, and labelling it with a local date that has
           // not rolled over yet would date a driver's runs to yesterday.
-          '${_longDate(CorridorTime.todayDate())} · ${assigned == 1 ? '1 trip' : '$assigned trips'} assigned',
-          style: AppTypography.body.copyWith(color: colors.textSecondary),
+          '${_longDate(CorridorTime.todayDate())} · ${assigned == 0
+              ? 'no trips'
+              : assigned == 1
+              ? '1 trip'
+              : '$assigned trips'} assigned',
+          style: AppTypography.bodySmall.copyWith(
+            color: colors.textSecondary,
+            fontSize: 12,
+          ),
         ),
         const SizedBox(height: AppSpacing.space16),
         if (board is Failure<TodayBoard>) ...[
@@ -154,14 +167,7 @@ class _TodayPageState extends State<TodayPage> {
           const SizedBox(height: AppSpacing.space16),
         ],
         if (data.isEmpty)
-          _ScrollableMessage(
-            title: 'No trips assigned yet',
-            detail:
-                'Your trips will appear here when Operations assigns them. '
-                'Pull down to refresh.',
-            colors: colors,
-            embedded: true,
-          )
+          const _NoAssignmentCard()
         else if (data.isDayDone)
           _DayDone(completed: data.completed.length, colors: colors)
         else ...[
@@ -172,6 +178,10 @@ class _TodayPageState extends State<TodayPage> {
             NextRunCard(
               run: (data.active ?? data.next)!,
               headline: data.headline,
+              driverName: context
+                  .watch<SessionController?>()
+                  ?.session
+                  ?.fullName,
               isBusy: controller.busyRunId == (data.active ?? data.next)!.id,
               // Starting belongs to pre-trip, including required location
               // checks and the publisher. Do not bypass it from the Today card.
@@ -184,7 +194,14 @@ class _TodayPageState extends State<TodayPage> {
             _SectionLabel(text: 'Later today', colors: colors),
             const SizedBox(height: AppSpacing.space8),
             for (final run in data.later) ...[
-              RunCard(run: run, onTap: () => _openRun(context, run)),
+              RunCard(
+                run: run,
+                driverName: context
+                    .watch<SessionController?>()
+                    ?.session
+                    ?.fullName,
+                onTap: () => _openRun(context, run),
+              ),
               const SizedBox(height: AppSpacing.space8),
             ],
             const SizedBox(height: AppSpacing.space16),
@@ -198,7 +215,74 @@ class _TodayPageState extends State<TodayPage> {
             ],
           ],
         ],
+        const SizedBox(height: 20),
+        TodayLocationStatus(activeRun: data.active),
+        const SizedBox(height: 12),
       ],
+    );
+  }
+}
+
+class _NoAssignmentCard extends StatelessWidget {
+  const _NoAssignmentCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.driverColors;
+    return Container(
+      margin: const EdgeInsets.only(top: 16),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        border: Border.all(color: colors.border),
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Align(
+            alignment: Alignment.centerRight,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
+              decoration: BoxDecoration(
+                color: colors.surfaceStrong,
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: Text(
+                'AVAILABLE',
+                style: AppTypography.chipLabel.copyWith(
+                  color: colors.textPrimary,
+                  fontSize: 10,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
+          Text(
+            'No trips assigned yet',
+            style: AppTypography.heading3.copyWith(
+              color: colors.textPrimary,
+              fontSize: 22,
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            'New assignments will appear here when Ops schedules your next run.',
+            style: AppTypography.bodySmall.copyWith(
+              color: colors.textSecondary,
+              fontSize: 12,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'Check your schedule or pull down to refresh.',
+            style: AppTypography.bodySmall.copyWith(
+              color: colors.textMuted,
+              fontSize: 12,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -294,13 +378,11 @@ class _ScrollableMessage extends StatelessWidget {
     required this.title,
     required this.detail,
     required this.colors,
-    this.embedded = false,
   });
 
   final String title;
   final String detail;
   final AppColors colors;
-  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
@@ -326,7 +408,6 @@ class _ScrollableMessage extends StatelessWidget {
       ),
     );
 
-    if (embedded) return content;
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       children: [content],

@@ -6,6 +6,8 @@ import 'package:trotxi_driver/core/config/theme/app_spacing.dart';
 import 'package:trotxi_driver/core/config/theme/app_theme_controller.dart';
 import 'package:trotxi_driver/core/config/theme/app_typography.dart';
 import 'package:trotxi_driver/core/state/session_controller.dart';
+import 'package:trotxi_driver/core/state/driver_notifications.dart';
+import 'package:trotxi_driver/Presentations/Notifications/pages/notifications_page.dart';
 
 /// The persistent identity bar (every phone frame in the file carries it).
 ///
@@ -29,21 +31,23 @@ class DriverHeader extends StatelessWidget {
     final name =
         context.watch<SessionController>().session?.fullName ?? 'Driver';
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final alerts = context.watch<DriverNotifications?>();
 
     return Container(
       margin: const EdgeInsets.fromLTRB(
-        AppSpacing.space24,
+        AppSpacing.space16,
         AppSpacing.space8,
-        AppSpacing.space24,
-        AppSpacing.space8,
+        AppSpacing.space16,
+        AppSpacing.space12,
       ),
       padding: const EdgeInsets.symmetric(
-        horizontal: 0,
-        vertical: AppSpacing.space8,
+        horizontal: AppSpacing.space12,
+        vertical: AppSpacing.space12,
       ),
       decoration: BoxDecoration(
         color: colors.page,
         borderRadius: AppRadii.circular(AppRadii.lg),
+        border: Border.all(color: colors.border),
       ),
       child: Row(
         children: [
@@ -67,12 +71,29 @@ class DriverHeader extends StatelessWidget {
                       : '$vehicleRegistration · Driver',
                   style: AppTypography.bodySmall.copyWith(
                     color: colors.textSecondary,
+                    fontSize: 11,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
           ),
+          _CircleButton(
+            colors: colors,
+            icon: Icons.notifications_none_rounded,
+            semanticLabel:
+                'Notifications${alerts == null || alerts.unreadCount == 0 ? '' : ', ${alerts.unreadCount} unread'}',
+            unread: (alerts?.unreadCount ?? 0) > 0,
+            outlined: true,
+            onTap: alerts == null
+                ? null
+                : () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const DriverNotificationsPage(),
+                    ),
+                  ),
+          ),
+          const SizedBox(width: AppSpacing.space4),
           _CircleButton(
             colors: colors,
             // The icon shows what tapping SWITCHES TO, which is the convention
@@ -97,18 +118,23 @@ class _CircleButton extends StatelessWidget {
     required this.icon,
     required this.onTap,
     required this.semanticLabel,
+    this.unread = false,
+    this.outlined = false,
   });
 
   final AppColors colors;
   final IconData icon;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final String semanticLabel;
+  final bool unread;
+  final bool outlined;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
       label: semanticLabel,
+      enabled: onTap != null,
       child: InkWell(
         onTap: onTap,
         customBorder: const CircleBorder(),
@@ -120,7 +146,34 @@ class _CircleButton extends StatelessWidget {
             color: colors.surfaceSelected,
             shape: BoxShape.circle,
           ),
-          child: Icon(icon, size: 20, color: colors.textSecondary),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: outlined ? Border.all(color: colors.border) : null,
+                ),
+                child: Icon(icon, size: 20, color: colors.textPrimary),
+              ),
+              if (unread)
+                Positioned(
+                  right: 3,
+                  top: 2,
+                  child: Container(
+                    width: 6,
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: colors.info,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

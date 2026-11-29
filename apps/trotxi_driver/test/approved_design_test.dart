@@ -123,7 +123,7 @@ class _Trips implements TripsRepository {
     : run = DriverRun(
         id: 'trip-preview',
         routeId: 'route-preview',
-        routeName: 'Circle → Madina',
+        routeName: 'Circle - Madina',
         vehicleRegistration: 'GT 4821-22',
         scheduledAt: DateTime.utc(2026, 10, 12, 6, 30),
         status: active ? RunStatus.active : RunStatus.scheduled,
@@ -322,6 +322,14 @@ Future<_Trips> _show(
   return trips;
 }
 
+Future<void> _loadPreviewFonts() async {
+  final fonts = FontLoader('Poppins');
+  for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+    fonts.addFont(rootBundle.load('assets/fonts/Poppins-$weight.ttf'));
+  }
+  await fonts.load();
+}
+
 void main() {
   testWidgets('next trip uses singular rider and stop labels', (tester) async {
     await tester.pumpWidget(
@@ -341,7 +349,8 @@ void main() {
         ),
       ),
     );
-    expect(find.text('1 confirmed rider · 1 stop'), findsOneWidget);
+    expect(find.text('1 rider'), findsOneWidget);
+    expect(find.text('1 stop · 1 booked'), findsOneWidget);
   });
   const pages = [
     'readiness',
@@ -416,9 +425,7 @@ void main() {
       tester,
     ) async {
       if (output.isNotEmpty) {
-        await (FontLoader(
-          'Inter',
-        )..addFont(rootBundle.load('assets/fonts/Inter.ttf'))).load();
+        await _loadPreviewFonts();
         await (FontLoader(
           'MaterialIcons',
         )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
@@ -454,9 +461,7 @@ void main() {
     for (final dark in [false, true]) {
       for (final page in pages) {
         testWidgets('render $page dark=$dark', (tester) async {
-          await (FontLoader(
-            'Inter',
-          )..addFont(rootBundle.load('assets/fonts/Inter.ttf'))).load();
+          await _loadPreviewFonts();
           await (FontLoader('MaterialIcons')
                 ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf')))
               .load();
