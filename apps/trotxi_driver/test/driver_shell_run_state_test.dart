@@ -53,7 +53,7 @@ class _Maps implements RouteMapRepository {
 
 class _Trips implements TripsRepository {
   int reads = 0;
-  DriverRun run = DriverRun(
+  final DriverRun run = DriverRun(
     id: 'trip-1',
     routeId: 'route-1',
     routeName: 'Circle → Madina',
@@ -86,14 +86,15 @@ class _Trips implements TripsRepository {
 
   @override
   Future<DriverRun> start(String runId) async {
-    run = DriverRun(
+    // The roster deliberately lags the accepted transition. Timer jitter must
+    // not decide whether this regression actually exercises a stale roster.
+    return DriverRun(
       id: run.id,
       routeId: run.routeId,
       routeName: run.routeName,
       scheduledAt: run.scheduledAt,
       status: RunStatus.active,
     );
-    return run;
   }
 
   @override

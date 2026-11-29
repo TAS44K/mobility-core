@@ -136,8 +136,8 @@ void main() {
         testWidgets('render $page ${dark ? 'dark' : 'light'}', (tester) async {
           final fixture = Fixture();
           addTearDown(fixture.api.dispose);
-          final loader = FontLoader('Inter')
-            ..addFont(rootBundle.load('assets/fonts/Inter.ttf'));
+          final loader = FontLoader('Poppins')
+            ..addFont(rootBundle.load('assets/fonts/Poppins-Regular.ttf'));
           await loader.load();
           final icons = FontLoader('MaterialIcons')
             ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));

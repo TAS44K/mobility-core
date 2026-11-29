@@ -32,10 +32,14 @@ class TripDetailsPage extends StatefulWidget {
     super.key,
     required this.client,
     required this.reservationId,
+    this.onReservationChanged,
+    this.initialReservation,
   });
 
   final CommuterApi client;
   final String reservationId;
+  final ValueChanged<Reservation>? onReservationChanged;
+  final Reservation? initialReservation;
 
   @override
   State<TripDetailsPage> createState() => _TripDetailsPageState();
@@ -45,11 +49,29 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
   ReservationDetail? _detail;
   bool _loading = true;
   Object? _error;
+  late Reservation? _lastReported = widget.initialReservation;
 
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  void _report(Reservation reservation) {
+    final previous = _lastReported;
+    _lastReported = reservation;
+    final changed =
+        previous != null &&
+        (previous.version != reservation.version ||
+            previous.status != reservation.status ||
+            (previous.journeyConfirmed ?? false) !=
+                (reservation.journeyConfirmed ?? false) ||
+            previous.tripId != reservation.tripId ||
+            previous.tripStatus != null &&
+                previous.tripStatus != reservation.tripStatus);
+    if (changed) {
+      widget.onReservationChanged?.call(reservation);
+    }
   }
 
   Future<void> _load() async {
@@ -62,6 +84,7 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
         widget.reservationId,
       );
       if (!mounted) return;
+      _report(detail.reservation);
       setState(() {
         _detail = detail;
         _loading = false;
@@ -532,15 +555,17 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
         const SizedBox(height: 24),
         FilledButton(
           onPressed: () async {
-            await Navigator.of(context).push(
-              MaterialPageRoute<void>(
+            final result = await Navigator.of(context).push<Reservation>(
+              MaterialPageRoute<Reservation>(
                 builder: (_) => ConfirmRidePage(
                   client: widget.client,
                   reservationId: detail.reservation.id,
                 ),
               ),
             );
-            if (mounted) await _load();
+            if (!mounted) return;
+            if (result != null) _report(result);
+            await _load();
           },
           child: const Text('Review and confirm ride'),
         ),

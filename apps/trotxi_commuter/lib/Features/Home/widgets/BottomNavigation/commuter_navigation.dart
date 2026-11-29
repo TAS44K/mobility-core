@@ -112,7 +112,7 @@ class CommuterNavigation extends StatelessWidget {
                                                 textAlign: TextAlign.center,
                                                 style: AppTypography.caption
                                                     .copyWith(
-                                                      fontSize: 11,
+                                                      fontSize: 10,
                                                       height: 1.2,
                                                       color: ink,
                                                       fontWeight: active

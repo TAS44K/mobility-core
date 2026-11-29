@@ -14,7 +14,6 @@ import 'package:trotxi_commuter/core/config/theme/app_theme_controller.dart';
 import 'package:trotxi_commuter/core/config/theme/app_typography.dart';
 import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:trotxi_client/mobile_build_config.dart';
 import 'notifications_inbox_page.dart';
 
 class ProfileTab extends StatefulWidget {
@@ -71,46 +70,6 @@ class _ProfileTabState extends State<ProfileTab> {
         _loading = false;
       });
       debugPrint('Profile fetch error: ${e.runtimeType}');
-    }
-  }
-
-  Future<void> _confirmSignOut(BuildContext context) async {
-    final generation = widget.client.sessionGeneration;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Sign Out'),
-        content: const Text('Are you sure you want to sign out?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Sign Out'),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed == true &&
-        mounted &&
-        generation == widget.client.sessionGeneration) {
-      await _signOut();
-    }
-  }
-
-  Future<void> _signOut() async {
-    try {
-      await widget.client.signOut();
-    } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not clear this device’s session. Please retry.'),
-        ),
-      );
     }
   }
 
@@ -190,88 +149,99 @@ class _ProfileTabState extends State<ProfileTab> {
                       avatarUrl: _user?.avatarUrl,
                       onEdit: _openPersonalInfo,
                     ),
-                  const SizedBox(height: 28),
-                  AppSettingsGroup(
-                    children: [
-                      AppSettingsRow(
-                        icon: Icons.person_outline_rounded,
-                        title: 'Personal information',
-                        subtitle: 'Your name and photo',
-                        onTap: _user == null ? null : _openPersonalInfo,
-                      ),
-                      AppSettingsRow(
-                        icon: Icons.route_outlined,
-                        title: 'My commute',
-                        subtitle: 'Route, stops and travel preferences',
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                CommutePreferencesPage(client: widget.client),
-                          ),
-                        ),
-                      ),
-                      AppSettingsRow(
-                        icon: Icons.notifications_outlined,
-                        title: 'Notifications',
-                        subtitle: 'Ride alerts and updates',
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                ProfileNotificationsPage(client: widget.client),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  AppSettingsGroup(
-                    children: [
-                      AppSettingsRow(
-                        icon: Icons.shield_outlined,
-                        title: 'Security & sign-in',
-                        subtitle: 'Password, email and devices',
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                ProfileSecurityPage(client: widget.client),
-                          ),
-                        ),
-                      ),
-                      AppSettingsRow(
-                        icon: Icons.phone_outlined,
-                        title: 'Phone number',
-                        subtitle: 'Manage your sign-in number',
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                PhoneVerificationPage(client: widget.client),
-                          ),
-                        ),
-                      ),
-                      AppSettingsRow(
-                        icon: Icons.brightness_6_outlined,
-                        title: 'Appearance',
-                        subtitle: 'Light, dark or device settings',
-                        onTap: () => _showAppearanceSheet(context),
-                      ),
-                      AppSettingsRow(
-                        icon: Icons.help_outline_rounded,
-                        title: 'Help & support',
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                HelpSupportPage(client: widget.client),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
                   const SizedBox(height: 24),
-                  _SignOutButton(onPressed: () => _confirmSignOut(context)),
-                  const SizedBox(height: 16),
+                  Text(
+                    'Account',
+                    style: AppTypography.label.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  _settingsRows([
+                    AppSettingsRow(
+                      icon: Icons.person_outline_rounded,
+                      title: 'Personal information',
+                      subtitle: 'Your name and photo',
+                      onTap: _user == null ? null : _openPersonalInfo,
+                    ),
+                    AppSettingsRow(
+                      icon: Icons.phone_outlined,
+                      title: 'Phone number',
+                      subtitle: 'Manage your verified sign-in number',
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              PhoneVerificationPage(client: widget.client),
+                        ),
+                      ),
+                    ),
+                    AppSettingsRow(
+                      icon: Icons.route_outlined,
+                      title: 'My commute',
+                      subtitle: 'Route, stops and travel preferences',
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              CommutePreferencesPage(client: widget.client),
+                        ),
+                      ),
+                    ),
+                    AppSettingsRow(
+                      icon: Icons.notifications_outlined,
+                      title: 'Notifications',
+                      subtitle: 'Ride alerts and updates',
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              ProfileNotificationsPage(client: widget.client),
+                        ),
+                      ),
+                    ),
+                    AppSettingsRow(
+                      icon: Icons.brightness_6_outlined,
+                      title: 'Appearance',
+                      subtitle: 'Light, dark or device settings',
+                      onTap: () => _showAppearanceSheet(context),
+                    ),
+                  ]),
+                  const SizedBox(height: 20),
+                  Text(
+                    'Support & security',
+                    style: AppTypography.label.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  _settingsRows([
+                    AppSettingsRow(
+                      icon: Icons.shield_outlined,
+                      title: 'Security & sign-in',
+                      subtitle: 'Password, email and signed-in devices',
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              ProfileSecurityPage(client: widget.client),
+                        ),
+                      ),
+                    ),
+                    AppSettingsRow(
+                      icon: Icons.help_outline_rounded,
+                      title: 'Help & support',
+                      subtitle: 'Contact Trotxi and read our policies',
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              HelpSupportPage(client: widget.client),
+                        ),
+                      ),
+                    ),
+                  ]),
+                  const SizedBox(height: 24),
                   Center(
                     child: Text(
-                      '${_version == null ? 'Trotxi' : 'Version $_version'}\nTrotxi · Commuter · ${MobileBuildConfig.fromEnvironment.environment}',
+                      _version == null
+                          ? 'Trotxi'
+                          : 'Trotxi · Version $_version',
                       textAlign: TextAlign.center,
                       style: AppTypography.bodySmall.copyWith(
                         color: colors.textTertiary,
@@ -286,6 +256,15 @@ class _ProfileTabState extends State<ProfileTab> {
       ),
     );
   }
+
+  Widget _settingsRows(List<Widget> rows) => Column(
+    children: [
+      for (var i = 0; i < rows.length; i++) ...[
+        if (i > 0) const SizedBox(height: 8),
+        AppSettingsGroup(children: [rows[i]]),
+      ],
+    ],
+  );
 
   Widget _buildHeader(BuildContext context) {
     return CommuterRootHeader(
@@ -337,93 +316,91 @@ class _ProfileHeader extends StatelessWidget {
     final colors = context.appColors;
     final hasAvatar = avatarUrl != null && avatarUrl!.isNotEmpty;
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: colors.surfaceElevated,
-        border: Border.all(color: colors.borderSubtle),
-        borderRadius: BorderRadius.circular(20),
+    return Material(
+      color: colors.surfaceElevated,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: colors.borderSubtle),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Container(
-            width: 58,
-            height: 58,
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-              color: hasAvatar ? null : colors.actionPrimaryDefault,
-              shape: BoxShape.circle,
-              image: hasAvatar
-                  ? DecorationImage(
-                      image: NetworkImage(avatarUrl!),
-                      fit: BoxFit.cover,
-                    )
-                  : null,
-            ),
-            child: hasAvatar
-                ? null
-                : Center(
-                    child: Text(
-                      _initials,
-                      style: AppTypography.title.copyWith(
-                        color: colors.actionOnPrimary,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onEdit,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  color: hasAvatar ? null : colors.actionPrimaryDefault,
+                  shape: BoxShape.circle,
+                  image: hasAvatar
+                      ? DecorationImage(
+                          image: NetworkImage(avatarUrl!),
+                          fit: BoxFit.cover,
+                        )
+                      : null,
+                ),
+                child: hasAvatar
+                    ? null
+                    : Center(
+                        child: Text(
+                          _initials,
+                          style: AppTypography.title.copyWith(
+                            color: colors.actionOnPrimary,
+                          ),
+                        ),
+                      ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      displayName?.trim().isNotEmpty == true
+                          ? displayName!
+                          : 'Add your name',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.label.copyWith(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                  ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  (displayName == null || displayName!.trim().isEmpty)
-                      ? 'Add your name'
-                      : displayName!,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.title.copyWith(
-                    color: colors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  (phone == null || phone!.trim().isEmpty)
-                      ? 'No phone number on file'
-                      : phone!,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.caption.copyWith(
-                    color: (phone == null || phone!.trim().isEmpty)
-                        ? colors.textTertiary
-                        : colors.textSecondary,
-                  ),
-                ),
-                if (email?.trim().isNotEmpty == true) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    email!.trim(),
-                    style: AppTypography.caption.copyWith(
-                      color: colors.textSecondary,
+                    if (phone?.trim().isNotEmpty == true)
+                      Text(
+                        phone!,
+                        style: AppTypography.caption.copyWith(
+                          fontSize: 11,
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                    if (email?.trim().isNotEmpty == true)
+                      Text(
+                        email!.trim(),
+                        style: AppTypography.caption.copyWith(
+                          fontSize: 11,
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Edit profile',
+                      style: AppTypography.caption.copyWith(
+                        fontSize: 11,
+                        color: colors.actionSecondary,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-                ],
-                const SizedBox(height: 6),
-                TextButton(
-                  onPressed: onEdit,
-                  child: Text(
-                    'Edit profile',
-                    style: AppTypography.buttonAction.copyWith(
-                      color: colors.actionSecondary,
-                      fontSize: 13,
-                    ),
-                  ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -557,34 +534,6 @@ class _AppearanceSheet extends StatelessWidget {
               style: AppTypography.body.copyWith(color: colors.textPrimary),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Sign-out action. Kept visually calmer than a destructive "Delete
-/// Account" button would be, since signing out isn't destructive.
-class _SignOutButton extends StatelessWidget {
-  const _SignOutButton({required this.onPressed});
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    return SizedBox(
-      width: double.infinity,
-      child: OutlinedButton.icon(
-        onPressed: onPressed,
-        icon: const Icon(Icons.logout_rounded, size: 18),
-        label: const Text('Sign Out'),
-        style: OutlinedButton.styleFrom(
-          foregroundColor: colors.error,
-          side: BorderSide(color: colors.error),
-          backgroundColor: colors.surfaceElevated,
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-          textStyle: AppTypography.buttonAction,
         ),
       ),
     );

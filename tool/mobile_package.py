@@ -131,15 +131,60 @@ def signing(platform, app, directory):
                 capture("security", "delete-keychain", str(keychain))
 
 
+def swift_package_locks(app):
+    """Both Xcode entry points must use the same reviewed, commit-pinned graph."""
+    locks = [app / "ios/Runner.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+             app / "ios/Runner.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"]
+    graphs = []
+    for lock in locks:
+        data = json.loads(lock.read_text())
+        pins = data.get("pins")
+        require(isinstance(pins, list) and bool(pins), "Missing locked Swift packages.")
+        graph = {}
+        for pin in pins:
+            identity = pin.get("identity")
+            state = pin.get("state", {})
+            require(isinstance(identity, str) and identity and identity not in graph,
+                    "Invalid or duplicate Swift package identity.")
+            require(pin.get("kind") == "remoteSourceControl" and
+                    isinstance(state.get("revision"), str) and
+                    re.fullmatch(r"[0-9a-f]{40}", state["revision"]),
+                    "Swift packages must be locked to a commit.")
+            graph[identity] = {key: pin.get(key) for key in ["kind", "location", "state"]}
+        graphs.append(graph)
+    require(graphs[0] == graphs[1], "Xcode project and workspace Swift package locks differ.")
+    return graphs[0]
+
+
+def swift_package_arguments(app):
+    return ["-clonedSourcePackagesDirPath", str(app / "build/ios/SourcePackages"),
+            "-onlyUsePackageVersionsFromResolvedFile", "-skipPackageUpdates"]
+
+
+def resolve_swift_packages(app, env):
+    expected = swift_package_locks(app)
+    # Unlike Flutter's quiet implicit prefetch, this exposes the actual fetch
+    # failure and consumes committed pins without searching for newer versions.
+    run("xcodebuild", "-resolvePackageDependencies", "-workspace", "Runner.xcworkspace",
+        "-scheme", "Runner", *swift_package_arguments(app), cwd=app / "ios", env=env)
+    require(swift_package_locks(app) == expected, "Swift package resolution changed reviewed pins.")
+    return expected
+
+
 def build(args, directory, env, signing_args):
     env = build_environment(args.platform, env)
     app = ROOT / "apps" / f"trotxi_{args.app}"
     config = app / "config" / ("production.json" if args.mode == "store" else "staging.json")
     values = json.loads(config.read_text())
     require(values["APP_ENVIRONMENT"] == ("production" if args.mode == "store" else "staging"), "Wrong package environment.")
+    locked_packages = swift_package_locks(app) if args.platform == "ios" else None
+    pub_lock = (app / "pubspec.lock").read_bytes() if args.platform == "ios" else None
     # Fail closed on the reviewed policy BEFORE native compilation or signing.
     run("dart", str(ROOT / "tool/validate_mobile_build.dart"), str(app), "release", str(config), env=env)
-    run("flutter", "pub", "get", "--enforce-lockfile", cwd=app, env=env)
+    # Standalone `flutter pub get` leaves a background SwiftPM prefetch on macOS.
+    # Dart enforces the same Pub lock without starting native package resolution.
+    pub_command = "dart" if args.platform == "ios" else "flutter"
+    run(pub_command, "pub", "get", "--enforce-lockfile", cwd=app, env=env)
     flags = ["--release", f"--dart-define-from-file={config}", f"--build-number={args.number}", f"--build-name={args.version}"]
     if args.platform == "android":
         if args.mode == "validation":
@@ -149,20 +194,28 @@ def build(args, directory, env, signing_args):
     else:
         version = capture("xcodebuild", "-version").decode()
         require(int(re.search(r"Xcode (\d+)", version)[1]) >= 26, "Xcode 26 or newer is required.")
+        # Generate native tooling and await Flutter's own prefetch in this one
+        # command. Never overlap it with a separate Swift resolver or start a
+        # second Flutter archive command with another implicit prefetch.
+        run("flutter", "build", "ios", "--config-only", "--no-codesign", *flags, cwd=app, env=env)
+        require((app / "pubspec.lock").read_bytes() == pub_lock, "iOS setup changed the enforced Pub lock.")
+        require(swift_package_locks(app) == locked_packages, "iOS setup changed reviewed Swift pins.")
+        resolve_swift_packages(app, env)
+        archive = app / "build/ios/archive/Runner.xcarchive"
+        selectors = signing_args if args.mode == "store" else ["CODE_SIGNING_ALLOWED=NO", "CODE_SIGNING_REQUIRED=NO"]
+        run("xcodebuild", "-hideShellScriptEnvironment", "-workspace", "Runner.xcworkspace", "-scheme", "Runner", "-configuration", "Release",
+            "-destination", "generic/platform=iOS", "-archivePath", str(archive),
+            *swift_package_arguments(app), *selectors, "archive", cwd=app / "ios", env=env)
         if args.mode == "validation":
-            run("flutter", "build", "ipa", "--no-codesign", *flags, cwd=app, env=env)
-            artifact = app / "build/ios/archive/Runner.xcarchive"
+            artifact = archive
         else:
-            run("flutter", "build", "ios", "--config-only", "--no-codesign", *flags, cwd=app, env=env)
-            archive = app / "build/ios/archive/Runner.xcarchive"
-            run("xcodebuild", "-hideShellScriptEnvironment", "-workspace", "Runner.xcworkspace", "-scheme", "Runner", "-configuration", "Release",
-                "-destination", "generic/platform=iOS", "-archivePath", str(archive), *signing_args, "archive", cwd=app / "ios", env=env)
             export = app / "build/ios/ipa"
             run("xcodebuild", "-hideShellScriptEnvironment", "-exportArchive", "-archivePath", str(archive), "-exportPath", str(export),
                 "-exportOptionsPlist", str(directory / "ExportOptions.plist"), cwd=app, env=env)
             packages = list(export.glob("*.ipa"))
             require(len(packages) == 1, "Expected one exported IPA.")
             artifact = packages[0]
+        require(swift_package_locks(app) == locked_packages, "iOS packaging changed reviewed Swift pins.")
     output = ROOT / "release-artifacts"
     output.mkdir(exist_ok=True)
     run("python3", str(ROOT / "tool/mobile_artifacts.py"), args.platform, "--app", args.app, "--mode", args.mode,
