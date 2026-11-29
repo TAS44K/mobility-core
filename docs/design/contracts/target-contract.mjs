@@ -1673,6 +1673,26 @@ named(
     purchases: z.array(obj({ id, plan, state: text(50), cashDue: money, createdAt: instant })),
   }),
 );
+const conversationPerson = obj({ id, displayName: text() });
+named(
+  'OpsConversation',
+  obj({
+    id,
+    subject: text().nullable(),
+    members: z.array(conversationPerson),
+    lastText: text(4000),
+    updatedAt: instant,
+    unread: z.number().int().nonnegative(),
+  }),
+);
+named('OpsMessage', obj({ id, author: conversationPerson, text: text(4000), createdAt: instant }));
+named(
+  'StartOpsConversation',
+  obj({ recipients: z.array(id).min(1).max(20), subject: text(120).optional(), text: text(4000) }),
+);
+named('SendOpsMessage', obj({ text: text(4000) }));
+named('ReadOpsMessages', obj({ throughMessageId: id }));
+named('OpsConversationReceipt', obj({ conversationId: id, messageId: id }));
 named(
   'OpsOperator',
   obj({
@@ -1788,6 +1808,9 @@ named(
     toDate: date,
     riders: obj({ total: count, active: count, paused: count, restricted: count }),
     trips: obj({
+      occupiedSeats: count.optional(),
+      availableSeats: count.optional(),
+      measuredDepartures: count.optional(),
       total: count,
       completed: count,
       cancelled: count,
@@ -1802,6 +1825,8 @@ named(
   'OpsRiderSummary',
   obj({
     generatedAt: instant,
+    enabledAccounts: count.optional(),
+    waitingRiders: count.optional(),
     active: count,
     paused: count,
     lapsed: count,
@@ -2403,6 +2428,29 @@ post('/v1/ops/riders/{id}/erase', 'eraseCommuter', 'RiderErasureInput', 'Operato
   status: 200,
   sensitive: true,
 });
+list('/v1/ops/conversations', 'listOpsConversations', 'OpsConversation', { sensitive: true });
+list('/v1/ops/conversations/{id}/messages', 'listOpsMessages', 'OpsMessage', { sensitive: true });
+post(
+  '/v1/ops/conversations',
+  'startOpsConversation',
+  'StartOpsConversation',
+  'OpsConversationReceipt',
+  { status: 201, sensitive: true },
+);
+post(
+  '/v1/ops/conversations/{id}/messages',
+  'sendOpsMessage',
+  'SendOpsMessage',
+  'OpsConversationReceipt',
+  { status: 201, sensitive: true },
+);
+post(
+  '/v1/ops/conversations/{id}/read',
+  'readOpsMessages',
+  'ReadOpsMessages',
+  'OpsConversationReceipt',
+  { status: 200, sensitive: true },
+);
 list('/v1/ops/operators', 'listOpsOperators', 'OpsOperator');
 list('/v1/ops/deliveries', 'listOpsDeliveries', 'OpsDelivery');
 list('/v1/ops/account-erasures', 'listOpsAccountErasures', 'OpsAccountErasure');

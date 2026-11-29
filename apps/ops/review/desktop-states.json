@@ -1,0 +1,3421 @@
+{
+  "fileKey": "3QUXXUAFlm9fQl5gPnzZBC",
+  "asOf": "2026-11-29",
+  "workspaces": [
+    {
+      "workspace": "05 — Authentication & Access",
+      "page": "4:6",
+      "states": [
+        {
+          "name": "Web / {theme} / Splash",
+          "dark": "1527:229",
+          "light": "1527:257"
+        },
+        {
+          "name": "Web / {theme} / First launch / Welcome Routekeeper",
+          "dark": "1527:287",
+          "light": "1527:383"
+        },
+        {
+          "name": "Web / {theme} / Secure sign in / Circular master",
+          "dark": "1527:508",
+          "light": "1527:1239"
+        },
+        {
+          "name": "Web / {theme} / Credentials not recognised / Circular master",
+          "dark": "1527:598",
+          "light": "1527:1330"
+        },
+        {
+          "name": "Web / {theme} / Confirm Routekeeper account / Circular master",
+          "dark": "1527:684",
+          "light": "1527:1418"
+        },
+        {
+          "name": "Web / {theme} / Verify secure access / Circular master",
+          "dark": "1527:777",
+          "light": "1527:1513"
+        },
+        {
+          "name": "Web / {theme} / Recovery and support / Circular master",
+          "dark": "1527:872",
+          "light": "1527:1610"
+        },
+        {
+          "name": "Web / {theme} / Workspace access ready / Circular master",
+          "dark": "1527:963",
+          "light": "1527:1704"
+        },
+        {
+          "name": "Web / {theme} / Secure session expired / Circular master",
+          "dark": "1527:1055",
+          "light": "1527:1798"
+        },
+        {
+          "name": "Web / {theme} / Permission review required / Circular master",
+          "dark": "1527:1142",
+          "light": "1527:1887"
+        },
+        {
+          "name": "Web / {theme} / Reset password / Circular master",
+          "dark": "1527:1981",
+          "light": "1527:2071"
+        },
+        {
+          "name": "Web / {theme} / Reset link sent / Circular master",
+          "dark": "1527:2160",
+          "light": "1527:2250"
+        },
+        {
+          "name": "Web / {theme} / Create new access key / Circular master",
+          "dark": "1527:2339",
+          "light": "1527:2429"
+        },
+        {
+          "name": "Web / {theme} / Accept invitation / Circular master",
+          "dark": "1527:2518",
+          "light": "1527:2608"
+        },
+        {
+          "name": "Web / {theme} / Access review required / Circular master",
+          "dark": "1527:2697",
+          "light": "1527:2787"
+        },
+        {
+          "name": "Web / {theme} / Access denied / Circular master",
+          "dark": "1527:2876",
+          "light": "1527:2966"
+        },
+        {
+          "name": "Web / {theme} / Organisation SSO / Circular master",
+          "dark": "1527:3055",
+          "light": "1527:3145"
+        },
+        {
+          "name": "OVERLAY / Source Auth / {theme} / Shift selector / Dimmed",
+          "dark": "1607:683",
+          "light": "1607:700"
+        },
+        {
+          "name": "PROTOTYPE / Web / {theme} / Routekeeper HQ Home",
+          "dark": "1571:3937",
+          "light": "1571:6053"
+        }
+      ]
+    },
+    {
+      "workspace": "06 — Home / Live Operations",
+      "page": "4:7",
+      "states": [
+        {
+          "name": "Home / Live Operations — Web / {theme} / Core State",
+          "dark": "593:480",
+          "light": "599:608"
+        },
+        {
+          "name": "Home / Live Operations — Web / {theme} / Priority Selected",
+          "dark": "853:491",
+          "light": "853:964"
+        },
+        {
+          "name": "Home / Live Operations — Web / {theme} / Delay Timeline",
+          "dark": "858:502",
+          "light": "858:975"
+        },
+        {
+          "name": "Home / Live Operations — Web / {theme} / Open Dispatch Confirmation",
+          "dark": "861:981",
+          "light": "861:1468"
+        },
+        {
+          "name": "Home / Live Operations — Web / {theme} / Riders",
+          "dark": "995:218",
+          "light": "995:721"
+        },
+        {
+          "name": "Home / Live Operations — Web / {theme} / Incidents",
+          "dark": "998:267",
+          "light": "998:777"
+        },
+        {
+          "name": "Home / Live Operations — Web / {theme} / Comms",
+          "dark": "1041:316",
+          "light": "1041:797"
+        },
+        {
+          "name": "OVERLAY / Source Home / {theme} / Shift selector / Dimmed",
+          "dark": "1607:421",
+          "light": "1607:438"
+        },
+        {
+          "name": "Home / {theme} / Priority contact / Ama Serwaa / Ready",
+          "dark": "3707:256986",
+          "light": "3707:257154"
+        },
+        {
+          "name": "Home / {theme} / Priority contact / Ama Serwaa / Calling",
+          "dark": "3707:257007",
+          "light": "3707:257175"
+        },
+        {
+          "name": "Home / {theme} / Priority contact / Ama Serwaa / Connected",
+          "dark": "3707:257028",
+          "light": "3707:257196"
+        },
+        {
+          "name": "Home / {theme} / Priority contact / Ama Serwaa / Muted",
+          "dark": "3707:257049",
+          "light": "3707:257217"
+        },
+        {
+          "name": "Home / {theme} / Priority contact / Ama Serwaa / Cancelled",
+          "dark": "3707:257070",
+          "light": "3707:257238"
+        },
+        {
+          "name": "Home / {theme} / Priority contact / Ama Serwaa / Ended",
+          "dark": "3707:257091",
+          "light": "3707:257259"
+        },
+        {
+          "name": "Home / {theme} / Priority contact / Ama Serwaa / Message",
+          "dark": "3707:257112",
+          "light": "3707:257280"
+        },
+        {
+          "name": "Home / {theme} / Priority contact / Ama Serwaa / Message sent",
+          "dark": "3707:257133",
+          "light": "3707:257301"
+        }
+      ]
+    },
+    {
+      "workspace": "07 — Dispatch & Trips",
+      "page": "4:8",
+      "states": [
+        {
+          "name": "Dispatch & Trips — Web / {theme} / Dispatch Context Received",
+          "dark": "1275:94",
+          "light": "1275:982"
+        },
+        {
+          "name": "Dispatch & Trips — Web / {theme} / Relief Match Suggested",
+          "dark": "1275:1865",
+          "light": "1275:2755"
+        },
+        {
+          "name": "Dispatch & Trips — Web / {theme} / Relief Assigned",
+          "dark": "1315:94",
+          "light": "1315:705"
+        },
+        {
+          "name": "Dispatch & Trips — Web / {theme} / Ready to Depart Expanded",
+          "dark": "1874:325",
+          "light": "1874:953"
+        },
+        {
+          "name": "Dispatch & Trips — Web / {theme} / Available Drivers Expanded",
+          "dark": "1874:22262",
+          "light": "1874:22890"
+        },
+        {
+          "name": "Dispatch & Trips — Web / {theme} / Schedule Conflicts Expanded",
+          "dark": "1874:23633",
+          "light": "1874:24261"
+        },
+        {
+          "name": "Dispatch & Trips — Web / {theme} / Manual Reassignment",
+          "dark": "1893:670",
+          "light": "1893:1298"
+        },
+        {
+          "name": "Dispatch / {theme} / Service date · August 2026",
+          "dark": "3643:257307",
+          "light": "3643:257506"
+        }
+      ]
+    },
+    {
+      "workspace": "08 — Trip Detail & Assignment",
+      "page": "4:9",
+      "states": [
+        {
+          "name": "Trip Detail — Web / {theme} / Overview & Current Assignment",
+          "dark": "1268:851",
+          "light": "1270:1829"
+        },
+        {
+          "name": "Trip Detail — Web / {theme} / Reassign Driver & Vehicle",
+          "dark": "1270:868",
+          "light": "1270:2169"
+        },
+        {
+          "name": "Trip Detail — Web / {theme} / Resolve Service Exception",
+          "dark": "1270:1188",
+          "light": "1270:2509"
+        },
+        {
+          "name": "Trip Detail — Web / {theme} / Confirmation & Audit Record",
+          "dark": "1270:1508",
+          "light": "1270:2849"
+        },
+        {
+          "name": "05 · Driver profile popover / {theme}",
+          "dark": "1945:242",
+          "light": "1945:631"
+        },
+        {
+          "name": "Trip Detail / {theme} / TRX-0845 assignment audit",
+          "dark": "3616:255641",
+          "light": "3616:255683"
+        },
+        {
+          "name": "Trip Detail / {theme} / Cancellation / reason",
+          "dark": "3619:27",
+          "light": "3619:86"
+        },
+        {
+          "name": "Trip Detail / {theme} / Cancellation / confirm",
+          "dark": "3619:58",
+          "light": "3619:117"
+        },
+        {
+          "name": "Trip Detail / {theme} / Undo / reason",
+          "dark": "3619:145",
+          "light": "3619:204"
+        },
+        {
+          "name": "Trip Detail / {theme} / Undo / confirm",
+          "dark": "3619:176",
+          "light": "3619:235"
+        },
+        {
+          "name": "Trip Detail / {theme} / Escalation / reason",
+          "dark": "3619:263",
+          "light": "3619:322"
+        },
+        {
+          "name": "Trip Detail / {theme} / Escalation / confirm",
+          "dark": "3619:294",
+          "light": "3619:353"
+        },
+        {
+          "name": "Trip Detail — Web / {theme} / Trip cancelled",
+          "dark": "3620:2",
+          "light": "3620:501666"
+        },
+        {
+          "name": "Trip Detail — Web / {theme} / Previous assignment restored",
+          "dark": "3620:502255",
+          "light": "3620:502845"
+        },
+        {
+          "name": "Trip Detail — Web / {theme} / Service exception escalated",
+          "dark": "3620:503434",
+          "light": "3620:504024"
+        },
+        {
+          "name": "Trip Detail / {theme} / Manifest / All",
+          "dark": "3623:289",
+          "light": "3623:819"
+        },
+        {
+          "name": "Trip Detail / {theme} / Manifest / Confirmed",
+          "dark": "3623:362",
+          "light": "3623:892"
+        },
+        {
+          "name": "Trip Detail / {theme} / Manifest / Waiting",
+          "dark": "3623:425",
+          "light": "3623:955"
+        },
+        {
+          "name": "Trip Detail / {theme} / Manifest / Boarded",
+          "dark": "3623:478",
+          "light": "3623:1008"
+        },
+        {
+          "name": "Trip Detail / {theme} / More actions",
+          "dark": "3629:1125",
+          "light": "3629:2314"
+        },
+        {
+          "name": "Trip Detail / {theme} / Ama Serwaa / Ready",
+          "dark": "3631:4",
+          "light": "3631:419"
+        },
+        {
+          "name": "Trip Detail / {theme} / Ama Serwaa / Calling",
+          "dark": "3631:55",
+          "light": "3631:468"
+        },
+        {
+          "name": "Trip Detail / {theme} / Ama Serwaa / Connected",
+          "dark": "3631:102",
+          "light": "3631:515"
+        },
+        {
+          "name": "Trip Detail / {theme} / Ama Serwaa / Muted",
+          "dark": "3631:151",
+          "light": "3631:564"
+        },
+        {
+          "name": "Trip Detail / {theme} / Ama Serwaa / Cancelled",
+          "dark": "3631:200",
+          "light": "3631:613"
+        },
+        {
+          "name": "Trip Detail / {theme} / Ama Serwaa / Ended",
+          "dark": "3631:249",
+          "light": "3631:662"
+        },
+        {
+          "name": "Trip Detail / {theme} / Ama Serwaa / Message",
+          "dark": "3631:298",
+          "light": "3631:711"
+        },
+        {
+          "name": "Trip Detail / {theme} / Ama Serwaa / Message sent",
+          "dark": "3631:358",
+          "light": "3631:771"
+        },
+        {
+          "name": "Handoff / {theme} / Trip overview",
+          "dark": "3712:257186",
+          "light": "3712:257548"
+        },
+        {
+          "name": "Handoff / {theme} / Reassignment review",
+          "dark": "3712:257903",
+          "light": "3712:258266"
+        },
+        {
+          "name": "Handoff / {theme} / Confirm relief",
+          "dark": "3716:2",
+          "light": "3716:25"
+        },
+        {
+          "name": "Handoff / {theme} / No replacement selected",
+          "dark": "3716:48",
+          "light": "3716:71"
+        },
+        {
+          "name": "Handoff / {theme} / Manifest information",
+          "dark": "3716:94",
+          "light": "3716:117"
+        },
+        {
+          "name": "Handoff / {theme} / Assignment history",
+          "dark": "3716:140",
+          "light": "3716:163"
+        },
+        {
+          "name": "Handoff / {theme} / More actions",
+          "dark": "3716:186",
+          "light": "3716:209"
+        },
+        {
+          "name": "Handoff / {theme} / Contact / Ready",
+          "dark": "3718:2",
+          "light": "3718:170"
+        },
+        {
+          "name": "Handoff / {theme} / Contact / Calling",
+          "dark": "3718:23",
+          "light": "3718:191"
+        },
+        {
+          "name": "Handoff / {theme} / Contact / Connected",
+          "dark": "3718:44",
+          "light": "3718:212"
+        },
+        {
+          "name": "Handoff / {theme} / Contact / Muted",
+          "dark": "3718:65",
+          "light": "3718:233"
+        },
+        {
+          "name": "Handoff / {theme} / Contact / Cancelled",
+          "dark": "3718:86",
+          "light": "3718:254"
+        },
+        {
+          "name": "Handoff / {theme} / Contact / Ended",
+          "dark": "3718:107",
+          "light": "3718:275"
+        },
+        {
+          "name": "Handoff / {theme} / Contact / Message",
+          "dark": "3718:128",
+          "light": "3718:296"
+        },
+        {
+          "name": "Handoff / {theme} / Contact / Message sent",
+          "dark": "3718:149",
+          "light": "3718:317"
+        },
+        {
+          "name": "Dispatch / {theme} / Departure manifests / Supplied snapshot",
+          "dark": "3737:2",
+          "light": "3737:35"
+        }
+      ]
+    },
+    {
+      "workspace": "09 — Routes & Stops",
+      "page": "4:10",
+      "states": [
+        {
+          "name": "Routes — Web / {theme} / Directory & Live Status",
+          "dark": "741:492",
+          "light": "814:555"
+        },
+        {
+          "name": "Routes — Web / {theme} / Directory · Stops Tab",
+          "dark": "2128:10222",
+          "light": "2128:10851"
+        },
+        {
+          "name": "Routes — Web / {theme} / Directory · Schedule Tab",
+          "dark": "2128:11391",
+          "light": "2128:12020"
+        },
+        {
+          "name": "Routes — Web / {theme} / Directory · Vehicles Tab",
+          "dark": "2128:12560",
+          "light": "2128:13189"
+        },
+        {
+          "name": "Routes — Web / {theme} / Directory · Alerts Tab",
+          "dark": "2128:13729",
+          "light": "2128:14358"
+        },
+        {
+          "name": "Routes — Web / {theme} / Full-Screen Operations Map",
+          "dark": "1266:105",
+          "light": "1266:19459"
+        },
+        {
+          "name": "Routes — Web / {theme} / Route Console",
+          "dark": "2002:151",
+          "light": "2002:511"
+        },
+        {
+          "name": "Routes — Web / {theme} / Route Actions Menu",
+          "dark": "2128:3602",
+          "light": "2128:3991"
+        },
+        {
+          "name": "Routes — Web / {theme} / Stops Drawer",
+          "dark": "2005:210",
+          "light": "2005:737"
+        },
+        {
+          "name": "Routes — Web / {theme} / Assign Partner",
+          "dark": "2006:267",
+          "light": "2006:784"
+        },
+        {
+          "name": "Routes — Web / {theme} / Pause Route Confirmation",
+          "dark": "2010:508",
+          "light": "2010:906"
+        },
+        {
+          "name": "Routes — Web / {theme} / Paused Route Console",
+          "dark": "2128:1817",
+          "light": "2128:2206"
+        },
+        {
+          "name": "Routes — Web / {theme} / Resume Route Confirmation",
+          "dark": "2128:4378",
+          "light": "2128:4792"
+        },
+        {
+          "name": "Routes — Web / {theme} / Route Planning & Stop Editor",
+          "dark": "1265:59",
+          "light": "1265:19569"
+        },
+        {
+          "name": "Routes — Web / {theme} / Stop Manager",
+          "dark": "2007:324",
+          "light": "2007:782"
+        },
+        {
+          "name": "Routes — Web / {theme} / Import Review",
+          "dark": "2128:604",
+          "light": "2128:1214"
+        },
+        {
+          "name": "Routes — Web / {theme} / Imported Route Draft",
+          "dark": "2128:2593",
+          "light": "2128:3099"
+        },
+        {
+          "name": "Routes — Web / {theme} / Stop Actions Menu",
+          "dark": "2128:6295",
+          "light": "2128:6801"
+        },
+        {
+          "name": "Routes — Web / {theme} / Edit Stop",
+          "dark": "2128:5204",
+          "light": "2128:5751"
+        },
+        {
+          "name": "Routes — Web / {theme} / Remove Stop Confirmation",
+          "dark": "2128:8313",
+          "light": "2128:8727"
+        },
+        {
+          "name": "Routes — Web / {theme} / Stop Removed Draft",
+          "dark": "2128:7304",
+          "light": "2128:7810"
+        },
+        {
+          "name": "Routes — Web / {theme} / Optimisation Choices",
+          "dark": "2128:9139",
+          "light": "2128:9682"
+        },
+        {
+          "name": "Routes — Web / {theme} / Draft · Shortest Distance",
+          "dark": "2128:18173",
+          "light": "2128:18679"
+        },
+        {
+          "name": "Routes — Web / {theme} / Draft · Fewer Transfers",
+          "dark": "2128:16081",
+          "light": "2128:16587"
+        },
+        {
+          "name": "Routes — Web / {theme} / Validation Result",
+          "dark": "2008:370",
+          "light": "2008:824"
+        },
+        {
+          "name": "Routes — Web / {theme} / Resolve Partner Capacity",
+          "dark": "2128:14898",
+          "light": "2128:15493"
+        },
+        {
+          "name": "Routes — Web / {theme} / Validation Passed",
+          "dark": "2128:17090",
+          "light": "2128:17633"
+        },
+        {
+          "name": "Routes — Web / {theme} / Publish Confirmation",
+          "dark": "2009:416",
+          "light": "2009:857"
+        },
+        {
+          "name": "Routes — Web / {theme} / Route Published",
+          "dark": "2009:1297",
+          "light": "2009:1733"
+        },
+        {
+          "name": "Routes / {theme} / Draft saved",
+          "dark": "3651:257277",
+          "light": "3651:257370"
+        },
+        {
+          "name": "Routes / {theme} / Save version / Review",
+          "dark": "3651:257308",
+          "light": "3651:257401"
+        },
+        {
+          "name": "Routes / {theme} / Version saved",
+          "dark": "3651:257339",
+          "light": "3651:257432"
+        },
+        {
+          "name": "Routes / {theme} / Map layers",
+          "dark": "3654:8",
+          "light": "3654:61"
+        },
+        {
+          "name": "Routes / {theme} / Operator contact unavailable",
+          "dark": "3656:2",
+          "light": "3656:34"
+        },
+        {
+          "name": "Routes / {theme} / New route / Confirm",
+          "dark": "3663:257347",
+          "light": "3663:257376"
+        },
+        {
+          "name": "Routes / {theme} / New route / Sample setup",
+          "dark": "3663:257405",
+          "light": "3663:257434"
+        },
+        {
+          "name": "Routes / {theme} / Stop / Selection required",
+          "dark": "3663:257463",
+          "light": "3663:257492"
+        },
+        {
+          "name": "Routes / {theme} / Stop / Added",
+          "dark": "3663:257521",
+          "light": "3663:257550"
+        },
+        {
+          "name": "Routes / {theme} / Stop / Already added",
+          "dark": "3663:257579",
+          "light": "3663:257608"
+        },
+        {
+          "name": "Routes / {theme} / Import / Choose sample",
+          "dark": "3663:257637",
+          "light": "3663:257666"
+        },
+        {
+          "name": "Routes / {theme} / Import / Confirm replacement",
+          "dark": "3663:257695",
+          "light": "3663:257724"
+        },
+        {
+          "name": "Routes / {theme} / Import / Completed",
+          "dark": "3663:257753",
+          "light": "3663:257782"
+        },
+        {
+          "name": "Routes / {theme} / Import / Template",
+          "dark": "3663:257811",
+          "light": "3663:257840"
+        },
+        {
+          "name": "Routes / {theme} / Draft / Review required",
+          "dark": "3663:257869",
+          "light": "3663:257898"
+        },
+        {
+          "name": "Routes — Web / {theme} / New route draft",
+          "dark": "3664:257446",
+          "light": "3664:258155"
+        }
+      ]
+    },
+    {
+      "workspace": "10 — Fleets & Vehicles",
+      "page": "4:12",
+      "states": [
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Fleet home — By route",
+          "dark": "2244:7879",
+          "light": "2244:8394"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Fleet home — By operator",
+          "dark": "2225:5164",
+          "light": "2225:5748"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / All vehicles — Live roster",
+          "dark": "765:528",
+          "light": "821:564"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / All vehicles — Roster scrolled",
+          "dark": "2253:13010",
+          "light": "2253:16089"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Add route",
+          "dark": "2248:11441",
+          "light": "2248:13805"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Route fleet — R-01 · Spintex → Airport",
+          "dark": "2249:11775",
+          "light": "2249:18089"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Route fleet — R-02 · Madina → Circle",
+          "dark": "2249:12349",
+          "light": "2249:18660"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Route fleet — R-03 · Kasoa → Ridge",
+          "dark": "2249:12927",
+          "light": "2249:19235"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Route fleet — R-04 · Tema → Circle",
+          "dark": "2249:13501",
+          "light": "2249:19806"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Route fleet — R-05 · Adenta → Ridge",
+          "dark": "2249:14075",
+          "light": "2249:20377"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Route fleet — Reserve / Unassigned",
+          "dark": "2249:14656",
+          "light": "2249:20955"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Operator fleet — Trotxi",
+          "dark": "2249:8901",
+          "light": "2249:15230"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Operator fleet — STC",
+          "dark": "2249:9475",
+          "light": "2249:15801"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Operator fleet — Metro Mass",
+          "dark": "2249:10053",
+          "light": "2249:16376"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Operator fleet — GUO",
+          "dark": "2249:10627",
+          "light": "2249:16947"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Operator fleet — AGATE",
+          "dark": "2249:11201",
+          "light": "2249:17518"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Operator profile — Trotxi",
+          "dark": "2248:12109",
+          "light": "2248:14469"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Operator profile — STC",
+          "dark": "2226:5286",
+          "light": "2226:5865"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Operator profile — Metro Mass",
+          "dark": "2226:28800",
+          "light": "2226:29379"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Operator profile — GUO",
+          "dark": "2226:30036",
+          "light": "2226:30615"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Operator profile — AGATE",
+          "dark": "2226:31272",
+          "light": "2226:31851"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Add operator",
+          "dark": "2248:10117",
+          "light": "2248:12489"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Operator draft saved",
+          "dark": "2248:10782",
+          "light": "2248:13150"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Operator details saved",
+          "dark": "2227:32039",
+          "light": "2227:32659"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Fleet inspector — Assignment",
+          "dark": "2223:4652",
+          "light": "2223:5191"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Fleet inspector — Readiness",
+          "dark": "2223:28086",
+          "light": "2223:28625"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Fleet inspector — Compliance",
+          "dark": "2223:29242",
+          "light": "2223:29781"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Fleet inspector — History",
+          "dark": "2223:30398",
+          "light": "2223:30937"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Vehicle audit entry",
+          "dark": "2227:6018",
+          "light": "2227:6561"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Vehicle Profile, Assignment & Readiness",
+          "dark": "1291:59",
+          "light": "1293:113"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Edit vehicle",
+          "dark": "2211:24704",
+          "light": "2211:25171"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Vehicle location — Expanded",
+          "dark": "2228:31189",
+          "light": "2228:31739"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Message driver",
+          "dark": "2211:47954",
+          "light": "2211:48483"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Driver message sent",
+          "dark": "2227:29495",
+          "light": "2227:30066"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Choose owning operator",
+          "dark": "2227:30757",
+          "light": "2227:31338"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Add a vehicle",
+          "dark": "2211:740",
+          "light": "2211:1269"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Add a vehicle — Trotxi",
+          "dark": "2253:10450",
+          "light": "2253:13545"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Add a vehicle — Metro Mass",
+          "dark": "2253:11085",
+          "light": "2253:14176"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Add a vehicle — GUO",
+          "dark": "2253:11720",
+          "light": "2253:14807"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Add a vehicle — AGATE",
+          "dark": "2253:12355",
+          "light": "2253:15438"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Vehicle Commissioning Review",
+          "dark": "1328:212",
+          "light": "1328:630"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Commissioning inspection — GT 9064-26",
+          "dark": "2230:31213",
+          "light": "2230:31878"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Commissioning documents — GT 9064-26",
+          "dark": "2230:32544",
+          "light": "2230:33210"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Vehicle Activated",
+          "dark": "1329:263",
+          "light": "1329:681"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Assign driver",
+          "dark": "2211:25873",
+          "light": "2211:26340"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Confirm driver assignment?",
+          "dark": "2211:27026",
+          "light": "2211:27493"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Assign route",
+          "dark": "2211:28179",
+          "light": "2211:28646"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Route assignment confirmed",
+          "dark": "2211:29332",
+          "light": "2211:29799"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Assigned vehicle profile — GT 9064-26",
+          "dark": "2230:7266",
+          "light": "2230:8062"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Reassign vehicle",
+          "dark": "2211:30485",
+          "light": "2211:30952"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Confirm reassignment?",
+          "dark": "2211:31638",
+          "light": "2211:32105"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Reassignment scheduled",
+          "dark": "2211:32791",
+          "light": "2211:33258"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Mark vehicle unavailable?",
+          "dark": "2211:33944",
+          "light": "2211:34411"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Unavailability scheduled",
+          "dark": "2211:35097",
+          "light": "2211:35564"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Approve return to service?",
+          "dark": "2211:36250",
+          "light": "2211:36716"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Vehicle returned to service",
+          "dark": "2211:37401",
+          "light": "2211:37867"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Maintenance, Inspections & Compliance",
+          "dark": "1295:110",
+          "light": "1296:137"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Create work order",
+          "dark": "2211:38552",
+          "light": "2211:39018"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Work order WO-1094",
+          "dark": "2211:39735",
+          "light": "2211:40201"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Vehicle inspection",
+          "dark": "2211:40902",
+          "light": "2211:41368"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Vehicle documents",
+          "dark": "2211:42085",
+          "light": "2211:42552"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Upload evidence",
+          "dark": "2211:43270",
+          "light": "2211:43736"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Evidence saved",
+          "dark": "2211:44437",
+          "light": "2211:44903"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Availability, Capacity & Assignment Planning",
+          "dark": "1297:161",
+          "light": "1299:188"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Resolve capacity conflicts",
+          "dark": "2211:45588",
+          "light": "2211:46066"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Capacity conflicts resolved",
+          "dark": "2228:6741",
+          "light": "2228:7212"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Publish fleet plan?",
+          "dark": "2211:46779",
+          "light": "2211:47257"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Fleet plan published",
+          "dark": "2228:30038",
+          "light": "2228:30578"
+        },
+        {
+          "name": "Fleets & Vehicles — Web / {theme} / Published fleet plan",
+          "dark": "2229:7159",
+          "light": "2229:7630"
+        }
+      ]
+    },
+    {
+      "workspace": "11 — Drivers",
+      "page": "4:11",
+      "states": [
+        {
+          "name": "Drivers — Web / {theme} / Roster & Readiness",
+          "dark": "750:504",
+          "light": "818:558"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Expanded driver coverage",
+          "dark": "2367:9981",
+          "light": "2367:10466"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Driver search — No results",
+          "dark": "2367:10947",
+          "light": "2367:11432"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Driver Profile & Compliance",
+          "dark": "1278:59",
+          "light": "1278:19670"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Driver overview",
+          "dark": "2353:2628",
+          "light": "2353:30415"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Driver assignments",
+          "dark": "2353:30896",
+          "light": "2353:31381"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Driver documents & expiry",
+          "dark": "2354:2902",
+          "light": "2354:30689"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Driver history",
+          "dark": "2354:31170",
+          "light": "2354:31655"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Edit driver profile",
+          "dark": "2355:3176",
+          "light": "2355:36650"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Driver profile saved",
+          "dark": "2355:37191",
+          "light": "2355:37728"
+        },
+        {
+          "name": "Drivers — Web / {theme} / New driver profile",
+          "dark": "2358:9200",
+          "light": "2358:9698"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Kofi’s assigned shift",
+          "dark": "2358:10192",
+          "light": "2358:10690"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Upload profile photo",
+          "dark": "2396:10274",
+          "light": "2396:10813"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Preview profile photo",
+          "dark": "2396:11348",
+          "light": "2396:11887"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Availability, Leave & Route Requests",
+          "dark": "1279:113",
+          "light": "1279:608"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Assign route & van",
+          "dark": "2355:38261",
+          "light": "2355:38806"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Assignment conflict",
+          "dark": "2355:39347",
+          "light": "2355:39892"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Confirm driver assignment",
+          "dark": "2355:40433",
+          "light": "2355:40970"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Driver assignment scheduled",
+          "dark": "2355:41503",
+          "light": "2355:42040"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Edit driver availability",
+          "dark": "2355:42573",
+          "light": "2355:43138"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Availability updated",
+          "dark": "2355:47003",
+          "light": "2355:47560"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Approve leave request",
+          "dark": "2355:48113",
+          "light": "2355:48670"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Leave approved",
+          "dark": "2355:49223",
+          "light": "2355:49780"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Decline leave request",
+          "dark": "2355:50333",
+          "light": "2355:50898"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Leave request declined",
+          "dark": "2355:51459",
+          "light": "2355:52016"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Review route-change request",
+          "dark": "2355:52569",
+          "light": "2355:53134"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Review time-off request",
+          "dark": "2355:53695",
+          "light": "2355:54260"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Driver schedule",
+          "dark": "2364:9844",
+          "light": "2364:10349"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Performance, Incidents & Communication",
+          "dark": "1280:167",
+          "light": "1280:646"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Call driver",
+          "dark": "2356:6405",
+          "light": "2356:39875"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Calling Kwame",
+          "dark": "2356:40412",
+          "light": "2356:40953"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Message driver",
+          "dark": "2356:41490",
+          "light": "2356:42031"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Driver message sent",
+          "dark": "2356:42568",
+          "light": "2356:43109"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Request driver check-in",
+          "dark": "2357:7145",
+          "light": "2357:40615"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Check-in requested",
+          "dark": "2357:41152",
+          "light": "2357:41693"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Driver app activity",
+          "dark": "2357:42230",
+          "light": "2357:42771"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Add coaching note",
+          "dark": "2357:43308",
+          "light": "2357:43857"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Coaching note saved",
+          "dark": "2357:44402",
+          "light": "2357:44943"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Export driver history",
+          "dark": "2357:45480",
+          "light": "2357:46021"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Driver export ready",
+          "dark": "2357:46558",
+          "light": "2357:47099"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Suspend driver",
+          "dark": "2357:47636",
+          "light": "2357:48185"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Driver suspended",
+          "dark": "2357:48730",
+          "light": "2357:49271"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Reinstate driver",
+          "dark": "2357:49808",
+          "light": "2357:50349"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Driver reinstated",
+          "dark": "2357:50886",
+          "light": "2357:51427"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Message Kofi",
+          "dark": "2359:9474",
+          "light": "2359:42953"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Message sent to Kofi",
+          "dark": "2359:43499",
+          "light": "2359:44049"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Call connected",
+          "dark": "2438:12378",
+          "light": "2438:12908"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Call connected · Microphone muted",
+          "dark": "2438:13434",
+          "light": "2438:13964"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Call ended",
+          "dark": "2438:14490",
+          "light": "2438:15020"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Call not answered",
+          "dark": "2438:15546",
+          "light": "2438:16076"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Call connection failed",
+          "dark": "2438:16602",
+          "light": "2438:17132"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Driver download started",
+          "dark": "2460:40386",
+          "light": "2460:40913"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Driver Onboarding Review",
+          "dark": "1319:221",
+          "light": "1319:603"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Driver Activated",
+          "dark": "1321:275",
+          "light": "1321:657"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Add driver · Identity",
+          "dark": "2345:814",
+          "light": "2345:1388"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Driver credentials",
+          "dark": "2347:1017",
+          "light": "2347:34489"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Driver documents",
+          "dark": "2347:35028",
+          "light": "2347:35571"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Training & app access",
+          "dark": "2348:1395",
+          "light": "2348:34867"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Application draft saved",
+          "dark": "2348:35406",
+          "light": "2348:35941"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Invite driver",
+          "dark": "2348:36472",
+          "light": "2348:37007"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Driver invitation sent",
+          "dark": "2348:37538",
+          "light": "2348:38073"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Review medical document",
+          "dark": "2348:38604",
+          "light": "2348:39147"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Complete required details",
+          "dark": "2348:39686",
+          "light": "2348:40231"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Onboarding review — Ready",
+          "dark": "2349:2499",
+          "light": "2349:2982"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Assign Kofi’s first shift",
+          "dark": "2355:43699",
+          "light": "2355:44257"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Confirm Kofi’s assignment",
+          "dark": "2355:44811",
+          "light": "2355:45361"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Kofi’s first shift assigned",
+          "dark": "2355:45907",
+          "light": "2355:46457"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Driver document preview",
+          "dark": "2460:41436",
+          "light": "2460:41970"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Calendar · Month view",
+          "dark": "2427:11265",
+          "light": "2427:11825"
+        },
+        {
+          "name": "Drivers — Web / {theme} / Calendar · Year view",
+          "dark": "2428:11479",
+          "light": "2428:12008"
+        }
+      ]
+    },
+    {
+      "workspace": "12 — Riders",
+      "page": "4:13",
+      "states": [
+        {
+          "name": "Riders — Web / {theme} / Directory & Service Context",
+          "dark": "759:516",
+          "light": "820:561"
+        },
+        {
+          "name": "Riders — Web / {theme} / Waitlist & service demand",
+          "dark": "2536:1966",
+          "light": "2537:38144"
+        },
+        {
+          "name": "Riders — Web / {theme} / Waitlist request",
+          "dark": "2537:45485",
+          "light": "2537:46199"
+        },
+        {
+          "name": "Riders — Web / {theme} / Prepare service offer",
+          "dark": "2537:46922",
+          "light": "2537:47666"
+        },
+        {
+          "name": "Riders — Web / {theme} / Service offer sent",
+          "dark": "2537:48397",
+          "light": "2537:49105"
+        },
+        {
+          "name": "Riders — Web / {theme} / Service offer status",
+          "dark": "2537:49811",
+          "light": "2537:50515"
+        },
+        {
+          "name": "Riders — Web / {theme} / Service offer accepted",
+          "dark": "2545:6733",
+          "light": "2545:7258"
+        },
+        {
+          "name": "Riders — Web / {theme} / Rider overview",
+          "dark": "2537:51221",
+          "light": "2537:51821"
+        },
+        {
+          "name": "Riders — Web / {theme} / Profile, Trips & Assistance",
+          "dark": "1283:51",
+          "light": "1283:19881"
+        },
+        {
+          "name": "Riders — Web / {theme} / Rider trips",
+          "dark": "2537:52413",
+          "light": "2538:1448"
+        },
+        {
+          "name": "Riders — Web / {theme} / Rider manifest",
+          "dark": "2538:46126",
+          "light": "2538:46719"
+        },
+        {
+          "name": "Riders — Web / {theme} / Rider history",
+          "dark": "2538:47308",
+          "light": "2538:47894"
+        },
+        {
+          "name": "Riders — Web / {theme} / Edit rider profile",
+          "dark": "2534:587",
+          "light": "2538:48487"
+        },
+        {
+          "name": "Riders — Web / {theme} / Upload rider photo",
+          "dark": "2538:50440",
+          "light": "2538:51062"
+        },
+        {
+          "name": "Riders — Web / {theme} / Preview rider photo",
+          "dark": "2538:51680",
+          "light": "2538:52297"
+        },
+        {
+          "name": "Riders — Web / {theme} / Rider profile saved",
+          "dark": "2538:49166",
+          "light": "2538:49805"
+        },
+        {
+          "name": "Riders — Web / {theme} / Edit rider assistance",
+          "dark": "2538:52921",
+          "light": "2538:53580"
+        },
+        {
+          "name": "Riders — Web / {theme} / Assistance details saved",
+          "dark": "2538:54235",
+          "light": "2538:54860"
+        },
+        {
+          "name": "Riders — Web / {theme} / Call rider",
+          "dark": "2538:55484",
+          "light": "2538:56055"
+        },
+        {
+          "name": "Riders — Web / {theme} / Calling Abena",
+          "dark": "2538:56624",
+          "light": "2538:57197"
+        },
+        {
+          "name": "Riders — Web / {theme} / Call connected",
+          "dark": "2538:57761",
+          "light": "2538:58329"
+        },
+        {
+          "name": "Riders — Web / {theme} / Rider call cancelled",
+          "dark": "2552:7850",
+          "light": "2552:8416"
+        },
+        {
+          "name": "Riders — Web / {theme} / Call ended",
+          "dark": "2539:2759",
+          "light": "2539:47480"
+        },
+        {
+          "name": "Riders — Web / {theme} / Message rider",
+          "dark": "2539:48112",
+          "light": "2539:48757"
+        },
+        {
+          "name": "Riders — Web / {theme} / Message sent",
+          "dark": "2539:49387",
+          "light": "2539:50007"
+        },
+        {
+          "name": "Riders — Web / {theme} / Subscription, Payments & Ride Credits",
+          "dark": "1284:97",
+          "light": "1284:664"
+        },
+        {
+          "name": "Riders — Web / {theme} / Adjust ride credits",
+          "dark": "2539:50627",
+          "light": "2539:51278"
+        },
+        {
+          "name": "Riders — Web / {theme} / Review credit adjustment",
+          "dark": "2539:51921",
+          "light": "2539:52553"
+        },
+        {
+          "name": "Riders — Web / {theme} / Ride credits updated",
+          "dark": "2539:53181",
+          "light": "2539:53808"
+        },
+        {
+          "name": "Riders — Web / {theme} / Updated rider account",
+          "dark": "2539:54431",
+          "light": "2539:55008"
+        },
+        {
+          "name": "Riders — Web / {theme} / Rider account statement",
+          "dark": "2539:55581",
+          "light": "2539:56212"
+        },
+        {
+          "name": "Riders — Web / {theme} / Statement sent",
+          "dark": "2539:56839",
+          "light": "2539:57461"
+        },
+        {
+          "name": "Riders — Web / {theme} / Suspend rider entitlement",
+          "dark": "2539:58079",
+          "light": "2539:58723"
+        },
+        {
+          "name": "Riders — Web / {theme} / Review rider suspension",
+          "dark": "2542:3922",
+          "light": "2542:4495"
+        },
+        {
+          "name": "Riders — Web / {theme} / Rider entitlement suspended",
+          "dark": "2542:5068",
+          "light": "2542:5636"
+        },
+        {
+          "name": "Riders — Web / {theme} / Suspended rider account",
+          "dark": "2546:9246",
+          "light": "2546:9783"
+        },
+        {
+          "name": "Riders — Web / {theme} / Restore rider entitlement",
+          "dark": "2542:6204",
+          "light": "2542:6772"
+        },
+        {
+          "name": "Riders — Web / {theme} / Review rider restoration",
+          "dark": "2542:7348",
+          "light": "2542:7921"
+        },
+        {
+          "name": "Riders — Web / {theme} / Rider entitlement restored",
+          "dark": "2542:8494",
+          "light": "2542:9062"
+        },
+        {
+          "name": "Riders — Web / {theme} / Support, Incidents & Communication",
+          "dark": "1285:143",
+          "light": "1287:166"
+        },
+        {
+          "name": "Riders — Web / {theme} / Record boarding override",
+          "dark": "2543:4531",
+          "light": "2543:5086"
+        },
+        {
+          "name": "Riders — Web / {theme} / Review boarding override",
+          "dark": "2543:5649",
+          "light": "2543:6209"
+        },
+        {
+          "name": "Riders — Web / {theme} / Boarding override recorded",
+          "dark": "2543:6769",
+          "light": "2543:7324"
+        },
+        {
+          "name": "Riders — Web / {theme} / Reject boarding override",
+          "dark": "2543:7879",
+          "light": "2543:8434"
+        },
+        {
+          "name": "Riders — Web / {theme} / Boarding override rejected",
+          "dark": "2543:8997",
+          "light": "2543:9552"
+        },
+        {
+          "name": "Riders — Web / {theme} / Escalate rider case",
+          "dark": "2543:10107",
+          "light": "2543:10662"
+        },
+        {
+          "name": "Riders — Web / {theme} / Rider case escalated",
+          "dark": "2543:11225",
+          "light": "2543:11780"
+        },
+        {
+          "name": "Riders — Web / {theme} / Close rider case",
+          "dark": "2543:12335",
+          "light": "2543:12890"
+        },
+        {
+          "name": "Riders — Web / {theme} / Rider case closed",
+          "dark": "2543:13453",
+          "light": "2543:14008"
+        },
+        {
+          "name": "Riders — Web / {theme} / Closed rider case",
+          "dark": "2546:10316",
+          "light": "2546:10840"
+        },
+        {
+          "name": "Riders — Web / {theme} / Message trip driver",
+          "dark": "2547:7394",
+          "light": "2547:7945"
+        },
+        {
+          "name": "Riders — Web / {theme} / Driver message sent",
+          "dark": "2547:8496",
+          "light": "2547:9046"
+        },
+        {
+          "name": "Riders — Web / {theme} / Rider account statement · After credit adjustment",
+          "dark": "2688:19521",
+          "light": "2688:20311"
+        },
+        {
+          "name": "Riders — Web / {theme} / Statement sent · After credit adjustment",
+          "dark": "2688:21097",
+          "light": "2688:21878"
+        },
+        {
+          "name": "Riders — Web / {theme} / Rider account statement · Suspended entitlement",
+          "dark": "2689:19839",
+          "light": "2689:20630"
+        },
+        {
+          "name": "Riders — Web / {theme} / Statement sent · Suspended entitlement",
+          "dark": "2689:21417",
+          "light": "2689:22199"
+        },
+        {
+          "name": "Riders — Web / {theme} / Add rider",
+          "dark": "2544:5616",
+          "light": "2544:6189"
+        },
+        {
+          "name": "Riders — Web / {theme} / Rider contact details",
+          "dark": "2544:6774",
+          "light": "2544:7347"
+        },
+        {
+          "name": "Riders — Web / {theme} / Rider entitlement details",
+          "dark": "2544:7932",
+          "light": "2544:8505"
+        },
+        {
+          "name": "Riders — Web / {theme} / Rider assistance details",
+          "dark": "2544:9090",
+          "light": "2544:9657"
+        },
+        {
+          "name": "Riders — Web / {theme} / Rider draft saved",
+          "dark": "2544:10232",
+          "light": "2544:10799"
+        },
+        {
+          "name": "Riders — Web / {theme} / Rider invitation sent",
+          "dark": "2544:11366",
+          "light": "2544:11933"
+        },
+        {
+          "name": "Riders — Web / {theme} / Rider Onboarding Review",
+          "dark": "1325:189",
+          "light": "1325:664"
+        },
+        {
+          "name": "Riders — Web / {theme} / Rider identity verified",
+          "dark": "2546:6958",
+          "light": "2546:7530"
+        },
+        {
+          "name": "Riders — Web / {theme} / Verify rider payment",
+          "dark": "2544:12500",
+          "light": "2544:13067"
+        },
+        {
+          "name": "Riders — Web / {theme} / Rider payment verified",
+          "dark": "2544:13642",
+          "light": "2544:14209"
+        },
+        {
+          "name": "Riders — Web / {theme} / Rider ready for activation",
+          "dark": "2545:7783",
+          "light": "2545:8319"
+        },
+        {
+          "name": "Riders — Web / {theme} / Confirm rider activation",
+          "dark": "2544:14776",
+          "light": "2544:15348"
+        },
+        {
+          "name": "Riders — Web / {theme} / Rider Activated",
+          "dark": "1326:235",
+          "light": "1326:710"
+        },
+        {
+          "name": "Riders — Web / {theme} / Rider profile — Esi Mensah",
+          "dark": "2546:8102",
+          "light": "2546:8674"
+        },
+        {
+          "name": "Riders — Web / {theme} / Message Esi",
+          "dark": "2548:7622",
+          "light": "2548:8185"
+        },
+        {
+          "name": "Riders — Web / {theme} / Esi message sent",
+          "dark": "2548:8748",
+          "light": "2548:9310"
+        },
+        {
+          "name": "Directory / {theme} / Route menu",
+          "dark": "2592:9292",
+          "light": "2592:9338"
+        },
+        {
+          "name": "Directory / {theme} / Sort menu",
+          "dark": "2592:9325",
+          "light": "2592:9371"
+        },
+        {
+          "name": "Directory / {theme} / Selected waitlist request",
+          "dark": "2596:9346",
+          "light": "2596:9388"
+        },
+        {
+          "name": "Riders — Web / {theme} / Rider feedback history",
+          "dark": "2620:13155",
+          "light": "2620:14017"
+        },
+        {
+          "name": "Riders — Web / {theme} / Feedback needing follow-up",
+          "dark": "2620:14864",
+          "light": "2620:15713"
+        },
+        {
+          "name": "Riders — Web / {theme} / Review — Boarding experience",
+          "dark": "2620:16560",
+          "light": "2620:17409"
+        },
+        {
+          "name": "Riders — Web / {theme} / Review — Positive feedback and response",
+          "dark": "2620:18256",
+          "light": "2620:19105"
+        },
+        {
+          "name": "Riders — Web / {theme} / Review — Trip comfort",
+          "dark": "2620:19952",
+          "light": "2620:20801"
+        },
+        {
+          "name": "Riders — Web / {theme} / Rider feedback — No reviews yet",
+          "dark": "2620:21663",
+          "light": "2620:22504"
+        },
+        {
+          "name": "Riders — Web / {theme} / No matching riders",
+          "dark": "2634:14393",
+          "light": "2634:15285"
+        },
+        {
+          "name": "Riders — Web / {theme} / Rider directory is empty",
+          "dark": "2634:16160",
+          "light": "2634:17037"
+        },
+        {
+          "name": "Riders — Web / {theme} / Service offer declined",
+          "dark": "2634:18609",
+          "light": "2634:58506"
+        },
+        {
+          "name": "Riders — Web / {theme} / Service offer expired",
+          "dark": "2634:60243",
+          "light": "2634:61982"
+        },
+        {
+          "name": "Riders — Web / {theme} / Withdraw service offer?",
+          "dark": "2634:63719",
+          "light": "2634:65458"
+        },
+        {
+          "name": "Riders — Web / {theme} / Service offer withdrawn",
+          "dark": "2634:67195",
+          "light": "2634:68934"
+        },
+        {
+          "name": "Riders — Web / {theme} / No capacity for this offer",
+          "dark": "2634:71376",
+          "light": "2634:73836"
+        },
+        {
+          "name": "Riders — Web / {theme} / Existing rider found",
+          "dark": "2634:75629",
+          "light": "2634:76467"
+        },
+        {
+          "name": "Riders — Web / {theme} / Check rider contact details",
+          "dark": "2634:77288",
+          "light": "2634:78113"
+        },
+        {
+          "name": "Riders — Web / {theme} / Identity could not be verified",
+          "dark": "2634:78939",
+          "light": "2634:79724"
+        },
+        {
+          "name": "Riders — Web / {theme} / Payment could not be verified",
+          "dark": "2634:80511",
+          "light": "2634:81339"
+        },
+        {
+          "name": "Riders — Web / {theme} / Rider did not answer",
+          "dark": "2634:82170",
+          "light": "2634:83011"
+        },
+        {
+          "name": "Riders — Web / {theme} / Call could not connect",
+          "dark": "2634:83860",
+          "light": "2634:84683"
+        },
+        {
+          "name": "Riders — Web / {theme} / Message not sent",
+          "dark": "2634:85517",
+          "light": "2634:86355"
+        },
+        {
+          "name": "Riders — Web / {theme} / Profile changes not saved",
+          "dark": "2634:87202",
+          "light": "2634:88102"
+        },
+        {
+          "name": "Riders — Web / {theme} / Credit adjustment not applied",
+          "dark": "2634:88985",
+          "light": "2634:89834"
+        },
+        {
+          "name": "Riders — Web / {theme} / Discard unsaved profile changes?",
+          "dark": "2634:90664",
+          "light": "2634:91536"
+        },
+        {
+          "name": "Riders — Web / {theme} / Loading rider information",
+          "dark": "2634:92434",
+          "light": "2634:93311"
+        },
+        {
+          "name": "Riders — Web / {theme} / Rider information unavailable",
+          "dark": "2634:94186",
+          "light": "2634:95063"
+        },
+        {
+          "name": "Riders — Web / {theme} / No trips for this period",
+          "dark": "2634:95958",
+          "light": "2634:96742"
+        },
+        {
+          "name": "Riders — Web / {theme} / No payments for this period",
+          "dark": "2634:97515",
+          "light": "2634:98324"
+        },
+        {
+          "name": "Call / Ready to call / {theme} / No photo",
+          "dark": "2666:19526",
+          "light": "2666:19554"
+        },
+        {
+          "name": "Call / Ringing / {theme} / No photo",
+          "dark": "2666:19582",
+          "light": "2666:19608"
+        },
+        {
+          "name": "Call / Connected / {theme} / No photo",
+          "dark": "2666:19634",
+          "light": "2666:19660"
+        },
+        {
+          "name": "Call / Cancelled / {theme} / No photo",
+          "dark": "2666:19686",
+          "light": "2666:19714"
+        },
+        {
+          "name": "Call / Did not answer / {theme} / No photo",
+          "dark": "2666:19742",
+          "light": "2666:19770"
+        },
+        {
+          "name": "Call / Could not connect / {theme} / No photo",
+          "dark": "2666:19798",
+          "light": "2666:19826"
+        },
+        {
+          "name": "Call / Call ended / {theme} / No photo",
+          "dark": "2666:19854",
+          "light": "2666:19882"
+        }
+      ]
+    },
+    {
+      "workspace": "13 — Support & Incidents",
+      "page": "4:15",
+      "states": [
+        {
+          "name": "Support Queue — Web / {theme} / Live Cases",
+          "dark": "766:540",
+          "light": "822:567"
+        },
+        {
+          "name": "Support & Incidents — Web / {theme} / Incident Detail, Timeline & Response",
+          "dark": "1302:59",
+          "light": "1303:86"
+        },
+        {
+          "name": "Support & Incidents — Web / {theme} / Ownership, Escalation & Handoff",
+          "dark": "1304:110",
+          "light": "1304:20139"
+        },
+        {
+          "name": "Support & Incidents — Web / {theme} / Conversation, Evidence & Communication Log",
+          "dark": "1305:161",
+          "light": "1306:188"
+        },
+        {
+          "name": "Support & Incidents — Web / {theme} / Resolution, Closure & Reopening",
+          "dark": "1307:212",
+          "light": "1308:239"
+        },
+        {
+          "name": "Support & Incidents — Web / {theme} / Case Closed & Archived",
+          "dark": "1334:263",
+          "light": "1334:659"
+        },
+        {
+          "name": "Support & Incidents — Web / {theme} / Case Reopened",
+          "dark": "1335:314",
+          "light": "1335:710"
+        },
+        {
+          "name": "Support — Web / {theme} / Timeline · Open",
+          "dark": "2779:11102",
+          "light": "2779:11811"
+        },
+        {
+          "name": "Support — Web / {theme} / Overview · Closed",
+          "dark": "2779:12517",
+          "light": "2779:13201"
+        },
+        {
+          "name": "Support — Web / {theme} / Timeline · Closed",
+          "dark": "2779:13882",
+          "light": "2779:14565"
+        },
+        {
+          "name": "Support — Web / {theme} / Ownership · Closed",
+          "dark": "2779:79605",
+          "light": "2779:80289"
+        },
+        {
+          "name": "Support — Web / {theme} / Conversation · Closed",
+          "dark": "2779:80970",
+          "light": "2779:81657"
+        },
+        {
+          "name": "Support — Web / {theme} / Timeline · Reopened",
+          "dark": "2779:82341",
+          "light": "2779:83028"
+        },
+        {
+          "name": "Support — Web / {theme} / Ownership · Reopened",
+          "dark": "2779:83712",
+          "light": "2779:84408"
+        },
+        {
+          "name": "Support — Web / {theme} / Conversation · Reopened",
+          "dark": "2779:85101",
+          "light": "2779:85794"
+        },
+        {
+          "name": "Support — Web / {theme} / Resolution · Reopened",
+          "dark": "2779:86484",
+          "light": "2779:87177"
+        },
+        {
+          "name": "Support — Web / {theme} / INC-2049 · Door sensor fault",
+          "dark": "2767:2550",
+          "light": "2767:3281"
+        },
+        {
+          "name": "Support — Web / {theme} / INC-2053 · Offer confirmation needed",
+          "dark": "2768:2810",
+          "light": "2768:3542"
+        },
+        {
+          "name": "Support — Web / {theme} / INC-2054 · Pickup location unclear",
+          "dark": "2768:4271",
+          "light": "2768:5003"
+        },
+        {
+          "name": "Support — Web / {theme} / INC-2050 · Delayed boarding",
+          "dark": "2768:5732",
+          "light": "2768:6463"
+        },
+        {
+          "name": "Support — Web / {theme} / INC-2055 · Seat allocation query",
+          "dark": "2768:7191",
+          "light": "2768:7923"
+        },
+        {
+          "name": "Support — Web / {theme} / INC-2056 · Subscription payment query",
+          "dark": "2768:74629",
+          "light": "2768:75361"
+        },
+        {
+          "name": "Support — Web / {theme} / INC-2057 · Vehicle delay reported",
+          "dark": "2768:76090",
+          "light": "2768:76822"
+        },
+        {
+          "name": "Support — Web / {theme} / INC-2051 · Fare dispute",
+          "dark": "2768:77551",
+          "light": "2768:78282"
+        },
+        {
+          "name": "Support — Web / {theme} / INC-2058 · Boarding assistance request",
+          "dark": "2768:79010",
+          "light": "2768:79742"
+        },
+        {
+          "name": "Support — Web / {theme} / INC-2059 · Receipt requested",
+          "dark": "2768:80471",
+          "light": "2768:81203"
+        },
+        {
+          "name": "Support — Web / {theme} / INC-2060 · Property collection query",
+          "dark": "2768:81932",
+          "light": "2768:82664"
+        },
+        {
+          "name": "Support — Web / {theme} / INC-2052 · Lost property",
+          "dark": "2768:83393",
+          "light": "2768:84124"
+        },
+        {
+          "name": "Support — Web / {theme} / INC-2061 · Stop access issue",
+          "dark": "2768:84852",
+          "light": "2768:85584"
+        },
+        {
+          "name": "Support — Web / {theme} / INC-2062 · Account contact update",
+          "dark": "2768:86313",
+          "light": "2768:87045"
+        },
+        {
+          "name": "Support — Web / {theme} / INC-2063 · Route disruption follow-up",
+          "dark": "2768:87774",
+          "light": "2768:88506"
+        },
+        {
+          "name": "Support — Web / {theme} / INC-2064 · Journey receipt query",
+          "dark": "2768:89235",
+          "light": "2768:89967"
+        },
+        {
+          "name": "Support — Web / {theme} / INC-2065 · Seat confirmation",
+          "dark": "2780:13370",
+          "light": "2780:14340"
+        },
+        {
+          "name": "Support / Overlay / {theme} / new_case",
+          "dark": "2761:1774",
+          "light": "2761:1814"
+        },
+        {
+          "name": "Support / Overlay / {theme} / case_invalid",
+          "dark": "2761:1854",
+          "light": "2761:1890"
+        },
+        {
+          "name": "Support / Overlay / {theme} / case_duplicate",
+          "dark": "2761:1926",
+          "light": "2761:1958"
+        },
+        {
+          "name": "Support / Overlay / {theme} / case_created",
+          "dark": "2761:1990",
+          "light": "2761:2019"
+        },
+        {
+          "name": "Support / Overlay / {theme} / assign_owner",
+          "dark": "2761:2048",
+          "light": "2761:2080"
+        },
+        {
+          "name": "Support / Overlay / {theme} / owner_review",
+          "dark": "2761:2112",
+          "light": "2761:2142"
+        },
+        {
+          "name": "Support / Overlay / {theme} / handoff_pending",
+          "dark": "2761:2172",
+          "light": "2761:2201"
+        },
+        {
+          "name": "Support / Overlay / {theme} / handoff_accepted",
+          "dark": "2761:2230",
+          "light": "2761:2259"
+        },
+        {
+          "name": "Support / Overlay / {theme} / handoff_declined",
+          "dark": "2761:2288",
+          "light": "2761:2317"
+        },
+        {
+          "name": "Support / Overlay / {theme} / escalation_reason",
+          "dark": "2761:66706",
+          "light": "2761:66738"
+        },
+        {
+          "name": "Support / Overlay / {theme} / escalation_confirm",
+          "dark": "2761:66770",
+          "light": "2761:66800"
+        },
+        {
+          "name": "Support / Overlay / {theme} / escalated",
+          "dark": "2761:66830",
+          "light": "2761:66860"
+        },
+        {
+          "name": "Support / Overlay / {theme} / action_failed",
+          "dark": "2761:66890",
+          "light": "2761:66919"
+        },
+        {
+          "name": "Support / Overlay / {theme} / checklist_incomplete",
+          "dark": "2762:1930",
+          "light": "2762:1972"
+        },
+        {
+          "name": "Support / Overlay / {theme} / closure_edit",
+          "dark": "2762:2014",
+          "light": "2762:2051"
+        },
+        {
+          "name": "Support / Overlay / {theme} / draft_saved",
+          "dark": "2762:2088",
+          "light": "2762:2117"
+        },
+        {
+          "name": "Support / Overlay / {theme} / discard",
+          "dark": "2762:2146",
+          "light": "2762:2172"
+        },
+        {
+          "name": "Support / Overlay / {theme} / close_confirm",
+          "dark": "2762:66558",
+          "light": "2762:66586"
+        },
+        {
+          "name": "Support / Overlay / {theme} / close_failed",
+          "dark": "2762:66614",
+          "light": "2762:66643"
+        },
+        {
+          "name": "Support / Overlay / {theme} / reopen_reason",
+          "dark": "2762:66672",
+          "light": "2762:66704"
+        },
+        {
+          "name": "Support / Overlay / {theme} / reopen_blocked",
+          "dark": "2762:66736",
+          "light": "2762:66765"
+        },
+        {
+          "name": "Support / Overlay / {theme} / supervisor_requested",
+          "dark": "2762:66794",
+          "light": "2762:66823"
+        },
+        {
+          "name": "Support / Overlay / {theme} / policy",
+          "dark": "2762:66852",
+          "light": "2762:66886"
+        },
+        {
+          "name": "Support / Overlay / {theme} / closed_record",
+          "dark": "2762:66920",
+          "light": "2762:66951"
+        },
+        {
+          "name": "Support / Overlay / {theme} / readonly",
+          "dark": "2762:66982",
+          "light": "2762:67011"
+        },
+        {
+          "name": "Support / Overlay / {theme} / case_activity",
+          "dark": "2775:6710",
+          "light": "2775:6737"
+        },
+        {
+          "name": "Support / Overlay / {theme} / case_resolution",
+          "dark": "2775:6764",
+          "light": "2775:6796"
+        },
+        {
+          "name": "Support / Overlay / {theme} / case_resolution_confirm",
+          "dark": "2775:6828",
+          "light": "2775:6854"
+        },
+        {
+          "name": "Support / Overlay / {theme} / case_resolution_saved",
+          "dark": "2775:71240",
+          "light": "2775:71266"
+        },
+        {
+          "name": "Support / Overlay / {theme} / case_reopen",
+          "dark": "2775:71292",
+          "light": "2775:71318"
+        },
+        {
+          "name": "Support / Overlay / {theme} / case_reopened_saved",
+          "dark": "2775:71344",
+          "light": "2775:71370"
+        },
+        {
+          "name": "Support / Overlay / {theme} / case_ownership",
+          "dark": "2789:14358",
+          "light": "2789:14387"
+        },
+        {
+          "name": "Support / Overlay / {theme} / message_compose",
+          "dark": "2763:2074",
+          "light": "2763:2116"
+        },
+        {
+          "name": "Support / Overlay / {theme} / message_internal",
+          "dark": "2763:2158",
+          "light": "2763:2187"
+        },
+        {
+          "name": "Support / Overlay / {theme} / message_sent",
+          "dark": "2763:2216",
+          "light": "2763:2244"
+        },
+        {
+          "name": "Support / Overlay / {theme} / message_failed",
+          "dark": "2763:2272",
+          "light": "2763:2300"
+        },
+        {
+          "name": "Support / Overlay / {theme} / call_participant",
+          "dark": "2763:2328",
+          "light": "2763:2366"
+        },
+        {
+          "name": "Support / Overlay / {theme} / internal_history",
+          "dark": "2763:2404",
+          "light": "2763:2433"
+        },
+        {
+          "name": "Support / Overlay / {theme} / call_history",
+          "dark": "2763:2462",
+          "light": "2763:2491"
+        },
+        {
+          "name": "Support / Overlay / {theme} / call_rider_ringing",
+          "dark": "2764:2178",
+          "light": "2764:2206"
+        },
+        {
+          "name": "Support / Overlay / {theme} / call_rider_connected",
+          "dark": "2764:2234",
+          "light": "2764:2262"
+        },
+        {
+          "name": "Support / Overlay / {theme} / call_rider_no_answer",
+          "dark": "2764:2290",
+          "light": "2764:2318"
+        },
+        {
+          "name": "Support / Overlay / {theme} / call_rider_failed",
+          "dark": "2764:2346",
+          "light": "2764:2374"
+        },
+        {
+          "name": "Support / Overlay / {theme} / call_rider_cancelled",
+          "dark": "2764:2402",
+          "light": "2764:2430"
+        },
+        {
+          "name": "Support / Overlay / {theme} / call_rider_ended",
+          "dark": "2764:2458",
+          "light": "2764:2486"
+        },
+        {
+          "name": "Support / Overlay / {theme} / call_driver_ringing",
+          "dark": "2764:66874",
+          "light": "2764:66902"
+        },
+        {
+          "name": "Support / Overlay / {theme} / call_driver_connected",
+          "dark": "2764:66930",
+          "light": "2764:66958"
+        },
+        {
+          "name": "Support / Overlay / {theme} / call_driver_no_answer",
+          "dark": "2764:66986",
+          "light": "2764:67014"
+        },
+        {
+          "name": "Support / Overlay / {theme} / call_driver_failed",
+          "dark": "2764:67042",
+          "light": "2764:67070"
+        },
+        {
+          "name": "Support / Overlay / {theme} / call_driver_cancelled",
+          "dark": "2764:67098",
+          "light": "2764:67126"
+        },
+        {
+          "name": "Support / Overlay / {theme} / call_driver_ended",
+          "dark": "2764:67154",
+          "light": "2764:67182"
+        },
+        {
+          "name": "Support / Overlay / {theme} / call_liaison_ringing",
+          "dark": "2764:67210",
+          "light": "2764:67239"
+        },
+        {
+          "name": "Support / Overlay / {theme} / call_liaison_connected",
+          "dark": "2764:67268",
+          "light": "2764:67297"
+        },
+        {
+          "name": "Support / Overlay / {theme} / call_liaison_no_answer",
+          "dark": "2764:67326",
+          "light": "2764:67355"
+        },
+        {
+          "name": "Support / Overlay / {theme} / call_liaison_failed",
+          "dark": "2764:67384",
+          "light": "2764:67413"
+        },
+        {
+          "name": "Support / Overlay / {theme} / call_liaison_cancelled",
+          "dark": "2764:67442",
+          "light": "2764:67471"
+        },
+        {
+          "name": "Support / Overlay / {theme} / call_liaison_ended",
+          "dark": "2764:67500",
+          "light": "2764:67529"
+        },
+        {
+          "name": "Support / Overlay / {theme} / internal_note_saved",
+          "dark": "2782:14322",
+          "light": "2782:14348"
+        },
+        {
+          "name": "Support / Overlay / {theme} / case_conversation",
+          "dark": "2789:14416",
+          "light": "2789:14449"
+        },
+        {
+          "name": "Support / Overlay / {theme} / evidence_upload",
+          "dark": "2765:2394",
+          "light": "2765:2426"
+        },
+        {
+          "name": "Support / Overlay / {theme} / evidence_uploading",
+          "dark": "2765:2458",
+          "light": "2765:2489"
+        },
+        {
+          "name": "Support / Overlay / {theme} / evidence_uploaded",
+          "dark": "2765:2520",
+          "light": "2765:2549"
+        },
+        {
+          "name": "Support / Overlay / {theme} / evidence_failed",
+          "dark": "2765:2578",
+          "light": "2765:2607"
+        },
+        {
+          "name": "Support / Overlay / {theme} / evidence_list",
+          "dark": "2765:66996",
+          "light": "2765:67038"
+        },
+        {
+          "name": "Support / Overlay / {theme} / evidence_photo",
+          "dark": "2765:67080",
+          "light": "2765:67107"
+        },
+        {
+          "name": "Support / Overlay / {theme} / evidence_pdf",
+          "dark": "2765:67134",
+          "light": "2765:67164"
+        },
+        {
+          "name": "Support / Overlay / {theme} / evidence_audio",
+          "dark": "2765:67194",
+          "light": "2765:67223"
+        },
+        {
+          "name": "Support / Overlay / {theme} / evidence_audio_playing",
+          "dark": "2765:67252",
+          "light": "2765:67281"
+        },
+        {
+          "name": "Support / Overlay / {theme} / export_options",
+          "dark": "2765:67310",
+          "light": "2765:67342"
+        },
+        {
+          "name": "Support / Overlay / {theme} / export_ready",
+          "dark": "2765:67374",
+          "light": "2765:67403"
+        },
+        {
+          "name": "Support / Overlay / {theme} / export_failed",
+          "dark": "2765:67432",
+          "light": "2765:67458"
+        },
+        {
+          "name": "Support / Overlay / {theme} / export_preview",
+          "dark": "2782:14374",
+          "light": "2782:14411"
+        },
+        {
+          "name": "Support / Overlay / {theme} / evidence_rejected",
+          "dark": "2782:14448",
+          "light": "2782:14474"
+        },
+        {
+          "name": "Support — Web / {theme} / Journey reviews",
+          "dark": "2776:6782",
+          "light": "2776:7596"
+        },
+        {
+          "name": "Support — Web / {theme} / Reviews needing follow-up",
+          "dark": "2776:8407",
+          "light": "2776:9141"
+        },
+        {
+          "name": "Support — Web / {theme} / Review · boarding",
+          "dark": "2776:78713",
+          "light": "2776:79502"
+        },
+        {
+          "name": "Support — Web / {theme} / Review · positive",
+          "dark": "2776:80288",
+          "light": "2776:81077"
+        },
+        {
+          "name": "Support — Web / {theme} / Review · comfort",
+          "dark": "2776:81863",
+          "light": "2776:82652"
+        },
+        {
+          "name": "Support / Overlay / {theme} / review_reply",
+          "dark": "2776:83442",
+          "light": "2776:83471"
+        },
+        {
+          "name": "Support / Overlay / {theme} / review_reply_sent",
+          "dark": "2776:83500",
+          "light": "2776:83526"
+        },
+        {
+          "name": "Support / Overlay / {theme} / review_reply_failed",
+          "dark": "2776:83552",
+          "light": "2776:83580"
+        },
+        {
+          "name": "Support — Web / {theme} / Review · boarding responded",
+          "dark": "2781:14286",
+          "light": "2781:15403"
+        },
+        {
+          "name": "Support — Web / {theme} / Reviews · No results",
+          "dark": "2781:80224",
+          "light": "2781:80974"
+        },
+        {
+          "name": "Support — Web / {theme} / Search · No matches",
+          "dark": "2777:8218",
+          "light": "2777:8926"
+        },
+        {
+          "name": "Support — Web / {theme} / Queue · Empty",
+          "dark": "2777:9631",
+          "light": "2777:10339"
+        },
+        {
+          "name": "Support — Web / {theme} / Queue · Loading",
+          "dark": "2777:11044",
+          "light": "2777:11752"
+        },
+        {
+          "name": "Support — Web / {theme} / Queue · Unavailable",
+          "dark": "2777:12457",
+          "light": "2777:13165"
+        },
+        {
+          "name": "Support — Web / {theme} / Route · R08",
+          "dark": "2777:79847",
+          "light": "2777:80614"
+        },
+        {
+          "name": "Support — Web / {theme} / Queue · Closed",
+          "dark": "2777:81378",
+          "light": "2777:82098"
+        },
+        {
+          "name": "Support — Web / {theme} / Queue · Awaiting reply",
+          "dark": "2777:82815",
+          "light": "2777:83595"
+        },
+        {
+          "name": "Support — Web / {theme} / Queue · Escalated",
+          "dark": "2777:84372",
+          "light": "2777:85129"
+        },
+        {
+          "name": "Support — Web / {theme} / Sort · Newest first",
+          "dark": "2777:85883",
+          "light": "2777:86791"
+        },
+        {
+          "name": "Support — Web / {theme} / Sort · Priority",
+          "dark": "2777:87696",
+          "light": "2777:88604"
+        },
+        {
+          "name": "Support — Web / {theme} / Route · R02",
+          "dark": "2777:89509",
+          "light": "2777:90265"
+        },
+        {
+          "name": "Support — Web / {theme} / Route · R16",
+          "dark": "2777:91018",
+          "light": "2777:91786"
+        },
+        {
+          "name": "Support — Web / {theme} / Route · R21",
+          "dark": "2777:92551",
+          "light": "2777:93295"
+        },
+        {
+          "name": "Support / Overlay / {theme} / queue_filters",
+          "dark": "2778:11026",
+          "light": "2778:11070"
+        },
+        {
+          "name": "Support / Overlay / {theme} / queue_sort",
+          "dark": "2778:11114",
+          "light": "2778:11144"
+        },
+        {
+          "name": "Support / Overlay / {theme} / queue_search",
+          "dark": "2778:11174",
+          "light": "2778:11207"
+        },
+        {
+          "name": "Support — Web / {theme} / Queue · Case created",
+          "dark": "2781:13630",
+          "light": "2781:14750"
+        }
+      ]
+    },
+    {
+      "workspace": "14 — Reports & Analytics",
+      "page": "4:18",
+      "states": [
+        {
+          "name": "Reports & Analytics — Web / {theme} / Performance Overview",
+          "dark": "769:552",
+          "light": "824:570"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Route Performance Drill-down",
+          "dark": "1131:42",
+          "light": "1131:468"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Scheduled Reports & Export Configuration",
+          "dark": "1135:82",
+          "light": "1135:508"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Ridership & occupancy",
+          "dark": "2901:609",
+          "light": "2901:1183"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Revenue & subscriptions",
+          "dark": "2901:1754",
+          "light": "2901:2326"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Safety & support",
+          "dark": "2901:2895",
+          "light": "2901:3467"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Fleet utilisation",
+          "dark": "2901:4036",
+          "light": "2901:4608"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Driver performance",
+          "dark": "2901:5177",
+          "light": "2901:5749"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Journey ratings & reviews",
+          "dark": "2901:6318",
+          "light": "2901:6890"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Spintex → Airport",
+          "dark": "2901:7459",
+          "light": "2901:8015"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Kasoa → Ridge",
+          "dark": "2901:8568",
+          "light": "2901:9124"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Tema → Circle",
+          "dark": "2901:9677",
+          "light": "2901:10233"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Adenta → Ridge",
+          "dark": "2901:10786",
+          "light": "2901:11342"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Daily operations digest",
+          "dark": "2905:2321",
+          "light": "2905:3591"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Monthly employer summary",
+          "dark": "2905:84539",
+          "light": "2905:85807"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Incident SLA report",
+          "dark": "2906:2789",
+          "light": "2906:4059"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Fleet utilisation pack",
+          "dark": "2906:85007",
+          "light": "2906:86275"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Revenue reconciliation",
+          "dark": "2906:87540",
+          "light": "2906:88808"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Driver performance pack",
+          "dark": "2906:90073",
+          "light": "2906:91341"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Journey experience summary",
+          "dark": "2906:92606",
+          "light": "2906:93874"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Schedule queue",
+          "dark": "2915:8943",
+          "light": "2915:9694"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / New schedule · Peak-hour route review",
+          "dark": "2915:10442",
+          "light": "2915:11705"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Period comparison",
+          "dark": "2910:4917",
+          "light": "2910:5485"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / No comparable data",
+          "dark": "2910:85731",
+          "light": "2910:86280"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Finance reports",
+          "dark": "2910:86826",
+          "light": "2910:87451"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Performance reports",
+          "dark": "2910:88073",
+          "light": "2910:88747"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Operator · Trotxi",
+          "dark": "2910:89418",
+          "light": "2910:90007"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Operator · STC",
+          "dark": "2910:90593",
+          "light": "2910:91182"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Operator · Metro Mass",
+          "dark": "2910:91768",
+          "light": "2910:92357"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Operator · GUO",
+          "dark": "2910:92943",
+          "light": "2910:93532"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Operator · AGATE",
+          "dark": "2911:6247",
+          "light": "2911:6838"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Employer-backed ridership",
+          "dark": "2911:7426",
+          "light": "2911:8015"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Rider-funded plans",
+          "dark": "2911:8601",
+          "light": "2911:9190"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Search · No matching reports",
+          "dark": "2911:9776",
+          "light": "2911:10331"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Empty report library",
+          "dark": "2911:10883",
+          "light": "2911:11438"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Reporting data · Loading",
+          "dark": "2911:11990",
+          "light": "2911:12539"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Reporting data · Unavailable",
+          "dark": "2911:13085",
+          "light": "2911:13634"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Reporting data · Partial",
+          "dark": "2911:14180",
+          "light": "2911:14755"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Reporting data · Stale",
+          "dark": "2912:7449",
+          "light": "2912:8016"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Report · No data",
+          "dark": "2912:8580",
+          "light": "2912:9129"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Delivery issues",
+          "dark": "2912:9675",
+          "light": "2912:10423"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Delivery history",
+          "dark": "2912:90849",
+          "light": "2912:91607"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Delivery run · Failed recipient",
+          "dark": "2912:92362",
+          "light": "2912:93184"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Delivery run · Retrying",
+          "dark": "2912:94003",
+          "light": "2912:94825"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / No delivery issues",
+          "dark": "2912:95644",
+          "light": "2912:96341"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Peak-hour route review",
+          "dark": "2912:97035",
+          "light": "2912:97615"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Filtered report",
+          "dark": "2918:9339",
+          "light": "2918:9938"
+        },
+        {
+          "name": "Reports & Analytics — Web / {theme} / Export files",
+          "dark": "2930:9549",
+          "light": "2930:10196"
+        },
+        {
+          "name": "Reports — {theme} / Reporting period",
+          "dark": "2907:3959",
+          "light": "2907:3993"
+        },
+        {
+          "name": "Reports — {theme} / Check the reporting period",
+          "dark": "2907:4027",
+          "light": "2907:4053"
+        },
+        {
+          "name": "Reports — {theme} / Route and operator",
+          "dark": "2907:4079",
+          "light": "2907:4158"
+        },
+        {
+          "name": "Reports — {theme} / Employer filter",
+          "dark": "2907:4237",
+          "light": "2907:4277"
+        },
+        {
+          "name": "Reports — {theme} / Find a report",
+          "dark": "2907:4317",
+          "light": "2907:4345"
+        },
+        {
+          "name": "Reports — {theme} / Compare reporting periods",
+          "dark": "2907:82455",
+          "light": "2907:82487"
+        },
+        {
+          "name": "Reports — {theme} / Stop performance",
+          "dark": "2907:82519",
+          "light": "2907:82568"
+        },
+        {
+          "name": "Reports — {theme} / Create custom report",
+          "dark": "2907:82617",
+          "light": "2907:82657"
+        },
+        {
+          "name": "Reports — {theme} / Group and filter the report",
+          "dark": "2907:82697",
+          "light": "2907:82736"
+        },
+        {
+          "name": "Reports — {theme} / Custom report preview",
+          "dark": "2907:82775",
+          "light": "2907:82825"
+        },
+        {
+          "name": "Reports — {theme} / Complete the report setup",
+          "dark": "2907:82875",
+          "light": "2907:82901"
+        },
+        {
+          "name": "Reports — {theme} / Custom report saved",
+          "dark": "2907:82927",
+          "light": "2907:82953"
+        },
+        {
+          "name": "Reports — {theme} / Report could not be saved",
+          "dark": "2907:82979",
+          "light": "2907:83005"
+        },
+        {
+          "name": "Reports — {theme} / Discard report changes?",
+          "dark": "2907:83031",
+          "light": "2907:83057"
+        },
+        {
+          "name": "Reports — {theme} / Create report schedule",
+          "dark": "2907:83083",
+          "light": "2907:83130"
+        },
+        {
+          "name": "Reports — {theme} / Edit report schedule",
+          "dark": "2907:83177",
+          "light": "2907:83224"
+        },
+        {
+          "name": "Reports — {theme} / Delivery frequency",
+          "dark": "2907:83271",
+          "light": "2907:83306"
+        },
+        {
+          "name": "Reports — {theme} / Review schedule changes",
+          "dark": "2907:83341",
+          "light": "2907:83377"
+        },
+        {
+          "name": "Reports — {theme} / Schedule created",
+          "dark": "2907:83413",
+          "light": "2907:83439"
+        },
+        {
+          "name": "Reports — {theme} / Schedule updated",
+          "dark": "2907:83465",
+          "light": "2907:83491"
+        },
+        {
+          "name": "Reports — {theme} / Complete the schedule details",
+          "dark": "2908:4455",
+          "light": "2908:4483"
+        },
+        {
+          "name": "Reports — {theme} / Schedule could not be saved",
+          "dark": "2908:4511",
+          "light": "2908:4537"
+        },
+        {
+          "name": "Reports — {theme} / Manage schedule",
+          "dark": "2908:4563",
+          "light": "2908:4593"
+        },
+        {
+          "name": "Reports — {theme} / Pause this schedule?",
+          "dark": "2908:4623",
+          "light": "2908:4649"
+        },
+        {
+          "name": "Reports — {theme} / Schedule paused",
+          "dark": "2908:4675",
+          "light": "2908:4701"
+        },
+        {
+          "name": "Reports — {theme} / Resume this schedule?",
+          "dark": "2908:4727",
+          "light": "2908:4753"
+        },
+        {
+          "name": "Reports — {theme} / Schedule resumed",
+          "dark": "2908:4779",
+          "light": "2908:4805"
+        },
+        {
+          "name": "Reports — {theme} / Delete this schedule?",
+          "dark": "2908:4831",
+          "light": "2908:4857"
+        },
+        {
+          "name": "Reports — {theme} / Schedule deleted",
+          "dark": "2908:4883",
+          "light": "2908:4909"
+        },
+        {
+          "name": "Reports — {theme} / Discard schedule changes?",
+          "dark": "2908:4935",
+          "light": "2908:4961"
+        },
+        {
+          "name": "Reports — {theme} / Manage recipients",
+          "dark": "2908:4987",
+          "light": "2908:5031"
+        },
+        {
+          "name": "Reports — {theme} / Add report recipient",
+          "dark": "2908:5075",
+          "light": "2908:5106"
+        },
+        {
+          "name": "Reports — {theme} / Remove this recipient group?",
+          "dark": "2908:5137",
+          "light": "2908:5163"
+        },
+        {
+          "name": "Reports — {theme} / Recipient cannot be added",
+          "dark": "2908:5189",
+          "light": "2908:5215"
+        },
+        {
+          "name": "Reports — {theme} / Recipients updated",
+          "dark": "2908:5241",
+          "light": "2908:5267"
+        },
+        {
+          "name": "Reports — {theme} / Send a test report",
+          "dark": "2909:4675",
+          "light": "2909:4709"
+        },
+        {
+          "name": "Reports — {theme} / Sending test report",
+          "dark": "2909:4743",
+          "light": "2909:4764"
+        },
+        {
+          "name": "Reports — {theme} / Test report sent",
+          "dark": "2909:4785",
+          "light": "2909:4811"
+        },
+        {
+          "name": "Reports — {theme} / Test report could not be sent",
+          "dark": "2909:4837",
+          "light": "2909:4863"
+        },
+        {
+          "name": "Reports — {theme} / Export report",
+          "dark": "2909:4889",
+          "light": "2909:4932"
+        },
+        {
+          "name": "Reports — {theme} / PDF report preview",
+          "dark": "2909:83057",
+          "light": "2909:83107"
+        },
+        {
+          "name": "Reports — {theme} / CSV data preview",
+          "dark": "2909:83157",
+          "light": "2909:83207"
+        },
+        {
+          "name": "Reports — {theme} / Preparing your report",
+          "dark": "2909:83257",
+          "light": "2909:83278"
+        },
+        {
+          "name": "Reports — {theme} / Report ready to download",
+          "dark": "2909:83299",
+          "light": "2909:83325"
+        },
+        {
+          "name": "Reports — {theme} / Download started",
+          "dark": "2909:83351",
+          "light": "2909:83377"
+        },
+        {
+          "name": "Reports — {theme} / Report could not be generated",
+          "dark": "2909:83403",
+          "light": "2909:83429"
+        },
+        {
+          "name": "Reports — {theme} / Retry unsuccessful deliveries?",
+          "dark": "2909:83455",
+          "light": "2909:83481"
+        },
+        {
+          "name": "Reports — {theme} / Delivery retry in progress",
+          "dark": "2909:83507",
+          "light": "2909:83528"
+        },
+        {
+          "name": "Reports — {theme} / Delivery completed",
+          "dark": "2909:83549",
+          "light": "2909:83575"
+        },
+        {
+          "name": "Reports — {theme} / Delivery still needs attention",
+          "dark": "2909:83601",
+          "light": "2909:83627"
+        },
+        {
+          "name": "Reports — {theme} / Report delivered",
+          "dark": "2909:83653",
+          "light": "2909:83685"
+        },
+        {
+          "name": "Reports — {theme} / Report access required",
+          "dark": "2909:83717",
+          "light": "2909:83743"
+        },
+        {
+          "name": "Reports — {theme} / Report file has expired",
+          "dark": "2930:10170",
+          "light": "2930:10814"
+        }
+      ]
+    },
+    {
+      "workspace": "15 — Settings & Platform Controls",
+      "page": "4:16",
+      "states": [
+        {
+          "name": "Settings & Platform Controls — Web / {theme} / Platform Configuration Overview",
+          "dark": "770:564",
+          "light": "825:573"
+        },
+        {
+          "name": "Settings & Platform Controls — Web / {theme} / Roles & Permissions",
+          "dark": "1202:50",
+          "light": "1202:453"
+        },
+        {
+          "name": "Settings & Platform Controls — Web / {theme} / Security & Compliance",
+          "dark": "1206:98",
+          "light": "1206:484"
+        },
+        {
+          "name": "Settings & Platform Controls — Web / {theme} / Notification Rules",
+          "dark": "1208:146",
+          "light": "1208:532"
+        },
+        {
+          "name": "Settings & Platform Controls — Web / {theme} / Integrations & Connected Services",
+          "dark": "1212:194",
+          "light": "1212:580"
+        },
+        {
+          "name": "Settings & Platform Controls — Web / {theme} / Operating Preferences",
+          "dark": "1215:242",
+          "light": "1215:628"
+        },
+        {
+          "name": "Settings & Platform Controls — Web / {theme} / Organisation Profile & Regions",
+          "dark": "1218:290",
+          "light": "1218:676"
+        },
+        {
+          "name": "Settings / {theme} / Choose value",
+          "dark": "3118:346",
+          "light": "3118:369"
+        },
+        {
+          "name": "Settings / {theme} / Review changes",
+          "dark": "3119:358",
+          "light": "3119:403"
+        },
+        {
+          "name": "Settings / {theme} / Unsaved changes",
+          "dark": "3120:372",
+          "light": "3120:385"
+        }
+      ]
+    },
+    {
+      "workspace": "16 — Profile & Account",
+      "page": "848:2",
+      "states": [
+        {
+          "name": "Profile & Account — Web / {theme} / Account Overview & Personal Details",
+          "dark": "771:576",
+          "light": "827:576"
+        },
+        {
+          "name": "Profile & Account — Web / {theme} / Personal Preferences & Notifications",
+          "dark": "1246:50",
+          "light": "1246:414"
+        },
+        {
+          "name": "Profile & Account — Web / {theme} / Security, MFA & Session Management",
+          "dark": "1253:98",
+          "light": "1253:461"
+        },
+        {
+          "name": "Profile & Account — Web / {theme} / Sign Out & Account Exit",
+          "dark": "1257:146",
+          "light": "1257:509"
+        },
+        {
+          "name": "Profile & Account — Web / {theme} / Edit Profile & Contact",
+          "dark": "3294:2116",
+          "light": "3294:2776"
+        },
+        {
+          "name": "Profile & Account — Web / {theme} / Emergency Contact",
+          "dark": "3294:3421",
+          "light": "3294:4069"
+        },
+        {
+          "name": "Profile & Account — Web / {theme} / Change Password",
+          "dark": "3295:3116",
+          "light": "3295:3776"
+        },
+        {
+          "name": "Profile & Account — Web / {theme} / Recovery & Verification",
+          "dark": "3295:4421",
+          "light": "3295:5069"
+        },
+        {
+          "name": "Profile & Account — Web / {theme} / Active Sessions & Trusted Devices",
+          "dark": "3295:5714",
+          "light": "3295:6362"
+        },
+        {
+          "name": "Profile & Account — Web / {theme} / Notification Preferences",
+          "dark": "3296:4616",
+          "light": "3296:5276"
+        },
+        {
+          "name": "Profile & Account — Web / {theme} / Confirmation pop-up",
+          "dark": "3296:5937",
+          "light": "3296:6597"
+        },
+        {
+          "name": "Account / {theme} / Choose setting",
+          "dark": "3302:241821",
+          "light": "3302:260130"
+        }
+      ]
+    },
+    {
+      "workspace": "16A — People & Messages",
+      "page": "3241:2",
+      "states": [
+        {
+          "name": "People & Messages — Web / {theme} / Inbox",
+          "dark": "3241:4",
+          "light": "3241:960"
+        },
+        {
+          "name": "People & Messages — Web / {theme} / People",
+          "dark": "3241:1872",
+          "light": "3241:2715"
+        },
+        {
+          "name": "Messages / {theme} / Audio call",
+          "dark": "3355:1275",
+          "light": "3355:1276"
+        },
+        {
+          "name": "Messages / {theme} / Voice note",
+          "dark": "3355:1277",
+          "light": "3355:1278"
+        },
+        {
+          "name": "Messages / {theme} / Emoji picker",
+          "dark": "3355:1279",
+          "light": "3355:1280"
+        },
+        {
+          "name": "Messages / {theme} / Group members",
+          "dark": "3390:1383",
+          "light": "3390:259825"
+        },
+        {
+          "name": "Messages / {theme} / Connected call",
+          "dark": "3392:1385",
+          "light": "3392:1400"
+        },
+        {
+          "name": "Messages / {theme} / Incoming call",
+          "dark": "3393:1397",
+          "light": "3394:1403"
+        }
+      ]
+    },
+    {
+      "workspace": "17 — Audit Log & Roles",
+      "page": "4:17",
+      "states": [
+        {
+          "name": "Audit Log & Roles — Web / {theme} / Audit Activity & Access History",
+          "dark": "1258:1821",
+          "light": "1258:2207"
+        },
+        {
+          "name": "Audit Log & Roles — Web / {theme} / Access Reviews",
+          "dark": "3413:788",
+          "light": "3413:1619"
+        },
+        {
+          "name": "Audit Log & Roles — Web / {theme} / Flagged Events",
+          "dark": "3413:2450",
+          "light": "3413:3281"
+        },
+        {
+          "name": "Audit Log & Roles — Web / {theme} / Privileged Users",
+          "dark": "3413:4112",
+          "light": "3413:4943"
+        },
+        {
+          "name": "Audit / {theme} / Confirm decision",
+          "dark": "3418:2789",
+          "light": "3418:2819"
+        },
+        {
+          "name": "Audit / {theme} / Decision recorded",
+          "dark": "3418:2811",
+          "light": "3418:2841"
+        },
+        {
+          "name": "Audit / {theme} / Choose period",
+          "dark": "3419:2791",
+          "light": "3419:2823"
+        },
+        {
+          "name": "Audit / {theme} / Export audit",
+          "dark": "3419:2805",
+          "light": "3419:2837"
+        },
+        {
+          "name": "Audit / {theme} / Event record",
+          "dark": "3420:2807",
+          "light": "3420:2868"
+        },
+        {
+          "name": "Audit / {theme} / Audit notifications",
+          "dark": "3420:2850",
+          "light": "3420:2911"
+        }
+      ]
+    },
+    {
+      "workspace": "18 — Subscriptions, Payments & Credits",
+      "page": "4:14",
+      "states": [
+        {
+          "name": "Subscriptions, Payments & Credits — Web / {theme} / Accounts & Commute Plans",
+          "dark": "1260:860",
+          "light": "1260:1246"
+        },
+        {
+          "name": "Subscriptions, Payments & Credits — Web / {theme} / Payments & Transaction Ledger",
+          "dark": "3462:807",
+          "light": "3462:1496"
+        },
+        {
+          "name": "Subscriptions, Payments & Credits — Web / {theme} / Ride Credit & Adjustments",
+          "dark": "3462:2164",
+          "light": "3462:2832"
+        },
+        {
+          "name": "Subscriptions, Payments & Credits — Web / {theme} / Reconciliation Work Queue",
+          "dark": "3462:3500",
+          "light": "3462:4168"
+        },
+        {
+          "name": "Subscriptions, Payments & Credits — Web / {theme} / Failed Payments & Recovery",
+          "dark": "3462:4836",
+          "light": "3462:5504"
+        },
+        {
+          "name": "18 / record / {theme}",
+          "dark": "3468:265333",
+          "light": "3468:265342"
+        },
+        {
+          "name": "18 / adjustment / {theme}",
+          "dark": "3468:265351",
+          "light": "3468:265356"
+        },
+        {
+          "name": "18 / confirm / {theme}",
+          "dark": "3468:265361",
+          "light": "3468:265366"
+        },
+        {
+          "name": "18 / feedback / {theme}",
+          "dark": "3468:265371",
+          "light": "3468:265376"
+        },
+        {
+          "name": "18 / notifications / {theme}",
+          "dark": "3468:265381",
+          "light": "3468:265386"
+        },
+        {
+          "name": "Subscriptions, Payments & Credits — Web / {theme} / Cancelled Plans",
+          "dark": "3490:3853",
+          "light": "3490:4520"
+        }
+      ]
+    }
+  ]
+}

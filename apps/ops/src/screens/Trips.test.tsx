@@ -116,11 +116,9 @@ describe('dispatch navigation context', () => {
       },
     }));
     const view = show(dispatchLink('2026-09-25', 'cross-direction-trip'));
-    expect(screen.getByRole('tab', { name: 'All' })).toHaveAttribute('aria-selected', 'true');
-    expect((await screen.findAllByText('TEST-CROSS-DIRECTION'))[0]).toBeInTheDocument();
-    expect(screen.getByRole('textbox', { name: 'Search trips' })).toHaveValue(
-      'cross-direction-trip',
-    );
+    const detail = await screen.findByRole('region', { name: 'Trip detail' });
+    expect(within(detail).getByText('TEST-CROSS-DIRECTION')).toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
     view.unmount();
     show(dispatchLink('2026-09-25'));
     expect(screen.getByRole('tab', { name: 'All' })).toHaveAttribute('aria-selected', 'true');
@@ -216,12 +214,12 @@ it('opens a linked departure without depending on its map or assignment', async 
     },
   }));
   show(dispatchLink('2026-09-25', 'unassigned'));
-  const drawer = await screen.findByRole('complementary', { name: 'Trip detail' });
+  const drawer = await screen.findByRole('region', { name: 'Trip detail' });
   expect(within(drawer).getByRole('heading', { level: 2 })).toHaveTextContent('Madina to Circle');
-  expect(within(drawer).getByRole('button', { name: 'Assign crew' })).toBeEnabled();
-  fireEvent.click(within(drawer).getByRole('button', { name: 'Close' }));
+  expect(within(drawer).getByRole('button', { name: 'Edit assignment' })).toBeEnabled();
+  fireEvent.click(within(drawer).getByRole('button', { name: 'Back to dispatch' }));
   await waitFor(() =>
-    expect(screen.queryByRole('complementary', { name: 'Trip detail' })).not.toBeInTheDocument(),
+    expect(screen.queryByRole('region', { name: 'Trip detail' })).not.toBeInTheDocument(),
   );
 });
 
@@ -342,5 +340,5 @@ it('filters by the published service window independently of direction and opens
   await waitFor(() => expect(screen.queryByText('PLATE-late')).not.toBeInTheDocument());
   const queue = screen.getByRole('region', { name: 'Assignment queue' });
   fireEvent.click(within(queue).getByRole('button', { name: /Early route/ }));
-  expect(await screen.findByRole('complementary', { name: 'Trip detail' })).toBeInTheDocument();
+  expect(await screen.findByRole('region', { name: 'Trip detail' })).toBeInTheDocument();
 });

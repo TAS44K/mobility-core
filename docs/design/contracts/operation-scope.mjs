@@ -439,6 +439,36 @@ export const operationScope = [
     'The directory row omits restrictions, recent reservations and purchases; acting from that row alone would hide the facts that justify an ops decision.',
   ],
   [
+    'listOpsConversations',
+    'post-cutover',
+    'Figma People & messages: internal operator conversations.',
+    'Notification delivery receipts do not store conversations between members of the operations team.',
+  ],
+  [
+    'listOpsMessages',
+    'post-cutover',
+    'Figma People & messages: internal operator conversations.',
+    'Notification delivery receipts do not store conversations between members of the operations team.',
+  ],
+  [
+    'startOpsConversation',
+    'post-cutover',
+    'Figma People & messages: internal operator conversations.',
+    'Notification delivery receipts do not store conversations between members of the operations team.',
+  ],
+  [
+    'sendOpsMessage',
+    'post-cutover',
+    'Figma People & messages: internal operator conversations.',
+    'Notification delivery receipts do not store conversations between members of the operations team.',
+  ],
+  [
+    'readOpsMessages',
+    'post-cutover',
+    'Figma People & messages: internal operator conversations.',
+    'Notification delivery receipts do not store conversations between members of the operations team.',
+  ],
+  [
     'listOpsOperators',
     'post-cutover',
     'Figma 17: administrator roles and passkey readiness must be visible',

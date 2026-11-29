@@ -1,7 +1,8 @@
+import { readPages } from '../api/read-pages';
 import { Button, Input, Tab, TabList } from '@fluentui/react-components';
 import { AddRegular, ArrowClockwiseRegular, SearchRegular } from '@fluentui/react-icons';
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { FleetDirectory } from './FleetDirectory';
 import type { components } from '../generated/api';
 import { useAuth } from '../auth/AuthContext';
 import { Empty, ErrorState, LoadingRows, Page, Panel, StatusBadge } from '../components/Page';
@@ -56,9 +57,9 @@ type Mode =
 
 export function Fleet({ view = 'drivers' }: { view?: 'drivers' | 'vehicles' }) {
   const { session } = useAuth();
-  const navigate = useNavigate();
+
   const tab = view;
-  const [search, setSearch] = useState('');
+
   const [mode, setMode] = useState<Mode | null>(null);
   const [selectedDriver, setSelectedDriver] = useState<Driver | null>(null);
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
@@ -90,21 +91,32 @@ export function Fleet({ view = 'drivers' }: { view?: 'drivers' | 'vehicles' }) {
 
   const query = useQuery<{ drivers: Driver[]; vehicles: Vehicle[] }>(
     async (signal) => {
+      const collect = async <T,>(
+        load: (cursor?: string) => Promise<{ data: T[]; page?: { nextCursor?: string | null } }>,
+      ) => {
+        const all: T[] = [];
+        for await (const page of readPages<T>(load)) all.push(...page);
+        return all;
+      };
       const [drivers, vehicles] = await Promise.all([
-        session.client.GET('/v1/ops/drivers', {
-          params: { query: { limit: 200 }, header: opsHeaders },
-          signal,
+        collect<Driver>(async (cursor) => {
+          const r = await session.client.GET('/v1/ops/drivers', {
+            params: { query: { limit: 200, cursor }, header: opsHeaders },
+            signal,
+          });
+          if (r.error) throw Error(r.error.error.message);
+          return r.data;
         }),
-        session.client.GET('/v1/ops/vehicles', {
-          params: { query: { limit: 200 }, header: opsHeaders },
-          signal,
+        collect<Vehicle>(async (cursor) => {
+          const r = await session.client.GET('/v1/ops/vehicles', {
+            params: { query: { limit: 200, cursor }, header: opsHeaders },
+            signal,
+          });
+          if (r.error) throw Error(r.error.error.message);
+          return r.data;
         }),
       ]);
-      const failure = drivers.error ?? vehicles.error;
-      if (failure) throw new Error(failure.error.message);
-      if (!drivers.data || !vehicles.data)
-        throw new Error('The fleet register returned an incomplete response.');
-      return { drivers: drivers.data.data, vehicles: vehicles.data.data };
+      return { drivers, vehicles };
     },
     [session],
   );
@@ -117,18 +129,6 @@ export function Fleet({ view = 'drivers' }: { view?: 'drivers' | 'vehicles' }) {
       current ? (freshDrivers?.find((driver) => driver.id === current.id) ?? current) : current,
     );
   }, [freshDrivers]);
-
-  const needle = search.trim().toLowerCase();
-  const drivers = (query.data?.drivers ?? []).filter((driver) =>
-    [driver.name, driver.phone, driver.email, driver.licenseNumber, driver.userId].some((value) =>
-      value?.toLowerCase().includes(needle),
-    ),
-  );
-  const vehicles = (query.data?.vehicles ?? []).filter((vehicle) =>
-    [vehicle.plate, vehicle.label, vehicle.make, vehicle.colour].some((value) =>
-      value?.toLowerCase().includes(needle),
-    ),
-  );
 
   const open = (next: Mode) => {
     setMode(next);
@@ -173,84 +173,17 @@ export function Fleet({ view = 'drivers' }: { view?: 'drivers' | 'vehicles' }) {
   };
 
   return (
-    <Page
-      title={tab === 'drivers' ? 'Drivers' : 'Fleet & vehicles'}
-      description={
-        tab === 'drivers'
-          ? 'Manage driver accounts, credentials and availability.'
-          : 'Register vehicles, inspect capacity and manage the operating fleet.'
-      }
-      actions={
-        <>
-          <Input
-            contentBefore={<SearchRegular />}
-            value={search}
-            onChange={(_, data) => setSearch(data.value)}
-            placeholder={`Search ${tab}`}
-          />
-          <Button icon={<ArrowClockwiseRegular />} onClick={query.retry}>
-            Refresh
-          </Button>
-          <Button
-            appearance="primary"
-            icon={<AddRegular />}
-            onClick={() => open(tab === 'drivers' ? 'driver-create' : 'vehicle-create')}
-          >
-            Add {tab === 'drivers' ? 'driver' : 'vehicle'}
-          </Button>
-        </>
-      }
-    >
-      <TabList
-        selectedValue={tab}
-        onTabSelect={(_, data) => navigate(data.value === 'drivers' ? '/drivers' : '/fleet')}
-      >
-        <Tab value="drivers">Drivers</Tab>
-        <Tab value="vehicles">Vehicles</Tab>
-      </TabList>
-      {query.error && <ErrorState message={query.error} retry={query.retry} />}
-      <div className="stat-grid fleet-stats">
-        <Stat
-          label="Operating drivers"
-          value={drivers.filter((driver) => !driver.archived).length}
-        />
-        <Stat
-          label="Linked accounts"
-          value={drivers.filter((driver) => driver.userId && !driver.archived).length}
-        />
-        <Stat
-          label="Operating vehicles"
-          value={vehicles.filter((vehicle) => !vehicle.archived).length}
-        />
-        <Stat
-          label="Seat capacity"
-          value={vehicles
-            .filter((vehicle) => !vehicle.archived)
-            .reduce((sum, vehicle) => sum + vehicle.capacity, 0)}
-        />
-      </div>
-      <Panel title={tab === 'drivers' ? 'Driver register' : 'Vehicle register'}>
-        {query.loading ? (
-          <LoadingRows />
-        ) : tab === 'drivers' ? (
-          <DriverTable
-            rows={drivers}
-            selected={selectedDriver?.id}
-            onSelect={(driver) => {
-              setSelectedDriver(driver);
-              // A PIN shown for one driver never lingers beside another.
-              setIssuedSecret(null);
-            }}
-          />
-        ) : (
-          <VehicleTable
-            rows={vehicles}
-            selected={selectedVehicle?.id}
-            onSelect={setSelectedVehicle}
-          />
-        )}
-      </Panel>
-
+    <>
+      <FleetDirectory
+        view={view}
+        query={query}
+        add={() => open(tab === 'drivers' ? 'driver-create' : 'vehicle-create')}
+        manageDriver={(d) => {
+          setSelectedDriver(d);
+          setIssuedSecret(null);
+        }}
+        manageVehicle={setSelectedVehicle}
+      />
       {tab === 'drivers' && selectedDriver && (
         <aside className="detail-drawer" aria-label="Driver detail">
           <DrawerHeader title={selectedDriver.name} onClose={() => setSelectedDriver(null)} />
@@ -615,7 +548,7 @@ export function Fleet({ view = 'drivers' }: { view?: 'drivers' | 'vehicles' }) {
           </>
         )}
       </ActionDialog>
-    </Page>
+    </>
   );
 
   function reveal(secret: CredentialSecret) {
@@ -740,118 +673,6 @@ export function Fleet({ view = 'drivers' }: { view?: 'drivers' | 'vehicles' }) {
   }
 }
 
-function DriverTable({
-  rows,
-  selected,
-  onSelect,
-}: {
-  rows: Driver[];
-  selected?: string;
-  onSelect: (driver: Driver) => void;
-}) {
-  if (!rows.length) return <Empty>No drivers have been provisioned.</Empty>;
-  return (
-    <div style={{ overflowX: 'auto' }}>
-      <table className="data-table">
-        <thead>
-          <tr>
-            <th>Driver</th>
-            <th>Phone</th>
-            <th>Licence</th>
-            <th>Account</th>
-            <th>Sign-in</th>
-            <th>Status</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.id} className={selected === row.id ? 'selected-row' : ''}>
-              <td>
-                <strong>{row.name}</strong>
-              </td>
-              <td>{row.phone ?? '—'}</td>
-              <td>{row.licenseNumber ?? '—'}</td>
-              <td>
-                <StatusBadge value={row.userId ? 'linked' : 'invite'} />
-              </td>
-              <td>
-                <StatusBadge
-                  value={
-                    !row.credential
-                      ? 'not_issued'
-                      : row.credential.status === 'suspended'
-                        ? 'suspended'
-                        : row.credential.mustChangePin
-                          ? 'temporary_pin'
-                          : 'pin_set'
-                  }
-                />
-              </td>
-              <td>
-                <StatusBadge value={row.archived ? 'archived' : 'operating'} />
-              </td>
-              <td>
-                <Button appearance="subtle" onClick={() => onSelect(row)}>
-                  Manage
-                </Button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function VehicleTable({
-  rows,
-  selected,
-  onSelect,
-}: {
-  rows: Vehicle[];
-  selected?: string;
-  onSelect: (vehicle: Vehicle) => void;
-}) {
-  if (!rows.length) return <Empty>No vehicles have been added.</Empty>;
-  return (
-    <div style={{ overflowX: 'auto' }}>
-      <table className="data-table">
-        <thead>
-          <tr>
-            <th>Registration</th>
-            <th>Vehicle</th>
-            <th>Capacity</th>
-            <th>Status</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.id} className={selected === row.id ? 'selected-row' : ''}>
-              <td>
-                <strong>{row.plate}</strong>
-              </td>
-              <td>{row.label ?? ([row.colour, row.make].filter(Boolean).join(' ') || '—')}</td>
-              <td>
-                {row.capacity} seats<div className="muted">Reservation ceiling</div>
-              </td>
-              <td>
-                <StatusBadge value={row.archived ? 'archived' : 'operating'} />
-              </td>
-              <td>
-                <Button appearance="subtle" onClick={() => onSelect(row)}>
-                  Manage
-                </Button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
 function DrawerHeader({ title: value, onClose }: { title: string; onClose: () => void }) {
   return (
     <div className="detail-drawer-heading">
@@ -870,14 +691,6 @@ function Detail({ label, value }: { label: string; value: string }) {
     <div>
       <dt>{label}</dt>
       <dd>{value}</dd>
-    </div>
-  );
-}
-function Stat({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="stat-card">
-      <div className="stat-label">{label}</div>
-      <div className="stat-value">{value}</div>
     </div>
   );
 }

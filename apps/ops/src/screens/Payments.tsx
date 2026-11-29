@@ -1,3 +1,5 @@
+import { FinanceAccounts } from './FinanceAccounts';
+import { readPages } from '../api/read-pages';
 import { Button, Tab, TabList } from '@fluentui/react-components';
 import { ArrowClockwiseRegular } from '@fluentui/react-icons';
 import { useState } from 'react';
@@ -30,6 +32,8 @@ export function Payments() {
   const { session } = useAuth();
   const [tab, setTab] = useState<'purchases' | 'reviews' | 'renewals'>('purchases');
   const [renewalFilter, setRenewalFilter] = useState<RenewalFilter>('attention');
+  const [accountId, setAccountId] = useState('');
+  const [context, setContext] = useState('Accounts');
   const [purchase, setPurchase] = useState<PurchaseRow | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const detailPurchaseId = searchParams.get('purchase');
@@ -45,12 +49,17 @@ export function Payments() {
   const [decision, setDecision] = useState<'resolved' | 'waived'>('resolved');
   const purchasesQuery = useQuery<PurchaseRow[]>(
     async (signal) => {
-      const response = await session.client.GET('/v1/ops/purchases', {
-        params: { query: { limit: 200 }, header: opsHeaders },
-        signal,
-      });
-      if (response.error) throw new Error(response.error.error.message);
-      return response.data.data;
+      const items: PurchaseRow[] = [];
+      for await (const page of readPages<PurchaseRow>(async (cursor) => {
+        const r = await session.client.GET('/v1/ops/purchases', {
+          params: { header: opsHeaders, query: { limit: 200, cursor } },
+          signal,
+        });
+        if (r.error) throw Error(r.error.error.message);
+        return r.data;
+      }))
+        items.push(...page);
+      return items;
     },
     [session],
     tab === 'purchases',
@@ -82,69 +91,80 @@ export function Payments() {
   const activeQuery =
     tab === 'purchases' ? purchasesQuery : tab === 'reviews' ? reviewsQuery : renewalsQuery;
   return (
-    <Page
-      title="Payments & credits"
-      description="Check purchases, resolve payment reviews and monitor card renewals."
-      actions={
-        <Button icon={<ArrowClockwiseRegular />} onClick={activeQuery.retry}>
-          Refresh
-        </Button>
-      }
-    >
-      <TabList
-        selectedValue={tab}
-        onTabSelect={(_, data) => setTab(data.value as typeof tab)}
-        style={{ marginBottom: 18 }}
+    <>
+      <FinanceAccounts
+        id={accountId}
+        select={setAccountId}
+        context={context}
+        onContext={(choice) => {
+          setContext(choice);
+          setTab(choice === 'Reconciliation' ? 'reviews' : 'purchases');
+        }}
       >
-        <Tab value="purchases">Purchases</Tab>
-        <Tab value="reviews">Manual reviews</Tab>
-        <Tab value="renewals">Card renewals</Tab>
-      </TabList>
-      {activeQuery.error ? (
-        <ErrorState message={activeQuery.error} retry={activeQuery.retry} />
-      ) : (
-        <Panel
-          title={
-            tab === 'purchases'
-              ? 'Purchase ledger'
-              : tab === 'reviews'
-                ? 'Review queue'
-                : 'Automatic card renewals'
-          }
-          action={
-            tab === 'renewals' ? (
-              <label className="filter-bar">
-                Show
-                <select
-                  value={renewalFilter}
-                  onChange={(event) => setRenewalFilter(event.target.value as RenewalFilter)}
-                >
-                  <option value="attention">Needs attention</option>
-                  <option value="open">Open</option>
-                  <option value="all">All</option>
-                </select>
-              </label>
-            ) : undefined
-          }
+        <TabList
+          selectedValue={tab}
+          onTabSelect={(_, data) => {
+            setTab(data.value as typeof tab);
+            setContext(data.value === 'reviews' ? 'Reconciliation' : 'Payments');
+          }}
+          style={{ marginBottom: 18 }}
         >
-          {activeQuery.loading ? (
-            <LoadingRows />
-          ) : tab === 'renewals' ? (
-            <RenewalRows rows={renewalsQuery.data ?? []} filter={renewalFilter} />
-          ) : tab === 'purchases' ? (
-            <PurchaseRows
-              rows={purchasesQuery.data ?? []}
-              onDetail={setDetailPurchase}
-              onRefund={(row) => {
-                setPurchase(row);
-                setAmount(String(row.cashDue.amountMinor / 100));
-              }}
-            />
-          ) : (
-            <ReviewRows rows={reviewsQuery.data ?? []} onResolve={setReview} />
-          )}
-        </Panel>
-      )}
+          <Tab value="purchases">Purchases</Tab>
+          <Tab value="reviews">Manual reviews</Tab>
+          <Tab value="renewals">Card renewals</Tab>
+        </TabList>
+        {activeQuery.error ? (
+          <ErrorState message={activeQuery.error} retry={activeQuery.retry} />
+        ) : (
+          <Panel
+            title={
+              tab === 'purchases'
+                ? 'Purchase ledger'
+                : tab === 'reviews'
+                  ? 'Review queue'
+                  : 'Automatic card renewals'
+            }
+            action={
+              tab === 'renewals' ? (
+                <label className="filter-bar">
+                  Show
+                  <select
+                    value={renewalFilter}
+                    onChange={(event) => setRenewalFilter(event.target.value as RenewalFilter)}
+                  >
+                    <option value="attention">Needs attention</option>
+                    <option value="open">Open</option>
+                    <option value="all">All</option>
+                  </select>
+                </label>
+              ) : undefined
+            }
+          >
+            {activeQuery.loading ? (
+              <LoadingRows />
+            ) : tab === 'renewals' ? (
+              <RenewalRows rows={renewalsQuery.data ?? []} filter={renewalFilter} />
+            ) : tab === 'purchases' ? (
+              <PurchaseRows
+                rows={(purchasesQuery.data ?? []).filter(
+                  (row) =>
+                    (!accountId || row.riderId === accountId) &&
+                    (context !== 'Failed payments' ||
+                      row.state === 'failed' ||
+                      row.collectionState === 'failed'),
+                )}
+                onDetail={setDetailPurchase}
+                onRefund={(row) => {
+                  setPurchase(row);
+                  setAmount(String(row.cashDue.amountMinor / 100));
+                }}
+              />
+            ) : (
+              <ReviewRows rows={reviewsQuery.data ?? []} onResolve={setReview} />
+            )}
+          </Panel>
+        )}
+      </FinanceAccounts>
       {detailPurchaseId && (
         <PurchaseDetail purchaseId={detailPurchaseId} onClose={() => setDetailPurchase(null)} />
       )}
@@ -240,7 +260,7 @@ export function Payments() {
           />
         </label>
       </ActionDialog>
-    </Page>
+    </>
   );
 }
 // What stopped a renewal, in the words an operator acts on.

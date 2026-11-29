@@ -1,7 +1,8 @@
-import { lazy, Suspense } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { lazy, Suspense, useContext } from 'react';
+import { Route, Routes } from 'react-router-dom';
 import { LoadingPage } from './components/Page';
 import { Shell } from './components/Shell';
+import { ReviewContext } from './components/ReviewContext';
 import type { AppearanceControls } from './components/OpsTheme';
 
 const Overview = lazy(() =>
@@ -35,15 +36,21 @@ const Audit = lazy(() => import('./screens/Audit').then((module) => ({ default: 
 const Profile = lazy(() =>
   import('./screens/Profile').then((module) => ({ default: module.Profile })),
 );
+const AccessPreview = lazy(() => import('./auth/AccessPreview'));
+const People = lazy(() =>
+  import('./screens/People').then((module) => ({ default: module.People })),
+);
 const Standby = lazy(() =>
   import('./screens/Standby').then((module) => ({ default: module.Standby })),
 );
 
 /** Mounted behind Ops authentication in the deployed console. */
 export function WorkspaceRoutes({ appearance, toggleAppearance }: AppearanceControls) {
+  const review = useContext(ReviewContext);
   return (
     <Suspense fallback={<LoadingPage />}>
       <Routes>
+        {review && <Route path="access" element={<AccessPreview />} />}
         <Route element={<Shell appearance={appearance} toggleAppearance={toggleAppearance} />}>
           <Route index element={<Overview />} />
           <Route path="trips" element={<Trips />} />
@@ -55,7 +62,7 @@ export function WorkspaceRoutes({ appearance, toggleAppearance }: AppearanceCont
           <Route path="support" element={<Support />} />
           <Route path="payments" element={<Payments />} />
           <Route path="reports" element={<Reports />} />
-          <Route path="people" element={<Navigate to="/delivery" replace />} />
+          <Route path="people" element={<People />} />
           <Route path="delivery" element={<Delivery />} />
           <Route path="team" element={<Team />} />
           <Route path="audit" element={<Audit />} />

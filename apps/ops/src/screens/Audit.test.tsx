@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router-dom';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { FluentProvider } from '@fluentui/react-components';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -40,10 +41,12 @@ describe('Ops audit', () => {
     );
     render(
       <FluentProvider theme={trotxiLight} data-theme="light">
-        <Audit />
+        <MemoryRouter>
+          <Audit />
+        </MemoryRouter>
       </FluentProvider>,
     );
-    await screen.findByText('Pilot Operator');
+    await screen.findByRole('button', { name: 'Pilot Operator' });
     fireEvent.change(screen.getByLabelText('Area'), { target: { value: 'payments' } });
     fireEvent.click(screen.getByText('Find a specific event'));
     fireEvent.change(screen.getByLabelText('Target ID'), { target: { value: 'purchase-1' } });

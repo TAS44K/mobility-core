@@ -13,7 +13,23 @@ export function OpsArtwork({
   name: string;
   className?: string;
   inverse?: boolean;
-  workspace?: 'platform' | 'home' | 'dispatch';
+  workspace?:
+    | 'platform'
+    | 'home'
+    | 'dispatch'
+    | 'trip'
+    | 'network'
+    | 'fleet'
+    | 'drivers'
+    | 'riders'
+    | 'standby'
+    | 'payments'
+    | 'support'
+    | 'reports'
+    | 'people'
+    | 'access'
+    | 'profile'
+    | 'audit';
   format?: 'svg' | 'png' | 'webp';
 }) {
   const theme = useContext(OpsAppearance);

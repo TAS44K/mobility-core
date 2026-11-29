@@ -118,7 +118,10 @@ export function HomeTripInspector({
           {view === 'Overview' && (
             <div className="rk-inspector-overview">
               <div>
-                <strong>{trip.driverName ?? 'Driver unassigned'}</strong>
+                <strong>
+                  <OpsArtwork workspace="home" name="comms-driver" />
+                  {trip.driverName ?? 'Driver unassigned'}
+                </strong>
                 <p>{trip.vehiclePlate ?? trip.vehicleLabel ?? 'Vehicle unassigned'}</p>
               </div>
               <div>
@@ -144,24 +147,36 @@ export function HomeTripInspector({
           {view === 'Timeline' && (
             <dl className="rk-trip-events">
               <div>
-                <dt>Scheduled departure</dt>
+                <dt>
+                  <OpsArtwork workspace="home" name="timeline-future" />
+                  Scheduled departure
+                </dt>
                 <dd>{when(trip.scheduledAt)}</dd>
               </div>
               {departure?.startedAt && (
                 <div>
-                  <dt>Trip started</dt>
+                  <dt>
+                    <OpsArtwork workspace="home" name="timeline-done" />
+                    Trip started
+                  </dt>
                   <dd>{when(departure.startedAt)}</dd>
                 </div>
               )}
               {trip.lastFixAt && (
                 <div>
-                  <dt>Latest GPS fix</dt>
+                  <dt>
+                    <OpsArtwork workspace="home" name="timeline-done" />
+                    Latest GPS fix
+                  </dt>
                   <dd>{when(trip.lastFixAt)}</dd>
                 </div>
               )}
               {departure?.completedAt && (
                 <div>
-                  <dt>Trip completed</dt>
+                  <dt>
+                    <OpsArtwork workspace="home" name="timeline-done" />
+                    Trip completed
+                  </dt>
                   <dd>{when(departure.completedAt)}</dd>
                 </div>
               )}
@@ -176,7 +191,10 @@ export function HomeTripInspector({
               <ul className="rk-trip-records">
                 {manifest.data.riders.map((rider) => (
                   <li key={rider.reservationId}>
-                    <strong>{rider.displayName}</strong>
+                    <strong>
+                      <OpsArtwork workspace="home" name="rider-status" />
+                      {rider.displayName}
+                    </strong>
                     <StatusBadge
                       value={
                         rider.status === 'pending' && rider.journeyConfirmed
@@ -219,7 +237,10 @@ export function HomeTripInspector({
             ))}
           {view === 'Comms' && (
             <div className="rk-trip-comms">
-              <strong>{trip.driverName ?? 'Driver unassigned'}</strong>
+              <strong>
+                <OpsArtwork workspace="home" name="comms-driver" />
+                {trip.driverName ?? 'Driver unassigned'}
+              </strong>
               {driver.error ? (
                 <ErrorState message={driver.error} retry={driver.retry} />
               ) : trip.driverId && driver.loading ? (

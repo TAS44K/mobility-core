@@ -17,3 +17,11 @@ The preview renders the same workspaces as the authenticated console. Its separa
 | Support, operator profile, access and audit                                                                                                                                                                                                       | Current incident handling, account, sessions, invitations and event history                                                          | Remaining Figma layouts, review assignments and decisions, profile fields and device management                                              |
 
 Home defines an on-time departure as a recorded start by the end of its scheduled minute. The card shows the measured denominator. Seat occupancy uses recorded boardings and known seat capacity across active runs. Dispatch counts and same-start conflicts apply to the loaded trip page. A driver’s directory entry alone supplies no information about shift availability.
+
+## Desktop design coverage
+
+[The Figma comparison index](desktop-states.json) records 665 desktop scenario pairs across 15 workspaces. Each pair identifies one dark frame and one light frame. The index includes 65 distinct prototype handoffs and counts duplicate handoff copies once. It is an inventory of design targets. Browser comparisons and workflow checks establish implementation status separately.
+
+The branch preview opens the same React components as the operational app. The header shows its build and connection status. Use the account menu or Ctrl+K to find workspaces. The sign-in layout is also available at [the review sign-in screen](https://trotxi-ops-branch-preview.baccahmike.chatgpt.site/#/access).
+
+Internal conversations require an authenticated deployment with the branch API and its database migrations. The preview never opens an account or sends a message. Occupancy uses recorded boardings and capacity captured at departure for completed trips in the selected service dates. The report displays the number of measured trips. Legacy departures without recorded capacity remain unmeasured.

@@ -20,10 +20,12 @@ import {
   WeatherMoonRegular,
   WeatherSunnyRegular,
 } from '@fluentui/react-icons';
-import { useEffect, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useContext, useEffect, useState } from 'react';
+import { Link, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { settingsSections, settingsUrl } from '../screens/platform-sections';
+import { workspaces } from './WorkspaceDefinition';
+import { ReviewContext } from './ReviewContext';
 import { OpsArtwork } from './OpsArtwork';
 
 const destinations = [
@@ -33,11 +35,12 @@ const destinations = [
   { path: '/drivers', title: 'Drivers', label: 'Drivers', art: 'drivers' },
   { path: '/riders', title: 'Riders', label: 'Riders', art: 'riders' },
   { path: '/support', title: 'Support', label: 'Support', art: 'support' },
-  { path: '/delivery', title: 'Message delivery', label: 'Messages', art: 'message-bubble' },
+  { path: '/people', title: 'People & messages', label: 'Messages', art: 'message-bubble' },
   { path: '/reports', title: 'Reports', label: 'Reports', art: 'reports' },
   { path: '/platform', title: 'Platform settings', label: 'Settings', art: 'settings' },
 ];
 const otherDestinations = [
+  { path: '/delivery', title: 'Message delivery' },
   { path: '/network', title: 'Routes & schedules' },
   { path: '/standby', title: 'Standby & offers' },
   { path: '/payments', title: 'Payments' },
@@ -55,17 +58,26 @@ export function Shell({
 }) {
   const location = useLocation();
   const navigate = useNavigate();
+  const review = useContext(ReviewContext);
+  const build = import.meta.env.VITE_OPS_REVIEW_REVISION as string | undefined;
   const { account, session } = useAuth();
   const [directoryOpen, setDirectoryOpen] = useState(false);
   const [search, setSearch] = useState('');
   const platform = location.pathname.replace(/\/$/, '') === '/platform';
   const home = location.pathname === '/';
   const dispatch = location.pathname.replace(/\/$/, '') === '/trips';
-  const screen = platform ? 'platform' : home ? 'home' : dispatch ? 'dispatch' : null;
+  const path = location.pathname.replace(/\/$/, '') || '/';
+  const definition = workspaces[path];
+  const [params, setParams] = useSearchParams();
+  const screen = platform ? 'platform' : home ? 'home' : dispatch ? 'dispatch' : definition?.canvas;
+  const tripConsole = dispatch && (params.has('trip') || params.get('view') === 'console');
+  const contextualSearch = !tripConsole && definition?.search;
+  const activePath = definition?.rail ?? path;
   const sectionId = new URLSearchParams(location.search).get('section');
   const currentSection = settingsSections.find((s) => s.id === sectionId);
   const directory = [
     ...destinations.map((d) => ({ path: d.path, title: d.title, terms: d.label })),
+    ...(review ? [{ path: '/access', title: 'Sign-in screen', terms: 'Authentication' }] : []),
     ...otherDestinations.map((d) => ({ ...d, terms: '' })),
     ...(account?.isSuperadmin ? [{ ...team, terms: 'Operators invitations access' }] : []),
     ...settingsSections.map((s) => ({
@@ -112,47 +124,83 @@ export function Shell({
             <OpsArtwork name="brand" />
           </Link>
           <nav aria-label="Operations" className="rk-rail-links">
-            {destinations.map((d) => (
-              <Tooltip key={d.path} content={d.title} relationship="description">
-                <NavLink
-                  to={d.path}
-                  end={d.path === '/'}
-                  aria-label={d.label === d.title ? d.label : d.label + ', ' + d.title}
-                  className={({ isActive }) => 'rk-rail-link' + (isActive ? ' is-active' : '')}
-                >
-                  {({ isActive }) => {
-                    // The exported rail has Settings selected. Its other icons use the rail ink.
-                    const inverse = isActive !== (d.path === '/platform');
-                    return (
-                      <>
-                        <span className={'rk-nav-art rk-nav-' + d.art}>
-                          {home && d.path === '/' ? (
-                            <OpsArtwork workspace="home" name="nav-home" />
-                          ) : !platform && d.path === '/platform' ? (
-                            <OpsArtwork workspace="home" name="nav-settings" />
-                          ) : dispatch && d.path === '/trips' && appearance === 'light' ? (
-                            <OpsArtwork workspace="dispatch" name="dispatch-selected" />
-                          ) : (
-                            <OpsArtwork name={d.art} inverse={inverse} />
-                          )}
-                          {d.path === '/delivery' && (
-                            <OpsArtwork
-                              className="rk-message-people"
-                              name="message-people"
-                              inverse={inverse}
-                            />
-                          )}
-                        </span>
-                        <span>{d.label}</span>
-                      </>
-                    );
-                  }}
-                </NavLink>
-              </Tooltip>
-            ))}
+            {destinations.map((d) => {
+              const isActive = activePath === d.path;
+              return (
+                <Tooltip key={d.path} content={d.title} relationship="description">
+                  <Link
+                    to={d.path}
+                    aria-current={isActive ? 'page' : undefined}
+                    aria-label={d.label === d.title ? d.label : d.label + ', ' + d.title}
+                    className={'rk-rail-link' + (isActive ? ' is-active' : '')}
+                  >
+                    {(() => {
+                      // The exported rail has Settings selected. Its other icons use the rail ink.
+                      const inverse = isActive !== (d.path === '/platform');
+                      return (
+                        <>
+                          <span className={'rk-nav-art rk-nav-' + d.art}>
+                            {isActive &&
+                            [
+                              '/drivers',
+                              '/fleet',
+                              '/riders',
+                              '/reports',
+                              '/support',
+                              '/people',
+                            ].includes(d.path) ? (
+                              <OpsArtwork
+                                workspace={
+                                  d.path.slice(1) as
+                                    | 'drivers'
+                                    | 'fleet'
+                                    | 'riders'
+                                    | 'reports'
+                                    | 'support'
+                                    | 'people'
+                                }
+                                name={
+                                  d.path === '/people'
+                                    ? 'messages-selected-bubble'
+                                    : d.path.slice(1) + '-selected'
+                                }
+                              />
+                            ) : home && d.path === '/' ? (
+                              <OpsArtwork workspace="home" name="nav-home" />
+                            ) : activePath !== '/platform' && d.path === '/platform' ? (
+                              <OpsArtwork workspace="home" name="nav-settings" />
+                            ) : activePath === '/trips' &&
+                              d.path === '/trips' &&
+                              appearance === 'light' ? (
+                              <OpsArtwork workspace="dispatch" name="dispatch-selected" />
+                            ) : (
+                              <OpsArtwork name={d.art} inverse={inverse} />
+                            )}
+                            {d.path === '/people' && (
+                              <OpsArtwork
+                                className="rk-message-people"
+                                name={isActive ? 'messages-selected-people' : 'message-people'}
+                                workspace={isActive ? 'people' : 'platform'}
+                                inverse={!isActive && inverse}
+                              />
+                            )}
+                          </span>
+                          <span>{d.label}</span>
+                        </>
+                      );
+                    })()}
+                  </Link>
+                </Tooltip>
+              );
+            })}
           </nav>
         </div>
-        <Link className="rk-profile-link" to="/profile" aria-label="My operator profile">
+        <Link
+          className="rk-profile-link"
+          aria-current={path === '/profile' ? 'page' : undefined}
+          to="/profile"
+          aria-label="My operator profile"
+        >
           {avatar(48)}
         </Link>
       </aside>
@@ -168,30 +216,73 @@ export function Shell({
             <NavigationRegular />
           </button>
           <div className="rk-identity">
-            {screen ? (
-              <h1>{dispatch ? 'Dispatch' : currentTitle}</h1>
-            ) : (
-              <strong>{currentTitle}</strong>
-            )}
-            {home && <span>Accra network · Live operations · Home</span>}
-            {dispatch && <span>Accra network · Dispatch operations · Dispatch board</span>}
-            {platform && (
-              <span>
-                Configuration, policy and access · {currentSection?.name ?? 'Settings overview'}
-              </span>
-            )}
+            <h1>{tripConsole ? 'Trip console' : (definition?.title ?? currentTitle)}</h1>
+            <span>
+              {platform
+                ? definition.subtitle + ' · ' + (currentSection?.name ?? 'Settings overview')
+                : tripConsole
+                  ? 'Accra network · Dispatch operations · Trip console'
+                  : definition?.subtitle}
+            </span>
           </div>
-          <button
-            className="rk-command-search"
-            aria-label="Search settings and workspaces"
-            type="button"
-            onClick={openDirectory}
-            aria-haspopup="dialog"
-          >
-            <OpsArtwork name="search" inverse={appearance === 'dark'} />
-            <span>Search settings and workspaces</span>
-          </button>
+          {contextualSearch ? (
+            <div className="rk-command-search">
+              <button
+                type="button"
+                className="rk-directory-trigger"
+                onClick={openDirectory}
+                aria-label="Search settings and workspaces"
+                title="All workspaces (Ctrl+K)"
+              >
+                <OpsArtwork name="search" inverse={appearance === 'dark'} />
+              </button>
+              <input
+                type="search"
+                aria-label={contextualSearch}
+                placeholder={contextualSearch}
+                value={params.get('search') ?? ''}
+                onChange={(e) => {
+                  const next = new URLSearchParams(params);
+                  if (e.target.value) next.set('search', e.target.value);
+                  else next.delete('search');
+                  setParams(next, { replace: true });
+                }}
+              />
+            </div>
+          ) : (
+            <button
+              className="rk-command-search"
+              aria-label="Search settings and workspaces"
+              type="button"
+              onClick={openDirectory}
+              aria-haspopup="dialog"
+            >
+              <OpsArtwork name="search" inverse={appearance === 'dark'} />
+              <span>Search settings and workspaces</span>
+            </button>
+          )}
           <div className="rk-command-actions">
+            {review && (
+              <a
+                className="rk-review-status"
+                title={
+                  'Branch preview · Operational data disconnected' + (build ? ' · ' + build : '')
+                }
+                aria-label={
+                  'Branch preview, operational data disconnected' +
+                  (build ? ', build ' + build.slice(0, 7) : '')
+                }
+                href={
+                  build
+                    ? 'https://github.com/TAS44K/mobility-core/commit/' + build
+                    : 'https://github.com/TAS44K/mobility-core/tree/preview/ops-ui'
+                }
+                target="_blank"
+                rel="noreferrer"
+              >
+                Preview <small>Data disconnected</small>
+              </a>
+            )}
             {account && (
               <span className="rk-session">
                 <OpsArtwork name="connection-dot" />

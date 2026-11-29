@@ -40,7 +40,9 @@ describe('Payments lists', () => {
     get.mockImplementation(async (path: string) =>
       path === '/v1/ops/purchases'
         ? { data: { data: [purchase] } }
-        : { error: { error: { message: 'Review queue unavailable' } } },
+        : path === '/v1/ops/payments/reviews'
+          ? { error: { error: { message: 'Review queue unavailable' } } }
+          : { data: { data: [], page: { nextCursor: null } } },
     );
 
     show();

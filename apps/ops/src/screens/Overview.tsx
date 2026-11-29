@@ -11,6 +11,7 @@ import { opsHeaders } from '../api/session';
 import { formatAccraClock } from '../api/accra-time';
 import { OpsArtwork } from '../components/OpsArtwork';
 import { WorkspaceMetric } from '../components/WorkspaceMetric';
+import { useDirectorySearch } from '../components/WorkspaceDirectory';
 import { HomeTripInspector } from './HomeTripInspector';
 import { departureAdherence, useHomeDepartures } from './home-departures';
 import { dispatchLink } from './dispatch-context';
@@ -41,7 +42,7 @@ export function Overview() {
   const [date, setDate] = useState('');
   const [selectedTripId, setSelectedTripId] = useState<string | null>(null);
   const [filter, setFilter] = useState<'All' | 'Running' | 'Needs attention'>('All');
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useDirectorySearch();
   const [showEmptyMap, setShowEmptyMap] = useState(true);
   const [tripLine, setTripLine] = useState<TripLine | null>(null);
   const [clockNow, setClockNow] = useState(() => Date.now());

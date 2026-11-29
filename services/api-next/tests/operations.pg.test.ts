@@ -13,13 +13,18 @@ async function fixture(t: TestContext, schedulerEnabled = false) {
     [f.adminId],
   );
   const actor = { userId: f.adminId, sessionId: f.adminId };
+  const additional = new Map<string, { userId: string; sessionId: string }>();
   const app = await createTransportApp({
     pool: f.runtime,
     schedulerEnabled,
     cursorSecret: Buffer.alloc(32, 29),
     authorizeSession: f.dependencies.authorizeSession,
     verifyAccess: async (header) =>
-      header === 'Bearer ops' ? actor : header === 'Bearer rider' ? f.actor : null,
+      header === 'Bearer ops'
+        ? actor
+        : header === 'Bearer rider'
+          ? f.actor
+          : (additional.get(header) ?? null),
     minimumBuilds: { ops: 1, driver: { ios: 1, android: 1 }, commuter: { ios: 1, android: 1 } },
     coordinateReservations: async () => {
       throw new TransportError(503, 'unavailable', 'Not wired in this read-only slice.');
@@ -32,7 +37,7 @@ async function fixture(t: TestContext, schedulerEnabled = false) {
       url,
       headers: { authorization: 'Bearer ops', 'x-trotxi-client': 'ops', 'x-trotxi-build': '9' },
     });
-  return { ...f, get, app };
+  return { ...f, get, app, additional };
 }
 
 test('OPS-READ-01 operator, rider, delivery, audit and report reads compile against the reviewed schema', async (t) => {
@@ -384,4 +389,90 @@ test('OPS-HEALTH: disabled is explicit; authentication, role, revocation and que
     f.adminId,
   ]);
   assert.equal((await f.get('/v1/ops/system-health')).statusCode, 401);
+});
+
+test('operator messages serialize direct threads, bind reads to participants, paginate and replay sends once', async (t) => {
+  const f = await fixture(t);
+  const add = async (name: string) => {
+    const { rows } = await f.owner.query(
+      "INSERT INTO app.users(role,display_name) VALUES ('admin',$1) RETURNING id",
+      [name],
+    );
+    const id = rows[0].id;
+    await f.owner.query('INSERT INTO app.test_fin_sessions VALUES ($1,true)', [id]);
+    f.additional.set('Bearer ' + name, { userId: id, sessionId: id });
+    return id;
+  };
+  const peer = await add('peer');
+  await add('outsider');
+  const request = (
+    method: 'GET' | 'POST',
+    url: string,
+    who: string,
+    key?: string,
+    payload?: Record<string, unknown>,
+  ) =>
+    f.app.inject({
+      method,
+      url,
+      headers: {
+        authorization: 'Bearer ' + who,
+        'x-trotxi-client': 'ops',
+        'x-trotxi-build': '9',
+        ...(key ? { 'idempotency-key': key } : {}),
+      },
+      ...(payload ? { payload } : {}),
+    });
+  const root = '/v1/ops/conversations';
+  const first = await request('POST', root, 'ops', 'start', {
+    recipients: [peer],
+    text: 'First message',
+  });
+  assert.equal(first.statusCode, 201, first.body);
+  const { conversationId, messageId } = first.json().data,
+    thread = root + '/' + conversationId;
+  const replay = await request('POST', root, 'ops', 'start', {
+    recipients: [peer],
+    text: 'First message',
+  });
+  assert.deepEqual(replay.json(), first.json());
+  assert.equal((await request('GET', thread + '/messages', 'outsider')).statusCode, 404);
+  assert.equal(
+    (await request('POST', thread + '/messages', 'outsider', 'x', { text: 'Blocked' })).statusCode,
+    404,
+  );
+  assert.equal((await request('GET', root, 'outsider')).json().data.length, 0);
+  const resumed = await request('POST', root, 'peer', 'continue', {
+    recipients: [f.adminId],
+    text: 'Reply',
+  });
+  assert.equal(resumed.statusCode, 201, resumed.body);
+  assert.equal(resumed.json().data.conversationId, conversationId);
+  const msg = { text: 'Another message' };
+  const copies = await Promise.all([
+    request('POST', thread + '/messages', 'ops', 'again', msg),
+    request('POST', thread + '/messages', 'ops', 'again', msg),
+  ]);
+  assert.deepEqual(copies[0].json(), copies[1].json());
+  assert.equal((await request('GET', root, 'peer')).json().data[0].unread, 2);
+  await request('POST', thread + '/read', 'peer', 'read-first', { throughMessageId: messageId });
+  assert.equal((await request('GET', root, 'peer')).json().data[0].unread, 1);
+  const latest = await request('GET', thread + '/messages?limit=1', 'peer');
+  assert.equal(latest.json().data[0].text, 'Another message');
+  const older = await request(
+    'GET',
+    thread + '/messages?limit=1&cursor=' + encodeURIComponent(latest.json().page.nextCursor),
+    'peer',
+  );
+  assert.equal(older.json().data[0].text, 'Reply');
+  assert.equal((await request('GET', root, 'rider')).statusCode, 403);
+  assert.equal(
+    (
+      await request('POST', root, 'ops', 'invalid-user', {
+        recipients: [f.actor.userId],
+        text: 'test',
+      })
+    ).statusCode,
+    404,
+  );
 });

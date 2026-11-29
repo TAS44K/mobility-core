@@ -1,3 +1,4 @@
+import { RouteDirectory } from './RouteDirectory';
 import { Button, Input } from '@fluentui/react-components';
 import { AddRegular, ArrowClockwiseRegular } from '@fluentui/react-icons';
 import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -475,505 +476,519 @@ export function Network() {
       ] as const)
     : [];
   return (
-    <Page
-      title="Routes & network"
-      description="Set up routes, departures, fares and capacity before sending offers."
-      actions={
-        <>
-          <Button icon={<ArrowClockwiseRegular />} onClick={refreshAll}>
-            Refresh
-          </Button>
-          {tab !== 'pricing' && (
-            <Button
-              appearance="primary"
-              icon={<AddRegular />}
-              disabled={!['routes', 'stops'].includes(tab) && !selectedRoute}
-              onClick={() => startDialog(actionKind[tab])}
-            >
-              {actionLabel[tab]}
-            </Button>
-          )}
-        </>
-      }
-    >
-      <div className="filter-bar route-workspace-selector">
-        <label>
-          Working route
-          <select value={workspaceRouteId} onChange={(event) => chooseRoute(event.target.value)}>
-            <option value="">Choose a route</option>
-            {query.data?.routes.map((route) => (
-              <option key={route.id} value={route.id}>
-                {route.name}
-                {route.archived ? ' (archived)' : ''}
-              </option>
-            ))}
-          </select>
-        </label>
-        <span className="muted">
-          Your route stays selected across every setup step. Stops are a shared library.
-        </span>
-      </div>
-      {selectedRoute && !query.error && (
-        <details
-          className="route-readiness"
-          aria-label="Route setup checklist"
-          open={setupChecks.some((check) => check.value !== true)}
-        >
-          <summary>
-            <strong>{selectedRoute.name}</strong>
-            <span>
-              {setupChecks.filter((check) => check.value === true).length} of {setupChecks.length}{' '}
-              setup checks configured
-            </span>
-          </summary>
-          <div className="route-readiness-grid">
-            <p className="muted">
-              Setup checks help you review this route. Offers still use each rider's agreed terms.
-            </p>
-            {setupChecks.map((item) => (
-              <button type="button" key={item.step} onClick={() => setTab(item.step)}>
-                <span>{item.label}</span>
-                <strong>
-                  {item.value === null ? 'Unavailable' : item.value ? 'Configured' : 'Review'}
-                </strong>
-              </button>
-            ))}
-          </div>
-        </details>
-      )}
-      <nav className="network-workflow" aria-label="Route setup">
-        {networkSections.map((section) => (
-          <div className="network-workflow-group" key={section.title}>
-            <span>{section.title}</span>
-            <div>
-              {section.tabs.map((item) => (
-                <button
-                  key={item.value}
-                  type="button"
-                  className={tab === item.value ? 'active' : ''}
-                  aria-current={tab === item.value ? 'step' : undefined}
-                  onClick={() => setTab(item.value)}
+    <>
+      {!requestedTab ? (
+        <RouteDirectory query={query} add={() => startDialog('route-create')} />
+      ) : (
+        <Page
+          title="Routes & network"
+          description="Set up routes, departures, fares and capacity before sending offers."
+          actions={
+            <>
+              <Button icon={<ArrowClockwiseRegular />} onClick={refreshAll}>
+                Refresh
+              </Button>
+              {tab !== 'pricing' && (
+                <Button
+                  appearance="primary"
+                  icon={<AddRegular />}
+                  disabled={!['routes', 'stops'].includes(tab) && !selectedRoute}
+                  onClick={() => startDialog(actionKind[tab])}
                 >
-                  {item.label}
-                </button>
-              ))}
-            </div>
+                  {actionLabel[tab]}
+                </Button>
+              )}
+            </>
+          }
+        >
+          <div className="filter-bar route-workspace-selector">
+            <label>
+              Working route
+              <select
+                value={workspaceRouteId}
+                onChange={(event) => chooseRoute(event.target.value)}
+              >
+                <option value="">Choose a route</option>
+                {query.data?.routes.map((route) => (
+                  <option key={route.id} value={route.id}>
+                    {route.name}
+                    {route.archived ? ' (archived)' : ''}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <span className="muted">
+              Your route stays selected across every setup step. Stops are a shared library.
+            </span>
           </div>
-        ))}
-      </nav>
-      <details className="network-advanced" open={tab === 'pricing' || undefined}>
-        <summary>Advanced and previous settings</summary>
-        <Button onClick={() => setTab('pricing')}>Legacy plan pricing</Button>
-      </details>
-      <p className="network-workflow-help">{networkHelp[tab]}</p>
-
-      {query.error && <ErrorState message={query.error} retry={query.retry} />}
-      {!query.loading &&
-        !query.error &&
-        !selectedRoute &&
-        ['patterns', 'schedules', 'fares', 'slots'].includes(tab) && (
-          <Empty>Choose a working route above to configure this step.</Empty>
-        )}
-      {!query.error && tab === 'routes' && (
-        <div className="split-grid network-grid">
-          <Panel title="Corridors">
-            <TableState loading={query.loading} empty={!query.data?.routes.length}>
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th>Name</th>
-                    <th>Patterns</th>
-                    <th>Driver requests</th>
-                    <th>State</th>
-                    <th />
-                  </tr>
-                </thead>
-                <tbody>
-                  {query.data?.routes.map((route) => (
-                    <tr
-                      key={route.id}
-                      className={selectedRoute?.id === route.id ? 'selected-row' : ''}
-                    >
-                      <td>
-                        <strong>{route.name}</strong>
-                        <div className="muted">{route.description || 'No description'}</div>
-                      </td>
-                      <td>{route.patternIds.length}</td>
-                      <td>{route.acceptsDriverRequests ? 'Open' : 'Closed'}</td>
-                      <td>
-                        <StatusBadge value={route.archived ? 'archived' : 'active'} />
-                      </td>
-                      <td>
-                        <Button appearance="subtle" onClick={() => chooseRoute(route.id)}>
-                          Select
-                        </Button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </TableState>
-            {selectedRoute && (
-              <div className="inline-actions">
+          {selectedRoute && !query.error && (
+            <details
+              className="route-readiness"
+              aria-label="Route setup checklist"
+              open={setupChecks.some((check) => check.value !== true)}
+            >
+              <summary>
                 <strong>{selectedRoute.name}</strong>
-                <Button onClick={() => startDialog('route-edit')}>Edit route</Button>
-              </div>
-            )}
-          </Panel>
-          <NetworkMap
-            stops={query.data?.stops ?? []}
-            routes={query.data?.routes.length ?? 0}
-            loading={query.loading && !query.data}
-          />
-        </div>
-      )}
-
-      {!query.error && tab === 'stops' && (
-        <div className="split-grid network-grid">
-          <Panel title="Shared stop library">
-            <TableState loading={query.loading} empty={!query.data?.stops.length}>
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th>Name</th>
-                    <th>Coordinates</th>
-                    <th>State</th>
-                    <th />
-                  </tr>
-                </thead>
-                <tbody>
-                  {query.data?.stops.map((stop) => (
-                    <tr
-                      key={stop.id}
-                      className={selectedStop?.id === stop.id ? 'selected-row' : ''}
-                    >
-                      <td>
-                        <strong>{stop.name}</strong>
-                      </td>
-                      <td className="mono">
-                        {stop.location.latitude.toFixed(5)}, {stop.location.longitude.toFixed(5)}
-                      </td>
-                      <td>
-                        <StatusBadge value={stop.archived ? 'archived' : 'active'} />
-                      </td>
-                      <td>
-                        <Button appearance="subtle" onClick={() => setSelectedStop(stop)}>
-                          Select
-                        </Button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </TableState>
-            {selectedStop && (
-              <div className="inline-actions">
-                <strong>{selectedStop.name}</strong>
-                <Button onClick={() => startDialog('stop-edit')}>Edit stop</Button>
-              </div>
-            )}
-          </Panel>
-          <NetworkMap
-            stops={query.data?.stops ?? []}
-            routes={query.data?.routes.length ?? 0}
-            loading={query.loading && !query.data}
-          />
-        </div>
-      )}
-
-      {!query.error && selectedRoute && tab === 'patterns' && (
-        <div className="split-grid network-grid">
-          <Panel title="Directional patterns">
-            <TableState loading={query.loading} empty={!routePatterns.length}>
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th>Route</th>
-                    <th>Direction</th>
-                    <th>Status</th>
-                    <th />
-                  </tr>
-                </thead>
-                <tbody>
-                  {routePatterns.map((pattern) => (
-                    <tr
-                      key={pattern.id}
-                      className={selectedPattern?.id === pattern.id ? 'selected-row' : ''}
-                    >
-                      <td>{routeById.get(pattern.routeId)?.name ?? pattern.routeId}</td>
-                      <td>
-                        <StatusBadge value={pattern.direction} />
-                      </td>
-                      <td>{pattern.publishedVersionId ? 'Live' : 'Draft only'}</td>
-                      <td>
-                        <Button
-                          appearance="subtle"
-                          onClick={() => {
-                            setSelectedPattern(pattern);
-                            setSelectedVersion(null);
-                          }}
-                        >
-                          Open
-                        </Button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </TableState>
-          </Panel>
-          <Panel
-            title={selectedPattern ? `${selectedPattern.direction} versions` : 'Pattern versions'}
-            action={
-              selectedPattern ? (
-                <Button onClick={() => startDialog('version-create')}>New version</Button>
-              ) : undefined
-            }
-          >
-            {!selectedPattern ? (
-              <Empty>Select a directional pattern.</Empty>
-            ) : versionQuery.loading ? (
-              <LoadingRows />
-            ) : !versionQuery.data?.length ? (
-              <Empty>No versions yet.</Empty>
-            ) : (
-              <div className="stack-list">
-                {versionQuery.data.map((version) => (
-                  <button
-                    className="stack-row"
-                    key={version.id}
-                    onClick={() => setSelectedVersion(version)}
-                  >
-                    <span>
-                      <strong>Revision {version.revision}</strong>
-                      <small>
-                        {version.stops.length} stops · {when(version.createdAt)}
-                      </small>
-                    </span>
-                    <StatusBadge value={version.state} />
+                <span>
+                  {setupChecks.filter((check) => check.value === true).length} of{' '}
+                  {setupChecks.length} setup checks configured
+                </span>
+              </summary>
+              <div className="route-readiness-grid">
+                <p className="muted">
+                  Setup checks help you review this route. Offers still use each rider's agreed
+                  terms.
+                </p>
+                {setupChecks.map((item) => (
+                  <button type="button" key={item.step} onClick={() => setTab(item.step)}>
+                    <span>{item.label}</span>
+                    <strong>
+                      {item.value === null ? 'Unavailable' : item.value ? 'Configured' : 'Review'}
+                    </strong>
                   </button>
                 ))}
               </div>
-            )}
-            {selectedVersion && (
-              <div className="version-detail">
-                <div className="stop-list">
-                  {(versionDetailQuery.data ?? selectedVersion).stops.map((stop, index) => (
-                    <div className="stop-item" key={stop.id}>
-                      <span>{index + 1}</span>
-                      <strong>{stop.name}</strong>
-                    </div>
+            </details>
+          )}
+          <nav className="network-workflow" aria-label="Route setup">
+            {networkSections.map((section) => (
+              <div className="network-workflow-group" key={section.title}>
+                <span>{section.title}</span>
+                <div>
+                  {section.tabs.map((item) => (
+                    <button
+                      key={item.value}
+                      type="button"
+                      className={tab === item.value ? 'active' : ''}
+                      aria-current={tab === item.value ? 'step' : undefined}
+                      onClick={() => setTab(item.value)}
+                    >
+                      {item.label}
+                    </button>
                   ))}
                 </div>
-                {selectedVersion.state === 'draft' && (
-                  <Button appearance="primary" onClick={() => startDialog('version-publish')}>
-                    Publish revision
-                  </Button>
-                )}
               </div>
+            ))}
+          </nav>
+          <details className="network-advanced" open={tab === 'pricing' || undefined}>
+            <summary>Advanced and previous settings</summary>
+            <Button onClick={() => setTab('pricing')}>Legacy plan pricing</Button>
+          </details>
+          <p className="network-workflow-help">{networkHelp[tab]}</p>
+
+          {query.error && <ErrorState message={query.error} retry={query.retry} />}
+          {!query.loading &&
+            !query.error &&
+            !selectedRoute &&
+            ['patterns', 'schedules', 'fares', 'slots'].includes(tab) && (
+              <Empty>Choose a working route above to configure this step.</Empty>
             )}
-          </Panel>
-        </div>
-      )}
-
-      {!query.error && selectedRoute && tab === 'schedules' && (
-        <Panel title="Recurring departures">
-          <TableState loading={query.loading} empty={!routeSchedules.length}>
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Window</th>
-                  <th>Departure</th>
-                  <th>Pattern</th>
-                  <th>Days</th>
-                  <th>Effective</th>
-                </tr>
-              </thead>
-              <tbody>
-                {routeSchedules.map((schedule) => (
-                  <tr key={schedule.id}>
-                    <td>
-                      <StatusBadge value={schedule.serviceWindow} />
-                    </td>
-                    <td>
-                      <strong>{schedule.localDeparture}</strong>
-                      <div className="muted">Africa/Accra</div>
-                    </td>
-                    <td>{patternById.get(schedule.patternId)?.direction ?? 'Unknown pattern'}</td>
-                    <td>
-                      {schedule.weekdays
-                        .map((day) => weekdays.find(([id]) => id === day)?.[1])
-                        .join(', ')}
-                    </td>
-                    <td>
-                      {schedule.effectiveFrom}
-                      {schedule.effectiveTo ? ` – ${schedule.effectiveTo}` : ' onward'}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </TableState>
-        </Panel>
-      )}
-
-      {!query.error && selectedRoute && tab === 'fares' && (
-        <Panel title="Effective-dated fares">
-          {!workspaceRouteId ? (
-            <Empty>Choose a route to see its price history.</Empty>
-          ) : fareQuery.error ? (
-            <ErrorState message={fareQuery.error} retry={fareQuery.retry} />
-          ) : fareQuery.loading ? (
-            <LoadingRows />
-          ) : !routeFares?.length ? (
-            <Empty>No fare has been published for this corridor.</Empty>
-          ) : (
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Journey</th>
-                  <th>Amount</th>
-                  <th>Effective from</th>
-                  <th>Effective to</th>
-                  <th>Note</th>
-                </tr>
-              </thead>
-              <tbody>
-                {routeFares.map((fare) => (
-                  <tr key={fare.id}>
-                    <td>
-                      {fare.journey
-                        ? `${fare.journey.pickup} → ${fare.journey.dropoff} (${fare.journey.direction})`
-                        : fare.patternVersionId
-                          ? 'Stop-pair fare'
-                          : 'Legacy corridor fare'}
-                    </td>
-                    <td>
-                      <strong>GHS {(fare.amount.amountMinor / 100).toFixed(2)}</strong>
-                    </td>
-                    <td>{when(fare.effectiveFrom)}</td>
-                    <td>{fare.effectiveTo ? when(fare.effectiveTo) : 'Current'}</td>
-                    <td>{fare.note || '—'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </Panel>
-      )}
-
-      {tab === 'pricing' && (
-        <Panel title="Legacy plan pricing">
-          {pricingQuery.error && (
-            <ErrorState message={pricingQuery.error} retry={pricingQuery.retry} />
-          )}
-          <p>
-            These settings are not used by new subscription offers. Set stop-pair fares here, then
-            agree each rider's price, dates and unused-ride credits in the standby queue. Existing
-            paid terms never change.
-          </p>
-          <TableState
-            loading={pricingQuery.loading}
-            error={pricingQuery.error}
-            empty={!pricingQuery.data?.length}
-          >
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Plan</th>
-                  <th>Rides</th>
-                  <th>Price multiplier</th>
-                  <th>Take rate</th>
-                  <th>Conversion credit</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {pricingQuery.data?.map((row) => (
-                  <tr key={row.plan}>
-                    <td>
-                      <strong>{row.plan}</strong>
-                    </td>
-                    <td>{row.ridesPerPeriod}</td>
-                    <td>{(row.priceMultiplierBp / 100).toFixed(2)}%</td>
-                    <td>{(row.takeRateBp / 100).toFixed(2)}%</td>
-                    <td>GHS {(row.creditPerRide.amountMinor / 100).toFixed(2)} / ride</td>
-                    <td>
-                      <Button
-                        appearance="subtle"
-                        onClick={() => {
-                          setSelectedPricing(row);
-                          setRidesPerPeriod(row.ridesPerPeriod);
-                          setPriceMultiplierBp(row.priceMultiplierBp);
-                          setTakeRateBp(row.takeRateBp);
-                          setCreditPerRideGhs(String(row.creditPerRide.amountMinor / 100));
-                          setDialog('pricing-edit');
-                        }}
-                      >
-                        Edit
-                      </Button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </TableState>
-        </Panel>
-      )}
-
-      {!query.error && selectedRoute && tab === 'slots' && (
-        <Panel title="Commute capacity">
-          <TableState loading={query.loading} empty={!routeSlots.length}>
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Route</th>
-                  <th>Available</th>
-                  <th>Outbound / return</th>
-                  <th>State</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {routeSlots.map((slot) => (
-                  <tr key={slot.id}>
-                    <td>{routeById.get(slot.routeId)?.name ?? slot.routeId}</td>
-                    <td>{slot.availableFrom}</td>
-                    <td>
-                      {slot.legs
-                        .map(
-                          (leg) =>
-                            `${leg.direction} ${
-                              query.data?.schedules.find((s) => s.id === leg.scheduleId)
-                                ?.localDeparture ?? ''
-                            }`,
-                        )
-                        .join(' · ')}
-                    </td>
-                    <td>
-                      <StatusBadge value={slot.state} />
-                    </td>
-                    <td>
-                      {slot.state === 'available' && (
-                        <Button
-                          appearance="subtle"
-                          onClick={() => {
-                            setSelectedSlot(slot);
-                            startDialog('slot-retire');
-                          }}
+          {!query.error && tab === 'routes' && (
+            <div className="split-grid network-grid">
+              <Panel title="Corridors">
+                <TableState loading={query.loading} empty={!query.data?.routes.length}>
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>Name</th>
+                        <th>Patterns</th>
+                        <th>Driver requests</th>
+                        <th>State</th>
+                        <th />
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {query.data?.routes.map((route) => (
+                        <tr
+                          key={route.id}
+                          className={selectedRoute?.id === route.id ? 'selected-row' : ''}
                         >
-                          Retire
-                        </Button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </TableState>
-        </Panel>
-      )}
+                          <td>
+                            <strong>{route.name}</strong>
+                            <div className="muted">{route.description || 'No description'}</div>
+                          </td>
+                          <td>{route.patternIds.length}</td>
+                          <td>{route.acceptsDriverRequests ? 'Open' : 'Closed'}</td>
+                          <td>
+                            <StatusBadge value={route.archived ? 'archived' : 'active'} />
+                          </td>
+                          <td>
+                            <Button appearance="subtle" onClick={() => chooseRoute(route.id)}>
+                              Select
+                            </Button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </TableState>
+                {selectedRoute && (
+                  <div className="inline-actions">
+                    <strong>{selectedRoute.name}</strong>
+                    <Button onClick={() => startDialog('route-edit')}>Edit route</Button>
+                  </div>
+                )}
+              </Panel>
+              <NetworkMap
+                stops={query.data?.stops ?? []}
+                routes={query.data?.routes.length ?? 0}
+                loading={query.loading && !query.data}
+              />
+            </div>
+          )}
 
+          {!query.error && tab === 'stops' && (
+            <div className="split-grid network-grid">
+              <Panel title="Shared stop library">
+                <TableState loading={query.loading} empty={!query.data?.stops.length}>
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>Name</th>
+                        <th>Coordinates</th>
+                        <th>State</th>
+                        <th />
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {query.data?.stops.map((stop) => (
+                        <tr
+                          key={stop.id}
+                          className={selectedStop?.id === stop.id ? 'selected-row' : ''}
+                        >
+                          <td>
+                            <strong>{stop.name}</strong>
+                          </td>
+                          <td className="mono">
+                            {stop.location.latitude.toFixed(5)},{' '}
+                            {stop.location.longitude.toFixed(5)}
+                          </td>
+                          <td>
+                            <StatusBadge value={stop.archived ? 'archived' : 'active'} />
+                          </td>
+                          <td>
+                            <Button appearance="subtle" onClick={() => setSelectedStop(stop)}>
+                              Select
+                            </Button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </TableState>
+                {selectedStop && (
+                  <div className="inline-actions">
+                    <strong>{selectedStop.name}</strong>
+                    <Button onClick={() => startDialog('stop-edit')}>Edit stop</Button>
+                  </div>
+                )}
+              </Panel>
+              <NetworkMap
+                stops={query.data?.stops ?? []}
+                routes={query.data?.routes.length ?? 0}
+                loading={query.loading && !query.data}
+              />
+            </div>
+          )}
+
+          {!query.error && selectedRoute && tab === 'patterns' && (
+            <div className="split-grid network-grid">
+              <Panel title="Directional patterns">
+                <TableState loading={query.loading} empty={!routePatterns.length}>
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>Route</th>
+                        <th>Direction</th>
+                        <th>Status</th>
+                        <th />
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {routePatterns.map((pattern) => (
+                        <tr
+                          key={pattern.id}
+                          className={selectedPattern?.id === pattern.id ? 'selected-row' : ''}
+                        >
+                          <td>{routeById.get(pattern.routeId)?.name ?? pattern.routeId}</td>
+                          <td>
+                            <StatusBadge value={pattern.direction} />
+                          </td>
+                          <td>{pattern.publishedVersionId ? 'Live' : 'Draft only'}</td>
+                          <td>
+                            <Button
+                              appearance="subtle"
+                              onClick={() => {
+                                setSelectedPattern(pattern);
+                                setSelectedVersion(null);
+                              }}
+                            >
+                              Open
+                            </Button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </TableState>
+              </Panel>
+              <Panel
+                title={
+                  selectedPattern ? `${selectedPattern.direction} versions` : 'Pattern versions'
+                }
+                action={
+                  selectedPattern ? (
+                    <Button onClick={() => startDialog('version-create')}>New version</Button>
+                  ) : undefined
+                }
+              >
+                {!selectedPattern ? (
+                  <Empty>Select a directional pattern.</Empty>
+                ) : versionQuery.loading ? (
+                  <LoadingRows />
+                ) : !versionQuery.data?.length ? (
+                  <Empty>No versions yet.</Empty>
+                ) : (
+                  <div className="stack-list">
+                    {versionQuery.data.map((version) => (
+                      <button
+                        className="stack-row"
+                        key={version.id}
+                        onClick={() => setSelectedVersion(version)}
+                      >
+                        <span>
+                          <strong>Revision {version.revision}</strong>
+                          <small>
+                            {version.stops.length} stops · {when(version.createdAt)}
+                          </small>
+                        </span>
+                        <StatusBadge value={version.state} />
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {selectedVersion && (
+                  <div className="version-detail">
+                    <div className="stop-list">
+                      {(versionDetailQuery.data ?? selectedVersion).stops.map((stop, index) => (
+                        <div className="stop-item" key={stop.id}>
+                          <span>{index + 1}</span>
+                          <strong>{stop.name}</strong>
+                        </div>
+                      ))}
+                    </div>
+                    {selectedVersion.state === 'draft' && (
+                      <Button appearance="primary" onClick={() => startDialog('version-publish')}>
+                        Publish revision
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </Panel>
+            </div>
+          )}
+
+          {!query.error && selectedRoute && tab === 'schedules' && (
+            <Panel title="Recurring departures">
+              <TableState loading={query.loading} empty={!routeSchedules.length}>
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>Window</th>
+                      <th>Departure</th>
+                      <th>Pattern</th>
+                      <th>Days</th>
+                      <th>Effective</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {routeSchedules.map((schedule) => (
+                      <tr key={schedule.id}>
+                        <td>
+                          <StatusBadge value={schedule.serviceWindow} />
+                        </td>
+                        <td>
+                          <strong>{schedule.localDeparture}</strong>
+                          <div className="muted">Africa/Accra</div>
+                        </td>
+                        <td>
+                          {patternById.get(schedule.patternId)?.direction ?? 'Unknown pattern'}
+                        </td>
+                        <td>
+                          {schedule.weekdays
+                            .map((day) => weekdays.find(([id]) => id === day)?.[1])
+                            .join(', ')}
+                        </td>
+                        <td>
+                          {schedule.effectiveFrom}
+                          {schedule.effectiveTo ? ` – ${schedule.effectiveTo}` : ' onward'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </TableState>
+            </Panel>
+          )}
+
+          {!query.error && selectedRoute && tab === 'fares' && (
+            <Panel title="Effective-dated fares">
+              {!workspaceRouteId ? (
+                <Empty>Choose a route to see its price history.</Empty>
+              ) : fareQuery.error ? (
+                <ErrorState message={fareQuery.error} retry={fareQuery.retry} />
+              ) : fareQuery.loading ? (
+                <LoadingRows />
+              ) : !routeFares?.length ? (
+                <Empty>No fare has been published for this corridor.</Empty>
+              ) : (
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>Journey</th>
+                      <th>Amount</th>
+                      <th>Effective from</th>
+                      <th>Effective to</th>
+                      <th>Note</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {routeFares.map((fare) => (
+                      <tr key={fare.id}>
+                        <td>
+                          {fare.journey
+                            ? `${fare.journey.pickup} → ${fare.journey.dropoff} (${fare.journey.direction})`
+                            : fare.patternVersionId
+                              ? 'Stop-pair fare'
+                              : 'Legacy corridor fare'}
+                        </td>
+                        <td>
+                          <strong>GHS {(fare.amount.amountMinor / 100).toFixed(2)}</strong>
+                        </td>
+                        <td>{when(fare.effectiveFrom)}</td>
+                        <td>{fare.effectiveTo ? when(fare.effectiveTo) : 'Current'}</td>
+                        <td>{fare.note || '—'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </Panel>
+          )}
+
+          {tab === 'pricing' && (
+            <Panel title="Legacy plan pricing">
+              {pricingQuery.error && (
+                <ErrorState message={pricingQuery.error} retry={pricingQuery.retry} />
+              )}
+              <p>
+                These settings are not used by new subscription offers. Set stop-pair fares here,
+                then agree each rider's price, dates and unused-ride credits in the standby queue.
+                Existing paid terms never change.
+              </p>
+              <TableState
+                loading={pricingQuery.loading}
+                error={pricingQuery.error}
+                empty={!pricingQuery.data?.length}
+              >
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>Plan</th>
+                      <th>Rides</th>
+                      <th>Price multiplier</th>
+                      <th>Take rate</th>
+                      <th>Conversion credit</th>
+                      <th />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {pricingQuery.data?.map((row) => (
+                      <tr key={row.plan}>
+                        <td>
+                          <strong>{row.plan}</strong>
+                        </td>
+                        <td>{row.ridesPerPeriod}</td>
+                        <td>{(row.priceMultiplierBp / 100).toFixed(2)}%</td>
+                        <td>{(row.takeRateBp / 100).toFixed(2)}%</td>
+                        <td>GHS {(row.creditPerRide.amountMinor / 100).toFixed(2)} / ride</td>
+                        <td>
+                          <Button
+                            appearance="subtle"
+                            onClick={() => {
+                              setSelectedPricing(row);
+                              setRidesPerPeriod(row.ridesPerPeriod);
+                              setPriceMultiplierBp(row.priceMultiplierBp);
+                              setTakeRateBp(row.takeRateBp);
+                              setCreditPerRideGhs(String(row.creditPerRide.amountMinor / 100));
+                              setDialog('pricing-edit');
+                            }}
+                          >
+                            Edit
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </TableState>
+            </Panel>
+          )}
+
+          {!query.error && selectedRoute && tab === 'slots' && (
+            <Panel title="Commute capacity">
+              <TableState loading={query.loading} empty={!routeSlots.length}>
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>Route</th>
+                      <th>Available</th>
+                      <th>Outbound / return</th>
+                      <th>State</th>
+                      <th />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {routeSlots.map((slot) => (
+                      <tr key={slot.id}>
+                        <td>{routeById.get(slot.routeId)?.name ?? slot.routeId}</td>
+                        <td>{slot.availableFrom}</td>
+                        <td>
+                          {slot.legs
+                            .map(
+                              (leg) =>
+                                `${leg.direction} ${
+                                  query.data?.schedules.find((s) => s.id === leg.scheduleId)
+                                    ?.localDeparture ?? ''
+                                }`,
+                            )
+                            .join(' · ')}
+                        </td>
+                        <td>
+                          <StatusBadge value={slot.state} />
+                        </td>
+                        <td>
+                          {slot.state === 'available' && (
+                            <Button
+                              appearance="subtle"
+                              onClick={() => {
+                                setSelectedSlot(slot);
+                                startDialog('slot-retire');
+                              }}
+                            >
+                              Retire
+                            </Button>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </TableState>
+            </Panel>
+          )}
+        </Page>
+      )}
       <ActionDialog
         open={dialog !== null}
         title={dialogTitle(dialog)}
@@ -1547,7 +1562,7 @@ export function Network() {
           </label>
         )}
       </ActionDialog>
-    </Page>
+    </>
   );
 
   async function submit() {

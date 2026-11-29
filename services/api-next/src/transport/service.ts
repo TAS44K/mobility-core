@@ -21,11 +21,22 @@ import { overviewReads, readOverview } from './overview.js';
 import type { OverviewRead } from './overview.js';
 import { riderReads, readRiders } from './riders.js';
 import type { RiderRead } from './riders.js';
+import {
+  messageCommands,
+  messageReads,
+  normalizeMessage,
+  readMessages,
+  requireConversation,
+  writeMessage,
+  type MessageCommand,
+  type MessageRead,
+} from './messages.js';
 import { operationsReads, readOperations } from './operations.js';
 import type { OperationsRead } from './operations.js';
 import type { FleetCommand, FleetRead, FleetLocked } from './fleet.js';
 
 export type Command =
+  | MessageCommand
   | CatalogCommand
   | FleetCommand
   | GpsCommand
@@ -38,6 +49,7 @@ export type Command =
   | 'completeTrip'
   | 'recordArrival';
 export type Read =
+  | MessageRead
   | 'listSchedules'
   | 'listOpsTrips'
   | 'listDriverTrips'
@@ -140,6 +152,7 @@ const commands = new Set([
   ...catalogCommands,
   ...fleetCommands,
   ...gpsCommands,
+  ...messageCommands,
   'createSchedule',
   'createTrip',
   'assignTrip',
@@ -234,6 +247,8 @@ export class TransportService {
       return this.fleet.normalize(operation as FleetCommand, input);
     if ((gpsCommands as readonly string[]).includes(operation))
       return this.gps.normalize(operation as GpsCommand, input);
+    if ((messageCommands as readonly string[]).includes(operation))
+      return normalizeMessage(operation as MessageCommand, input, resourceId);
     const body = structuredClone(input);
     // PostgreSQL UUID identity is case-insensitive. Match it in comparisons,
     // input hashes and retry scopes rather than treating spelling as identity.
@@ -292,6 +307,7 @@ export class TransportService {
     const fleet = (fleetCommands as readonly string[]).includes(operation);
     const gps = (gpsCommands as readonly string[]).includes(operation);
     // Nested version identity is part of the receipt scope, not just its parent.
+    const messaging = (messageCommands as readonly string[]).includes(operation);
     const receiptTarget = childId === undefined ? target : `${target}/${childId}`;
     if (!key || key.length > 128)
       fail(400, 'idempotency_key_required', 'Supply an Idempotency-Key of 1 to 128 characters.');
@@ -315,8 +331,10 @@ export class TransportService {
       const gpsLocked: GpsLocked | null = gps
         ? await this.gps.lock(client, operation as GpsCommand, target)
         : null;
+      if (messaging && target !== 'collection')
+        await requireConversation(client, actor, target, true);
       const trip =
-        catalog || fleet || gps || target === 'collection'
+        catalog || fleet || gps || messaging || target === 'collection'
           ? null
           : await this.ownedTrip(client, target, driverId);
       const prior = (
@@ -356,7 +374,9 @@ export class TransportService {
       }
       const commandId = randomUUID();
       let result: Outcome;
-      if (gps)
+      if (messaging)
+        result = await writeMessage(client, actor, operation as MessageCommand, target, body);
+      else if (gps)
         result = await this.gps.execute(
           client,
           actor,
@@ -914,6 +934,15 @@ export class TransportService {
         return readOverview(client, query, this.deps.staleFixAfterSeconds);
       if ((riderReads as readonly string[]).includes(operation))
         return readRiders(client, operation as RiderRead, query, this.cursors, actor, params);
+      if ((messageReads as readonly string[]).includes(operation))
+        return readMessages(
+          client,
+          actor,
+          operation as MessageRead,
+          query,
+          this.cursors,
+          params.id ? resourceId(params.id) : undefined,
+        );
       if ((operationsReads as readonly string[]).includes(operation))
         return readOperations(
           client,

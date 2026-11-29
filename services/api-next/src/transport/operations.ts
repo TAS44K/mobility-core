@@ -99,6 +99,10 @@ export async function readOperations(
         SELECT count(*) FILTER (WHERE r.status='boarded')::int AS boarded,
           count(*) FILTER (WHERE r.status='no_show')::int AS no_show
         FROM app.reservations r WHERE r.service_date BETWEEN $1::date AND $2::date
+      ), occupancy AS (
+        SELECT count(*)::int AS measured,COALESCE(sum(t.departure_seat_capacity),0)::int AS available,
+          COALESCE(sum((SELECT count(*) FROM app.reservations r WHERE r.trip_id=t.id AND r.status='boarded')),0)::int AS occupied
+        FROM app.trips t WHERE t.status='completed' AND t.service_date BETWEEN $1::date AND $2::date AND t.departure_seat_capacity IS NOT NULL
       ), collected AS (
         SELECT COALESCE(sum(amount_pesewas),0)::bigint AS total FROM app.payment_collections
         WHERE paid_at >= $1::date AND paid_at < ($2::date+1)
@@ -115,10 +119,10 @@ export async function readOperations(
         ) d
       )
       SELECT rider.total AS rider_total,rider.active,rider.paused,rider.restricted,
-        trip.total AS trip_total,trip.completed,trip.cancelled,attendance.boarded,attendance.no_show,
+        occupancy.measured,occupancy.available,occupancy.occupied,trip.total AS trip_total,trip.completed,trip.cancelled,attendance.boarded,attendance.no_show,
         collected.total AS collected,refunded.total AS refunded,delivery.pending,delivery.failed,
         (SELECT count(*)::int FROM app.payment_reviews WHERE state='open') AS open_reviews
-      FROM rider,trip,attendance,collected,refunded,delivery`,
+      FROM rider,trip,attendance,collected,refunded,delivery,occupancy`,
         [fromDate, toDate, now],
       )
     ).rows[0]!;
@@ -137,6 +141,9 @@ export async function readOperations(
           },
           trips: {
             total: row.trip_total,
+            measuredDepartures: row.measured,
+            availableSeats: row.available,
+            occupiedSeats: row.occupied,
             completed: row.completed,
             cancelled: row.cancelled,
             boarded: row.boarded,

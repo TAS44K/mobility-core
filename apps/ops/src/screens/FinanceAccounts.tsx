@@ -1,0 +1,203 @@
+import { useState, type ReactNode } from 'react';
+import { Button } from '@fluentui/react-components';
+import type { components } from '../generated/api';
+import { useAuth } from '../auth/AuthContext';
+import { useQuery } from '../hooks/useQuery';
+import { opsHeaders } from '../api/session';
+import {
+  DirectoryPanel,
+  Metrics,
+  Pills,
+  ReadState,
+  Facts,
+  useDirectorySearch,
+} from '../components/WorkspaceDirectory';
+import { money } from '../components/Page';
+type Rider = components['schemas']['OpsRider'];
+export function FinanceAccounts({
+  children,
+  id,
+  select,
+  context,
+  onContext,
+}: {
+  children: ReactNode;
+  id: string;
+  select: (s: string) => void;
+  context: string;
+  onContext: (s: string) => void;
+}) {
+  const { session } = useAuth(),
+    [q, setQ] = useDirectorySearch(),
+    [kind, setKind] = useState('All'),
+    [cursors, setCursors] = useState<string[]>([]);
+  const accounts = useQuery(
+    async (signal) => {
+      const r = await session.client.GET('/v1/ops/riders', {
+        params: {
+          header: opsHeaders,
+          query: { limit: 200, q: q.trim() || undefined, cursor: cursors.at(-1) },
+        },
+        signal,
+      });
+      if (r.error) throw Error(r.error.error.message);
+      return r.data;
+    },
+    [session, q, cursors],
+  );
+  const report = useQuery(
+    async (signal) => {
+      const r = await session.client.GET('/v1/ops/reports/summary', {
+        params: { header: opsHeaders },
+        signal,
+      });
+      if (r.error) throw Error(r.error.error.message);
+      return r.data.data;
+    },
+    [session],
+  );
+  const rows = (accounts.data?.data ?? []).filter(() => kind === 'All' || kind === 'Riders');
+  const current: Rider | undefined = rows.find((r) => r.id === id);
+  return (
+    <main className="rk-directory-page">
+      <Metrics
+        workspace="payments"
+        items={[
+          {
+            label: 'Active plans',
+            art: 'active-plans',
+            value: report.data?.riders?.active,
+            note: 'Current unpaused plans',
+          },
+          {
+            label: 'Payments collected',
+            art: 'payments-collected',
+            value: report.data?.payments?.collected
+              ? money(report.data.payments.collected)
+              : undefined,
+            note: 'Settled collections · last 30 days',
+          },
+          {
+            label: 'Cancelled plans',
+            art: 'cancelled-plans',
+            note: 'Cancellation evidence unavailable',
+          },
+          {
+            label: 'Payment issues',
+            art: 'payment-issues',
+            value: report.data?.payments?.openReviews,
+            note: 'Open payment reviews',
+          },
+        ]}
+      />
+      <div className="rk-two-panels">
+        <DirectoryPanel title="Financial accounts">
+          <input
+            placeholder="Find a rider or employer"
+            type="search"
+            aria-label="Find a financial account"
+            value={q}
+            onChange={(e) => {
+              setCursors([]);
+              setQ(e.target.value);
+            }}
+          />
+          <Pills
+            label="Account filters"
+            items={['All', 'Riders', 'Employers', 'Attention']}
+            selected={kind}
+            onSelect={(s) => {
+              setKind(s);
+              select('');
+            }}
+          />
+          <ReadState
+            query={accounts}
+            empty={
+              !rows.length
+                ? kind === 'Employers'
+                  ? 'Employer accounts are unavailable.'
+                  : kind === 'Attention'
+                    ? 'Use Reconciliation to inspect open payment issues.'
+                    : 'No matching rider accounts.'
+                : undefined
+            }
+          />
+          <div className="rk-directory-list">
+            {rows.map((r) => (
+              <button
+                key={r.id}
+                className="rk-record"
+                aria-pressed={r.id === current?.id}
+                onClick={() => {
+                  select(r.id);
+                  onContext('Accounts');
+                }}
+              >
+                <b>{r.displayName}</b>
+                <small>
+                  {r.plan ?? 'No current plan'} · {r.status}
+                </small>
+              </button>
+            ))}
+          </div>
+          {accounts.data?.page?.nextCursor || cursors.length ? (
+            <div className="rk-actions">
+              <Button disabled={!cursors.length} onClick={() => setCursors(cursors.slice(0, -1))}>
+                Previous
+              </Button>
+              <Button
+                disabled={!accounts.data?.page?.nextCursor}
+                onClick={() => {
+                  const c = accounts.data?.page?.nextCursor;
+                  if (c) setCursors([...cursors, c]);
+                }}
+              >
+                Next
+              </Button>
+            </div>
+          ) : null}
+          <Button
+            onClick={() => {
+              select('');
+              setKind('All');
+              setQ('');
+              setCursors([]);
+            }}
+          >
+            Show all accounts
+          </Button>
+        </DirectoryPanel>
+        <DirectoryPanel title="Accounts & commute plans">
+          <Pills
+            label="Finance views"
+            items={['Accounts', 'Payments', 'Ride credit', 'Reconciliation', 'Failed payments']}
+            selected={context}
+            onSelect={onContext}
+          />
+          {current && (context === 'Accounts' || context === 'Ride credit') && (
+            <Facts
+              rows={
+                context === 'Ride credit'
+                  ? [
+                      ['Available balance', money(current.availableCredit)],
+                      ['Account', current.displayName],
+                    ]
+                  : [
+                      ['Rider', current.displayName],
+                      ['Plan', current.plan],
+                      ['Route', current.routeName],
+                      ['Status', current.status],
+                    ]
+              }
+            />
+          )}
+          {context === 'Ride credit' && !current && (
+            <p className="rk-directory-empty">Select an account to inspect its recorded credit.</p>
+          )}
+          {context !== 'Ride credit' && children}
+        </DirectoryPanel>
+      </div>
+    </main>
+  );
+}

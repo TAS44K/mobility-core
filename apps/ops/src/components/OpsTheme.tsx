@@ -1,9 +1,10 @@
 import { FluentProvider } from '@fluentui/react-components';
-import { useState, type ReactNode } from 'react';
+import { createContext, useState, type ReactNode } from 'react';
 import { OpsAppearance } from './OpsArtwork';
 import { trotxiDark, trotxiLight } from '../theme';
 
 export type AppearanceControls = { appearance: 'light' | 'dark'; toggleAppearance: () => void };
+export const OpsAppearanceControls = createContext<AppearanceControls | null>(null);
 export function OpsTheme({ children }: { children: (controls: AppearanceControls) => ReactNode }) {
   const [appearance, setAppearance] = useState<'dark' | 'light'>(() => {
     try {
@@ -30,7 +31,9 @@ export function OpsTheme({ children }: { children: (controls: AppearanceControls
       style={{ minHeight: '100vh' }}
     >
       <OpsAppearance.Provider value={appearance}>
-        {children({ appearance, toggleAppearance })}
+        <OpsAppearanceControls.Provider value={{ appearance, toggleAppearance }}>
+          {children({ appearance, toggleAppearance })}
+        </OpsAppearanceControls.Provider>
       </OpsAppearance.Provider>
     </FluentProvider>
   );

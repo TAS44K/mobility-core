@@ -1,3 +1,4 @@
+import { RiderMetrics } from './RiderDirectory';
 import { Button } from '@fluentui/react-components';
 import { useEffect, useRef, useState } from 'react';
 import type { components } from '../generated/api';
@@ -97,13 +98,25 @@ export function Standby() {
     [session, filters, cursor],
   );
 
+  const summary = useQuery(
+    async (signal) => {
+      const r = await session.client.GET('/v1/ops/riders/summary', {
+        params: { header: opsHeaders },
+        signal,
+      });
+      if (r.error) throw Error(r.error.error.message);
+      return r.data.data;
+    },
+    [session],
+  );
   return (
     <Page
-      className="standby-page"
+      className="standby-page rk-directory-page"
       title="Standby"
       description="See demand by route and send individually priced subscription offers."
     >
       {notice && <p role="status">{notice}</p>}
+      <RiderMetrics summary={summary.data} />
       <div className="filter-bar">
         <label>
           Status

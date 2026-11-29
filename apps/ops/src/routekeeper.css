@@ -24,14 +24,14 @@
 }
 
 .rk-shell {
-  --rk-base: #eee7da;
+  --rk-base: #ece9ee;
   --rk-canvas: #f4efe3;
   --rk-head: #f6eee0;
   --rk-rail: #6b636e;
   --rk-rail-ink: #fff9ee;
   --rk-panel: #fcf9f2;
   --rk-category-panel: #fffbf4;
-  --rk-tile: #fff;
+  --rk-tile: #fffcf7;
   --rk-kpi: #fefcf7;
   --rk-line: #cbc0d0;
   --rk-ink: #29242b;
@@ -68,14 +68,14 @@
   background: var(--rk-base);
 }
 [data-theme='dark'] .rk-shell {
-  --rk-base: #201c27;
+  --rk-base: #060607;
   --rk-canvas: #2d2839;
   --rk-head: #6b636e;
   --rk-rail: #d1c8b2;
   --rk-rail-ink: #29242b;
   --rk-panel: #19171c;
   --rk-category-panel: #1b191d;
-  --rk-tile: #211e25;
+  --rk-tile: #171419;
   --rk-kpi: #1b1a1d;
   --rk-line: #48414f;
   --rk-ink: #f3ebdd;

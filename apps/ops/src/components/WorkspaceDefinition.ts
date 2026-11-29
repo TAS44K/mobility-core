@@ -1,0 +1,108 @@
+export const workspaces: Record<
+  string,
+  { title: string; subtitle: string; search?: string; rail: string; canvas?: string }
+> = {
+  '/': {
+    title: 'Live operations',
+    subtitle: 'Accra network · Live operations · Home',
+    search: 'Search trips, routes or vehicles',
+    rail: '/',
+  },
+  '/trips': {
+    title: 'Dispatch',
+    subtitle: 'Accra network · Dispatch operations · Dispatch board',
+    search: 'Search trips, drivers or vehicles',
+    rail: '/trips',
+  },
+  '/network': {
+    title: 'Routes & stops',
+    subtitle: 'Accra network · Route operations · Route directory',
+    search: 'Search routes, stops or vehicles',
+    rail: '/trips',
+    canvas: 'network',
+  },
+  '/drivers': {
+    title: 'Drivers & readiness',
+    subtitle: 'Accra network · Driver operations · Driver directory',
+    search: 'Search drivers, routes or assignments',
+    rail: '/drivers',
+    canvas: 'drivers',
+  },
+  '/fleet': {
+    title: 'Fleets & vehicles',
+    subtitle: 'Accra network · Fleet operations · Fleet directory',
+    search: 'Search vehicles, plates, routes or drivers',
+    rail: '/fleet',
+    canvas: 'fleet',
+  },
+  '/riders': {
+    title: 'Riders & accounts',
+    subtitle: 'Accra network · Rider operations · Rider directory',
+    search: 'Search riders, employers, phone or route',
+    rail: '/riders',
+    canvas: 'riders',
+  },
+  '/standby': {
+    title: 'Riders & accounts',
+    subtitle: 'Accra network · Rider operations · Waitlist',
+    rail: '/riders',
+    canvas: 'riders',
+  },
+  '/payments': {
+    title: 'Payments & subscriptions',
+    subtitle: 'Accra network · Finance operations',
+    search: 'Search accounts, payments or references',
+    rail: '/platform',
+    canvas: 'payments',
+  },
+  '/support': {
+    title: 'Support command',
+    subtitle: 'Accra network · Support operations · Live cases',
+    search: 'Search case, rider, driver or vehicle',
+    rail: '/support',
+    canvas: 'support',
+  },
+  '/people': {
+    title: 'People & messages',
+    subtitle: 'Internal conversations and platform directory',
+    search: 'Search people or messages',
+    rail: '/people',
+    canvas: 'people',
+  },
+  '/delivery': {
+    title: 'Message delivery',
+    subtitle: 'Notification delivery records',
+    rail: '/people',
+    canvas: 'people',
+  },
+  '/reports': {
+    title: 'Reports & analytics',
+    subtitle: 'Accra network · Reports · Performance overview',
+    search: 'Search reports, routes or metrics',
+    rail: '/reports',
+    canvas: 'reports',
+  },
+  '/platform': {
+    title: 'Platform settings',
+    subtitle: 'Configuration, policy and access',
+    rail: '/platform',
+  },
+  '/audit': {
+    title: 'Audit log & roles',
+    subtitle: 'Administration · Access & activity · Audit history',
+    rail: '/platform',
+    canvas: 'payments',
+  },
+  '/team': {
+    title: 'Team & access',
+    subtitle: 'Workspace governance · Privileged users',
+    rail: '/platform',
+    canvas: 'payments',
+  },
+  '/profile': {
+    title: 'Profile & account',
+    subtitle: 'Identity, preferences and security · Account overview',
+    rail: '/profile',
+    canvas: 'profile',
+  },
+};

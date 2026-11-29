@@ -147,7 +147,7 @@ describe('Driver onboarding in Fleet', () => {
     ];
     client.POST.mockResolvedValue({ data: { data: { ...secret, pin: '905113' } } });
     show();
-    fireEvent.click(await screen.findByRole('button', { name: 'Manage' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Open driver profile' }));
     fireEvent.click(screen.getByRole('button', { name: 'Reset PIN and send instructions' }));
     expect(
       within(dialog()).getByText(/any earlier sign-in message still waiting is cancelled/),
@@ -170,7 +170,7 @@ describe('Driver onboarding in Fleet', () => {
     register = [driver({ email: null, phone: null })];
     client.POST.mockResolvedValue({ data: { data: { ...secret, email: null } } });
     show();
-    fireEvent.click(await screen.findByRole('button', { name: 'Manage' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Open driver profile' }));
     fireEvent.click(screen.getByRole('button', { name: 'Issue sign-in details' }));
     expect(within(dialog()).getByText(/has no email address/)).toBeInTheDocument();
     fireEvent.click(within(dialog()).getByRole('button', { name: 'Apply' }));
@@ -192,7 +192,7 @@ describe('Driver onboarding in Fleet', () => {
       },
     });
     show();
-    fireEvent.click(await screen.findByRole('button', { name: 'Manage' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Open driver profile' }));
     fireEvent.click(screen.getByRole('button', { name: 'Issue sign-in details' }));
     expect(within(dialog()).getByLabelText(/SMS the driver code/)).toBeChecked();
     fireEvent.click(within(dialog()).getByRole('button', { name: 'Apply' }));
@@ -205,7 +205,7 @@ describe('Driver onboarding in Fleet', () => {
     register = [driver()];
     client.POST.mockResolvedValue({ data: { data: secret } });
     show();
-    fireEvent.click(await screen.findByRole('button', { name: 'Manage' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Open driver profile' }));
     fireEvent.click(screen.getByRole('button', { name: 'Issue sign-in details' }));
     expect(within(dialog()).getByLabelText(/SMS the driver code/)).toBeChecked();
     fireEvent.change(within(dialog()).getByLabelText('Instruction delivery'), {

@@ -13,6 +13,17 @@ jobs:
     name: Build and publish the review interface
     runs-on: ubuntu-latest
     timeout-minutes: 12
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: harness
+          POSTGRES_PASSWORD: harness-ci-only
+          POSTGRES_DB: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U harness -d postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 20
     permissions:
       contents: write
     steps:
@@ -25,6 +36,13 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @trotxi/api-next typecheck
+      - name: Verify operation workflows against an isolated database
+        working-directory: services/api-next
+        env:
+          HARNESS_ADMIN_DATABASE_URL: postgres://harness:harness-ci-only@127.0.0.1:5432/postgres
+          HARNESS_ALLOW_CREATE_DATABASES: '1'
+        run: node --import tsx --test --test-concurrency=1 tests/operations.pg.test.ts
       - run: pnpm --filter @trotxi/ops typecheck
       - run: pnpm --filter @trotxi/ops exec vitest run --maxWorkers=2
       - name: Build the standalone review

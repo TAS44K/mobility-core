@@ -95,6 +95,8 @@ const LIST = `${RIDER_STATE}
 
 const SUMMARY = `${RIDER_STATE}
   SELECT
+    count(*) FILTER (WHERE NOT EXISTS (SELECT 1 FROM app.account_restrictions ar WHERE ar.user_id=rider_state.id AND ar.released_at IS NULL))::int AS enabled_accounts,
+    (SELECT count(*)::int FROM (SELECT sa.user_id FROM app.standby_applications sa JOIN app.users u ON u.id=sa.user_id WHERE sa.state='submitted' AND u.deleted_at IS NULL UNION SELECT cr.user_id FROM app.commute_requests cr JOIN app.users u ON u.id=cr.user_id WHERE cr.status='waitlisted' AND u.deleted_at IS NULL) waiting) AS waiting_riders,
     count(*) FILTER (WHERE status = 'active')::int AS active,
     count(*) FILTER (WHERE status = 'paused')::int AS paused,
     count(*) FILTER (WHERE status = 'lapsed')::int AS lapsed,
@@ -237,6 +239,8 @@ export async function readRiders(
       body: {
         data: {
           generatedAt: now.toISOString(),
+          enabledAccounts: row.enabled_accounts,
+          waitingRiders: row.waiting_riders,
           active: row.active,
           paused: row.paused,
           lapsed: row.lapsed,

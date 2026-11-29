@@ -4,6 +4,7 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { Protocol } from 'pmtiles';
 import { useEffect, useRef, useState } from 'react';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import { OpsArtwork } from './OpsArtwork';
 import { mapStyleFromBootstrap } from '../api/map-config';
 const apiBaseUrl = String(import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
 
@@ -19,6 +20,7 @@ type Point = { latitude: number; longitude: number };
 const sourceId = 'trotxi-live-vehicles';
 const routeSourceId = 'trotxi-route-draft';
 const emptyLine: Point[] = [];
+const noMarkers: Marker[] = [];
 let protocolReady = false;
 let workerReady = false;
 const overlayOnlyStyle = { version: 8 as const, sources: {}, layers: [] };
@@ -75,14 +77,19 @@ export function LiveMap({
   line?: Point[];
   onMapClick?: (point: Point) => void;
 }) {
+  const [layerMenu, setLayerMenu] = useState(false);
+  const [showMarkers, setShowMarkers] = useState(true),
+    [showLine, setShowLine] = useState(true);
+  const visibleMarkers = showMarkers ? markers : noMarkers,
+    visibleLine = showLine ? line : emptyLine;
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibreMap | null>(null);
   const clickHandler = useRef(onMapClick);
   clickHandler.current = onMapClick;
-  const currentMarkers = useRef(markers);
-  currentMarkers.current = markers;
-  const currentLine = useRef(line);
-  currentLine.current = line;
+  const currentMarkers = useRef(visibleMarkers);
+  currentMarkers.current = visibleMarkers;
+  const currentLine = useRef(visibleLine);
+  currentLine.current = visibleLine;
   const [bootstrap, setBootstrap] = useState<unknown>(null);
   const [configReady, setConfigReady] = useState(false);
   const [baseMapFailed, setBaseMapFailed] = useState(false);
@@ -231,8 +238,12 @@ export function LiveMap({
         }
       }
     });
+    const resize =
+      typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => instance.resize());
+    if (container.current) resize?.observe(container.current);
     map.current = instance;
     return () => {
+      resize?.disconnect();
       instance.remove();
       map.current = null;
     };
@@ -240,19 +251,50 @@ export function LiveMap({
 
   useEffect(() => {
     const source = map.current?.getSource(sourceId) as GeoJSONSource | undefined;
-    source?.setData(asGeoJson(markers));
-  }, [markers]);
+    source?.setData(asGeoJson(visibleMarkers));
+  }, [visibleMarkers]);
 
   useEffect(() => {
     const source = map.current?.getSource(routeSourceId) as GeoJSONSource | undefined;
-    source?.setData(asLineGeoJson(line));
-    if (source && map.current) frameLine(map.current, [...line, ...currentMarkers.current]);
-  }, [line]);
+    source?.setData(asLineGeoJson(visibleLine));
+    if (source && map.current) frameLine(map.current, [...visibleLine, ...currentMarkers.current]);
+  }, [visibleLine]);
 
   if (!configReady || failed)
     return <MapFallback markers={markers} failed={failed} available={positionsAvailable} />;
   return (
     <div className="live-map-shell">
+      <div className="rk-map-layer-controls">
+        <button
+          type="button"
+          aria-label="Map layers"
+          aria-expanded={layerMenu}
+          onClick={() => setLayerMenu(!layerMenu)}
+        >
+          <OpsArtwork name="map-layers" workspace="home" />
+        </button>
+        {layerMenu && (
+          <fieldset>
+            <legend>Map layers</legend>
+            <label>
+              <input
+                type="checkbox"
+                checked={showMarkers}
+                onChange={(e) => setShowMarkers(e.target.checked)}
+              />{' '}
+              Locations
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={showLine}
+                onChange={(e) => setShowLine(e.target.checked)}
+              />{' '}
+              Route
+            </label>
+          </fieldset>
+        )}
+      </div>
       <div
         className="live-map"
         ref={container}

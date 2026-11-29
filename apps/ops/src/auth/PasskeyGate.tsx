@@ -1,3 +1,4 @@
+import { OpsArtwork } from '../components/OpsArtwork';
 import { Button, Spinner } from '@fluentui/react-components';
 import { startRegistration } from '@simplewebauthn/browser';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
@@ -130,31 +131,53 @@ export function AuthFrame({
   children: ReactNode;
 }) {
   return (
-    <main className="auth-page auth-simple">
-      <div className="auth-layout">
-        <section className="auth-card">
-          <div className="auth-logo" role="img" aria-label="Trotxi">
-            <img
-              className="logo-light"
-              src="/trotxi-wordmark-light.png"
-              alt=""
-              width={568}
-              height={208}
-            />
-            <img
-              className="logo-dark"
-              src="/trotxi-wordmark-dark.png"
-              alt=""
-              width={568}
-              height={208}
-            />
+    <main className="rk-access">
+      <div className="rk-access-canvas">
+        <OpsArtwork
+          className="rk-access-atmosphere"
+          workspace="access"
+          name="accra-landmarks"
+          format="webp"
+        />
+        <header className="rk-access-header">
+          <strong>Routekeeper HQ</strong>
+          <span>Secure access</span>
+        </header>
+        <section className="rk-access-story" aria-label="Trotxi Routekeeper HQ">
+          <OpsArtwork
+            className="rk-access-landmarks"
+            workspace="access"
+            name="accra-landmarks"
+            format="webp"
+          />
+          <div>
+            <span role="img" aria-label="Trotxi">
+              <OpsArtwork
+                className="rk-access-wordmark"
+                workspace="access"
+                name="trotxi-wordmark"
+              />
+            </span>
+            <h2>Secure access. Clear control.</h2>
+            <p>Enter Routekeeper HQ with the role, region and safeguards assigned to you.</p>
           </div>
-          <h1>{title}</h1>
-          <p>{copy}</p>
+          <OpsArtwork
+            className="rk-access-van"
+            workspace="access"
+            name="trotxi-van"
+            format="webp"
+          />
+        </section>
+        <section className="rk-access-form">
+          <div>
+            <small>Welcome Back, Routekeeper</small>
+            <h1>{title}</h1>
+            <p>{copy}</p>
+          </div>
           <div className="auth-actions">{children}</div>
+          <p className="rk-access-help">Need access? Contact your organisation’s superadmin.</p>
         </section>
       </div>
-      <div className="auth-footer">Need access? Contact your organisation's superadmin.</div>
     </main>
   );
 }
