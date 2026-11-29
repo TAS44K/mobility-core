@@ -1086,6 +1086,12 @@ named(
     patternVersionId: id,
     geometryId: id.nullable(),
     riderPickupOccurrenceId: id.nullable(),
+    lastReachedStopOccurrenceId: id
+      .nullable()
+      .optional()
+      .describe(
+        'Last stop arrival recorded by the driver or Operations. This is progress evidence, not proof that the vehicle remains at that stop.',
+      ),
     state: z.enum(['not_started', 'awaiting_fix', 'live', 'stale', 'ended']),
     position: obj({
       location: point,

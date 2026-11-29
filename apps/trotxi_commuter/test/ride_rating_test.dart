@@ -86,10 +86,10 @@ void main() {
     final response = Completer<ResponseBody>();
     f.reply = (r) => response.future;
     await show(tester, f);
-    await tester.tap(find.text('☆').at(3));
+    await tester.tap(find.byIcon(Icons.star_border_rounded).at(3));
     await tester.pump();
     expect(f.requests, isEmpty);
-    expect(find.text('★'), findsNWidgets(4));
+    expect(find.byIcon(Icons.star_rounded), findsNWidgets(4));
     await tester.tap(find.text('Submit rating'));
     await tester.pump();
     expect(find.text('Saving rating…'), findsOneWidget);
@@ -112,7 +112,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Submit rating'), findsNothing);
-    await tester.tap(find.text('☆'));
+    await tester.tap(find.byIcon(Icons.star_border_rounded));
     await tester.pump();
     expect(f.requests, hasLength(1));
   });
@@ -133,12 +133,12 @@ void main() {
               'data': {'stars': 3, 'ratedAt': timestamp},
             });
       await show(tester, f);
-      await tester.tap(find.text('☆').at(2));
+      await tester.tap(find.byIcon(Icons.star_border_rounded).at(2));
       await tester.pump();
       await tester.tap(find.text('Submit rating'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Thank you.'), findsNothing);
-      expect(find.text('★'), findsNWidgets(3));
+      expect(find.byIcon(Icons.star_rounded), findsNWidgets(3));
       fail = false;
       await tester.tap(find.text('Submit rating'));
       await tester.pumpAndSettle();
@@ -163,7 +163,7 @@ void main() {
         final semantics = tester.ensureSemantics();
         await show(tester, f, saved: 5, dark: dark);
         expect(find.bySemanticsLabel('5 stars'), findsOneWidget);
-        expect(find.text('★'), findsNWidgets(5));
+        expect(find.byIcon(Icons.star_rounded), findsNWidgets(5));
         expect(find.text('Submit rating'), findsNothing);
         expect(f.requests, isEmpty);
         expect(tester.takeException(), isNull);

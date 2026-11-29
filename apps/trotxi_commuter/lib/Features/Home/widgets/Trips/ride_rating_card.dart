@@ -141,9 +141,11 @@ class _RideRatingCardState extends State<RideRatingCard> {
                             ? colors.actionSecondary
                             : colors.textSecondary,
                       ),
-                      child: Text(
-                        stars <= score ? '★' : '☆',
-                        style: const TextStyle(fontSize: 28),
+                      child: Icon(
+                        stars <= score
+                            ? Icons.star_rounded
+                            : Icons.star_border_rounded,
+                        size: 28,
                       ),
                     ),
                   ),

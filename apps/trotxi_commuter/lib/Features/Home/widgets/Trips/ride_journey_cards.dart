@@ -5,6 +5,8 @@ import 'package:trotxi_client/trotxi_client.dart' as wire;
 import 'package:trotxi_commuter/core/config/theme/app_colors.dart';
 import 'package:trotxi_commuter/core/config/theme/app_typography.dart';
 import 'package:trotxi_commuter/core/widgets/app_surfaces.dart';
+import 'home_journey_card.dart';
+import 'home_journey_presentation.dart';
 
 String rideJourneyName(wire.ReservationDetail? detail) =>
     detail?.pickupStop != null && detail?.dropoffStop != null
@@ -40,9 +42,10 @@ class CompletedRideSummary extends StatelessWidget {
                 CircleAvatar(
                   radius: 15,
                   backgroundColor: c.actionPrimaryDefault,
-                  child: Text(
-                    '✓',
-                    style: TextStyle(color: c.actionOnPrimary, fontSize: 18),
+                  child: Icon(
+                    Icons.check_rounded,
+                    color: c.actionOnPrimary,
+                    size: 18,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -65,6 +68,7 @@ class CompletedRideSummary extends StatelessWidget {
                 color: c.onSurfaceStrong,
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
+                fontFamilyFallback: const ['Inter'],
               ),
             ),
             const SizedBox(height: 6),
@@ -136,6 +140,8 @@ class CompletedRideSummary extends StatelessWidget {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   _RideStat('Status', 'Completed'),
+                  if (detail?.receipt case final receipt?)
+                    _RideStat('Rides used', '${receipt.ridesUsed}'),
                   if (remainingRides != null)
                     _RideStat('Remaining', '$remainingRides rides'),
                   TextButton(
@@ -165,6 +171,8 @@ class LiveRideJourney extends StatelessWidget {
     required this.map,
     required this.onBoardingPass,
     required this.onExpand,
+    this.onDetails,
+    this.quickActions,
     this.error,
     this.loading = false,
   });
@@ -174,6 +182,8 @@ class LiveRideJourney extends StatelessWidget {
   final Widget? map;
   final String? error;
   final VoidCallback onBoardingPass, onExpand;
+  final VoidCallback? onDetails;
+  final Widget? quickActions;
 
   @override
   Widget build(BuildContext context) {
@@ -181,29 +191,30 @@ class LiveRideJourney extends StatelessWidget {
     final live = snapshot;
     final ended = live?.live.state == wire.LiveTripStateEnum.ended;
     final pickupEta = live?.fresh == true ? live?.pickupEta : null;
-    final approaching = !boarded && pickupEta != null && !ended;
-    final stops = live?.stops ?? const <wire.StopOccurrence>[];
-    final etas = live?.etas ?? const <wire.StopEta>[];
+    final ready = !boarded && !ended && boardingReady(live, detail);
+    final approaching = !boarded && !ready && pickupEta != null && !ended;
     final destination = detail?.dropoffStop?.occurrenceId;
-    final destinationEta = etas
-        .where((e) => e.stopOccurrenceId == destination)
-        .firstOrNull;
-    final nextEta = etas.isEmpty
-        ? null
-        : (etas.toList()..sort(
-                (a, b) => a.durationSeconds.compareTo(b.durationSeconds),
-              ))
-              .first;
+    final destinationEta = live?.fresh == true
+        ? live?.etas.where((e) => e.stopOccurrenceId == destination).firstOrNull
+        : null;
+    final etas = live?.fresh == true
+        ? (live!.etas.toList()
+            ..sort((a, b) => a.durationSeconds.compareTo(b.durationSeconds)))
+        : <wire.StopEta>[];
+    final nextEta = etas.firstOrNull;
     final vehicle =
         detail?.trip?.vehiclePlate ??
         detail?.trip?.vehicleLabel ??
         live?.trip.vehicleLabel;
+    String? estimatedTime(wire.StopEta? eta) => eta == null || live == null
+        ? null
+        : 'Est. ${DateFormat('h:mm a').format(live.live.serverTime.toUtc().add(Duration(seconds: eta.durationSeconds)))}';
     final mapPanel = map == null
         ? null
         : ClipRRect(
             borderRadius: BorderRadius.circular(18),
             child: SizedBox(
-              height: boarded ? 252 : 180,
+              height: boarded ? 220 : 180,
               child: Stack(
                 fit: StackFit.expand,
                 children: [
@@ -250,72 +261,113 @@ class LiveRideJourney extends StatelessWidget {
         if (!boarded || mapPanel == null)
           _RideHero(
             children: [
-              Text(
-                ended
+              JourneyStatusChip(
+                label: ended
                     ? 'TRIP ENDED'
+                    : ready
+                    ? 'READY TO BOARD'
                     : approaching
                     ? 'VEHICLE APPROACHING'
                     : boarded
                     ? 'ON BOARD'
                     : 'RIDE CONFIRMED',
-                style: AppTypography.caption.copyWith(
-                  color: c.onSurfaceStrong,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                ),
+                confirmed: !ended,
+              ),
+              const SizedBox(height: 16),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          ended
+                              ? 'Updating your trip'
+                              : ready
+                              ? 'Show your boarding pass'
+                              : approaching
+                              ? pickupEta.durationSeconds < 60
+                                    ? 'Less than 1 min away'
+                                    : '~${(pickupEta.durationSeconds / 60).ceil()} min away'
+                              : boarded
+                              ? 'Enjoy your ride'
+                              : 'Your seat is reserved',
+                          style: AppTypography.title.copyWith(
+                            color: c.onSurfaceStrong,
+                            fontSize: 24,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          ready
+                              ? 'Present your QR code or boarding code before entering.'
+                              : approaching
+                              ? 'Estimated arrival at ${detail?.pickupStop?.name ?? 'your pickup'}${estimatedTime(pickupEta) == null ? '' : ' · ${estimatedTime(pickupEta)}'}'
+                              : rideJourneyName(detail),
+                          style: AppTypography.caption.copyWith(
+                            fontSize: 11,
+                            color: c.onSurfaceStrong.withValues(alpha: .8),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (!boarded &&
+                      detail?.reservation.status ==
+                          wire.ReservationStatusEnum.reserved &&
+                      MediaQuery.textScalerOf(context).scale(12) <= 18) ...[
+                    const SizedBox(width: 10),
+                    const SeatReservedBadge(),
+                  ],
+                ],
               ),
               const SizedBox(height: 18),
-              Text(
-                ended
-                    ? 'Updating your trip'
-                    : approaching
-                    ? pickupEta.durationSeconds < 60
-                          ? 'Less than 1 min away'
-                          : '~${(pickupEta.durationSeconds / 60).ceil()} min away'
-                    : boarded
-                    ? 'Enjoy your ride'
-                    : 'Your seat is reserved',
-                style: AppTypography.title.copyWith(
-                  color: c.onSurfaceStrong,
-                  fontSize: 26,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                approaching
-                    ? 'Estimated arrival at ${detail?.pickupStop?.name ?? 'your pickup'}'
-                    : rideJourneyName(detail),
-                style: AppTypography.caption.copyWith(
-                  color: c.onSurfaceStrong.withValues(alpha: .8),
-                ),
-              ),
-              const SizedBox(height: 18),
-              Text(
-                vehicle ?? 'Vehicle details will appear here',
-                style: AppTypography.label.copyWith(
-                  color: c.onSurfaceStrong,
-                  fontSize: 12,
-                ),
-              ),
-              if (!boarded && !ended) ...[
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: onBoardingPass,
-                    icon: const Icon(Icons.qr_code_2_rounded),
-                    label: const Text('Show boarding pass'),
+              if (vehicle != null)
+                Text(
+                  vehicle,
+                  style: AppTypography.label.copyWith(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: c.onSurfaceStrong,
                   ),
                 ),
-                const SizedBox(height: 6),
+              if (vehicle != null &&
+                  detail?.trip?.vehicleLabel != null &&
+                  detail?.trip?.vehicleLabel != vehicle) ...[
+                const SizedBox(height: 3),
                 Text(
-                  'Show your QR code or boarding code to the driver.',
+                  detail!.trip!.vehicleLabel!,
                   style: AppTypography.caption.copyWith(
+                    fontSize: 10,
                     color: c.onSurfaceStrong.withValues(alpha: .8),
                   ),
                 ),
               ],
+              if (!ready &&
+                  !approaching &&
+                  (detail?.pickupStop != null ||
+                      detail?.dropoffStop != null)) ...[
+                const SizedBox(height: 16),
+                JourneyStops(
+                  pickup: detail?.pickupStop?.name,
+                  dropoff: detail?.dropoffStop?.name,
+                  pickupNote: estimatedTime(pickupEta),
+                  dropoffNote: estimatedTime(destinationEta),
+                ),
+              ],
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: onDetails ?? onExpand,
+                  child: Text(
+                    'View trip',
+                    style: TextStyle(color: c.onSurfaceStrong, fontSize: 12),
+                  ),
+                ),
+              ),
             ],
           ),
         if (loading && live == null)
@@ -333,27 +385,19 @@ class LiveRideJourney extends StatelessWidget {
             style: AppTypography.caption.copyWith(color: c.textSecondary),
           ),
         ],
-        if (!boarded && approaching) ...[
-          const SizedBox(height: 16),
-          const AppSurface(
-            padding: EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Be ready at your pickup point',
-                  style: AppTypography.label,
-                ),
-                SizedBox(height: 4),
-                Text(
-                  'Keep your boarding code ready.',
-                  style: AppTypography.caption,
-                ),
-              ],
-            ),
+        if (!boarded && !ended) ...[
+          const SizedBox(height: 12),
+          JourneyBoardingReminder(
+            onBoardingPass: onBoardingPass,
+            ready: ready,
+            approaching: approaching,
           ),
         ],
-        if (mapPanel != null) ...[
+        if (!boarded && quickActions != null) ...[
+          const SizedBox(height: 20),
+          quickActions!,
+        ],
+        if (mapPanel != null && !ready) ...[
           if (!boarded) const SizedBox(height: 16),
           mapPanel,
           Align(
@@ -364,50 +408,33 @@ class LiveRideJourney extends StatelessWidget {
             ),
           ),
         ],
-        if (boarded && stops.isNotEmpty) ...[
+        if (ready) ...[
+          const SizedBox(height: 14),
           AppSurface(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Your journey', style: AppTypography.label),
-                const SizedBox(height: 6),
                 Text(
-                  '${stops.length} stops on this route',
+                  '${detail?.pickupStop?.name ?? 'Your pickup'} pickup',
+                  style: AppTypography.label.copyWith(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Match the vehicle registration and confirm the driver before boarding. Use any available seat.',
                   style: AppTypography.caption.copyWith(color: c.textSecondary),
                 ),
-                const SizedBox(height: 16),
-                // This represents the published route, not guessed vehicle progress.
-                for (final stop in stops)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 5),
-                    child: Row(
-                      children: [
-                        _StopDot(
-                          color: stop.id == destination
-                              ? c.actionSecondary
-                              : c.borderSubtle,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(stop.name, style: AppTypography.caption),
-                        ),
-                        if (stop.id == destination)
-                          Text(
-                            'Your stop',
-                            style: AppTypography.caption.copyWith(
-                              color: c.actionSecondary,
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
               ],
             ),
           ),
         ],
-        if (boarded && nextEta != null && live?.fresh == true) ...[
-          const SizedBox(height: 16),
+        if (boarded && live != null && live.stops.isNotEmpty)
+          JourneyProgress(snapshot: live, detail: detail),
+        if (boarded && nextEta != null) ...[
+          const SizedBox(height: 12),
           AppSurface(
             padding: const EdgeInsets.all(16),
             child: Column(
@@ -426,7 +453,148 @@ class LiveRideJourney extends StatelessWidget {
             ),
           ),
         ],
+        if (boarded && quickActions != null) ...[
+          const SizedBox(height: 20),
+          quickActions!,
+        ],
       ],
+    );
+  }
+}
+
+class JourneyProgress extends StatelessWidget {
+  const JourneyProgress({
+    super.key,
+    required this.snapshot,
+    required this.detail,
+  });
+  final CommuterTripSnapshot snapshot;
+  final wire.ReservationDetail? detail;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    final routeStops = snapshot.stops;
+    final stops = riderJourneyStops(snapshot, detail);
+    final arrival = routeStops.indexWhere(
+      (s) => s.id == snapshot.live.lastReachedStopOccurrenceId,
+    );
+    final first = stops.isEmpty
+        ? -1
+        : routeStops.indexWhere((s) => s.id == stops.first.id);
+    final last = stops.isEmpty
+        ? -1
+        : routeStops.indexWhere((s) => s.id == stops.last.id);
+    // Arrivals belong to the full route. Keep the rider's leg complete as
+    // the bus continues beyond their drop-off, without advancing before pickup.
+    final reached = arrival < 0 || first < 0
+        ? -1
+        : (arrival - first).clamp(-1, stops.length - 1);
+    final beyondDropoff = last >= 0 && arrival > last;
+    return AppSurface(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Journey progress',
+            style: AppTypography.label.copyWith(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            reached < 0
+                ? 'Waiting for a recorded stop arrival.'
+                : beyondDropoff
+                ? 'Bus passed your drop-off · ${stops.last.name} · Stop ${reached + 1} of ${stops.length}'
+                : 'Last arrival · ${routeStops[arrival].name} · Stop ${reached + 1} of ${stops.length}',
+            style: AppTypography.caption.copyWith(
+              fontSize: 10,
+              color: c.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 16),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final unit = MediaQuery.textScalerOf(context).scale(10) > 15
+                  ? 110.0
+                  : 72.0;
+              final width = stops.length * unit > constraints.maxWidth
+                  ? stops.length * unit
+                  : constraints.maxWidth;
+              return SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: SizedBox(
+                  width: width,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (int i = 0; i < stops.length; i++)
+                        Expanded(
+                          child: Column(
+                            children: [
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Container(
+                                      height: 2,
+                                      color: i == 0
+                                          ? Colors.transparent
+                                          : i <= reached
+                                          ? c.actionSecondary
+                                          : c.borderSubtle,
+                                    ),
+                                  ),
+                                  Container(
+                                    width: 9,
+                                    height: 9,
+                                    decoration: BoxDecoration(
+                                      color: i <= reached
+                                          ? c.actionSecondary
+                                          : c.surfaceElevated,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: i <= reached
+                                            ? c.actionSecondary
+                                            : c.textSecondary,
+                                      ),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: Container(
+                                      height: 2,
+                                      color: i == stops.length - 1
+                                          ? Colors.transparent
+                                          : i < reached
+                                          ? c.actionSecondary
+                                          : c.borderSubtle,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                stops[i].name,
+                                textAlign: TextAlign.center,
+                                style: AppTypography.caption.copyWith(
+                                  fontSize: 10,
+                                  color: i <= reached
+                                      ? c.textPrimary
+                                      : c.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
     );
   }
 }

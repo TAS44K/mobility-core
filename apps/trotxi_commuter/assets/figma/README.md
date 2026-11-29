@@ -15,7 +15,7 @@ cards `#131614`, border `#292E2B`, selected navigation `#058740`.
 Dark secondary accents use `#7DD199`. Navigation dock surfaces and borders
 are defined separately to match the frames.
 
-The implementation retains bundled Inter, minimum 44px touch targets, scalable
+The implementation uses bundled Poppins, minimum 44px touch targets, scalable
 labels and dynamic card heights instead of the fixed screenshot dimensions.
 
 The 24 × 24 boarding-code icon is the original `2965:68` artwork used by

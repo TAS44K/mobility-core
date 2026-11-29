@@ -25208,6 +25208,13 @@
             "minLength": 1,
             "maxLength": 128
           },
+          "lastReachedStopOccurrenceId": {
+            "description": "Last stop arrival recorded by the driver or Operations. This is progress evidence, not proof that the vehicle remains at that stop.",
+            "nullable": true,
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
           "state": {
             "type": "string",
             "enum": ["not_started", "awaiting_fix", "live", "stale", "ended"]

@@ -731,3 +731,36 @@ test('TRP-11 a day that never existed is a bad request, not a crash', async (t) 
     );
   assert.equal((await f.get('/v1/trips?fromDate=2024-02-29')).statusCode, 200, 'a leap day is');
 });
+
+test('TRP-14 recorded arrival is included only in the entitled live snapshot', async (t) => {
+  const f = await fixture(t, { liveCacheMs: 0 });
+  await f.buy();
+  const running = await f.trip({ status: 'active' });
+  const path = `/v1/trips/${running.id}/live`;
+  assert.equal(expectStatus(await f.get(path), 200).lastReachedStopOccurrenceId, null);
+  const pickup = f.input.legs[0]!.pickupOccurrenceId;
+  await f.owner.query('UPDATE app.trips SET current_stop_occurrence_id=$2 WHERE id=$1', [
+    running.id,
+    pickup,
+  ]);
+  const live = expectStatus(await f.get(path), 200);
+  assert.equal(live.lastReachedStopOccurrenceId, pickup);
+  assert.equal(live.riderPickupOccurrenceId, pickup);
+  assert.equal(live.state, 'awaiting_fix', 'recording arrival alone never manufactures GPS');
+  assert.equal(live.position, null);
+  const catalogue = expectStatus(await f.get(`/v1/trips/${running.id}`), 200);
+  assert.equal('lastReachedStopOccurrenceId' in catalogue, false);
+  assert.equal(
+    (await f.get(path, 'other')).statusCode,
+    404,
+    'progress uses the same live entitlement',
+  );
+  assert.equal('assignedDriverId' in live, false);
+  assert.equal('driverPhone' in live, false);
+  const dropoff = f.input.legs[0]!.dropoffOccurrenceId;
+  await f.owner.query('UPDATE app.trips SET current_stop_occurrence_id=$2 WHERE id=$1', [
+    running.id,
+    dropoff,
+  ]);
+  assert.equal(expectStatus(await f.get(path), 200).lastReachedStopOccurrenceId, dropoff);
+});

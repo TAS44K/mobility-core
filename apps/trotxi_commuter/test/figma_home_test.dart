@@ -197,7 +197,7 @@ void main() {
           maxScrolls: 30,
         );
         await tester.pumpAndSettle();
-        expect(find.text('Adenta to Airport City'), findsWidgets);
+        expect(find.text('Adenta → Airport City'), findsWidgets);
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox());
       });
@@ -210,17 +210,33 @@ void main() {
     final f = homeFixture();
     addTearDown(f.api.dispose);
     await mountHome(tester, f);
+    await tester.scrollUntilVisible(
+      find.text('12 rides remaining'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('12 rides remaining'), findsOneWidget);
     expect(find.text('Pickup info'), findsOneWidget);
     expect(
       f.requests.where((r) => r.path == '/v1/me/reservations/seat'),
       hasLength(1),
     );
+    await tester.scrollUntilVisible(
+      find.byTooltip('Switch to dark mode'),
+      -200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Switch to dark mode'));
     await tester.pumpAndSettle();
     expect(
       Theme.of(tester.element(find.byType(HomePage))).brightness,
       Brightness.dark,
+    );
+    await tester.scrollUntilVisible(
+      find.text('12 rides remaining'),
+      200,
+      scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('12 rides remaining'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('dock-search')));
@@ -271,9 +287,19 @@ void main() {
           return originalReply(r);
         };
         await mountHome(tester, f);
+        await tester.scrollUntilVisible(
+          find.text('12 rides remaining'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
         expect(find.text('12 rides remaining'), findsOneWidget);
         if (viaInbox) {
-          await tester.ensureVisible(find.text('Updates'));
+          await tester.scrollUntilVisible(
+            find.text('Updates'),
+            180,
+            scrollable: find.byType(Scrollable).first,
+          );
+          await tester.pumpAndSettle();
           await tester.tap(find.text('Updates'));
         } else {
           await tester.tap(find.byKey(const ValueKey('dock-wallet')));
@@ -287,6 +313,11 @@ void main() {
         }
         await tester.pumpAndSettle();
         expect(find.text('12 rides remaining'), findsNothing);
+        await tester.scrollUntilVisible(
+          find.text('Plan your commute'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
         expect(find.text('Plan your commute'), findsOneWidget);
         await tester.scrollUntilVisible(
           find.text('Upcoming'),
@@ -342,9 +373,9 @@ void main() {
         final previousShadows = debugDisableShadows;
         debugDisableShadows = false;
         try {
-          await (FontLoader(
-            'Poppins',
-          )..addFont(rootBundle.load('assets/fonts/Poppins-Regular.ttf'))).load();
+          await (FontLoader('Poppins')
+                ..addFont(rootBundle.load('assets/fonts/Poppins-Regular.ttf')))
+              .load();
           await (FontLoader('MaterialIcons')
                 ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf')))
               .load();

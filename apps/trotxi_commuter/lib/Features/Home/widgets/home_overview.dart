@@ -175,10 +175,12 @@ class HomeUpcoming extends ConsumerWidget {
     required this.client,
     this.onSeeAll,
     this.title = 'Upcoming',
+    this.now = DateTime.now,
   });
   final CommuterApi client;
   final VoidCallback? onSeeAll;
   final String title;
+  final DateTime Function() now;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -206,6 +208,12 @@ class HomeUpcoming extends ConsumerWidget {
         : null;
     final date = reservation?.travelDate.toDateTime();
     final scheduled = detail?.trip?.scheduledAt.toUtc();
+    final utc = now().toUtc();
+    final heading =
+        title == 'Upcoming' &&
+            date == DateTime(utc.year, utc.month, utc.day + 1)
+        ? 'Tomorrow'
+        : title;
     final cancelled =
         detail?.trip?.status ==
             wire.ReservationDetailTripStatusEnum.cancelled &&
@@ -232,7 +240,7 @@ class HomeUpcoming extends ConsumerWidget {
           children: [
             Expanded(
               child: Text(
-                title,
+                heading,
                 style: AppTypography.label.copyWith(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
@@ -311,7 +319,10 @@ class HomeUpcoming extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          detail?.route?.name ??
+                          (detail?.pickupStop != null &&
+                                      detail?.dropoffStop != null
+                                  ? '${detail!.pickupStop!.name} → ${detail.dropoffStop!.name}'
+                                  : detail?.route?.name) ??
                               (reservation == null
                                   ? upcoming.isLoading
                                         ? 'Finding your next trip'
@@ -324,6 +335,7 @@ class HomeUpcoming extends ConsumerWidget {
                                   : 'Return commute'),
                           style: AppTypography.label.copyWith(
                             fontWeight: FontWeight.w600,
+                            fontFamilyFallback: const ['Inter'],
                           ),
                         ),
                         if (scheduled != null) ...[

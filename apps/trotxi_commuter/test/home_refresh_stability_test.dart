@@ -44,11 +44,16 @@ void main() {
         }
         await mountHome(tester, f);
         final count = f.requests.length;
-        final bounds = tester.getRect(find.text('Your journey is confirmed'));
+        final bounds = tester.getRect(
+          find.byKey(const ValueKey('home-journey-status')),
+        );
         await tester.pump(const Duration(minutes: 10));
         await settle(tester);
         expect(f.requests, hasLength(count));
-        expect(tester.getRect(find.text('Your journey is confirmed')), bounds);
+        expect(
+          tester.getRect(find.byKey(const ValueKey('home-journey-status'))),
+          bounds,
+        );
         expect(find.text('Show boarding pass'), findsOneWidget);
         await tester.pumpWidget(const SizedBox());
       },
@@ -240,7 +245,9 @@ void main() {
       final f = homeFixture();
       addTearDown(f.api.dispose);
       await mountHome(tester, f);
-      final bounds = tester.getRect(find.text('Your journey is confirmed'));
+      final bounds = tester.getRect(
+        find.byKey(const ValueKey('home-journey-status')),
+      );
       final delayed = Completer<void>();
       final original = f.reply;
       f.reply = (r) => r.path == '/v1/me/reservations'
@@ -250,8 +257,11 @@ void main() {
           .widget<RefreshIndicator>(find.byType(RefreshIndicator))
           .onRefresh();
       await settle(tester);
-      expect(tester.getRect(find.text('Your journey is confirmed')), bounds);
-      expect(find.text('Adenta to Airport City'), findsWidgets);
+      expect(
+        tester.getRect(find.byKey(const ValueKey('home-journey-status'))),
+        bounds,
+      );
+      expect(find.text('Adenta → Airport City'), findsWidgets);
       expect(find.text('Pickup · Adenta'), findsWidgets);
       expect(find.text('Drop-off · Airport City'), findsWidgets);
       expect(find.byType(CircularProgressIndicator), findsNothing);
@@ -266,7 +276,10 @@ void main() {
       delayed.complete();
       await settle(tester);
       await Future.wait([refresh, second]);
-      expect(tester.getRect(find.text('Your journey is confirmed')), bounds);
+      expect(
+        tester.getRect(find.byKey(const ValueKey('home-journey-status'))),
+        bounds,
+      );
       expect(
         f.requests.where((r) => r.path == '/v1/me/reservations/seat'),
         hasLength(2),
@@ -297,8 +310,8 @@ void main() {
           .onRefresh();
       await settle(tester);
       await refresh;
-      expect(find.text('Your journey is confirmed'), findsOneWidget);
-      expect(find.text('Adenta to Airport City'), findsWidgets);
+      expect(find.byKey(const ValueKey('home-journey-status')), findsOneWidget);
+      expect(find.text('Pickup · Adenta'), findsWidgets);
       expect(find.text('Show boarding pass'), findsOneWidget);
       expect(
         find.text(
@@ -320,7 +333,7 @@ void main() {
         ),
         findsNothing,
       );
-      expect(find.text('Your journey is confirmed'), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-journey-status')), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     },
@@ -344,7 +357,7 @@ void main() {
             .onRefresh();
         await settle(tester);
         await refresh;
-        expect(find.text('Your journey is confirmed'), findsNothing);
+        expect(find.byKey(const ValueKey('home-journey-status')), findsNothing);
         expect(find.text('Show boarding pass'), findsNothing);
         expect(
           find.text(
@@ -374,7 +387,7 @@ void main() {
           .onRefresh();
       await settle(tester);
       await refresh;
-      expect(find.text('Your journey is confirmed'), findsNothing);
+      expect(find.byKey(const ValueKey('home-journey-status')), findsNothing);
       expect(find.text('Show boarding pass'), findsNothing);
       expect(find.text("Couldn't load your ride status"), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
@@ -398,7 +411,7 @@ void main() {
         .onRefresh();
     await settle(tester);
     await refresh;
-    expect(find.text('Your journey is confirmed'), findsNothing);
+    expect(find.byKey(const ValueKey('home-journey-status')), findsNothing);
     await tester.scrollUntilVisible(
       find.text('Upcoming'),
       300,
@@ -560,7 +573,7 @@ void main() {
         f.requests.where((r) => r.path == '/v1/me/reservations'),
         hasLength(reads),
       );
-      expect(find.text('Your journey is confirmed'), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-journey-status')), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     },
   );
@@ -596,7 +609,7 @@ void main() {
     await tester.pageBack();
     await settle(tester);
     expect(f.requests, hasLength(count));
-    expect(find.text('Your journey is confirmed'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-journey-status')), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -654,14 +667,14 @@ void main() {
         }
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 50));
-        expect(find.text('Your journey is confirmed'), findsNothing);
+        expect(find.byKey(const ValueKey('home-journey-status')), findsNothing);
         expect(
           find.text('Your journey is confirmed for this departure.'),
           findsNothing,
         );
         delayed.complete();
         await settle(tester);
-        expect(find.text('Your journey is confirmed'), findsNothing);
+        expect(find.byKey(const ValueKey('home-journey-status')), findsNothing);
         expect(find.text('Show boarding pass'), findsNothing);
         expect(find.text("Couldn't load your ride status"), findsOneWidget);
         await tester.pumpWidget(const SizedBox());

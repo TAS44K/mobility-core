@@ -145,6 +145,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Quick actions'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Routes'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Routes'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());

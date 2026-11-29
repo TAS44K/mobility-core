@@ -298,7 +298,7 @@ void main() {
         return original(r);
       };
       await mountHome(tester, f);
-      expect(find.text('12 rides remaining'), findsOneWidget);
+      expect(find.text('Your seat is reserved'), findsOneWidget);
       completed = true;
       await tester.pump(const Duration(seconds: 37));
       await tester.pumpAndSettle();
@@ -335,9 +335,9 @@ void main() {
           return original(r);
         };
         if (output.isNotEmpty) {
-          await (FontLoader(
-            'Poppins',
-          )..addFont(rootBundle.load('assets/fonts/Poppins-Regular.ttf'))).load();
+          await (FontLoader('Poppins')
+                ..addFont(rootBundle.load('assets/fonts/Poppins-Regular.ttf')))
+              .load();
           await (FontLoader('MaterialIcons')
                 ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf')))
               .load();
@@ -447,8 +447,9 @@ void main() {
           const output = String.fromEnvironment('JOURNEY_OUTPUT');
           if (output.isNotEmpty && scale == 1) {
             await (FontLoader(
-              'Poppins',
-            )..addFont(rootBundle.load('assets/fonts/Poppins-Regular.ttf'))).load();
+                  'Poppins',
+                )..addFont(rootBundle.load('assets/fonts/Poppins-Regular.ttf')))
+                .load();
             await open(tester, content, dark: dark);
             await expectLater(
               find.byKey(const ValueKey('journey-render')),

@@ -2,217 +2,429 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:trotxi_client/trotxi_client.dart' as wire;
 import 'package:trotxi_commuter/core/config/theme/app_colors.dart';
+import 'package:trotxi_commuter/core/config/theme/app_typography.dart';
+import 'package:trotxi_commuter/core/widgets/figma_commuter_icon.dart';
+import 'home_journey_presentation.dart';
 
-/// The Figma Home hero, with live business state supplied by its parent.
-/// It does not start timers, issue passes or infer an arrival from a schedule.
 class HomeJourneyCard extends StatelessWidget {
   const HomeJourneyCard({
     super.key,
     required this.confirmed,
     required this.onAction,
+    this.onDetails,
     this.detail,
     this.seatAllocated = true,
     this.pickup,
     this.dropoff,
     this.route,
     this.departure,
+    this.isActive = true,
+    this.now = DateTime.now,
   });
-  final bool confirmed, seatAllocated;
+  final bool confirmed, seatAllocated, isActive;
   final wire.ReservationDetail? detail;
   final String? pickup, dropoff, route, departure;
   final VoidCallback onAction;
-
-  TextStyle _type(
-    double size,
-    Color color, {
-    FontWeight weight = FontWeight.w400,
-  }) => TextStyle(
-    fontFamily: 'Poppins',
-    fontSize: size,
-    height: 1.4,
-    color: color,
-    fontWeight: weight,
-  );
+  final VoidCallback? onDetails;
+  final DateTime Function() now;
 
   @override
   Widget build(BuildContext context) {
     final c = context.appColors;
     final day = detail?.reservation.travelDate.toDateTime();
-    final utc = DateTime.now().toUtc();
-    final today = DateTime(utc.year, utc.month, utc.day);
-    final tomorrow = day != null && day == today.add(const Duration(days: 1));
-    final direction = detail?.reservation.direction;
-    final service = direction == wire.ReservationDirectionEnum.return_
-        ? 'RETURN'
-        : 'OUTBOUND';
-    final time = detail?.trip?.scheduledAt == null
+    final utc = now().toUtc();
+    final tomorrow =
+        day != null && day == DateTime(utc.year, utc.month, utc.day + 1);
+    final scheduled = detail?.trip?.scheduledAt.toUtc();
+    final time = scheduled == null
         ? departure
-        : DateFormat('h:mm a').format(detail!.trip!.scheduledAt.toUtc());
-    final pickupName = detail?.pickupStop?.name ?? pickup;
-    final dropoffName = detail?.dropoffStop?.name ?? dropoff;
-    final routeName = detail?.route?.name ?? route;
-    Widget stop(String name, String label, bool first) => Row(
+        : DateFormat('h:mm a').format(scheduled);
+    final reserved =
+        seatAllocated &&
+        detail?.reservation.status == wire.ReservationStatusEnum.reserved &&
+        detail?.trip?.status != wire.ReservationDetailTripStatusEnum.cancelled;
+    final name = detail?.route?.name ?? route;
+    final stops = JourneyStops(
+      pickup: detail?.pickupStop?.name ?? pickup,
+      dropoff: detail?.dropoffStop?.name ?? dropoff,
+    );
+    final titleStyle = AppTypography.title.copyWith(
+      fontSize: 24,
+      fontWeight: FontWeight.w700,
+      color: c.onSurfaceStrong,
+    );
+    Widget title() => confirmed && scheduled != null
+        ? DepartureCountdown(
+            scheduledAt: scheduled,
+            style: titleStyle,
+            isActive: isActive,
+            now: now,
+          )
+        : Text(
+            confirmed
+                ? 'Boarding pass ready'
+                : tomorrow
+                ? 'Confirm tomorrow’s ride'
+                : 'Confirm your ride',
+            style: titleStyle,
+          );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: c.surfaceStrong,
+            borderRadius: BorderRadius.circular(24),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              JourneyStatusChip(
+                key: const ValueKey('home-journey-status'),
+                label: confirmed
+                    ? 'RIDE CONFIRMED'
+                    : tomorrow
+                    ? 'TOMORROW · ${detail?.reservation.direction == wire.ReservationDirectionEnum.return_ ? 'RETURN' : 'OUTBOUND'}'
+                    : 'CONFIRM YOUR JOURNEY',
+                confirmed: confirmed,
+              ),
+              const SizedBox(height: 16),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final seat = reserved ? const SeatReservedBadge() : null;
+                  if (MediaQuery.textScalerOf(context).scale(12) > 18) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        title(),
+                        if (seat != null) ...[const SizedBox(height: 10), seat],
+                      ],
+                    );
+                  }
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: title()),
+                      if (seat != null) ...[const SizedBox(width: 10), seat],
+                    ],
+                  );
+                },
+              ),
+              const SizedBox(height: 4),
+              Text(
+                confirmed
+                    ? scheduled != null
+                          ? 'Route departure · ${DateFormat('EEEE · h:mm a').format(scheduled)}'
+                          : day != null
+                          ? DateFormat('EEEE · d MMM').format(day)
+                          : 'Your boarding pass is ready.'
+                    : 'Review your journey and confirm you are travelling.',
+                style: AppTypography.caption.copyWith(
+                  fontSize: 11,
+                  color: c.onSurfaceStrong.withValues(alpha: .8),
+                ),
+              ),
+              if (!confirmed && time != null) ...[
+                const SizedBox(height: 6),
+                Text(
+                  'Route departure · $time',
+                  style: AppTypography.caption.copyWith(
+                    color: c.onSurfaceStrong,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 20),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final action = FilledButton(
+                    onPressed: confirmed ? onDetails ?? onAction : onAction,
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(80, 44),
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      shape: const StadiumBorder(),
+                    ),
+                    child: Text(
+                      confirmed ? 'View trip' : 'Review ride',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                  );
+                  final itinerary =
+                      stops.pickup != null || stops.dropoff != null
+                      ? stops
+                      : Text(
+                          name ?? 'Your journey',
+                          style: AppTypography.label.copyWith(
+                            color: c.onSurfaceStrong,
+                          ),
+                        );
+                  if (MediaQuery.textScalerOf(context).scale(12) > 18) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        itinerary,
+                        const SizedBox(height: 12),
+                        Align(alignment: Alignment.centerRight, child: action),
+                      ],
+                    );
+                  }
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(child: itinerary),
+                      const SizedBox(width: 12),
+                      action,
+                    ],
+                  );
+                },
+              ),
+              if (confirmed && !reserved) ...[
+                const SizedBox(height: 12),
+                Text(
+                  'Your journey is confirmed. Bus details will follow.',
+                  style: AppTypography.caption.copyWith(
+                    fontSize: 11,
+                    color: c.onSurfaceStrong.withValues(alpha: .8),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        if (confirmed) ...[
+          const SizedBox(height: 12),
+          JourneyBoardingReminder(onBoardingPass: onAction),
+        ],
+      ],
+    );
+  }
+}
+
+class JourneyStatusChip extends StatelessWidget {
+  const JourneyStatusChip({
+    super.key,
+    required this.label,
+    this.confirmed = false,
+  });
+  final String label;
+  final bool confirmed;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: c.actionPrimaryDefault.withValues(alpha: .45),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (confirmed) ...[
+              Icon(Icons.check, size: 10, color: c.onSurfaceStrong),
+              const SizedBox(width: 4),
+            ],
+            Flexible(
+              child: Text(
+                label,
+                style: AppTypography.caption.copyWith(
+                  fontSize: 9,
+                  fontWeight: FontWeight.w600,
+                  color: c.onSurfaceStrong,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class SeatReservedBadge extends StatelessWidget {
+  const SeatReservedBadge({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    return Container(
+      key: const ValueKey('seat-reserved'),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: c.actionPrimaryDefault.withValues(alpha: .3),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            'Seat',
+            style: AppTypography.caption.copyWith(
+              fontSize: 9,
+              color: c.onSurfaceStrong.withValues(alpha: .8),
+            ),
+          ),
+          Text(
+            'Reserved',
+            style: AppTypography.label.copyWith(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: c.onSurfaceStrong,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class JourneyStops extends StatelessWidget {
+  const JourneyStops({
+    super.key,
+    this.pickup,
+    this.dropoff,
+    this.pickupNote,
+    this.dropoffNote,
+  });
+  final String? pickup, dropoff, pickupNote, dropoffNote;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    Widget stop(String name, String label, String? note, bool first) => Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: const EdgeInsets.only(top: 5),
           child: Icon(
             Icons.circle,
-            size: 8,
+            size: 9,
             color: first ? c.actionSecondary : c.onSurfaceStrong,
           ),
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: Text.rich(
-            TextSpan(
-              text: '$label · ',
-              style: _type(11, c.onSurfaceStrong.withValues(alpha: .8)),
-              children: [
-                TextSpan(
-                  text: name,
-                  style: _type(12, c.onSurfaceStrong, weight: FontWeight.w500),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '$label · $name',
+                style: AppTypography.label.copyWith(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: c.onSurfaceStrong,
+                ),
+              ),
+              if (note != null) ...[
+                const SizedBox(height: 3),
+                Text(
+                  note,
+                  style: AppTypography.caption.copyWith(
+                    fontSize: 10,
+                    color: c.onSurfaceStrong.withValues(alpha: .8),
+                  ),
                 ),
               ],
-            ),
+            ],
           ),
         ),
       ],
     );
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: c.surfaceStrong,
-        borderRadius: BorderRadius.circular(24),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (pickup != null) stop(pickup!, 'Pickup', pickupNote, true),
+        if (pickup != null && dropoff != null)
+          Padding(
+            padding: const EdgeInsets.only(left: 4),
+            child: Container(
+              height: 22,
+              width: 1,
+              color: c.onSurfaceStrong.withValues(alpha: .35),
+            ),
+          ),
+        if (dropoff != null) stop(dropoff!, 'Drop-off', dropoffNote, false),
+      ],
+    );
+  }
+}
+
+class JourneyBoardingReminder extends StatelessWidget {
+  const JourneyBoardingReminder({
+    super.key,
+    required this.onBoardingPass,
+    this.ready = false,
+    this.approaching = false,
+  });
+  final VoidCallback onBoardingPass;
+  final bool ready, approaching;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    final copy = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          ready
+              ? 'Boarding verification'
+              : approaching
+              ? 'Be ready at your pickup point'
+              : 'Boarding reminder',
+          style: AppTypography.label.copyWith(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 3),
+        Text(
+          ready
+              ? 'Show your QR or code before entering.'
+              : approaching
+              ? 'Your van is close. Keep your boarding pass ready.'
+              : 'Be at your pickup point 10 minutes early.',
+          style: AppTypography.caption.copyWith(
+            fontSize: 10,
+            color: c.textSecondary,
+          ),
+        ),
+      ],
+    );
+    final button = FilledButton.icon(
+      onPressed: onBoardingPass,
+      icon: FigmaCommuterIcon(
+        CommuterIcon.boardingCode,
+        color: c.actionOnPrimary,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Wrap(
-            spacing: 12,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: c.actionPrimaryDefault.withValues(alpha: .3),
-                  borderRadius: BorderRadius.circular(20),
+      label: const Text('Show boarding pass', style: TextStyle(fontSize: 11)),
+      style: FilledButton.styleFrom(
+        minimumSize: const Size(48, 48),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+    );
+    return Material(
+      color: c.surfaceElevated,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: BorderSide(color: c.borderSubtle),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: LayoutBuilder(
+          builder: (context, constraints) =>
+              MediaQuery.textScalerOf(context).scale(12) > 18 ||
+                  constraints.maxWidth < 280
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [copy, const SizedBox(height: 10), button],
+                )
+              : Row(
+                  children: [
+                    Expanded(child: copy),
+                    const SizedBox(width: 10),
+                    SizedBox(width: 154, child: button),
+                  ],
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 5,
-                  ),
-                  child: Text(
-                    confirmed
-                        ? 'Your journey is confirmed'
-                        : '${tomorrow
-                              ? 'TOMORROW'
-                              : day == null
-                              ? 'YOUR JOURNEY'
-                              : DateFormat('EEE, d MMM').format(day).toUpperCase()} · $service',
-                    style: _type(
-                      10,
-                      c.onSurfaceStrong,
-                      weight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-              if (!confirmed && time != null)
-                Text(
-                  time,
-                  style: _type(11, c.onSurfaceStrong, weight: FontWeight.w600),
-                ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(
-            confirmed
-                ? time == null
-                      ? 'Boarding pass ready'
-                      : 'Departs $time'
-                : tomorrow
-                ? 'Confirm tomorrow’s ride'
-                : 'Confirm your ride',
-            style: _type(20, c.onSurfaceStrong, weight: FontWeight.w700),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            confirmed
-                ? day == null
-                      ? 'Your boarding pass is ready.'
-                      : DateFormat('EEEE · d MMM').format(day)
-                : 'Review your journey and confirm you are travelling.',
-            style: _type(11, c.onSurfaceStrong.withValues(alpha: .8)),
-          ),
-          const SizedBox(height: 12),
-          if (routeName != null &&
-              (pickupName != null || dropoffName != null)) ...[
-            Text(
-              routeName,
-              style: _type(11, c.onSurfaceStrong, weight: FontWeight.w600),
-            ),
-            const SizedBox(height: 8),
-          ],
-          if (pickupName != null || dropoffName != null) ...[
-            if (pickupName != null) stop(pickupName, 'Pickup', true),
-            if (pickupName != null && dropoffName != null)
-              Padding(
-                padding: const EdgeInsets.only(left: 3),
-                child: SizedBox(
-                  height: 14,
-                  child: VerticalDivider(
-                    width: 1,
-                    thickness: 1,
-                    color: c.onSurfaceStrong.withValues(alpha: .3),
-                  ),
-                ),
-              ),
-            if (dropoffName != null) stop(dropoffName, 'Drop-off', false),
-          ] else if (routeName != null)
-            Text(
-              routeName,
-              style: _type(13, c.onSurfaceStrong, weight: FontWeight.w600),
-            ),
-          if (confirmed && !seatAllocated) ...[
-            const SizedBox(height: 12),
-            Text(
-              'Your boarding pass is ready; bus details will follow.',
-              style: _type(11, c.onSurfaceStrong.withValues(alpha: .8)),
-            ),
-          ],
-          const SizedBox(height: 16),
-          if (confirmed)
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                onPressed: onAction,
-                icon: const Icon(Icons.qr_code_2_rounded, size: 20),
-                label: const Text('Show boarding pass'),
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size(48, 48),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-              ),
-            )
-          else
-            Align(
-              alignment: Alignment.centerRight,
-              child: FilledButton(
-                onPressed: onAction,
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size(80, 48),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-                child: const Text('Review ride'),
-              ),
-            ),
-        ],
+        ),
       ),
     );
   }

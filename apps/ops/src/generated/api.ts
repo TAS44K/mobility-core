@@ -3558,6 +3558,8 @@ export interface components {
       patternVersionId: string;
       geometryId: string | null;
       riderPickupOccurrenceId: string | null;
+      /** @description Last stop arrival recorded by the driver or Operations. This is progress evidence, not proof that the vehicle remains at that stop. */
+      lastReachedStopOccurrenceId?: string | null;
       /** @enum {string} */
       state: 'not_started' | 'awaiting_fix' | 'live' | 'stale' | 'ended';
       position: {
