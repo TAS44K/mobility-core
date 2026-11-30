@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:trotxi_driver/core/api/driver_api.dart';
+import 'package:trotxi_driver/core/config/corridor_time.dart';
 import 'package:trotxi_driver/data/position_publisher.dart';
 import 'package:trotxi_driver/data/trips_repository.dart';
 
@@ -81,8 +82,13 @@ class DriverLocationController with WidgetsBindingObserver {
     _refreshing = true;
     final revision = _revision;
     try {
-      // Not date-filtered: a trip crossing midnight is still under way.
-      final runs = await trips.myRuns();
+      // Keep the server's seven-day lookback and include tomorrow so an
+      // accepted early start does not disappear from the next roster refresh.
+      final now = DateTime.now().toUtc();
+      final runs = await trips.myRuns(
+        from: CorridorTime.day(now.subtract(const Duration(days: 6))),
+        to: CorridorTime.day(now.add(const Duration(days: 1))),
+      );
       if (revision != _revision || _disposed) return;
       _rosterKnown = true;
       _active = runs.where((run) => run.isActive).firstOrNull;

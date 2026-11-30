@@ -244,7 +244,7 @@ abstract final class AppTheme {
   static TextTheme _textTheme(AppColors colors, TextTheme base) {
     final primary = colors.textPrimary;
     final secondary = colors.textSecondary;
-    // Match the commuter app: every Material text role uses bundled Inter.
+    // Every Material text role uses the bundled driver design family.
     return base
         .apply(fontFamily: AppTypography.fontFamily)
         .copyWith(

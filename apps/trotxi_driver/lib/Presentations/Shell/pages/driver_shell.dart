@@ -153,10 +153,11 @@ class _DriverShellState extends State<DriverShell> {
         bottom: false,
         child: Column(
           children: [
-            DriverHeader(
-              vehicleRegistration: leading?.vehicleRegistration,
-              photoUrl: _photoUrl,
-            ),
+            if (_tab != DriverTab.me)
+              DriverHeader(
+                vehicleRegistration: leading?.vehicleRegistration,
+                photoUrl: _photoUrl,
+              ),
             Expanded(
               child: Center(
                 child: ConstrainedBox(
@@ -186,7 +187,11 @@ class _DriverShellState extends State<DriverShell> {
   }
 
   Widget _body(DriverRun? leading) {
-    if (_tab == DriverTab.today) return const TodayPage();
+    if (_tab == DriverTab.today) {
+      return TodayPage(
+        onOpenLeadingTrip: () => setState(() => _tab = DriverTab.trip),
+      );
+    }
     if (_tab == DriverTab.me) {
       final revision = _photoRevision;
       return ProfilePage(
@@ -207,7 +212,11 @@ class _DriverShellState extends State<DriverShell> {
     return ChangeNotifierProvider<RunController>.value(
       value: run,
       child: switch (_tab) {
-        DriverTab.trip => RunPage(run: leading!),
+        DriverTab.trip => RunPage(
+          run: leading!,
+          onScan: () => setState(() => _tab = DriverTab.scan),
+          onManifest: () => setState(() => _tab = DriverTab.manifest),
+        ),
         DriverTab.scan => ScanPage(
           key: ValueKey('scan-${leading!.id}'),
           runId: leading.id,

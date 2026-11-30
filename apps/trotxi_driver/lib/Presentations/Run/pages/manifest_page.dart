@@ -51,8 +51,8 @@ class _ManifestPageState extends State<ManifestPage> {
       onRefresh: controller.refreshManifest,
       child: ListView(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.space24,
-          vertical: AppSpacing.space20,
+          horizontal: AppSpacing.space16,
+          vertical: AppSpacing.space12,
         ),
         children: [
           Text(
@@ -68,29 +68,34 @@ class _ManifestPageState extends State<ManifestPage> {
           ),
           const SizedBox(height: AppSpacing.space16),
 
-          Wrap(
-            spacing: AppSpacing.space12,
-            runSpacing: AppSpacing.space8,
-            children: [
-              FilledButton.icon(
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final scan = FilledButton.icon(
                 onPressed: () => _openBoarding(context, controller, scan: true),
-                icon: const Icon(Icons.qr_code_scanner),
+                icon: const Icon(Icons.qr_code_scanner, size: 18),
                 label: const Text('Scan pass'),
-              ),
-              OutlinedButton.icon(
+              );
+              final code = OutlinedButton.icon(
                 onPressed: () =>
                     _openBoarding(context, controller, scan: false),
-                icon: const Icon(Icons.dialpad),
+                icon: const Icon(Icons.dialpad, size: 18),
                 label: const Text('Enter code'),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.space8),
-          Text(
-            'Scan a pass or enter a code to identify and board the rider.',
-            style: AppTypography.bodySmall.copyWith(
-              color: colors.textSecondary,
-            ),
+              );
+              if (constraints.maxWidth < 340 ||
+                  MediaQuery.textScalerOf(context).scale(14) > 18) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [scan, const SizedBox(height: 8), code],
+                );
+              }
+              return Row(
+                children: [
+                  Expanded(child: scan),
+                  const SizedBox(width: 10),
+                  Expanded(child: code),
+                ],
+              );
+            },
           ),
           const SizedBox(height: AppSpacing.space16),
           TextField(

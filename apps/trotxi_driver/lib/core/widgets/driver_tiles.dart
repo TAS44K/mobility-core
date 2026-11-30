@@ -52,6 +52,7 @@ class DriverStatTile extends StatelessWidget {
           Text(
             label.toUpperCase(),
             style: AppTypography.tileLabel.copyWith(
+              fontSize: 10,
               color: colors.textSecondary,
             ),
           ),
@@ -68,6 +69,7 @@ class DriverStatTile extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppTypography.tileCaption.copyWith(
+              fontSize: 11,
               color: colors.textSecondary,
             ),
           ),
@@ -135,6 +137,7 @@ class NextStopCard extends StatelessWidget {
           Text(
             label.toUpperCase(),
             style: AppTypography.tileLabel.copyWith(
+              fontSize: 10,
               color: colors.textSecondary,
             ),
           ),
@@ -148,6 +151,7 @@ class NextStopCard extends StatelessWidget {
             Text(
               detail!,
               style: AppTypography.bodySmall.copyWith(
+                fontSize: 12,
                 color: colors.textSecondary,
               ),
             ),
@@ -186,13 +190,19 @@ class NextStopCard extends StatelessWidget {
 /// accuracy when GPS is weak, queued offline or disabled". Four states, each
 /// with its own dot, its own words, and its own chip — not one line that says
 /// "sharing" whatever is happening underneath.
-enum GpsState { live, weak, queued, disabled, waiting, stale, failed }
+enum GpsState { live, weak, queued, disabled, waiting, stale, failed, inactive }
 
 /// Telemetry status (Components / GPS & Connectivity).
 class GpsIndicator extends StatelessWidget {
-  const GpsIndicator({super.key, required this.state, this.detail});
+  const GpsIndicator({
+    super.key,
+    required this.state,
+    this.detail,
+    this.compact = false,
+  });
 
   final GpsState state;
+  final bool compact;
 
   /// The second line — "Last fix 4s ago", "3 fixes queued to send". Null when
   /// the app does not know, which is honest and common.
@@ -208,6 +218,7 @@ class GpsIndicator extends StatelessWidget {
       GpsState.disabled => colors.danger,
       GpsState.waiting => colors.info,
       GpsState.stale || GpsState.failed => colors.warning,
+      GpsState.inactive => colors.textSecondary,
     };
     final (title, chip) = switch (state) {
       GpsState.live => ('Location sharing live', 'LIVE'),
@@ -217,8 +228,35 @@ class GpsIndicator extends StatelessWidget {
       GpsState.waiting => ('Waiting for location confirmation', 'WAITING'),
       GpsState.stale => ('Location is not current', 'STALE'),
       GpsState.failed => ('Location update not confirmed', 'RETRYING'),
+      GpsState.inactive => ('Location sharing is off', 'OFF'),
     };
 
+    if (compact) {
+      return Semantics(
+        label: '$title. ${detail ?? ''}',
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.space8),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.circle, size: 6, color: tone),
+              const SizedBox(width: AppSpacing.space8),
+              Flexible(
+                child: Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: AppTypography.caption.copyWith(
+                    fontSize: 11,
+                    color: colors.textSecondary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.space14,

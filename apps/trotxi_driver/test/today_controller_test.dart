@@ -227,7 +227,7 @@ void main() {
     expect(controller.busyRunId, isNull);
   });
 
-  test('asks for yesterday through today in the corridor UTC clock', () async {
+  test('asks for adjacent service days in the corridor UTC clock', () async {
     // A local date silently returns nothing whenever the device is not on UTC,
     // and it looks exactly like "no trips assigned" rather than like a bug.
     // Ghana is UTC, so in the field these are the same day anyway.
@@ -241,8 +241,29 @@ void main() {
 
     expect(trips.lastDate, isNull);
     expect(trips.lastFrom, '2026-09-09');
-    expect(trips.lastTo, '2026-09-10');
+    expect(trips.lastTo, '2026-09-11');
   });
+
+  test(
+    'next-day active trip stays visible while future assignments stay hidden',
+    () async {
+      final tomorrow = DateTime.utc(2026, 9, 18, 6);
+      final trips = _StubTrips([
+        _run('early-start', status: RunStatus.active, at: tomorrow),
+        _run('future-scheduled', at: tomorrow),
+        _run('future-completed', status: RunStatus.completed, at: tomorrow),
+      ])..filterDates = true;
+      final controller = TodayController(
+        trips: trips,
+        now: () => DateTime.utc(2026, 9, 17, 23),
+      );
+      addTearDown(controller.dispose);
+      await controller.load();
+      expect(controller.board.valueOrNull?.active?.id, 'early-start');
+      expect(controller.board.valueOrNull?.later, isEmpty);
+      expect(controller.board.valueOrNull?.completed, isEmpty);
+    },
+  );
 
   test(
     'cold load recovers an active run across midnight, not old assignments',

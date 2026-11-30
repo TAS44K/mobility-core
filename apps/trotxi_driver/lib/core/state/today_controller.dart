@@ -157,12 +157,11 @@ class TodayController extends ChangeNotifier {
       final today = _todayString(now);
       // A late run remains the driver's responsibility after UTC midnight,
       // including a cold restart with no cached board. Look back one day for
-      // that active run, without presenting yesterday's unstarted/finished
-      // assignments as today's work. This is bounded overnight recovery, not
-      // an unbounded search for historical active trips.
+      // that active run, and forward one for a next-day trip started early.
+      // Only active runs can cross the display-day boundary.
       final assignments = await _trips.myRuns(
         from: _todayString(now.subtract(const Duration(days: 1))),
-        to: today,
+        to: _todayString(now.add(const Duration(days: 1))),
       );
       final runs = assignments.where(
         (run) => run.isActive || CorridorTime.day(run.scheduledAt) == today,

@@ -32,9 +32,11 @@ import 'package:trotxi_driver/data/trips_repository.dart';
 /// splitting them would mean a driver navigating between screens to do the one
 /// thing the run needs next.
 class RunPage extends StatefulWidget {
-  const RunPage({super.key, required this.run});
+  const RunPage({super.key, required this.run, this.onScan, this.onManifest});
 
   final DriverRun run;
+  final VoidCallback? onScan;
+  final VoidCallback? onManifest;
 
   @override
   State<RunPage> createState() => _RunPageState();
@@ -238,8 +240,8 @@ class _RunPageState extends State<RunPage> {
     final run = data.run;
     return ListView(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.space24,
-        vertical: AppSpacing.space20,
+        horizontal: AppSpacing.space16,
+        vertical: AppSpacing.space8,
       ),
       children: [
         if (detail is Failure<RunDetail>) ...[
@@ -290,12 +292,17 @@ class _RunPageState extends State<RunPage> {
             ),
           ),
         ] else ...[
+          Text(
+            'Active trip',
+            style: AppTypography.title.copyWith(color: colors.textPrimary),
+          ),
+          const SizedBox(height: AppSpacing.space12),
           // The Active Trip Hero (Components / Active Trip Hero): one dominant
           // operating surface that answers what the driver must do next. The
           // earlier build spread these parts down a flat list, which is the same
           // information and a different screen.
           Container(
-            padding: const EdgeInsets.all(AppSpacing.space24),
+            padding: const EdgeInsets.all(AppSpacing.space16),
             decoration: BoxDecoration(
               color: colors.surface,
               borderRadius: AppRadii.circular(AppRadii.hero),
@@ -349,19 +356,7 @@ class _RunPageState extends State<RunPage> {
                     ),
                   ],
                 ),
-                // The corridor (#237). Above the next-stop card rather than
-                // below it: the design leads the active-trip frame with the map,
-                // and a driver glancing down wants where they are before what is
-                // next.
-                const SizedBox(height: AppSpacing.space16),
-                RunMap(
-                  routeId: run.routeId,
-                  runId: run.id,
-                  isActive: run.isActive,
-                  onExpand: () => _openMap(context, run),
-                ),
-
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
                 Row(
                   children: [
                     Expanded(
@@ -395,7 +390,7 @@ class _RunPageState extends State<RunPage> {
                 ),
 
                 if (data.stops.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.space16),
+                  const SizedBox(height: AppSpacing.space12),
                   NextStopCard(
                     label: _fix?.nextStop != null
                         ? 'Next stop'
@@ -412,9 +407,6 @@ class _RunPageState extends State<RunPage> {
                     // reported a position, because a made-up number on the one
                     // card a driver navigates by is worse than an absent one.
                     detail: _fix?.nextStop?.summary,
-                    onNavigate: _navigationTarget == null
-                        ? null
-                        : () => _navigateTo(_navigationTarget!),
                   ),
                 ],
 
@@ -423,17 +415,19 @@ class _RunPageState extends State<RunPage> {
                 // against a run with no GPS trace and no start time, which is the
                 // state the lifecycle refuses to complete.
                 if (run.isActive) ...[
-                  const SizedBox(height: AppSpacing.space16),
+                  const SizedBox(height: AppSpacing.space12),
                   Row(
                     children: [
                       Expanded(
                         child: FilledButton(
-                          onPressed: () => _open(
-                            context,
-                            controller,
-                            ScanPage(runId: run.id),
-                            title: 'Scan a pass',
-                          ),
+                          onPressed:
+                              widget.onScan ??
+                              () => _open(
+                                context,
+                                controller,
+                                ScanPage(runId: run.id),
+                                title: 'Scan a pass',
+                              ),
                           style: FilledButton.styleFrom(
                             minimumSize: const Size.fromHeight(53),
                             shape: RoundedRectangleBorder(
@@ -446,12 +440,14 @@ class _RunPageState extends State<RunPage> {
                       const SizedBox(width: AppSpacing.space10),
                       Expanded(
                         child: OutlinedButton(
-                          onPressed: () => _open(
-                            context,
-                            controller,
-                            const ManifestPage(),
-                            title: '',
-                          ),
+                          onPressed:
+                              widget.onManifest ??
+                              () => _open(
+                                context,
+                                controller,
+                                const ManifestPage(),
+                                title: '',
+                              ),
                           style: OutlinedButton.styleFrom(
                             minimumSize: const Size.fromHeight(53),
                             shape: RoundedRectangleBorder(
@@ -463,18 +459,8 @@ class _RunPageState extends State<RunPage> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: AppSpacing.space12),
-                  OutlinedButton.icon(
-                    onPressed: () => _open(
-                      context,
-                      controller,
-                      BoardByCodePage(runId: run.id),
-                    ),
-                    icon: const Icon(Icons.dialpad),
-                    label: const Text('Board by code'),
-                  ),
                 ] else ...[
-                  const SizedBox(height: AppSpacing.space16),
+                  const SizedBox(height: AppSpacing.space12),
                   OutlinedButton.icon(
                     onPressed: () => _open(
                       context,
@@ -488,33 +474,95 @@ class _RunPageState extends State<RunPage> {
                 ],
 
                 if (run.isActive) ...[
-                  const SizedBox(height: AppSpacing.space16),
-                  // The file's GPS & Connectivity component, whose whole rule is
-                  // "never imply live accuracy when GPS is weak, queued offline
-                  // or disabled". The earlier build had one line that said
-                  // "sharing" whatever was actually happening underneath.
-                  Consumer<PositionPublisher>(
-                    builder: (_, positions, _) => Semantics(
-                      button: true,
-                      label: 'Open location and connectivity details',
-                      child: InkWell(
-                        borderRadius: AppRadii.circular(AppRadii.indicator),
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => LocationConnectivityPage(run: run),
+                  const SizedBox(height: 8),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final code = TextButton.icon(
+                        onPressed: () => _open(
+                          context,
+                          controller,
+                          BoardByCodePage(runId: run.id),
+                        ),
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          minimumSize: const Size(0, 48),
+                          textStyle: AppTypography.label.copyWith(fontSize: 13),
+                        ),
+                        icon: const Icon(Icons.dialpad, size: 18),
+                        label: const Text('Board by code'),
+                      );
+                      final gps = Consumer<PositionPublisher>(
+                        builder: (_, positions, _) => Semantics(
+                          button: true,
+                          label: 'Open location and connectivity details',
+                          child: InkWell(
+                            borderRadius: AppRadii.circular(AppRadii.indicator),
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) =>
+                                    LocationConnectivityPage(run: run),
+                              ),
+                            ),
+                            child: GpsIndicator(
+                              compact: true,
+                              state: _gpsState(positions),
+                              detail: _gpsDetail(positions),
+                            ),
                           ),
                         ),
-                        child: GpsIndicator(
-                          state: _gpsState(positions),
-                          detail: _gpsDetail(positions),
-                        ),
-                      ),
-                    ),
+                      );
+                      if (constraints.maxWidth < 300 ||
+                          MediaQuery.textScalerOf(context).scale(14) > 18) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [code, gps],
+                        );
+                      }
+                      return Row(
+                        children: [
+                          Expanded(child: code),
+                          const SizedBox(width: 8),
+                          Expanded(child: gps),
+                        ],
+                      );
+                    },
                   ),
                 ],
               ],
             ),
           ),
+          const SizedBox(height: AppSpacing.space12),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Live route map',
+                  style: AppTypography.label.copyWith(
+                    color: colors.textPrimary,
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: () => _openMap(context, run),
+                child: const Text('Tap to expand'),
+              ),
+            ],
+          ),
+          RunMap(
+            routeId: run.routeId,
+            runId: run.id,
+            isActive: true,
+            height: 180,
+            onExpand: () => _openMap(context, run),
+          ),
+          if (_navigationTarget != null) ...[
+            const SizedBox(height: AppSpacing.space8),
+            OutlinedButton.icon(
+              onPressed: () => _navigateTo(_navigationTarget!),
+              icon: const Icon(Icons.navigation_outlined),
+              label: const Text('Navigate to stop'),
+            ),
+          ],
         ],
 
         const SizedBox(height: AppSpacing.space16),

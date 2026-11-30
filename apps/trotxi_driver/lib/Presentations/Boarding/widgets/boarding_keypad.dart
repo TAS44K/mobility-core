@@ -59,6 +59,7 @@ class BoardingKeypad extends StatelessWidget {
     required this.onSubmit,
     required this.canSubmit,
     this.enabled = true,
+    this.onBackspace,
   });
 
   /// A character was pressed.
@@ -66,6 +67,7 @@ class BoardingKeypad extends StatelessWidget {
 
   /// Wipe the entry and start again — the file's CLEAR.
   final VoidCallback onClear;
+  final VoidCallback? onBackspace;
 
   /// The file's BOARD.
   final VoidCallback onSubmit;
@@ -79,123 +81,84 @@ class BoardingKeypad extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.driverColors;
 
-    return Column(
-      children: [
-        // Six valid digits, then letters in rows of eight. The final short
-        // row keeps equal key widths; no character is silently clipped.
-        _KeyRow(
-          keys: boardingKeys.sublist(0, 6),
-          onKey: onKey,
-          enabled: enabled,
-          colors: colors,
-        ),
-        const SizedBox(height: AppSpacing.space8),
-        _KeyRow(
-          keys: boardingKeys.sublist(6, 14),
-          slots: 8,
-          onKey: onKey,
-          enabled: enabled,
-          colors: colors,
-        ),
-        const SizedBox(height: AppSpacing.space8),
-        _KeyRow(
-          keys: boardingKeys.sublist(14, 22),
-          slots: 8,
-          onKey: onKey,
-          enabled: enabled,
-          colors: colors,
-        ),
-        const SizedBox(height: AppSpacing.space8),
-        _KeyRow(
-          keys: boardingKeys.sublist(22, 30),
-          slots: 8,
-          onKey: onKey,
-          enabled: enabled,
-          colors: colors,
-        ),
-        const SizedBox(height: AppSpacing.space8),
-        _KeyRow(
-          keys: boardingKeys.sublist(30),
-          slots: 8,
-          onKey: onKey,
-          enabled: enabled,
-          colors: colors,
-        ),
-        const SizedBox(height: AppSpacing.space16),
-        Row(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const gap = 6.0;
+        final columns = ((constraints.maxWidth + gap) / 50).floor().clamp(1, 8);
+        final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+        Widget group(List<String> keys, {bool backspace = false}) => Wrap(
+          spacing: gap,
+          runSpacing: AppSpacing.space8,
           children: [
-            // BOARD takes the width, CLEAR takes what is left. The file's split
-            // is 232 to 80, and the reason is that one of them is the thing the
-            // driver came here to do.
-            Expanded(
-              flex: 232,
-              child: FilledButton(
-                onPressed: enabled && canSubmit ? onSubmit : null,
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(50),
+            for (final key in keys)
+              SizedBox(
+                width: width,
+                child: _Key(
+                  label: key,
+                  onTap: enabled ? () => onKey(key) : null,
+                  colors: colors,
                 ),
-                child: Text('BOARD', style: AppTypography.keyAction),
               ),
-            ),
-            const SizedBox(width: AppSpacing.space8),
-            Expanded(
-              flex: 80,
-              child: OutlinedButton(
-                onPressed: enabled ? onClear : null,
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(50),
-                  padding: EdgeInsets.zero,
+            if (backspace)
+              SizedBox(
+                width: width,
+                height: 50,
+                child: OutlinedButton(
+                  onPressed: enabled ? onBackspace : null,
+                  style: OutlinedButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    minimumSize: const Size(44, 50),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: AppRadii.circular(AppRadii.md),
+                    ),
+                  ),
+                  child: const Icon(
+                    Icons.backspace_outlined,
+                    semanticLabel: 'Delete last character',
+                  ),
                 ),
-                child: Text('CLEAR', style: AppTypography.keyLabel),
               ),
+          ],
+        );
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            group(boardingKeys.sublist(0, 6)),
+            const SizedBox(height: AppSpacing.space8),
+            group(boardingKeys.sublist(6), backspace: true),
+            const SizedBox(height: AppSpacing.space16),
+            Row(
+              children: [
+                // BOARD takes the width, CLEAR takes what is left. The file's split
+                // is 232 to 80, and the reason is that one of them is the thing the
+                // driver came here to do.
+                Expanded(
+                  flex: 232,
+                  child: FilledButton(
+                    onPressed: enabled && canSubmit ? onSubmit : null,
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(50),
+                    ),
+                    child: Text('BOARD', style: AppTypography.keyAction),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.space8),
+                Expanded(
+                  flex: 80,
+                  child: OutlinedButton(
+                    onPressed: enabled ? onClear : null,
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(50),
+                      padding: EdgeInsets.zero,
+                    ),
+                    child: Text('CLEAR', style: AppTypography.keyLabel),
+                  ),
+                ),
+              ],
             ),
           ],
-        ),
-      ],
-    );
-  }
-}
-
-/// One row of keys, sharing the width evenly.
-class _KeyRow extends StatelessWidget {
-  const _KeyRow({
-    required this.keys,
-    required this.onKey,
-    required this.enabled,
-    required this.colors,
-    this.slots,
-  });
-
-  final List<String> keys;
-  final ValueChanged<String> onKey;
-  final bool enabled;
-  final AppColors colors;
-
-  /// How many key widths the row is divided into. A short final row keeps its
-  /// keys the same size as the rows above by padding the remainder with empty
-  /// slots, rather than stretching six keys across the full width — which would
-  /// read as a different control.
-  final int? slots;
-
-  @override
-  Widget build(BuildContext context) {
-    final total = slots ?? keys.length;
-
-    return Row(
-      children: [
-        for (var i = 0; i < total; i += 1) ...[
-          if (i > 0) const SizedBox(width: 6),
-          Expanded(
-            child: i < keys.length
-                ? _Key(
-                    label: keys[i],
-                    onTap: enabled ? () => onKey(keys[i]) : null,
-                    colors: colors,
-                  )
-                : const SizedBox(height: 50),
-          ),
-        ],
-      ],
+        );
+      },
     );
   }
 }
@@ -209,25 +172,29 @@ class _Key extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: colors.surface,
-      borderRadius: AppRadii.circular(AppRadii.md),
-      child: InkWell(
-        onTap: onTap,
+    return Semantics(
+      button: true,
+      enabled: onTap != null,
+      child: Material(
+        color: colors.surface,
         borderRadius: AppRadii.circular(AppRadii.md),
-        child: Container(
-          height: 50,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            borderRadius: AppRadii.circular(AppRadii.md),
-            border: Border.all(color: colors.border),
-          ),
-          child: Text(
-            label,
-            style: AppTypography.keyLabel.copyWith(
-              color: onTap == null
-                  ? colors.textSecondary.withValues(alpha: 0.4)
-                  : colors.textPrimary,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: AppRadii.circular(AppRadii.md),
+          child: Container(
+            height: 50,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              borderRadius: AppRadii.circular(AppRadii.md),
+              border: Border.all(color: colors.border),
+            ),
+            child: Text(
+              label,
+              style: AppTypography.keyLabel.copyWith(
+                color: onTap == null
+                    ? colors.textSecondary.withValues(alpha: 0.4)
+                    : colors.textPrimary,
+              ),
             ),
           ),
         ),

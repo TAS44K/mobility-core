@@ -5,26 +5,31 @@ import 'package:trotxi_driver/core/config/theme/app_typography.dart';
 import 'package:trotxi_driver/core/state/today_controller.dart';
 import 'package:trotxi_driver/data/trips_repository.dart';
 
-/// One clear next action. Starting and ending remain inside the trip workflow.
+/// The leading assignment. Its action opens pre-trip checks before any start.
 class NextRunCard extends StatelessWidget {
   const NextRunCard({
     super.key,
     required this.run,
     required this.onPrimary,
     this.headline,
+    this.driverName,
     this.isBusy = false,
     this.onTap,
   });
   final DriverRun run;
   final VoidCallback onPrimary;
   final RunHeadline? headline;
+  final String? driverName;
   final bool isBusy;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.driverColors;
-    final ink = colors.onAction;
+    final identity = [
+      driverName,
+      run.vehicleRegistration,
+    ].whereType<String>().join(' · ');
     return Material(
       color: colors.action,
       borderRadius: BorderRadius.circular(24),
@@ -32,105 +37,106 @@ class NextRunCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(24),
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 12,
-                runSpacing: 8,
-                children: [
-                  Text(
-                    run.isActive ? 'IN PROGRESS' : 'YOUR NEXT TRIP',
-                    style: AppTypography.chipLabel.copyWith(color: ink),
-                  ),
-                  if (run.wasRecentlyChanged)
-                    Text(
-                      'Assignment updated',
-                      style: AppTypography.caption.copyWith(color: ink),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 20),
               Text(
-                CorridorTime.hhmm(run.scheduledAt),
-                style: AppTypography.heading1.copyWith(
-                  color: ink,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
+                '${CorridorTime.hhmm(run.scheduledAt)} ${run.routeName}',
+                style: AppTypography.heading3.copyWith(color: colors.onAction),
               ),
-              const SizedBox(height: 8),
-              Text(
-                run.routeName,
-                style: AppTypography.heading3.copyWith(color: ink),
-              ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
               Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: ink.withValues(alpha: .10),
-                  borderRadius: BorderRadius.circular(16),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                decoration: BoxDecoration(
+                  color: colors.page,
+                  borderRadius: BorderRadius.circular(28),
+                ),
+                child: Row(
                   children: [
-                    if (run.vehicleRegistration != null) ...[
-                      Row(
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(
-                            Icons.directions_bus_outlined,
-                            color: ink,
-                            size: 22,
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              run.vehicleRegistration!,
-                              style: AppTypography.label.copyWith(color: ink),
+                          Text(
+                            run.isActive
+                                ? 'TRIP IN PROGRESS'
+                                : 'NEXT · ${_timing(run)}',
+                            style: AppTypography.chipLabel.copyWith(
+                              color: colors.textPrimary,
+                              fontSize: 10,
+                              letterSpacing: 0,
                             ),
                           ),
+                          if (identity.isNotEmpty)
+                            Text(
+                              identity,
+                              style: AppTypography.bodySmall.copyWith(
+                                color: colors.textSecondary,
+                                fontSize: 11,
+                              ),
+                            ),
                         ],
                       ),
-                      const SizedBox(height: 8),
-                    ],
-                    Text(
-                      _timing(run),
-                      style: AppTypography.bodySmall.copyWith(color: ink),
                     ),
                     if (headline != null) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        '${headline!.riders} confirmed ${headline!.riders == 1 ? 'rider' : 'riders'} · ${headline!.stops} ${headline!.stops == 1 ? 'stop' : 'stops'}',
-                        style: AppTypography.bodySmall.copyWith(color: ink),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 7,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colors.surfaceStrong,
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                        child: Text(
+                          '${headline!.riders} ${headline!.riders == 1 ? 'rider' : 'riders'}',
+                          style: AppTypography.label.copyWith(
+                            color: colors.textPrimary,
+                            fontSize: 10,
+                          ),
+                        ),
                       ),
                     ],
                   ],
                 ),
               ),
-              const SizedBox(height: 20),
-              FilledButton.icon(
-                onPressed: isBusy ? null : onPrimary,
-                style: FilledButton.styleFrom(
-                  backgroundColor: ink,
-                  foregroundColor: colors.action,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+              if (run.wasRecentlyChanged) ...[
+                const SizedBox(height: 10),
+                Text(
+                  'Assignment updated',
+                  style: AppTypography.caption.copyWith(color: colors.onAction),
+                ),
+              ],
+              if (headline != null) ...[
+                const SizedBox(height: 14),
+                Text(
+                  '${headline!.stops} ${headline!.stops == 1 ? 'stop' : 'stops'} · ${headline!.riders} booked',
+                  style: AppTypography.bodySmall.copyWith(
+                    color: colors.onAction,
+                    fontSize: 12,
                   ),
                 ),
-                icon: isBusy
+              ],
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: isBusy ? null : onPrimary,
+                style: FilledButton.styleFrom(
+                  backgroundColor: colors.page,
+                  foregroundColor: colors.textPrimary,
+                  shape: const StadiumBorder(),
+                ),
+                child: isBusy
                     ? const SizedBox(
                         width: 20,
                         height: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : Icon(
-                        run.isActive
-                            ? Icons.route_outlined
-                            : Icons.checklist_rounded,
-                      ),
-                label: Text(run.isActive ? 'Continue trip' : 'Review trip'),
+                    : Text(run.isActive ? 'Continue trip' : 'Start trip'),
               ),
             ],
           ),
@@ -140,11 +146,10 @@ class NextRunCard extends StatelessWidget {
   }
 
   static String _timing(DriverRun run) {
-    if (run.isActive) return 'Trip underway';
     final minutes = run.scheduledAt.difference(DateTime.now()).inMinutes;
-    if (minutes < -1) return 'Scheduled departure has passed';
-    if (minutes < 1) return 'Departure due now';
-    if (minutes < 60) return 'Departs in $minutes min';
-    return 'Departs in ${minutes ~/ 60}h ${minutes % 60}m';
+    if (minutes < -1) return 'DEPARTURE PASSED';
+    if (minutes < 1) return 'DUE NOW';
+    if (minutes < 60) return 'IN $minutes MIN';
+    return 'IN ${minutes ~/ 60}H ${minutes % 60}M';
   }
 }

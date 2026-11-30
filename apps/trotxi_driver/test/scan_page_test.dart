@@ -90,9 +90,11 @@ void main() {
   setUpAll(() async {
     const output = String.fromEnvironment('BOARDING_OUTPUT');
     if (output.isNotEmpty) {
-      await (FontLoader(
-        'Inter',
-      )..addFont(rootBundle.load('assets/fonts/Inter.ttf'))).load();
+      final fonts = FontLoader('Poppins');
+      for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+        fonts.addFont(rootBundle.load('assets/fonts/Poppins-$weight.ttf'));
+      }
+      await fonts.load();
       await (FontLoader(
         'MaterialIcons',
       )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
@@ -200,12 +202,17 @@ void main() {
           );
         }
 
-        for (final key in ['B', '7', 'K', '3']) {
+        for (final key in ['B', '7', 'K', 'Q']) {
           final button = find.widgetWithText(InkWell, key).first;
           await tester.ensureVisible(button);
           await tester.tap(button);
           await tester.pump();
         }
+        await tester.ensureVisible(
+          find.bySemanticsLabel('Delete last character'),
+        );
+        await tester.tap(find.bySemanticsLabel('Delete last character'));
+        await tester.tap(find.widgetWithText(InkWell, '3').first);
         await tester.ensureVisible(find.text('BOARD'));
         await tester.tap(find.text('BOARD'));
         await tester.pumpAndSettle();

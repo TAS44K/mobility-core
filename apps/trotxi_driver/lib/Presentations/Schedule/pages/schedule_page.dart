@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:trotxi_driver/Presentations/Run/pages/run_page.dart';
 import 'package:trotxi_driver/core/api/driver_api.dart';
 import 'package:trotxi_driver/core/config/corridor_time.dart';
 import 'package:trotxi_driver/core/config/theme/app_colors.dart';
 import 'package:trotxi_driver/core/config/theme/app_radii.dart';
 import 'package:trotxi_driver/core/config/theme/app_spacing.dart';
 import 'package:trotxi_driver/core/config/theme/app_typography.dart';
+import 'package:trotxi_driver/core/state/run_controller.dart';
+import 'package:trotxi_driver/core/state/today_controller.dart';
 import 'package:trotxi_driver/core/widgets/driver_chip.dart';
 import 'package:trotxi_driver/data/trips_repository.dart';
 
@@ -111,6 +114,24 @@ class _SchedulePageState extends State<SchedulePage> {
   void _stepMonth(int delta) {
     setState(() => _month = DateTime(_month.year, _month.month + delta));
     _load();
+  }
+
+  Future<void> _openRun(DriverRun run) async {
+    final trips = context.read<TripsRepository>();
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => ChangeNotifierProvider(
+          create: (_) => RunController(trips: trips, run: run),
+          child: Scaffold(
+            appBar: AppBar(title: const Text('Trip')),
+            body: SafeArea(child: RunPage(run: run)),
+          ),
+        ),
+      ),
+    );
+    if (!mounted) return;
+    context.read<TodayController?>()?.load();
+    await _load();
   }
 
   @override
@@ -242,7 +263,7 @@ class _SchedulePageState extends State<SchedulePage> {
             )
           else
             for (final run in selectedRuns) ...[
-              _AgendaRow(run: run, colors: colors),
+              _AgendaRow(run: run, colors: colors, onTap: () => _openRun(run)),
               const SizedBox(height: AppSpacing.space8),
             ],
           const SizedBox(height: AppSpacing.space24),
@@ -254,57 +275,80 @@ class _SchedulePageState extends State<SchedulePage> {
 
 /// One run in the day agenda.
 class _AgendaRow extends StatelessWidget {
-  const _AgendaRow({required this.run, required this.colors});
+  const _AgendaRow({
+    required this.run,
+    required this.colors,
+    required this.onTap,
+  });
 
   final DriverRun run;
   final AppColors colors;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.space16),
-      decoration: BoxDecoration(
-        color: colors.surface,
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onTap,
         borderRadius: AppRadii.circular(AppRadii.lg),
-        border: Border.all(color: colors.border),
-      ),
-      child: Row(
-        children: [
-          Text(
-            CorridorTime.hhmm(run.scheduledAt),
-            style: AppTypography.title.copyWith(color: colors.textPrimary),
+        child: Container(
+          padding: const EdgeInsets.all(AppSpacing.space16),
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: AppRadii.circular(AppRadii.lg),
+            border: Border.all(color: colors.border),
           ),
-          const SizedBox(width: AppSpacing.space16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  run.routeName,
-                  style: AppTypography.body.copyWith(color: colors.textPrimary),
-                ),
-                const SizedBox(height: AppSpacing.space4),
-                Text(
-                  switch (run.status) {
-                    RunStatus.active => 'Running now',
-                    RunStatus.completed => 'Finished',
-                    RunStatus.cancelled => 'Cancelled',
-                    RunStatus.scheduled => 'Scheduled',
-                  },
-                  style: AppTypography.caption.copyWith(
-                    color: run.status == RunStatus.cancelled
-                        ? colors.danger
-                        : colors.textSecondary,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      CorridorTime.hhmm(run.scheduledAt),
+                      style: AppTypography.title.copyWith(
+                        color: colors.textPrimary,
+                      ),
+                    ),
                   ),
-                ),
-              ],
-            ),
+                  const Icon(Icons.chevron_right),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.space8),
+              Text(
+                run.routeName,
+                style: AppTypography.body.copyWith(color: colors.textPrimary),
+              ),
+              const SizedBox(height: AppSpacing.space4),
+              Wrap(
+                spacing: AppSpacing.space8,
+                runSpacing: AppSpacing.space4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    switch (run.status) {
+                      RunStatus.active => 'Running now',
+                      RunStatus.completed => 'Finished',
+                      RunStatus.cancelled => 'Cancelled',
+                      RunStatus.scheduled => 'Scheduled',
+                    },
+                    style: AppTypography.caption.copyWith(
+                      color: run.status == RunStatus.cancelled
+                          ? colors.danger
+                          : colors.textSecondary,
+                    ),
+                  ),
+                  if (run.wasRecentlyChanged)
+                    const DriverChip(
+                      label: 'Changed',
+                      status: DriverStatus.warning,
+                    ),
+                ],
+              ),
+            ],
           ),
-          // Read from `assignmentChangedAt` rather than from a push (#233), so
-          // it survives a notification the phone never received.
-          if (run.wasRecentlyChanged)
-            const DriverChip(label: 'Changed', status: DriverStatus.warning),
-        ],
+        ),
       ),
     );
   }
