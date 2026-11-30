@@ -32,6 +32,9 @@ try {
     let boardAvailable = true;
     let description = 'Original description';
     let patchCount = 0;
+    let versionKey;
+    let savedDraft;
+    let versionRequests = 0;
     const trips = [
       { tripId: 'active-a', vehicleId: 'first', capacity: 24, confirmed: 17, status: 'active' },
       { tripId: 'active-b', vehicleId: 'second', capacity: 32, confirmed: 32, status: 'active' },
@@ -52,6 +55,39 @@ try {
       const url = new URL(route.request().url());
       if (url.origin === origin) return route.continue();
       if (url.origin !== api) return route.abort();
+      const versionsPath = '/v1/ops/route-patterns/return/versions';
+      if (url.pathname === versionsPath && route.request().method() === 'POST') {
+        const body = route.request().postDataJSON();
+        const key = route.request().headers()['idempotency-key'];
+        assert.ok(key);
+        assert.deepEqual(
+          body.stops.map((s) => s.stopId),
+          ['west', 'East'],
+        );
+        assert.ok(body.geometry.stopDistancesMeters[1] > 0);
+        versionRequests++;
+        if (!versionKey) {
+          versionKey = key;
+          savedDraft = {
+            id: 'saved',
+            patternId: 'return',
+            state: 'draft',
+            revision: 7,
+            createdAt: '2026-11-01T09:00:00Z',
+            stops: body.stops.map((s, ordinal) => ({ ...s, id: 'occ-' + ordinal, ordinal })),
+          };
+          return route.fulfill({
+            status: 503,
+            json: { error: { message: 'Fixture response interrupted' } },
+          });
+        }
+        assert.equal(key, versionKey);
+        return route.fulfill({ status: 201, json: { data: savedDraft } });
+      }
+      if (url.pathname === versionsPath)
+        return route.fulfill({ json: { data: savedDraft ? [savedDraft] : [] } });
+      if (url.pathname === versionsPath + '/saved')
+        return route.fulfill({ json: { data: savedDraft } });
       if (url.pathname === '/v1/ops/routes/one' && route.request().method() === 'PATCH') {
         assert.equal(route.request().headers()['if-match'], 'fixture-version-1');
         assert.ok(route.request().headers()['idempotency-key']);
@@ -344,7 +380,38 @@ try {
       await removal.getByRole('button', { name: 'Remove stop', exact: true }).click();
       assert.equal(await draftList.count(), remaining);
     }
-    await editorForm.getByRole('button', { name: 'Cancel', exact: true }).click();
+    const createVersion = editorForm.getByRole('button', { name: 'Create', exact: true });
+    await createVersion.click();
+    const invalidDraft = await notice('Draft changes need review', 'review-required');
+    await invalidDraft.getByText('Add at least two stop occurrences.').waitFor();
+    await invalidDraft.getByText('—', { exact: true }).waitFor();
+    await invalidDraft.getByRole('button', { name: 'Continue editing' }).click();
+    for (const stop of ['west', 'East']) {
+      await editorForm.getByLabel('Add stop occurrence').selectOption(stop);
+      await addStop.click();
+      await added.getByRole('button', { name: 'Return to draft' }).click();
+    }
+    await createVersion.click();
+    await invalidDraft.getByText('Review leg 1 from West interchange to East.').waitFor();
+    await page.keyboard.press('Escape');
+    await editorForm
+      .getByRole('button', { name: 'Confirm this leg follows the planned road' })
+      .click();
+    await createVersion.click();
+    const saveReview = await notice('Save a route version?', 'save-review');
+    await saveReview.getByText('2 ordered stops · 1 reviewed leg', { exact: false }).waitFor();
+    await saveReview.getByRole('button', { name: 'Cancel' }).click();
+    assert.equal(versionRequests, 0);
+    await createVersion.click();
+    await saveReview.getByRole('button', { name: 'Save version' }).click();
+    await editorForm.getByText('Fixture response interrupted').waitFor();
+    await createVersion.click();
+    await saveReview.getByRole('button', { name: 'Save version' }).click();
+    const saved = await notice('Route version saved', 'version-saved');
+    await saved.getByText('Revision 7 · draft').waitFor();
+    await saved.getByRole('button', { name: 'View saved version' }).click();
+    await page.getByRole('button', { name: /Revision 7/ }).waitFor();
+    assert.equal(versionRequests, 2);
     await page.goBack();
     await selectTab('Schedule');
     await checkCards('schedule', ['Weekdays', '06:00–06:45', '22.5 min']);

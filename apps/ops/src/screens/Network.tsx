@@ -1,9 +1,10 @@
+import { RouteDraftNotice } from './RouteDraftNotice';
 import { RemoveDraftStop } from './RemoveDraftStop';
 import { DraftStopNotice, type DraftStopNoticeState } from './DraftStopNotice';
 import { RouteDirectory } from './RouteDirectory';
 import { Button, Input } from '@fluentui/react-components';
 import { AddRegular, ArrowClockwiseRegular } from '@fluentui/react-icons';
-import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { components } from '../generated/api';
 import { useAuth } from '../auth/AuthContext';
@@ -147,6 +148,11 @@ export function Network() {
   const [activeSegment, setActiveSegment] = useState(0);
   const [removalMessage, setRemovalMessage] = useState('');
   const [removalIndex, setRemovalIndex] = useState<number | null>(null);
+  const [savedVersion, setSavedVersion] = useState<{
+    route: string;
+    version: PatternVersion;
+  } | null>(null);
+  const draftRequest = useRef<{ payload: string; key: string } | null>(null);
   const [stopNotice, setStopNotice] = useState<DraftStopNoticeState | null>(null);
   const [noticeStopName, setNoticeStopName] = useState('');
   const [nextStopId, setNextStopId] = useState('');
@@ -412,6 +418,7 @@ export function Network() {
       setStopNotice(null);
       setRemovalIndex(null);
       setRemovalMessage('');
+      draftRequest.current = null;
       setVersionStops([]);
       setRouteWaypoints({});
       setConfirmedSegments([]);
@@ -1046,6 +1053,7 @@ export function Network() {
       <ActionDialog
         open={dialog !== null}
         title={dialogTitle(dialog)}
+        renderReview={dialog === 'version-create' ? reviewVersion : undefined}
         wide={dialog === 'version-create'}
         confirmLabel={
           dialog === 'version-publish'
@@ -1641,8 +1649,118 @@ export function Network() {
           </label>
         )}
       </ActionDialog>
+      {savedVersion && (
+        <RouteDraftNotice
+          title="Route version saved"
+          context={savedVersion.route + ' · Draft workflow'}
+          fields={[
+            ['Route', savedVersion.route],
+            [
+              'Save state',
+              'Revision ' + savedVersion.version.revision + ' · ' + savedVersion.version.state,
+            ],
+            ['Contents', savedVersion.version.stops.length + ' ordered stops'],
+          ]}
+          guidance="The version is available in the selected direction’s version history."
+          closeLabel="Close saved version"
+          close={() => setSavedVersion(null)}
+          actions={
+            <button type="button" onClick={() => setSavedVersion(null)}>
+              View saved version
+            </button>
+          }
+        />
+      )}
     </>
   );
+
+  function draftVersionInput() {
+    if (draftStops.length !== versionStops.length)
+      throw new Error(
+        'Some draft stop records are unavailable. Refresh the catalog before saving.',
+      );
+    const pending = draftStops
+      .slice(0, -1)
+      .findIndex((_, index) => !confirmedSegments.includes(index));
+    if (pending !== -1)
+      throw new Error(
+        'Review leg ' +
+          (pending + 1) +
+          ' from ' +
+          draftStops[pending].name +
+          ' to ' +
+          draftStops[pending + 1].name +
+          '.',
+      );
+    return {
+      stops: draftStops.map((stop) => ({
+        stopId: stop.id,
+        name: stop.name,
+        location: stop.location,
+      })),
+      geometry: buildRouteGeometry(draftStops, routeWaypoints),
+    };
+  }
+
+  function reviewVersion(save: () => void, back: () => void) {
+    const route = targets.route?.name ?? 'Route draft';
+    try {
+      draftVersionInput();
+    } catch (error) {
+      return (
+        <RouteDraftNotice
+          title="Draft changes need review"
+          context={route + ' · Draft workflow'}
+          fields={[
+            [
+              'Stop sequence',
+              error instanceof Error ? error.message : 'Stop sequence unavailable.',
+            ],
+            ['Travel time', '—'],
+            ['Publication', 'Unpublished draft'],
+          ]}
+          guidance="Review the stop sequence and traced legs. Journey time requires a timetable."
+          closeLabel="Close draft review"
+          close={back}
+          actions={
+            <button type="button" onClick={back}>
+              Continue editing
+            </button>
+          }
+        />
+      );
+    }
+    return (
+      <RouteDraftNotice
+        title="Save a route version?"
+        context={route + ' · Draft workflow'}
+        fields={[
+          ['Route', route],
+          [
+            'Save state',
+            versionStops.length +
+              ' ordered stops · ' +
+              confirmedSegments.length +
+              (confirmedSegments.length === 1 ? ' reviewed leg' : ' reviewed legs'),
+          ],
+          ['Publication', 'Unpublished draft'],
+        ]}
+        guidance="Save the ordered stops and traced route as a new version."
+        closeLabel="Close version review"
+        close={back}
+        actions={
+          <>
+            <button type="button" onClick={back}>
+              Cancel
+            </button>
+            <button type="button" onClick={save}>
+              Save version
+            </button>
+          </>
+        }
+      />
+    );
+  }
 
   async function submit() {
     const key = crypto.randomUUID();
@@ -1688,26 +1806,19 @@ export function Network() {
       });
       if (response.error) throw new Error(response.error.error.message);
     } else if (dialog === 'version-create' && targets.pattern) {
-      const chosen = draftStops;
-      if (chosen.length !== versionStops.length)
-        throw new Error(
-          'Some draft stop records are unavailable. Refresh the catalog before saving.',
-        );
-      if (chosen.slice(0, -1).some((_, index) => !confirmedSegments.includes(index)))
-        throw new Error('Review and confirm every route leg before creating the draft.');
-      const geometry = buildRouteGeometry(chosen, routeWaypoints);
+      const body = draftVersionInput();
+      const payload = JSON.stringify([targets.pattern.id, body]);
+      if (draftRequest.current?.payload !== payload) draftRequest.current = { payload, key };
       const response = await session.client.POST('/v1/ops/route-patterns/{id}/versions', {
-        params: { path: { id: targets.pattern.id }, header: mutation },
-        body: {
-          stops: chosen.map((stop) => ({
-            stopId: stop.id,
-            name: stop.name,
-            location: stop.location,
-          })),
-          geometry,
+        params: {
+          path: { id: targets.pattern.id },
+          header: { ...mutation, 'Idempotency-Key': draftRequest.current.key },
         },
+        body,
       });
       if (response.error) throw new Error(response.error.error.message);
+      setSavedVersion({ route: targets.route?.name ?? 'Route draft', version: response.data.data });
+      setSelectedVersion(response.data.data);
     } else if (dialog === 'version-publish' && targets.pattern && targets.version) {
       const response = await session.client.POST(
         '/v1/ops/route-patterns/{id}/versions/{versionId}/publish',

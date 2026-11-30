@@ -23,6 +23,7 @@ export function ActionDialog({
   confirmDisabled = false,
   onClose,
   onConfirm,
+  renderReview,
   children,
 }: {
   open: boolean;
@@ -35,9 +36,11 @@ export function ActionDialog({
   confirmDisabled?: boolean;
   onClose: () => void;
   onConfirm: () => Promise<void>;
+  renderReview?: (save: () => void, back: () => void) => ReactNode;
   children: ReactNode;
 }) {
   const readOnly = useContext(ReviewContext);
+  const [reviewing, setReviewing] = useState(false);
   const [working, setWorking] = useState(false);
   const submitting = useRef(false);
   const formId = useId();
@@ -82,6 +85,7 @@ export function ActionDialog({
     return errors;
   };
   useEffect(() => {
+    setReviewing(false);
     setInvalid([]);
     setError('');
   }, [open, title]);
@@ -108,13 +112,18 @@ export function ActionDialog({
       });
   }, [invalid, formId]);
   const [error, setError] = useState('');
-  const confirm = async () => {
+  const confirm = async (reviewed = false) => {
     if (submitting.current || confirmDisabled || readOnly) return;
     const errors = validate();
     if (errors.length) {
       errors[0].field.focus();
       return;
     }
+    if (renderReview && !reviewed) {
+      setReviewing(true);
+      return;
+    }
+    setReviewing(false);
     submitting.current = true;
     setWorking(true);
     setError('');
@@ -194,6 +203,11 @@ export function ActionDialog({
               )}
             </form>
           </DialogContent>
+          {reviewing &&
+            renderReview?.(
+              () => void confirm(true),
+              () => setReviewing(false),
+            )}
           <DialogActions>
             <Button appearance="secondary" disabled={working} onClick={onClose}>
               Cancel
