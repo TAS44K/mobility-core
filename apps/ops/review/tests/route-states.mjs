@@ -95,7 +95,15 @@ try {
           { ...schedules[0], localDeparture: '03:00', effectiveTo: '2020-01-02' },
           { ...schedules[0], patternVersionId: 'retired', localDeparture: '23:00' },
         ],
-        '/v1/ops/stops': [],
+        '/v1/ops/stops': [
+          { id: 'inactive', name: 'Archived fixture', archived: true },
+          {
+            id: 'west',
+            name: 'West interchange',
+            archived: false,
+            location: { latitude: 5.61, longitude: -0.19 },
+          },
+        ],
         '/v1/ops/commute-slots': [],
         '/v1/ops/network/service-day': {
           date: new Date().toISOString().slice(0, 10),
@@ -229,6 +237,47 @@ try {
     await drawer.getByRole('link', { name: 'Edit stops' }).click();
     await page.waitForURL('**/network?step=patterns&route=one&pattern=return');
     await page.getByRole('heading', { name: 'return versions' }).waitFor();
+    await button('New version').click();
+    const editorForm = page.getByRole('dialog', { name: 'Create pattern version' });
+    const addStop = editorForm.getByRole('button', { name: 'Add to route' });
+    const draftList = editorForm.locator('.route-draft-stops li');
+    const notice = async (title, state) => {
+      const surface = page.getByRole('dialog', { name: title, exact: true });
+      assert.equal(
+        await surface.evaluate((el) => getComputedStyle(el).backgroundColor),
+        theme === 'dark' ? 'rgb(31, 26, 38)' : 'rgb(245, 235, 219)',
+      );
+      await box(surface, [380, 243.5, 680, 537], state + ' feedback');
+      await box(surface.locator('dl > div').first(), [408, 353.5, 610, 75], state + ' first field');
+      await box(surface.locator('footer'), [408, 710.5, 624, 42], state + ' footer');
+      if (process.env.OPS_EVIDENCE_DIR)
+        await surface.screenshot({
+          path: process.env.OPS_EVIDENCE_DIR + '/' + theme + '-' + state + '.png',
+        });
+      return surface;
+    };
+    await addStop.click();
+    const required = await notice('Select a stop first', 'selection');
+    await required.getByRole('button', { name: 'Back', exact: true }).click();
+    assert.equal(await draftList.count(), 0);
+    await addStop.click();
+    await required.getByRole('button', { name: 'Select West interchange' }).click();
+    assert.equal(await editorForm.getByLabel('Add stop occurrence').inputValue(), 'west');
+    await addStop.click();
+    const added = await notice('Stop added to the draft', 'added');
+    await added.getByText('The draft now contains 1 stop occurrence.').waitFor();
+    await added.getByRole('button', { name: 'Return to draft' }).click();
+    await editorForm.getByLabel('Add stop occurrence').selectOption('west');
+    await addStop.click();
+    const duplicate = await notice('This stop is already added', 'duplicate');
+    await duplicate.getByRole('button', { name: 'Return to draft' }).click();
+    assert.equal(await draftList.count(), 1);
+    await addStop.click();
+    await duplicate.getByRole('button', { name: 'Add repeat visit' }).click();
+    await added.getByText('The draft now contains 2 stop occurrences.').waitFor();
+    await added.getByRole('button', { name: 'Close stop details' }).click();
+    assert.equal(await draftList.count(), 2);
+    await editorForm.getByRole('button', { name: 'Cancel', exact: true }).click();
     await page.goBack();
     await selectTab('Schedule');
     await checkCards('schedule', ['Weekdays', '06:00–06:45', '22.5 min']);

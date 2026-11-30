@@ -1,0 +1,116 @@
+dialog.rk-draft-stop-notice {
+  --notice-bg: #f5ebdb;
+  --notice-card: #fff;
+  --notice-line: #d5c5b3;
+  --notice-chip: #eae5ea;
+  --notice-action: #6b636e;
+  --notice-close: #d1c8b2;
+  --notice-ink: #2e2938;
+  --notice-muted: #64596a;
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(680px, calc(100vw - 32px));
+  height: min(537px, calc(100dvh - 32px));
+  max-height: none;
+  max-width: none;
+  border: 1px solid var(--notice-line);
+  border-radius: 26px;
+  padding: 23px 27px 27px;
+  background: var(--notice-bg);
+  color: var(--notice-ink);
+  font: inherit;
+  text-align: left;
+}
+dialog.rk-draft-stop-notice[data-theme='dark'] {
+  --notice-bg: #1f1a26;
+  --notice-card: #17141d;
+  --notice-line: #473c53;
+  --notice-chip: #2f2538;
+  --notice-action: #6c4387;
+  --notice-close: #6b636e;
+  --notice-ink: #f6eee0;
+  --notice-muted: #c2b5c9;
+}
+.rk-draft-stop-notice[open] {
+  display: grid;
+  grid-template-rows: 36px 50px minmax(0, 1fr) 42px;
+}
+.rk-draft-stop-notice::backdrop {
+  background: rgb(25 21 29 / 53%);
+}
+.rk-draft-stop-notice h2 {
+  margin: 0;
+  padding-right: 42px;
+  font-size: 24px;
+  line-height: 36px;
+}
+.rk-draft-stop-notice p {
+  margin: 8px 0 0;
+  color: var(--notice-muted);
+  font-size: 13px;
+}
+.rk-draft-stop-notice section {
+  overflow: auto;
+  padding-right: 14px;
+}
+.rk-draft-stop-notice dl,
+.rk-draft-stop-notice dd {
+  margin: 0;
+}
+.rk-draft-stop-notice dl {
+  display: grid;
+  gap: 14px;
+}
+.rk-draft-stop-notice dl div {
+  box-sizing: border-box;
+  min-height: 75px;
+  border-radius: 14px;
+  padding: 13px 14px;
+  border: 1px solid var(--notice-line);
+  background: var(--notice-card);
+}
+.rk-draft-stop-notice dt {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--notice-muted);
+}
+.rk-draft-stop-notice dd {
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 21px;
+}
+.rk-draft-stop-notice section p {
+  margin: 14px 0;
+}
+.rk-draft-stop-notice button {
+  border: 1px solid var(--notice-line);
+  border-radius: 24px;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  cursor: pointer;
+  background: var(--notice-chip);
+}
+.rk-draft-stop-notice > button {
+  position: absolute;
+  right: 27px;
+  top: 23px;
+  width: 32px;
+  height: 36px;
+  background: var(--notice-close);
+}
+.rk-draft-stop-notice footer {
+  display: flex;
+  gap: 12px;
+}
+.rk-draft-stop-notice footer button {
+  width: 33.333%;
+  font-size: 13px;
+}
+.rk-draft-stop-notice footer button:last-child {
+  flex: 1;
+  background: var(--notice-action);
+  color: white;
+}

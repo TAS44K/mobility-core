@@ -110,3 +110,15 @@ The operating-partner value remains unavailable until a partner-to-fleet assignm
 The eight-occurrence test route includes five visits to the same physical stop. Search keeps their original positions (03–07). The test scrolls to the final stop, exercises an unmatched search, closes with Escape, checks focus returns to View stops, and reopens with the search cleared. Both close buttons are exercised. On the return direction, a failed read gives an unavailable count. A successful retry on an empty version gives zero. Edit stops opens the chosen route and direction in pattern setup.
 
 The drawer reads stop names and order from the selected published version. Its window spans the earliest and latest effective recurring departures for that direction. Individual stop times remain unavailable because the published stop occurrence has no timetable field. Search matches recorded stop names, including landmark names recorded as stops. The catalog has no separate landmark alias field. The source’s operator/code chip is represented by the published direction until the catalog provides that assignment. This comparison covers the drawer and its interactions.
+
+### Add stops to a route draft · 30 November 2026
+
+Open **Directions & stops → New version → Add to route**. The [render comparison](evidence/draft-stop-selection.webp) shows each source frame beside the same state exercised in the regular Ops app. The [browser test](tests/route-states.mjs) uses a private loopback fixture with one active stop and one archived stop.
+
+| State | Light frame | Dark frame | Interaction checked |
+| --- | --- | --- | --- |
+| Selection required | 3663:257492 | 3663:257463 | Open with no selection, go back with zero occurrences, reopen, and select the active catalog stop. Selecting it leaves the draft untouched until Add to route. |
+| Stop added | 3663:257550 | 3663:257521 | Append the selected stop and return to the editor with one occurrence. Close also returns to the editor after a second confirmed visit. |
+| Already added | 3663:257608 | 3663:257579 | Trying to append the same physical stop opens a duplicate notice. Return to draft preserves one occurrence. Add repeat visit explicitly appends the second occurrence for a loop route. |
+
+At 1440 × 1024 the six app dialogs each measured 680 × 537 CSS pixels at (380, 243.5). The first field measured 610 × 75 at (408, 353.5), and the action row measured 624 × 42 at (408, 710.5). The checks assert the measured light and dark panel background colors as well as the geometry. The source’s named example uses the first active stop returned by the catalog. Per-stop time and dwell are unavailable in the pattern draft and display a dash. Each addition updates local draft state. The separate version creation and publication commands retain responsibility for database writes. The isolated catalog database test CAT-01 exercises a loop version through publication, scheduling and trip creation.

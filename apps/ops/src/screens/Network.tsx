@@ -1,3 +1,4 @@
+import { DraftStopNotice, type DraftStopNoticeState } from './DraftStopNotice';
 import { RouteDirectory } from './RouteDirectory';
 import { Button, Input } from '@fluentui/react-components';
 import { AddRegular, ArrowClockwiseRegular } from '@fluentui/react-icons';
@@ -143,6 +144,8 @@ export function Network() {
   const [routeWaypoints, setRouteWaypoints] = useState<Record<number, RoutePoint[]>>({});
   const [confirmedSegments, setConfirmedSegments] = useState<number[]>([]);
   const [activeSegment, setActiveSegment] = useState(0);
+  const [stopNotice, setStopNotice] = useState<DraftStopNoticeState | null>(null);
+  const [noticeStopName, setNoticeStopName] = useState('');
   const [nextStopId, setNextStopId] = useState('');
   const [waypointLatitude, setWaypointLatitude] = useState('');
   const [waypointLongitude, setWaypointLongitude] = useState('');
@@ -330,6 +333,24 @@ export function Network() {
         .filter((stop): stop is Stop => Boolean(stop)),
     [versionStops, query.data?.stops],
   );
+  const availableStops = query.data?.stops.filter((stop) => !stop.archived) ?? [];
+  const chosenStop = availableStops.find((stop) => stop.id === nextStopId);
+  function addDraftStop(allowRepeat = false) {
+    if (!chosenStop) {
+      setStopNotice('required');
+      return;
+    }
+    setNoticeStopName(chosenStop.name);
+    if (!allowRepeat && versionStops.includes(chosenStop.id)) {
+      setStopNotice('duplicate');
+      return;
+    }
+    setActiveSegment(Math.max(0, versionStops.length - 1));
+    setVersionStops((current) => [...current, chosenStop.id]);
+    setConfirmedSegments([]);
+    setNextStopId('');
+    setStopNotice('added');
+  }
   const draftLine = useMemo(() => {
     if (!draftStops.length) return [];
     const points: RoutePoint[] = [draftStops[0].location];
@@ -367,6 +388,7 @@ export function Network() {
       setRouteId(workspaceRouteId);
       setDirection('outbound');
     } else if (kind === 'version-create') {
+      setStopNotice(null);
       setVersionStops([]);
       setRouteWaypoints({});
       setConfirmedSegments([]);
@@ -1134,26 +1156,31 @@ export function Network() {
                     onChange={(event) => setNextStopId(event.target.value)}
                   >
                     <option value="">Choose a stop</option>
-                    {query.data?.stops
-                      .filter((stop) => !stop.archived)
-                      .map((stop) => (
-                        <option key={stop.id} value={stop.id}>
-                          {stop.name}
-                        </option>
-                      ))}
+                    {availableStops.map((stop) => (
+                      <option key={stop.id} value={stop.id}>
+                        {stop.name}
+                      </option>
+                    ))}
                   </select>
                 </label>
-                <Button
-                  disabled={!nextStopId}
-                  onClick={() => {
-                    setActiveSegment(Math.max(0, versionStops.length - 1));
-                    setVersionStops((current) => [...current, nextStopId]);
-                    setConfirmedSegments([]);
-                    setNextStopId('');
-                  }}
-                >
+                <Button type="button" onClick={() => addDraftStop()}>
                   Add to route
                 </Button>
+                {stopNotice && (
+                  <DraftStopNotice
+                    state={stopNotice}
+                    route={routeById.get(targets.pattern?.routeId ?? '')?.name ?? 'Route draft'}
+                    stop={noticeStopName}
+                    candidate={availableStops[0]?.name}
+                    count={versionStops.length}
+                    close={() => setStopNotice(null)}
+                    select={() => {
+                      setNextStopId(availableStops[0]?.id ?? '');
+                      setStopNotice(null);
+                    }}
+                    repeat={() => addDraftStop(true)}
+                  />
+                )}
                 <ol className="route-draft-stops">
                   {draftStops.map((stop, index) => (
                     <li key={`${stop.id}-${index}`}>
