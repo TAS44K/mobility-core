@@ -122,3 +122,17 @@ Open **Directions & stops → New version → Add to route**. The [render compar
 | Already added | 3663:257608 | 3663:257579 | Trying to append the same physical stop opens a duplicate notice. Return to draft preserves one occurrence. Add repeat visit explicitly appends the second occurrence for a loop route. |
 
 At 1440 × 1024 the six app dialogs each measured 680 × 537 CSS pixels at (380, 243.5). The first field measured 610 × 75 at (408, 353.5), and the action row measured 624 × 42 at (408, 710.5). The checks assert the measured light and dark panel background colors as well as the geometry. The source’s named example uses the first active stop returned by the catalog. Per-stop time and dwell are unavailable in the pattern draft and display a dash. Each addition updates local draft state. The separate version creation and publication commands retain responsibility for database writes. The isolated catalog database test CAT-01 exercises a loop version through publication, scheduling and trip creation.
+
+### Remove a draft stop occurrence · 30 November 2026
+
+**Remove Stop Confirmation** uses light frame `2128:8727` and dark frame `2128:8313`. The [comparison](evidence/remove-draft-stop.webp) pairs the Figma modal with the regular app. The [interaction test](tests/route-states.mjs) opens it by removing the second visit to the same stop from a four-occurrence pattern draft.
+
+| Region | Figma and measured app bounds at 1440 × 1024, both appearances (CSS pixels, rounded) |
+| --- | --- |
+| Confirmation | x 415, y 212, width 650, height 600 |
+| Draft impact | x 443, y 320, width 594, height 104 |
+| Remove stop | x 675, y 710, width 362, height 42 |
+
+Keep stop and Escape each retain four occurrences. Confirming removes only occurrence 02, retains the first visit and yields three ordered stops. The replacement leg requires review. An unaffected leg retains its waypoint and review flag after its index changes. The test also removes the final occurrence and measures zero remaining stops. Each removal edits the in-memory draft, so the confirmation describes draft review and makes no claim of a server audit entry. CAT-04 exercises geometry order and cardinality in the isolated catalog database.
+
+The updated editor announces the removed stop. The complete route-builder canvas and validation panel from the subsequent Stop Removed Draft frames (light `2128:7810`, dark `2128:7304`) remain open for visual verification.

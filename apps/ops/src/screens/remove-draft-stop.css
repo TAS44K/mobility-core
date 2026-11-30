@@ -1,0 +1,102 @@
+dialog.rk-remove-stop.rk-draft-stop-notice {
+  --impact: #fff0f1;
+  --danger: #b63a47;
+  --row: #fffdf7;
+  --remove-label: #9c2736;
+  box-sizing: border-box;
+  width: min(650px, calc(100vw - 32px));
+  height: min(600px, calc(100dvh - 32px));
+  left: min(40px, max(0px, calc(100vw - 690px)));
+  padding: 27px;
+  overflow-y: auto;
+}
+dialog.rk-remove-stop[data-theme='dark'] {
+  --impact: #321d24;
+  --danger: #d95b64;
+  --row: #2a2430;
+  --remove-label: #ff9da4;
+}
+dialog.rk-remove-stop[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+}
+dialog.rk-remove-stop > * {
+  flex-shrink: 0;
+}
+dialog.rk-remove-stop header {
+  box-sizing: border-box;
+  min-height: 66px;
+  padding-top: 2px;
+  padding-right: 50px;
+}
+dialog.rk-remove-stop header h2 {
+  line-height: 38px;
+  font-size: 26px;
+  padding: 0;
+}
+dialog.rk-remove-stop header p {
+  margin: 4px 0 0;
+}
+dialog.rk-remove-stop > button {
+  top: 28px;
+  width: 40px;
+  height: 40px;
+}
+.rk-remove-stop .rk-removal-impact {
+  box-sizing: border-box;
+  min-height: 104px;
+  background: var(--impact);
+  border: 1px solid var(--danger);
+  border-radius: 20px;
+  padding: 14px 15px;
+  font-size: 13px;
+}
+.rk-removal-impact strong,
+dialog.rk-remove-stop dt {
+  color: var(--remove-label);
+}
+.rk-remove-stop .rk-removal-impact p {
+  color: inherit;
+  margin: 6px 0;
+}
+.rk-remove-stop .rk-removal-impact small {
+  font-size: 11px;
+}
+dialog.rk-remove-stop dl div,
+dialog.rk-remove-stop aside {
+  box-sizing: border-box;
+  border-radius: 16px;
+  border: 1px solid var(--notice-line);
+  padding: 13px;
+  background: var(--row);
+  min-height: 82px;
+}
+dialog.rk-remove-stop dd {
+  margin-top: 3px;
+}
+dialog.rk-remove-stop aside {
+  font-size: 12px;
+  min-height: 66px;
+  color: var(--notice-muted);
+}
+dialog.rk-remove-stop footer {
+  height: 42px;
+}
+dialog.rk-remove-stop footer button {
+  width: 37.037%;
+}
+dialog.rk-remove-stop footer button:last-child {
+  background: var(--danger);
+  color: white;
+}
+dialog.rk-remove-stop[data-theme='dark'] footer button:last-child {
+  color: #10080b;
+}
+dialog.rk-remove-stop dl div:last-child dt {
+  color: #096339;
+}
+dialog.rk-remove-stop[data-theme='dark'] dl div:last-child dt {
+  color: #47d7c2;
+}

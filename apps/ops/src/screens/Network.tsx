@@ -1,3 +1,4 @@
+import { RemoveDraftStop } from './RemoveDraftStop';
 import { DraftStopNotice, type DraftStopNoticeState } from './DraftStopNotice';
 import { RouteDirectory } from './RouteDirectory';
 import { Button, Input } from '@fluentui/react-components';
@@ -144,6 +145,8 @@ export function Network() {
   const [routeWaypoints, setRouteWaypoints] = useState<Record<number, RoutePoint[]>>({});
   const [confirmedSegments, setConfirmedSegments] = useState<number[]>([]);
   const [activeSegment, setActiveSegment] = useState(0);
+  const [removalMessage, setRemovalMessage] = useState('');
+  const [removalIndex, setRemovalIndex] = useState<number | null>(null);
   const [stopNotice, setStopNotice] = useState<DraftStopNoticeState | null>(null);
   const [noticeStopName, setNoticeStopName] = useState('');
   const [nextStopId, setNextStopId] = useState('');
@@ -349,7 +352,25 @@ export function Network() {
     setVersionStops((current) => [...current, chosenStop.id]);
     setConfirmedSegments([]);
     setNextStopId('');
+    setRemovalMessage('');
     setStopNotice('added');
+  }
+  function removeOccurrence(index: number) {
+    // The legs touching the removed occurrence lose their endpoints. Later legs shift left.
+    const points: Record<number, RoutePoint[]> = {};
+    const reviewed: number[] = [];
+    for (let leg = 0; leg < versionStops.length - 1; leg++) {
+      if (leg === index - 1 || leg === index) continue;
+      const next = leg < index ? leg : leg - 1;
+      if (routeWaypoints[leg]) points[next] = routeWaypoints[leg];
+      if (confirmedSegments.includes(leg)) reviewed.push(next);
+    }
+    setVersionStops((current) => current.filter((_, i) => i !== index));
+    setRouteWaypoints(points);
+    setConfirmedSegments(reviewed);
+    setActiveSegment(Math.max(0, Math.min(index - 1, versionStops.length - 3)));
+    setRemovalMessage(draftStops[index].name + ' removed. Review the revised stop sequence.');
+    setRemovalIndex(null);
   }
   const draftLine = useMemo(() => {
     if (!draftStops.length) return [];
@@ -389,6 +410,8 @@ export function Network() {
       setDirection('outbound');
     } else if (kind === 'version-create') {
       setStopNotice(null);
+      setRemovalIndex(null);
+      setRemovalMessage('');
       setVersionStops([]);
       setRouteWaypoints({});
       setConfirmedSegments([]);
@@ -1181,6 +1204,7 @@ export function Network() {
                     repeat={() => addDraftStop(true)}
                   />
                 )}
+                {removalMessage && <p role="status">{removalMessage}</p>}
                 <ol className="route-draft-stops">
                   {draftStops.map((stop, index) => (
                     <li key={`${stop.id}-${index}`}>
@@ -1188,18 +1212,25 @@ export function Network() {
                       <Button
                         size="small"
                         aria-label={`Remove occurrence ${index + 1}: ${stop.name}`}
-                        onClick={() => {
-                          setVersionStops((current) => current.filter((_, at) => at !== index));
-                          setRouteWaypoints({});
-                          setConfirmedSegments([]);
-                          setActiveSegment(0);
-                        }}
+                        disabled={versionStops.length !== draftStops.length}
+                        onClick={() => setRemovalIndex(index)}
                       >
                         Remove
                       </Button>
                     </li>
                   ))}
                 </ol>
+                {removalIndex !== null &&
+                  draftStops.length === versionStops.length &&
+                  draftStops[removalIndex] && (
+                    <RemoveDraftStop
+                      index={removalIndex}
+                      count={draftStops.length}
+                      name={draftStops[removalIndex].name}
+                      keep={() => setRemovalIndex(null)}
+                      remove={() => removeOccurrence(removalIndex)}
+                    />
+                  )}
                 {draftStops.length >= 2 && (
                   <>
                     <label>
@@ -1658,6 +1689,10 @@ export function Network() {
       if (response.error) throw new Error(response.error.error.message);
     } else if (dialog === 'version-create' && targets.pattern) {
       const chosen = draftStops;
+      if (chosen.length !== versionStops.length)
+        throw new Error(
+          'Some draft stop records are unavailable. Refresh the catalog before saving.',
+        );
       if (chosen.slice(0, -1).some((_, index) => !confirmedSegments.includes(index)))
         throw new Error('Review and confirm every route leg before creating the draft.');
       const geometry = buildRouteGeometry(chosen, routeWaypoints);

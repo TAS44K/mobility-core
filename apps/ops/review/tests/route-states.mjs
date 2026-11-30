@@ -103,6 +103,12 @@ try {
             archived: false,
             location: { latitude: 5.61, longitude: -0.19 },
           },
+          ...['East', 'North'].map((name, i) => ({
+            id: name,
+            name,
+            archived: false,
+            location: { latitude: 5.63 + i / 100, longitude: -0.2 },
+          })),
         ],
         '/v1/ops/commute-slots': [],
         '/v1/ops/network/service-day': {
@@ -277,6 +283,67 @@ try {
     await added.getByText('The draft now contains 2 stop occurrences.').waitFor();
     await added.getByRole('button', { name: 'Close stop details' }).click();
     assert.equal(await draftList.count(), 2);
+    for (const id of ['East', 'North']) {
+      await editorForm.getByLabel('Add stop occurrence').selectOption(id);
+      await addStop.click();
+      await added.getByRole('button', { name: 'Return to draft' }).click();
+    }
+    const leg = editorForm.getByLabel('Draw leg');
+    await leg.selectOption('2');
+    await editorForm.getByLabel('Latitude', { exact: true }).fill('5.635');
+    await editorForm.getByLabel('Longitude', { exact: true }).fill('-0.202');
+    await editorForm.getByRole('button', { name: 'Add waypoint by coordinates' }).click();
+    await editorForm
+      .getByRole('button', { name: 'Confirm this leg follows the planned road' })
+      .click();
+    const secondVisit = editorForm.getByRole('button', {
+      name: 'Remove occurrence 2: West interchange',
+    });
+    const removal = page.getByRole('dialog', { name: 'Remove this stop?', exact: true });
+    await secondVisit.click();
+    await removal.getByText('3 stops · Revalidate after removal').waitFor();
+    await box(removal, [415, 212, 650, 600], 'remove confirmation');
+    await box(removal.locator('.rk-removal-impact'), [443, 320, 594, 104], 'draft impact');
+    await box(
+      removal.getByRole('button', { name: 'Remove stop', exact: true }),
+      [675, 710, 362, 42],
+      'remove action',
+    );
+    assert.equal(
+      await removal
+        .locator('.rk-removal-impact')
+        .evaluate((el) => getComputedStyle(el).backgroundColor),
+      theme === 'light' ? 'rgb(255, 240, 241)' : 'rgb(50, 29, 36)',
+    );
+    if (process.env.OPS_EVIDENCE_DIR)
+      await removal.screenshot({
+        path: process.env.OPS_EVIDENCE_DIR + '/' + theme + '-remove.png',
+      });
+    await removal.getByRole('button', { name: 'Keep stop' }).click();
+    assert.equal(await draftList.count(), 4);
+    await secondVisit.click();
+    await page.keyboard.press('Escape');
+    await removal.waitFor({ state: 'hidden' });
+    await secondVisit.click();
+    await removal.getByRole('button', { name: 'Remove stop', exact: true }).click();
+    await editorForm.getByRole('status').filter({ hasText: 'West interchange removed.' }).waitFor();
+    assert.deepEqual(await draftList.locator('span:first-child').allTextContents(), [
+      'West interchange',
+      'East',
+      'North',
+    ]);
+    assert.match(await leg.locator('option').first().innerText(), /0 waypoints, needs review/);
+    assert.match(await leg.locator('option').last().innerText(), /1 waypoints, confirmed/);
+    for (const remaining of [2, 1, 0]) {
+      await draftList.last().getByRole('button').click();
+      await removal
+        .getByText(
+          remaining + ' ' + (remaining === 1 ? 'stop' : 'stops') + ' · Revalidate after removal',
+        )
+        .waitFor();
+      await removal.getByRole('button', { name: 'Remove stop', exact: true }).click();
+      assert.equal(await draftList.count(), remaining);
+    }
     await editorForm.getByRole('button', { name: 'Cancel', exact: true }).click();
     await page.goBack();
     await selectTab('Schedule');
