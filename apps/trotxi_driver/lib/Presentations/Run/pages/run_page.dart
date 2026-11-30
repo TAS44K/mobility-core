@@ -232,7 +232,7 @@ class _RunPageState extends State<RunPage> {
     }
 
     final run = data.run;
-    final nextStop = _nextArrival(data);
+    final nextStop = data.nextArrival;
     final directions = nextStop == null ? null : _mappedStop(nextStop.seq);
     return ListView(
       padding: const EdgeInsets.symmetric(
@@ -731,25 +731,15 @@ class _RunPageState extends State<RunPage> {
     return left == 1 ? '1 to go' : '$left to go';
   }
 
-  DriverStop? _nextArrival(RunDetail data) {
-    final planned = data.nextArrival;
-    final estimated = _fix?.nextStop;
-    if (planned == null || estimated == null || estimated.seq <= planned.seq) {
-      return planned;
-    }
-    // A current prediction can point farther along the route than the last
-    // manually recorded arrival. Never send a driver back to a recorded stop.
-    return data.stops.where((stop) => stop.seq == estimated.seq).firstOrNull ??
-        planned;
-  }
-
   Widget _nextStopCard(
     BuildContext context,
     RunController controller,
     RunDetail data, {
     bool showNavigation = false,
   }) {
-    final stop = _nextArrival(data);
+    // GPS predictions can omit a stop as the driver reaches it. Arrival
+    // reporting follows recorded progress and only shows an ETA for that stop.
+    final stop = data.nextArrival;
     if (!data.run.isActive || stop == null) {
       return NextStopCard(
         label: data.run.isActive ? 'Last reported stop' : 'Trip status',
