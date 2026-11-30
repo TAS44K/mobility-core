@@ -736,7 +736,7 @@ void main() {
           expect(fix.etas, isEmpty);
         } else {
           expect(fix.etas.single.seq, 4);
-          expect(fix.etas.single.summary, contains('fallback'));
+          expect(fix.etas.single.basis, 'fallback');
         }
       },
     );

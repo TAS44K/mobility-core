@@ -102,7 +102,7 @@ class StopEta {
     // Under a minute is "arriving", not "~0 min": a driver reading zero would
     // look up expecting to already be there.
     final when = minutes < 1 ? 'arriving' : '~$minutes min';
-    return '$distance · $when${basis == 'fallback' ? ' (fallback)' : ''}';
+    return '$distance · $when';
   }
 }
 
