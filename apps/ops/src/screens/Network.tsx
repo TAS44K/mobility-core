@@ -338,8 +338,8 @@ export function Network() {
     return points;
   }, [draftStops, routeWaypoints]);
 
-  const startDialog = (kind: DialogKind) => {
-    setTargets({ route: selectedRoute, pattern: selectedPattern, version: selectedVersion });
+  const startDialog = (kind: DialogKind, targetRoute = selectedRoute) => {
+    setTargets({ route: targetRoute, pattern: selectedPattern, version: selectedVersion });
     setDialog(kind);
     setReason('');
     setNote('');
@@ -348,11 +348,11 @@ export function Network() {
       setDescription('');
       setAcceptsDriverRequests(false);
       setArchived(false);
-    } else if (kind === 'route-edit' && selectedRoute) {
-      setName(selectedRoute.name);
-      setDescription(selectedRoute.description ?? '');
-      setAcceptsDriverRequests(selectedRoute.acceptsDriverRequests);
-      setArchived(selectedRoute.archived);
+    } else if (kind === 'route-edit' && targetRoute) {
+      setName(targetRoute.name);
+      setDescription(targetRoute.description ?? '');
+      setAcceptsDriverRequests(targetRoute.acceptsDriverRequests);
+      setArchived(targetRoute.archived);
     } else if (kind === 'stop-create') {
       setName('');
       setLatitude('5.6037');
@@ -480,7 +480,11 @@ export function Network() {
   return (
     <>
       {!requestedTab ? (
-        <RouteDirectory query={query} add={() => startDialog('route-create')} />
+        <RouteDirectory
+          query={query}
+          add={() => startDialog('route-create')}
+          edit={(route) => startDialog('route-edit', route)}
+        />
       ) : (
         <Page
           title="Routes & network"

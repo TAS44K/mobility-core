@@ -80,3 +80,18 @@ In all four renders the inspector measured 904 × 268 at (509, 724). The three d
 Stops counts ordered occurrences on the selected published pattern, including repeat visits. The first and last occurrences supply the termini. An unavailable read displays a dash and offers a retry. A successful read with an empty list displays zero stops.
 
 Schedule uses records effective on the current Accra date for the route’s published pattern versions. Service days combine scheduled weekdays. Operating window spans the earliest and latest scheduled departures. Headway is the median interval between distinct departure minutes within each pattern, weekday and service window, pooled across those groups. A single departure provides no interval. The fixture’s 06:00, 06:15 and 06:45 departures yielded 22.5 minutes. Expired schedules and superseded patterns were excluded.
+
+### Route vehicles and alerts · 30 November 2026
+
+[Side-by-side inspector captures](evidence/route-vehicles-alerts.webp) pair the source frames with the regular Ops app. [Chromium assertions](tests/route-states.mjs) exercise the following states in both appearances at 1440 × 1024.
+
+| Directory scenario | Light frame | Dark frame | Evidence                                                                                                                                                                                                                                                                                                             |
+| ------------------ | ----------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Vehicles           | 2128:13189  | 2128:12560 | Two active vehicles with capacities 24 and 32 yielded 28 seats on average. An empty route showed zero active vehicles and no average. A disconnected board showed both measurements as unavailable. Edit route opened the selected record, submitted its edit token and refreshed the roster after an isolated save. |
+| Alerts             | 2128:14358  | 2128:13729 | Recovered from a failed incident read, followed incident pagination, counted two unresolved incidents on one trip and excluded another route’s incident. The fixture reported a late terminal arrival and confirmed demand of 25 against 24 seats.                                                                   |
+
+The inspector measured (509, 724, 904, 268) in CSS pixels. The cards measured 190 × 78 at x = 527, 731 and 935 and y = 838. The route-console link measured 125 × 30 at (1271, 938).
+
+Active fleet counts distinct assigned vehicles on active trips. The mean requires a capacity for every counted vehicle. Route incidents count open or acknowledged reports linked by trip ID to the selected route’s service day. Any measured late arrival appears immediately. An on-time result requires observations for every completed trip. Capacity compares confirmed demand with assigned seats on each scheduled or active trip. A known overload takes precedence. A positive capacity assessment requires complete seat data.
+
+The operating-partner value remains unavailable until a partner-to-fleet assignment is recorded. The partner selection and readiness workflow (light 2006:784, dark 2006:267) remains open. The incident, vehicle and edit fixtures are confined to the browser tests.

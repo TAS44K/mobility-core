@@ -1091,3 +1091,76 @@
   text-decoration: none;
   font-size: 11px;
 }
+
+.rk-route-detail .rk-panel-heading {
+  justify-content: flex-start;
+  gap: 16px;
+}
+.rk-route-status {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 62px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 16px;
+  background: var(--board-control);
+  color: var(--board-ink);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rk-route-status[data-live='true'] {
+  background: #e5f2e9;
+  color: #176444;
+}
+.rk-route-status[data-live='true']::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: #31ad78;
+}
+[data-theme='dark'] .rk-route-status[data-live='true'] {
+  color: #7edbb3;
+  background: #1c2622;
+  border: 1px solid #508e74;
+}
+@media (min-width: 1320px) {
+  .rk-route-detail .rk-panel-heading > div:first-child {
+    min-width: 241px;
+  }
+  .rk-route-detail .rk-actions {
+    right: 16px;
+    gap: 10px;
+  }
+  .rk-route-detail .rk-actions > :is(a, button) {
+    min-width: 86px;
+    min-height: 30px;
+    border-radius: 16px;
+    font-size: 11px;
+  }
+  .rk-route-detail .rk-actions .rk-route-console-link {
+    position: absolute;
+    top: -4px;
+    right: 0;
+    width: 125px;
+    height: 30px;
+    padding: 0 4px;
+    white-space: nowrap;
+    background: var(--board-control);
+    font-weight: 700;
+  }
+  .rk-route-detail-note {
+    left: 36.5%;
+    right: 152px;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .rk-route-detail-note :is(button, select, label) {
+    pointer-events: auto;
+  }
+}

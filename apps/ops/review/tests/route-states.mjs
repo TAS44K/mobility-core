@@ -28,6 +28,22 @@ try {
       effectiveTo: null,
     }));
     let returnAvailable = false;
+    let incidentsAvailable = false;
+    let boardAvailable = true;
+    let description = 'Original description';
+    let patchCount = 0;
+    const trips = [
+      { tripId: 'active-a', vehicleId: 'first', capacity: 24, confirmed: 17, status: 'active' },
+      { tripId: 'active-b', vehicleId: 'second', capacity: 32, confirmed: 32, status: 'active' },
+      { tripId: 'later', vehicleId: 'first', capacity: 24, confirmed: 25, status: 'scheduled' },
+      {
+        tripId: 'cancelled',
+        vehicleId: 'excluded',
+        capacity: 80,
+        confirmed: 0,
+        status: 'cancelled',
+      },
+    ].map((run) => ({ ...run, patternId: 'outbound', driverId: 'assigned' }));
     await page.addInitScript((appearance) => {
       sessionStorage.setItem('trotxi.ops.refresh', 'local-test-only');
       localStorage.setItem('trotxi-ops-appearance', appearance);
@@ -36,6 +52,25 @@ try {
       const url = new URL(route.request().url());
       if (url.origin === origin) return route.continue();
       if (url.origin !== api) return route.abort();
+      if (url.pathname === '/v1/ops/routes/one' && route.request().method() === 'PATCH') {
+        assert.equal(route.request().headers()['if-match'], 'fixture-version-1');
+        assert.ok(route.request().headers()['idempotency-key']);
+        description = route.request().postDataJSON().description;
+        patchCount++;
+        return route.fulfill({ json: { data: { id: 'one' } } });
+      }
+      if (url.pathname === '/v1/ops/incidents' && incidentsAvailable) {
+        const next = url.searchParams.get('cursor');
+        const open = url.searchParams.get('status') === 'open';
+        const data = open
+          ? next
+            ? [{ id: 'another-route', tripId: 'elsewhere', status: 'open' }]
+            : [{ id: 'first-case', tripId: 'active-a', status: 'open' }]
+          : [{ id: 'second-case', tripId: 'active-a', status: 'acknowledged' }];
+        return route.fulfill({
+          json: { data, page: { nextCursor: open && !next ? 'next-page' : null } },
+        });
+      }
       const responses = {
         '/v1/auth/refresh': {
           account: { id: 'fixture', role: 'admin', name: 'Test operator' },
@@ -44,7 +79,14 @@ try {
         },
         '/v1/auth/passkeys': { registered: true, verified: true },
         '/v1/ops/routes': [
-          { id: 'one', name: 'Test corridor' },
+          {
+            id: 'one',
+            name: 'Test corridor',
+            description,
+            archived: false,
+            acceptsDriverRequests: false,
+            editToken: 'fixture-version-1',
+          },
           { id: 'two', name: 'Unscheduled route' },
         ],
         '/v1/ops/route-patterns': patterns,
@@ -55,8 +97,13 @@ try {
         ],
         '/v1/ops/stops': [],
         '/v1/ops/commute-slots': [],
-        '/v1/ops/network/service-day': { date: new Date().toISOString().slice(0, 10), routes: [] },
-        '/v1/ops/overview': { trips: [] },
+        '/v1/ops/network/service-day': {
+          date: new Date().toISOString().slice(0, 10),
+          routes: [
+            { routeId: 'one', stopIds: [], completed: 3, measuredArrivals: 2, onTimeArrivals: 1 },
+          ],
+        },
+        ...(boardAvailable ? { '/v1/ops/overview': { trips } } : {}),
         '/v1/ops/route-patterns/outbound/versions/outbound-v1': {
           id: 'outbound-v1',
           patternId: 'outbound',
@@ -98,7 +145,9 @@ try {
     const inspector = region('Test corridor');
     const selectTab = (name) => inspector.getByRole('button', { name, exact: true }).click();
     const checkCards = async (tab, values) => {
-      await inspector.getByText(values[0], { exact: true }).waitFor();
+      for (const [index, value] of values.entries()) {
+        await inspector.locator('dd').nth(index).filter({ hasText: value }).waitFor();
+      }
       assert.deepEqual(await inspector.locator('dd').allTextContents(), values);
       await box(inspector, [509, 724, 904, 268], tab + ' inspector');
       for (let i = 0; i < 3; i++)
@@ -107,6 +156,11 @@ try {
           [527 + i * 204, 838, 190, 78],
           tab + ' card ' + i,
         );
+      await box(
+        inspector.getByRole('link', { name: 'Open route console' }),
+        [1271, 938, 125, 30],
+        tab + ' route console',
+      );
       if (process.env.OPS_EVIDENCE_DIR)
         await inspector.screenshot({
           path: process.env.OPS_EVIDENCE_DIR + '/' + theme + '-' + tab + '.png',
@@ -127,13 +181,42 @@ try {
     await page.goBack();
     await selectTab('Schedule');
     await checkCards('schedule', ['Weekdays', '06:00–06:45', '22.5 min']);
+    await selectTab('Vehicles');
+    await checkCards('vehicles', ['—', '2', '28 seats']);
+    await inspector.getByText('Live', { exact: true }).waitFor();
+    await inspector.getByRole('button', { name: 'Edit route' }).click();
+    const editor = page.getByRole('dialog', { name: 'Edit route' });
+    await editor.getByLabel('Description').fill('Updated in isolated fixture');
+    await editor.getByRole('button', { name: 'Save', exact: true }).click();
+    await page.getByRole('button', { name: /Test corridor Updated in isolated fixture/ }).waitFor();
+    assert.equal(patchCount, 1);
+    await selectTab('Alerts');
+    await button('Retry incident count').waitFor();
+    assert.deepEqual(await inspector.locator('dd').allTextContents(), [
+      '—',
+      'Late arrival recorded',
+      'Over capacity',
+    ]);
+    incidentsAvailable = true;
+    await button('Retry incident count').click();
+    await checkCards('alerts', ['2', 'Late arrival recorded', 'Over capacity']);
     await page.getByRole('button', { name: /Unscheduled route/ }).click();
+    const noRuns = region('Unscheduled route');
+    await noRuns.getByText('No active service', { exact: true }).waitFor();
+    assert.deepEqual(await noRuns.locator('dd').allTextContents(), ['0', '—', '—']);
+    await noRuns.getByRole('button', { name: 'Vehicles', exact: true }).click();
+    assert.deepEqual(await noRuns.locator('dd').allTextContents(), ['—', '0', '—']);
+    await noRuns.getByRole('button', { name: 'Schedule', exact: true }).click();
     const other = region('Unscheduled route');
     await other.getByText('None scheduled', { exact: true }).waitFor();
     assert.deepEqual(await other.locator('dd').allTextContents(), ['None scheduled', '—', '—']);
     await other.getByRole('link', { name: 'Schedule', exact: true }).click();
     await page.waitForURL('**/network?step=schedules&route=two');
     await page.getByRole('heading', { name: 'Recurring departures' }).waitFor();
+    boardAvailable = false;
+    await page.goto(origin + '/network');
+    await selectTab('Vehicles');
+    assert.deepEqual(await inspector.locator('dd').allTextContents(), ['—', '—', '—']);
     await page.close();
   }
 } finally {

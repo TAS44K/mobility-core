@@ -78,6 +78,7 @@ it('deduplicates shared stops and distinguishes fully measured routes from known
             retry: vi.fn(),
           }}
           add={vi.fn()}
+          edit={vi.fn()}
         />
       </MemoryRouter>
     </FluentProvider>,
