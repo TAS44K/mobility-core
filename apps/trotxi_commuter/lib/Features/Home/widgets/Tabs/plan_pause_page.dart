@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:trotxi_client/trotxi_client.dart' as wire;
@@ -248,7 +249,7 @@ class _PlanPausePageState extends State<PlanPausePage> {
     return PopScope(
       canPop: !_busy,
       child: Scaffold(
-        appBar: AppBar(title: const Text('Pause & resume')),
+        appBar: CommuterDetailBar(title: const Text('Pause & resume')),
         body: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 520),

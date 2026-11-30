@@ -201,6 +201,14 @@ void main() {
       ),
       isNotEmpty,
     );
+    final reads = fixture.requests.length;
+    await tester.tap(find.text('Filter history'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Missed').last);
+    await tester.tap(find.text('Apply filter'));
+    await tester.pumpAndSettle();
+    expect(find.text('No matching trips'), findsOneWidget);
+    expect(fixture.requests, hasLength(reads));
     await tester.pumpWidget(const SizedBox.shrink());
     fixture.api.dispose();
   });

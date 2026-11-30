@@ -12,7 +12,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trotxi_commuter/Features/Onboarding/widgets/splash_view.dart';
 import 'package:trotxi_commuter/Features/Onboarding/pages/onboard_page.dart';
 import 'package:trotxi_commuter/Features/Home/pages/home_page.dart';
-import 'package:trotxi_commuter/Features/Home/widgets/Tabs/notifications_inbox_page.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:trotxi_client/trotxi_client.dart' as wire;
 import 'package:trotxi_client/public_information.dart';
@@ -154,6 +153,7 @@ class _TrotxiCommuterAppState extends State<TrotxiCommuterApp>
   static const _revalidateAfter = Duration(minutes: 5);
 
   final _themeController = AppThemeController();
+  GlobalKey<HomePageState> _homeKey = GlobalKey<HomePageState>();
   GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
   GlobalKey<ScaffoldMessengerState> _scaffoldMessengerKey =
       GlobalKey<ScaffoldMessengerState>();
@@ -194,6 +194,7 @@ class _TrotxiCommuterAppState extends State<TrotxiCommuterApp>
       _boundStage = stage;
       _boundUpgrade = upgrade;
       _navigatorKey = GlobalKey<NavigatorState>();
+      _homeKey = GlobalKey<HomePageState>();
       _scaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
       _openingInbox = false;
     }
@@ -210,22 +211,21 @@ class _TrotxiCommuterAppState extends State<TrotxiCommuterApp>
       _pendingInbox = widget.client.stage.value == CommuterStage.loading;
       return;
     }
+    final home = _homeKey.currentState;
+    if (home == null || !home.navigationReady) {
+      _pendingInbox = true;
+      return;
+    }
     _pendingInbox = false;
     if (_openingInbox) return;
     _openingInbox = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final navigator = _navigatorKey.currentState;
-      if (!mounted || navigator == null) {
-        _openingInbox = false;
-        return;
-      }
-      await navigator.push(
-        MaterialPageRoute<void>(
-          builder: (_) => NotificationsInboxPage(client: widget.client),
-        ),
-      );
-      _openingInbox = false;
-    });
+    unawaited(
+      home.showInbox().whenComplete(() {
+        if (mounted && identical(home, _homeKey.currentState)) {
+          _openingInbox = false;
+        }
+      }),
+    );
   }
 
   void _showRideNotice() {
@@ -368,7 +368,15 @@ class _TrotxiCommuterAppState extends State<TrotxiCommuterApp>
                                 client: widget.client,
                                 requiredForSignup: true,
                               )
-                            : _riderTermsGate(HomePage(client: widget.client)),
+                            : _riderTermsGate(
+                                HomePage(
+                                  key: _homeKey,
+                                  client: widget.client,
+                                  onNavigationReady: () {
+                                    if (_pendingInbox) _openInbox();
+                                  },
+                                ),
+                              ),
                       CommuterStage.failed => Scaffold(
                         body: SafeArea(
                           child: Center(

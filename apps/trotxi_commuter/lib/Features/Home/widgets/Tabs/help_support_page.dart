@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:flutter/material.dart';
 import 'package:trotxi_client/public_information.dart';
 import 'package:trotxi_commuter/core/api/commuter_api.dart';
@@ -51,7 +52,7 @@ class HelpSupportPage extends StatelessWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Help and support')),
+      appBar: CommuterDetailBar(title: const Text('Help and support')),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),

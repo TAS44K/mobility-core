@@ -54,7 +54,7 @@ void main() {
           tester.getRect(find.byKey(const ValueKey('home-journey-status'))),
           bounds,
         );
-        expect(find.text('Show boarding pass'), findsOneWidget);
+        expect(find.byTooltip('Show boarding pass'), findsOneWidget);
         await tester.pumpWidget(const SizedBox());
       },
     );
@@ -265,7 +265,7 @@ void main() {
       expect(find.text('Pickup · Adenta'), findsWidgets);
       expect(find.text('Drop-off · Airport City'), findsWidgets);
       expect(find.byType(CircularProgressIndicator), findsNothing);
-      expect(find.text('Show boarding pass'), findsOneWidget);
+      expect(find.byTooltip('Show boarding pass'), findsOneWidget);
       // A second pull shares the running reservation read instead of restarting it.
       final count = f.requests.length;
       final second = tester
@@ -312,7 +312,7 @@ void main() {
       await refresh;
       expect(find.byKey(const ValueKey('home-journey-status')), findsOneWidget);
       expect(find.text('Pickup · Adenta'), findsWidgets);
-      expect(find.text('Show boarding pass'), findsOneWidget);
+      expect(find.byTooltip('Show boarding pass'), findsOneWidget);
       expect(
         find.text(
           'Showing your last ride update. Refresh to check for changes.',
@@ -358,7 +358,7 @@ void main() {
         await settle(tester);
         await refresh;
         expect(find.byKey(const ValueKey('home-journey-status')), findsNothing);
-        expect(find.text('Show boarding pass'), findsNothing);
+        expect(find.byTooltip('Show boarding pass'), findsNothing);
         expect(
           find.text(
             'Showing your last ride update. Refresh to check for changes.',
@@ -388,7 +388,7 @@ void main() {
       await settle(tester);
       await refresh;
       expect(find.byKey(const ValueKey('home-journey-status')), findsNothing);
-      expect(find.text('Show boarding pass'), findsNothing);
+      expect(find.byTooltip('Show boarding pass'), findsNothing);
       expect(find.text("Couldn't load your ride status"), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     },
@@ -601,8 +601,8 @@ void main() {
       return original(r);
     };
     await mountHome(tester, f);
-    await tester.ensureVisible(find.text('Show boarding pass'));
-    await tester.tap(find.text('Show boarding pass'));
+    await tester.ensureVisible(find.byTooltip('Show boarding pass'));
+    await tester.tap(find.byTooltip('Show boarding pass'));
     await settle(tester);
     expect(find.byType(BoardingQr), findsOneWidget);
     final count = f.requests.length;
@@ -675,7 +675,7 @@ void main() {
         delayed.complete();
         await settle(tester);
         expect(find.byKey(const ValueKey('home-journey-status')), findsNothing);
-        expect(find.text('Show boarding pass'), findsNothing);
+        expect(find.byTooltip('Show boarding pass'), findsNothing);
         expect(find.text("Couldn't load your ride status"), findsOneWidget);
         await tester.pumpWidget(const SizedBox());
       },

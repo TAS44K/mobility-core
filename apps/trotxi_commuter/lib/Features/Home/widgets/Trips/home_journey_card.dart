@@ -47,6 +47,11 @@ class HomeJourneyCard extends StatelessWidget {
     final stops = JourneyStops(
       pickup: detail?.pickupStop?.name ?? pickup,
       dropoff: detail?.dropoffStop?.name ?? dropoff,
+      pickupNote: !confirmed
+          ? null
+          : scheduled != null && detail?.pickupStop?.ordinal == 0
+          ? 'Report by ${DateFormat('h:mm a').format(scheduled.subtract(const Duration(minutes: 10)))}'
+          : 'Be ready 10 minutes early',
     );
     final titleStyle = AppTypography.title.copyWith(
       fontSize: 24,
@@ -265,7 +270,7 @@ class SeatReservedBadge extends StatelessWidget {
             ),
           ),
           Text(
-            'Reserved',
+            'Held',
             style: AppTypography.label.copyWith(
               fontSize: 12,
               fontWeight: FontWeight.w700,
@@ -377,7 +382,7 @@ class JourneyBoardingReminder extends StatelessWidget {
         const SizedBox(height: 3),
         Text(
           ready
-              ? 'Show your QR or code before entering.'
+              ? 'Code is valid for this trip only.'
               : approaching
               ? 'Your van is close. Keep your boarding pass ready.'
               : 'Be at your pickup point 10 minutes early.',
@@ -388,42 +393,43 @@ class JourneyBoardingReminder extends StatelessWidget {
         ),
       ],
     );
-    final button = FilledButton.icon(
-      onPressed: onBoardingPass,
-      icon: FigmaCommuterIcon(
-        CommuterIcon.boardingCode,
-        color: c.actionOnPrimary,
-      ),
-      label: const Text('Show boarding pass', style: TextStyle(fontSize: 11)),
-      style: FilledButton.styleFrom(
-        minimumSize: const Size(48, 48),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      ),
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(ready || approaching ? 18 : 36),
+      side: BorderSide(color: c.borderSubtle),
     );
     return Material(
       color: c.surfaceElevated,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
-        side: BorderSide(color: c.borderSubtle),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: LayoutBuilder(
-          builder: (context, constraints) =>
-              MediaQuery.textScalerOf(context).scale(12) > 18 ||
-                  constraints.maxWidth < 280
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [copy, const SizedBox(height: 10), button],
-                )
-              : Row(
-                  children: [
-                    Expanded(child: copy),
-                    const SizedBox(width: 10),
-                    SizedBox(width: 154, child: button),
-                  ],
+      shape: shape,
+      child: InkWell(
+        customBorder: shape,
+        onTap: onBoardingPass,
+        child: Tooltip(
+          message: 'Show boarding pass',
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 15,
+                  backgroundColor: c.backgroundSubtle,
+                  child: Icon(
+                    ready || approaching ? Icons.check : Icons.timer_outlined,
+                    size: 16,
+                    color: c.actionSecondary,
+                  ),
                 ),
+                const SizedBox(width: 10),
+                Expanded(child: copy),
+                if (!approaching) ...[
+                  const SizedBox(width: 8),
+                  FigmaCommuterIcon(
+                    CommuterIcon.boardingCode,
+                    color: c.actionSecondary,
+                  ),
+                ],
+              ],
+            ),
+          ),
         ),
       ),
     );

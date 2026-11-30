@@ -110,7 +110,9 @@ void main() {
   ) async {
     await init(tester);
     await pump(tester);
-    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    final navigator = tester.state<NavigatorState>(
+      find.byType(Navigator).first,
+    );
     navigator.push(
       MaterialPageRoute<void>(
         builder: (_) => const Scaffold(body: Text('Private pushed screen')),
@@ -138,7 +140,9 @@ void main() {
     (tester) async {
       await init(tester);
       await pump(tester);
-      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+      final navigator = tester.state<NavigatorState>(
+        find.byType(Navigator).first,
+      );
       navigator.push(
         MaterialPageRoute<void>(
           builder: (_) => const Scaffold(body: Text('Private pushed screen')),

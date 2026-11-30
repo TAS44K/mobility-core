@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -101,7 +102,9 @@ class _TripTrackingPageState extends State<TripTrackingPage>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final current = ModalRoute.of(context)?.isCurrent ?? true;
+    final current =
+        (ModalRoute.isCurrentOf(context) ?? true) &&
+        (CommuterShellScope.of(context)?.visible ?? true);
     if (current == _routeCurrent) return;
     _routeCurrent = current;
     _stop();
@@ -278,11 +281,11 @@ class _TripTrackingPageState extends State<TripTrackingPage>
       );
     }
     return Scaffold(
-      appBar: AppBar(title: const Text('Track your bus')),
+      appBar: CommuterDetailBar(title: const Text('Track your bus')),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 700),
+            constraints: const BoxConstraints(maxWidth: 1000),
             child: ListView(
               padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
               children: [
@@ -322,93 +325,111 @@ class _TripTrackingPageState extends State<TripTrackingPage>
                     ),
                   ),
                 if (snapshot != null) ...[
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(20),
-                    child: widget.mapBuilder(snapshot, style),
-                  ),
-                  const SizedBox(height: 20),
-                  AppSurface(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        AppStatusBadge(
-                          label: switch (snapshot.live.state) {
-                            wire.LiveTripStateEnum.notStarted =>
-                              'Trip has not started.',
-                            wire.LiveTripStateEnum.awaitingFix =>
-                              'Waiting for the driver’s first location update.',
-                            wire.LiveTripStateEnum.ended =>
-                              'Trip ended. No live bus location is shown.',
-                            _ =>
-                              snapshot.hasPosition
-                                  ? '${snapshot.fresh ? 'Live bus' : 'Last known bus position'} · ${snapshot.age!.inSeconds}s old'
-                                  : 'Bus location unavailable.',
-                          },
-                          color: snapshot.fresh
-                              ? colors.success
-                              : colors.warning,
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final map = ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: widget.mapBuilder(snapshot, style),
+                      );
+                      final details = AppSurface(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            AppStatusBadge(
+                              label: switch (snapshot.live.state) {
+                                wire.LiveTripStateEnum.notStarted =>
+                                  'Trip has not started.',
+                                wire.LiveTripStateEnum.awaitingFix =>
+                                  'Waiting for the driver’s first location update.',
+                                wire.LiveTripStateEnum.ended =>
+                                  'Trip ended. No live bus location is shown.',
+                                _ =>
+                                  snapshot.hasPosition
+                                      ? '${snapshot.fresh ? 'Live bus' : 'Last known bus position'} · ${snapshot.age!.inSeconds}s old'
+                                      : 'Bus location unavailable.',
+                              },
+                              color: snapshot.fresh
+                                  ? colors.success
+                                  : colors.warning,
+                            ),
+                            const SizedBox(height: 16),
+                            if (snapshot.pickupEta != null) ...[
+                              Text(
+                                '~${(snapshot.pickupEta!.durationSeconds / 60).ceil()} min',
+                                style: AppTypography.heading1.copyWith(
+                                  color: colors.textPrimary,
+                                ),
+                              ),
+                              Text(
+                                'Estimated arrival at your pickup',
+                                style: AppTypography.bodySmall.copyWith(
+                                  color: colors.textSecondary,
+                                ),
+                              ),
+                            ] else
+                              Text(
+                                'No current pickup prediction. This does not mean the bus has arrived.',
+                                style: AppTypography.bodySmall.copyWith(
+                                  color: colors.textSecondary,
+                                ),
+                              ),
+                            if (snapshot.age != null &&
+                                snapshot.age! >
+                                    const Duration(seconds: 120)) ...[
+                              const SizedBox(height: 8),
+                              Text(
+                                'Position is too old for an arrival prediction.',
+                                style: AppTypography.caption.copyWith(
+                                  color: colors.warning,
+                                ),
+                              ),
+                            ],
+                            if (snapshot.mapWarning != null) ...[
+                              const SizedBox(height: 12),
+                              Text(
+                                snapshot.mapWarning!,
+                                style: AppTypography.caption.copyWith(
+                                  color: colors.textSecondary,
+                                ),
+                              ),
+                            ],
+                            const SizedBox(height: 16),
+                            const Divider(height: 1),
+                            const SizedBox(height: 10),
+                            AppDetailRow(
+                              label:
+                                  snapshot.trip.direction ==
+                                      wire.TripDirectionEnum.outbound
+                                  ? 'Outbound departure'
+                                  : 'Return departure',
+                              value: DateFormat(
+                                'EEE, d MMM · h:mm a',
+                              ).format(snapshot.trip.scheduledAt.toUtc()),
+                            ),
+                            AppDetailRow(
+                              label: 'Your bus',
+                              value:
+                                  snapshot.trip.vehicleLabel ??
+                                  'Bus details unavailable',
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 16),
-                        if (snapshot.pickupEta != null) ...[
-                          Text(
-                            '~${(snapshot.pickupEta!.durationSeconds / 60).ceil()} min',
-                            style: AppTypography.heading1.copyWith(
-                              color: colors.textPrimary,
-                            ),
-                          ),
-                          Text(
-                            'Estimated arrival at your pickup',
-                            style: AppTypography.bodySmall.copyWith(
-                              color: colors.textSecondary,
-                            ),
-                          ),
-                        ] else
-                          Text(
-                            'No current pickup prediction. This does not mean the bus has arrived.',
-                            style: AppTypography.bodySmall.copyWith(
-                              color: colors.textSecondary,
-                            ),
-                          ),
-                        if (snapshot.age != null &&
-                            snapshot.age! > const Duration(seconds: 120)) ...[
-                          const SizedBox(height: 8),
-                          Text(
-                            'Position is too old for an arrival prediction.',
-                            style: AppTypography.caption.copyWith(
-                              color: colors.warning,
-                            ),
-                          ),
-                        ],
-                        if (snapshot.mapWarning != null) ...[
-                          const SizedBox(height: 12),
-                          Text(
-                            snapshot.mapWarning!,
-                            style: AppTypography.caption.copyWith(
-                              color: colors.textSecondary,
-                            ),
-                          ),
-                        ],
-                        const SizedBox(height: 16),
-                        const Divider(height: 1),
-                        const SizedBox(height: 10),
-                        AppDetailRow(
-                          label:
-                              snapshot.trip.direction ==
-                                  wire.TripDirectionEnum.outbound
-                              ? 'Outbound departure'
-                              : 'Return departure',
-                          value: DateFormat(
-                            'EEE, d MMM · h:mm a',
-                          ).format(snapshot.trip.scheduledAt.toUtc()),
-                        ),
-                        AppDetailRow(
-                          label: 'Your bus',
-                          value:
-                              snapshot.trip.vehicleLabel ??
-                              'Bus details unavailable',
-                        ),
-                      ],
-                    ),
+                      );
+                      if (constraints.maxWidth >= 700) {
+                        return Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(flex: 3, child: map),
+                            const SizedBox(width: 20),
+                            Expanded(flex: 2, child: details),
+                          ],
+                        );
+                      }
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [map, const SizedBox(height: 16), details],
+                      );
+                    },
                   ),
                   if (snapshot.etas.isNotEmpty) ...[
                     const SizedBox(height: 28),

@@ -325,7 +325,10 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
     }
   }
 
-  List<QuickAction> _quickActions(wire.ReservationDetail? detail) => [
+  List<QuickAction> _quickActions(
+    wire.ReservationDetail? detail, {
+    bool ready = false,
+  }) => [
     QuickAction(
       icon: Icons.info_outline,
       figmaIcon: CommuterIcon.info,
@@ -339,11 +342,26 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
               ),
             ),
     ),
-    QuickAction(
-      icon: Icons.phone_outlined,
-      label: 'Call driver',
-      onTap: () => _callDriver(detail),
-    ),
+    if (ready && detail != null)
+      QuickAction(
+        icon: Icons.qr_code,
+        figmaIcon: CommuterIcon.boardingCode,
+        label: 'Trip code',
+        onTap: () => _openRidePage(
+          PassTab(
+            client: widget.client,
+            initialReservationId: detail.reservation.id,
+            initialDetail: detail,
+          ),
+          refreshOnReturn: false,
+        ),
+      )
+    else
+      QuickAction(
+        icon: Icons.phone_outlined,
+        label: 'Call driver',
+        onTap: () => _callDriver(detail),
+      ),
     QuickAction(
       icon: Icons.share_outlined,
       label: 'Share trip',
@@ -533,6 +551,13 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                       ],
                     ),
                   const SizedBox(height: 16),
+                  if (_lastRide is RidePending) ...[
+                    HomePlanSummary(
+                      client: widget.client,
+                      onOpen: widget.onShowWallet,
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                   if (_lastRide is! RideCompleted &&
                       !_usesLiveJourney(_lastRide)) ...[
                     _buildQuickActionsRow(detail),
@@ -547,13 +572,15 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                           ? 'Next commute'
                           : 'Upcoming',
                     ),
-                  if (_lastRide is! RideCompleted &&
-                      !_usesLiveJourney(_lastRide)) ...[
-                    const SizedBox(height: 22),
+                  if (_lastRide is! RidePending &&
+                      !_usesLiveJourney(_lastRide) &&
+                      _lastRide is! RideCompleted &&
+                      _lastRide is! RideBoarded) ...[
                     HomePlanSummary(
                       client: widget.client,
                       onOpen: widget.onShowWallet,
                     ),
+                    const SizedBox(height: 16),
                   ],
                   const SizedBox(height: 12),
                   if (!_usesLiveJourney(_lastRide))
@@ -1010,7 +1037,11 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
       onAction: id == null
           ? _onShowBoardingPass
           : () => _openRidePage(
-              PassTab(client: widget.client, initialReservationId: id),
+              PassTab(
+                client: widget.client,
+                initialReservationId: id,
+                initialDetail: detail,
+              ),
               refreshOnReturn: false,
             ),
     );
@@ -1049,7 +1080,27 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
           const SizedBox(height: 20),
           LiveRideJourney(
             boarded: state is RideBoarded,
-            quickActions: _buildQuickActionsRow(detail),
+            quickActions: _buildQuickActionsRow(
+              detail,
+              ready: state is! RideBoarded && boardingReady(snapshot, detail),
+            ),
+            boardingCodeTile:
+                detail != null &&
+                    widget.isActive &&
+                    !_covered &&
+                    (ModalRoute.isCurrentOf(context) ?? true)
+                ? HomeBoardingCode(
+                    key: ValueKey((
+                      widget.client,
+                      widget.client.sessionGeneration,
+                      detail.reservation.id,
+                      tripId,
+                    )),
+                    client: widget.client,
+                    reservationId: detail.reservation.id,
+                    tripId: tripId,
+                  )
+                : null,
             detail: detail,
             snapshot: snapshot,
             map: map,
@@ -1070,6 +1121,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
               PassTab(
                 client: widget.client,
                 initialReservationId: detail?.reservation.id,
+                initialDetail: detail,
               ),
               refreshOnReturn: false,
             ),
@@ -1241,9 +1293,12 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
   // ---------------------------------------------------------------------
   // Quick Actions
   // ---------------------------------------------------------------------
-  Widget _buildQuickActionsRow(wire.ReservationDetail? detail) {
+  Widget _buildQuickActionsRow(
+    wire.ReservationDetail? detail, {
+    bool ready = false,
+  }) {
     final colors = context.appColors;
-    final actions = _quickActions(detail);
+    final actions = _quickActions(detail, ready: ready);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1301,7 +1356,13 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                 if (action.figmaIcon case final icon?)
                   FigmaCommuterIcon(icon, color: colors.iconDefault)
                 else
-                  Icon(action.icon, color: colors.iconDefault, size: 24),
+                  Icon(
+                    action.icon,
+                    color: action.icon == Icons.phone_outlined
+                        ? colors.actionSecondary
+                        : colors.iconDefault,
+                    size: 24,
+                  ),
                 const SizedBox(height: 8),
                 Text(
                   action.label,

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:trotxi_client/commuter_trip_tracking.dart';
 import 'package:trotxi_map/trotxi_map.dart';
 import 'package:trotxi_commuter/core/config/theme/app_colors.dart';
@@ -72,19 +73,14 @@ class _TripMapCanvasState extends State<TripMapCanvas> {
   int _revision = 0;
   int? _drawnRoute;
   Future<void> _draws = Future.value();
-  late final VehicleMarker _marker = VehicleMarker(
-    options: (point, fresh) => CircleOptions(
+  final _marker = VehicleMarker.symbol(
+    options: (point, fresh) => SymbolOptions(
       geometry: point,
-      circleColor: _mapHex(
-        fresh
-            ? context.appColors.actionPrimaryDefault
-            : context.appColors.textSecondary,
-      ),
-      circleRadius: 10,
-      circleStrokeColor: _mapHex(context.appColors.surfaceElevated),
-      circleStrokeWidth: 3,
+      iconImage: fresh ? 'trotxi-live-van' : 'trotxi-last-van',
+      iconSize: .6,
     ),
   );
+  bool _markerStyleReady = false;
 
   @override
   void initState() {
@@ -141,6 +137,24 @@ class _TripMapCanvasState extends State<TripMapCanvas> {
               controller == _controller;
           if (controller == null || !current()) return;
           final snapshot = widget.snapshot;
+          if (!_markerStyleReady) {
+            for (final name in ['trotxi-live-van', 'trotxi-last-van']) {
+              final bytes = await rootBundle.load('assets/$name.png');
+              if (!current()) return;
+              await controller.addImage(
+                name,
+                bytes.buffer.asUint8List(
+                  bytes.offsetInBytes,
+                  bytes.lengthInBytes,
+                ),
+              );
+              if (!current()) return;
+            }
+            await controller.setSymbolIconAllowOverlap(true);
+            if (!current()) return;
+            _markerStyleReady = true;
+            _marker.attach(controller);
+          }
           final signature = Object.hash(
             snapshot.trip.id,
             snapshot.geometry?.id,
@@ -199,7 +213,6 @@ class _TripMapCanvasState extends State<TripMapCanvas> {
               if (!current()) return;
             }
             _drawnRoute = signature;
-            _marker.attach(controller);
           }
           final position = snapshot.hasPosition ? snapshot.live.position : null;
           if (!_framed) {
@@ -274,6 +287,7 @@ class _TripMapCanvasState extends State<TripMapCanvas> {
             },
             onStyleReloaded: (controller) {
               _controller = controller;
+              _markerStyleReady = false;
               _ready = true;
               _drawnRoute = null;
               _draw();

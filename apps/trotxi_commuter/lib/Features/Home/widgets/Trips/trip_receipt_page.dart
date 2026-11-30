@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:trotxi_client/trotxi_client.dart' as wire;
@@ -93,7 +94,7 @@ class _TripReceiptPageState extends State<TripReceiptPage> {
     final detail = _detail;
     final receipt = detail?.receipt;
     return Scaffold(
-      appBar: AppBar(title: const Text('Trip receipt')),
+      appBar: CommuterDetailBar(title: const Text('Trip receipt')),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),

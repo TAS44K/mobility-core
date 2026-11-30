@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:trotxi_commuter/core/widgets/app_surfaces.dart';
@@ -116,7 +117,7 @@ class _PhoneVerificationPageState extends State<PhoneVerificationPage> {
     final verified = phone?.status.name == 'verified';
     final enteringCode = _challengeId != null;
     return Scaffold(
-      appBar: AppBar(
+      appBar: CommuterDetailBar(
         title: Text(enteringCode ? 'Verify your number' : 'Phone number'),
       ),
       body: SafeArea(

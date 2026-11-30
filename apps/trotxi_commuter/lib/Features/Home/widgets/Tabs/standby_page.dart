@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:flutter/material.dart';
 import 'package:trotxi_commuter/core/widgets/app_surfaces.dart';
 import 'package:intl/intl.dart';
@@ -706,7 +707,9 @@ class _StandbyPageState extends State<StandbyPage> {
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => Scaffold(
-                    appBar: AppBar(title: const Text('My subscription')),
+                    appBar: CommuterDetailBar(
+                      title: const Text('My subscription'),
+                    ),
                     body: WalletTab(client: widget.client),
                   ),
                 ),

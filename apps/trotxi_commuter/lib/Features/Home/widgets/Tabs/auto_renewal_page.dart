@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:flutter/material.dart';
 import 'package:trotxi_commuter/core/widgets/app_surfaces.dart';
 import 'package:intl/intl.dart';
@@ -207,7 +208,7 @@ class _AutoRenewalPageState extends State<AutoRenewalPage> {
         ? 'On'
         : 'Off';
     return Scaffold(
-      appBar: AppBar(title: const Text('Card auto-renewal')),
+      appBar: CommuterDetailBar(title: const Text('Card auto-renewal')),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 540),

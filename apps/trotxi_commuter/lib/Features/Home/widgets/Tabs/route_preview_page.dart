@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -107,7 +108,7 @@ class _RoutePreviewPageState extends State<RoutePreviewPage> {
       attribution: clean(tiles?.attribution) ?? TrotxiMapStyle.none.attribution,
     );
     return Scaffold(
-      appBar: AppBar(title: const Text('Route preview')),
+      appBar: CommuterDetailBar(title: const Text('Route preview')),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 700),
@@ -216,7 +217,7 @@ class _RouteChoicePreviewPageState extends State<RouteChoicePreviewPage> {
       attribution: clean(tiles?.attribution) ?? TrotxiMapStyle.none.attribution,
     );
     return Scaffold(
-      appBar: AppBar(title: const Text('Preview stops')),
+      appBar: CommuterDetailBar(title: const Text('Preview stops')),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 700),

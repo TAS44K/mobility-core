@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -12,10 +13,12 @@ class PassTab extends StatefulWidget {
     super.key,
     required this.client,
     this.initialReservationId,
+    this.initialDetail,
     this.now = DateTime.now,
   });
   final CommuterApi client;
   final String? initialReservationId;
+  final wire.ReservationDetail? initialDetail;
   final DateTime Function() now;
   @override
   State<PassTab> createState() => _PassTabState();
@@ -25,7 +28,8 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
   List<wire.Reservation> _seats = [];
   String? _selectedId, _passUrl, _boardingCode;
   DateTime? _expiresAt;
-  bool _loading = true, _foreground = true;
+  bool _loading = true, _foreground = true, _routeCurrent = true;
+  bool get _visible => _foreground && _routeCurrent;
   Object? _error;
   Timer? _refreshTimer, _tickTimer;
   Duration _remaining = Duration.zero;
@@ -48,22 +52,41 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final current =
+        (ModalRoute.isCurrentOf(context) ?? true) &&
+        (CommuterShellScope.of(context)?.visible ?? true);
+    if (current == _routeCurrent) return;
+    _routeCurrent = current;
+    _visibilityChanged();
+  }
+
+  @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    _foreground = state == AppLifecycleState.resumed;
-    _attempt++;
+    final foreground = state == AppLifecycleState.resumed;
+    if (foreground == _foreground) return;
+    _foreground = foreground;
+    _visibilityChanged();
+  }
+
+  void _visibilityChanged() {
+    final attempt = ++_attempt;
     _refreshTimer?.cancel();
     _tickTimer?.cancel();
-    if (_foreground) {
-      _loadSeats();
-    } else {
-      setState(() {
-        _passUrl = null;
-        _boardingCode = null;
+    setState(() {
+      _passUrl = null;
+      _boardingCode = null;
+    });
+    if (_visible) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _visible && attempt == _attempt) _loadSeats();
       });
     }
   }
 
   Future<void> _loadSeats() async {
+    if (!_visible) return;
     final attempt = ++_attempt;
     _refreshTimer?.cancel();
     _tickTimer?.cancel();
@@ -128,7 +151,8 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
 
   Future<void> _fetchPass() async {
     final id = _selectedId;
-    if (id == null || !_foreground) return;
+    if (id == null || !_visible) return;
+    final seat = _seats.where((s) => s.id == id).firstOrNull;
     final attempt = ++_attempt;
     _refreshTimer?.cancel();
     setState(() {
@@ -137,11 +161,14 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
     });
     try {
       final pass = await widget.client.issuePass(id);
-      if (!mounted ||
-          attempt != _attempt ||
-          id != _selectedId ||
-          !_foreground) {
+      if (!mounted || attempt != _attempt || id != _selectedId || !_visible) {
         return;
+      }
+      if (pass.tripId != seat?.tripId) {
+        throw const ApiException(
+          409,
+          'Your journey has changed. Refresh your reservations.',
+        );
       }
       if (!pass.expiresAt.isAfter(widget.now())) {
         throw const ApiException(
@@ -193,7 +220,7 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: context.appColors.backgroundDefault,
-    appBar: AppBar(title: const Text('Boarding pass')),
+    appBar: CommuterDetailBar(title: const Text('Boarding pass')),
     body: SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -206,7 +233,7 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
               ),
             ),
             const SizedBox(height: 16),
-            if (_seats.isNotEmpty)
+            if (_seats.length > 1 || _selectedId == null && _seats.isNotEmpty)
               DropdownButton<String>(
                 isExpanded: true,
                 value: _selectedId,
@@ -246,6 +273,17 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
                 boardingCode: _boardingCode,
                 expiresAt: _expiresAt,
                 remaining: _remaining,
+                detail:
+                    widget.initialDetail?.reservation.id == _selectedId &&
+                        _seats.any(
+                          (s) =>
+                              s.id == _selectedId &&
+                              s.tripId == widget.initialDetail?.trip?.id &&
+                              s.version ==
+                                  widget.initialDetail?.reservation.version,
+                        )
+                    ? widget.initialDetail
+                    : null,
                 allocationPending: _seats.any(
                   (seat) =>
                       seat.id == _selectedId &&
@@ -257,6 +295,17 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
               const CircularProgressIndicator()
             else if (_seats.isEmpty)
               const Text('Confirm a journey to see your boarding pass here.'),
+            if (_passUrl != null && Navigator.canPop(context))
+              Padding(
+                padding: const EdgeInsets.only(top: 20),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: () => Navigator.maybePop(context),
+                    child: const Text('Done'),
+                  ),
+                ),
+              ),
             TextButton(
               onPressed: _loadSeats,
               child: const Text('Refresh reservations'),
@@ -278,6 +327,7 @@ class _PassCard extends StatelessWidget {
     required this.expiresAt,
     required this.remaining,
     required this.allocationPending,
+    required this.detail,
     required this.onRetry,
   });
   final bool loading;
@@ -286,6 +336,7 @@ class _PassCard extends StatelessWidget {
   final DateTime? expiresAt;
   final Duration remaining;
   final bool allocationPending;
+  final wire.ReservationDetail? detail;
   final VoidCallback onRetry;
 
   @override
@@ -338,12 +389,26 @@ class _PassCard extends StatelessWidget {
             ),
           ] else ...[
             Text(
-              'YOUR BOARDING PASS',
+              detail?.pickupStop != null && detail?.dropoffStop != null
+                  ? '${detail!.pickupStop!.name} → ${detail!.dropoffStop!.name}'
+                  : detail?.route?.name ?? 'YOUR BOARDING PASS',
               style: AppTypography.caption.copyWith(
                 color: colors.textSecondary,
                 letterSpacing: 1,
               ),
             ),
+            const SizedBox(height: 12),
+            if (boardingCode != null) ...[
+              const SizedBox(height: 12),
+              _DailyPinCard(key: ValueKey(boardingCode), code: boardingCode!),
+            ],
+            if (!allocationPending)
+              Text(
+                'Seat held',
+                style: AppTypography.caption.copyWith(
+                  color: colors.actionSecondary,
+                ),
+              ),
             const SizedBox(height: 12),
             BoardingQr(data: passUrl!),
             if (allocationPending) ...[
@@ -356,10 +421,10 @@ class _PassCard extends StatelessWidget {
                 ),
               ),
             ],
-            if (boardingCode != null) ...[
-              const SizedBox(height: 12),
-              _DailyPinCard(key: ValueKey(boardingCode), code: boardingCode!),
-            ],
+            if (detail?.trip?.vehiclePlate case final plate?)
+              Text('Vehicle · $plate', style: AppTypography.label),
+            if (detail?.trip?.vehicleLabel case final label?)
+              Text(label, style: AppTypography.caption),
             const SizedBox(height: 12),
             Text(
               'Refreshes automatically',
@@ -467,6 +532,139 @@ class _DailyPinCardState extends State<_DailyPinCard> {
                   : Icons.visibility_outlined,
             ),
             tooltip: _visible ? 'Hide code' : 'Show code',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The rider explicitly reveals their own code. Tracking refreshes never issue
+/// credentials, and leaving the ready-to-board card discards the code.
+class HomeBoardingCode extends StatefulWidget {
+  const HomeBoardingCode({
+    super.key,
+    required this.client,
+    required this.reservationId,
+    required this.tripId,
+  });
+  final CommuterApi client;
+  final String reservationId, tripId;
+
+  @override
+  State<HomeBoardingCode> createState() => _HomeBoardingCodeState();
+}
+
+class _HomeBoardingCodeState extends State<HomeBoardingCode>
+    with WidgetsBindingObserver {
+  String? _code;
+  Timer? _expiry;
+  bool _loading = false, _failed = false;
+  int _attempt = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _expiry?.cancel();
+    super.dispose();
+  }
+
+  void _hide() {
+    _attempt++;
+    _expiry?.cancel();
+    setState(() {
+      _code = null;
+      _loading = false;
+      _failed = false;
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) _hide();
+  }
+
+  Future<void> _reveal() async {
+    final attempt = ++_attempt;
+    final session = widget.client.sessionGeneration;
+    setState(() {
+      _loading = true;
+      _failed = false;
+    });
+    try {
+      final pass = await widget.client.issuePass(widget.reservationId);
+      if (!mounted ||
+          attempt != _attempt ||
+          session != widget.client.sessionGeneration) {
+        return;
+      }
+      final remaining = pass.expiresAt.difference(DateTime.now());
+      if (remaining <= Duration.zero ||
+          pass.tripId != widget.tripId ||
+          pass.boardingCode.isEmpty) {
+        throw const FormatException();
+      }
+      setState(() {
+        _code = pass.boardingCode;
+        _loading = false;
+      });
+      _expiry = Timer(remaining, _hide);
+    } catch (_) {
+      if (!mounted ||
+          attempt != _attempt ||
+          session != widget.client.sessionGeneration) {
+        return;
+      }
+      setState(() {
+        _failed = true;
+        _loading = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton(
+      onPressed: _loading
+          ? null
+          : _code == null
+          ? _reveal
+          : _hide,
+      style: TextButton.styleFrom(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: Colors.white,
+        foregroundColor: AppSemanticColors.light.surfaceStrong,
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            _code ?? '••••',
+            style: AppTypography.title.copyWith(
+              color: AppSemanticColors.light.surfaceStrong,
+              fontSize: 28,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          Text(
+            _loading
+                ? 'Loading code…'
+                : _failed
+                ? 'Retry code'
+                : _code == null
+                ? 'Show code'
+                : 'Hide code',
+            style: AppTypography.caption.copyWith(
+              color: AppSemanticColors.light.actionSecondary,
+              fontSize: 11,
+            ),
           ),
         ],
       ),
