@@ -23,9 +23,6 @@ class CommuterRootHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final themeController = AppThemeControllerScope.maybeOf(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -53,26 +50,7 @@ class CommuterRootHeader extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-        CommuterHeaderAction(
-          tooltip: 'Open notifications',
-          onPressed: onNotifications,
-          child: Icon(
-            Icons.notifications_none_rounded,
-            size: 22,
-            color: colors.iconDefault,
-          ),
-        ),
-        if (themeController != null) ...[
-          const SizedBox(width: 8),
-          CommuterHeaderAction(
-            tooltip: isDark ? 'Switch to light mode' : 'Switch to dark mode',
-            onPressed: () =>
-                themeController.toggle(Theme.of(context).brightness),
-            child: FigmaCommuterIcon(
-              isDark ? CommuterIcon.sun : CommuterIcon.moon,
-            ),
-          ),
-        ],
+        ...commuterHeaderActions(context, onNotifications: onNotifications),
       ],
     );
   }
@@ -104,4 +82,88 @@ class CommuterHeaderAction extends StatelessWidget {
       icon: child,
     ),
   );
+}
+
+/// Shares signed-in navigation with detail screens, including screens opened
+/// from the dashboard search or a different tab.
+class CommuterShellScope extends InheritedWidget {
+  const CommuterShellScope({
+    super.key,
+    required this.onInbox,
+    required this.visible,
+    required super.child,
+  });
+  final VoidCallback onInbox;
+  final bool visible;
+
+  static CommuterShellScope? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<CommuterShellScope>();
+
+  @override
+  bool updateShouldNotify(CommuterShellScope oldWidget) =>
+      visible != oldWidget.visible || onInbox != oldWidget.onInbox;
+}
+
+List<Widget> commuterHeaderActions(
+  BuildContext context, {
+  VoidCallback? onNotifications,
+}) {
+  final colors = context.appColors;
+  final themeController = AppThemeControllerScope.maybeOf(context);
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+  return [
+    if (onNotifications != null)
+      CommuterHeaderAction(
+        tooltip: 'Open notifications',
+        onPressed: onNotifications,
+        child: Icon(
+          Icons.notifications_none_rounded,
+          size: 22,
+          color: colors.iconDefault,
+        ),
+      ),
+    if (themeController != null) ...[
+      const SizedBox(width: 8),
+      CommuterHeaderAction(
+        tooltip: isDark ? 'Switch to light mode' : 'Switch to dark mode',
+        onPressed: () => themeController.toggle(Theme.of(context).brightness),
+        child: FigmaCommuterIcon(isDark ? CommuterIcon.sun : CommuterIcon.moon),
+      ),
+    ],
+  ];
+}
+
+class CommuterDetailBar extends StatelessWidget implements PreferredSizeWidget {
+  const CommuterDetailBar({
+    super.key,
+    required this.title,
+    this.actions = const [],
+    this.showInbox = true,
+  });
+  final Widget title;
+  final List<Widget> actions;
+  final bool showInbox;
+  @override
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+
+  @override
+  Widget build(BuildContext context) {
+    final shell = CommuterShellScope.of(context);
+    return AppBar(
+      centerTitle: false,
+      title: DefaultTextStyle.merge(
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        child: title,
+      ),
+      actions: [
+        ...actions,
+        ...commuterHeaderActions(
+          context,
+          onNotifications: showInbox ? shell?.onInbox : null,
+        ),
+        const SizedBox(width: 8),
+      ],
+    );
+  }
 }

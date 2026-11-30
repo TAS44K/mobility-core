@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'dart:async';
 import '../Tabs/trip_tracking_page.dart'
     show
@@ -59,7 +60,9 @@ class _SharedTripPageState extends State<SharedTripPage>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final current = ModalRoute.of(context)?.isCurrent ?? true;
+    final current =
+        (ModalRoute.isCurrentOf(context) ?? true) &&
+        (CommuterShellScope.of(context)?.visible ?? true);
     if (current == _routeCurrent) return;
     _routeCurrent = current;
     _revision++;
@@ -205,7 +208,7 @@ class _SharedTripPageState extends State<SharedTripPage>
       _ => 'Shared journey unavailable',
     };
     return Scaffold(
-      appBar: AppBar(title: const Text('Shared journey')),
+      appBar: CommuterDetailBar(title: const Text('Shared journey')),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(

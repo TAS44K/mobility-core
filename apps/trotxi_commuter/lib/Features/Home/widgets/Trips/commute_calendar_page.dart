@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -141,7 +142,7 @@ class _CommuteCalendarPageState extends State<CommuteCalendarPage> {
         _rows.where((row) => row.travelDate.day == _selected).toList()
           ..sort((a, b) => a.direction.name.compareTo(b.direction.name));
     return Scaffold(
-      appBar: AppBar(title: const Text('Commute calendar')),
+      appBar: CommuterDetailBar(title: const Text('Commute calendar')),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
@@ -395,7 +396,7 @@ class _CommuteReportPageState extends State<CommuteReportPage> {
     final rows = reservations.toList()
       ..sort((a, b) => b.travelDate.compareTo(a.travelDate));
     return Scaffold(
-      appBar: AppBar(
+      appBar: CommuterDetailBar(
         title: Text('${DateFormat('MMMM').format(widget.month)} report'),
       ),
       body: Center(

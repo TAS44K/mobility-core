@@ -222,6 +222,14 @@ class HomeUpcoming extends ConsumerWidget {
     final pending =
         reservation?.status == wire.ReservationStatusEnum.pending &&
         reservation?.journeyConfirmed != true;
+    final held =
+        !cancelled &&
+        reservation?.status == wire.ReservationStatusEnum.reserved;
+    final confirmed =
+        held ||
+        (!cancelled &&
+            reservation?.status == wire.ReservationStatusEnum.pending &&
+            reservation?.journeyConfirmed == true);
     final subtitle = upcoming.isLoading && !hasValue
         ? 'Loading your upcoming trips…'
         : upcoming.hasError && !hasValue
@@ -338,18 +346,16 @@ class HomeUpcoming extends ConsumerWidget {
                             fontFamilyFallback: const ['Inter'],
                           ),
                         ),
-                        if (scheduled != null) ...[
-                          const SizedBox(height: 4),
-                          Text(
-                            'Departs ${DateFormat('h:mm a').format(scheduled)}',
-                            style: AppTypography.caption.copyWith(
-                              color: colors.textSecondary,
-                            ),
-                          ),
-                        ],
                         const SizedBox(height: 4),
                         Text(
-                          subtitle,
+                          [
+                            if (held)
+                              'Seat held'
+                            else if (!confirmed || scheduled == null)
+                              subtitle,
+                            if (scheduled != null)
+                              'Departs ${DateFormat('h:mm a').format(scheduled)}',
+                          ].join(' · '),
                           style: AppTypography.caption.copyWith(
                             color: cancelled
                                 ? colors.error
@@ -360,11 +366,24 @@ class HomeUpcoming extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Icon(
-                    upcoming.hasError
-                        ? Icons.refresh_rounded
-                        : Icons.chevron_right_rounded,
-                    size: 20,
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      if (confirmed)
+                        Text(
+                          'Confirmed',
+                          style: AppTypography.caption.copyWith(
+                            fontSize: 10,
+                            color: colors.actionSecondary,
+                          ),
+                        ),
+                      Icon(
+                        upcoming.hasError
+                            ? Icons.refresh_rounded
+                            : Icons.chevron_right_rounded,
+                        size: 20,
+                      ),
+                    ],
                   ),
                 ],
               ),

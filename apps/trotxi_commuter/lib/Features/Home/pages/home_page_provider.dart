@@ -121,16 +121,42 @@ class DioReservationRepository implements ReservationRepository {
   @override
   Future<ReservationDto?> fetchTodayReservation() async {
     // Service calendars are Africa/Accra (UTC), regardless of phone timezone.
-    final rows = await client.reservations(from: today, to: today);
-    final matching = rows
+    final day = today.toDateTime(utc: true);
+    final rows = await client.reservations(
+      from: day.subtract(const Duration(days: 1)).toDate(),
+      to: day.add(const Duration(days: 1)).toDate(),
+    );
+    final selectedDirection = direction == CommuteDirection.outbound
+        ? wire.ReservationDirectionEnum.outbound
+        : wire.ReservationDirectionEnum.return_;
+    final active = rows
         .where(
           (r) =>
-              r.travelDate == today &&
-              r.direction ==
-                  (direction == CommuteDirection.outbound
-                      ? wire.ReservationDirectionEnum.outbound
-                      : wire.ReservationDirectionEnum.return_),
+              r.tripId != null &&
+              r.tripStatus == wire.ReservationTripStatusEnum.active &&
+              (r.status == wire.ReservationStatusEnum.boarded ||
+                  r.status == wire.ReservationStatusEnum.reserved),
         )
+        .toList();
+    final boarded = active
+        .where((r) => r.status == wire.ReservationStatusEnum.boarded)
+        .toList();
+    if (boarded.length > 1) {
+      throw const ApiException(
+        502,
+        'More than one boarded active journey was returned.',
+      );
+    }
+    // The journey actually under way takes precedence over a direction tab or
+    // the calendar date, including a midnight crossing or accepted early start.
+    if (boarded.isNotEmpty) return boarded.single;
+    final selectedActive = active
+        .where((r) => r.direction == selectedDirection)
+        .toList();
+    if (selectedActive.length == 1) return selectedActive.single;
+    if (active.length == 1) return active.single;
+    final matching = rows
+        .where((r) => r.travelDate == today && r.direction == selectedDirection)
         .toList();
     if (matching.length > 1) {
       throw const ApiException(

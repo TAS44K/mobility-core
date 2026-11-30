@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:trotxi_commuter/core/widgets/app_surfaces.dart';
@@ -180,7 +181,7 @@ class _CheckoutPageState extends State<CheckoutPage>
     final unresolved = checkout?.purchases.any(purchaseUnresolved) ?? false;
     final saved = checkout?.intent;
     return Scaffold(
-      appBar: AppBar(title: const Text('Payments')),
+      appBar: CommuterDetailBar(title: const Text('Payments')),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(

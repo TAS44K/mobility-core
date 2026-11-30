@@ -273,9 +273,11 @@ Future<void> mountParity(
   tester.view.physicalSize = size;
   addTearDown(tester.view.reset);
   if (fonts) {
-    await (FontLoader(
-      'Poppins',
-    )..addFont(rootBundle.load('assets/fonts/Poppins-Regular.ttf'))).load();
+    final poppins = FontLoader('Poppins');
+    for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+      poppins.addFont(rootBundle.load('assets/fonts/Poppins-$weight.ttf'));
+    }
+    await poppins.load();
     await (FontLoader(
       'Inter',
     )..addFont(rootBundle.load('assets/fonts/Inter.ttf'))).load();
@@ -323,6 +325,46 @@ Future<void> mountParity(
 }
 
 void main() {
+  testWidgets(
+    'next-day boarding shows the in-trip map rather than a later confirmation',
+    (tester) async {
+      final f = parityFixture('in-trip');
+      addTearDown(f.api.dispose);
+      final original = f.reply;
+      final seat = {...paritySeat('in-trip'), 'travelDate': '2026-11-29'};
+      final trip = {
+        ...parityTrip('in-trip'),
+        'serviceDate': '2026-11-29',
+        'scheduledAt': '2026-11-29T06:30:00Z',
+      };
+      f.reply = (request) {
+        if (request.path == '/v1/me/reservations') {
+          return jsonResponse(page([seat]));
+        }
+        if (request.path == '/v1/me/reservations/seat') {
+          return jsonResponse({
+            'data': {
+              ...parityDetail('in-trip'),
+              'reservation': seat,
+              'trip': trip,
+            },
+          });
+        }
+        if (request.path == '/v1/trips/trip/live') {
+          return jsonResponse({
+            'data': {...parityLive('in-trip'), 'trip': trip},
+          });
+        }
+        return original(request);
+      };
+      await mountParity(tester, f);
+      expect(find.text('Trip in progress'), findsOneWidget);
+      expect(find.byKey(const ValueKey('live-map-test')), findsOneWidget);
+      expect(find.byTooltip('Show boarding pass'), findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
   test(
     'countdown preserves the scheduled instant across timezones and never implies arrival',
     () {
@@ -543,7 +585,10 @@ void main() {
               150,
               scrollable: find.byType(Scrollable).first,
             );
-            expect(find.text('Call driver'), findsOneWidget);
+            expect(
+              find.text(phase == 'ready' ? 'Trip code' : 'Call driver'),
+              findsOneWidget,
+            );
             expect(find.text('Share trip'), findsOneWidget);
           }
           await tester.drag(
@@ -557,6 +602,28 @@ void main() {
       }
     }
   }
+  testWidgets(
+    'ready card reveals the journey code on demand and clears it in the background',
+    (tester) async {
+      final f = parityFixture('ready');
+      addTearDown(f.api.dispose);
+      await mountParity(tester, f);
+      expect(f.requests.where((r) => r.path.endsWith('/pass')), isEmpty);
+      await tester.ensureVisible(find.text('Show code'));
+      await tester.tap(find.text('Show code'));
+      await tester.pumpAndSettle();
+      expect(find.text('B7K9'), findsOneWidget);
+      expect(f.requests.where((r) => r.path.endsWith('/pass')), hasLength(1));
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await tester.pump();
+      expect(find.text('B7K9'), findsNothing);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(f.requests.where((r) => r.path.endsWith('/pass')), hasLength(1));
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
   for (final phase in ['confirmed', 'unassigned']) {
     testWidgets(
       '$phase future journey keeps its pass available without polling or automatic pass reads',
@@ -578,18 +645,25 @@ void main() {
         await tester.pumpAndSettle();
         expect(f.requests, hasLength(count));
         await tester.scrollUntilVisible(
-          find.text('Show boarding pass'),
+          find.byTooltip('Show boarding pass'),
           160,
           scrollable: find.byType(Scrollable).first,
         );
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Show boarding pass'));
+        await tester.tap(find.byTooltip('Show boarding pass'));
         await tester.pumpAndSettle();
         expect(find.byType(PassTab), findsOneWidget);
         expect(
           f.requests.where((r) => r.path == '/v1/me/reservations/seat/pass'),
           hasLength(1),
         );
+        final tripsTab = find.byKey(const ValueKey('dock-trips')).hitTestable();
+        expect(tripsTab, findsOneWidget);
+        await tester.tap(tripsTab);
+        await tester.pumpAndSettle();
+        expect(find.byType(PassTab), findsNothing);
+        expect(find.text('History'), findsOneWidget);
+        expect(f.requests.where((r) => r.path.endsWith('/pass')), hasLength(1));
         await tester.pumpWidget(const SizedBox());
       },
     );
@@ -610,6 +684,21 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(TripDetailsPage), findsOneWidget);
       expect(f.requests.where((r) => r.path.endsWith('/pass')), isEmpty);
+      final change = find.text('Request a commute change');
+      await tester.scrollUntilVisible(
+        change,
+        180,
+        scrollable: find
+            .descendant(
+              of: find.byType(TripDetailsPage),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.tap(change);
+      await tester.pumpAndSettle();
+      expect(find.text('My commute'), findsOneWidget);
+      expect(f.requests.where((r) => r.method == 'POST'), isEmpty);
       await tester.pumpWidget(const SizedBox());
     },
   );
@@ -673,7 +762,7 @@ void main() {
     final f = parityFixture('confirmed');
     addTearDown(f.api.dispose);
     await mountParity(tester, f);
-    expect(find.text('Show boarding pass'), findsOneWidget);
+    expect(find.byTooltip('Show boarding pass'), findsOneWidget);
     final original = f.reply;
     final gate = Completer<void>();
     f.reply = (r) => r.path == '/v1/me/reservations'
@@ -684,7 +773,7 @@ void main() {
         .onRefresh();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
-    final retainedPass = find.text('Show boarding pass').evaluate().length;
+    final retainedPass = find.byTooltip('Show boarding pass').evaluate().length;
     final wrongPrompt = find.text('Request seat').evaluate().length;
     gate.complete();
     await tester.pumpAndSettle();

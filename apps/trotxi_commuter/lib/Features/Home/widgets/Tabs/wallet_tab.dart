@@ -658,7 +658,7 @@ class _PlanDetailsPage extends StatelessWidget {
     final commute = membership.commute;
     return Scaffold(
       backgroundColor: colors.backgroundDefault,
-      appBar: AppBar(title: const Text('Plan details')),
+      appBar: CommuterDetailBar(title: const Text('Plan details')),
       body: SafeArea(
         top: false,
         child: ListView(

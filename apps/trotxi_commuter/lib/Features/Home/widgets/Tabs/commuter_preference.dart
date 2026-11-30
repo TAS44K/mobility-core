@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:flutter/material.dart';
 import 'package:trotxi_commuter/core/widgets/app_surfaces.dart';
 import 'package:intl/intl.dart';
@@ -189,7 +190,7 @@ class _CommutePreferencesPageState extends State<CommutePreferencesPage> {
 
     return Scaffold(
       backgroundColor: colors.backgroundDefault,
-      appBar: AppBar(title: const Text('My commute')),
+      appBar: CommuterDetailBar(title: const Text('My commute')),
       body: SafeArea(
         child: Align(
           alignment: Alignment.topCenter,

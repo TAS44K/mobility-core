@@ -1,3 +1,5 @@
+import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
+import 'package:trotxi_commuter/Features/Home/widgets/Tabs/notifications_inbox_page.dart';
 import 'package:dio/dio.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/trip_tracking_page.dart';
 import 'package:flutter/material.dart';
@@ -68,21 +70,26 @@ class HomePage extends StatefulWidget {
     super.key,
     required this.client,
     this.mapBuilder = buildTripMap,
+    this.onNavigationReady,
     this.now = DateTime.now,
   });
   final CommuterApi client;
   final TripMapBuilder mapBuilder;
+  final VoidCallback? onNavigationReady;
   final DateTime Function() now;
 
   @override
-  State<HomePage> createState() => _HomePageState();
+  State<HomePage> createState() => HomePageState();
 }
 
-class _HomePageState extends State<HomePage> {
+class HomePageState extends State<HomePage> {
   // Pages are indexed in the same order as CommuterDestination.values:
   // 0 = home, 1 = trips, 2 = wallet, 3 = profile.
   CommuterDestination _selected = CommuterDestination.home;
 
+  final _journeys = GlobalKey<NavigatorState>();
+  final _routes = _CommuterRoutes();
+  bool get navigationReady => _journeys.currentState != null;
   Account? _userData;
   bool _loadingUser = true;
   TrotxiException? _activeError;
@@ -118,6 +125,9 @@ class _HomePageState extends State<HomePage> {
         _userData = account;
         _loadingUser = false;
       });
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.onNavigationReady?.call();
+      });
     } catch (e) {
       if (!mounted) return;
       final parsedError = _parseError(e);
@@ -146,25 +156,40 @@ class _HomePageState extends State<HomePage> {
   }
 
   void _goToDestination(CommuterDestination destination) {
+    if (!_routes.canNavigate) return;
+    _journeys.currentState?.popUntil(
+      (route) =>
+          route.isFirst || route.popDisposition == RoutePopDisposition.doNotPop,
+    );
+    if (_journeys.currentState?.canPop() == true) return;
     setState(() => _selected = destination);
   }
 
   /// Pass is no longer a persistent bottom-nav tab (CommuterDestination has
   /// no slot for it), so it's opened as a pushed screen instead.
+  Future<void> showInbox() async {
+    if (!_routes.canNavigate) return;
+    await _journeys.currentState?.push(
+      MaterialPageRoute<void>(
+        builder: (_) => NotificationsInboxPage(client: widget.client),
+      ),
+    );
+  }
+
   void _showBoardingPass() {
-    Navigator.of(context).push(
+    _journeys.currentState?.push(
       MaterialPageRoute(builder: (context) => PassTab(client: widget.client)),
     );
   }
 
   void _showRoutes() {
-    Navigator.of(context).push(
+    _journeys.currentState?.push(
       MaterialPageRoute(builder: (_) => RoutesPage(client: widget.client)),
     );
   }
 
   void _showSupport() {
-    Navigator.of(context).push(
+    _journeys.currentState?.push(
       MaterialPageRoute(builder: (_) => HelpSupportPage(client: widget.client)),
     );
   }
@@ -318,7 +343,9 @@ class _HomePageState extends State<HomePage> {
         client: widget.client,
         mapBuilder: widget.mapBuilder,
         now: widget.now,
-        isActive: _selected == CommuterDestination.home,
+        isActive:
+            _selected == CommuterDestination.home &&
+            (ModalRoute.isCurrentOf(context) ?? true),
         userData: userData,
         onShowBoardingPass: _showBoardingPass,
         onShowTrips: () => _goToDestination(CommuterDestination.trips),
@@ -326,31 +353,73 @@ class _HomePageState extends State<HomePage> {
         onShowWallet: () => _goToDestination(CommuterDestination.wallet),
         onShowSupport: _showSupport,
       ),
-      ReservationTripsTab(client: widget.client),
+      ReservationTripsTab(
+        client: widget.client,
+        isActive:
+            _selected == CommuterDestination.trips &&
+            (ModalRoute.isCurrentOf(context) ?? true),
+        mapBuilder: widget.mapBuilder,
+      ),
       WalletTab(client: widget.client),
       ProfileTab(client: widget.client),
     ];
 
-    return Scaffold(
-      // Every persistent destination owns the same Figma root header. Keeping
-      // it inside each scroll view prevents the old logo bar from doubling the
-      // page title and keeps the bell/theme actions aligned across tabs.
-      // None of the 4 tabs hosts a TextField directly (edits happen in
-      // pushed pages/dialogs, which have their own Scaffolds), so this
-      // Scaffold never needs to shrink for the keyboard — and a stuck/
-      // phantom bottom inset (seen on some OEM ROMs after a dialog's
-      // keyboard closes) must not squash the dock up the screen either.
-      resizeToAvoidBottomInset: false,
-      body: LazyIndexedStack(index: _selected.index, children: pages),
-      bottomNavigationBar: CommuterNavigation(
-        selected: _selected,
-        onDestinationSelected: _goToDestination,
-        onSearch: () => showCommuterSearch(
-          context,
-          client: widget.client,
-          onDestination: _goToDestination,
+    return CommuterShellScope(
+      visible: ModalRoute.isCurrentOf(context) ?? true,
+      onInbox: showInbox,
+      child: Scaffold(
+        // Every persistent destination owns the same Figma root header. Keeping
+        // it inside each scroll view prevents the old logo bar from doubling the
+        // page title and keeps the bell/theme actions aligned across tabs.
+        // None of the 4 tabs hosts a TextField directly (edits happen in
+        // pushed pages/dialogs, which have their own Scaffolds), so this
+        // Scaffold never needs to shrink for the keyboard — and a stuck/
+        // phantom bottom inset (seen on some OEM ROMs after a dialog's
+        // keyboard closes) must not squash the dock up the screen either.
+        resizeToAvoidBottomInset: false,
+        body: NavigatorPopHandler<Object?>(
+          onPopWithResult: (result) => _journeys.currentState?.maybePop(result),
+          child: Navigator(
+            key: _journeys,
+            observers: [_routes],
+            pages: [
+              MaterialPage<void>(
+                key: const ValueKey('commuter-tabs'),
+                child: LazyIndexedStack(
+                  index: _selected.index,
+                  children: pages,
+                ),
+              ),
+            ],
+            onDidRemovePage: (_) {},
+          ),
+        ),
+        bottomNavigationBar: CommuterNavigation(
+          selected: _selected,
+          onDestinationSelected: _goToDestination,
+          onSearch: () {
+            if (!_routes.canNavigate) return;
+            showCommuterSearch(
+              _journeys.currentState!.overlay!.context,
+              client: widget.client,
+              onDestination: _goToDestination,
+            );
+          },
         ),
       ),
     );
   }
+}
+
+class _CommuterRoutes extends NavigatorObserver {
+  Route<dynamic>? _top;
+  bool get canNavigate =>
+      _top != null &&
+      _top is! PopupRoute &&
+      _top!.popDisposition != RoutePopDisposition.doNotPop;
+  @override
+  void didChangeTop(
+    Route<dynamic> topRoute,
+    Route<dynamic>? previousTopRoute,
+  ) => _top = topRoute;
 }

@@ -23,6 +23,7 @@ class TrotxiMapView extends StatefulWidget {
     this.onMapIdle,
     this.interactive = true,
     this.showAttribution = true,
+    this.attributionButtonPosition = AttributionButtonPosition.topLeft,
   });
 
   final TrotxiMapStyle style;
@@ -50,6 +51,9 @@ class TrotxiMapView extends StatefulWidget {
   final bool interactive;
 
   final bool showAttribution;
+
+  /// Keep the native credits control clear of screen-specific map overlays.
+  final AttributionButtonPosition attributionButtonPosition;
 
   @override
   State<TrotxiMapView> createState() => _TrotxiMapViewState();
@@ -91,7 +95,7 @@ class _TrotxiMapViewState extends State<TrotxiMapView> {
           // nothing else claims. ODbL wants the credit VISIBLE, which is what
           // MapAttribution below is for; a tappable (i) alone is weaker
           // compliance, so the two are complementary rather than redundant.
-          attributionButtonPosition: AttributionButtonPosition.topLeft,
+          attributionButtonPosition: widget.attributionButtonPosition,
           attributionButtonMargins: const Point(8, 8),
           myLocationEnabled: false,
           compassEnabled: false,

@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:flutter/material.dart';
 import 'package:trotxi_commuter/core/widgets/app_surfaces.dart';
 import 'email_security_page.dart';
@@ -147,7 +148,7 @@ class _ProfileSecurityPageState extends State<ProfileSecurityPage> {
 
     return Scaffold(
       backgroundColor: colors.backgroundDefault,
-      appBar: AppBar(title: const Text('Security & sign-in')),
+      appBar: CommuterDetailBar(title: const Text('Security & sign-in')),
       body: SafeArea(
         child: Align(
           alignment: Alignment.topCenter,
@@ -331,7 +332,7 @@ class _SessionsListPageState extends State<_SessionsListPage> {
     final colors = context.appColors;
     return Scaffold(
       backgroundColor: colors.backgroundDefault,
-      appBar: AppBar(title: const Text('Signed-in devices')),
+      appBar: CommuterDetailBar(title: const Text('Signed-in devices')),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(

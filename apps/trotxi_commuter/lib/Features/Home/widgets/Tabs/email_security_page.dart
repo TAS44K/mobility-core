@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:flutter/material.dart';
 import 'package:trotxi_commuter/core/api/commuter_api.dart';
 import 'package:trotxi_commuter/core/auth/password_policy.dart';
@@ -155,7 +156,7 @@ class _EmailSecurityPageState extends State<EmailSecurityPage>
         widget.section != EmailSecuritySection.email || !_enabled;
     return Scaffold(
       backgroundColor: colors.backgroundDefault,
-      appBar: AppBar(
+      appBar: CommuterDetailBar(
         title: Text(switch (widget.section) {
           EmailSecuritySection.email => 'Recovery email',
           EmailSecuritySection.password => 'Change password',

@@ -78,16 +78,29 @@ class VehicleMotion {
   }
 }
 
-/// Owns one MapLibre circle. Route and stop annotations belong to the screen.
+/// Animates a single vehicle annotation between reported positions.
 class VehicleMarker {
-  VehicleMarker({required this.options, DateTime Function()? now})
-    : _now = now ?? DateTime.now;
+  VehicleMarker({
+    required CircleOptions Function(LatLng, bool) options,
+    DateTime Function()? now,
+  }) : _circleOptions = options,
+       _symbolOptions = null,
+       _now = now ?? DateTime.now;
 
-  final CircleOptions Function(LatLng, bool fresh) options;
+  VehicleMarker.symbol({
+    required SymbolOptions Function(LatLng, bool) options,
+    DateTime Function()? now,
+  }) : _symbolOptions = options,
+       _circleOptions = null,
+       _now = now ?? DateTime.now;
+
+  final CircleOptions Function(LatLng, bool fresh)? _circleOptions;
+  final SymbolOptions Function(LatLng, bool fresh)? _symbolOptions;
   final DateTime Function() _now;
   final VehicleMotion motion = VehicleMotion();
   MapLibreMapController? _controller;
   Circle? _circle;
+  Symbol? _symbol;
   Timer? _timer;
   bool _busy = false, _disposed = false, _pending = false;
   bool _fresh = false;
@@ -98,6 +111,7 @@ class VehicleMarker {
     _epoch++;
     _controller = controller;
     _circle = null;
+    _symbol = null;
     _schedule();
   }
 
@@ -142,15 +156,31 @@ class VehicleMarker {
     try {
       if (controller == null) return;
       final position = motion.at(_now());
-      if (position == null) {
+      if (_symbolOptions case final options?) {
+        final symbol = _symbol;
+        if (position == null) {
+          _symbol = null;
+          if (symbol != null) await controller.removeSymbol(symbol);
+        } else if (symbol != null) {
+          await controller.updateSymbol(symbol, options(position, _fresh));
+        } else {
+          final added = await controller.addSymbol(options(position, _fresh));
+          if (!_disposed && epoch == _epoch) _symbol = added;
+        }
+      } else if (position == null) {
         final circle = _circle;
         _circle = null;
         if (circle != null) await controller.removeCircle(circle);
       } else if (_circle == null) {
-        final circle = await controller.addCircle(options(position, _fresh));
+        final circle = await controller.addCircle(
+          _circleOptions!(position, _fresh),
+        );
         if (!_disposed && epoch == _epoch) _circle = circle;
       } else {
-        await controller.updateCircle(_circle!, options(position, _fresh));
+        await controller.updateCircle(
+          _circle!,
+          _circleOptions!(position, _fresh),
+        );
       }
     } catch (_) {
       // A native map can disappear during style change or navigation. The next
@@ -169,6 +199,7 @@ class VehicleMarker {
     _timer?.cancel();
     _controller = null;
     _circle = null;
+    _symbol = null;
     motion.clear();
   }
 }

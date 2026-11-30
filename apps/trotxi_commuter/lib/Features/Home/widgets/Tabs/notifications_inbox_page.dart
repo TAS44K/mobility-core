@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../Trips/trip_sharing_page.dart';
@@ -158,7 +159,7 @@ class _NotificationsInboxPageState extends State<NotificationsInboxPage> {
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => Scaffold(
-            appBar: AppBar(title: const Text('Wallet')),
+            appBar: CommuterDetailBar(title: const Text('Wallet')),
             body: WalletTab(client: widget.client),
           ),
         ),
@@ -195,7 +196,8 @@ class _NotificationsInboxPageState extends State<NotificationsInboxPage> {
     final colors = context.appColors;
     return Scaffold(
       backgroundColor: colors.backgroundDefault,
-      appBar: AppBar(
+      appBar: CommuterDetailBar(
+        showInbox: false,
         title: const Text(
           'Notifications',
           maxLines: 1,

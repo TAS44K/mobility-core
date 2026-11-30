@@ -1,9 +1,32 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:maplibre_gl/maplibre_gl.dart' as native show Symbol;
 import 'package:trotxi_map/trotxi_map.dart';
 
 class FakeMap implements MapLibreMapController {
   int adds = 0, updates = 0, removes = 0;
   CircleOptions? last;
+  SymbolOptions? lastSymbol;
+  @override
+  Future<native.Symbol> addSymbol(
+    SymbolOptions options, [
+    Map<String, dynamic>? data,
+  ]) async {
+    adds++;
+    lastSymbol = options;
+    return native.Symbol('van', options, data);
+  }
+
+  @override
+  Future<void> updateSymbol(native.Symbol symbol, SymbolOptions changes) async {
+    updates++;
+    lastSymbol = changes;
+  }
+
+  @override
+  Future<void> removeSymbol(native.Symbol symbol) async {
+    removes++;
+  }
+
   @override
   Future<Circle> addCircle(
     CircleOptions options, [
@@ -88,6 +111,30 @@ void main() {
         fresh: true,
       );
       expect(motion.moving, false);
+    },
+  );
+
+  testWidgets(
+    'van icon follows the reported position, changes on stale data and clears at trip end',
+    (tester) async {
+      final map = FakeMap();
+      final marker = VehicleMarker.symbol(
+        options: (point, fresh) =>
+            SymbolOptions(geometry: point, iconImage: fresh ? 'live' : 'last'),
+      );
+      marker.attach(map);
+      marker.accept(depot, first, fresh: true);
+      await tester.pump();
+      expect(map.lastSymbol?.geometry, depot);
+      expect(map.lastSymbol?.iconImage, 'live');
+      marker.accept(depot, first, fresh: false);
+      await tester.pump();
+      expect(map.lastSymbol?.iconImage, 'last');
+      expect(map.adds, 1);
+      marker.clear();
+      await tester.pump();
+      expect(map.removes, 1);
+      marker.dispose();
     },
   );
 

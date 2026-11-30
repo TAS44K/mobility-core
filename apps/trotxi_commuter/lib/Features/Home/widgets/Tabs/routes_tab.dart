@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:trotxi_client/trotxi_client.dart' as wire;
@@ -18,7 +19,7 @@ class RoutesPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Departures')),
+    appBar: CommuterDetailBar(title: const Text('Departures')),
     body: RoutesTab(client: client, routeId: routeId),
   );
 }

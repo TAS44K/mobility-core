@@ -104,12 +104,12 @@ void main() {
         ),
       );
       await open(tester, journey(false), dark: true, width: 320, scale: 2);
-      await tester.ensureVisible(find.text('Show boarding pass'));
-      await tester.tap(find.text('Show boarding pass'));
+      await tester.ensureVisible(find.byTooltip('Show boarding pass'));
+      await tester.tap(find.byTooltip('Show boarding pass'));
       expect(opened, 1);
       expect(tester.takeException(), isNull);
       await open(tester, journey(true));
-      expect(find.text('Show boarding pass'), findsNothing);
+      expect(find.byTooltip('Show boarding pass'), findsNothing);
     },
   );
 

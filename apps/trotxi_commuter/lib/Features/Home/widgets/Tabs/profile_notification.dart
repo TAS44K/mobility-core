@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:flutter/material.dart';
 import 'package:trotxi_commuter/core/api/commuter_api.dart';
 import 'package:trotxi_commuter/core/config/theme/app_colors.dart';
@@ -111,10 +112,7 @@ class _ProfileNotificationsPageState extends State<ProfileNotificationsPage> {
     final push = CommuterNotificationsScope.maybeOf(context);
     return Scaffold(
       backgroundColor: colors.backgroundDefault,
-      appBar: AppBar(
-        title: const Text('Notifications'),
-        backgroundColor: colors.backgroundDefault,
-      ),
+      appBar: CommuterDetailBar(title: const Text('Notifications')),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),

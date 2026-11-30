@@ -100,8 +100,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Show boarding pass'));
-      await tester.tap(find.text('Show boarding pass'));
+      await tester.ensureVisible(find.byTooltip('Show boarding pass'));
+      await tester.tap(find.byTooltip('Show boarding pass'));
       await tester.pumpAndSettle();
       expect(find.byType(BoardingQr), findsOneWidget);
       expect(

@@ -9,6 +9,7 @@ import 'package:trotxi_commuter/core/config/theme/app_colors.dart';
 import 'package:trotxi_commuter/core/config/theme/app_typography.dart';
 import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'notifications_inbox_page.dart';
+import 'trip_tracking_page.dart';
 import '../Trips/commute_calendar_page.dart';
 
 enum _TripsSegment { upcoming, history }
@@ -19,13 +20,48 @@ String _formatWeekdayDay(DateTime date) =>
 String _formatMonthAbbrev(DateTime date) =>
     DateFormat('MMM').format(date).toUpperCase();
 
+enum _HistoryFilter {
+  all('All trips'),
+  completed('Completed'),
+  missed('Missed'),
+  cancelled('Cancelled'),
+  unseated('Unseated');
+
+  const _HistoryFilter(this.label);
+  final String label;
+
+  bool includes(Reservation seat) {
+    final outcome = tripOutcomeOf(
+      seat.status,
+      tripStatus: seat.tripStatus?.name,
+      journeyConfirmed: seat.journeyConfirmed == true,
+    );
+    return switch (this) {
+      _HistoryFilter.all => true,
+      _HistoryFilter.completed => outcome == TripOutcome.completed,
+      _HistoryFilter.missed => outcome == TripOutcome.missed,
+      _HistoryFilter.cancelled =>
+        outcome == TripOutcome.declined ||
+            outcome == TripOutcome.operatorCancelled,
+      _HistoryFilter.unseated => outcome == TripOutcome.unseated,
+    };
+  }
+}
+
 /// The rider's own upcoming and last 30 days of trips. Each row is deliberately light — the list
 /// endpoint only carries identifiers — and opens [TripDetailsPage], which
 /// calls `GET /v1/me/reservations/{id}` for the route name, schedule and
 /// stop names the list omits.
 class ReservationTripsTab extends StatefulWidget {
-  const ReservationTripsTab({super.key, required this.client});
+  const ReservationTripsTab({
+    super.key,
+    required this.client,
+    this.isActive = true,
+    this.mapBuilder = buildTripMap,
+  });
   final CommuterApi client;
+  final bool isActive;
+  final TripMapBuilder mapBuilder;
 
   @override
   State<ReservationTripsTab> createState() => _ReservationTripsTabState();
@@ -33,6 +69,8 @@ class ReservationTripsTab extends StatefulWidget {
 
 class _ReservationTripsTabState extends State<ReservationTripsTab> {
   _TripsSegment _segment = _TripsSegment.upcoming;
+
+  _HistoryFilter _historyFilter = _HistoryFilter.all;
 
   bool _loading = true;
   Object? _error;
@@ -412,6 +450,85 @@ class _ReservationTripsTabState extends State<ReservationTripsTab> {
       _buildSectionTitle(context, 'Next trip'),
       const SizedBox(height: 12),
       _buildHeroCard(context, next),
+      if (widget.isActive &&
+          next.tripId != null &&
+          next.tripStatus == ReservationTripStatusEnum.active &&
+          (next.status == ReservationStatusEnum.reserved ||
+              next.status == ReservationStatusEnum.boarded)) ...[
+        const SizedBox(height: 14),
+        TripTrackingPage(
+          key: ValueKey(next.tripId),
+          client: widget.client,
+          tripId: next.tripId!,
+          mapBuilder: widget.mapBuilder,
+          contentBuilder: (snapshot, map, error, loading) {
+            final eta =
+                snapshot?.fresh == true &&
+                    next.status != ReservationStatusEnum.boarded
+                ? snapshot?.pickupEta
+                : null;
+            return ClipRRect(
+              borderRadius: BorderRadius.circular(18),
+              child: Container(
+                color: context.appColors.surfaceElevated,
+                height: 180,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    ?map,
+                    if (loading && map == null)
+                      const Center(child: CircularProgressIndicator()),
+                    if (!loading && map == null)
+                      Center(child: Text(error ?? 'Location unavailable')),
+                    if (snapshot != null)
+                      Positioned(
+                        left: 12,
+                        top: 12,
+                        child: Material(
+                          color: context.appColors.surfaceElevated,
+                          borderRadius: BorderRadius.circular(10),
+                          child: Padding(
+                            padding: const EdgeInsets.all(8),
+                            child: Text(
+                              eta != null
+                                  ? '~${(eta.durationSeconds / 60).ceil()} min to pickup'
+                                  : snapshot.live.state ==
+                                        LiveTripStateEnum.ended
+                                  ? 'Trip ended'
+                                  : snapshot.fresh
+                                  ? 'Live bus'
+                                  : snapshot.hasPosition
+                                  ? 'Last known bus position'
+                                  : 'Route overview',
+                              style: AppTypography.caption,
+                            ),
+                          ),
+                        ),
+                      ),
+                    Positioned(
+                      right: 8,
+                      bottom: 24,
+                      child: FilledButton(
+                        onPressed: () => Navigator.push(
+                          context,
+                          MaterialPageRoute<void>(
+                            builder: (_) => TripTrackingPage(
+                              client: widget.client,
+                              tripId: next.tripId!,
+                              mapBuilder: widget.mapBuilder,
+                            ),
+                          ),
+                        ),
+                        child: const Text('Track trip'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      ],
       if (rest.isNotEmpty) ...[
         const SizedBox(height: 24),
         _buildSectionTitle(context, 'Upcoming'),
@@ -533,6 +650,50 @@ class _ReservationTripsTabState extends State<ReservationTripsTab> {
   // History
   // ---------------------------------------------------------------------
 
+  Future<void> _filterHistory() async {
+    var selected = _historyFilter;
+    final filter = await showModalBottomSheet<_HistoryFilter>(
+      context: context,
+      useRootNavigator: true,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (context) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+          child: StatefulBuilder(
+            builder: (context, update) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('Filter trip history', style: AppTypography.title),
+                const SizedBox(height: 16),
+                for (final filter in _HistoryFilter.values)
+                  ListTile(
+                    selected: selected == filter,
+                    selectedTileColor: context.appColors.backgroundSubtle,
+                    selectedColor: context.appColors.actionSecondary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    title: Text(filter.label),
+                    trailing: selected == filter
+                        ? const Icon(Icons.check)
+                        : null,
+                    onTap: () => update(() => selected = filter),
+                  ),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: () => Navigator.pop(context, selected),
+                  child: const Text('Apply filter'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    if (mounted && filter != null) setState(() => _historyFilter = filter);
+  }
+
   List<Widget> _buildHistorySection(BuildContext context) {
     if (_history.isEmpty) {
       return [
@@ -545,10 +706,35 @@ class _ReservationTripsTabState extends State<ReservationTripsTab> {
         ),
       ];
     }
+    final rows = _history.where(_historyFilter.includes).toList();
     return [
-      _buildSectionTitle(context, 'Recent'),
+      Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          _buildSectionTitle(
+            context,
+            _historyFilter == _HistoryFilter.all
+                ? 'Recent'
+                : _historyFilter.label,
+          ),
+          TextButton.icon(
+            onPressed: _filterHistory,
+            icon: const Icon(Icons.tune),
+            label: const Text('Filter history'),
+          ),
+        ],
+      ),
       const SizedBox(height: 12),
-      _buildTripList(context, _history),
+      if (rows.isEmpty)
+        _buildEmptyCard(
+          context,
+          icon: Icons.history,
+          title: 'No matching trips',
+          message: 'Choose a different status to see other trips.',
+        )
+      else
+        _buildTripList(context, rows),
     ];
   }
 

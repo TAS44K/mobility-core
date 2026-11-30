@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:trotxi_client/trotxi_client.dart' as wire;
@@ -155,7 +156,7 @@ class _CreditHistoryPageState extends State<CreditHistoryPage> {
   Widget build(BuildContext context) {
     final c = context.appColors;
     return Scaffold(
-      appBar: AppBar(title: const Text('Ride Credits')),
+      appBar: CommuterDetailBar(title: const Text('Ride Credits')),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
@@ -165,6 +166,15 @@ class _CreditHistoryPageState extends State<CreditHistoryPage> {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(24),
               children: [
+                if (_membership?.entitlements.availableCredit.amountMinor ==
+                    0) ...[
+                  const AppPageHeading(
+                    title: 'No Ride Credits available',
+                    subtitle:
+                        'When eligible subscription value goes unused, the credit appears here.',
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 AppSurface(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -199,6 +209,17 @@ class _CreditHistoryPageState extends State<CreditHistoryPage> {
                   ),
                 ),
                 const SizedBox(height: 28),
+                if (_membership?.entitlements.availableCredit.amountMinor ==
+                    0) ...[
+                  Text('How you earn Ride Credits', style: AppTypography.title),
+                  const SizedBox(height: 8),
+                  const AppSurface(
+                    child: Text(
+                      'Eligible unused rides are converted to credit when your plan period closes. Choose “Use my ride credit” in your next plan request to apply available credit.',
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                ],
                 Text('Credit activity', style: AppTypography.title),
                 const SizedBox(height: 12),
                 if (_loading) const LinearProgressIndicator(),

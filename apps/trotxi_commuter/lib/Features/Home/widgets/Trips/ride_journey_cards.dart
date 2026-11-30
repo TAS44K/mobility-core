@@ -5,6 +5,7 @@ import 'package:trotxi_client/trotxi_client.dart' as wire;
 import 'package:trotxi_commuter/core/config/theme/app_colors.dart';
 import 'package:trotxi_commuter/core/config/theme/app_typography.dart';
 import 'package:trotxi_commuter/core/widgets/app_surfaces.dart';
+import 'package:trotxi_commuter/core/widgets/figma_commuter_icon.dart';
 import 'home_journey_card.dart';
 import 'home_journey_presentation.dart';
 
@@ -14,8 +15,7 @@ String rideJourneyName(wire.ReservationDetail? detail) =>
     : detail?.route?.name ?? 'Your commute';
 
 /// Figma 2444:1115. Only completed, boarded reservations reach this card.
-/// Arrival time and ride duration are deliberately absent until the API
-/// supplies them. The scheduled departure is not an arrival timestamp.
+/// The receipt records when the vehicle run ended.
 class CompletedRideSummary extends StatelessWidget {
   const CompletedRideSummary({
     super.key,
@@ -32,6 +32,7 @@ class CompletedRideSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.appColors;
+    final completedAt = detail?.receipt?.tripCompletedAt.toUtc();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -73,7 +74,9 @@ class CompletedRideSummary extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              detail == null
+              completedAt != null
+                  ? 'Trip ended ${DateFormat('EEE, d MMM · h:mm a').format(completedAt)}'
+                  : detail == null
                   ? 'Thank you for riding with Trotxi.'
                   : DateFormat(
                       'EEE, d MMM',
@@ -173,6 +176,7 @@ class LiveRideJourney extends StatelessWidget {
     required this.onExpand,
     this.onDetails,
     this.quickActions,
+    this.boardingCodeTile,
     this.error,
     this.loading = false,
   });
@@ -183,7 +187,7 @@ class LiveRideJourney extends StatelessWidget {
   final String? error;
   final VoidCallback onBoardingPass, onExpand;
   final VoidCallback? onDetails;
-  final Widget? quickActions;
+  final Widget? quickActions, boardingCodeTile;
 
   @override
   Widget build(BuildContext context) {
@@ -209,46 +213,153 @@ class LiveRideJourney extends StatelessWidget {
     String? estimatedTime(wire.StopEta? eta) => eta == null || live == null
         ? null
         : 'Est. ${DateFormat('h:mm a').format(live.live.serverTime.toUtc().add(Duration(seconds: eta.durationSeconds)))}';
+    final mapEta = boarded ? destinationEta : pickupEta;
+    final mapStop = boarded
+        ? detail?.dropoffStop?.name
+        : detail?.pickupStop?.name;
     final mapPanel = map == null
         ? null
         : ClipRRect(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(24),
             child: SizedBox(
-              height: boarded ? 220 : 180,
+              height: boarded ? 250 : 180,
               child: Stack(
                 fit: StackFit.expand,
                 children: [
                   map!,
-                  Positioned(
-                    left: 12,
-                    right: 12,
-                    top: 12,
+                  IgnorePointer(
                     child: Align(
-                      alignment: Alignment.topLeft,
-                      child: DecoratedBox(
+                      alignment: Alignment.topCenter,
+                      child: Container(
+                        height: 110,
                         decoration: BoxDecoration(
-                          color: c.surfaceElevated,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              c.surfaceElevated.withValues(alpha: .95),
+                              c.surfaceElevated.withValues(alpha: 0),
+                            ],
                           ),
-                          child: Text(
-                            live?.fresh == true
-                                ? boarded && destinationEta != null
-                                      ? '~${(destinationEta.durationSeconds / 60).ceil()} min to your stop'
-                                      : 'Live vehicle location'
-                                : live?.hasPosition == true
-                                ? 'Last known location'
-                                : 'Route overview',
-                            style: AppTypography.caption.copyWith(
-                              color: c.textPrimary,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    left: 16,
+                    right: 16,
+                    top: 16,
+                    child: IgnorePointer(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  mapEta != null
+                                      ? mapEta.durationSeconds < 60
+                                            ? '<1 min'
+                                            : '~${(mapEta.durationSeconds / 60).ceil()} min'
+                                      : live?.fresh == true
+                                      ? 'Live bus'
+                                      : live?.hasPosition == true
+                                      ? 'Last known position'
+                                      : 'Route overview',
+                                  style: AppTypography.title.copyWith(
+                                    fontSize: boarded && mapEta != null
+                                        ? 26
+                                        : 16,
+                                    fontWeight: FontWeight.w700,
+                                    color: c.textPrimary,
+                                  ),
+                                ),
+                                if (mapEta != null)
+                                  Text(
+                                    approaching
+                                        ? 'LIVE · Van on the way'
+                                        : estimatedTime(mapEta)!,
+                                    style: AppTypography.caption.copyWith(
+                                      fontSize: 10,
+                                      color: c.textSecondary,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          if (mapStop != null) ...[
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Text(
+                                    mapStop,
+                                    textAlign: TextAlign.right,
+                                    style: AppTypography.caption.copyWith(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: c.textPrimary,
+                                    ),
+                                  ),
+                                  if (boarded && mapEta != null)
+                                    Text(
+                                      mapEta.distanceMeters >= 1000
+                                          ? '${(mapEta.distanceMeters / 1000).toStringAsFixed(1)} km'
+                                          : '${mapEta.distanceMeters.round()} m',
+                                      style: AppTypography.caption.copyWith(
+                                        fontSize: 10,
+                                        color: c.textSecondary,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (approaching && detail?.trip?.vehiclePlate != null)
+                    Positioned(
+                      right: 62,
+                      bottom: 26,
+                      left: 56,
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: c.surfaceElevated,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 3,
+                            ),
+                            child: Text(
+                              detail!.trip!.vehiclePlate!,
+                              style: AppTypography.caption.copyWith(
+                                color: c.textPrimary,
+                                fontSize: 10,
+                              ),
                             ),
                           ),
                         ),
                       ),
+                    ),
+                  Positioned(
+                    right: 8,
+                    bottom: 24,
+                    child: IconButton.filledTonal(
+                      tooltip: 'Expand map',
+                      onPressed: onExpand,
+                      style: IconButton.styleFrom(
+                        backgroundColor: c.surfaceElevated,
+                        foregroundColor: c.textPrimary,
+                      ),
+                      icon: const Icon(Icons.open_in_full_rounded, size: 20),
                     ),
                   ),
                 ],
@@ -258,20 +369,26 @@ class LiveRideJourney extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (!boarded || mapPanel == null)
+        if (ready)
+          _ReadyHero(
+            pickup: detail?.pickupStop?.name,
+            vehicle: vehicle,
+            vehicleLabel: detail?.trip?.vehicleLabel,
+            codeTile: boardingCodeTile,
+            onPass: onBoardingPass,
+          )
+        else if (!boarded || mapPanel == null)
           _RideHero(
             children: [
               JourneyStatusChip(
                 label: ended
                     ? 'TRIP ENDED'
-                    : ready
-                    ? 'READY TO BOARD'
                     : approaching
-                    ? 'VEHICLE APPROACHING'
+                    ? 'VAN APPROACHING'
                     : boarded
                     ? 'ON BOARD'
                     : 'RIDE CONFIRMED',
-                confirmed: !ended,
+                confirmed: !ended && !approaching,
               ),
               const SizedBox(height: 16),
               Row(
@@ -284,8 +401,6 @@ class LiveRideJourney extends StatelessWidget {
                         Text(
                           ended
                               ? 'Updating your trip'
-                              : ready
-                              ? 'Show your boarding pass'
                               : approaching
                               ? pickupEta.durationSeconds < 60
                                     ? 'Less than 1 min away'
@@ -301,10 +416,8 @@ class LiveRideJourney extends StatelessWidget {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          ready
-                              ? 'Present your QR code or boarding code before entering.'
-                              : approaching
-                              ? 'Estimated arrival at ${detail?.pickupStop?.name ?? 'your pickup'}${estimatedTime(pickupEta) == null ? '' : ' · ${estimatedTime(pickupEta)}'}'
+                          approaching
+                              ? 'Arriving at ${detail?.pickupStop?.name ?? 'your pickup'} around ${DateFormat('h:mm a').format(live!.live.serverTime.toUtc().add(Duration(seconds: pickupEta.durationSeconds)))}'
                               : rideJourneyName(detail),
                           style: AppTypography.caption.copyWith(
                             fontSize: 11,
@@ -324,7 +437,51 @@ class LiveRideJourney extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 18),
-              if (vehicle != null)
+              if (approaching)
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (vehicle != null)
+                            Text(
+                              vehicle,
+                              style: AppTypography.label.copyWith(
+                                color: c.onSurfaceStrong,
+                                fontSize: 13,
+                              ),
+                            ),
+                          if (detail?.trip?.vehicleLabel != null &&
+                              detail?.trip?.vehicleLabel != vehicle)
+                            Text(
+                              detail!.trip!.vehicleLabel!,
+                              style: AppTypography.caption.copyWith(
+                                color: c.onSurfaceStrong,
+                                fontSize: 11,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    IconButton.filled(
+                      tooltip: 'Open boarding QR',
+                      onPressed: onBoardingPass,
+                      style: IconButton.styleFrom(
+                        minimumSize: const Size(48, 48),
+                        backgroundColor: c.actionPrimaryDefault,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      icon: FigmaCommuterIcon(
+                        CommuterIcon.boardingCode,
+                        color: c.actionOnPrimary,
+                      ),
+                    ),
+                  ],
+                ),
+              if (!approaching && vehicle != null)
                 Text(
                   vehicle,
                   style: AppTypography.label.copyWith(
@@ -333,7 +490,8 @@ class LiveRideJourney extends StatelessWidget {
                     color: c.onSurfaceStrong,
                   ),
                 ),
-              if (vehicle != null &&
+              if (!approaching &&
+                  vehicle != null &&
                   detail?.trip?.vehicleLabel != null &&
                   detail?.trip?.vehicleLabel != vehicle) ...[
                 const SizedBox(height: 3),
@@ -345,8 +503,7 @@ class LiveRideJourney extends StatelessWidget {
                   ),
                 ),
               ],
-              if (!ready &&
-                  !approaching &&
+              if (!approaching &&
                   (detail?.pickupStop != null ||
                       detail?.dropoffStop != null)) ...[
                 const SizedBox(height: 16),
@@ -357,17 +514,18 @@ class LiveRideJourney extends StatelessWidget {
                   dropoffNote: estimatedTime(destinationEta),
                 ),
               ],
-              const SizedBox(height: 8),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: onDetails ?? onExpand,
-                  child: Text(
-                    'View trip',
-                    style: TextStyle(color: c.onSurfaceStrong, fontSize: 12),
+              if (!approaching) const SizedBox(height: 8),
+              if (!approaching)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: onDetails ?? onExpand,
+                    child: Text(
+                      'View trip',
+                      style: TextStyle(color: c.onSurfaceStrong, fontSize: 12),
+                    ),
                   ),
                 ),
-              ),
             ],
           ),
         if (loading && live == null)
@@ -400,13 +558,6 @@ class LiveRideJourney extends StatelessWidget {
         if (mapPanel != null && !ready) ...[
           if (!boarded) const SizedBox(height: 16),
           mapPanel,
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton(
-              onPressed: onExpand,
-              child: const Text('Expand map'),
-            ),
-          ),
         ],
         if (ready) ...[
           const SizedBox(height: 14),
@@ -416,23 +567,32 @@ class LiveRideJourney extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${detail?.pickupStop?.name ?? 'Your pickup'} pickup',
+                  'Before you board',
                   style: AppTypography.label.copyWith(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
-                  'Match the vehicle registration and confirm the driver before boarding. Use any available seat.',
-                  style: AppTypography.caption.copyWith(color: c.textSecondary),
-                ),
+                for (final tip in [
+                  'Match the registration number',
+                  'Confirm the driver and route',
+                  'Use any available seat',
+                ])
+                  Text(
+                    '• $tip',
+                    style: AppTypography.caption.copyWith(
+                      color: c.textSecondary,
+                    ),
+                  ),
               ],
             ),
           ),
         ],
-        if (boarded && live != null && live.stops.isNotEmpty)
+        if (boarded && live != null && live.stops.isNotEmpty) ...[
+          const SizedBox(height: 16),
           JourneyProgress(snapshot: live, detail: detail),
+        ],
         if (boarded && nextEta != null) ...[
           const SizedBox(height: 12),
           AppSurface(
@@ -457,6 +617,119 @@ class LiveRideJourney extends StatelessWidget {
           const SizedBox(height: 20),
           quickActions!,
         ],
+      ],
+    );
+  }
+}
+
+class _ReadyHero extends StatelessWidget {
+  const _ReadyHero({
+    required this.pickup,
+    required this.vehicle,
+    required this.vehicleLabel,
+    required this.codeTile,
+    required this.onPass,
+  });
+  final String? pickup, vehicle, vehicleLabel;
+  final Widget? codeTile;
+  final VoidCallback onPass;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    final code =
+        codeTile ??
+        TextButton(onPressed: onPass, child: const Text('Show boarding pass'));
+    final vehicleTile = Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: c.actionPrimaryDefault.withValues(alpha: .4),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            vehicle ?? 'Bus details unavailable',
+            textAlign: TextAlign.center,
+            style: AppTypography.label.copyWith(
+              color: c.onSurfaceStrong,
+              fontSize: 14,
+            ),
+          ),
+          if (vehicleLabel != null && vehicle != vehicleLabel) ...[
+            const SizedBox(height: 6),
+            Text(
+              vehicleLabel!,
+              textAlign: TextAlign.center,
+              style: AppTypography.caption.copyWith(
+                color: c.onSurfaceStrong,
+                fontSize: 11,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+    return _RideHero(
+      color: Theme.of(context).brightness == Brightness.dark
+          ? const Color(0xff131e18)
+          : null,
+      children: [
+        Text(
+          'READY TO BOARD',
+          style: AppTypography.label.copyWith(
+            color: AppSemanticColors.dark.actionSecondary,
+            fontSize: 10,
+          ),
+        ),
+        const SizedBox(height: 14),
+        Text(
+          'Show your boarding code',
+          style: AppTypography.title.copyWith(
+            fontSize: 24,
+            fontWeight: FontWeight.w700,
+            color: c.onSurfaceStrong,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'Present this code to the driver before entering.',
+          style: AppTypography.caption.copyWith(color: c.onSurfaceStrong),
+        ),
+        const SizedBox(height: 16),
+        if (MediaQuery.textScalerOf(context).scale(12) > 18)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [code, const SizedBox(height: 8), vehicleTile],
+          )
+        else
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(flex: 4, child: code),
+                const SizedBox(width: 10),
+                Expanded(flex: 3, child: vehicleTile),
+              ],
+            ),
+          ),
+        const SizedBox(height: 16),
+        Text(
+          pickup ?? 'Your pickup point',
+          style: AppTypography.label.copyWith(
+            fontSize: 13,
+            color: c.onSurfaceStrong,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'Van is waiting at your pickup point',
+          style: AppTypography.caption.copyWith(
+            fontSize: 11,
+            color: c.onSurfaceStrong,
+          ),
+        ),
       ],
     );
   }
@@ -600,14 +873,15 @@ class JourneyProgress extends StatelessWidget {
 }
 
 class _RideHero extends StatelessWidget {
-  const _RideHero({required this.children});
+  const _RideHero({required this.children, this.color});
+  final Color? color;
   final List<Widget> children;
   @override
   Widget build(BuildContext context) => Container(
     width: double.infinity,
     padding: const EdgeInsets.all(18),
     decoration: BoxDecoration(
-      color: context.appColors.surfaceStrong,
+      color: color ?? context.appColors.surfaceStrong,
       borderRadius: BorderRadius.circular(24),
     ),
     child: Column(

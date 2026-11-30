@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -217,7 +218,12 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
         other.isEmpty ? null : other,
       );
       if (!mounted) return;
-      Navigator.of(context).pop();
+      final route = ModalRoute.of(context);
+      if (route != null && !route.isCurrent) {
+        Navigator.of(context).removeRoute(route);
+      } else {
+        Navigator.of(context).pop();
+      }
     } on TrotxiException catch (e) {
       if (mounted) _say(e.message);
     } catch (e) {
@@ -248,7 +254,7 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
 
     return Scaffold(
       backgroundColor: colors.backgroundDefault,
-      appBar: AppBar(title: const Text('Personal information')),
+      appBar: CommuterDetailBar(title: const Text('Personal information')),
       body: SafeArea(
         child: Align(
           alignment: Alignment.topCenter,

@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:trotxi_client/trotxi_client.dart';
@@ -134,7 +135,7 @@ class _TripSharingPageState extends State<TripSharingPage> {
     final share = _share;
     final active = share?.state == TripShareStateEnum.active;
     return Scaffold(
-      appBar: AppBar(
+      appBar: CommuterDetailBar(
         title: const Text('Share your trip'),
         actions: [
           IconButton(

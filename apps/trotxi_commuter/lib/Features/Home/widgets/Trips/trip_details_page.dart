@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:trotxi_client/trotxi_client.dart';
@@ -7,6 +8,7 @@ import 'package:trotxi_commuter/Features/Home/widgets/Trips/trip_status.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/trip_tracking_page.dart';
 import 'package:trotxi_commuter/core/config/theme/app_colors.dart';
 import 'package:trotxi_commuter/core/config/theme/app_typography.dart';
+import '../Tabs/commuter_preference.dart';
 import 'ride_rating_card.dart';
 import 'confirm_ride_page.dart';
 import 'trip_receipt_page.dart';
@@ -104,7 +106,7 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
     final colors = context.appColors;
     return Scaffold(
       backgroundColor: colors.backgroundDefault,
-      appBar: AppBar(title: const Text('Trip details')),
+      appBar: CommuterDetailBar(title: const Text('Trip details')),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -587,6 +589,7 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
               builder: (_) => PassTab(
                 client: widget.client,
                 initialReservationId: detail.reservation.id,
+                initialDetail: detail,
               ),
             ),
           ),
@@ -611,6 +614,16 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
           label: const Text('Track trip'),
         ),
       ],
+      if (outcome == TripOutcome.confirmed)
+        TextButton.icon(
+          onPressed: () => Navigator.of(context).push<void>(
+            MaterialPageRoute(
+              builder: (_) => CommutePreferencesPage(client: widget.client),
+            ),
+          ),
+          icon: const Icon(Icons.edit_location_alt_outlined),
+          label: const Text('Request a commute change'),
+        ),
     ];
   }
 }

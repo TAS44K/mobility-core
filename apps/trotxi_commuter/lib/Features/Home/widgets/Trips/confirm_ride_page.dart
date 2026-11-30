@@ -1,3 +1,5 @@
+import '../Tabs/commuter_preference.dart';
+import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:trotxi_client/trotxi_client.dart' as wire;
@@ -88,7 +90,12 @@ class _ConfirmRidePageState extends State<ConfirmRidePage> {
       if (!mounted || !_current) return;
       // The server may return unseated. Never claim confirmation optimistically.
       final messenger = ScaffoldMessenger.of(context);
-      Navigator.of(context).pop(result.reservation);
+      final route = ModalRoute.of(context);
+      if (route != null && !route.isCurrent) {
+        Navigator.of(context).removeRoute(route, result.reservation);
+      } else {
+        Navigator.of(context).pop(result.reservation);
+      }
       if (result.reservation.status == wire.ReservationStatusEnum.unseated) {
         messenger.showSnackBar(
           const SnackBar(content: Text('No seat is available for this ride.')),
@@ -124,117 +131,180 @@ class _ConfirmRidePageState extends State<ConfirmRidePage> {
     final title = day == tomorrow
         ? "Confirm tomorrow's ride"
         : 'Confirm your ride';
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
-              children: [
-                Text(
-                  'Review your commute details before reserving your seat.',
-                  style: AppTypography.bodySmall.copyWith(
-                    color: c.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 24),
-                if (_loading) const Center(child: CircularProgressIndicator()),
-                if (!_loading && detail != null) ...[
-                  AppSurface(
-                    padding: const EdgeInsets.all(18),
+    return PopScope<Object?>(
+      canPop: !_saving,
+      child: Scaffold(
+        appBar: CommuterDetailBar(title: Text(title)),
+        bottomNavigationBar: detail == null || _loading || !_canConfirm(detail)
+            ? null
+            : SafeArea(
+                top: false,
+                minimum: const EdgeInsets.fromLTRB(24, 8, 24, 8),
+                child: Center(
+                  heightFactor: 1,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 472),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(
-                          '${DateFormat('EEE, d MMM').format(day!)} · ${detail.reservation.direction == wire.ReservationDirectionEnum.outbound ? 'Outbound' : 'Return'}',
-                          style: AppTypography.caption.copyWith(
-                            color: c.actionSecondary,
+                        if (_error != null)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: Text(
+                              _error!,
+                              style: AppTypography.bodySmall.copyWith(
+                                color: c.error,
+                              ),
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          rideJourneyName(detail),
-                          style: AppTypography.title.copyWith(fontSize: 17),
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          detail.trip == null
-                              ? 'Departure time will appear once assigned.'
-                              : 'Departs ${DateFormat('h:mm a').format(detail.trip!.scheduledAt.toUtc())}',
-                          style: AppTypography.caption.copyWith(
-                            color: c.textSecondary,
+                        FilledButton(
+                          onPressed: _saving ? null : _confirm,
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size.fromHeight(50),
+                            shape: const StadiumBorder(),
                           ),
+                          child: Text(_saving ? 'Confirming…' : 'Confirm ride'),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  _field(
-                    'Pickup point',
-                    detail.pickupStop?.name ?? 'Not yet assigned',
-                  ),
-                  const SizedBox(height: 16),
-                  _field(
-                    'Drop-off',
-                    detail.dropoffStop?.name ?? 'Not yet assigned',
-                  ),
-                  const SizedBox(height: 16),
-                  _field('Route', detail.route?.name ?? 'Your agreed commute'),
-                  const SizedBox(height: 16),
-                  AppSurface(
-                    padding: const EdgeInsets.all(18),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Your commute plan',
-                          style: AppTypography.label.copyWith(
-                            color: c.actionSecondary,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        const Text(
-                          'Confirm that you will travel. Trotxi will arrange your bus; your subscription coverage is checked when you confirm.',
-                          style: AppTypography.caption,
-                        ),
-                      ],
+                ),
+              ),
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
+                children: [
+                  Text(
+                    'Review your commute details before reserving your seat.',
+                    style: AppTypography.bodySmall.copyWith(
+                      color: c.textSecondary,
                     ),
                   ),
                   const SizedBox(height: 24),
-                  if (_canConfirm(detail))
-                    FilledButton(
-                      onPressed: _saving ? null : _confirm,
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size.fromHeight(50),
-                        shape: const StadiumBorder(),
+                  if (_loading)
+                    const Center(child: CircularProgressIndicator()),
+                  if (!_loading && detail != null) ...[
+                    if (!_canConfirm(detail)) ...[
+                      _field(
+                        'Journey updated',
+                        detail.reservation.journeyConfirmed == true ||
+                                detail.reservation.status ==
+                                    wire.ReservationStatusEnum.reserved
+                            ? 'Your journey is already confirmed. Bus details will follow.'
+                            : 'This ride is no longer awaiting confirmation.',
                       ),
-                      child: Text(_saving ? 'Confirming…' : 'Confirm ride'),
-                    )
-                  else
+                      const SizedBox(height: 16),
+                    ],
+                    AppSurface(
+                      padding: const EdgeInsets.all(18),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${DateFormat('EEE, d MMM').format(day!)} · ${detail.reservation.direction == wire.ReservationDirectionEnum.outbound ? 'Outbound' : 'Return'}',
+                            style: AppTypography.caption.copyWith(
+                              color: c.actionSecondary,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            rideJourneyName(detail),
+                            style: AppTypography.title.copyWith(fontSize: 17),
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            detail.trip == null
+                                ? 'Departure time will appear once assigned.'
+                                : 'Departs ${DateFormat('h:mm a').format(detail.trip!.scheduledAt.toUtc())}',
+                            style: AppTypography.caption.copyWith(
+                              color: c.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
                     _field(
-                      'Journey updated',
-                      detail.reservation.journeyConfirmed == true ||
-                              detail.reservation.status ==
-                                  wire.ReservationStatusEnum.reserved
-                          ? 'Your journey is already confirmed. Bus details will follow.'
-                          : 'This ride is no longer awaiting confirmation.',
+                      'Pickup point',
+                      detail.pickupStop?.name ?? 'Not yet assigned',
                     ),
-                ],
-                if (_error != null) ...[
-                  const SizedBox(height: 16),
-                  Text(
-                    _error!,
-                    style: AppTypography.bodySmall.copyWith(color: c.error),
-                  ),
-                  if (detail == null)
-                    TextButton(
-                      onPressed: _load,
-                      child: const Text('Try again'),
+                    const SizedBox(height: 16),
+                    _field(
+                      'Drop-off',
+                      detail.dropoffStop?.name ?? 'Not yet assigned',
                     ),
+                    const SizedBox(height: 16),
+                    _field(
+                      'Route',
+                      detail.route?.name ?? 'Your agreed commute',
+                    ),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        icon: const Icon(
+                          Icons.edit_location_alt_outlined,
+                          size: 18,
+                        ),
+                        onPressed: _saving
+                            ? null
+                            : () => Navigator.push(
+                                context,
+                                MaterialPageRoute<void>(
+                                  builder: (_) => CommutePreferencesPage(
+                                    client: widget.client,
+                                  ),
+                                ),
+                              ),
+                        label: const Text('Request a commute change'),
+                      ),
+                    ),
+                    Text(
+                      'Ops reviews changes to your regular route and stops. Your current pickup applies to this ride.',
+                      style: AppTypography.caption.copyWith(
+                        color: c.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    AppSurface(
+                      padding: const EdgeInsets.all(18),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Your commute plan',
+                            style: AppTypography.label.copyWith(
+                              color: c.actionSecondary,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          const Text(
+                            'Confirm that you will travel. Trotxi will arrange your bus; your subscription coverage is checked when you confirm.',
+                            style: AppTypography.caption,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                  ],
+                  if (_error != null &&
+                      (detail == null || !_canConfirm(detail))) ...[
+                    const SizedBox(height: 16),
+                    Text(
+                      _error!,
+                      style: AppTypography.bodySmall.copyWith(color: c.error),
+                    ),
+                    if (detail == null)
+                      TextButton(
+                        onPressed: _load,
+                        child: const Text('Try again'),
+                      ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),
