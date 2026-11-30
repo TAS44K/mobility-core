@@ -108,9 +108,15 @@ try {
           id: 'outbound-v1',
           patternId: 'outbound',
           stops: [
-            { ordinal: 2, name: 'Terminus' },
-            { ordinal: 1, name: 'Midpoint' },
-            { ordinal: 0, name: 'Origin station' },
+            { ordinal: 7, stopId: 'last', id: 'last-visit', name: 'Terminus' },
+            ...Array.from({ length: 5 }, (_, i) => ({
+              ordinal: i + 2,
+              stopId: 'loop',
+              id: 'loop-' + i,
+              name: 'Loop interchange',
+            })),
+            { ordinal: 1, id: 'mid-visit', stopId: 'mid', name: 'Midpoint' },
+            { ordinal: 0, id: 'first-visit', stopId: 'first', name: 'Origin station' },
           ],
         },
         ...(returnAvailable
@@ -166,16 +172,61 @@ try {
           path: process.env.OPS_EVIDENCE_DIR + '/' + theme + '-' + tab + '.png',
         });
     };
+    const launchStops = inspector.getByRole('button', { name: 'View stops' });
+    const drawer = page.getByRole('dialog', { name: 'Route stops' });
+    await launchStops.click();
+    await drawer.getByText('Test corridor · 8 stops').waitFor();
+    await drawer.getByText('Operating window 06:00–06:45').waitFor();
+    const list = drawer.getByRole('region', { name: 'Ordered stops' });
+    const rows = list.getByRole('listitem');
+    assert.deepEqual(await rows.locator('strong').allTextContents(), [
+      'Origin station',
+      'Midpoint',
+      ...Array(5).fill('Loop interchange'),
+      'Terminus',
+    ]);
+    await box(drawer, [880, 150, 500, 800], 'route stops drawer');
+    await box(drawer.locator('input'), [904, 250, 452, 44], 'stop search');
+    await box(rows.first(), [904, 362, 436, 80], 'first stop');
+    await box(drawer.getByRole('link', { name: 'Edit stops' }), [1066, 886, 290, 40], 'edit stops');
+    if (process.env.OPS_EVIDENCE_DIR)
+      await drawer.screenshot({ path: process.env.OPS_EVIDENCE_DIR + '/' + theme + '-drawer.png' });
+    await rows.last().scrollIntoViewIfNeeded();
+    assert.ok(await list.evaluate((el) => el.scrollTop > 0));
+    const search = drawer.getByRole('searchbox');
+    await search.fill(' INTERCHANGE ');
+    assert.deepEqual(await rows.locator(':scope > span').allTextContents(), [
+      '03',
+      '04',
+      '05',
+      '06',
+      '07',
+    ]);
+    await search.fill('unmatched');
+    await drawer.getByText('No matching stops.').waitFor();
+    await page.keyboard.press('Escape');
+    await drawer.waitFor({ state: 'hidden', timeout: 3500 });
+    assert.equal(await launchStops.evaluate((el) => el === document.activeElement), true);
+    await launchStops.click();
+    assert.equal(await search.inputValue(), '');
+    await drawer.getByRole('button', { name: 'Close', exact: true }).click();
     await selectTab('Stops');
-    await checkCards('stops', ['3', 'Origin station', 'Terminus']);
+    await checkCards('stops', ['8', 'Origin station', 'Terminus']);
     await inspector.getByLabel('Direction').selectOption('return');
     await button('Retry stop details').waitFor();
     assert.deepEqual(await inspector.locator('dd').allTextContents(), ['—', '—', '—']);
+    await launchStops.click();
+    await drawer.getByText('Test corridor · — stops').waitFor();
+    await drawer.getByText('Stop details unavailable.').waitFor();
     returnAvailable = true;
-    await button('Retry stop details').click();
+    await drawer.getByRole('button', { name: 'Retry stop details' }).click();
+    await drawer.getByText('Test corridor · 0 stops').waitFor();
+    await drawer.getByText('No stops on this published direction.').waitFor();
+    await drawer.getByRole('button', { name: 'Close route stops' }).click();
     await inspector.getByText('0', { exact: true }).waitFor();
     assert.deepEqual(await inspector.locator('dd').allTextContents(), ['0', '—', '—']);
-    await inspector.getByRole('link', { name: 'View stops' }).click();
+    await launchStops.click();
+    await drawer.getByRole('link', { name: 'Edit stops' }).click();
     await page.waitForURL('**/network?step=patterns&route=one&pattern=return');
     await page.getByRole('heading', { name: 'return versions' }).waitFor();
     await page.goBack();

@@ -1,3 +1,4 @@
+import { RouteStopsDrawer } from './RouteStopsDrawer';
 import { OpsArtwork } from '../components/OpsArtwork';
 import { arrivalHealth, capacityStatus, vehicleFacts } from './route-coverage';
 import { readPages } from '../api/read-pages';
@@ -91,6 +92,7 @@ export function RouteDirectory({
     published.find((p) => p.id === patternChoice) ??
     published.find((p) => p.direction === 'outbound') ??
     published[0];
+  const [showStops, setShowStops] = useState(false);
   const versionId = pattern?.publishedVersionId;
   const patternId = pattern?.id;
   const detail = useQuery<S['PatternVersion']>(
@@ -106,7 +108,7 @@ export function RouteDirectory({
       return response.data.data;
     },
     [session, patternId, versionId],
-    tab === 'Stops' && !!versionId,
+    (tab === 'Stops' || showStops) && !!versionId,
   );
   const orderedStops =
     detail.data &&
@@ -399,14 +401,10 @@ export function RouteDirectory({
                   )}
                 </div>
               )}
+
               <div className="rk-actions">
-                <Link
-                  to={
-                    link('patterns') + (pattern ? '&pattern=' + encodeURIComponent(pattern.id) : '')
-                  }
-                >
-                  View stops
-                </Link>
+                <Button onClick={() => setShowStops(true)}>View stops</Button>
+
                 <Button onClick={() => edit(route)}>Edit route</Button>
                 <Link className="rk-route-console-link" to={link('routes')}>
                   Open route console
@@ -421,6 +419,18 @@ export function RouteDirectory({
           )}
         </DirectoryPanel>
       </div>
+      {showStops && route && (
+        <RouteStopsDrawer
+          routeName={route.name}
+          direction={pattern?.direction}
+          window={timetableFacts(currentSchedules.filter((s) => s.patternId === patternId))[1][1]}
+          stops={orderedStops}
+          error={detail.error}
+          retry={detail.retry}
+          editUrl={link('patterns') + (pattern ? '&pattern=' + encodeURIComponent(pattern.id) : '')}
+          onDismiss={() => setShowStops(false)}
+        />
+      )}
     </main>
   );
 }

@@ -95,3 +95,18 @@ The inspector measured (509, 724, 904, 268) in CSS pixels. The cards measured 19
 Active fleet counts distinct assigned vehicles on active trips. The mean requires a capacity for every counted vehicle. Route incidents count open or acknowledged reports linked by trip ID to the selected route’s service day. Any measured late arrival appears immediately. An on-time result requires observations for every completed trip. Capacity compares confirmed demand with assigned seats on each scheduled or active trip. A known overload takes precedence. A positive capacity assessment requires complete seat data.
 
 The operating-partner value remains unavailable until a partner-to-fleet assignment is recorded. The partner selection and readiness workflow (light 2006:784, dark 2006:267) remains open. The incident, vehicle and edit fixtures are confined to the browser tests.
+
+### Route stops drawer · 30 November 2026
+
+[Drawer comparison](evidence/route-stops-drawer.webp) pairs the actual Figma drawer with the authenticated Ops component running on isolated browser fixtures. The source scenario is **Routes / Stops Drawer**, light `2005:737` and dark `2005:210`. The [interaction test](tests/route-states.mjs) starts on the route directory and opens **View stops**.
+
+| Region at 1440 × 1024 | Figma (x, y, width, height) | Chromium, both appearances (CSS px, rounded) |
+| --- | --- | --- |
+| Drawer | 880, 150, 500, 800 | 880, 150, 500, 800 |
+| Search | 904, 250, 452, 44 | 904, 250, 452, 44 |
+| First stop | 904, 362, 436, 80 | 904, 362, 436, 80 |
+| Edit stops | 1066, 886, 290, 40 | 1066, 886, 290, 40 |
+
+The eight-occurrence test route includes five visits to the same physical stop. Search keeps their original positions (03–07). The test scrolls to the final stop, exercises an unmatched search, closes with Escape, checks focus returns to View stops, and reopens with the search cleared. Both close buttons are exercised. On the return direction, a failed read gives an unavailable count. A successful retry on an empty version gives zero. Edit stops opens the chosen route and direction in pattern setup.
+
+The drawer reads stop names and order from the selected published version. Its window spans the earliest and latest effective recurring departures for that direction. Individual stop times remain unavailable because the published stop occurrence has no timetable field. Search matches recorded stop names, including landmark names recorded as stops. The catalog has no separate landmark alias field. The source’s operator/code chip is represented by the published direction until the catalog provides that assignment. This comparison covers the drawer and its interactions.
