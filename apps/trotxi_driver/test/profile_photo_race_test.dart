@@ -70,6 +70,7 @@ void main() {
           theme: AppTheme.lightTheme,
           home: Scaffold(
             body: ProfilePage(
+              initialSection: DriverProfileSection.identity,
               imagePicker: _Picker(),
               onPhotoChanged: published.add,
             ),

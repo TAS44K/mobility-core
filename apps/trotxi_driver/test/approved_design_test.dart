@@ -24,6 +24,8 @@ import 'package:trotxi_driver/Presentations/Run/pages/manifest_page.dart';
 import 'package:trotxi_driver/Presentations/Run/pages/run_page.dart';
 import 'package:trotxi_driver/Presentations/Schedule/pages/schedule_page.dart';
 import 'package:trotxi_driver/Presentations/Shell/pages/driver_shell.dart';
+import 'package:trotxi_driver/Presentations/Shell/widgets/driver_nav.dart';
+import 'package:trotxi_driver/Presentations/Run/widgets/run_map.dart';
 import 'package:trotxi_driver/Presentations/Support/pages/incident_support_page.dart';
 import 'package:trotxi_driver/Presentations/Work/pages/work_requests_page.dart';
 import 'package:trotxi_driver/core/api/driver_api.dart';
@@ -281,7 +283,23 @@ Future<_Trips> _show(
     'manifest' => _frame('Passengers', const ManifestPage()),
     'boarding' => BoardByCodePage(runId: trips.run.id),
     'summary' => const RunSummaryPage(),
-    'profile' => _frame('Profile', const ProfilePage()),
+    'profile' || 'trip-shell' => const DriverShell(),
+    'driver-profile' => _frame(
+      'Driver profile',
+      const ProfilePage(initialSection: DriverProfileSection.identity),
+    ),
+    'preferences' => _frame(
+      'App preferences',
+      const ProfilePage(initialSection: DriverProfileSection.preferences),
+    ),
+    'notification-settings' => _frame(
+      'Notifications',
+      const ProfilePage(initialSection: DriverProfileSection.notifications),
+    ),
+    'device-settings' => _frame(
+      'Device & permissions',
+      const ProfilePage(initialSection: DriverProfileSection.device),
+    ),
     'schedule' => _frame('Schedule', const SchedulePage(showHeading: false)),
     'requests' => _frame(
       'Work requests',
@@ -326,6 +344,10 @@ Future<_Trips> _show(
     ),
   );
   await tester.pumpAndSettle();
+  if (page == 'profile' || page == 'trip-shell') {
+    await tester.tap(find.text(page == 'profile' ? 'Me' : 'Trip').last);
+    await tester.pumpAndSettle();
+  }
   return trips;
 }
 
@@ -385,6 +407,11 @@ void main() {
     'boarding',
     'summary',
     'profile',
+    'trip-shell',
+    'driver-profile',
+    'preferences',
+    'notification-settings',
+    'device-settings',
     'schedule',
     'requests',
     'support',
@@ -422,7 +449,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(RunPage), findsOneWidget);
     expect(trips.completions, 0);
-    expect(find.byTooltip('Back'), findsOneWidget);
+    expect(
+      tester.widget<DriverNav>(find.byType(DriverNav)).current,
+      DriverTab.trip,
+    );
+    expect(find.byTooltip('Back'), findsNothing);
+    await tester.scrollUntilVisible(find.byType(RunMap), 200);
+    expect(find.text('Live route map'), findsOneWidget);
+    expect(find.text('Tap to expand'), findsOneWidget);
+    expect(trips.completions, 0);
+    await tester.ensureVisible(find.text('MANIFEST'));
+    await tester.tap(find.text('MANIFEST'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<DriverNav>(find.byType(DriverNav)).current,
+      DriverTab.manifest,
+    );
+    expect(find.byTooltip('Back'), findsNothing);
+    expect(find.text('Search passenger by name'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 

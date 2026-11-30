@@ -71,6 +71,23 @@ void main() {
       );
     }
 
+    testWidgets(
+      'narrow phones retain at least 44 by 50 pixel character targets',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 700);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        await pump(tester, canSubmit: false, pressed: []);
+        for (final char in boardingKeys) {
+          final size = tester.getSize(find.widgetWithText(InkWell, char).first);
+          expect(size.width, greaterThanOrEqualTo(44));
+          expect(size.height, greaterThanOrEqualTo(50));
+        }
+        expect(tester.takeException(), isNull);
+      },
+    );
+
     testWidgets('reports the character that was pressed', (tester) async {
       final pressed = <String>[];
       await pump(tester, canSubmit: false, pressed: pressed);

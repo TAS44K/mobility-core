@@ -30,16 +30,14 @@ class RiderRow extends StatelessWidget {
   /// be worse than leaving it out — a driver reading "12A" aloud sends a rider
   /// hunting for a seat that does not exist.
   ///
-  /// The line number is a real fact about the manifest, fills the same slot,
-  /// and costs nothing to be wrong about.
+  /// The line number is announced to screen readers without claiming a seat assignment.
   final int position;
 
   /// How many riders the manifest holds. Always the FULL manifest, never the
   /// filtered view — a rider's number must not change when the driver types in
   /// the search box.
   ///
-  /// Not drawn on the row, which shows the bare `#3`; kept for the semantics
-  /// label, where a screen reader has no progress line to read it from.
+  /// Kept for the semantics label, where a screen reader has no progress line to read it from.
   final int total;
 
   /// Fired by the pill. Null renders it as a plain state chip, which is what a
@@ -74,57 +72,58 @@ class RiderRow extends StatelessWidget {
               horizontal: AppSpacing.space14,
               vertical: AppSpacing.space12,
             ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _Avatar(url: rider.avatarUrl, name: name, colors: colors),
-                const SizedBox(width: AppSpacing.space10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              name,
-                              style: AppTypography.label.copyWith(
-                                color: colors.textPrimary,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.space8),
-                          // Just "#3" here, not "No. 3 of 12". The long form
-                          // pushed "Akosua Frimpong-Boateng" into an ellipsis,
-                          // and on a screen whose job is matching a name to a
-                          // face the name wins. The total is on the progress
-                          // line above, and the detail sheet spells it out.
-                          Text(
-                            '#$position',
-                            style: AppTypography.caption.copyWith(
-                              color: colors.textSecondary,
-                            ),
-                          ),
-                        ],
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final stacked =
+                    constraints.maxWidth < 290 ||
+                    MediaQuery.textScalerOf(context).scale(14) > 18;
+                final details = Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      name,
+                      style: AppTypography.label.copyWith(
+                        color: colors.textPrimary,
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        _subtitle(rider),
-                        style: AppTypography.caption.copyWith(
-                          color: colors.textSecondary,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      _subtitle(rider),
+                      style: AppTypography.caption.copyWith(
+                        color: colors.textSecondary,
+                      ),
+                    ),
+                    if (stacked) ...[
+                      const SizedBox(height: 10),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: _ActionPill(
+                          rider: rider,
+                          onAction: onAction,
+                          colors: colors,
                         ),
                       ),
-                      const SizedBox(height: 10),
+                    ],
+                  ],
+                );
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    _Avatar(url: rider.avatarUrl, name: name, colors: colors),
+                    const SizedBox(width: AppSpacing.space10),
+                    Expanded(child: details),
+                    if (!stacked) ...[
+                      const SizedBox(width: 10),
                       _ActionPill(
                         rider: rider,
                         onAction: onAction,
                         colors: colors,
                       ),
                     ],
-                  ),
-                ),
-              ],
+                  ],
+                );
+              },
             ),
           ),
         ),
@@ -162,22 +161,6 @@ class _ActionPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final boarded = rider.boarded;
-    if (boarded) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Wrap(
-          spacing: 6,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Icon(Icons.check_circle_rounded, size: 18, color: colors.success),
-            Text(
-              'BOARDED',
-              style: AppTypography.caption.copyWith(color: colors.success),
-            ),
-          ],
-        ),
-      );
-    }
     // A no-show still offers BOARD: the mark is reversible on purpose, because
     // a rider who catches up at the next stop should not be stuck for it, and
     // the shared ledger key means boarding them costs nothing extra.

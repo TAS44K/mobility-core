@@ -23,7 +23,9 @@ import 'package:trotxi_driver/data/trips_repository.dart';
 /// completely differently from everything finished, and a driver at the start
 /// of a shift needs to tell them apart at a glance.
 class TodayPage extends StatefulWidget {
-  const TodayPage({super.key});
+  const TodayPage({super.key, this.onOpenLeadingTrip});
+
+  final VoidCallback? onOpenLeadingTrip;
 
   @override
   State<TodayPage> createState() => _TodayPageState();
@@ -77,6 +79,12 @@ class _TodayPageState extends State<TodayPage> {
   /// @param context - the calling context.
   /// @param run - the run to open.
   void _openRun(BuildContext context, DriverRun run) {
+    final board = context.read<TodayController>().board.valueOrNull;
+    if (widget.onOpenLeadingTrip != null &&
+        (board?.active ?? board?.next)?.id == run.id) {
+      widget.onOpenLeadingTrip!();
+      return;
+    }
     final trips = context.read<TripsRepository>();
     Navigator.of(context)
         .push(

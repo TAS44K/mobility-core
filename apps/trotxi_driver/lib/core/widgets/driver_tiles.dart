@@ -52,6 +52,7 @@ class DriverStatTile extends StatelessWidget {
           Text(
             label.toUpperCase(),
             style: AppTypography.tileLabel.copyWith(
+              fontSize: 10,
               color: colors.textSecondary,
             ),
           ),
@@ -68,6 +69,7 @@ class DriverStatTile extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppTypography.tileCaption.copyWith(
+              fontSize: 11,
               color: colors.textSecondary,
             ),
           ),
@@ -135,6 +137,7 @@ class NextStopCard extends StatelessWidget {
           Text(
             label.toUpperCase(),
             style: AppTypography.tileLabel.copyWith(
+              fontSize: 10,
               color: colors.textSecondary,
             ),
           ),
@@ -148,6 +151,7 @@ class NextStopCard extends StatelessWidget {
             Text(
               detail!,
               style: AppTypography.bodySmall.copyWith(
+                fontSize: 12,
                 color: colors.textSecondary,
               ),
             ),
@@ -190,9 +194,15 @@ enum GpsState { live, weak, queued, disabled, waiting, stale, failed, inactive }
 
 /// Telemetry status (Components / GPS & Connectivity).
 class GpsIndicator extends StatelessWidget {
-  const GpsIndicator({super.key, required this.state, this.detail});
+  const GpsIndicator({
+    super.key,
+    required this.state,
+    this.detail,
+    this.compact = false,
+  });
 
   final GpsState state;
+  final bool compact;
 
   /// The second line — "Last fix 4s ago", "3 fixes queued to send". Null when
   /// the app does not know, which is honest and common.
@@ -221,6 +231,32 @@ class GpsIndicator extends StatelessWidget {
       GpsState.inactive => ('Location sharing is off', 'OFF'),
     };
 
+    if (compact) {
+      return Semantics(
+        label: '$title. ${detail ?? ''}',
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.space8),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.circle, size: 6, color: tone),
+              const SizedBox(width: AppSpacing.space8),
+              Flexible(
+                child: Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: AppTypography.caption.copyWith(
+                    fontSize: 11,
+                    color: colors.textSecondary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.space14,

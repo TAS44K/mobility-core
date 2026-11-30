@@ -79,8 +79,18 @@ class _BoardByCodePageState extends State<BoardByCodePage> {
   Widget build(BuildContext context) {
     final colors = context.driverColors;
 
+    final data = context.watch<RunController>().detail.valueOrNull;
     return Scaffold(
-      appBar: AppBar(title: const Text('Board by code')),
+      appBar: AppBar(
+        title: const Text('Board by code'),
+        actions: [
+          if (data != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Center(child: Text('${data.boarded} / ${data.ceiling}')),
+            ),
+        ],
+      ),
       body: SafeArea(child: _body(context, colors)),
     );
   }
@@ -94,15 +104,12 @@ class _BoardByCodePageState extends State<BoardByCodePage> {
 
     return ListView(
       controller: _scroll,
-      padding: const EdgeInsets.all(AppSpacing.space24),
+      padding: const EdgeInsets.all(AppSpacing.space16),
       children: [
         Text(
-          'Enter boarding code',
-          style: AppTypography.heading3.copyWith(color: colors.textPrimary),
-        ),
-        const SizedBox(height: AppSpacing.space4),
-        Text(
-          'Ask the rider for the four-character code on their boarding pass.',
+          data?.currentStopName == null
+              ? data?.run.routeName ?? 'Current trip'
+              : '${data!.currentStopName} · Stop ${data.currentStopNumber} of ${data.stops.length}',
           style: AppTypography.bodySmall.copyWith(color: colors.textSecondary),
         ),
         const SizedBox(height: AppSpacing.space20),
@@ -151,6 +158,12 @@ class _BoardByCodePageState extends State<BoardByCodePage> {
               // answer, so the old result stops applying.
               _result = null;
             }),
+            onBackspace: _code.isEmpty
+                ? null
+                : () => setState(() {
+                    _code = _code.substring(0, _code.length - 1);
+                    _result = null;
+                  }),
             onClear: () => setState(() {
               _code = '';
               _result = null;

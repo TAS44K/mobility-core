@@ -81,6 +81,11 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
 
+        await tester.scrollUntilVisible(find.text('App preferences'), 200);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('App preferences'));
+        await tester.pumpAndSettle();
+        expect(find.text('Theme'), findsOneWidget);
         final next = mode == ThemeMode.light ? ThemeMode.dark : ThemeMode.light;
         await tester.ensureVisible(
           find.text(next == ThemeMode.dark ? 'Dark' : 'Light'),
@@ -91,6 +96,28 @@ void main() {
         expect(theme.themeMode, next);
         expect(tester.takeException(), isNull);
 
+        await tester.tap(find.byTooltip('Back'));
+        await tester.pumpAndSettle();
+        expect(find.text('Profile & settings'), findsOneWidget);
+        await tester.scrollUntilVisible(find.text('Notifications'), 200);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Notifications'));
+        await tester.pumpAndSettle();
+        expect(find.text('Assignment alerts'), findsOneWidget);
+        expect(
+          find.text('Alerts are unavailable on this device.'),
+          findsOneWidget,
+        );
+        await tester.tap(find.byTooltip('Back'));
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(find.text('Device & permissions'), 200);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Device & permissions'));
+        await tester.pumpAndSettle();
+        expect(find.text('Location services'), findsOneWidget);
+        expect(find.text('Location access'), findsOneWidget);
+        await tester.tap(find.byTooltip('Back'));
+        await tester.pumpAndSettle();
         final scrollable = find.byType(Scrollable).first;
         tester.state<ScrollableState>(scrollable).position.jumpTo(0);
         await tester.pumpAndSettle();
