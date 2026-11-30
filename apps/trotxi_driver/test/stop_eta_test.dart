@@ -11,7 +11,7 @@ StopEta _eta({double metres = 1200, double seconds = 240}) => StopEta(
 );
 
 void main() {
-  test('fallback estimates are explicitly labelled', () {
+  test('fallback estimates use the same approximate display', () {
     expect(
       const StopEta(
         seq: 0,
@@ -19,7 +19,7 @@ void main() {
         distanceMeters: 50,
         etaSeconds: 90,
       ).summary,
-      contains('(fallback)'),
+      '50 m · ~2 min',
     );
   });
 

@@ -590,6 +590,10 @@ void main() {
               findsOneWidget,
             );
             expect(find.text('Share trip'), findsOneWidget);
+            expect(
+              find.text(phase == 'in-trip' ? 'Trip details' : 'Pickup info'),
+              findsOneWidget,
+            );
           }
           await tester.drag(
             find.byType(Scrollable).first,

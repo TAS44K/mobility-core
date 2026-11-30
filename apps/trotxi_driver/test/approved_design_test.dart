@@ -45,6 +45,7 @@ import 'package:trotxi_driver/data/route_map_repository.dart';
 import 'package:trotxi_driver/data/trips_repository.dart';
 import 'package:trotxi_driver/data/work_repository.dart';
 import 'package:trotxi_driver/data/incidents_repository.dart';
+import 'package:trotxi_map/trotxi_map.dart';
 
 const _driver = DriverSession(
   driverId: 'preview',
@@ -77,6 +78,10 @@ class _Config implements ConfigRepository {
 }
 
 class _Maps implements RouteMapRepository {
+  _Maps(this.fix);
+
+  final VehicleFix? fix;
+
   @override
   Future<RouteShape> shapeFor(String routeId) async => const RouteShape(
     points: [],
@@ -85,7 +90,7 @@ class _Maps implements RouteMapRepository {
     runCount: 0,
   );
   @override
-  Future<VehicleFix?> vehicleOn(String runId) async => null;
+  Future<VehicleFix?> vehicleOn(String runId) async => fix;
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -131,8 +136,29 @@ class _Trips implements TripsRepository {
         scheduledAt: scheduledAt ?? DateTime.utc(2026, 10, 12, 6, 30),
         status: active ? RunStatus.active : RunStatus.scheduled,
       );
-  final DriverRun run;
+  DriverRun run;
   int completions = 0;
+  final arrivals = <int>[];
+
+  @override
+  Future<DriverRun> arriveAtStop(
+    String runId,
+    int seq, {
+    String? editToken,
+    bool correction = false,
+  }) async {
+    arrivals.add(seq);
+    return run = DriverRun(
+      id: run.id,
+      routeId: run.routeId,
+      routeName: run.routeName,
+      scheduledAt: run.scheduledAt,
+      vehicleRegistration: run.vehicleRegistration,
+      status: run.status,
+      currentStopSeq: seq,
+    );
+  }
+
   @override
   Future<List<DriverRun>> myRuns({
     String? date,
@@ -196,6 +222,7 @@ Future<_Trips> _show(
   bool dark = false,
   double scale = 1,
   Size size = const Size(390, 844),
+  VehicleFix? fix,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
@@ -316,7 +343,7 @@ Future<_Trips> _show(
       providers: [
         Provider<DriverApi>.value(value: _Api()),
         Provider<TripsRepository>.value(value: trips),
-        Provider<RouteMapRepository>.value(value: _Maps()),
+        Provider<RouteMapRepository>.value(value: _Maps(fix)),
         Provider<WorkRepository>.value(value: _Work()),
         Provider<IncidentsRepository>.value(value: _Incidents()),
         ChangeNotifierProvider<RunController>.value(value: run),
@@ -469,6 +496,53 @@ void main() {
     expect(find.text('Search passenger by name'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets(
+    'expanded map records the next stop even when GPS estimates a later stop',
+    (tester) async {
+      final trips = await _show(
+        tester,
+        'trip',
+        scale: 1.6,
+        size: const Size(320, 700),
+        fix: VehicleFix(
+          position: const LatLng(5.57, -0.22),
+          recordedAt: DateTime.now(),
+          etas: const [
+            StopEta(
+              seq: 1,
+              name: 'Madina',
+              distanceMeters: 400,
+              etaSeconds: 180,
+            ),
+          ],
+        ),
+      );
+      await tester.scrollUntilVisible(find.text('Tap to expand'), 180);
+      await tester.ensureVisible(find.text('Tap to expand'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(TextButton, 'Tap to expand'));
+      await tester.pumpAndSettle();
+
+      expect(tester.widget<RunMap>(find.byType(RunMap)).interactive, isTrue);
+      expect(find.text('Circle'), findsOneWidget);
+      expect(find.text('400 m · ~3 min'), findsNothing);
+      expect(trips.arrivals, isEmpty);
+      await tester.tap(find.text('Mark arrived'));
+      await tester.pumpAndSettle();
+      expect(trips.arrivals, [0]);
+      expect(find.text('Madina'), findsOneWidget);
+      expect(find.text('400 m · ~3 min'), findsOneWidget);
+      await tester.tap(find.text('Mark arrived'));
+      await tester.pumpAndSettle();
+      expect(trips.arrivals, [0, 1]);
+      expect(find.text('All stops reported.'), findsOneWidget);
+      expect(find.text('Mark arrived'), findsNothing);
+      expect(trips.completions, 0);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
 
   testWidgets(
     'schedule assignment opens pre-trip review and returns to the agenda',

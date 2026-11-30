@@ -20,5 +20,6 @@ export 'package:maplibre_gl/maplibre_gl.dart'
 
 export 'src/map_attribution.dart';
 export 'src/map_style.dart';
+export 'src/route_camera.dart';
 export 'src/trotxi_map_view.dart';
 export 'src/vehicle_marker.dart';

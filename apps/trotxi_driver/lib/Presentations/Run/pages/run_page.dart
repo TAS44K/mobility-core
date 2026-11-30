@@ -46,7 +46,9 @@ class _RunPageState extends State<RunPage> {
   /// The API's distance and ETA to each stop still ahead (design page 10).
   /// Null until the run reports a position, which is most of a run's first
   /// minutes and every run in a dead zone.
-  VehicleFix? _fix;
+  final _liveFix = ValueNotifier<VehicleFix?>(null);
+  VehicleFix? get _fix => _liveFix.value;
+  MaterialPageRoute<void>? _mapRoute;
   int _fixRevision = 0;
 
   /// The corridor's stops with their coordinates, for handing one to the
@@ -61,8 +63,9 @@ class _RunPageState extends State<RunPage> {
       _loadFix,
       shouldRefresh: () =>
           mounted &&
-          (ModalRoute.of(context)?.isCurrent ?? true) &&
-          TickerMode.getValuesNotifier(context).value.enabled &&
+          (_mapRoute?.isCurrent == true ||
+              ((ModalRoute.of(context)?.isCurrent ?? true) &&
+                  TickerMode.getValuesNotifier(context).value.enabled)) &&
           context.read<RunController>().currentRun.isActive,
     );
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -75,6 +78,7 @@ class _RunPageState extends State<RunPage> {
   @override
   void dispose() {
     _refresh?.dispose();
+    _liveFix.dispose();
     super.dispose();
   }
 
@@ -87,7 +91,7 @@ class _RunPageState extends State<RunPage> {
     final revision = ++_fixRevision;
     final run = context.read<RunController>().detail.valueOrNull?.run;
     if (run == null || !run.isActive) {
-      if (_fix != null) setState(() => _fix = null);
+      if (_fix != null) setState(() => _liveFix.value = null);
       return;
     }
     final maps = context.read<RouteMapRepository>();
@@ -99,29 +103,19 @@ class _RunPageState extends State<RunPage> {
           context.read<RunController>().currentRun.id == run.id &&
           context.read<RunController>().currentRun.isActive) {
         setState(() {
-          _fix = fix;
+          _liveFix.value = fix;
           _shape = shape;
         });
       }
     } on TrotxiException {
-      if (mounted && revision == _fixRevision) setState(() => _fix = null);
+      if (mounted && revision == _fixRevision) {
+        setState(() => _liveFix.value = null);
+      }
     }
   }
 
-  /// The stop a NAVIGATE tap should open, or null when nothing can be opened.
-  ///
-  /// Needs both halves: the API's next stop, and that stop's coordinates off
-  /// the corridor shape. Either missing and the control is not offered rather
-  /// than offered and dead.
-  MappedStop? get _navigationTarget {
-    final next = _fix?.nextStop;
-    final stops = _shape?.stops;
-    if (next == null || stops == null) return null;
-    for (final stop in stops) {
-      if (stop.seq == next.seq) return stop;
-    }
-    return null;
-  }
+  MappedStop? _mappedStop(int seq) =>
+      _shape?.stops.where((stop) => stop.seq == seq).firstOrNull;
 
   /// Hand a stop to whatever the phone navigates with.
   ///
@@ -238,6 +232,8 @@ class _RunPageState extends State<RunPage> {
     }
 
     final run = data.run;
+    final nextStop = data.nextArrival;
+    final directions = nextStop == null ? null : _mappedStop(nextStop.seq);
     return ListView(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.space16,
@@ -389,25 +385,9 @@ class _RunPageState extends State<RunPage> {
                   ],
                 ),
 
-                if (data.stops.isNotEmpty) ...[
+                if (run.isActive && data.stops.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.space12),
-                  NextStopCard(
-                    label: _fix?.nextStop != null
-                        ? 'Next stop'
-                        : data.currentStopName != null
-                        ? 'Last reported stop'
-                        : 'First stop',
-                    stop:
-                        _fix?.nextStop?.name ??
-                        data.currentStopName ??
-                        data.stops.first.name,
-                    // The file's "1.2 km · ~4 min", from the API rather than
-                    // computed here: the server derives both from the
-                    // corridor's learned geometry. Null until the run has
-                    // reported a position, because a made-up number on the one
-                    // card a driver navigates by is worse than an absent one.
-                    detail: _fix?.nextStop?.summary,
-                  ),
+                  _nextStopCard(context, controller, data),
                 ],
 
                 // Boarding is only offered on a run actually under way. Scanning
@@ -532,15 +512,13 @@ class _RunPageState extends State<RunPage> {
             ),
           ),
           const SizedBox(height: AppSpacing.space12),
-          Row(
+          OverflowBar(
+            alignment: MainAxisAlignment.spaceBetween,
+            overflowAlignment: OverflowBarAlignment.start,
             children: [
-              Expanded(
-                child: Text(
-                  'Live route map',
-                  style: AppTypography.label.copyWith(
-                    color: colors.textPrimary,
-                  ),
-                ),
+              Text(
+                'Live route map',
+                style: AppTypography.label.copyWith(color: colors.textPrimary),
               ),
               TextButton(
                 onPressed: () => _openMap(context, run),
@@ -555,10 +533,10 @@ class _RunPageState extends State<RunPage> {
             height: 180,
             onExpand: () => _openMap(context, run),
           ),
-          if (_navigationTarget != null) ...[
+          if (directions != null) ...[
             const SizedBox(height: AppSpacing.space8),
             OutlinedButton.icon(
-              onPressed: () => _navigateTo(_navigationTarget!),
+              onPressed: () => _navigateTo(directions),
               icon: const Icon(Icons.navigation_outlined),
               label: const Text('Navigate to stop'),
             ),
@@ -645,7 +623,7 @@ class _RunPageState extends State<RunPage> {
                     // Only on a run that is under way. Reporting arrivals on a
                     // trip nobody has started would record progress along a
                     // route the van is not on.
-                    onArrive: run.isActive
+                    onArrive: run.isActive && !controller.isTransitioning
                         ? () => _arrive(context, controller, stop.seq)
                         : null,
                     colors: colors,
@@ -753,33 +731,93 @@ class _RunPageState extends State<RunPage> {
     return left == 1 ? '1 to go' : '$left to go';
   }
 
-  /// Open the corridor full-screen.
-  ///
-  /// The design makes the active-trip map expandable, and the reason is
-  /// practical: a 220pt strip is enough to confirm you are on the right road
-  /// and not enough to work out where a stop is.
-  ///
-  /// @param context - the navigator's context.
-  /// @param run - the run to draw.
+  Widget _nextStopCard(
+    BuildContext context,
+    RunController controller,
+    RunDetail data, {
+    bool showNavigation = false,
+  }) {
+    // GPS predictions can omit a stop as the driver reaches it. Arrival
+    // reporting follows recorded progress and only shows an ETA for that stop.
+    final stop = data.nextArrival;
+    if (!data.run.isActive || stop == null) {
+      return NextStopCard(
+        label: data.run.isActive ? 'Last reported stop' : 'Trip status',
+        stop: data.run.isActive
+            ? data.currentStopName ?? 'No stops recorded'
+            : _runState(data.run),
+        detail: data.run.isActive && data.currentStopName != null
+            ? 'All stops reported.'
+            : null,
+      );
+    }
+    final directions = showNavigation ? _mappedStop(stop.seq) : null;
+    return NextStopCard(
+      label: 'Next stop',
+      stop: stop.name,
+      detail: _etaFor(stop.seq)?.summary,
+      onNavigate: directions == null ? null : () => _navigateTo(directions),
+      arrivalAction: FilledButton.tonal(
+        onPressed: controller.isTransitioning
+            ? null
+            : () => _arrive(context, controller, stop.seq),
+        child: const Text('Mark arrived'),
+      ),
+    );
+  }
+
   void _openMap(BuildContext context, DriverRun run) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => Scaffold(
-          appBar: AppBar(title: Text(run.routeName)),
-          body: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.space12),
-              child: RunMap(
-                routeId: run.routeId,
-                runId: run.id,
-                isActive: run.isActive,
-                height: double.infinity,
-              ),
+    if (_mapRoute != null) return;
+    final controller = context.read<RunController>();
+    final route = MaterialPageRoute<void>(
+      builder: (context) => Scaffold(
+        appBar: AppBar(title: Text(run.routeName)),
+        body: SafeArea(
+          minimum: const EdgeInsets.all(AppSpacing.space12),
+          child: LayoutBuilder(
+            builder: (context, constraints) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: RunMap(
+                    routeId: run.routeId,
+                    runId: run.id,
+                    isActive: run.isActive,
+                    height: double.infinity,
+                    interactive: true,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.space8),
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight: constraints.maxHeight * .55,
+                  ),
+                  child: SingleChildScrollView(
+                    child: ListenableBuilder(
+                      listenable: Listenable.merge([controller, _liveFix]),
+                      builder: (context, _) {
+                        final detail = controller.detail.valueOrNull;
+                        if (detail == null || detail.run.id != run.id) {
+                          return const SizedBox.shrink();
+                        }
+                        return _nextStopCard(
+                          context,
+                          controller,
+                          detail,
+                          showNavigation: true,
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
       ),
     );
+    _mapRoute = route;
+    Navigator.of(context).push(route).whenComplete(() => _mapRoute = null);
   }
 
   /// Report reaching a stop (#230).
@@ -792,6 +830,7 @@ class _RunPageState extends State<RunPage> {
     RunController controller,
     int seq,
   ) async {
+    if (!controller.currentRun.isActive || controller.isTransitioning) return;
     final messenger = ScaffoldMessenger.of(context);
     final previous = controller.currentRun.currentStopSeq;
     final correction = previous != null && seq < previous;
