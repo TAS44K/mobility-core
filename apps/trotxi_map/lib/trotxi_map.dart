@@ -7,6 +7,7 @@ library;
 
 export 'package:maplibre_gl/maplibre_gl.dart'
     show
+        AttributionButtonPosition,
         CameraPosition,
         CameraUpdate,
         Circle,

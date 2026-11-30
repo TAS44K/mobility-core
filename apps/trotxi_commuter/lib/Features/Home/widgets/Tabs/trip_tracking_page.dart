@@ -405,7 +405,7 @@ class _TripTrackingPageState extends State<TripTrackingPage>
                           label: 'Your bus',
                           value:
                               snapshot.trip.vehicleLabel ??
-                              'Vehicle not assigned',
+                              'Bus details unavailable',
                         ),
                       ],
                     ),

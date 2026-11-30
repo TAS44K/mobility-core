@@ -625,7 +625,10 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                   : tomorrow
                   ? 'Your journey is confirmed for tomorrow.'
                   : 'Your journey is confirmed for this departure.',
-            RideBoarded() => 'You are on your way.',
+            RideBoarded() =>
+              _lastDetail?.dropoffStop?.name == null
+                  ? 'You are on your way.'
+                  : 'You are on your way to ${_lastDetail!.dropoffStop!.name}.',
             RideCompleted() => 'Your commute is complete.',
             RidePending() => 'Review and confirm your next journey.',
             _ =>

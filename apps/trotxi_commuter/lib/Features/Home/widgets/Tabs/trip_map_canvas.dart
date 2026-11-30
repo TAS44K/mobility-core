@@ -3,6 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:trotxi_client/commuter_trip_tracking.dart';
 import 'package:trotxi_map/trotxi_map.dart';
+import 'package:trotxi_commuter/core/config/theme/app_colors.dart';
+
+String _mapHex(Color color) =>
+    '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
 
 /// Calculates the route camera in Dart instead of relying on MapLibre's native
 /// iOS bounds fitting while the platform view is still settling.
@@ -69,12 +73,15 @@ class _TripMapCanvasState extends State<TripMapCanvas> {
   int? _drawnRoute;
   Future<void> _draws = Future.value();
   late final VehicleMarker _marker = VehicleMarker(
-    options: (point, _) => CircleOptions(
+    options: (point, fresh) => CircleOptions(
       geometry: point,
-      // Neutral marker: the live/stale text below ages with the server fix.
-      circleColor: '#19364D',
+      circleColor: _mapHex(
+        fresh
+            ? context.appColors.actionPrimaryDefault
+            : context.appColors.textSecondary,
+      ),
       circleRadius: 10,
-      circleStrokeColor: '#FFFFFF',
+      circleStrokeColor: _mapHex(context.appColors.surfaceElevated),
       circleStrokeWidth: 3,
     ),
   );
@@ -106,8 +113,9 @@ class _TripMapCanvasState extends State<TripMapCanvas> {
   @override
   void didUpdateWidget(covariant TripMapCanvas oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // The existing local age clock can change freshness without a new snapshot.
+    _acceptPosition();
     if (oldWidget.snapshot != widget.snapshot) {
-      _acceptPosition();
       _draw();
     }
   }
@@ -122,6 +130,7 @@ class _TripMapCanvasState extends State<TripMapCanvas> {
 
   void _draw() {
     final revision = ++_revision;
+    final colors = context.appColors;
     _draws = _draws
         .then((_) async {
           final controller = _controller;
@@ -136,6 +145,8 @@ class _TripMapCanvasState extends State<TripMapCanvas> {
             snapshot.trip.id,
             snapshot.geometry?.id,
             snapshot.live.riderPickupOccurrenceId,
+            colors.actionPrimaryDefault,
+            colors.surfaceElevated,
             Object.hashAll(
               snapshot.stops.map(
                 (s) => Object.hash(
@@ -164,7 +175,7 @@ class _TripMapCanvasState extends State<TripMapCanvas> {
               await controller.addLine(
                 LineOptions(
                   geometry: points,
-                  lineColor: '#50789A',
+                  lineColor: _mapHex(colors.actionPrimaryDefault),
                   lineWidth: 5,
                 ),
               );
@@ -180,10 +191,8 @@ class _TripMapCanvasState extends State<TripMapCanvas> {
                   circleRadius: stop.id == snapshot.live.riderPickupOccurrenceId
                       ? 8
                       : 5,
-                  circleColor: stop.id == snapshot.live.riderPickupOccurrenceId
-                      ? '#F2A900'
-                      : '#FFFFFF',
-                  circleStrokeColor: '#50789A',
+                  circleColor: _mapHex(colors.surfaceElevated),
+                  circleStrokeColor: _mapHex(colors.actionPrimaryDefault),
                   circleStrokeWidth: 2,
                 ),
               );
@@ -251,6 +260,7 @@ class _TripMapCanvasState extends State<TripMapCanvas> {
         fit: StackFit.expand,
         children: [
           TrotxiMapView(
+            attributionButtonPosition: AttributionButtonPosition.bottomLeft,
             style: widget.style,
             initialCenter: point == null
                 ? const LatLng(5.6037, -.187)

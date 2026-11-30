@@ -273,9 +273,11 @@ Future<void> mountParity(
   tester.view.physicalSize = size;
   addTearDown(tester.view.reset);
   if (fonts) {
-    await (FontLoader(
-      'Poppins',
-    )..addFont(rootBundle.load('assets/fonts/Poppins-Regular.ttf'))).load();
+    final poppins = FontLoader('Poppins');
+    for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+      poppins.addFont(rootBundle.load('assets/fonts/Poppins-$weight.ttf'));
+    }
+    await poppins.load();
     await (FontLoader(
       'Inter',
     )..addFont(rootBundle.load('assets/fonts/Inter.ttf'))).load();
@@ -323,6 +325,46 @@ Future<void> mountParity(
 }
 
 void main() {
+  testWidgets(
+    'next-day boarding shows the in-trip map rather than a later confirmation',
+    (tester) async {
+      final f = parityFixture('in-trip');
+      addTearDown(f.api.dispose);
+      final original = f.reply;
+      final seat = {...paritySeat('in-trip'), 'travelDate': '2026-11-29'};
+      final trip = {
+        ...parityTrip('in-trip'),
+        'serviceDate': '2026-11-29',
+        'scheduledAt': '2026-11-29T06:30:00Z',
+      };
+      f.reply = (request) {
+        if (request.path == '/v1/me/reservations') {
+          return jsonResponse(page([seat]));
+        }
+        if (request.path == '/v1/me/reservations/seat') {
+          return jsonResponse({
+            'data': {
+              ...parityDetail('in-trip'),
+              'reservation': seat,
+              'trip': trip,
+            },
+          });
+        }
+        if (request.path == '/v1/trips/trip/live') {
+          return jsonResponse({
+            'data': {...parityLive('in-trip'), 'trip': trip},
+          });
+        }
+        return original(request);
+      };
+      await mountParity(tester, f);
+      expect(find.text('Trip in progress'), findsOneWidget);
+      expect(find.byKey(const ValueKey('live-map-test')), findsOneWidget);
+      expect(find.text('Show boarding pass'), findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
   test(
     'countdown preserves the scheduled instant across timezones and never implies arrival',
     () {
