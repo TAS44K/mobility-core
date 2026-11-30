@@ -328,59 +328,68 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
   List<QuickAction> _quickActions(
     wire.ReservationDetail? detail, {
     bool ready = false,
-  }) => [
-    QuickAction(
-      icon: Icons.info_outline,
-      figmaIcon: CommuterIcon.info,
-      label: 'Pickup info',
-      onTap: () => detail == null
-          ? _actionMessage('Confirm your journey to see pickup details.')
-          : _openRidePage(
-              TripDetailsPage(
-                client: widget.client,
-                reservationId: detail.reservation.id,
+    RideBoarded? boarded,
+  }) {
+    final reservationId = boarded?.reservationId ?? detail?.reservation.id;
+    return [
+      QuickAction(
+        icon: Icons.info_outline,
+        figmaIcon: CommuterIcon.info,
+        label: boarded != null ? 'Trip details' : 'Pickup info',
+        onTap: () => reservationId == null
+            ? _actionMessage(
+                boarded == null
+                    ? 'Confirm your journey to see pickup details.'
+                    : 'Trip details are unavailable. Try refreshing Home.',
+              )
+            : _openRidePage(
+                TripDetailsPage(
+                  client: widget.client,
+                  reservationId: reservationId,
+                ),
               ),
-            ),
-    ),
-    if (ready && detail != null)
-      QuickAction(
-        icon: Icons.qr_code,
-        figmaIcon: CommuterIcon.boardingCode,
-        label: 'Trip code',
-        onTap: () => _openRidePage(
-          PassTab(
-            client: widget.client,
-            initialReservationId: detail.reservation.id,
-            initialDetail: detail,
-          ),
-          refreshOnReturn: false,
-        ),
-      )
-    else
-      QuickAction(
-        icon: Icons.phone_outlined,
-        label: 'Call driver',
-        onTap: () => _callDriver(detail),
       ),
-    QuickAction(
-      icon: Icons.share_outlined,
-      label: 'Share trip',
-      onTap: () => detail == null
-          ? _actionMessage('Confirm your journey before sharing it.')
-          : _openRidePage(
-              TripSharingPage(
-                client: widget.client,
-                reservationId: detail.reservation.id,
-              ),
-              refreshOnReturn: false,
+      if (ready && detail != null)
+        QuickAction(
+          icon: Icons.qr_code,
+          figmaIcon: CommuterIcon.boardingCode,
+          label: 'Trip code',
+          onTap: () => _openRidePage(
+            PassTab(
+              client: widget.client,
+              initialReservationId: detail.reservation.id,
+              initialDetail: detail,
             ),
-    ),
-    QuickAction(
-      icon: Icons.help_outline_rounded,
-      label: 'Support',
-      onTap: widget.onShowSupport,
-    ),
-  ];
+            refreshOnReturn: false,
+          ),
+        )
+      else
+        QuickAction(
+          icon: Icons.phone_outlined,
+          label: 'Call driver',
+          onTap: () => _callDriver(detail),
+        ),
+      QuickAction(
+        icon: Icons.share_outlined,
+        label: 'Share trip',
+        onTap: () => detail == null
+            ? _actionMessage('Confirm your journey before sharing it.')
+            : _openRidePage(
+                TripSharingPage(
+                  client: widget.client,
+                  reservationId: detail.reservation.id,
+                ),
+                refreshOnReturn: false,
+              ),
+      ),
+      QuickAction(
+        icon: Icons.help_outline_rounded,
+        label: 'Support',
+        onTap: widget.onShowSupport,
+      ),
+    ];
+  }
+
   bool _deciding = false;
 
   Future<void> _showInbox() async {
@@ -1083,6 +1092,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
             quickActions: _buildQuickActionsRow(
               detail,
               ready: state is! RideBoarded && boardingReady(snapshot, detail),
+              boarded: state is RideBoarded ? state : null,
             ),
             boardingCodeTile:
                 detail != null &&
@@ -1296,9 +1306,10 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
   Widget _buildQuickActionsRow(
     wire.ReservationDetail? detail, {
     bool ready = false,
+    RideBoarded? boarded,
   }) {
     final colors = context.appColors;
-    final actions = _quickActions(detail, ready: ready);
+    final actions = _quickActions(detail, ready: ready, boarded: boarded);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

@@ -31,6 +31,7 @@ class RunMap extends StatefulWidget {
     required this.isActive,
     this.height = 220,
     this.onExpand,
+    this.interactive = false,
   });
 
   final String routeId;
@@ -40,6 +41,7 @@ class RunMap extends StatefulWidget {
   final bool isActive;
 
   final double height;
+  final bool interactive;
 
   /// The design makes the active-trip map expandable. Null hides the control.
   final VoidCallback? onExpand;
@@ -53,6 +55,7 @@ class _RunMapState extends State<RunMap> {
   RouteShape? _shape;
   VehicleFix? _vehicle;
   bool _framed = false;
+  bool _styleReady = false;
   bool _loadingShape = false;
   PositionPublisher? _positions;
   ForegroundRefresh? _refresh;
@@ -219,7 +222,7 @@ class _RunMapState extends State<RunMap> {
   Future<void> _drawNow() async {
     final controller = _controller;
     final shape = _shape;
-    if (controller == null || !mounted) return;
+    if (controller == null || !mounted || !_styleReady) return;
     if (shape == null) {
       _marker.attach(controller);
       return;
@@ -241,60 +244,62 @@ class _RunMapState extends State<RunMap> {
         ),
       ),
     );
-    if (_drawnRoute == signature) return;
     final epoch = _mapEpoch;
 
-    final colors = context.driverColors;
-    await controller.clearLines();
-    await controller.clearCircles();
+    bool current() => mounted && epoch == _mapEpoch && identical(shape, _shape);
+    if (_drawnRoute != signature) {
+      final colors = context.driverColors;
+      await controller.clearLines();
+      if (!current()) return;
+      await controller.clearCircles();
+      if (!current()) return;
 
-    if (shape.points.length > 1) {
-      await controller.addLine(
-        LineOptions(
-          geometry: shape.points,
-          lineColor: _hex(colors.action),
-          lineWidth: 5,
-          lineOpacity: 0.9,
-          // A guessed line is drawn dashed-thin rather than solid, so the map
-          // does not present a straight hop between stops as the road.
-          lineJoin: 'round',
-        ),
-      );
-    }
-
-    for (final stop in shape.stops) {
-      await controller.addCircle(
-        CircleOptions(
-          geometry: stop.position,
-          circleRadius: 5,
-          circleColor: _hex(colors.surface),
-          circleStrokeColor: _hex(colors.action),
-          circleStrokeWidth: 2,
-        ),
-      );
-    }
-
-    if (epoch != _mapEpoch || !mounted) return;
-    _drawnRoute = signature;
-    _marker.attach(controller);
-
-    // Framed once. Re-framing on every redraw would fight a driver who has
-    // panned the map to look at something.
-    if (!_framed) {
-      final bounds = shape.bounds;
-      if (bounds != null) {
-        _framed = true;
-        await controller.animateCamera(
-          CameraUpdate.newLatLngBounds(
-            bounds,
-            left: 24,
-            right: 24,
-            top: 24,
-            bottom: 24,
+      if (shape.points.length > 1) {
+        await controller.addLine(
+          LineOptions(
+            geometry: shape.points,
+            lineColor: _hex(colors.action),
+            lineWidth: 5,
+            lineOpacity: 0.9,
+            // A guessed line is drawn dashed-thin rather than solid, so the map
+            // does not present a straight hop between stops as the road.
+            lineJoin: 'round',
           ),
         );
       }
+
+      for (final stop in shape.stops) {
+        if (!current()) return;
+        await controller.addCircle(
+          CircleOptions(
+            geometry: stop.position,
+            circleRadius: 5,
+            circleColor: _hex(colors.surface),
+            circleStrokeColor: _hex(colors.action),
+            circleStrokeWidth: 2,
+          ),
+        );
+      }
+
+      if (!current()) return;
+      _drawnRoute = signature;
+      _marker.attach(controller);
     }
+
+    if (_framed) return;
+    final points = [
+      ...shape.points,
+      ...shape.stops.map((stop) => stop.position),
+    ];
+    if (points.isEmpty) return;
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted || !current()) return;
+    final viewport = context.size;
+    if (viewport == null || viewport.isEmpty) return;
+    await controller.animateCamera(
+      CameraUpdate.newCameraPosition(routeCamera(points, viewport)),
+    );
+    if (current()) _framed = true;
   }
 
   /// MapLibre takes colours as hex strings.
@@ -329,15 +334,18 @@ class _RunMapState extends State<RunMap> {
               initialCenter:
                   shape?.stops.firstOrNull?.position ??
                   const LatLng(5.6037, -0.187),
-              interactive: false,
+              interactive: widget.interactive,
               // A new native map resets its camera when the bundle becomes
               // ready or the theme changes. Frame the corridor again.
               onMapReady: (controller) {
                 _framed = false;
+                _styleReady = false;
+                _drawnRoute = null;
                 _mapEpoch++;
                 _controller = controller;
               },
               onStyleReloaded: (controller) {
+                _styleReady = true;
                 _mapEpoch++;
                 _controller = controller;
                 _drawnRoute = null;

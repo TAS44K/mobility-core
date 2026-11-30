@@ -65,6 +65,11 @@ class RunDetail {
     return index < 0 ? null : index + 1;
   }
 
+  /// The next stop that has yet to be reported by the driver.
+  DriverStop? get nextArrival => stops
+      .where((stop) => currentStopSeq == null || stop.seq > currentStopSeq!)
+      .firstOrNull;
+
   /// The stop the driver last reported reaching, or null before the first
   /// arrival.
   String? get currentStopName {
@@ -153,7 +158,10 @@ class RunController extends ChangeNotifier {
   ///
   /// @param seq - the stop reached, as a route sequence number.
   Future<void> arriveAtStop(int seq, {bool correction = false}) async {
+    if (_disposed || _transitioning || !_run.isActive) return;
     _revision++;
+    _transitioning = true;
+    notifyListeners();
     final current = _detail.valueOrNull;
     try {
       _run = await _trips.arriveAtStop(
@@ -176,8 +184,10 @@ class RunController extends ChangeNotifier {
       }
     } on TrotxiException catch (err) {
       _detail = Loadable.failure(err.message, previous: current);
+    } finally {
+      _transitioning = false;
+      notifyListeners();
     }
-    notifyListeners();
   }
 
   /// Board a rider straight off the manifest (#227), then refresh it.
@@ -203,6 +213,7 @@ class RunController extends ChangeNotifier {
   }
 
   Future<bool> _transition(Future<DriverRun> Function() action) async {
+    if (_disposed || _transitioning) return false;
     _revision++;
     _transitioning = true;
     notifyListeners();

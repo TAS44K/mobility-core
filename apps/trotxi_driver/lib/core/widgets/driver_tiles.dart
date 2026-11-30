@@ -92,6 +92,7 @@ class NextStopCard extends StatelessWidget {
     required this.stop,
     this.detail,
     this.onNavigate,
+    this.arrivalAction,
   });
 
   /// "NEXT STOP", or "AT STOP" once the driver has reported arriving.
@@ -110,6 +111,8 @@ class NextStopCard extends StatelessWidget {
   /// coordinates. Turn-by-turn is explicitly out of scope for this app (#237):
   /// a routing engine is not a tile server, and the phone already has one.
   final VoidCallback? onNavigate;
+
+  final Widget? arrivalAction;
 
   @override
   Widget build(BuildContext context) {
@@ -155,6 +158,10 @@ class NextStopCard extends StatelessWidget {
                 color: colors.textSecondary,
               ),
             ),
+          ],
+          if (arrivalAction != null) ...[
+            const SizedBox(height: AppSpacing.space8),
+            arrivalAction!,
           ],
           if (onNavigate != null) ...[
             const SizedBox(height: AppSpacing.space8),

@@ -182,10 +182,10 @@ void main() {
       var map = tester.widget<TrotxiMapView>(find.byType(TrotxiMapView));
       map.onMapReady!(initial);
       map.onStyleReloaded!(initial);
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(initial.cameraCalls, 1);
       map.onStyleReloaded!(initial);
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(
         initial.cameraCalls,
         1,
@@ -203,7 +203,7 @@ void main() {
       map = tester.widget<TrotxiMapView>(find.byType(TrotxiMapView));
       map.onMapReady!(replacement);
       map.onStyleReloaded!(replacement);
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(
         replacement.cameraCalls,
         1,

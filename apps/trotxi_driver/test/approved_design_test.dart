@@ -131,8 +131,29 @@ class _Trips implements TripsRepository {
         scheduledAt: scheduledAt ?? DateTime.utc(2026, 10, 12, 6, 30),
         status: active ? RunStatus.active : RunStatus.scheduled,
       );
-  final DriverRun run;
+  DriverRun run;
   int completions = 0;
+  final arrivals = <int>[];
+
+  @override
+  Future<DriverRun> arriveAtStop(
+    String runId,
+    int seq, {
+    String? editToken,
+    bool correction = false,
+  }) async {
+    arrivals.add(seq);
+    return run = DriverRun(
+      id: run.id,
+      routeId: run.routeId,
+      routeName: run.routeName,
+      scheduledAt: run.scheduledAt,
+      vehicleRegistration: run.vehicleRegistration,
+      status: run.status,
+      currentStopSeq: seq,
+    );
+  }
+
   @override
   Future<List<DriverRun>> myRuns({
     String? date,
@@ -469,6 +490,39 @@ void main() {
     expect(find.text('Search passenger by name'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets(
+    'expanded map records the next stop and advances in route order',
+    (tester) async {
+      final trips = await _show(
+        tester,
+        'trip',
+        scale: 1.6,
+        size: const Size(320, 700),
+      );
+      await tester.scrollUntilVisible(find.text('Tap to expand'), 180);
+      await tester.ensureVisible(find.text('Tap to expand'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(TextButton, 'Tap to expand'));
+      await tester.pumpAndSettle();
+
+      expect(tester.widget<RunMap>(find.byType(RunMap)).interactive, isTrue);
+      expect(find.text('Circle'), findsOneWidget);
+      expect(trips.arrivals, isEmpty);
+      await tester.tap(find.text('Mark arrived'));
+      await tester.pumpAndSettle();
+      expect(trips.arrivals, [0]);
+      expect(find.text('Madina'), findsOneWidget);
+      await tester.tap(find.text('Mark arrived'));
+      await tester.pumpAndSettle();
+      expect(trips.arrivals, [0, 1]);
+      expect(find.text('All stops reported.'), findsOneWidget);
+      expect(find.text('Mark arrived'), findsNothing);
+      expect(trips.completions, 0);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
 
   testWidgets(
     'schedule assignment opens pre-trip review and returns to the agenda',
