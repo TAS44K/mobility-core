@@ -1,3 +1,4 @@
+import { RoutePublicationNotice } from './RoutePublicationNotice';
 import { RouteDraftNotice } from './RouteDraftNotice';
 import { RemoveDraftStop } from './RemoveDraftStop';
 import { DraftStopNotice, type DraftStopNoticeState } from './DraftStopNotice';
@@ -152,6 +153,13 @@ export function Network() {
     route: string;
     version: PatternVersion;
   } | null>(null);
+  const [publication, setPublication] = useState<{
+    version: PatternVersion;
+    route: Route;
+    direction: string;
+    reason: string;
+  } | null>(null);
+  const publishRequest = useRef<{ payload: string; key: string } | null>(null);
   const draftRequest = useRef<{ payload: string; key: string } | null>(null);
   const [stopNotice, setStopNotice] = useState<DraftStopNoticeState | null>(null);
   const [noticeStopName, setNoticeStopName] = useState('');
@@ -427,6 +435,7 @@ export function Network() {
       setWaypointLatitude('');
       setWaypointLongitude('');
     } else if (kind === 'version-publish') {
+      publishRequest.current = null;
       setEffectiveFrom(new Date().toISOString().slice(0, 16));
     } else if (kind === 'schedule-create') {
       setRunningTime('');
@@ -1053,7 +1062,25 @@ export function Network() {
       <ActionDialog
         open={dialog !== null}
         title={dialogTitle(dialog)}
-        renderReview={dialog === 'version-create' ? reviewVersion : undefined}
+        renderReview={
+          dialog === 'version-create'
+            ? reviewVersion
+            : dialog === 'version-publish' && targets.route && targets.pattern && targets.version
+              ? (publish, close) => (
+                  <RoutePublicationNotice
+                    schedules={query.error ? null : (query.data?.schedules ?? null)}
+                    published={false}
+                    version={targets.version!}
+                    route={targets.route!.name}
+                    direction={targets.pattern!.direction}
+                    effectiveFrom={effectiveFrom}
+                    reason={reason}
+                    close={close}
+                    publish={publish}
+                  />
+                )
+              : undefined
+        }
         wide={dialog === 'version-create'}
         confirmLabel={
           dialog === 'version-publish'
@@ -1649,6 +1676,24 @@ export function Network() {
           </label>
         )}
       </ActionDialog>
+      {publication && (
+        <RoutePublicationNotice
+          schedules={query.error ? null : (query.data?.schedules ?? null)}
+          published
+          route={publication.route.name}
+          direction={publication.direction}
+          version={publication.version}
+          reason={publication.reason}
+          close={() => {
+            setPublication(null);
+            setParams({});
+          }}
+          openConsole={() => {
+            setPublication(null);
+            setParams({ step: 'routes', route: publication.route.id });
+          }}
+        />
+      )}
       {savedVersion && (
         <RouteDraftNotice
           title="Route version saved"
@@ -1819,18 +1864,42 @@ export function Network() {
       if (response.error) throw new Error(response.error.error.message);
       setSavedVersion({ route: targets.route?.name ?? 'Route draft', version: response.data.data });
       setSelectedVersion(response.data.data);
-    } else if (dialog === 'version-publish' && targets.pattern && targets.version) {
+    } else if (
+      dialog === 'version-publish' &&
+      targets.pattern &&
+      targets.version &&
+      targets.route
+    ) {
+      const body = { reason, effectiveFrom: toIso(effectiveFrom) };
+      const payload = JSON.stringify([
+        targets.pattern.id,
+        targets.version.id,
+        targets.version.editToken,
+        body,
+      ]);
+      if (publishRequest.current?.payload !== payload) publishRequest.current = { payload, key };
       const response = await session.client.POST(
         '/v1/ops/route-patterns/{id}/versions/{versionId}/publish',
         {
           params: {
             path: { id: targets.pattern.id, versionId: targets.version.id },
-            header: { ...mutation, 'If-Match': targets.version.editToken },
+            header: {
+              ...mutation,
+              'Idempotency-Key': publishRequest.current.key,
+              'If-Match': targets.version.editToken,
+            },
           },
-          body: { reason, effectiveFrom: toIso(effectiveFrom) },
+          body,
         },
       );
       if (response.error) throw new Error(response.error.error.message);
+      setSelectedVersion(response.data.data);
+      setPublication({
+        route: targets.route,
+        direction: targets.pattern.direction,
+        version: response.data.data,
+        reason,
+      });
     } else if (dialog === 'schedule-create') {
       const duration = Number(runningTime);
       if (runningTime && (!Number.isInteger(duration) || duration < 1 || duration > 1440))

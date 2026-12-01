@@ -35,6 +35,8 @@ try {
     let versionKey;
     let savedDraft;
     let versionRequests = 0;
+    const publications = new Map();
+    let publishRequests = 0;
     const trips = [
       { tripId: 'active-a', vehicleId: 'first', capacity: 24, confirmed: 17, status: 'active' },
       { tripId: 'active-b', vehicleId: 'second', capacity: 32, confirmed: 32, status: 'active' },
@@ -73,6 +75,7 @@ try {
             patternId: 'return',
             state: 'draft',
             revision: 7,
+            editToken: 'fixture-draft-7',
             createdAt: '2026-11-01T09:00:00Z',
             stops: body.stops.map((s, ordinal) => ({ ...s, id: 'occ-' + ordinal, ordinal })),
           };
@@ -84,9 +87,38 @@ try {
         assert.equal(key, versionKey);
         return route.fulfill({ status: 201, json: { data: savedDraft } });
       }
+      if (
+        url.pathname === versionsPath + '/' + savedDraft?.id + '/publish' &&
+        route.request().method() === 'POST'
+      ) {
+        const body = route.request().postDataJSON();
+        const headers = route.request().headers();
+        assert.equal(headers['if-match'], 'fixture-draft-' + savedDraft.revision);
+        assert.equal(body.reason, 'Isolated publication check');
+        assert.equal(body.effectiveFrom, '2032-01-05T08:00:00.000Z');
+        const key = headers['idempotency-key'];
+        assert.ok(key);
+        publishRequests++;
+        if (!publications.has(key)) {
+          assert.equal(savedDraft.state, 'draft');
+          savedDraft = {
+            ...savedDraft,
+            state: 'published',
+            effectiveFrom: body.effectiveFrom,
+            updatedAt: '2026-12-01T08:30:00Z',
+          };
+          publications.set(key, savedDraft);
+          if (publishRequests === 1)
+            return route.fulfill({
+              status: 503,
+              json: { error: { message: 'Publication response interrupted' } },
+            });
+        }
+        return route.fulfill({ json: { data: publications.get(key) } });
+      }
       if (url.pathname === versionsPath)
         return route.fulfill({ json: { data: savedDraft ? [savedDraft] : [] } });
-      if (url.pathname === versionsPath + '/saved')
+      if (savedDraft && url.pathname === versionsPath + '/' + savedDraft.id)
         return route.fulfill({ json: { data: savedDraft } });
       if (url.pathname === '/v1/ops/routes/one' && route.request().method() === 'PATCH') {
         assert.equal(route.request().headers()['if-match'], 'fixture-version-1');
@@ -127,6 +159,13 @@ try {
         ],
         '/v1/ops/route-patterns': patterns,
         '/v1/ops/service-schedules': [
+          ...['06:00', '06:25'].map((localDeparture) => ({
+            ...schedules[0],
+            localDeparture,
+            patternId: 'return',
+            patternVersionId: 'next-draft',
+            effectiveFrom: '2032-01-01',
+          })),
           ...schedules,
           { ...schedules[0], localDeparture: '03:00', effectiveTo: '2020-01-02' },
           { ...schedules[0], patternVersionId: 'retired', localDeparture: '23:00' },
@@ -412,7 +451,81 @@ try {
     await saved.getByRole('button', { name: 'View saved version' }).click();
     await page.getByRole('button', { name: /Revision 7/ }).waitFor();
     assert.equal(versionRequests, 2);
-    await page.goBack();
+    for (const destination of ['console', 'directory']) {
+      if (destination === 'directory') {
+        savedDraft = {
+          ...savedDraft,
+          id: 'next-draft',
+          state: 'draft',
+          revision: 8,
+          editToken: 'fixture-draft-8',
+        };
+        await page.goto(origin + '/network?step=patterns&route=one&pattern=return');
+        await page.getByRole('button', { name: /Revision 8/ }).click();
+      }
+      await button('Publish revision').click();
+      const publishForm = page.getByRole('dialog', { name: 'Publish pattern version' });
+      await publishForm.getByLabel('Effective from (Accra time, GMT)').fill('2032-01-05T08:00');
+      if (destination === 'console') {
+        await publishForm.getByRole('button', { name: 'Publish', exact: true }).click();
+        await publishForm.getByRole('alert').waitFor();
+        assert.equal(publishRequests, 0);
+      }
+      await publishForm.getByLabel('Reason').fill('Isolated publication check');
+      const review = page.getByRole('dialog', { name: 'Publish this route?', exact: true });
+      await publishForm.getByRole('button', { name: 'Publish', exact: true }).click();
+      const before = publishRequests;
+      await review.getByRole('button', { name: 'Return to route' }).click();
+      assert.equal(
+        await publishForm.getByLabel('Reason').inputValue(),
+        'Isolated publication check',
+      );
+      assert.equal(publishRequests, before);
+      await publishForm.getByRole('button', { name: 'Publish', exact: true }).click();
+      await review.getByRole('button', { name: 'Close publication review' }).click();
+      await publishForm.getByRole('button', { name: 'Publish', exact: true }).click();
+      const expectedService =
+        destination === 'console'
+          ? 'Recurring departures: 0 · Headway: —'
+          : 'Recurring departures: 2 · Headway: 25 min';
+      await review.getByText(expectedService, { exact: true }).waitFor();
+      await box(review, [415, 237, 650, 550], 'publication confirmation');
+      await box(
+        review.locator('.rk-pub-card').first(),
+        [443, 345, 594, 120],
+        'publication summary',
+      );
+      await box(review.locator('footer'), [443, 709, 594, 42], 'publication actions');
+      if (destination === 'console' && process.env.OPS_EVIDENCE_DIR)
+        await review.screenshot({
+          path: process.env.OPS_EVIDENCE_DIR + '/' + theme + '-publish.png',
+        });
+      await review.getByRole('button', { name: 'Publish route' }).click();
+      if (destination === 'console') {
+        await publishForm.getByText('Publication response interrupted').waitFor();
+        await publishForm.getByRole('button', { name: 'Publish', exact: true }).click();
+        await review.getByRole('button', { name: 'Publish route' }).click();
+      }
+      const receipt = page.getByRole('dialog', { name: 'Route published', exact: true });
+      await receipt.getByText(/return · Effective .*2032/).waitFor();
+      await receipt.getByText(/Published .*2026/).waitFor();
+      await receipt.getByText(expectedService, { exact: true }).waitFor();
+      await box(receipt, [415, 242, 650, 540], 'publication receipt');
+      await box(receipt.locator('.rk-pub-card').first(), [443, 441, 594, 124], 'receipt summary');
+      await box(receipt.locator('footer'), [443, 707, 594, 42], 'receipt actions');
+      if (destination === 'console' && process.env.OPS_EVIDENCE_DIR)
+        await receipt.screenshot({
+          path: process.env.OPS_EVIDENCE_DIR + '/' + theme + '-published.png',
+        });
+      await receipt
+        .getByRole('button', {
+          name: destination === 'console' ? 'View route console' : 'Return to routes',
+        })
+        .click();
+      if (destination === 'console') await page.waitForURL('**/network?step=routes&route=one');
+    }
+    assert.equal(publishRequests, 3);
+    assert.equal(publications.size, 2);
     await selectTab('Schedule');
     await checkCards('schedule', ['Weekdays', '06:00–06:45', '22.5 min']);
     await selectTab('Vehicles');

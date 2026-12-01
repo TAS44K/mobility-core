@@ -148,3 +148,18 @@ The [side-by-side comparisons](evidence/route-version-review.webp) show the actu
 | Version saved | 3651:257432 | 3651:257339 | An interrupted save response leaves the editor open. Retrying the same payload uses the same idempotency key. The success dialog displays revision 7 and draft status from the returned record. View saved version opens the selected revision in its direction’s history. |
 
 All six dialogs measured 680 × 537 CSS pixels at (380, 243.5). The first field measured 610 × 75 at (408, 353.5), and the action row measured 624 × 42 at (408, 710.5). The review uses the same stop sequence and geometry checks as submission. This workflow saves an immutable draft version. Publication is a separate action. CAT-15 exercises concurrent identical retries against isolated PostgreSQL and checks the geometry, revision, audit event and receipt are each committed once.
+
+### Publish a route revision · 1 December 2026
+
+From **Directions & stops**, select a draft revision and **Publish revision**. The [comparison](evidence/route-publication.webp) pairs each Figma dialog with the regular app. The [browser test](tests/route-states.mjs) intercepts all API calls on loopback and exercises both destinations in each appearance.
+
+| Scenario | Light frame | Dark frame | Figma and Chromium bounds at 1440 × 1024 (CSS pixels) |
+| --- | --- | --- | --- |
+| Publish Confirmation | 2009:857 | 2009:416 | Dialog (415, 237, 650, 550), summary (443, 345, 594, 120), actions (443, 709, 594, 42). |
+| Route Published | 2009:1733 | 2009:1297 | Dialog (415, 242, 650, 540), summary (443, 441, 594, 124), actions (443, 707, 594, 42). |
+
+The operator enters an effective time in Accra and a reason. Closing the review preserves the entries. Confirming sends the selected version’s edit token. After an interrupted response, retrying the same publication reuses its idempotency key. The receipt shows the committed revision, response update timestamp and effective time. A future effective date is displayed explicitly. Return to routes opens the directory; View route console opens the selected route.
+
+Recurring departures count schedule records for this exact revision whose validity period includes the effective date. Headway uses the route inspector’s median within-direction, weekday and service-window definition. A complete fixture with no matching departures shows zero with unavailable headway. Two eligible departures at 06:00 and 06:25 give 25 minutes. An unavailable catalog supplies no count. Partner capacity and vehicle assignments have no observation in the publication response.
+
+The isolated PostgreSQL catalog tests cover rollback when publication would orphan a trip or the audit insert fails, switching the public version at its effective boundary, and replaying a publication with one audit event (CAT-05, CAT-06, CAT-07, CAT-11).
