@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
@@ -425,11 +426,70 @@ try {
     await invalidDraft.getByText('Add at least two stop occurrences.').waitFor();
     await invalidDraft.getByText('—', { exact: true }).waitFor();
     await invalidDraft.getByRole('button', { name: 'Continue editing' }).click();
-    for (const stop of ['west', 'East']) {
+    for (const stop of ['North', 'west']) {
       await editorForm.getByLabel('Add stop occurrence').selectOption(stop);
       await addStop.click();
       await added.getByRole('button', { name: 'Return to draft' }).click();
     }
+    await editorForm
+      .getByRole('button', { name: 'Confirm this leg follows the planned road' })
+      .click();
+    await editorForm.getByRole('button', { name: 'Import stops' }).click();
+    const fileDialog = page.getByRole('dialog', { name: 'Choose an import file' });
+    const fileInput = fileDialog.getByLabel('Route stops CSV');
+    const upload = async (csv) =>
+      fileInput.setInputFiles({
+        name: 'corridor.csv',
+        mimeType: 'text/csv',
+        buffer: Buffer.from(csv),
+      });
+    await fileDialog.getByRole('button', { name: 'View CSV template' }).click();
+    const format = await notice('Route-stop import template', 'import-template');
+    const downloading = page.waitForEvent('download');
+    await format.getByRole('link', { name: 'Download CSV template' }).click();
+    const download = await downloading;
+    assert.equal(download.suggestedFilename(), 'route-stops.csv');
+    assert.equal(await readFile(await download.path(), 'utf8'), 'sequence,stop_name\r\n');
+    await format.getByRole('button', { name: 'Back to import' }).click();
+    await upload('sequence,stop_name,planned_time\n1,North,08:00');
+    await fileDialog.getByText(/This import saves stop order only/).waitFor();
+    const reviewFile = fileDialog.getByRole('button', { name: 'Review file' });
+    assert.equal(await reviewFile.isDisabled(), true);
+    await upload('sequence,stop_name\n');
+    await fileDialog.getByText(/0 rows · 0 valid · 0 skipped/).waitFor();
+    assert.equal(await reviewFile.isDisabled(), true);
+    const csv =
+      '\uFEFFsequence,stop_name\r\n1,West interchange\r\n2,Unavailable stop\r\n3,"East"\r\n';
+    await upload(csv);
+    await fileDialog.getByText(/3 rows · 2 valid · 1 skipped/).waitFor();
+    await notice('Choose an import file', 'import-choose');
+    await reviewFile.click();
+    const replacement = await notice('Replace draft stops?', 'import-review');
+    await replacement.getByText('1 skipped row', { exact: true }).click();
+    await replacement.getByText(/Row 3 · Unavailable stop/).waitFor();
+    await replacement.getByText('2 ordered stops', { exact: true }).click();
+    assert.deepEqual(await replacement.locator('ol').first().locator('li').allTextContents(), [
+      'West interchange',
+      'East',
+    ]);
+    await replacement.getByRole('button', { name: 'Back', exact: true }).click();
+    await fileDialog.getByRole('button', { name: 'Cancel' }).click();
+    assert.deepEqual(await draftList.locator('span:first-child').allTextContents(), [
+      'North',
+      'West interchange',
+    ]);
+    await editorForm.getByRole('button', { name: 'Import stops' }).click();
+    await upload(csv);
+    await reviewFile.click();
+    await replacement.getByRole('button', { name: 'Import 2 valid stops' }).click();
+    const imported = await notice('Stops imported', 'import-done');
+    await imported.getByRole('button', { name: 'Return to draft' }).click();
+    assert.deepEqual(await draftList.locator('span:first-child').allTextContents(), [
+      'West interchange',
+      'East',
+    ]);
+    assert.match(await leg.locator('option').first().innerText(), /0 waypoints, needs review/);
+    assert.equal(versionRequests, 0);
     await createVersion.click();
     await invalidDraft.getByText('Review leg 1 from West interchange to East.').waitFor();
     await page.keyboard.press('Escape');

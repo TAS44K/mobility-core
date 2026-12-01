@@ -114,3 +114,37 @@ dialog.rk-draft-stop-notice[data-theme='dark'] {
   background: var(--notice-action);
   color: white;
 }
+
+.rk-draft-stop-notice footer a[download] {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  border-radius: 24px;
+  background: var(--notice-action);
+  color: white;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+.rk-draft-stop-notice dd input[type='file'] {
+  display: block;
+  box-sizing: border-box;
+  height: 22px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  max-width: 100%;
+  color: inherit;
+}
+.rk-draft-stop-notice dd summary {
+  cursor: pointer;
+}
+.rk-draft-stop-notice dd ol {
+  padding-left: 22px;
+}
+.rk-draft-stop-notice footer button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}

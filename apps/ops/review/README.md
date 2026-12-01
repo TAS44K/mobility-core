@@ -163,3 +163,20 @@ The operator enters an effective time in Accra and a reason. Closing the review 
 Recurring departures count schedule records for this exact revision whose validity period includes the effective date. Headway uses the route inspector’s median within-direction, weekday and service-window definition. A complete fixture with no matching departures shows zero with unavailable headway. Two eligible departures at 06:00 and 06:25 give 25 minutes. An unavailable catalog supplies no count. Partner capacity and vehicle assignments have no observation in the publication response.
 
 The isolated PostgreSQL catalog tests cover rollback when publication would orphan a trip or the audit insert fails, switching the public version at its effective boundary, and replaying a publication with one audit event (CAT-05, CAT-06, CAT-07, CAT-11).
+
+### Import a draft stop sequence · 1 December 2026
+
+Open **Directions & stops → New version → Import stops**. The [render comparison](evidence/route-stop-import.webp) pairs four actual Figma states with the regular app in both appearances. The [Chromium test](tests/route-states.mjs) selects local files in an isolated browser fixture and saves the resulting sequence through the normal version workflow.
+
+| Import state | Light frame | Dark frame | Interaction evidence |
+| --- | --- | --- | --- |
+| Template | 3663:257840 | 3663:257811 | Downloaded the CSV and checked its filename and exact header. Returned to the chooser. |
+| Choose file | 3663:257666 | 3663:257637 | An unsupported header reported a format error. A header-only file measured zero records. A three-row file produced two valid stops and one skipped row. |
+| Confirm replacement | 3663:257724 | 3663:257695 | Expanded the lists and checked the ordered names and skipped row reason. Back and Cancel preserved the previous two-stop draft. |
+| Completed | 3663:257782 | 3663:257753 | Confirmed replacement with West interchange followed by East. The leg required a new review. Import itself sent zero version-save requests. The subsequent save included those two physical stop IDs in order. |
+
+At a 1440 × 1024 desktop viewport, all eight dialogs measured 680 × 537 CSS pixels at (380, 243.5). In each render the first field was 610 × 75 at (408, 353.5); the footer was 624 × 42 at (408, 710.5).
+
+The production import accepts a local CSV of stop occurrences. Increasing positive sequence numbers establish file order. Stop names resolve against the active stop catalog, ignoring case and surrounding whitespace. Ambiguous or unmatched records are identified individually. Repeated visits are retained. Confirming replacement clears the previous path and leg confirmations. The catalog database checks cover ordered geometry and atomic version saves. The [parser tests](../src/screens/route-stop-import.test.ts) cover quoted commas, quote escaping, ambiguous names, sequence errors and the 500-occurrence limit.
+
+The template uses the two fields the current pattern draft can store: sequence and stop name. Planned-time and dwell columns require a per-stop timetable model. Files containing extra columns are rejected before replacement. The simulated spreadsheet upload in the source frame is represented by a working CSV file picker. XLSX and per-stop timetable import remain open.

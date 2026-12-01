@@ -1,3 +1,4 @@
+import { RouteStopImport } from './RouteStopImport';
 import { RoutePublicationNotice } from './RoutePublicationNotice';
 import { RouteDraftNotice } from './RouteDraftNotice';
 import { RemoveDraftStop } from './RemoveDraftStop';
@@ -161,6 +162,7 @@ export function Network() {
   } | null>(null);
   const publishRequest = useRef<{ payload: string; key: string } | null>(null);
   const draftRequest = useRef<{ payload: string; key: string } | null>(null);
+  const [importOpen, setImportOpen] = useState(false);
   const [stopNotice, setStopNotice] = useState<DraftStopNoticeState | null>(null);
   const [noticeStopName, setNoticeStopName] = useState('');
   const [nextStopId, setNextStopId] = useState('');
@@ -427,6 +429,7 @@ export function Network() {
       setRemovalIndex(null);
       setRemovalMessage('');
       draftRequest.current = null;
+      setImportOpen(false);
       setVersionStops([]);
       setRouteWaypoints({});
       setConfirmedSegments([]);
@@ -1224,6 +1227,26 @@ export function Network() {
                 <Button type="button" onClick={() => addDraftStop()}>
                   Add to route
                 </Button>
+                <Button type="button" onClick={() => setImportOpen(true)}>
+                  Import stops
+                </Button>
+                {importOpen && (
+                  <RouteStopImport
+                    route={targets.route?.name ?? 'Route draft'}
+                    stops={query.data && !query.error ? availableStops : null}
+                    close={() => setImportOpen(false)}
+                    replace={(ids) => {
+                      setVersionStops(ids);
+                      setNextStopId('');
+                      setRouteWaypoints({});
+                      setConfirmedSegments([]);
+                      setActiveSegment(0);
+                      setRemovalMessage('');
+                      setWaypointLatitude('');
+                      setWaypointLongitude('');
+                    }}
+                  />
+                )}
                 {stopNotice && (
                   <DraftStopNotice
                     state={stopNotice}

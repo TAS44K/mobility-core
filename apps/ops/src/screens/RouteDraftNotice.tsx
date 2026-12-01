@@ -13,7 +13,7 @@ export function RouteDraftNotice({
 }: {
   title: string;
   context: string;
-  fields: string[][];
+  fields: ReadonlyArray<readonly [string, ReactNode]>;
   guidance: string;
   closeLabel: string;
   close: () => void;

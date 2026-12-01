@@ -22,7 +22,7 @@ export function DraftStopNotice({
 }) {
   const required = state === 'required';
   const duplicate = state === 'duplicate';
-  const fields = required
+  const fields: [string, string][] = required
     ? [
         ['Stop', 'No stop selected'],
         ['Available stop', candidate ?? 'No active stops'],
