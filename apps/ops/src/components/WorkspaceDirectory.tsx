@@ -103,14 +103,16 @@ export function DirectoryPanel({
 }
 export function DirectoryMap({
   title,
-  markers,
+  markers = [],
   available,
   line,
   expand,
+  children,
 }: {
   title: string;
-  markers: ComponentProps<typeof MapPanel>['markers'];
-  available: boolean;
+  markers?: ComponentProps<typeof MapPanel>['markers'];
+  available?: boolean;
+  children?: ReactNode;
   line?: ComponentProps<typeof MapPanel>['line'];
   expand?: { active: boolean; toggle: () => void };
 }) {
@@ -130,7 +132,7 @@ export function DirectoryMap({
         )}
       </div>
       <Suspense fallback={<div className="map-loading">Opening map…</div>}>
-        <MapPanel markers={markers} positionsAvailable={available} line={line} />
+        {children ?? <MapPanel markers={markers} positionsAvailable={available} line={line} />}
       </Suspense>
       {expand?.active && (
         <div className="rk-map-return">

@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
+import { checkRouteMapLayers } from './route-map-layers.mjs';
 import { checkRouteFormLayout } from './route-form-layout.mjs';
 
 // Use the regular Ops build pointed at this loopback fixture origin.
@@ -11,7 +12,11 @@ const server = await preview({ preview: { host: '127.0.0.1', port: 0 } });
 const origin = 'http://127.0.0.1:' + server.httpServer.address().port;
 let browser;
 try {
-  browser = await chromium.launch({ executablePath: process.env.OPS_TEST_CHROME, headless: true });
+  browser = await chromium.launch({
+    executablePath: process.env.OPS_TEST_CHROME,
+    headless: true,
+    args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+  });
   for (const theme of ['light', 'dark']) {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1024 } });
     const patterns = ['outbound', 'return'].map((direction) => ({
@@ -53,7 +58,13 @@ try {
         confirmed: 0,
         status: 'cancelled',
       },
-    ].map((run) => ({ ...run, patternId: 'outbound', driverId: 'assigned' }));
+    ].map((run, i) => ({
+      ...run,
+      patternId: 'outbound',
+      driverId: 'assigned',
+      vehiclePlate: 'Map fixture ' + (i + 1),
+      lastPosition: { latitude: 5.58 + i * 0.026, longitude: -0.205 + i * 0.036 },
+    }));
     const restoreFixtureSession = (appearance) => {
       sessionStorage.setItem('trotxi.ops.refresh', 'local-test-only');
       localStorage.setItem('trotxi-ops-appearance', appearance);
@@ -274,6 +285,7 @@ try {
         assert.ok(Math.abs(actual[key] - expected[i]) <= 2, label + ' ' + key);
       }
     };
+    await checkRouteMapLayers(page, theme);
     const inspector = region('Test corridor');
     const selectTab = (name) => inspector.getByRole('button', { name, exact: true }).click();
     const checkCards = async (tab, values) => {
@@ -678,6 +690,10 @@ try {
     await page.getByRole('heading', { name: 'Recurring departures' }).waitFor();
     boardAvailable = false;
     await page.goto(origin + '/network');
+    await page
+      .getByRole('status', { name: 'Visible map layers' })
+      .filter({ hasText: 'Stop markers shown: 3. Vehicle markers unavailable' })
+      .waitFor({ state: 'attached' });
     await selectTab('Vehicles');
     assert.deepEqual(await inspector.locator('dd').allTextContents(), ['—', '—', '—']);
     await button('Add route').click();
@@ -766,6 +782,14 @@ try {
     });
     await companion.addInitScript(restoreFixtureSession, theme);
     await companion.route('**/*', fixtureResponse);
+    boardAvailable = true;
+    await companion.goto(origin + '/network');
+    await checkRouteMapLayers(companion, theme, true);
+    await companion.getByRole('button', { name: /Unscheduled route/ }).click();
+    await companion
+      .getByRole('status', { name: 'Visible map layers' })
+      .filter({ hasText: 'Stop markers shown: 3. Vehicle markers shown: 0' })
+      .waitFor({ state: 'attached' });
     await companion.goto(origin + '/network?step=routes&route=second-corridor');
     await checkRouteFormLayout(companion, theme);
     assert.equal(newRouteRequests, 2);

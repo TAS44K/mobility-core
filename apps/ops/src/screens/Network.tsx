@@ -7,7 +7,7 @@ import { DraftStopNotice, type DraftStopNoticeState } from './DraftStopNotice';
 import { RouteDirectory } from './RouteDirectory';
 import { Button, Input } from '@fluentui/react-components';
 import { AddRegular, ArrowClockwiseRegular } from '@fluentui/react-icons';
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { components } from '../generated/api';
 import { useAuth } from '../auth/AuthContext';
@@ -29,9 +29,7 @@ type CommuteSlot = components['schemas']['CommuteSlot'];
 type Fare = components['schemas']['Fare'];
 type PlanPricing = components['schemas']['PlanPricing'];
 type TabName = 'routes' | 'stops' | 'patterns' | 'schedules' | 'fares' | 'pricing' | 'slots';
-const LiveMap = lazy(() =>
-  import('../components/LiveMap').then((module) => ({ default: module.LiveMap })),
-);
+import { SetupRouteMap } from './RoutePlanningMap';
 const networkSections: { title: string; tabs: { value: TabName; label: string }[] }[] = [
   {
     title: 'Build the route',
@@ -1457,8 +1455,9 @@ export function Network() {
                 )}
               </div>
               <div className="route-draft-map">
-                <LiveMap
-                  markers={draftStops.map((stop, index) => ({
+                <SetupRouteMap
+                  patternId={targets.pattern?.id}
+                  stops={draftStops.map((stop, index) => ({
                     id: `${stop.id}-${index}`,
                     ...stop.location,
                     label: `${index + 1}. ${stop.name}`,
@@ -2153,10 +2152,19 @@ function NetworkMap({
     >
       {open && (
         <Suspense fallback={<div className="map-loading">Opening network map…</div>}>
-          <LiveMap
-            markers={stops
-              .filter((stop) => !stop.archived)
-              .map((stop) => ({ id: stop.id, ...stop.location, label: stop.name, state: 'stop' }))}
+          <SetupRouteMap
+            stops={
+              loading
+                ? null
+                : stops
+                    .filter((stop) => !stop.archived)
+                    .map((stop) => ({
+                      id: stop.id,
+                      ...stop.location,
+                      label: stop.name,
+                      state: 'stop',
+                    }))
+            }
           />
         </Suspense>
       )}

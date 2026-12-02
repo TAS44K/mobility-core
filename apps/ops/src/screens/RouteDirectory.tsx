@@ -1,3 +1,4 @@
+import { RoutePlanningMap } from './RoutePlanningMap';
 import { RouteStopsDrawer } from './RouteStopsDrawer';
 import { OpsArtwork } from '../components/OpsArtwork';
 import { arrivalHealth, capacityStatus, vehicleFacts } from './route-coverage';
@@ -268,11 +269,24 @@ export function RouteDirectory({
             <Link to={link('stops')}>Stop library</Link>
           </div>
         </DirectoryPanel>
-        <DirectoryMap
-          title="Route network · live"
-          markers={projectedRuns(route ? services : runs)}
-          available={!!activity.data}
-        />
+        <DirectoryMap title="Route network · live">
+          <RoutePlanningMap
+            stops={
+              catalog && !query.error
+                ? catalog.stops
+                    .filter((stop) => !stop.archived)
+                    .map((stop) => ({
+                      id: stop.id,
+                      label: stop.name,
+                      ...stop.location,
+                    }))
+                : null
+            }
+            vehicles={
+              activity.data && !activity.error ? projectedRuns(route ? services : runs) : null
+            }
+          />
+        </DirectoryMap>
         <DirectoryPanel
           title={route?.name ?? 'Route inspector'}
           className={detailed ? 'rk-route-detail' : ''}

@@ -6,6 +6,7 @@ export function RouteDraftNotice({
   title,
   context,
   fields,
+  children,
   guidance,
   closeLabel,
   close,
@@ -13,7 +14,8 @@ export function RouteDraftNotice({
 }: {
   title: string;
   context: string;
-  fields: ReadonlyArray<readonly [string, ReactNode]>;
+  children?: ReactNode;
+  fields?: ReadonlyArray<readonly [string, ReactNode]>;
   guidance: string;
   closeLabel: string;
   close: () => void;
@@ -52,14 +54,17 @@ export function RouteDraftNotice({
       <h2 id={titleId}>{title}</h2>
       <p>{context}</p>
       <section>
-        <dl>
-          {fields.map(([label, value]) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
+        {children}
+        {fields && (
+          <dl>
+            {fields.map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
         <p>{guidance}</p>
       </section>
       <footer>{actions}</footer>

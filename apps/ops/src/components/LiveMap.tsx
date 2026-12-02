@@ -5,18 +5,12 @@ import { Protocol } from 'pmtiles';
 import { accraReferenceStyle, readAccraReference } from './accra-reference';
 import { useEffect, useRef, useState } from 'react';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import { routePlaceLabels } from './route-place-labels';
 import { OpsArtwork } from './OpsArtwork';
 import { mapStyleFromBootstrap } from '../api/map-config';
 const apiBaseUrl = String(import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
 
-type Marker = {
-  id: string;
-  latitude: number;
-  longitude: number;
-  label?: string;
-  state?: string;
-};
-type Point = { latitude: number; longitude: number };
+import type { LiveMapProps, MapMarker as Marker, MapPoint as Point } from './map-types';
 
 const sourceId = 'trotxi-live-vehicles';
 const routeSourceId = 'trotxi-route-draft';
@@ -71,12 +65,9 @@ export function LiveMap({
   line = emptyLine,
   onMapClick,
   positionsAvailable = true,
-}: {
-  markers: Marker[];
-  positionsAvailable?: boolean;
-  line?: Point[];
-  onMapClick?: (point: Point) => void;
-}) {
+  layerControl,
+  placeLabels,
+}: LiveMapProps) {
   const [layerMenu, setLayerMenu] = useState(false);
   const [showMarkers, setShowMarkers] = useState(true),
     [showLine, setShowLine] = useState(true);
@@ -84,6 +75,12 @@ export function LiveMap({
     visibleLine = showLine ? line : emptyLine;
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibreMap | null>(null);
+  const currentPlaces = useRef(placeLabels);
+  currentPlaces.current = placeLabels;
+  const applyPlaces = useRef(routePlaceLabels());
+  useEffect(() => {
+    if (map.current) applyPlaces.current(map.current, placeLabels);
+  }, [placeLabels]);
   const clickHandler = useRef(onMapClick);
   clickHandler.current = onMapClick;
   const currentMarkers = useRef(visibleMarkers);
@@ -167,6 +164,7 @@ export function LiveMap({
     let recovered = !styleUrl;
     // setStyle removes all earlier overlays. Restore current geometry on each style.
     instance.on('style.load', () => {
+      applyPlaces.current(instance, currentPlaces.current);
       if (instance.getSource(routeSourceId)) return;
       instance.addSource(routeSourceId, {
         type: 'geojson',
@@ -194,6 +192,8 @@ export function LiveMap({
           'circle-color': [
             'match',
             ['get', 'state'],
+            'stop',
+            '#66527c',
             'stale_gps',
             '#c2513d',
             'unassigned',
@@ -266,41 +266,59 @@ export function LiveMap({
     if (source && map.current) frameLine(map.current, [...visibleLine, ...currentMarkers.current]);
   }, [visibleLine]);
 
-  if (!configReady || failed)
-    return <MapFallback markers={markers} failed={failed} available={positionsAvailable} />;
+  if (!configReady || failed) {
+    const fallback = (
+      <MapFallback
+        markers={markers}
+        failed={failed}
+        available={positionsAvailable}
+        routePlanning={!!layerControl}
+      />
+    );
+    return layerControl ? (
+      <div className="live-map-shell">
+        {layerControl}
+        {fallback}
+      </div>
+    ) : (
+      fallback
+    );
+  }
   return (
     <div className="live-map-shell">
-      <div className="rk-map-layer-controls">
-        <button
-          type="button"
-          aria-label="Map layers"
-          aria-expanded={layerMenu}
-          onClick={() => setLayerMenu(!layerMenu)}
-        >
-          <OpsArtwork name="map-layers" workspace="home" />
-        </button>
-        {layerMenu && (
-          <fieldset>
-            <legend>Map layers</legend>
-            <label>
-              <input
-                type="checkbox"
-                checked={showMarkers}
-                onChange={(e) => setShowMarkers(e.target.checked)}
-              />{' '}
-              Locations
-            </label>
-            <label>
-              <input
-                type="checkbox"
-                checked={showLine}
-                onChange={(e) => setShowLine(e.target.checked)}
-              />{' '}
-              Route
-            </label>
-          </fieldset>
-        )}
-      </div>
+      {layerControl ?? (
+        <div className="rk-map-layer-controls">
+          <button
+            type="button"
+            aria-label="Map layers"
+            aria-expanded={layerMenu}
+            onClick={() => setLayerMenu(!layerMenu)}
+          >
+            <OpsArtwork name="map-layers" workspace="home" />
+          </button>
+          {layerMenu && (
+            <fieldset>
+              <legend>Map layers</legend>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={showMarkers}
+                  onChange={(e) => setShowMarkers(e.target.checked)}
+                />{' '}
+                Locations
+              </label>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={showLine}
+                  onChange={(e) => setShowLine(e.target.checked)}
+                />{' '}
+                Route
+              </label>
+            </fieldset>
+          )}
+        </div>
+      )}
       <div
         className="live-map"
         ref={container}
@@ -319,7 +337,9 @@ function MapFallback({
   markers,
   failed,
   available,
+  routePlanning,
 }: {
+  routePlanning?: boolean;
   markers: Marker[];
   failed: boolean;
   available: boolean;
@@ -327,7 +347,13 @@ function MapFallback({
   return (
     <div className="map-placeholder">
       <div className="map-copy">
-        <strong>{available ? markers.length + ' buses reporting' : 'Accra network'}</strong>
+        <strong>
+          {routePlanning
+            ? 'Route planning map'
+            : available
+              ? markers.length + ' buses reporting'
+              : 'Accra network'}
+        </strong>
         <div className="muted">
           {failed
             ? 'The map style could not be loaded. Live trip data remains available in the table.'
