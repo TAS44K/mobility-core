@@ -452,7 +452,9 @@ export async function createTransportApp(options: AppOptions) {
         // Render probes liveness every few seconds. Keep readiness and normal
         // requests visible, but do not ship successful liveness noise to Loki.
         ...(name === 'getHealth' ? { logLevel: 'silent' as const } : {}),
-        ...(name === 'createPatternVersion' ? { bodyLimit: 1048576 } : {}),
+        ...(['createPatternVersion', 'saveRouteDraftCheckpoint'].includes(name)
+          ? { bodyLimit: 1048576 }
+          : {}),
         ...(authLimited ? { config: { rateLimit: { max: authBudget, timeWindow: 60000 } } } : {}),
         schema: { ...(input ? { body: rootRef(input) } : {}), response },
         // Every scheduled job reports its outcome here, whichever service ran

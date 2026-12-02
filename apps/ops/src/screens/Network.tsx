@@ -24,6 +24,8 @@ type Route = components['schemas']['Route'];
 type Stop = components['schemas']['Stop'];
 type Pattern = components['schemas']['Pattern'];
 type PatternVersion = components['schemas']['PatternVersion'];
+type WorkingDraft = components['schemas']['RouteDraftState'];
+type Checkpoint = components['schemas']['RouteDraftCheckpoint'];
 type Schedule = components['schemas']['Schedule'];
 type CommuteSlot = components['schemas']['CommuteSlot'];
 type Fare = components['schemas']['Fare'];
@@ -166,6 +168,14 @@ export function Network() {
     body: { name: string; description: string; acceptsDriverRequests: boolean };
   } | null>(null);
   const draftRequest = useRef<{ payload: string; key: string } | null>(null);
+  const [editorRevision, setEditorRevision] = useState<number | null>(null);
+  const [checkpointState, setCheckpointState] = useState<'idle' | 'saving' | 'saved'>('idle');
+  const [checkpointError, setCheckpointError] = useState('');
+  const checkpointRequest = useRef<{ payload: string; key: string } | null>(null);
+  const [initialCamera, setInitialCamera] = useState<WorkingDraft['camera']>(null);
+  const draftCamera = useRef<WorkingDraft['camera']>(null);
+  const saveInFlight = useRef(false);
+  const editorGeneration = useRef(0);
   const [importOpen, setImportOpen] = useState(false);
   const [stopNotice, setStopNotice] = useState<DraftStopNoticeState | null>(null);
   const [noticeStopName, setNoticeStopName] = useState('');
@@ -249,6 +259,21 @@ export function Network() {
     query.data?.patterns.filter((pattern) => pattern.routeId === workspaceRouteId) ?? [];
   const selectedPattern =
     routePatterns.find((pattern) => pattern.id === params.get('pattern')) ?? null;
+  const workingPatternId = selectedPattern?.id;
+  const checkpoint = useQuery<Checkpoint>(
+    async (signal) => {
+      const result = await session.client.GET('/v1/ops/route-patterns/{id}/working-draft', {
+        params: { path: { id: workingPatternId! }, header: opsHeaders },
+        signal,
+      });
+      if (result.error) throw new Error(result.error.error.message);
+      return result.data.data;
+    },
+    [session, workingPatternId],
+    !!workingPatternId && tab === 'patterns',
+  );
+  const currentCheckpoint =
+    checkpoint.data?.patternId === workingPatternId && !checkpoint.error ? checkpoint.data : null;
   const selectedVersion =
     versionSelection?.patternId === selectedPattern?.id ? versionSelection : null;
   const routeSchedules =
@@ -400,7 +425,8 @@ export function Network() {
     return points;
   }, [draftStops, routeWaypoints]);
 
-  const startDialog = (kind: DialogKind, targetRoute = selectedRoute) => {
+  const startDialog = (kind: DialogKind, targetRoute = selectedRoute, resume?: Checkpoint) => {
+    editorGeneration.current++;
     setTargets({ route: targetRoute, pattern: selectedPattern, version: selectedVersion });
     setDialog(kind);
     setReason('');
@@ -435,13 +461,22 @@ export function Network() {
       setRemovalMessage('');
       draftRequest.current = null;
       setImportOpen(false);
-      setVersionStops([]);
-      setRouteWaypoints({});
-      setConfirmedSegments([]);
-      setActiveSegment(0);
-      setNextStopId('');
-      setWaypointLatitude('');
-      setWaypointLongitude('');
+      const saved = resume?.draft;
+      setEditorRevision(resume?.revision ?? null);
+      setCheckpointState('idle');
+      setCheckpointError('');
+      checkpointRequest.current = null;
+      setInitialCamera(saved?.camera ?? null);
+      draftCamera.current = saved?.camera ?? null;
+      setVersionStops(saved?.stopIds ?? []);
+      setRouteWaypoints(
+        Object.fromEntries((saved?.legs ?? []).map((leg, i) => [i, leg.waypoints])),
+      );
+      setConfirmedSegments((saved?.legs ?? []).flatMap((leg, i) => (leg.reviewed ? [i] : [])));
+      setActiveSegment(saved?.activeLeg ?? 0);
+      setNextStopId(saved?.selectedStopId ?? '');
+      setWaypointLatitude(saved?.waypointLatitude ?? '');
+      setWaypointLongitude(saved?.waypointLongitude ?? '');
     } else if (kind === 'version-publish') {
       publishRequest.current = null;
       setEffectiveFrom(new Date().toISOString().slice(0, 16));
@@ -813,7 +848,18 @@ export function Network() {
                 }
                 action={
                   selectedPattern ? (
-                    <Button onClick={() => startDialog('version-create')}>New version</Button>
+                    <div className="inline-actions">
+                      {currentCheckpoint?.draft && (
+                        <Button
+                          onClick={() =>
+                            startDialog('version-create', selectedRoute, currentCheckpoint)
+                          }
+                        >
+                          Resume draft
+                        </Button>
+                      )}
+                      <Button onClick={() => startDialog('version-create')}>New version</Button>
+                    </div>
                   ) : undefined
                 }
               >
@@ -1124,7 +1170,10 @@ export function Network() {
                 : 'Create'
         }
         danger={dialog === 'slot-retire' || (dialog?.endsWith('edit') && archived)}
-        onClose={() => setDialog(null)}
+        confirmDisabled={dialog === 'version-create' && checkpointState === 'saving'}
+        onClose={() => {
+          if (!saveInFlight.current) setDialog(null);
+        }}
         onConfirm={async () => {
           await submit();
           setDialog(null);
@@ -1299,6 +1348,41 @@ export function Network() {
                 <Button type="button" onClick={() => addDraftStop()}>
                   Add to route
                 </Button>
+                <Button
+                  type="button"
+                  disabled={!currentCheckpoint || checkpointState === 'saving'}
+                  onClick={() => void saveCheckpoint()}
+                >
+                  {checkpointState === 'saving' ? 'Saving draft…' : 'Save draft'}
+                </Button>
+                {checkpoint.error && (
+                  <p role="status">
+                    Draft storage is unavailable.{' '}
+                    <button type="button" onClick={checkpoint.retry}>
+                      Retry draft storage
+                    </button>
+                  </p>
+                )}
+                {checkpointError && <p role="alert">{checkpointError}</p>}
+                {checkpointState === 'saved' && (
+                  <RouteDraftNotice
+                    title="Draft saved"
+                    context="Routes & stops · Draft workflow"
+                    fields={[
+                      ['Route', targets.route?.name ?? 'Route draft'],
+                      ['Save state', 'Saved as draft · Unpublished'],
+                      ['Operations', 'The live route and existing trips are unchanged.'],
+                    ]}
+                    guidance="Continue editing to return to the same route and map position."
+                    closeLabel="Close draft receipt"
+                    close={() => setCheckpointState('idle')}
+                    actions={
+                      <button type="button" onClick={() => setCheckpointState('idle')}>
+                        Continue editing
+                      </button>
+                    }
+                  />
+                )}
                 <Button type="button" onClick={() => setImportOpen(true)}>
                   Import stops
                 </Button>
@@ -1457,6 +1541,12 @@ export function Network() {
               <div className="route-draft-map">
                 <SetupRouteMap
                   patternId={targets.pattern?.id}
+                  mapView={{
+                    initial: initialCamera,
+                    changed: (camera) => {
+                      draftCamera.current = camera;
+                    },
+                  }}
                   stops={draftStops.map((stop, index) => ({
                     id: `${stop.id}-${index}`,
                     ...stop.location,
@@ -1843,6 +1933,66 @@ export function Network() {
     };
   }
 
+  async function saveCheckpoint() {
+    if (
+      saveInFlight.current ||
+      !targets.pattern ||
+      currentCheckpoint?.patternId !== targets.pattern.id
+    )
+      return;
+    if (currentCheckpoint.draft && editorRevision === null) {
+      setCheckpointError(
+        'You already have a saved draft for this direction. Close this editor and choose Resume draft to edit it.',
+      );
+      return;
+    }
+    const draft: WorkingDraft = {
+      stopIds: versionStops,
+      activeLeg: activeSegment,
+      legs: versionStops.slice(1).map((_, i) => ({
+        waypoints: routeWaypoints[i] ?? [],
+        reviewed: confirmedSegments.includes(i),
+      })),
+      selectedStopId: nextStopId || null,
+      waypointLatitude,
+      waypointLongitude,
+      camera: draftCamera.current,
+    };
+    const body = { draft, expectedRevision: editorRevision ?? currentCheckpoint.revision };
+    const payload = JSON.stringify([targets.pattern.id, body]);
+    if (checkpointRequest.current?.payload !== payload)
+      checkpointRequest.current = { payload, key: crypto.randomUUID() };
+    const generation = editorGeneration.current;
+    saveInFlight.current = true;
+    setCheckpointError('');
+    setCheckpointState('saving');
+    try {
+      const response = await session.client.POST('/v1/ops/route-patterns/{id}/working-draft', {
+        params: {
+          path: { id: targets.pattern.id },
+          header: { ...opsHeaders, 'Idempotency-Key': checkpointRequest.current.key },
+        },
+        body,
+      });
+      if (generation !== editorGeneration.current) return;
+      if (response.error) {
+        if (response.response.status === 409) checkpoint.retry();
+        throw new Error(response.error.error.message);
+      }
+      checkpoint.setData(response.data.data);
+      setEditorRevision(response.data.data.revision);
+      setCheckpointState('saved');
+    } catch (error) {
+      if (generation !== editorGeneration.current) return;
+      setCheckpointError(
+        error instanceof Error ? error.message : 'The draft could not be saved. Try again.',
+      );
+      setCheckpointState('idle');
+    } finally {
+      saveInFlight.current = false;
+    }
+  }
+
   function reviewVersion(save: () => void, back: () => void) {
     const route = targets.route?.name ?? 'Route draft';
     try {
@@ -1962,7 +2112,10 @@ export function Network() {
       });
       if (response.error) throw new Error(response.error.error.message);
     } else if (dialog === 'version-create' && targets.pattern) {
-      const body = draftVersionInput();
+      const body = {
+        ...draftVersionInput(),
+        ...(editorRevision === null ? {} : { workingDraftRevision: editorRevision }),
+      };
       const payload = JSON.stringify([targets.pattern.id, body]);
       if (draftRequest.current?.payload !== payload) draftRequest.current = { payload, key };
       const response = await session.client.POST('/v1/ops/route-patterns/{id}/versions', {
@@ -1973,6 +2126,10 @@ export function Network() {
         body,
       });
       if (response.error) throw new Error(response.error.error.message);
+      if (editorRevision !== null) {
+        setEditorRevision(null);
+        checkpoint.retry();
+      }
       setSavedVersion({ route: targets.route?.name ?? 'Route draft', version: response.data.data });
       setSelectedVersion(response.data.data);
     } else if (

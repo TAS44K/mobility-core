@@ -67,6 +67,7 @@ export function LiveMap({
   positionsAvailable = true,
   layerControl,
   placeLabels,
+  mapView,
 }: LiveMapProps) {
   const [layerMenu, setLayerMenu] = useState(false);
   const [showMarkers, setShowMarkers] = useState(true),
@@ -75,6 +76,10 @@ export function LiveMap({
     visibleLine = showLine ? line : emptyLine;
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibreMap | null>(null);
+  const lastCamera = useRef(mapView?.initial);
+  const notifyCamera = useRef(mapView?.changed);
+  notifyCamera.current = mapView?.changed;
+  const framedLine = useRef<Point[] | null>(null);
   const currentPlaces = useRef(placeLabels);
   currentPlaces.current = placeLabels;
   const applyPlaces = useRef(routePlaceLabels());
@@ -151,13 +156,33 @@ export function LiveMap({
       instance = new maplibregl.Map({
         container: container.current,
         style: styleUrl ?? accraReferenceStyle(appearance),
-        center: [-0.187, 5.6037],
-        zoom: 11,
+        center: lastCamera.current
+          ? [lastCamera.current.center.longitude, lastCamera.current.center.latitude]
+          : [-0.187, 5.6037],
+        zoom: lastCamera.current?.zoom ?? 11,
+        bearing: lastCamera.current?.bearing ?? 0,
+        pitch: lastCamera.current?.pitch ?? 0,
         attributionControl: false,
       });
     } catch {
       setFailed(true);
       return;
+    }
+    if (lastCamera.current) framedLine.current = currentLine.current;
+    if (notifyCamera.current) {
+      const recordCamera = () => {
+        const center = instance.getCenter();
+        const view = {
+          center: { latitude: center.lat, longitude: center.wrap().lng },
+          zoom: instance.getZoom(),
+          bearing: instance.getBearing(),
+          pitch: instance.getPitch(),
+        };
+        lastCamera.current = view;
+        notifyCamera.current?.(view);
+      };
+      instance.on('moveend', recordCamera);
+      instance.on('idle', recordCamera);
     }
     instance.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
     instance.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
@@ -204,7 +229,10 @@ export function LiveMap({
           'circle-stroke-color': '#17151b',
         },
       });
-      frameLine(instance, [...currentLine.current, ...currentMarkers.current]);
+      if (!notifyCamera.current || framedLine.current !== currentLine.current) {
+        frameLine(instance, [...currentLine.current, ...currentMarkers.current]);
+        framedLine.current = currentLine.current;
+      }
     });
     instance.on('click', sourceId, (event: MapLayerMouseEvent) => {
       const feature = event.features?.[0];
@@ -263,7 +291,10 @@ export function LiveMap({
   useEffect(() => {
     const source = map.current?.getSource(routeSourceId) as GeoJSONSource | undefined;
     source?.setData(asLineGeoJson(visibleLine));
-    if (source && map.current) frameLine(map.current, [...visibleLine, ...currentMarkers.current]);
+    if (source && map.current && (!notifyCamera.current || framedLine.current !== visibleLine)) {
+      frameLine(map.current, [...visibleLine, ...currentMarkers.current]);
+      framedLine.current = visibleLine;
+    }
   }, [visibleLine]);
 
   if (!configReady || failed) {

@@ -145,6 +145,8 @@ const selected = new Set([
   'createPatternVersion',
   'listPatternVersions',
   'getOpsPatternVersion',
+  'getRouteDraftCheckpoint',
+  'saveRouteDraftCheckpoint',
   'publishPatternVersion',
   'listRoutes',
   'getRoute',

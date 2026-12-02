@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
+import { checkEditableDraft } from './route-checkpoint.mjs';
 import { checkRouteMapLayers } from './route-map-layers.mjs';
 import { checkRouteFormLayout } from './route-form-layout.mjs';
 
@@ -182,6 +183,20 @@ try {
           json: { data, page: { nextCursor: open && !next ? 'next-page' : null } },
         });
       }
+      if (
+        url.pathname.match(/^\/v1\/ops\/route-patterns\/[^/]+\/working-draft$/) &&
+        route.request().method() === 'GET'
+      )
+        return route.fulfill({
+          json: {
+            data: {
+              patternId: url.pathname.split('/').at(-2),
+              revision: 0,
+              savedAt: null,
+              draft: null,
+            },
+          },
+        });
       const responses = {
         '/v1/auth/refresh': {
           account: { id: 'fixture', role: 'admin', name: 'Test operator' },
@@ -271,6 +286,27 @@ try {
         });
       return route.fulfill({ json: { data: responses[url.pathname] } });
     };
+    for (const options of [
+      { viewport: { width: 1440, height: 1024 } },
+      ...[
+        [320, 568],
+        [390, 844],
+        [844, 390],
+        [768, 1024],
+        [834, 1194],
+        [1194, 834],
+      ].map(([width, height]) => ({
+        viewport: { width, height },
+        hasTouch: true,
+        isMobile: true,
+      })),
+    ]) {
+      const checkpointPage = await browser.newPage(options);
+      await checkpointPage.addInitScript(restoreFixtureSession, theme);
+      await checkpointPage.route('**/*', fixtureResponse);
+      await checkEditableDraft(checkpointPage, origin, theme, !!options.hasTouch);
+      await checkpointPage.close();
+    }
     await page.addInitScript(restoreFixtureSession, theme);
     await page.route('**/*', fixtureResponse);
     await page.goto(origin + '/network');

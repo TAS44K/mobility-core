@@ -16,9 +16,10 @@ In all twelve theme and viewport combinations the operator tapped **New route**,
 
 The [workspace search and queue checks](companion-search.md) record additional phone and tablet results across all 15 workspaces.
 
+The [editable route draft checks](editable-route-draft.md) cover saving and resuming an unfinished edit at all six touch sizes.
+
 ## Open route scenarios
 
 | Scenario                                                      | Figma behavior and remaining work                                                                                                                                                                                                                                                                                                                                           |
 | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Draft saved · light `3651:257370`, dark `3651:257277`         | The draft editor’s **Save draft** opens this receipt. **Continue editing** closes it. **Save version** opens a different review. Persisting and reopening an incomplete edit with its working context still needs an implementation and an isolated round-trip check. [Prototype](https://www.figma.com/design/3QUXXUAFlm9fQl5gPnzZBC/?node-id=3664-258155)                 |
 | Operator contact unavailable · light `3656:34`, dark `3656:2` | The design includes the operator, fleet desk, contact details, **Back to route** and **Open operator profile**. The route data currently has no fleet-operator relationship for resolving this contact. The relationship, safe empty state and both actions need verification together. [Figma frame](https://www.figma.com/design/3QUXXUAFlm9fQl5gPnzZBC/?node-id=3656-34) |

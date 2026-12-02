@@ -304,6 +304,18 @@ export const operationScope = [
     'Creating a single trip cannot define the schedule selected by a commute leg.',
   ],
   [
+    'getRouteDraftCheckpoint',
+    'cutover',
+    'VER-01: resume an incomplete route edit',
+    'An operator needs the unfinished stop sequence and map position for the selected direction.',
+  ],
+  [
+    'saveRouteDraftCheckpoint',
+    'cutover',
+    'VER-01: save unpublished work in progress',
+    'The editor must keep an incomplete or unreviewed draft before it qualifies for an immutable version.',
+  ],
+  [
     'listPatternVersions',
     'cutover',
     'VER-01: preserve operated history',

@@ -33,7 +33,12 @@ const evidence = {
     'resetDriverPin',
     'changeCredentialState',
   ],
-  transport_commands: ['startOpsConversation', 'sendOpsMessage', 'readOpsMessages'],
+  transport_commands: [
+    'startOpsConversation',
+    'sendOpsMessage',
+    'readOpsMessages',
+    'saveRouteDraftCheckpoint',
+  ],
   trip_events: ['createTrip', 'rescheduleTrip', 'assignTrip', 'cancelTrip'],
   schedule_events: ['createSchedule'],
   membership_events: [

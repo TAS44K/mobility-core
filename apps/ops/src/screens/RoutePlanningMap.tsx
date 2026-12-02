@@ -18,7 +18,9 @@ const choices = [
 
 const allLayers = { stops: true, vehicles: true, places: true };
 
-type MapProps = Pick<LiveMapProps, 'line' | 'onMapClick'> & { stops: MapMarker[] | null };
+type MapProps = Pick<LiveMapProps, 'line' | 'onMapClick' | 'mapView'> & {
+  stops: MapMarker[] | null;
+};
 
 function describeMarkers(name: string, rows: MapMarker[] | null, visible: boolean) {
   if (!visible) return name + ' hidden';

@@ -470,6 +470,7 @@ named(
 named(
   'PatternVersionInput',
   obj({
+    workingDraftRevision: z.int().positive().optional(),
     stops: z
       .array(obj({ stopId: id, name: text(), location: point }))
       .min(2)
@@ -481,6 +482,33 @@ named(
       points: z.array(point).min(2).max(10000),
       stopDistancesMeters: z.array(z.number().nonnegative()).min(2).max(500),
     }),
+  }),
+);
+const routeDraftState = named(
+  'RouteDraftState',
+  obj({
+    stopIds: z.array(id).max(500),
+    legs: z.array(obj({ waypoints: z.array(point).max(10000), reviewed: z.boolean() })).max(499),
+    activeLeg: count.max(498),
+    selectedStopId: id.nullable(),
+    waypointLatitude: z.string().max(32),
+    waypointLongitude: z.string().max(32),
+    camera: obj({
+      center: point,
+      zoom: z.number().min(0).max(24),
+      bearing: z.number().min(-180).max(180),
+      pitch: z.number().min(0).max(85),
+    }).nullable(),
+  }),
+);
+named('SaveRouteDraftInput', obj({ expectedRevision: count, draft: routeDraftState }));
+named(
+  'RouteDraftCheckpoint',
+  obj({
+    patternId: id,
+    revision: count,
+    savedAt: instant.nullable(),
+    draft: routeDraftState.nullable(),
   }),
 );
 named('PublishVersionInput', obj({ reason: note, effectiveFrom: instant }));
@@ -2543,6 +2571,19 @@ post(
   'PatternVersionInput',
   'PatternVersion',
   { status: 201 },
+);
+get(
+  '/v1/ops/route-patterns/{id}/working-draft',
+  'getRouteDraftCheckpoint',
+  'RouteDraftCheckpoint',
+  { sensitive: true },
+);
+post(
+  '/v1/ops/route-patterns/{id}/working-draft',
+  'saveRouteDraftCheckpoint',
+  'SaveRouteDraftInput',
+  'RouteDraftCheckpoint',
+  { status: 200, sensitive: true },
 );
 list('/v1/ops/route-patterns/{id}/versions', 'listPatternVersions', 'PatternVersion');
 get('/v1/ops/route-patterns/{id}/versions/{versionId}', 'getOpsPatternVersion', 'PatternVersion');

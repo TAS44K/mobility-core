@@ -18,6 +18,8 @@ Dispatch awards one point for each of six recorded assignment checks. It verifie
 
 [The Figma comparison index](desktop-states.json) records 665 desktop scenario pairs across 15 workspaces. Each pair identifies one dark frame and one light frame. The index includes 65 distinct prototype handoffs and counts duplicate handoff copies once. It is an inventory of design targets. Browser comparisons and workflow checks establish implementation status separately.
 
+The [editable route draft comparison](editable-route-draft.md) covers interrupted saves, reloading and resuming a route direction in both appearances.
+
 The [route map layer comparison](route-map-layers.md) covers three working map controls on desktop, phones and tablets.
 
 The [route draft phone and tablet checks](companion-layout.md) cover touch interactions in both appearances and orientations.

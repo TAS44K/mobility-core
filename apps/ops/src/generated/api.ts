@@ -2426,6 +2426,24 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/ops/route-patterns/{id}/working-draft': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** get Route Draft Checkpoint */
+    get: operations['getRouteDraftCheckpoint'];
+    put?: never;
+    /** save Route Draft Checkpoint */
+    post: operations['saveRouteDraftCheckpoint'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/v1/ops/route-patterns/{id}/versions/{versionId}': {
     parameters: {
       query?: never;
@@ -4888,6 +4906,7 @@ export interface components {
       version: number;
     };
     PatternVersionInput: {
+      workingDraftRevision?: number;
       stops: {
         stopId: string;
         name: string;
@@ -5444,6 +5463,49 @@ export interface components {
       updatedAt: string;
       version: number;
     };
+    RouteDraftCheckpoint: {
+      patternId: string;
+      revision: number;
+      /** Format: date-time */
+      savedAt: string | null;
+      draft: {
+        stopIds: string[];
+        legs: {
+          waypoints: components['schemas']['Point'][];
+          reviewed: boolean;
+        }[];
+        activeLeg: number;
+        selectedStopId: string | null;
+        waypointLatitude: string;
+        waypointLongitude: string;
+        camera: {
+          center: components['schemas']['Point'];
+          zoom: number;
+          bearing: number;
+          pitch: number;
+        } | null;
+      } | null;
+    };
+    RouteDraftCheckpointResponse: {
+      data: components['schemas']['RouteDraftCheckpoint'];
+    };
+    RouteDraftState: {
+      stopIds: string[];
+      legs: {
+        waypoints: components['schemas']['Point'][];
+        reviewed: boolean;
+      }[];
+      activeLeg: number;
+      selectedStopId: string | null;
+      waypointLatitude: string;
+      waypointLongitude: string;
+      camera: {
+        center: components['schemas']['Point'];
+        zoom: number;
+        bearing: number;
+        pitch: number;
+      } | null;
+    };
     RouteEdit: {
       name?: string;
       description?: string | null;
@@ -5464,6 +5526,10 @@ export interface components {
     };
     RouteResponse: {
       data: components['schemas']['Route'];
+    };
+    SaveRouteDraftInput: {
+      expectedRevision: number;
+      draft: components['schemas']['RouteDraftState'];
     };
     Schedule: {
       id: string;
@@ -14202,6 +14268,101 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['PatternVersionResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      409: components['responses']['Error409'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  getRouteDraftCheckpoint: {
+    parameters: {
+      query?: never;
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RouteDraftCheckpointResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  saveRouteDraftCheckpoint: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Caller + operation + target scoped; payload mismatch = 409. Never log secrets. */
+        'Idempotency-Key': string;
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SaveRouteDraftInput'];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RouteDraftCheckpointResponse'];
         };
       };
       400: components['responses']['Error400'];

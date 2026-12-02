@@ -19124,6 +19124,232 @@
         "x-existing-endpoint-assessment": "The mutable route-stop list cannot distinguish draft, current and operated definitions."
       }
     },
+    "/v1/ops/route-patterns/{id}/working-draft": {
+      "get": {
+        "operationId": "getRouteDraftCheckpoint",
+        "summary": "get Route Draft Checkpoint",
+        "tags": ["ops"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-Trotxi-Client",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["commuter", "driver", "ops", "worker"]
+            },
+            "description": "Compatibility metadata only, never grants a role.",
+            "example": "ops"
+          },
+          {
+            "name": "X-Trotxi-Build",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "description": "Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.",
+            "example": 1
+          },
+          {
+            "name": "X-Trotxi-Platform",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["ios", "android", "web"]
+            },
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteDraftCheckpointResponse"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Opaque resource version; required on protected edits."
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "426": {
+            "$ref": "#/components/responses/Error426"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-authorization": "ops",
+        "x-retry": "safe_read",
+        "x-sensitive": true,
+        "x-requirement": "VER-01: resume an incomplete route edit",
+        "x-existing-endpoint-assessment": "An operator needs the unfinished stop sequence and map position for the selected direction."
+      },
+      "post": {
+        "operationId": "saveRouteDraftCheckpoint",
+        "summary": "save Route Draft Checkpoint",
+        "tags": ["ops"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Caller + operation + target scoped; payload mismatch = 409. Never log secrets."
+          },
+          {
+            "name": "X-Trotxi-Client",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["commuter", "driver", "ops", "worker"]
+            },
+            "description": "Compatibility metadata only, never grants a role.",
+            "example": "ops"
+          },
+          {
+            "name": "X-Trotxi-Build",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "description": "Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.",
+            "example": 1
+          },
+          {
+            "name": "X-Trotxi-Platform",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["ios", "android", "web"]
+            },
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveRouteDraftInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteDraftCheckpointResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "426": {
+            "$ref": "#/components/responses/Error426"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-authorization": "ops",
+        "x-retry": "idempotency_key",
+        "x-sensitive": true,
+        "x-requirement": "VER-01: save unpublished work in progress",
+        "x-existing-endpoint-assessment": "The editor must keep an incomplete or unreviewed draft before it qualifies for an immutable version."
+      }
+    },
     "/v1/ops/route-patterns/{id}/versions/{versionId}": {
       "get": {
         "operationId": "getOpsPatternVersion",
@@ -31254,6 +31480,12 @@
       "PatternVersionInput": {
         "type": "object",
         "properties": {
+          "workingDraftRevision": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
           "stops": {
             "minItems": 2,
             "maxItems": 500,
@@ -33274,6 +33506,220 @@
         ],
         "additionalProperties": false
       },
+      "RouteDraftCheckpoint": {
+        "type": "object",
+        "properties": {
+          "patternId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "savedAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "draft": {
+            "type": "object",
+            "properties": {
+              "stopIds": {
+                "maxItems": 500,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "legs": {
+                "maxItems": 499,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "waypoints": {
+                      "maxItems": 10000,
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Point"
+                      }
+                    },
+                    "reviewed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": ["waypoints", "reviewed"],
+                  "additionalProperties": false
+                }
+              },
+              "activeLeg": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 498
+              },
+              "selectedStopId": {
+                "nullable": true,
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "waypointLatitude": {
+                "type": "string",
+                "maxLength": 32
+              },
+              "waypointLongitude": {
+                "type": "string",
+                "maxLength": 32
+              },
+              "camera": {
+                "nullable": true,
+                "type": "object",
+                "properties": {
+                  "center": {
+                    "$ref": "#/components/schemas/Point"
+                  },
+                  "zoom": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 24
+                  },
+                  "bearing": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180
+                  },
+                  "pitch": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 85
+                  }
+                },
+                "required": ["center", "zoom", "bearing", "pitch"],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "stopIds",
+              "legs",
+              "activeLeg",
+              "selectedStopId",
+              "waypointLatitude",
+              "waypointLongitude",
+              "camera"
+            ],
+            "additionalProperties": false,
+            "nullable": true
+          }
+        },
+        "required": ["patternId", "revision", "savedAt", "draft"],
+        "additionalProperties": false
+      },
+      "RouteDraftCheckpointResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/RouteDraftCheckpoint"
+          }
+        },
+        "required": ["data"],
+        "additionalProperties": false
+      },
+      "RouteDraftState": {
+        "type": "object",
+        "properties": {
+          "stopIds": {
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "legs": {
+            "maxItems": 499,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "waypoints": {
+                  "maxItems": 10000,
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Point"
+                  }
+                },
+                "reviewed": {
+                  "type": "boolean"
+                }
+              },
+              "required": ["waypoints", "reviewed"],
+              "additionalProperties": false
+            }
+          },
+          "activeLeg": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 498
+          },
+          "selectedStopId": {
+            "nullable": true,
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "waypointLatitude": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "waypointLongitude": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "camera": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "center": {
+                "$ref": "#/components/schemas/Point"
+              },
+              "zoom": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 24
+              },
+              "bearing": {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              },
+              "pitch": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 85
+              }
+            },
+            "required": ["center", "zoom", "bearing", "pitch"],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "stopIds",
+          "legs",
+          "activeLeg",
+          "selectedStopId",
+          "waypointLatitude",
+          "waypointLongitude",
+          "camera"
+        ],
+        "additionalProperties": false
+      },
       "RouteEdit": {
         "type": "object",
         "properties": {
@@ -33350,6 +33796,21 @@
           }
         },
         "required": ["data"],
+        "additionalProperties": false
+      },
+      "SaveRouteDraftInput": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "draft": {
+            "$ref": "#/components/schemas/RouteDraftState"
+          }
+        },
+        "required": ["expectedRevision", "draft"],
         "additionalProperties": false
       },
       "Schedule": {

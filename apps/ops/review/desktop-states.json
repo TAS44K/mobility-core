@@ -614,7 +614,27 @@
           "name": "Routes / {theme} / Draft saved",
           "dark": "3651:257277",
           "light": "3651:257370",
-          "openReview": "companion-layout.md#open-route-scenarios"
+          "verification": {
+            "checkedOn": "2026-12-02",
+            "viewport": [1440, 1024],
+            "comparison": "evidence/editable-route-draft.webp",
+            "notes": "editable-route-draft.md",
+            "interactionTest": "tests/route-checkpoint.mjs",
+            "fixture": "tests/route-states.mjs",
+            "databaseTest": "CAT-18",
+            "companion": {
+              "guidanceNode": "2700:53100",
+              "viewports": [
+                [320, 568],
+                [390, 844],
+                [844, 390],
+                [768, 1024],
+                [834, 1194],
+                [1194, 834]
+              ],
+              "interactionTest": "tests/route-checkpoint.mjs"
+            }
+          }
         },
         {
           "name": "Routes / {theme} / Save version / Review",

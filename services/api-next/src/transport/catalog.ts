@@ -10,6 +10,7 @@ export const catalogCommands = [
   'updateStop',
   'createPattern',
   'createPatternVersion',
+  'saveRouteDraftCheckpoint',
   'publishPatternVersion',
 ] as const;
 export type CatalogCommand = (typeof catalogCommands)[number];
@@ -28,6 +29,7 @@ export const catalogReads = [
   'listPatterns',
   'listPatternVersions',
   'getOpsPatternVersion',
+  'getRouteDraftCheckpoint',
 ] as const;
 export type CatalogRead = (typeof catalogReads)[number];
 type Kind = 'route' | 'stop' | 'pattern' | 'version' | 'geometry' | 'schedule';
@@ -76,6 +78,24 @@ export class Catalog {
     if (operation === 'updateRoute' || operation === 'updateStop')
       if (!Object.keys(body).length) fail(400, 'empty_edit', 'Supply at least one field to edit.');
     if (operation === 'createPattern') body.routeId = catalogId(body.routeId);
+    if (operation === 'saveRouteDraftCheckpoint') {
+      const draft = body.draft as Body;
+      const ids = (draft.stopIds as string[]).map(catalogId);
+      const legs = draft.legs as Body[];
+      if (
+        legs.length !== Math.max(0, ids.length - 1) ||
+        Number(draft.activeLeg) > Math.max(0, legs.length - 1)
+      )
+        fail(
+          400,
+          'invalid_draft_legs',
+          'The active leg and leg count must match the stop sequence.',
+        );
+      if (legs.reduce((total, leg) => total + (leg.waypoints as Body[]).length, ids.length) > 10000)
+        fail(400, 'too_many_points', 'A route draft may contain up to 10,000 points.');
+      draft.stopIds = ids;
+      if (draft.selectedStopId !== null) draft.selectedStopId = catalogId(draft.selectedStopId);
+    }
     if (operation === 'createPatternVersion') {
       const stops = body.stops as Body[];
       for (const stop of stops) {
@@ -154,6 +174,46 @@ export class Catalog {
     let kind: Kind, id: string;
     let before: Body = {},
       extraAfter: Body = {};
+    if (operation === 'saveRouteDraftCheckpoint') {
+      await this.availableRoute(client, locked.row!.route_id);
+      const draft = body.draft as Body;
+      const ids = [
+        ...new Set([
+          ...(draft.stopIds as string[]),
+          ...(draft.selectedStopId ? [String(draft.selectedStopId)] : []),
+        ]),
+      ];
+      if (ids.length) await this.availableStops(client, ids);
+      // The parent direction is locked before the receipt lookup. Multiple tabs therefore see
+      // each other's latest revision, including when they both started from an empty editor.
+      const existing = await client.query(
+        'SELECT revision FROM app.route_draft_checkpoints WHERE pattern_id=$1 AND operator_id=$2',
+        [target, actor.userId],
+      );
+      if ((existing.rows[0]?.revision ?? 0) !== body.expectedRevision)
+        fail(409, 'draft_changed', 'A newer draft is available. Reopen it before saving.');
+      const stored = (
+        await client.query(
+          `INSERT INTO app.route_draft_checkpoints(pattern_id,operator_id,draft) VALUES ($1,$2,$3)
+         ON CONFLICT (pattern_id,operator_id) DO UPDATE SET draft=EXCLUDED.draft,
+           revision=app.route_draft_checkpoints.revision+1, saved_at=clock_timestamp()
+         RETURNING revision,saved_at`,
+          [target, actor.userId, draft],
+        )
+      ).rows[0]!;
+      return {
+        status: 200,
+        headers: {},
+        body: {
+          data: {
+            patternId: target,
+            revision: stored.revision,
+            savedAt: stored.saved_at.toISOString(),
+            draft,
+          },
+        },
+      };
+    }
     if (operation === 'createRoute') {
       kind = 'route';
       id = (
@@ -223,6 +283,18 @@ export class Catalog {
       ).rows[0].id;
     } else if (operation === 'createPatternVersion') {
       kind = 'version';
+      if (body.workingDraftRevision !== undefined) {
+        const cleared = await client.query(
+          'UPDATE app.route_draft_checkpoints SET draft=NULL,saved_at=NULL,revision=revision+1 WHERE pattern_id=$1 AND operator_id=$2 AND revision=$3 AND draft IS NOT NULL',
+          [target, actor.userId, body.workingDraftRevision],
+        );
+        if (!cleared.rowCount)
+          fail(
+            409,
+            'draft_changed',
+            'A newer draft is available. Reopen it before saving a version.',
+          );
+      }
       await this.availableRoute(client, locked.row!.route_id);
       const stops = body.stops as Body[];
       await this.availableStops(
@@ -493,6 +565,28 @@ export class Catalog {
     const publicRead = (publicCatalogReads as readonly string[]).includes(operation);
     const target = params.id === undefined ? null : catalogId(params.id);
     const child = params.versionId === undefined ? null : catalogId(params.versionId);
+    if (operation === 'getRouteDraftCheckpoint') {
+      const result = await client.query(
+        `SELECT p.id, c.revision,c.saved_at,c.draft FROM app.route_patterns p
+         LEFT JOIN app.route_draft_checkpoints c ON c.pattern_id=p.id AND c.operator_id=$2
+         WHERE p.id=$1`,
+        [target, actor!.userId],
+      );
+      if (!result.rowCount) return notFound();
+      const row = result.rows[0]!;
+      return {
+        status: 200,
+        headers: {},
+        body: {
+          data: {
+            patternId: row.id,
+            revision: row.revision ?? 0,
+            savedAt: iso(row.saved_at),
+            draft: row.draft,
+          },
+        },
+      };
+    }
     let kind: Kind,
       where = 'true',
       values: unknown[] = [];

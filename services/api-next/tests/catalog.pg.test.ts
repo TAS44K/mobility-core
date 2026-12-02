@@ -1108,3 +1108,83 @@ test('CAT-13 catalog history is append-only, runtime cannot assume owner, and re
       connection.release();
     }
   }));
+
+test('CAT-18 editable route checkpoints survive partial saves, isolate operators, reject stale saves and clear only after a version commits', () =>
+  withCase(async (c) => {
+    const { pattern, physical, input } = await c.catalog();
+    const base = '/v1/ops/route-patterns/' + pattern.id;
+    const path = base + '/working-draft';
+    const before = await accounting(c);
+    const initial = expectStatus(await c.request('GET', path), 200);
+    assert.deepEqual(initial, { patternId: pattern.id, revision: 0, draft: null, savedAt: null });
+    const draft = {
+      stopIds: [physical.id],
+      legs: [],
+      activeLeg: 0,
+      selectedStopId: null,
+      waypointLatitude: '5.',
+      waypointLongitude: '-',
+      camera: {
+        center: { latitude: 5.6037, longitude: -0.187 },
+        zoom: 12.25,
+        bearing: 15,
+        pitch: 20,
+      },
+    };
+    const key = randomUUID();
+    const call = () => c.request('POST', path, { expectedRevision: 0, draft }, { key });
+    const [first, again] = await Promise.all([call(), call()]);
+    const saved = expectStatus(first, 200);
+    assert.deepEqual(expectStatus(again, 200), saved);
+    assert.equal(saved.revision, 1);
+    assert.deepEqual(saved.draft, draft);
+    assert.ok(Number.isFinite(Date.parse(saved.savedAt)));
+    assert.deepEqual(expectStatus(await c.request('GET', path), 200), saved);
+    assert.deepEqual(
+      expectStatus(await c.request('GET', path, undefined, { who: 'other' }), 200),
+      initial,
+    );
+    assert.equal((await c.request('GET', path, undefined, { who: 'rider' })).statusCode, 403);
+    assert.equal((await c.request('POST', path, { expectedRevision: 0, draft })).statusCode, 409);
+    assert.equal(
+      (await c.request('POST', path, { expectedRevision: 1, draft: { ...draft, activeLeg: 1 } }))
+        .statusCode,
+      400,
+    );
+    const edited = {
+      ...draft,
+      stopIds: [physical.id, physical.id],
+      selectedStopId: physical.id,
+      legs: [{ reviewed: false, waypoints: [{ latitude: 5.605, longitude: -0.205 }] }],
+    };
+    const next = expectStatus(
+      await c.request('POST', path, {
+        expectedRevision: 1,
+        draft: edited,
+      }),
+      200,
+    );
+    assert.equal(next.revision, 2);
+    assert.deepEqual(next.draft, edited);
+    assert.equal(
+      (await c.request('POST', base + '/versions', { ...input, workingDraftRevision: 1 }))
+        .statusCode,
+      409,
+    );
+    const malformed = {
+      ...input,
+      workingDraftRevision: 2,
+      geometry: { ...input.geometry, stopDistancesMeters: [0, 999999] },
+    };
+    assert.equal((await c.request('POST', base + '/versions', malformed)).statusCode, 400);
+    assert.deepEqual(expectStatus(await c.request('GET', path), 200), next);
+    const totals = await accounting(c);
+    assert.equal(totals.versions, before.versions);
+    assert.equal(totals.geometries, before.geometries);
+    expectStatus(
+      await c.request('POST', base + '/versions', { ...input, workingDraftRevision: 2 }),
+      201,
+    );
+    assert.deepEqual(expectStatus(await c.request('GET', path), 200), { ...initial, revision: 3 });
+    assert.equal((await c.request('POST', path, { expectedRevision: 0, draft })).statusCode, 409);
+  }));
