@@ -236,18 +236,24 @@ export function Shell({
               >
                 <OpsArtwork name="search" inverse={appearance === 'dark'} />
               </button>
-              <input
-                type="search"
-                aria-label={contextualSearch}
-                placeholder={contextualSearch}
-                value={params.get('search') ?? ''}
-                onChange={(e) => {
-                  const next = new URLSearchParams(params);
-                  if (e.target.value) next.set('search', e.target.value);
-                  else next.delete('search');
-                  setParams(next, { replace: true });
-                }}
-              />
+              <label className="rk-workspace-query">
+                <OpsArtwork name="search" inverse={appearance === 'dark'} />
+                <span aria-hidden="true" className="rk-compact-query-hint">
+                  Search
+                </span>
+                <input
+                  type="search"
+                  aria-label={contextualSearch}
+                  placeholder={contextualSearch}
+                  value={params.get('search') ?? ''}
+                  onChange={(e) => {
+                    const next = new URLSearchParams(params);
+                    if (e.target.value) next.set('search', e.target.value);
+                    else next.delete('search');
+                    setParams(next, { replace: true });
+                  }}
+                />
+              </label>
             </div>
           ) : (
             <button

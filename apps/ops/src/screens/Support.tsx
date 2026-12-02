@@ -124,7 +124,7 @@ export function Support() {
     <TabList
       selectedValue={tab}
       onTabSelect={(_, data) => setTab(data.value as typeof tab)}
-      style={{ marginBottom: 18 }}
+      className="rk-queue-tabs"
     >
       <Tab value="incidents">Incidents</Tab>
       <Tab value="driver">Driver requests</Tab>

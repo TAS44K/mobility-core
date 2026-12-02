@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
+import { checkCompanionDriverSearch } from './companion-search.mjs';
 
 // Use the regular Ops build pointed at this loopback fixture origin.
 const api = 'http://127.0.0.1:4186';
@@ -19,11 +20,11 @@ try {
       availableNow: false,
     };
     let complete = false;
-    await page.addInitScript((appearance) => {
+    const restoreSession = (appearance) => {
       sessionStorage.setItem('trotxi.ops.refresh', 'local-test-only');
       localStorage.setItem('trotxi-ops-appearance', appearance);
-    }, theme);
-    await page.route('**/*', async (route) => {
+    };
+    const fixtureResponse = async (route) => {
       const url = new URL(route.request().url());
       if (url.origin === origin) return route.continue();
       if (url.origin !== api) return route.abort();
@@ -55,7 +56,9 @@ try {
           json: { error: { message: 'Unavailable in fixture' } },
         });
       return route.fulfill({ json: { data: responses[url.pathname] } });
-    });
+    };
+    await page.addInitScript(restoreSession, theme);
+    await page.route('**/*', fixtureResponse);
     await page.goto(origin + '/drivers');
     const region = (name) => page.getByRole('region', { name, exact: true });
     const button = (name) => page.getByRole('button', { name, exact: true });
@@ -104,6 +107,14 @@ try {
     await page.getByRole('button', { name: /Fixture Driver/ }).waitFor();
     assert.equal(await available.innerText(), '0');
     await page.close();
+    const touch = await browser.newContext({ isMobile: true, hasTouch: true, colorScheme: theme });
+    try {
+      await touch.addInitScript(restoreSession, theme);
+      await touch.route('**/*', fixtureResponse);
+      await checkCompanionDriverSearch(await touch.newPage(), origin, theme);
+    } finally {
+      await touch.close();
+    }
   }
 } finally {
   await browser?.close();

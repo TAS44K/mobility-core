@@ -14,6 +14,8 @@ All 24 dialog layouts fit without horizontal scrolling. The close button measure
 
 In all twelve theme and viewport combinations the operator tapped **New route**, opened an empty draft, entered a long route name, opened source setup and dismissed it. The typed name survived. Reopening setup and selecting the scheduled fixture showed **Weekdays · 06:00–06:45**. Applying the source copied its name. Cancelling kept the original route selected and issued zero creation requests. The separate interrupted-save test applied a single request key twice. CAT-17 repeated that case against disposable PostgreSQL and verified one route and one audit entry. [Browser workflow](tests/route-states.mjs) · [Database test](../../../services/api-next/tests/catalog.pg.test.ts)
 
+The [workspace search and queue checks](companion-search.md) record additional phone and tablet results across all 15 workspaces.
+
 ## Open route scenarios
 
 | Scenario                                                      | Figma behavior and remaining work                                                                                                                                                                                                                                                                                                                                           |

@@ -107,7 +107,7 @@ export function Payments() {
             setTab(data.value as typeof tab);
             setContext(data.value === 'reviews' ? 'Reconciliation' : 'Payments');
           }}
-          style={{ marginBottom: 18 }}
+          className="rk-queue-tabs"
         >
           <Tab value="purchases">Purchases</Tab>
           <Tab value="reviews">Manual reviews</Tab>

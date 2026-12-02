@@ -1108,7 +1108,15 @@
         {
           "name": "Drivers — Web / {theme} / Driver search — No results",
           "dark": "2367:10947",
-          "light": "2367:11432"
+          "light": "2367:11432",
+          "interactionEvidence": {
+            "checkedOn": "2026-12-02",
+            "notes": "companion-search.md",
+            "desktopComparison": "evidence/driver-desktop.webp",
+            "companionEvidence": "evidence/companion-search-queues.webp",
+            "test": "tests/companion-search.mjs",
+            "pending": "Search by the driver's fleet operator"
+          }
         },
         {
           "name": "Drivers — Web / {theme} / Driver Profile & Compliance",

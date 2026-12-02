@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
+import { checkCompanionWorkspaces } from './tests/companion-search.mjs';
 
 // Exercise the compiled application in an isolated browser. The public geography
 // fallback remains available when both the operational API and remote tiles are offline.
@@ -119,14 +120,15 @@ try {
     viewport: { width: 1440, height: 1024 },
     colorScheme: 'light',
   });
-  await page.route('**/*', (route) => {
+  const setupNetwork = (route) => {
     const url = new URL(route.request().url());
     if (url.origin === origin && url.pathname === '/bootstrap')
       return route.fulfill({ status: 503, body: 'Offline reference map test' });
     if ((url.protocol === 'http:' || url.protocol === 'https:') && url.origin !== origin)
       return route.abort();
     return route.continue();
-  });
+  };
+  await page.route('**/*', setupNetwork);
   for (const theme of ['light', 'dark']) {
     await page.setViewportSize({ width: 1440, height: 1024 });
     await page.goto(origin + '/#/drivers');
@@ -190,6 +192,7 @@ try {
       }
     }
   }
+  await checkCompanionWorkspaces(browser, origin, geometry, setupNetwork);
   assert.equal(differences.length, 0, differences.join('\n'));
   console.log(
     'Both themes passed the Figma panel coordinates at 1440×1024 and the 15 workspace overflow checks at four desktop sizes.',
