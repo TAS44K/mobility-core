@@ -3,6 +3,8 @@ import { collectPages } from '../api/read-pages';
 import { Button, Input, Tab, TabList } from '@fluentui/react-components';
 import { AddRegular, ArrowClockwiseRegular, SearchRegular } from '@fluentui/react-icons';
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { FleetCompanyProfile } from './FleetCompanyProfile';
 import { FleetDirectory } from './FleetDirectory';
 import type { components } from '../generated/api';
 import { useAuth } from '../auth/AuthContext';
@@ -57,6 +59,14 @@ type Mode =
   | 'vehicle-edit';
 
 export function Fleet({ view = 'drivers' }: { view?: 'drivers' | 'vehicles' }) {
+  const [params] = useSearchParams();
+  const operatorId = params.get('operator');
+  if (view === 'vehicles' && operatorId)
+    return <FleetCompanyProfile id={operatorId} routeId={params.get('route')} />;
+  return <FleetWorkspace view={view} />;
+}
+
+function FleetWorkspace({ view }: { view: 'drivers' | 'vehicles' }) {
   const { session } = useAuth();
 
   const tab = view;

@@ -3,7 +3,7 @@ import type { components } from '../generated/api';
 type Run = components['schemas']['OpsOverview']['trips'][number];
 type ServiceDay = components['schemas']['OpsRouteServiceDay']['routes'][number];
 
-export function vehicleFacts(runs: Run[] | null) {
+export function vehicleFacts(runs: Run[] | null, partner: string | null = null) {
   const vehicles = new Map<string, number | null>();
   for (const run of runs ?? []) {
     if (run.status !== 'active' || !run.vehicleId) continue;
@@ -20,7 +20,7 @@ export function vehicleFacts(runs: Run[] | null) {
         10
       : null;
   return [
-    ['Operating partner', null],
+    ['Operating partner', partner],
     ['Active fleet', runs ? vehicles.size : null],
     ['Average capacity', average === null ? null : average + ' seats'],
   ] as const;

@@ -717,7 +717,10 @@
           "name": "Routes / {theme} / Operator contact unavailable",
           "dark": "3656:2",
           "light": "3656:34",
-          "openReview": "companion-layout.md#open-route-scenarios"
+          "desktopEvidence": "route-operator-contact.md",
+          "interactionTest": "tests/route-partner.mjs",
+          "profileDestinations": { "light": "3512:156674", "dark": "3512:156376" },
+          "openReview": "route-operator-contact.md"
         },
         {
           "name": "Routes / {theme} / New route / Confirm",

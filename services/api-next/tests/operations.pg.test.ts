@@ -669,3 +669,55 @@ test('relief checks require evidence for the full service, exclude collisions an
   });
   assert.equal(unauth.statusCode, 403);
 });
+
+test('OPS-PARTNER-01 route contact resolves the recorded company independently of fleet ownership', async (t) => {
+  const f = await fixture(t);
+  const route = '/v1/ops/routes/' + f.input.routeId + '/partner';
+  const initial = await f.get(route);
+  assert.equal(initial.statusCode, 200, initial.body);
+  assert.deepEqual(initial.json().data, { routeId: f.input.routeId, operator: null });
+  const {
+    rows: [first, second],
+  } = await f.owner.query(
+    "INSERT INTO app.fleet_operators(name,fleet_desk) VALUES ('Review Fleet',null),('Review Fleet','North desk') RETURNING id",
+  );
+  await f.owner.query('UPDATE app.routes SET fleet_operator_id=$1 WHERE id=$2', [
+    second.id,
+    f.input.routeId,
+  ]);
+  await f.owner.query(
+    "INSERT INTO app.vehicles(plate,capacity,owner_operator_id) VALUES ('QA-PARTNER',12,$1)",
+    [first.id],
+  );
+  const { operator } = (await f.get(route)).json().data;
+  assert.deepEqual(operator, {
+    id: second.id,
+    name: 'Review Fleet',
+    fleetDesk: 'North desk',
+    phone: null,
+    email: null,
+  });
+  const profile = '/v1/ops/fleet-companies/';
+  assert.equal((await f.get(profile + second.id)).json().data.recordedVehicles, 0);
+  assert.equal((await f.get(profile + first.id)).json().data.recordedVehicles, 1);
+  await f.owner.query(
+    "UPDATE app.fleet_operators SET contact_email='desk@example.invalid' WHERE id=$1",
+    [second.id],
+  );
+  assert.equal(
+    (await f.get(profile + second.id)).json().data.operator.email,
+    'desk@example.invalid',
+  );
+  assert.equal((await f.get(route)).json().data.operator.email, 'desk@example.invalid');
+  assert.equal((await f.get(profile + f.adminId)).statusCode, 404);
+  const denied = await f.app.inject({
+    method: 'GET',
+    url: route,
+    headers: {
+      authorization: 'Bearer rider',
+      'x-trotxi-client': 'ops',
+      'x-trotxi-build': '9',
+    },
+  });
+  assert.equal(denied.statusCode, 403, denied.body);
+});

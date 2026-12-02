@@ -6,4 +6,4 @@ Both 1440 × 1024 appearances showed the empty panel at (509, 228), measuring 90
 
 DRV-60 exercises the real authenticated HTTP entry points and PostgreSQL migration. It creates a driver with a known company, lists its ID and name, verifies a missing link is null, rejects an unknown company, clears an existing link, and rejects a stale edit. Fixture companies are created inside the disposable database. [Database test](../../../services/api-next/tests/driver-credentials.pg.test.ts)
 
-Company creation and the in-app assignment picker remain open. Route partnership, contacts and vehicle ownership require separate relationships. Contact frames 3656:34 and 3656:2 lead to company profiles 3512:156674 and 3512:156376. These workflows have not been counted as verified.
+Company creation and the in-app assignment picker remain open. Route contact now uses an explicit route partner and opens the matching company profile. [Contact workflow and remaining profile work](route-operator-contact.md)

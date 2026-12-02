@@ -6,7 +6,8 @@ import { readPages } from '../api/read-pages';
 import { timetableFacts } from './route-timetable';
 import { useState } from 'react';
 import { Button } from '@fluentui/react-components';
-import { Link } from 'react-router-dom';
+import { RouteDraftNotice } from './RouteDraftNotice';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   DirectoryPanel,
   DirectoryMap,
@@ -38,6 +39,9 @@ export function RouteDirectory({
   edit: (route: S['Route']) => void;
 }) {
   const { session } = useAuth();
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const [contactOpen, setContactOpen] = useState(false);
   const day = new Date().toISOString().slice(0, 10);
   const serviceDay = useQuery<S['OpsRouteServiceDay']>(
     async (signal) => {
@@ -51,9 +55,9 @@ export function RouteDirectory({
     [session, day],
   );
   const [search, setSearch] = useDirectorySearch(),
-    [selected, setSelected] = useState(''),
+    [selected, setSelected] = useState(params.get('route') ?? ''),
     [filter, setFilter] = useState('All'),
-    [tab, setTab] = useState('Overview');
+    [tab, setTab] = useState(params.get('inspector') === 'vehicles' ? 'Vehicles' : 'Overview');
   const activity = useDirectoryActivity(),
     runs = activity.data ?? [],
     catalog = query.data,
@@ -87,6 +91,21 @@ export function RouteDirectory({
     services = route ? running(route.id) : [],
     patterns = catalog?.patterns.filter((p) => p.routeId === route?.id) ?? [],
     sche = catalog?.schedules.filter((s) => patterns.some((p) => p.id === s.patternId)) ?? [];
+  const routeId = route?.id;
+  const partner = useQuery<S['OpsRoutePartner']>(
+    async (signal) => {
+      const response = await session.client.GET('/v1/ops/routes/{id}/partner', {
+        params: { path: { id: routeId! }, header: opsHeaders },
+        signal,
+      });
+      if (response.error) throw new Error(response.error.error.message);
+      return response.data.data;
+    },
+    [session, routeId],
+    !!routeId && tab === 'Vehicles',
+  );
+  const partnerKnown = !!routeId && !partner.error && partner.data?.routeId === routeId;
+  const company = partnerKnown ? partner.data?.operator : null;
   const published = patterns.filter((p) => p.publishedVersionId);
   const [patternChoice, setPatternChoice] = useState('');
   const pattern =
@@ -338,7 +357,10 @@ export function RouteDirectory({
                     : tab === 'Schedule'
                       ? timetableFacts(currentSchedules)
                       : tab === 'Vehicles'
-                        ? vehicleFacts(knownServices)
+                        ? vehicleFacts(
+                            knownServices,
+                            company?.name ?? (partnerKnown ? 'Unknown company' : null),
+                          )
                         : tab === 'Alerts'
                           ? [
                               [
@@ -405,7 +427,10 @@ export function RouteDirectory({
                 </small>
               )}
               {tab === 'Vehicles' && (
-                <small className="rk-route-detail-note">Distinct vehicles on active runs</small>
+                <div className="rk-route-detail-note">
+                  <small>Distinct vehicles on active runs</small>
+                  <Button onClick={() => setContactOpen(true)}>Contact operator</Button>
+                </div>
               )}
               {tab === 'Alerts' && (
                 <div className="rk-route-detail-note">
@@ -436,6 +461,59 @@ export function RouteDirectory({
           )}
         </DirectoryPanel>
       </div>
+      {contactOpen && route && (
+        <RouteDraftNotice
+          title="Contact operator"
+          context={route.name}
+          closeLabel="Close operator contact"
+          close={() => setContactOpen(false)}
+          fields={[
+            ['Operator', company?.name ?? (partnerKnown ? 'Unknown company' : '—')],
+            ['Fleet desk', company?.fleetDesk ?? '—'],
+            [
+              'Contact details',
+              company
+                ? [company.phone, company.email].filter(Boolean).join(' · ') ||
+                  'Contact details not added'
+                : '—',
+            ],
+          ]}
+          guidance={
+            partner.error
+              ? 'Operator details could not be loaded.'
+              : !partnerKnown
+                ? 'Loading operator details…'
+                : company
+                  ? 'Review the operator profile for fleet-desk contact details.'
+                  : 'No fleet company is recorded for this route.'
+          }
+          actions={
+            <>
+              <button type="button" onClick={() => setContactOpen(false)}>
+                Back to route
+              </button>
+              {partner.error ? (
+                <button type="button" onClick={partner.retry}>
+                  Retry operator details
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={!company}
+                  onClick={() => {
+                    if (company)
+                      navigate(
+                        '/fleet?' + new URLSearchParams({ operator: company.id, route: route.id }),
+                      );
+                  }}
+                >
+                  Open operator profile
+                </button>
+              )}
+            </>
+          }
+        />
+      )}
       {showStops && route && (
         <RouteStopsDrawer
           routeName={route.name}

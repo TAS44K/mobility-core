@@ -1882,6 +1882,22 @@ named(
     ),
   }),
 );
+const fleetContact = named(
+  'OpsFleetContact',
+  obj({
+    id,
+    name: text(),
+    fleetDesk: text().nullable(),
+    phone: text(64).nullable(),
+    email: text(254).nullable(),
+  }),
+);
+named('OpsRoutePartner', obj({ routeId: id, operator: fleetContact.nullable() }));
+named(
+  'OpsFleetCompany',
+  obj({ operator: fleetContact, region: text().nullable(), recordedVehicles: count }),
+);
+
 named(
   'OpsRouteServiceDay',
   obj({
@@ -2557,6 +2573,8 @@ list('/v1/ops/operators', 'listOpsOperators', 'OpsOperator');
 list('/v1/ops/deliveries', 'listOpsDeliveries', 'OpsDelivery');
 list('/v1/ops/account-erasures', 'listOpsAccountErasures', 'OpsAccountErasure');
 list('/v1/ops/audit-events', 'listOpsAuditEvents', 'OpsAuditEvent');
+get('/v1/ops/routes/{id}/partner', 'getOpsRoutePartner', 'OpsRoutePartner', { sensitive: true });
+get('/v1/ops/fleet-companies/{id}', 'getOpsFleetCompany', 'OpsFleetCompany', { sensitive: true });
 get('/v1/ops/network/service-day', 'getOpsRouteServiceDay', 'OpsRouteServiceDay');
 get('/v1/ops/reports/summary', 'getOpsReportSummary', 'OpsReportSummary');
 get('/v1/ops/system-health', 'getOpsSystemHealth', 'OpsSystemHealth');

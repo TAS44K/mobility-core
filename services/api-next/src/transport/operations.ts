@@ -10,6 +10,8 @@ export const operationsReads = [
   'listOpsAuditEvents',
   'getOpsReportSummary',
   'getOpsRouteServiceDay',
+  'getOpsRoutePartner',
+  'getOpsFleetCompany',
   'getOpsSystemHealth',
 ] as const;
 export type OperationsRead = (typeof operationsReads)[number];
@@ -66,8 +68,39 @@ export async function readOperations(
   actor: Actor,
   schedulerEnabled = false,
   schedulerStartedAt = new Date(),
+  targetId?: string,
 ): Promise<Outcome> {
   const now = (await client.query<{ now: Date }>('SELECT clock_timestamp() AS now')).rows[0]!.now;
+
+  if (operation === 'getOpsRoutePartner' || operation === 'getOpsFleetCompany') {
+    if (Object.keys(query).length) fail(400, 'invalid_query', 'Unsupported query parameters.');
+    const byRoute = operation === 'getOpsRoutePartner';
+    const fields = `c.id, c.name, c.fleet_desk, c.contact_phone, c.contact_email`;
+    const result = await client.query(
+      byRoute
+        ? `SELECT r.id AS route_id, ${fields} FROM app.routes r
+         LEFT JOIN app.fleet_operators c ON c.id=r.fleet_operator_id WHERE r.id=$1`
+        : `SELECT ${fields}, c.region,
+          (SELECT count(*)::int FROM app.vehicles v WHERE v.owner_operator_id=c.id AND v.archived_at IS NULL) AS recorded_vehicles
+         FROM app.fleet_operators c WHERE c.id=$1`,
+      [targetId],
+    );
+    const row = result.rows[0];
+    if (!row) fail(404, 'not_found', 'Resource not found.');
+    const operator = row.id
+      ? {
+          id: row.id,
+          name: row.name,
+          fleetDesk: row.fleet_desk,
+          phone: row.contact_phone,
+          email: row.contact_email,
+        }
+      : null;
+    const data: Outcome['body'] = byRoute
+      ? { routeId: row.route_id, operator }
+      : { operator, region: row.region, recordedVehicles: row.recorded_vehicles };
+    return { status: 200, body: { data }, headers: { 'Cache-Control': 'no-store' } };
+  }
 
   if (operation === 'getOpsSystemHealth') {
     if (Object.keys(query).length) fail(400, 'invalid_query', 'Unsupported query parameters.');

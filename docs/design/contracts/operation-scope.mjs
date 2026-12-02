@@ -1,6 +1,12 @@
 // Stage-1 review follow-up: predecessor absence is not proof of feature expansion.
 // Deferred operations remain documented proposals, not stage-3 commitments.
 export const operationScope = [
+  ...['getOpsRoutePartner', 'getOpsFleetCompany'].map((operation) => [
+    operation,
+    'post-cutover',
+    'Routes contact dialog opens the explicitly linked fleet company and its recorded fleet desk.',
+    'The driver roster and service assignments identify neither the route partner nor the owner of a vehicle.',
+  ]),
   [
     'getOpsSystemHealth',
     'post-cutover',

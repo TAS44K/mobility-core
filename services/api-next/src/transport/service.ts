@@ -967,6 +967,7 @@ export class TransportService {
           actor,
           this.deps.schedulerEnabled ?? false,
           this.healthStartedAt,
+          params.id ? resourceId(params.id) : undefined,
         );
       const now = new Date();
       const schedules = operation === 'listSchedules';
