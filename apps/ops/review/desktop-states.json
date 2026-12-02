@@ -638,12 +638,28 @@
         {
           "name": "Routes / {theme} / New route / Confirm",
           "dark": "3663:257347",
-          "light": "3663:257376"
+          "light": "3663:257376",
+          "verification": {
+            "checkedOn": "2026-12-02",
+            "viewport": [1440, 1024],
+            "comparison": "evidence/route-draft-setup.webp",
+            "notes": "route-draft-setup.md",
+            "interactionTest": "tests/route-states.mjs",
+            "databaseCase": "CAT-17"
+          }
         },
         {
           "name": "Routes / {theme} / New route / Sample setup",
           "dark": "3663:257405",
-          "light": "3663:257434"
+          "light": "3663:257434",
+          "verification": {
+            "checkedOn": "2026-12-02",
+            "viewport": [1440, 1024],
+            "comparison": "evidence/route-draft-setup.webp",
+            "notes": "route-draft-setup.md",
+            "interactionTest": "tests/route-states.mjs",
+            "databaseCase": "CAT-17"
+          }
         },
         {
           "name": "Routes / {theme} / Stop / Selection required",

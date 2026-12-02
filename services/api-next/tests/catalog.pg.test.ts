@@ -509,6 +509,45 @@ test('CAT-15 identical concurrent draft retries serialize and commit one geometr
     }
   }));
 
+test('CAT-17 creating a separate route from catalog settings replays once and preserves the source publication', () =>
+  withCase(async (c) => {
+    const source = await c.catalog();
+    expectStatus(await c.publish(source), 200);
+    const opsRoutes = async () => expectStatus(await c.request('GET', '/v1/ops/routes'), 200);
+    const [original] = await opsRoutes();
+    const before = await accounting(c);
+    const body = {
+      name: 'Second corridor',
+      description: original.description ?? '',
+      acceptsDriverRequests: original.acceptsDriverRequests,
+    };
+    const key = randomUUID();
+    const create = () => c.request('POST', '/v1/ops/routes', body, { key });
+    const created = expectStatus(await create(), 201);
+    assert.notEqual(created.id, original.id);
+    assert.deepEqual(expectStatus(await create(), 201), created);
+    assert.deepEqual(created.patternIds, []);
+    const routes = await opsRoutes();
+    assert.equal(routes.length, 2);
+    assert.deepEqual(
+      routes.find((r: { id: string }) => r.id === original.id),
+      original,
+    );
+    const active = expectStatus(
+      await c.request('GET', '/v1/routes', undefined, { public: true }),
+      200,
+    );
+    assert.deepEqual(
+      active.map((r: { id: string }) => r.id),
+      [source.route.id],
+    );
+    assert.deepEqual(await accounting(c), {
+      ...before,
+      events: before.events + 1,
+      receipts: before.receipts + 1,
+    });
+  }));
+
 test('CAT-02 edit tokens come from lists; missing/stale tokens and missing targets cause zero writes', () =>
   withCase(async (c) => {
     const f = await c.catalog();

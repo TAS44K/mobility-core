@@ -1,12 +1,16 @@
 dialog.rk-draft-stop-notice {
   --notice-bg: #f5ebdb;
+  --notice-glass: 246 238 224;
   --notice-card: #fff;
-  --notice-line: #d5c5b3;
+  --notice-line: #c0b39f;
+  --notice-frame: 201 184 163;
+  --notice-chip-ink: #2e2938;
+  --notice-close-ink: #121113;
   --notice-chip: #eae5ea;
   --notice-action: #6b636e;
   --notice-close: #d1c8b2;
-  --notice-ink: #2e2938;
-  --notice-muted: #64596a;
+  --notice-ink: #17141f;
+  --notice-muted: #756a82;
   box-sizing: border-box;
   position: fixed;
   inset: 0;
@@ -15,23 +19,27 @@ dialog.rk-draft-stop-notice {
   height: min(537px, calc(100dvh - 32px));
   max-height: none;
   max-width: none;
-  border: 1px solid var(--notice-line);
-  border-radius: 26px;
+  border: 1px solid rgb(var(--notice-frame) / 72%);
+  border-radius: 28px;
   padding: 23px 27px 27px;
   background: var(--notice-bg);
   color: var(--notice-ink);
-  font: inherit;
+  font-family: Poppins, sans-serif;
   text-align: left;
 }
 dialog.rk-draft-stop-notice[data-theme='dark'] {
   --notice-bg: #1f1a26;
+  --notice-glass: 33 27 39;
   --notice-card: #17141d;
-  --notice-line: #473c53;
+  --notice-line: #574a61;
+  --notice-frame: 87 74 99;
+  --notice-chip-ink: #f6eee0;
+  --notice-close-ink: #f8f3ec;
   --notice-chip: #2f2538;
   --notice-action: #6c4387;
   --notice-close: #6b636e;
-  --notice-ink: #f6eee0;
-  --notice-muted: #c2b5c9;
+  --notice-ink: #faf9fc;
+  --notice-muted: #c7b9d2;
 }
 .rk-draft-stop-notice[open] {
   display: grid;
@@ -44,12 +52,14 @@ dialog.rk-draft-stop-notice[data-theme='dark'] {
   margin: 0;
   padding-right: 42px;
   font-size: 24px;
+  font-weight: 600;
   line-height: 36px;
 }
 .rk-draft-stop-notice p {
   margin: 8px 0 0;
   color: var(--notice-muted);
-  font-size: 13px;
+  font-size: 12px;
+  line-height: 18px;
 }
 .rk-draft-stop-notice section {
   overflow: auto;
@@ -67,12 +77,13 @@ dialog.rk-draft-stop-notice[data-theme='dark'] {
   box-sizing: border-box;
   min-height: 75px;
   border-radius: 14px;
-  padding: 13px 14px;
+  padding: 14px;
   border: 1px solid var(--notice-line);
   background: var(--notice-card);
 }
 .rk-draft-stop-notice dt {
   font-size: 12px;
+  font-weight: 500;
   line-height: 18px;
   color: var(--notice-muted);
 }
@@ -83,13 +94,15 @@ dialog.rk-draft-stop-notice[data-theme='dark'] {
 }
 .rk-draft-stop-notice section p {
   margin: 14px 0;
+  font-size: 13px;
+  line-height: 20px;
 }
 .rk-draft-stop-notice button {
   border: 1px solid var(--notice-line);
-  border-radius: 24px;
+  border-radius: 21px;
   font: inherit;
   font-weight: 600;
-  color: inherit;
+  color: var(--notice-chip-ink);
   cursor: pointer;
   background: var(--notice-chip);
 }
@@ -99,18 +112,44 @@ dialog.rk-draft-stop-notice[data-theme='dark'] {
   top: 23px;
   width: 32px;
   height: 36px;
+  padding: 0;
+  border-color: rgb(var(--notice-frame) / 50%);
+  border-radius: 16px;
+  font-size: 18px;
+  line-height: 20px;
+  color: var(--notice-close-ink);
   background: var(--notice-close);
 }
 .rk-draft-stop-notice footer {
+  position: relative;
+  isolation: isolate;
   display: flex;
   gap: 12px;
 }
+.rk-draft-stop-notice footer::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -20px -18px -28px;
+  border-radius: 38px 38px 28px 28px;
+  pointer-events: none;
+  backdrop-filter: blur(16px);
+  background: linear-gradient(
+    180deg,
+    rgb(var(--notice-glass) / 4%),
+    rgb(var(--notice-glass) / 18%) 18%,
+    rgb(var(--notice-glass) / 38%) 46%,
+    rgb(var(--notice-glass) / 50%)
+  );
+}
 .rk-draft-stop-notice footer button {
   width: 33.333%;
-  font-size: 13px;
+  font-size: 12px;
+  line-height: 20px;
 }
 .rk-draft-stop-notice footer button:last-child {
   flex: 1;
+  border-color: transparent;
   background: var(--notice-action);
   color: white;
 }
@@ -119,11 +158,11 @@ dialog.rk-draft-stop-notice[data-theme='dark'] {
   display: grid;
   place-items: center;
   flex: 1;
-  border-radius: 24px;
+  border-radius: 21px;
   background: var(--notice-action);
   color: white;
   text-decoration: none;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
 }
 .rk-draft-stop-notice dd input[type='file'] {
@@ -147,4 +186,14 @@ dialog.rk-draft-stop-notice[data-theme='dark'] {
 .rk-draft-stop-notice footer button:disabled {
   opacity: 0.55;
   cursor: default;
+}
+.rk-draft-stop-notice dd select.rk-route-source-select {
+  display: block;
+  width: 100%;
+  min-height: 21px;
+  height: 21px;
+  padding: 0 4px;
+  color: var(--notice-ink);
+  background: var(--notice-card);
+  font: inherit;
 }

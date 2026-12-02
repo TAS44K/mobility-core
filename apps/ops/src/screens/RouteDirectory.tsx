@@ -33,7 +33,7 @@ export function RouteDirectory({
   edit,
 }: {
   query: { data: Catalogue | null; loading: boolean; error: string; retry: () => void };
-  add: () => void;
+  add: (source: S['Route'] | null) => void;
   edit: (route: S['Route']) => void;
 }) {
   const { session } = useAuth();
@@ -221,7 +221,10 @@ export function RouteDirectory({
         ]}
       />
       <div className="rk-directory-board">
-        <DirectoryPanel title="Service routes" actions={<Button onClick={add}>Add route</Button>}>
+        <DirectoryPanel
+          title="Service routes"
+          actions={<Button onClick={() => add(route ?? null)}>Add route</Button>}
+        >
           <input
             type="search"
             placeholder="Find a route or stop"

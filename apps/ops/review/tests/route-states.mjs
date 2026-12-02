@@ -33,6 +33,9 @@ try {
     let boardAvailable = true;
     let description = 'Original description';
     let patchCount = 0;
+    let newRouteKey;
+    let createdRoute;
+    let newRouteRequests = 0;
     let versionKey;
     let savedDraft;
     let versionRequests = 0;
@@ -58,6 +61,33 @@ try {
       const url = new URL(route.request().url());
       if (url.origin === origin) return route.continue();
       if (url.origin !== api) return route.abort();
+      if (url.pathname === '/v1/ops/routes' && route.request().method() === 'POST') {
+        const body = route.request().postDataJSON();
+        const key = route.request().headers()['idempotency-key'];
+        assert.ok(key);
+        assert.deepEqual(body, {
+          name: 'Second corridor',
+          description: 'Updated in isolated fixture',
+          acceptsDriverRequests: true,
+        });
+        newRouteRequests++;
+        if (!newRouteKey) {
+          newRouteKey = key;
+          createdRoute = {
+            ...body,
+            id: 'second-corridor',
+            archived: false,
+            patternIds: [],
+            editToken: 'fixture-new-route',
+          };
+          return route.fulfill({
+            status: 503,
+            json: { error: { message: 'Route creation response interrupted' } },
+          });
+        }
+        assert.equal(key, newRouteKey);
+        return route.fulfill({ status: 201, json: { data: createdRoute } });
+      }
       const versionsPath = '/v1/ops/route-patterns/return/versions';
       if (url.pathname === versionsPath && route.request().method() === 'POST') {
         const body = route.request().postDataJSON();
@@ -152,11 +182,14 @@ try {
             id: 'one',
             name: 'Test corridor',
             description,
+            patternIds: ['outbound', 'return'],
             archived: false,
-            acceptsDriverRequests: false,
+            acceptsDriverRequests: true,
             editToken: 'fixture-version-1',
           },
-          { id: 'two', name: 'Unscheduled route' },
+          // The older catalog projection has no pattern count for this route.
+          { id: 'two', name: 'Unscheduled route', archived: false, acceptsDriverRequests: false },
+          ...(createdRoute ? [createdRoute] : []),
         ],
         '/v1/ops/route-patterns': patterns,
         '/v1/ops/service-schedules': [
@@ -332,6 +365,26 @@ try {
       await box(surface, [380, 243.5, 680, 537], state + ' feedback');
       await box(surface.locator('dl > div').first(), [408, 353.5, 610, 75], state + ' first field');
       await box(surface.locator('footer'), [408, 710.5, 624, 42], state + ' footer');
+      if (state === 'new-confirm' || state === 'new-setup') {
+        const heading = await surface.locator('h2').evaluate((el) => {
+          const style = getComputedStyle(el);
+          return [style.fontFamily.split(',')[0], style.fontWeight, style.fontSize, style.color];
+        });
+        assert.deepEqual(heading, [
+          'Poppins',
+          '600',
+          '24px',
+          theme === 'dark' ? 'rgb(250, 249, 252)' : 'rgb(23, 20, 31)',
+        ]);
+        const actions = surface.locator('footer button');
+        await box(actions.first(), [408, 710.5, 208, 42], state + ' secondary action');
+        await box(actions.last(), [628, 710.5, 404, 42], state + ' primary action');
+        const glass = await surface.locator('footer').evaluate((footer) => {
+          const style = getComputedStyle(footer, '::before');
+          return [style.width, style.height, style.backdropFilter, style.borderTopLeftRadius];
+        });
+        assert.deepEqual(glass, ['660px', '90px', 'blur(16px)', '38px']);
+      }
       if (process.env.OPS_EVIDENCE_DIR)
         await surface.screenshot({
           path: process.env.OPS_EVIDENCE_DIR + '/' + theme + '-' + state + '.png',
@@ -624,6 +677,84 @@ try {
     await page.goto(origin + '/network');
     await selectTab('Vehicles');
     assert.deepEqual(await inspector.locator('dd').allTextContents(), ['—', '—', '—']);
+    await button('Add route').click();
+    const newDraft = await notice('Create a new route draft?', 'new-confirm');
+    await newDraft.getByText('0 stops · add or import after creation').waitFor();
+    await newDraft.getByRole('button', { name: 'Cancel', exact: true }).click();
+    assert.equal(newRouteRequests, 0);
+    await button('Add route').click();
+    await newDraft.getByRole('button', { name: 'Create draft', exact: true }).click();
+    const routeForm = page.getByRole('dialog', { name: 'Create route', exact: true });
+    const nameField = routeForm.getByLabel('Name', { exact: true });
+    assert.equal(await nameField.inputValue(), '');
+    await nameField.fill('Temporary name');
+    await routeForm.getByRole('button', { name: 'Use existing route settings' }).click();
+    const setup = await notice('Configure the new draft', 'new-setup');
+    const source = setup.getByLabel('Source route');
+    assert.equal(await source.inputValue(), 'one');
+    await setup.getByText('Weekdays · 06:00–06:45').waitFor();
+    await source.selectOption('two');
+    await setup.getByText('No scheduled departures', { exact: true }).waitFor();
+    await source.selectOption('');
+    await setup.getByText('—', { exact: true }).waitFor();
+    assert.equal(
+      await setup.getByRole('button', { name: 'Use route settings' }).isDisabled(),
+      true,
+    );
+    await page.keyboard.press('Escape');
+    await setup.waitFor({ state: 'hidden' });
+    assert.equal(await nameField.inputValue(), 'Temporary name');
+    await routeForm.getByRole('button', { name: 'Use existing route settings' }).click();
+    await setup.getByRole('button', { name: 'Use route settings' }).click();
+    assert.equal(await nameField.inputValue(), 'Test corridor');
+    assert.equal(
+      await routeForm.getByLabel('Description').inputValue(),
+      'Updated in isolated fixture',
+    );
+    assert.equal(
+      await routeForm.getByLabel('Accept driver route-change requests').isChecked(),
+      true,
+    );
+    assert.equal(newRouteRequests, 0);
+    await nameField.fill('Second corridor');
+    await routeForm.getByRole('button', { name: 'Create', exact: true }).click();
+    await routeForm.getByText('Route creation response interrupted').waitFor();
+    assert.equal(await nameField.isDisabled(), true);
+    await routeForm.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await button('Add route').click();
+    assert.equal(await nameField.inputValue(), 'Second corridor');
+    assert.equal(await nameField.isDisabled(), true);
+    await routeForm.getByRole('button', { name: 'Create', exact: true }).click();
+    await page.waitForURL('**/network?step=routes&route=second-corridor');
+    await page
+      .getByLabel('Working route')
+      .locator('option:checked')
+      .filter({ hasText: 'Second corridor' })
+      .waitFor({ state: 'attached' });
+    assert.equal(newRouteRequests, 2);
+    assert.deepEqual(createdRoute.patternIds, []);
+    const corridors = page.getByRole('table').filter({ hasText: 'Driver requests' });
+    assert.equal(
+      await corridors
+        .getByRole('row')
+        .filter({ hasText: 'Second corridor' })
+        .getByRole('cell')
+        .nth(1)
+        .innerText(),
+      '0',
+    );
+    assert.equal(
+      await corridors
+        .getByRole('row')
+        .filter({ hasText: 'Unscheduled route' })
+        .getByRole('cell')
+        .nth(1)
+        .innerText(),
+      '—',
+    );
+    await button('New route').click();
+    await newDraft.getByRole('button', { name: 'Close new route confirmation' }).click();
+    assert.equal(await page.getByLabel('Working route').inputValue(), 'second-corridor');
     await page.close();
   }
 } finally {

@@ -44,7 +44,7 @@ jobs:
           HARNESS_ALLOW_CREATE_DATABASES: '1'
         run: |
           node --import tsx --test --test-concurrency=1 tests/operations.pg.test.ts tests/assembly.pg.test.ts
-          node --import tsx --test --test-name-pattern="^CAT-(0[1-7]|11|15) " tests/catalog.pg.test.ts
+          node --import tsx --test --test-name-pattern="^CAT-(0[1-7]|11|15|17) " tests/catalog.pg.test.ts
       - run: pnpm --filter @trotxi/ops typecheck
       - run: pnpm --filter @trotxi/ops exec vitest run --maxWorkers=2
       - name: Build the standalone review

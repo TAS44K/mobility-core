@@ -1,3 +1,4 @@
+import { NewRouteSetup } from './NewRouteSetup';
 import { RouteStopImport } from './RouteStopImport';
 import { RoutePublicationNotice } from './RoutePublicationNotice';
 import { RouteDraftNotice } from './RouteDraftNotice';
@@ -161,6 +162,11 @@ export function Network() {
     reason: string;
   } | null>(null);
   const publishRequest = useRef<{ payload: string; key: string } | null>(null);
+  const [newRouteStep, setNewRouteStep] = useState<'confirm' | 'form' | 'configure'>('confirm');
+  const [pendingRoute, setPendingRoute] = useState<{
+    key: string;
+    body: { name: string; description: string; acceptsDriverRequests: boolean };
+  } | null>(null);
   const draftRequest = useRef<{ payload: string; key: string } | null>(null);
   const [importOpen, setImportOpen] = useState(false);
   const [stopNotice, setStopNotice] = useState<DraftStopNoticeState | null>(null);
@@ -402,9 +408,10 @@ export function Network() {
     setReason('');
     setNote('');
     if (kind === 'route-create') {
-      setName('');
-      setDescription('');
-      setAcceptsDriverRequests(false);
+      setNewRouteStep(pendingRoute ? 'form' : 'confirm');
+      setName(pendingRoute?.body.name ?? '');
+      setDescription(pendingRoute?.body.description ?? '');
+      setAcceptsDriverRequests(pendingRoute?.body.acceptsDriverRequests ?? false);
       setArchived(false);
     } else if (kind === 'route-edit' && targetRoute) {
       setName(targetRoute.name);
@@ -546,7 +553,7 @@ export function Network() {
       {!requestedTab ? (
         <RouteDirectory
           query={query}
-          add={() => startDialog('route-create')}
+          add={(source) => startDialog('route-create', source)}
           edit={(route) => startDialog('route-edit', route)}
         />
       ) : (
@@ -677,7 +684,7 @@ export function Network() {
                             <strong>{route.name}</strong>
                             <div className="muted">{route.description || 'No description'}</div>
                           </td>
-                          <td>{route.patternIds.length}</td>
+                          <td>{route.patternIds?.length ?? '—'}</td>
                           <td>{route.acceptsDriverRequests ? 'Open' : 'Closed'}</td>
                           <td>
                             <StatusBadge value={route.archived ? 'archived' : 'active'} />
@@ -1062,8 +1069,32 @@ export function Network() {
           )}
         </Page>
       )}
+      {dialog === 'route-create' && newRouteStep === 'confirm' && (
+        <RouteDraftNotice
+          title="Create a new route draft?"
+          context="Routes & stops · Draft workflow"
+          fields={[
+            ['Route', 'New route draft'],
+            ['Stops', '0 stops · add or import after creation'],
+            ['Publication', 'Unpublished · no operating trips are changed'],
+          ]}
+          guidance="Start a separate, empty draft. Choose Create in the route form to save it."
+          closeLabel="Close new route confirmation"
+          close={() => setDialog(null)}
+          actions={
+            <>
+              <button type="button" onClick={() => setDialog(null)}>
+                Cancel
+              </button>
+              <button type="button" onClick={() => setNewRouteStep('form')}>
+                Create draft
+              </button>
+            </>
+          }
+        />
+      )}
       <ActionDialog
-        open={dialog !== null}
+        open={dialog !== null && (dialog !== 'route-create' || newRouteStep !== 'confirm')}
         title={dialogTitle(dialog)}
         renderReview={
           dialog === 'version-create'
@@ -1104,13 +1135,55 @@ export function Network() {
       >
         {(dialog === 'route-create' || dialog === 'route-edit') && (
           <>
+            {dialog === 'route-create' && (
+              <>
+                <Button
+                  type="button"
+                  disabled={
+                    !!pendingRoute ||
+                    !query.data ||
+                    !!query.error ||
+                    !query.data.routes.some((r) => !r.archived)
+                  }
+                  onClick={() => setNewRouteStep('configure')}
+                >
+                  Use existing route settings
+                </Button>
+                {pendingRoute && (
+                  <p role="status">
+                    Route creation is awaiting confirmation. Retry to retrieve the same route.
+                  </p>
+                )}
+                {newRouteStep === 'configure' && (
+                  <NewRouteSetup
+                    routes={query.error ? [] : (query.data?.routes ?? [])}
+                    patterns={query.data?.patterns ?? []}
+                    schedules={query.data?.schedules ?? []}
+                    initialRouteId={targets.route?.id}
+                    close={() => setNewRouteStep('form')}
+                    apply={(source) => {
+                      setName(source.name);
+                      setDescription(source.description ?? '');
+                      setAcceptsDriverRequests(source.acceptsDriverRequests);
+                      setNewRouteStep('form');
+                    }}
+                  />
+                )}
+              </>
+            )}
             <label>
               Name
-              <input required value={name} onChange={(event) => setName(event.target.value)} />
+              <input
+                disabled={dialog === 'route-create' && !!pendingRoute}
+                required
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+              />
             </label>
             <label>
               Description
               <textarea
+                disabled={dialog === 'route-create' && !!pendingRoute}
                 rows={3}
                 value={description}
                 onChange={(event) => setDescription(event.target.value)}
@@ -1119,6 +1192,7 @@ export function Network() {
             <label className="check-row">
               <input
                 type="checkbox"
+                disabled={dialog === 'route-create' && !!pendingRoute}
                 checked={acceptsDriverRequests}
                 onChange={(event) => setAcceptsDriverRequests(event.target.checked)}
               />
@@ -1834,11 +1908,26 @@ export function Network() {
     const key = crypto.randomUUID();
     const mutation = { ...opsHeaders, 'Idempotency-Key': key };
     if (dialog === 'route-create') {
+      const attempt = pendingRoute ?? { key, body: { name, description, acceptsDriverRequests } };
+      setPendingRoute(attempt);
       const response = await session.client.POST('/v1/ops/routes', {
-        params: { header: mutation },
-        body: { name, description, acceptsDriverRequests },
+        params: { header: { ...mutation, 'Idempotency-Key': attempt.key } },
+        body: attempt.body,
       });
-      if (response.error) throw new Error(response.error.error.message);
+      if (response.error) {
+        const status = response.response.status;
+        if (status >= 400 && status < 500 && status !== 408 && status !== 429)
+          setPendingRoute(null);
+        throw new Error(response.error.error.message);
+      }
+      const created = response.data.data;
+      setPendingRoute(null);
+      query.setData((catalog) =>
+        catalog && !catalog.routes.some((route) => route.id === created.id)
+          ? { ...catalog, routes: [...catalog.routes, created] }
+          : catalog,
+      );
+      setParams({ step: 'routes', route: created.id });
     } else if (dialog === 'route-edit' && targets.route) {
       const response = await session.client.PATCH('/v1/ops/routes/{id}', {
         params: {
