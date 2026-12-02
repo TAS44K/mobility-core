@@ -1197,7 +1197,7 @@
             "desktopComparison": "evidence/driver-desktop.webp",
             "companionEvidence": "evidence/companion-search-queues.webp",
             "test": "tests/companion-search.mjs",
-            "pending": "Search by the driver's fleet operator"
+            "operatorSearch": "fleet-operator-search.md"
           }
         },
         {

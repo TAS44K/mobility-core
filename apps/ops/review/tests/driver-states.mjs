@@ -16,6 +16,10 @@ try {
     const driver = {
       id: 'fixture-driver',
       name: 'Fixture Driver',
+      fleetOperator: {
+        id: 'a40d1843-69f7-4383-a489-709347b45540',
+        name: 'Fixture Transport Company',
+      },
       archived: false,
       availableNow: false,
     };
@@ -37,7 +41,13 @@ try {
         '/v1/auth/passkeys': { registered: true, verified: true },
         '/v1/ops/drivers': [
           driver,
-          { ...driver, id: 'other', name: 'Second driver', availableNow: complete ? false : null },
+          {
+            ...driver,
+            id: 'other',
+            fleetOperator: null,
+            name: 'Second driver',
+            availableNow: complete ? false : null,
+          },
         ],
         '/v1/ops/vehicles': [],
         '/v1/ops/overview': {
@@ -91,8 +101,13 @@ try {
     await box(button('Back to driver roster'), [1165, 928, 220, 42], 'return to roster');
     await button('Back to driver roster').click();
     const search = page.getByRole('searchbox', { name: 'Find a driver' });
+    await search.fill('tRaNsPoRt CoMp');
+    await page.getByRole('button', { name: /Fixture Driver/ }).waitFor();
+    assert.equal(await page.getByRole('button', { name: /Second driver/i }).count(), 0);
+    await page.getByText('Fixture Transport Company', { exact: true }).waitFor();
     await search.fill('unmatched test query');
     const empty = region('Driver search results');
+    await page.getByText('0 matching drivers', { exact: true }).waitFor();
     await box(empty, [509, 228, 904, 764], 'no results');
     await box(empty.locator('h2'), [549, 529, 824, 36], 'empty heading');
     await box(empty.locator('p'), [549, 585, 824, 44], 'empty description');

@@ -1701,3 +1701,28 @@ test('DRV-40: the credential email is sent straight after the issue commits, wit
   assert.equal(pending.state, 'pending', 'still queued after a failed first attempt');
   assert.equal(f.sent.length, 1);
 });
+
+test('DRV-60: driver company is an explicit editable relationship independent of assignments', async (t) => {
+  const f = await fixture(t);
+  const company = (
+    await f.owner.query(
+      "INSERT INTO app.fleet_operators(name) VALUES ('Fixture Transport Company') RETURNING id,name",
+    )
+  ).rows[0];
+  const unlinked = await f.create();
+  assert.equal(unlinked.fleetOperator, null);
+  const driver = await f.create({ name: 'Company driver', fleetOperatorId: company.id });
+  assert.deepEqual(driver.fleetOperator, company);
+  const listed = data(await f.call('GET', '/v1/ops/drivers'));
+  assert.deepEqual(
+    listed.find((row: { id: string }) => row.id === driver.id).fleetOperator,
+    company,
+  );
+  const update = (id: string | null) =>
+    f.call('PATCH', '/v1/ops/drivers/' + driver.id, { fleetOperatorId: id }, randomUUID(), {
+      'If-Match': driver.editToken,
+    });
+  assert.equal((await update(randomUUID())).statusCode, 409);
+  assert.equal(data(await update(null)).fleetOperator, null);
+  assert.equal((await update(company.id)).statusCode, 412);
+});

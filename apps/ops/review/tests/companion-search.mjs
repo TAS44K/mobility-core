@@ -143,6 +143,9 @@ export async function checkCompanionDriverSearch(page, origin, theme) {
       await banner.locator('.rk-workspace-query > img').tap();
       assert.equal(await search.evaluate((e) => e === document.activeElement), true);
     } else await search.tap();
+    await search.fill('tRaNsPoRt CoMp');
+    await page.getByRole('button', { name: /Fixture Driver/ }).waitFor();
+    await page.getByRole('button', { name: /Second driver/ }).waitFor({ state: 'hidden' });
     await search.fill('Second');
     await page.getByRole('button', { name: /Second driver/ }).waitFor();
     await page.getByRole('button', { name: /Fixture Driver/ }).waitFor({ state: 'hidden' });

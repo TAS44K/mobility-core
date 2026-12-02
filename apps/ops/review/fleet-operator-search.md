@@ -1,0 +1,9 @@
+# Search the driver roster by fleet company
+
+On 2 December the regular Drivers screen matched a mixed-case substring of the driver’s linked company name. Clearing the search restored both fixture drivers. The inspector identifies the company, or shows **Unknown** when the driver has no recorded relationship. A route assignment, vehicle or console account supplies no evidence of company ownership. Duplicate company names are allowed because the relationship is keyed by company ID.
+
+Both 1440 × 1024 appearances showed the empty panel at (509, 228), measuring 904 × 764 CSS pixels. Clear search measured 180 × 42 at (871, 649). With the driver directory and assignment records loaded, an unmatched query returned **0 matching drivers**. The roster reports unavailable route assignment results when that source is missing. The regular app also filtered by company and cleared the search on six touch sizes in both appearances. [Light Figma frame](https://www.figma.com/design/3QUXXUAFlm9fQl5gPnzZBC/?node-id=2367-11432) · [Dark Figma frame](https://www.figma.com/design/3QUXXUAFlm9fQl5gPnzZBC/?node-id=2367-10947) · [Design and application captures](evidence/operator-search.webp) · [Desktop interactions](tests/driver-states.mjs) · [Touch interactions](tests/companion-search.mjs)
+
+DRV-60 exercises the real authenticated HTTP entry points and PostgreSQL migration. It creates a driver with a known company, lists its ID and name, verifies a missing link is null, rejects an unknown company, clears an existing link, and rejects a stale edit. Fixture companies are created inside the disposable database. [Database test](../../../services/api-next/tests/driver-credentials.pg.test.ts)
+
+Company creation and the in-app assignment picker remain open. Route partnership, contacts and vehicle ownership require separate relationships. Contact frames 3656:34 and 3656:2 lead to company profiles 3512:156674 and 3512:156376. These workflows have not been counted as verified.

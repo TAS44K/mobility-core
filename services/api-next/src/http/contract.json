@@ -26164,6 +26164,24 @@
             "minLength": 1,
             "maxLength": 200
           },
+          "fleetOperator": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            },
+            "required": ["id", "name"],
+            "additionalProperties": false
+          },
           "availability": {
             "nullable": true,
             "type": "object",
@@ -26389,6 +26407,12 @@
             "minLength": 1,
             "maxLength": 200
           },
+          "fleetOperatorId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
           "availability": {
             "nullable": true,
             "type": "object",
@@ -26442,6 +26466,11 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 200
+          },
+          "fleetOperatorId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "availability": {
             "type": "object",

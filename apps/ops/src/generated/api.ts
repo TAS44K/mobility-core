@@ -3502,6 +3502,10 @@ export interface components {
       /** Format: email */
       email: string | null;
       licenseNumber: string | null;
+      fleetOperator?: {
+        id: string;
+        name: string;
+      } | null;
       availability?: {
         /** Format: date-time */
         from: string;
@@ -3562,6 +3566,8 @@ export interface components {
       /** Format: email */
       email?: string | null;
       licenseNumber?: string | null;
+      /** Format: uuid */
+      fleetOperatorId?: string | null;
       availability?: {
         /** Format: date-time */
         from: string;
@@ -3577,6 +3583,8 @@ export interface components {
       /** Format: email */
       email?: string;
       licenseNumber?: string;
+      /** Format: uuid */
+      fleetOperatorId?: string;
       availability?: {
         /** Format: date-time */
         from: string;

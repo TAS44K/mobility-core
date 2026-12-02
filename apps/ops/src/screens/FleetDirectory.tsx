@@ -47,6 +47,7 @@ export function FleetDirectory({ view, query, add, manageDriver, manageVehicle }
       d.email,
       d.phone,
       d.licenseNumber,
+      d.fleetOperator?.name,
       ...runs.filter((r) => r.driverId === d.id).map((r) => r.routeName),
     ].some((x) => x?.toLowerCase().includes(needle));
   const drivers = allDrivers.filter(
@@ -144,7 +145,7 @@ export function FleetDirectory({ view, query, add, manageDriver, manageVehicle }
             <input
               type="search"
               aria-label="Find a driver"
-              placeholder="Find a driver, ID or route"
+              placeholder="Find a driver, operator, ID or route"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -162,7 +163,11 @@ export function FleetDirectory({ view, query, add, manageDriver, manageVehicle }
                     ? availabilityKnown
                       ? 'No confirmed available drivers match.'
                       : 'Shift availability is incomplete.'
-                    : 'No matching drivers.'
+                    : noMatches
+                      ? '0 matching drivers'
+                      : needle && !activity.data
+                        ? 'Route assignment results are unavailable.'
+                        : 'No matching drivers.'
                   : undefined
               }
             />
@@ -192,7 +197,7 @@ export function FleetDirectory({ view, query, add, manageDriver, manageVehicle }
           {noMatches ? (
             <section className="rk-search-empty" aria-label="Driver search results">
               <h2>No matching drivers</h2>
-              <p>No drivers match “{search.trim()}”. Try another name, ID or route.</p>
+              <p>No drivers match “{search.trim()}”. Try another driver, operator, ID or route.</p>
               <button type="button" onClick={() => setSearch('')}>
                 Clear search
               </button>
@@ -219,6 +224,7 @@ export function FleetDirectory({ view, query, add, manageDriver, manageVehicle }
                         inspect === 'Overview'
                           ? [
                               ['Driver', current.name],
+                              ['Fleet operator', current.fleetOperator?.name ?? 'Unknown'],
                               ['Licence', current.licenseNumber],
                             ]
                           : inspect === 'Compliance'
