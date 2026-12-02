@@ -18,8 +18,10 @@ The [workspace search and queue checks](companion-search.md) record additional p
 
 The [editable route draft checks](editable-route-draft.md) cover saving and resuming an unfinished edit at all six touch sizes.
 
+The [save-version review and receipt](route-version-return.md) also exercise both return actions on phones and tablets.
+
 ## Open route scenarios
 
 | Scenario                                                      | Figma behavior and remaining work                                                                                                                                                                                                                                                                                                                                           |
 | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Operator contact unavailable · light `3656:34`, dark `3656:2` | The design includes the operator, fleet desk, contact details, **Back to route** and **Open operator profile**. The route data currently has no fleet-operator relationship for resolving this contact. The relationship, safe empty state and both actions need verification together. [Figma frame](https://www.figma.com/design/3QUXXUAFlm9fQl5gPnzZBC/?node-id=3656-34) |
+| Operator contact unavailable · light `3656:34`, dark `3656:2` | The design includes the operator, fleet desk, contact details, **Back to route** and **Open operator profile**. The route data currently has no fleet-operator relationship for resolving this contact. The application needs the relationship and both contact data states. In each Figma appearance, Back closes the dialog. Open operator profile navigates to the matching fleet operator profile (light `3512:156674`, dark `3512:156376`). [Figma frame](https://www.figma.com/design/3QUXXUAFlm9fQl5gPnzZBC/?node-id=3656-34) |

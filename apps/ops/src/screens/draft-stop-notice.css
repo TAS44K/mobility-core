@@ -27,6 +27,11 @@ dialog.rk-draft-stop-notice {
   font-family: Poppins, sans-serif;
   text-align: left;
 }
+/* Fluent's scroll lock can reserve a desktop scrollbar while the nested dialog is open. */
+dialog.rk-route-draft-feedback {
+  inset-inline: max(16px, calc(50vw - 340px)) auto;
+  margin-inline: 0;
+}
 dialog.rk-draft-stop-notice[data-theme='dark'] {
   --notice-bg: #1f1a26;
   --notice-glass: 33 27 39;

@@ -167,7 +167,9 @@ export function Network() {
     key: string;
     body: { name: string; description: string; acceptsDriverRequests: boolean };
   } | null>(null);
-  const draftRequest = useRef<{ payload: string; key: string } | null>(null);
+  const draftRequest = useRef<{ payload: string; key: string; saved?: PatternVersion } | null>(
+    null,
+  );
   const [editorRevision, setEditorRevision] = useState<number | null>(null);
   const [checkpointState, setCheckpointState] = useState<'idle' | 'saving' | 'saved'>('idle');
   const [checkpointError, setCheckpointError] = useState('');
@@ -1160,14 +1162,17 @@ export function Network() {
               : undefined
         }
         wide={dialog === 'version-create'}
+        closeAfterConfirm={dialog !== 'version-create'}
         confirmLabel={
           dialog === 'version-publish'
             ? 'Publish'
-            : dialog === 'slot-retire'
-              ? 'Retire'
-              : dialog?.endsWith('edit')
-                ? 'Save'
-                : 'Create'
+            : dialog === 'version-create'
+              ? 'Save version'
+              : dialog === 'slot-retire'
+                ? 'Retire'
+                : dialog?.endsWith('edit')
+                  ? 'Save'
+                  : 'Create'
         }
         danger={dialog === 'slot-retire' || (dialog?.endsWith('edit') && archived)}
         confirmDisabled={dialog === 'version-create' && checkpointState === 'saving'}
@@ -1176,7 +1181,6 @@ export function Network() {
         }}
         onConfirm={async () => {
           await submit();
-          setDialog(null);
           refreshAll();
         }}
       >
@@ -1383,6 +1387,33 @@ export function Network() {
                     }
                   />
                 )}
+                {savedVersion && (
+                  <RouteDraftNotice
+                    title="Route version saved"
+                    context="Routes & stops · Draft workflow"
+                    fields={[
+                      ['Route', savedVersion.route],
+                      [
+                        'Save state',
+                        'Saved version · Unpublished · Revision ' + savedVersion.version.revision,
+                      ],
+                      [
+                        'Contents',
+                        'Route setup, ' +
+                          savedVersion.version.stops.length +
+                          ' ordered stops and route geometry.',
+                      ],
+                    ]}
+                    guidance="Your live route is unchanged. Continue editing when ready."
+                    closeLabel="Close saved version"
+                    close={() => setSavedVersion(null)}
+                    actions={
+                      <button type="button" onClick={() => setSavedVersion(null)}>
+                        Continue editing
+                      </button>
+                    }
+                  />
+                )}
                 <Button type="button" onClick={() => setImportOpen(true)}>
                   Import stops
                 </Button>
@@ -1456,7 +1487,8 @@ export function Network() {
                         {draftStops.slice(0, -1).map((stop, index) => (
                           <option key={index} value={index}>
                             {index + 1}. {stop.name} → {draftStops[index + 1].name} (
-                            {routeWaypoints[index]?.length ?? 0} waypoints
+                            {routeWaypoints[index]?.length ?? 0}{' '}
+                            {routeWaypoints[index]?.length === 1 ? 'waypoint' : 'waypoints'}
                             {confirmedSegments.includes(index) ? ', confirmed' : ', needs review'})
                           </option>
                         ))}
@@ -1880,28 +1912,6 @@ export function Network() {
           }}
         />
       )}
-      {savedVersion && (
-        <RouteDraftNotice
-          title="Route version saved"
-          context={savedVersion.route + ' · Draft workflow'}
-          fields={[
-            ['Route', savedVersion.route],
-            [
-              'Save state',
-              'Revision ' + savedVersion.version.revision + ' · ' + savedVersion.version.state,
-            ],
-            ['Contents', savedVersion.version.stops.length + ' ordered stops'],
-          ]}
-          guidance="The version is available in the selected direction’s version history."
-          closeLabel="Close saved version"
-          close={() => setSavedVersion(null)}
-          actions={
-            <button type="button" onClick={() => setSavedVersion(null)}>
-              View saved version
-            </button>
-          }
-        />
-      )}
     </>
   );
 
@@ -2024,19 +2034,20 @@ export function Network() {
     return (
       <RouteDraftNotice
         title="Save a route version?"
-        context={route + ' · Draft workflow'}
+        context="Routes & stops · Draft workflow"
         fields={[
           ['Route', route],
           [
             'Save state',
-            versionStops.length +
+            'Snapshot of the current draft · ' +
+              versionStops.length +
               ' ordered stops · ' +
               confirmedSegments.length +
               (confirmedSegments.length === 1 ? ' reviewed leg' : ' reviewed legs'),
           ],
-          ['Publication', 'Unpublished draft'],
+          ['Publication', 'Saving a version does not publish the route.'],
         ]}
-        guidance="Save the ordered stops and traced route as a new version."
+        guidance="Keep the current route setup and ordered stops as a saved version."
         closeLabel="Close version review"
         close={back}
         actions={
@@ -2112,26 +2123,38 @@ export function Network() {
       });
       if (response.error) throw new Error(response.error.error.message);
     } else if (dialog === 'version-create' && targets.pattern) {
+      const input = draftVersionInput();
+      const patternId = targets.pattern.id;
       const body = {
-        ...draftVersionInput(),
+        ...input,
         ...(editorRevision === null ? {} : { workingDraftRevision: editorRevision }),
       };
-      const payload = JSON.stringify([targets.pattern.id, body]);
+      const payload = JSON.stringify([patternId, body]);
       if (draftRequest.current?.payload !== payload) draftRequest.current = { payload, key };
-      const response = await session.client.POST('/v1/ops/route-patterns/{id}/versions', {
-        params: {
-          path: { id: targets.pattern.id },
-          header: { ...mutation, 'Idempotency-Key': draftRequest.current.key },
-        },
-        body,
-      });
-      if (response.error) throw new Error(response.error.error.message);
-      if (editorRevision !== null) {
-        setEditorRevision(null);
-        checkpoint.retry();
+      let saved = draftRequest.current.saved;
+      if (!saved) {
+        const response = await session.client.POST('/v1/ops/route-patterns/{id}/versions', {
+          params: {
+            path: { id: patternId },
+            header: { ...mutation, 'Idempotency-Key': draftRequest.current.key },
+          },
+          body,
+        });
+        if (response.error) throw new Error(response.error.error.message);
+        saved = response.data.data;
+        // Continuing in the same editor must not duplicate a version after its checkpoint was consumed.
+        draftRequest.current = {
+          payload: JSON.stringify([patternId, input]),
+          key: draftRequest.current.key,
+          saved,
+        };
+        if (editorRevision !== null) {
+          setEditorRevision(null);
+          checkpoint.retry();
+        }
       }
-      setSavedVersion({ route: targets.route?.name ?? 'Route draft', version: response.data.data });
-      setSelectedVersion(response.data.data);
+      setSavedVersion({ route: targets.route?.name ?? 'Route draft', version: saved });
+      setSelectedVersion(saved);
     } else if (
       dialog === 'version-publish' &&
       targets.pattern &&

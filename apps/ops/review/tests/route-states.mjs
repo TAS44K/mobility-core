@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
+import { checkVersionReturn } from './route-version-return.mjs';
 import { checkEditableDraft } from './route-checkpoint.mjs';
 import { checkRouteMapLayers } from './route-map-layers.mjs';
 import { checkRouteFormLayout } from './route-form-layout.mjs';
@@ -305,6 +306,7 @@ try {
       await checkpointPage.addInitScript(restoreFixtureSession, theme);
       await checkpointPage.route('**/*', fixtureResponse);
       await checkEditableDraft(checkpointPage, origin, theme, !!options.hasTouch);
+      await checkVersionReturn(checkpointPage, origin, theme, !!options.hasTouch);
       await checkpointPage.close();
     }
     await page.addInitScript(restoreFixtureSession, theme);
@@ -513,7 +515,7 @@ try {
       'North',
     ]);
     assert.match(await leg.locator('option').first().innerText(), /0 waypoints, needs review/);
-    assert.match(await leg.locator('option').last().innerText(), /1 waypoints, confirmed/);
+    assert.match(await leg.locator('option').last().innerText(), /1 waypoint, confirmed/);
     for (const remaining of [2, 1, 0]) {
       await draftList.last().getByRole('button').click();
       await removal
@@ -524,7 +526,7 @@ try {
       await removal.getByRole('button', { name: 'Remove stop', exact: true }).click();
       assert.equal(await draftList.count(), remaining);
     }
-    const createVersion = editorForm.getByRole('button', { name: 'Create', exact: true });
+    const createVersion = editorForm.getByRole('button', { name: 'Save version', exact: true });
     await createVersion.click();
     const invalidDraft = await notice('Draft changes need review', 'review-required');
     await invalidDraft.getByText('Add at least two stop occurrences.').waitFor();
@@ -611,8 +613,22 @@ try {
     await createVersion.click();
     await saveReview.getByRole('button', { name: 'Save version' }).click();
     const saved = await notice('Route version saved', 'version-saved');
-    await saved.getByText('Revision 7 · draft').waitFor();
-    await saved.getByRole('button', { name: 'View saved version' }).click();
+    await saved.getByText('Saved version · Unpublished · Revision 7').waitFor();
+    await saved.getByRole('button', { name: 'Continue editing' }).click();
+    await editorForm.waitFor();
+    assert.equal(await draftList.count(), 2);
+    assert.match(await draftList.first().innerText(), /West interchange/);
+    assert.match(await draftList.last().innerText(), /East/);
+    await createVersion.click();
+    await saveReview.getByText('2 ordered stops · 1 reviewed leg', { exact: false }).waitFor();
+    await saveReview.getByRole('button', { name: 'Close version review' }).click();
+    assert.equal(versionRequests, 2);
+    await createVersion.click();
+    await saveReview.getByRole('button', { name: 'Save version' }).click();
+    await saved.getByRole('button', { name: 'Close saved version' }).click();
+    assert.equal(await draftList.count(), 2);
+    assert.equal(versionRequests, 2);
+    await editorForm.getByRole('button', { name: 'Cancel', exact: true }).click();
     await page.getByRole('button', { name: /Revision 7/ }).waitFor();
     assert.equal(versionRequests, 2);
     for (const destination of ['console', 'directory']) {

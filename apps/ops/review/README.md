@@ -143,15 +143,15 @@ Keep stop and Escape each retain four occurrences. Confirming removes only occur
 
 The updated editor announces the removed stop. The complete route-builder canvas and validation panel from the subsequent Stop Removed Draft frames (light `2128:7810`, dark `2128:7304`) remain open for visual verification.
 
-### Review and save a route version · 30 November 2026
+### Review and save a route version · 2 December 2026
 
-The [side-by-side comparisons](evidence/route-version-review.webp) show the actual Figma frames and regular Ops app at 1440 × 1024. The [browser test](tests/route-states.mjs) exercises the three scenarios from **Directions & stops → New version → Create** with requests confined to its loopback fixture.
+The [version review and receipt comparison](route-version-return.md) and [validation captures](evidence/route-version-review.webp) show the Figma frames and regular Ops app at 1440 × 1024. The [browser test](tests/route-states.mjs) opens **Directions & stops → New version → Save version** in its isolated fixture.
 
 | Scenario | Light frame | Dark frame | Observed behavior |
 | --- | --- | --- | --- |
 | Draft / Review required | 3663:257898 | 3663:257869 | An empty sequence reports the two-stop minimum. After adding two stops, a second attempt identifies the unreviewed leg by position and endpoint names. Continue editing and Escape preserve the draft. Travel time displays a dash because this draft has no timetable. |
 | Save version / Review | 3651:257401 | 3651:257308 | After reviewing the leg, the dialog shows two ordered stops and one reviewed leg. Cancel returns to the editor with zero save requests. Save version submits the two stops in order and their measured geometry. |
-| Version saved | 3651:257432 | 3651:257339 | An interrupted save response leaves the editor open. Retrying the same payload uses the same idempotency key. The success dialog displays revision 7 and draft status from the returned record. View saved version opens the selected revision in its direction’s history. |
+| Version saved | 3651:257432 | 3651:257339 | An interrupted save response leaves the editor open. Retrying the same payload uses the same idempotency key. The success dialog displays revision 7 and draft status from the returned record. Continue editing and Close return to the existing editor with the confirmed leg, stop order and pending input. The new revision is also selected in the direction’s history. |
 
 All six dialogs measured 680 × 537 CSS pixels at (380, 243.5). The first field measured 610 × 75 at (408, 353.5), and the action row measured 624 × 42 at (408, 710.5). The review uses the same stop sequence and geometry checks as submission. This workflow saves an immutable draft version. Publication is a separate action. CAT-15 exercises concurrent identical retries against isolated PostgreSQL and checks the geometry, revision, audit event and receipt are each committed once.
 

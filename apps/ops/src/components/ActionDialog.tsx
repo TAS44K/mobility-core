@@ -21,6 +21,7 @@ export function ActionDialog({
   danger = false,
   wide = false,
   confirmDisabled = false,
+  closeAfterConfirm = true,
   onClose,
   onConfirm,
   renderReview,
@@ -34,6 +35,7 @@ export function ActionDialog({
   wide?: boolean;
   /** The form cannot be sent yet; the dialog's content says why. */
   confirmDisabled?: boolean;
+  closeAfterConfirm?: boolean;
   onClose: () => void;
   onConfirm: () => Promise<void>;
   renderReview?: (save: () => void, back: () => void) => ReactNode;
@@ -129,7 +131,7 @@ export function ActionDialog({
     setError('');
     try {
       await onConfirm();
-      onClose();
+      if (closeAfterConfirm) onClose();
     } catch (value) {
       setError(value instanceof Error ? value.message : 'The operation could not be completed.');
     } finally {

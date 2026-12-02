@@ -1,5 +1,6 @@
 import { writeFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
+import { checkDraftMapOpening } from './route-editor-load.mjs';
 import { join } from 'node:path';
 
 export async function checkEditableDraft(page, origin, theme, touch = false) {
@@ -65,8 +66,15 @@ export async function checkEditableDraft(page, origin, theme, touch = false) {
   const button = (name) => page.getByRole('button', { name, exact: true });
   const act = (target) => (touch ? target.tap() : target.click());
   const editor = page.getByRole('dialog', { name: 'Create pattern version' });
-  await page.goto(nav);
-  await act(button('New version'));
+  await checkDraftMapOpening(
+    page,
+    editor,
+    async () => {
+      await page.goto(nav, { waitUntil: 'domcontentloaded' });
+      await act(button('New version'));
+    },
+    touch,
+  );
   await editor.getByLabel('Add stop occurrence').selectOption('west');
   await act(editor.getByRole('button', { name: 'Add to route', exact: true }));
   await act(

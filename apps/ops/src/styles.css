@@ -836,19 +836,35 @@ select {
   gap: 8px;
 }
 .route-draft-map {
+  --draft-map-height: 420px;
   min-width: 0;
 }
-.route-draft-map .live-map,
-.route-draft-map .map-placeholder {
-  min-height: 420px;
+.route-draft-map .live-map-shell {
+  display: grid;
+  position: relative;
+  grid-template-rows: minmax(0, 1fr) auto;
+  /* Reserve the map and one status line as soon as the editor opens. */
+  height: calc(var(--draft-map-height) + 42px);
+}
+.route-draft-map :is(.live-map, .map-placeholder, .map-loading) {
+  grid-row: 1;
+  height: 100%;
+  min-height: 0;
+}
+.route-draft-map .map-meta {
+  grid-row: 2;
 }
 @media (max-width: 760px) {
   .route-draft-layout {
     grid-template-columns: 1fr;
   }
-  .route-draft-map .live-map,
-  .route-draft-map .map-placeholder {
-    min-height: 300px;
+  .route-draft-map {
+    --draft-map-height: 300px;
+  }
+}
+@media (max-width: 1024px), (pointer: coarse) {
+  .route-draft-controls :is(.fui-Button, select, input) {
+    min-height: 44px;
   }
 }
 .dialog-form label {

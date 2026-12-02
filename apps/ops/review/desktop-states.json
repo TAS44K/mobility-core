@@ -639,12 +639,54 @@
         {
           "name": "Routes / {theme} / Save version / Review",
           "dark": "3651:257308",
-          "light": "3651:257401"
+          "light": "3651:257401",
+          "verification": {
+            "checkedOn": "2026-12-02",
+            "viewport": [1440, 1024],
+            "comparison": "evidence/route-version-return.webp",
+            "notes": "route-version-return.md",
+            "interactionTest": "tests/route-version-return.mjs",
+            "fixture": "tests/route-states.mjs",
+            "databaseTest": "CAT-15 and CAT-18",
+            "companion": {
+              "guidanceNode": "2700:53100",
+              "viewports": [
+                [320, 568],
+                [390, 844],
+                [844, 390],
+                [768, 1024],
+                [834, 1194],
+                [1194, 834]
+              ],
+              "interactionTest": "tests/route-version-return.mjs"
+            }
+          }
         },
         {
           "name": "Routes / {theme} / Version saved",
           "dark": "3651:257339",
-          "light": "3651:257432"
+          "light": "3651:257432",
+          "verification": {
+            "checkedOn": "2026-12-02",
+            "viewport": [1440, 1024],
+            "comparison": "evidence/route-version-return.webp",
+            "notes": "route-version-return.md",
+            "interactionTest": "tests/route-version-return.mjs",
+            "fixture": "tests/route-states.mjs",
+            "databaseTest": "CAT-15 and CAT-18",
+            "companion": {
+              "guidanceNode": "2700:53100",
+              "viewports": [
+                [320, 568],
+                [390, 844],
+                [844, 390],
+                [768, 1024],
+                [834, 1194],
+                [1194, 834]
+              ],
+              "interactionTest": "tests/route-version-return.mjs"
+            }
+          }
         },
         {
           "name": "Routes / {theme} / Map layers",
