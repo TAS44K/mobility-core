@@ -197,3 +197,67 @@ dialog.rk-draft-stop-notice[data-theme='dark'] {
   background: var(--notice-card);
   font: inherit;
 }
+
+@media (max-width: 1024px), (pointer: coarse) {
+  .rk-route-draft-feedback[open] {
+    grid-template:
+      'heading dismiss' auto
+      'context context' auto
+      'fields fields' minmax(0, 1fr)
+      'actions actions' auto / minmax(0, 1fr) 44px;
+    column-gap: 8px;
+  }
+  .rk-route-draft-feedback > h2 {
+    grid-area: heading;
+    align-self: center;
+    padding: 0;
+    overflow-wrap: anywhere;
+  }
+  .rk-route-draft-feedback > button {
+    position: static;
+    grid-area: dismiss;
+    align-self: center;
+    width: 44px;
+    height: 44px;
+  }
+  .rk-route-draft-feedback > p {
+    grid-area: context;
+    margin: 6px 0 16px;
+    overflow-wrap: anywhere;
+  }
+  .rk-route-draft-feedback > section {
+    grid-area: fields;
+    min-width: 0;
+    padding-inline-end: 4px;
+    overflow-wrap: anywhere;
+  }
+  .rk-route-draft-feedback dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rk-route-draft-feedback > footer {
+    grid-area: actions;
+    margin-top: 12px;
+  }
+  .rk-route-draft-feedback footer > * {
+    min-width: 0;
+    min-height: 44px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .rk-route-draft-feedback dd select.rk-route-source-select {
+    height: 44px;
+    max-width: 100%;
+  }
+}
+@media (max-width: 600px) {
+  dialog.rk-route-draft-feedback {
+    padding: 18px;
+  }
+  .rk-route-draft-feedback > h2 {
+    font-size: 21px;
+    line-height: 1.35;
+  }
+  .rk-route-draft-feedback footer::before {
+    inset: -10px -9px -18px;
+  }
+}

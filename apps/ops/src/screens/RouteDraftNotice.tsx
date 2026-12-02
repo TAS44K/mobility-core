@@ -31,7 +31,7 @@ export function RouteDraftNotice({
     <dialog
       ref={ref}
       data-theme={appearance}
-      className="rk-draft-stop-notice"
+      className="rk-draft-stop-notice rk-route-draft-feedback"
       aria-labelledby={titleId}
       onCancel={(e) => {
         e.preventDefault();

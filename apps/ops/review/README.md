@@ -18,6 +18,8 @@ Dispatch awards one point for each of six recorded assignment checks. It verifie
 
 [The Figma comparison index](desktop-states.json) records 665 desktop scenario pairs across 15 workspaces. Each pair identifies one dark frame and one light frame. The index includes 65 distinct prototype handoffs and counts duplicate handoff copies once. It is an inventory of design targets. Browser comparisons and workflow checks establish implementation status separately.
 
+The [route draft phone and tablet checks](companion-layout.md) cover touch interactions in both appearances and orientations.
+
 At 1440 × 1024 each review build measures the regions below in Chromium against the referenced Figma frames in both themes. Measurements allow two CSS pixels for rounding. The check also opens 15 workspace destinations at 1366 × 768, 1440 × 900, 1920 × 1080 and 2560 × 1440 and checks for the expected heading and horizontal overflow. These checks cover landing layouts. Individual case states and permission-dependent actions have separate acceptance criteria.
 
 | Desktop comparison | Light frame | Dark frame | Measured regions |

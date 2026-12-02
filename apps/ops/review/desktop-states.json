@@ -613,7 +613,8 @@
         {
           "name": "Routes / {theme} / Draft saved",
           "dark": "3651:257277",
-          "light": "3651:257370"
+          "light": "3651:257370",
+          "openReview": "companion-layout.md#open-route-scenarios"
         },
         {
           "name": "Routes / {theme} / Save version / Review",
@@ -633,7 +634,8 @@
         {
           "name": "Routes / {theme} / Operator contact unavailable",
           "dark": "3656:2",
-          "light": "3656:34"
+          "light": "3656:34",
+          "openReview": "companion-layout.md#open-route-scenarios"
         },
         {
           "name": "Routes / {theme} / New route / Confirm",
@@ -645,7 +647,22 @@
             "comparison": "evidence/route-draft-setup.webp",
             "notes": "route-draft-setup.md",
             "interactionTest": "tests/route-states.mjs",
-            "databaseCase": "CAT-17"
+            "databaseCase": "CAT-17",
+            "companion": {
+              "checkedOn": "2026-12-02",
+              "guidanceNode": "2700:53100",
+              "viewports": [
+                [390, 844],
+                [320, 568],
+                [844, 390],
+                [768, 1024],
+                [834, 1194],
+                [1194, 834]
+              ],
+              "evidence": "evidence/route-draft-responsive.webp",
+              "interactionTest": "tests/route-form-layout.mjs",
+              "notes": "companion-layout.md"
+            }
           }
         },
         {
@@ -658,7 +675,22 @@
             "comparison": "evidence/route-draft-setup.webp",
             "notes": "route-draft-setup.md",
             "interactionTest": "tests/route-states.mjs",
-            "databaseCase": "CAT-17"
+            "databaseCase": "CAT-17",
+            "companion": {
+              "checkedOn": "2026-12-02",
+              "guidanceNode": "2700:53100",
+              "viewports": [
+                [390, 844],
+                [320, 568],
+                [844, 390],
+                [768, 1024],
+                [834, 1194],
+                [1194, 834]
+              ],
+              "evidence": "evidence/route-draft-responsive.webp",
+              "interactionTest": "tests/route-form-layout.mjs",
+              "notes": "companion-layout.md"
+            }
           }
         },
         {

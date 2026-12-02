@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
+import { checkRouteFormLayout } from './route-form-layout.mjs';
 
 // Use the regular Ops build pointed at this loopback fixture origin.
 const api = 'http://127.0.0.1:4186';
@@ -53,11 +54,11 @@ try {
         status: 'cancelled',
       },
     ].map((run) => ({ ...run, patternId: 'outbound', driverId: 'assigned' }));
-    await page.addInitScript((appearance) => {
+    const restoreFixtureSession = (appearance) => {
       sessionStorage.setItem('trotxi.ops.refresh', 'local-test-only');
       localStorage.setItem('trotxi-ops-appearance', appearance);
-    }, theme);
-    await page.route('**/*', async (route) => {
+    };
+    const fixtureResponse = async (route) => {
       const url = new URL(route.request().url());
       if (url.origin === origin) return route.continue();
       if (url.origin !== api) return route.abort();
@@ -258,7 +259,9 @@ try {
           json: { error: { message: 'Unavailable in fixture' } },
         });
       return route.fulfill({ json: { data: responses[url.pathname] } });
-    });
+    };
+    await page.addInitScript(restoreFixtureSession, theme);
+    await page.route('**/*', fixtureResponse);
     await page.goto(origin + '/network');
     const region = (name) => page.getByRole('region', { name, exact: true });
     const button = (name) => page.getByRole('button', { name, exact: true });
@@ -756,6 +759,17 @@ try {
     await newDraft.getByRole('button', { name: 'Close new route confirmation' }).click();
     assert.equal(await page.getByLabel('Working route').inputValue(), 'second-corridor');
     await page.close();
+    const companion = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    await companion.addInitScript(restoreFixtureSession, theme);
+    await companion.route('**/*', fixtureResponse);
+    await companion.goto(origin + '/network?step=routes&route=second-corridor');
+    await checkRouteFormLayout(companion, theme);
+    assert.equal(newRouteRequests, 2);
+    await companion.close();
   }
 } finally {
   await browser?.close();
