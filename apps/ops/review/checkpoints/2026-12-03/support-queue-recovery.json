@@ -1,0 +1,2395 @@
+{
+  "date": "2026-12-03",
+  "scenarios": [
+    {
+      "scenario": "OPS-SUPPORT-QUEUE-01",
+      "name": "Loading support cases",
+      "light": "2777:11752",
+      "dark": "2777:11044",
+      "presentationLight": "3512:499316",
+      "presentationDark": "3512:499005"
+    },
+    {
+      "scenario": "OPS-SUPPORT-QUEUE-02",
+      "name": "No open cases",
+      "light": "2777:10339",
+      "dark": "2777:9631",
+      "presentationLight": "3512:498696",
+      "presentationDark": "3512:498384"
+    },
+    {
+      "scenario": "OPS-SUPPORT-QUEUE-03",
+      "name": "No matching cases",
+      "light": "2777:8926",
+      "dark": "2777:8218",
+      "presentationLight": "3512:498075",
+      "presentationDark": "3512:497763"
+    },
+    {
+      "scenario": "OPS-SUPPORT-QUEUE-04",
+      "name": "Support cases are unavailable",
+      "light": "2777:13165",
+      "dark": "2777:12457",
+      "presentationLight": "3512:499936",
+      "presentationDark": "3512:499624"
+    }
+  ],
+  "sourceAndPresentationControls": {
+    "sourceGeometry": [
+      {
+        "id": "2777:8926",
+        "name": "Support — Web / Light / Search · No matches",
+        "width": 1440,
+        "height": 1024,
+        "items": [
+          {
+            "id": "I2777:9588;2701:59782",
+            "label": "Find a case or person",
+            "x": 199,
+            "y": 297,
+            "w": 244,
+            "h": 20,
+            "font": 10,
+            "controls": [
+              [
+                "Directory / Inline search field",
+                [
+                  [
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    }
+                  ]
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "2777:9616",
+            "label": "No matching cases",
+            "x": 533,
+            "y": 252,
+            "w": 840,
+            "h": 36,
+            "font": 24,
+            "controls": []
+          },
+          {
+            "id": "I2777:9628;2701:59767",
+            "label": "Clear search",
+            "x": 1234,
+            "y": 944,
+            "w": 78,
+            "h": 18,
+            "font": 12,
+            "controls": [
+              [
+                "Action / Clear search",
+                [
+                  [
+                    {
+                      "type": "NODE",
+                      "destination": "822:567",
+                      "navigation": "NAVIGATE"
+                    }
+                  ]
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "2777:8218",
+        "name": "Support — Web / Dark / Search · No matches",
+        "width": 1440,
+        "height": 1024,
+        "items": [
+          {
+            "id": "I2777:8883;2701:59775",
+            "label": "Find a case or person",
+            "x": 199,
+            "y": 297,
+            "w": 244,
+            "h": 20,
+            "font": 10,
+            "controls": [
+              [
+                "Directory / Inline search field",
+                [
+                  [
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    }
+                  ]
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "2777:8911",
+            "label": "No matching cases",
+            "x": 533,
+            "y": 252,
+            "w": 840,
+            "h": 36,
+            "font": 24,
+            "controls": []
+          },
+          {
+            "id": "I2777:8923;2701:59760",
+            "label": "Clear search",
+            "x": 1234,
+            "y": 944,
+            "w": 78,
+            "h": 18,
+            "font": 12,
+            "controls": [
+              [
+                "Action / Clear search",
+                [
+                  [
+                    {
+                      "type": "NODE",
+                      "destination": "766:540",
+                      "navigation": "NAVIGATE"
+                    }
+                  ]
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "2777:10339",
+        "name": "Support — Web / Light / Queue · Empty",
+        "width": 1440,
+        "height": 1024,
+        "items": [
+          {
+            "id": "2777:10409",
+            "label": "No cases pending",
+            "x": 132,
+            "y": 180,
+            "w": 81,
+            "h": 14,
+            "font": 9,
+            "controls": []
+          },
+          {
+            "id": "I2777:11001;2701:59782",
+            "label": "Find a case or person",
+            "x": 199,
+            "y": 297,
+            "w": 244,
+            "h": 20,
+            "font": 10,
+            "controls": [
+              [
+                "Directory / Inline search field",
+                [
+                  [
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    }
+                  ]
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "2777:11029",
+            "label": "No open cases",
+            "x": 533,
+            "y": 252,
+            "w": 840,
+            "h": 36,
+            "font": 24,
+            "controls": []
+          }
+        ]
+      },
+      {
+        "id": "2777:9631",
+        "name": "Support — Web / Dark / Queue · Empty",
+        "width": 1440,
+        "height": 1024,
+        "items": [
+          {
+            "id": "I2777:10296;2701:59775",
+            "label": "Find a case or person",
+            "x": 199,
+            "y": 297,
+            "w": 244,
+            "h": 20,
+            "font": 10,
+            "controls": [
+              [
+                "Directory / Inline search field",
+                [
+                  [
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    }
+                  ]
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "2777:9941",
+            "label": "No cases pending",
+            "x": 129,
+            "y": 182,
+            "w": 81,
+            "h": 14,
+            "font": 9,
+            "controls": []
+          },
+          {
+            "id": "2777:10324",
+            "label": "No open cases",
+            "x": 533,
+            "y": 252,
+            "w": 840,
+            "h": 36,
+            "font": 24,
+            "controls": []
+          }
+        ]
+      },
+      {
+        "id": "2777:11752",
+        "name": "Support — Web / Light / Queue · Loading",
+        "width": 1440,
+        "height": 1024,
+        "items": [
+          {
+            "id": "I2777:12414;2701:59782",
+            "label": "Find a case or person",
+            "x": 199,
+            "y": 297,
+            "w": 244,
+            "h": 20,
+            "font": 10,
+            "controls": [
+              [
+                "Directory / Inline search field",
+                [
+                  [
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    }
+                  ]
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "2777:12442",
+            "label": "Loading support cases",
+            "x": 533,
+            "y": 252,
+            "w": 840,
+            "h": 36,
+            "font": 24,
+            "controls": []
+          }
+        ]
+      },
+      {
+        "id": "2777:11044",
+        "name": "Support — Web / Dark / Queue · Loading",
+        "width": 1440,
+        "height": 1024,
+        "items": [
+          {
+            "id": "I2777:11709;2701:59775",
+            "label": "Find a case or person",
+            "x": 199,
+            "y": 297,
+            "w": 244,
+            "h": 20,
+            "font": 10,
+            "controls": [
+              [
+                "Directory / Inline search field",
+                [
+                  [
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    }
+                  ]
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "2777:11737",
+            "label": "Loading support cases",
+            "x": 533,
+            "y": 252,
+            "w": 840,
+            "h": 36,
+            "font": 24,
+            "controls": []
+          }
+        ]
+      },
+      {
+        "id": "2777:13165",
+        "name": "Support — Web / Light / Queue · Unavailable",
+        "width": 1440,
+        "height": 1024,
+        "items": [
+          {
+            "id": "I2777:13827;2701:59782",
+            "label": "Find a case or person",
+            "x": 199,
+            "y": 297,
+            "w": 244,
+            "h": 20,
+            "font": 10,
+            "controls": [
+              [
+                "Directory / Inline search field",
+                [
+                  [
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    }
+                  ]
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "2777:13855",
+            "label": "Support cases are unavailable",
+            "x": 533,
+            "y": 252,
+            "w": 840,
+            "h": 36,
+            "font": 24,
+            "controls": []
+          },
+          {
+            "id": "I2777:13867;2701:59767",
+            "label": "Retry",
+            "x": 1257,
+            "y": 944,
+            "w": 32,
+            "h": 18,
+            "font": 12,
+            "controls": [
+              [
+                "Action / Retry",
+                [
+                  [
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "NODE",
+                      "destination": "2777:11752",
+                      "navigation": "NAVIGATE"
+                    }
+                  ]
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "2777:12457",
+        "name": "Support — Web / Dark / Queue · Unavailable",
+        "width": 1440,
+        "height": 1024,
+        "items": [
+          {
+            "id": "I2777:13122;2701:59775",
+            "label": "Find a case or person",
+            "x": 199,
+            "y": 297,
+            "w": 244,
+            "h": 20,
+            "font": 10,
+            "controls": [
+              [
+                "Directory / Inline search field",
+                [
+                  [
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    }
+                  ]
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "2777:13150",
+            "label": "Support cases are unavailable",
+            "x": 533,
+            "y": 252,
+            "w": 840,
+            "h": 36,
+            "font": 24,
+            "controls": []
+          },
+          {
+            "id": "I2777:13162;2701:59760",
+            "label": "Retry",
+            "x": 1257,
+            "y": 944,
+            "w": 32,
+            "h": 18,
+            "font": 12,
+            "controls": [
+              [
+                "Action / Retry",
+                [
+                  [
+                    {
+                      "type": "SET_VARIABLE",
+                      "destination": null,
+                      "navigation": null
+                    },
+                    {
+                      "type": "NODE",
+                      "destination": "2777:11044",
+                      "navigation": "NAVIGATE"
+                    }
+                  ]
+                ]
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "sourcePanels": [
+      {
+        "id": "2777:8926",
+        "text": [
+          [
+            "No matching cases",
+            252,
+            []
+          ],
+          [
+            "No case or person matches “ZZZ”. Check the spelling or clear the search.",
+            310,
+            []
+          ],
+          [
+            "Try another search",
+            405,
+            []
+          ],
+          [
+            "Search by case number or the person’s name.",
+            435,
+            []
+          ],
+          [
+            "Back to queue",
+            943,
+            [
+              [
+                "Action / Back to queue",
+                "NAVIGATE",
+                "822:567"
+              ]
+            ]
+          ],
+          [
+            "Clear search",
+            944,
+            [
+              [
+                "Action / Clear search",
+                "NAVIGATE",
+                "822:567"
+              ]
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "2777:10339",
+        "text": [
+          [
+            "No open cases",
+            252,
+            []
+          ],
+          [
+            "There are no cases awaiting action. New reports will appear here.",
+            310,
+            []
+          ],
+          [
+            "You are up to date",
+            405,
+            []
+          ],
+          [
+            "You can create a case when someone needs assistance.",
+            435,
+            []
+          ],
+          [
+            "Back to queue",
+            943,
+            [
+              [
+                "Action / Back to queue",
+                "NAVIGATE",
+                "822:567"
+              ]
+            ]
+          ],
+          [
+            "New case",
+            944,
+            [
+              [
+                "Action / New case",
+                "OVERLAY",
+                "2761:1814"
+              ]
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "2777:11752",
+        "text": [
+          [
+            "Loading support cases",
+            252,
+            []
+          ],
+          [
+            "Retrieving the queue, owners and latest updates.",
+            310,
+            []
+          ],
+          [
+            "Back to queue",
+            943,
+            [
+              [
+                "Action / Back to queue",
+                "NAVIGATE",
+                "822:567"
+              ]
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "2777:13165",
+        "text": [
+          [
+            "Support cases are unavailable",
+            252,
+            []
+          ],
+          [
+            "The latest queue could not be loaded. Retry to get the current case status.",
+            310,
+            []
+          ],
+          [
+            "Please try again",
+            405,
+            []
+          ],
+          [
+            "The displayed state does not confirm that the queue is empty.",
+            435,
+            []
+          ],
+          [
+            "Back to queue",
+            943,
+            [
+              [
+                "Action / Back to queue",
+                "NAVIGATE",
+                "822:567"
+              ]
+            ]
+          ],
+          [
+            "Retry",
+            944,
+            [
+              [
+                "Action / Retry",
+                "NAVIGATE",
+                "2777:11752"
+              ]
+            ]
+          ]
+        ]
+      }
+    ],
+    "presentation": [
+      {
+        "id": "3512:497763",
+        "name": "Support — Web / Dark / Search · No matches",
+        "actions": [
+          [
+            "Action / New case",
+            "3512:497856",
+            [
+              "OVERLAY",
+              "3512:484228"
+            ]
+          ],
+          [
+            "Action / Back to queue",
+            "3512:497926",
+            [
+              "NAVIGATE",
+              "3512:424733"
+            ]
+          ],
+          [
+            "Action / Clear search",
+            "3512:497928",
+            [
+              "NAVIGATE",
+              "3512:424733"
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "3512:498075",
+        "name": "Support — Web / Light / Search · No matches",
+        "actions": [
+          [
+            "Action / New case",
+            "3512:498174",
+            [
+              "OVERLAY",
+              "3512:484260"
+            ]
+          ],
+          [
+            "Action / Back to queue",
+            "3512:498238",
+            [
+              "NAVIGATE",
+              "3512:425446"
+            ]
+          ],
+          [
+            "Action / Clear search",
+            "3512:498240",
+            [
+              "NAVIGATE",
+              "3512:425446"
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "3512:498384",
+        "name": "Support — Web / Dark / Queue · Empty",
+        "actions": [
+          [
+            "Action / New case",
+            "3512:498477",
+            [
+              "OVERLAY",
+              "3512:484228"
+            ]
+          ],
+          [
+            "Action / Back to queue",
+            "3512:498547",
+            [
+              "NAVIGATE",
+              "3512:424733"
+            ]
+          ],
+          [
+            "Action / New case",
+            "3512:498549",
+            [
+              "OVERLAY",
+              "3512:484228"
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "3512:498696",
+        "name": "Support — Web / Light / Queue · Empty",
+        "actions": [
+          [
+            "Action / New case",
+            "3512:498795",
+            [
+              "OVERLAY",
+              "3512:484260"
+            ]
+          ],
+          [
+            "Action / Back to queue",
+            "3512:498859",
+            [
+              "NAVIGATE",
+              "3512:425446"
+            ]
+          ],
+          [
+            "Action / New case",
+            "3512:498861",
+            [
+              "OVERLAY",
+              "3512:484260"
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "3512:499005",
+        "name": "Support — Web / Dark / Queue · Loading",
+        "actions": [
+          [
+            "Action / New case",
+            "3512:499098",
+            [
+              "OVERLAY",
+              "3512:484228"
+            ]
+          ],
+          [
+            "Action / Back to queue",
+            "3512:499168",
+            [
+              "NAVIGATE",
+              "3512:424733"
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "3512:499316",
+        "name": "Support — Web / Light / Queue · Loading",
+        "actions": [
+          [
+            "Action / New case",
+            "3512:499415",
+            [
+              "OVERLAY",
+              "3512:484260"
+            ]
+          ],
+          [
+            "Action / Back to queue",
+            "3512:499479",
+            [
+              "NAVIGATE",
+              "3512:425446"
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "3512:499624",
+        "name": "Support — Web / Dark / Queue · Unavailable",
+        "actions": [
+          [
+            "Action / New case",
+            "3512:499717",
+            [
+              "OVERLAY",
+              "3512:484228"
+            ]
+          ],
+          [
+            "Action / Back to queue",
+            "3512:499787",
+            [
+              "NAVIGATE",
+              "3512:424733"
+            ]
+          ],
+          [
+            "Action / Retry",
+            "3512:499789",
+            [
+              "NAVIGATE",
+              "3512:499005"
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "3512:499936",
+        "name": "Support — Web / Light / Queue · Unavailable",
+        "actions": [
+          [
+            "Action / New case",
+            "3512:500035",
+            [
+              "OVERLAY",
+              "3512:484260"
+            ]
+          ],
+          [
+            "Action / Back to queue",
+            "3512:500099",
+            [
+              "NAVIGATE",
+              "3512:425446"
+            ]
+          ],
+          [
+            "Action / Retry",
+            "3512:500101",
+            [
+              "NAVIGATE",
+              "3512:499316"
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "designPanelMeasurements": [
+    {
+      "id": "2777:8926",
+      "title": [
+        [
+          "2777:9616",
+          "No matching cases",
+          533,
+          252,
+          840,
+          36,
+          "#17141f"
+        ],
+        [
+          "2777:9239",
+          "Support / Case workspace",
+          509,
+          228,
+          904,
+          764,
+          "#fffdf7"
+        ],
+        [
+          "2777:8972",
+          "Workspace",
+          103,
+          16,
+          1305,
+          992,
+          null
+        ]
+      ],
+      "button": [
+        [
+          "2777:9628",
+          "Action / Clear search",
+          1153,
+          932,
+          240,
+          42,
+          "#6b636e"
+        ],
+        [
+          "I2777:9628;2701:59767",
+          "label",
+          1234,
+          944,
+          78,
+          18,
+          "#ffffff"
+        ]
+      ]
+    },
+    {
+      "id": "2777:8218",
+      "title": [
+        [
+          "2777:8911",
+          "No matching cases",
+          533,
+          252,
+          840,
+          36,
+          "#faf9fc"
+        ],
+        [
+          "2777:8531",
+          "Support / Case workspace",
+          509,
+          228,
+          904,
+          764,
+          "#1b181e"
+        ],
+        [
+          "2777:8263",
+          "Workspace",
+          103,
+          16,
+          1305,
+          992,
+          null
+        ]
+      ],
+      "button": [
+        [
+          "2777:8923",
+          "Action / Clear search",
+          1153,
+          932,
+          240,
+          42,
+          "#6c4387"
+        ],
+        [
+          "I2777:8923;2701:59760",
+          "label",
+          1234,
+          944,
+          78,
+          18,
+          "#ffffff"
+        ]
+      ]
+    }
+  ],
+  "before": [
+    {
+      "theme": "light",
+      "viewport": [
+        1440,
+        1024
+      ],
+      "scenario": "confirmed empty queue",
+      "openCases": "0",
+      "message": "No matching cases.",
+      "clearSearchActions": 0
+    },
+    {
+      "theme": "dark",
+      "viewport": [
+        1440,
+        1024
+      ],
+      "scenario": "confirmed empty queue",
+      "openCases": "0",
+      "message": "No matching cases.",
+      "clearSearchActions": 0
+    },
+    {
+      "theme": "light",
+      "viewport": [
+        1440,
+        1024
+      ],
+      "scenario": "unmatched rider search",
+      "openCases": "1",
+      "message": "No matching cases.",
+      "clearSearchActions": 0
+    },
+    {
+      "theme": "dark",
+      "viewport": [
+        1440,
+        1024
+      ],
+      "scenario": "unmatched rider search",
+      "openCases": "1",
+      "message": "No matching cases.",
+      "clearSearchActions": 0
+    }
+  ],
+  "sharedSearchRegression": [
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "path": "/",
+      "resting": 8,
+      "colGapFocused": 0,
+      "border": "1px",
+      "outline": "0px"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "path": "/platform",
+      "resting": 8,
+      "colGapFocused": 0,
+      "border": "1px",
+      "outline": "0px"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "path": "/",
+      "resting": 8,
+      "colGapFocused": 0,
+      "border": "1px",
+      "outline": "0px"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "path": "/platform",
+      "resting": 8,
+      "colGapFocused": 0,
+      "border": "1px",
+      "outline": "0px"
+    },
+    {
+      "width": 834,
+      "height": 1194,
+      "theme": "light",
+      "path": "/",
+      "resting": 8,
+      "colGapFocused": 0,
+      "border": "1px",
+      "outline": "0px"
+    },
+    {
+      "width": 834,
+      "height": 1194,
+      "theme": "light",
+      "path": "/platform",
+      "resting": 8,
+      "colGapFocused": 0,
+      "border": "1px",
+      "outline": "0px"
+    },
+    {
+      "width": 834,
+      "height": 1194,
+      "theme": "dark",
+      "path": "/",
+      "resting": 8,
+      "colGapFocused": 0,
+      "border": "1px",
+      "outline": "0px"
+    },
+    {
+      "width": 834,
+      "height": 1194,
+      "theme": "dark",
+      "path": "/platform",
+      "resting": 8,
+      "colGapFocused": 0,
+      "border": "1px",
+      "outline": "0px"
+    },
+    {
+      "width": 1440,
+      "height": 1024,
+      "theme": "light",
+      "path": "/",
+      "resting": 11,
+      "colGapFocused": 0,
+      "border": "1px",
+      "outline": "0px"
+    },
+    {
+      "width": 1440,
+      "height": 1024,
+      "theme": "light",
+      "path": "/platform",
+      "resting": 11,
+      "colGapFocused": 0,
+      "border": "1px",
+      "outline": "0px"
+    },
+    {
+      "width": 1440,
+      "height": 1024,
+      "theme": "dark",
+      "path": "/",
+      "resting": 11,
+      "colGapFocused": 0,
+      "border": "1px",
+      "outline": "0px"
+    },
+    {
+      "width": 1440,
+      "height": 1024,
+      "theme": "dark",
+      "path": "/platform",
+      "resting": 11,
+      "colGapFocused": 0,
+      "border": "1px",
+      "outline": "0px"
+    }
+  ],
+  "retainedPrivateEntries": [
+    {
+      "path": "/",
+      "http": 200,
+      "entry": "ops-package-edbef37618a222d0.json",
+      "sha256": "edbef37618a222d015fe8c729532288ac026bbb03070a909a22f621599f94f3d"
+    },
+    {
+      "path": "fleet",
+      "http": 200,
+      "entry": "fleet/assets/index-UsZ0UmEs.js",
+      "sha256": "37a9868f009844fb5f043cd5cdffcc2f26cc591b7a0be2f4450f28a4417bac46"
+    },
+    {
+      "path": "rider-offer",
+      "http": 200,
+      "entry": "rider-offer/assets/index-C84RkN_W.js",
+      "sha256": "a3ca02c95d2bbc3ca2d4f1fa10a2205e30c1d0ffdadcbc69fd36faa8ab30d374"
+    },
+    {
+      "path": "support",
+      "http": 200,
+      "entry": "support/assets/index-20VJXWfR.js",
+      "sha256": "406d6f25049e2a66de8640cbbd32b09d6c0187d73cb17aa3cac26c7917b256a6"
+    },
+    {
+      "path": "dispatch-relief",
+      "http": 200,
+      "entry": "dispatch-relief/assets/index-uSJPLJ2T.js",
+      "sha256": "8a65468fc9c582e63710688d2bc92a186ba95dc82260fcbe873ab183427354ac"
+    },
+    {
+      "path": "finance",
+      "http": 200,
+      "entry": "finance/assets/index-lDwGkWMG.js",
+      "sha256": "49984ca61b5c543576f189ba576a92b8f85ba83dcb5e07637ca95078e489cb25"
+    },
+    {
+      "path": "dispatch-conflicts",
+      "http": 200,
+      "entry": "dispatch-conflicts/assets/index-2z6pmfLl.js",
+      "sha256": "891adb19b1e8945a7dc7a3da472e2114b44587db2137762202b6a2de4bce2eb8"
+    },
+    {
+      "path": "support-queue",
+      "http": 200,
+      "entry": "support-queue/assets/index-B51ztBuH.js",
+      "sha256": "5c299860c0c6ac344d8cb61f028d6c9e5a5628c2cf1d395695a5fc41ce46fc6e"
+    }
+  ],
+  "regularApp": [
+    {
+      "width": 1440,
+      "height": 1024,
+      "theme": "light",
+      "states": {
+        "loading": {
+          "panelWidth": 904,
+          "panelHeight": 764,
+          "headingSize": 24,
+          "footerHeight": 42,
+          "controls": [
+            {
+              "label": "Back to queue",
+              "width": 168,
+              "height": 42,
+              "fill": "rgb(245, 240, 231)",
+              "withinPanel": true
+            }
+          ],
+          "overflow": 0,
+          "pageOverflow": 0
+        },
+        "empty": {
+          "panelWidth": 904,
+          "panelHeight": 764,
+          "headingSize": 24,
+          "footerHeight": 42,
+          "controls": [
+            {
+              "label": "Back to queue",
+              "width": 168,
+              "height": 42,
+              "fill": "rgb(245, 240, 231)",
+              "withinPanel": true
+            },
+            {
+              "label": "New case",
+              "width": 240,
+              "height": 42,
+              "fill": "rgb(107, 99, 110)",
+              "withinPanel": true
+            }
+          ],
+          "overflow": 0,
+          "pageOverflow": 0
+        },
+        "filtered": {
+          "panelWidth": 904,
+          "panelHeight": 764,
+          "headingSize": 24,
+          "footerHeight": 42,
+          "controls": [
+            {
+              "label": "Back to queue",
+              "width": 168,
+              "height": 42,
+              "fill": "rgb(245, 240, 231)",
+              "withinPanel": true
+            },
+            {
+              "label": "Clear search",
+              "width": 240,
+              "height": 42,
+              "fill": "rgb(107, 99, 110)",
+              "withinPanel": true
+            }
+          ],
+          "overflow": 0,
+          "pageOverflow": 0
+        },
+        "unavailable": {
+          "panelWidth": 904,
+          "panelHeight": 764,
+          "headingSize": 24,
+          "footerHeight": 42,
+          "controls": [
+            {
+              "label": "Back to queue",
+              "width": 168,
+              "height": 42,
+              "fill": "rgb(245, 240, 231)",
+              "withinPanel": true
+            },
+            {
+              "label": "Retry",
+              "width": 240,
+              "height": 42,
+              "fill": "rgb(107, 99, 110)",
+              "withinPanel": true
+            }
+          ],
+          "overflow": 0,
+          "pageOverflow": 0
+        }
+      },
+      "searchFocus": {
+        "border": "1px",
+        "outline": "0px",
+        "gap": "0px",
+        "artLoaded": true
+      },
+      "checked": {
+        "initialOpen": 0,
+        "afterCreation": 1,
+        "unmatchedSearchResults": 0,
+        "openDuringUnmatchedSearch": 1,
+        "unavailableOpen": "—",
+        "confirmedEscalationsDuringPartialRead": 0,
+        "restoredOpen": 1,
+        "caseCreates": 1
+      }
+    },
+    {
+      "width": 1440,
+      "height": 1024,
+      "theme": "dark",
+      "states": {
+        "loading": {
+          "panelWidth": 904,
+          "panelHeight": 764,
+          "headingSize": 24,
+          "footerHeight": 42,
+          "controls": [
+            {
+              "label": "Back to queue",
+              "width": 168,
+              "height": 42,
+              "fill": "rgb(40, 36, 41)",
+              "withinPanel": true
+            }
+          ],
+          "overflow": 0,
+          "pageOverflow": 0
+        },
+        "empty": {
+          "panelWidth": 904,
+          "panelHeight": 764,
+          "headingSize": 24,
+          "footerHeight": 42,
+          "controls": [
+            {
+              "label": "Back to queue",
+              "width": 168,
+              "height": 42,
+              "fill": "rgb(40, 36, 41)",
+              "withinPanel": true
+            },
+            {
+              "label": "New case",
+              "width": 240,
+              "height": 42,
+              "fill": "rgb(108, 67, 135)",
+              "withinPanel": true
+            }
+          ],
+          "overflow": 0,
+          "pageOverflow": 0
+        },
+        "filtered": {
+          "panelWidth": 904,
+          "panelHeight": 764,
+          "headingSize": 24,
+          "footerHeight": 42,
+          "controls": [
+            {
+              "label": "Back to queue",
+              "width": 168,
+              "height": 42,
+              "fill": "rgb(40, 36, 41)",
+              "withinPanel": true
+            },
+            {
+              "label": "Clear search",
+              "width": 240,
+              "height": 42,
+              "fill": "rgb(108, 67, 135)",
+              "withinPanel": true
+            }
+          ],
+          "overflow": 0,
+          "pageOverflow": 0
+        },
+        "unavailable": {
+          "panelWidth": 904,
+          "panelHeight": 764,
+          "headingSize": 24,
+          "footerHeight": 42,
+          "controls": [
+            {
+              "label": "Back to queue",
+              "width": 168,
+              "height": 42,
+              "fill": "rgb(40, 36, 41)",
+              "withinPanel": true
+            },
+            {
+              "label": "Retry",
+              "width": 240,
+              "height": 42,
+              "fill": "rgb(108, 67, 135)",
+              "withinPanel": true
+            }
+          ],
+          "overflow": 0,
+          "pageOverflow": 0
+        }
+      },
+      "searchFocus": {
+        "border": "1px",
+        "outline": "0px",
+        "gap": "0px",
+        "artLoaded": true
+      },
+      "checked": {
+        "initialOpen": 0,
+        "afterCreation": 1,
+        "unmatchedSearchResults": 0,
+        "openDuringUnmatchedSearch": 1,
+        "unavailableOpen": "—",
+        "confirmedEscalationsDuringPartialRead": 0,
+        "restoredOpen": 1,
+        "caseCreates": 1
+      }
+    },
+    {
+      "width": 834,
+      "height": 1194,
+      "theme": "light",
+      "states": {
+        "loading": {
+          "panelWidth": 800,
+          "panelHeight": 328.140625,
+          "headingSize": 20,
+          "footerHeight": 44,
+          "controls": [
+            {
+              "label": "Back to queue",
+              "width": 168,
+              "height": 44,
+              "fill": "rgb(245, 240, 231)",
+              "withinPanel": true
+            }
+          ],
+          "overflow": 0,
+          "pageOverflow": 0
+        },
+        "empty": {
+          "panelWidth": 800,
+          "panelHeight": 277.78125,
+          "headingSize": 20,
+          "footerHeight": 44,
+          "controls": [
+            {
+              "label": "Back to queue",
+              "width": 168,
+              "height": 44,
+              "fill": "rgb(245, 240, 231)",
+              "withinPanel": true
+            },
+            {
+              "label": "New case",
+              "width": 240,
+              "height": 44,
+              "fill": "rgb(107, 99, 110)",
+              "withinPanel": true
+            }
+          ],
+          "overflow": 0,
+          "pageOverflow": 0
+        },
+        "filtered": {
+          "panelWidth": 800,
+          "panelHeight": 277.78125,
+          "headingSize": 20,
+          "footerHeight": 44,
+          "controls": [
+            {
+              "label": "Back to queue",
+              "width": 168,
+              "height": 44,
+              "fill": "rgb(245, 240, 231)",
+              "withinPanel": true
+            },
+            {
+              "label": "Clear search",
+              "width": 240,
+              "height": 44,
+              "fill": "rgb(107, 99, 110)",
+              "withinPanel": true
+            }
+          ],
+          "overflow": 0,
+          "pageOverflow": 0
+        },
+        "unavailable": {
+          "panelWidth": 800,
+          "panelHeight": 277.78125,
+          "headingSize": 20,
+          "footerHeight": 44,
+          "controls": [
+            {
+              "label": "Back to queue",
+              "width": 168,
+              "height": 44,
+              "fill": "rgb(245, 240, 231)",
+              "withinPanel": true
+            },
+            {
+              "label": "Retry",
+              "width": 240,
+              "height": 44,
+              "fill": "rgb(107, 99, 110)",
+              "withinPanel": true
+            }
+          ],
+          "overflow": 0,
+          "pageOverflow": 0
+        }
+      },
+      "searchFocus": {
+        "border": "1px",
+        "outline": "0px",
+        "gap": "0px",
+        "artLoaded": true
+      },
+      "checked": {
+        "initialOpen": 0,
+        "afterCreation": 1,
+        "unmatchedSearchResults": 0,
+        "openDuringUnmatchedSearch": 1,
+        "unavailableOpen": "—",
+        "confirmedEscalationsDuringPartialRead": 0,
+        "restoredOpen": 1,
+        "caseCreates": 1
+      }
+    },
+    {
+      "width": 834,
+      "height": 1194,
+      "theme": "dark",
+      "states": {
+        "loading": {
+          "panelWidth": 800,
+          "panelHeight": 328.140625,
+          "headingSize": 20,
+          "footerHeight": 44,
+          "controls": [
+            {
+              "label": "Back to queue",
+              "width": 168,
+              "height": 44,
+              "fill": "rgb(40, 36, 41)",
+              "withinPanel": true
+            }
+          ],
+          "overflow": 0,
+          "pageOverflow": 0
+        },
+        "empty": {
+          "panelWidth": 800,
+          "panelHeight": 277.78125,
+          "headingSize": 20,
+          "footerHeight": 44,
+          "controls": [
+            {
+              "label": "Back to queue",
+              "width": 168,
+              "height": 44,
+              "fill": "rgb(40, 36, 41)",
+              "withinPanel": true
+            },
+            {
+              "label": "New case",
+              "width": 240,
+              "height": 44,
+              "fill": "rgb(108, 67, 135)",
+              "withinPanel": true
+            }
+          ],
+          "overflow": 0,
+          "pageOverflow": 0
+        },
+        "filtered": {
+          "panelWidth": 800,
+          "panelHeight": 277.78125,
+          "headingSize": 20,
+          "footerHeight": 44,
+          "controls": [
+            {
+              "label": "Back to queue",
+              "width": 168,
+              "height": 44,
+              "fill": "rgb(40, 36, 41)",
+              "withinPanel": true
+            },
+            {
+              "label": "Clear search",
+              "width": 240,
+              "height": 44,
+              "fill": "rgb(108, 67, 135)",
+              "withinPanel": true
+            }
+          ],
+          "overflow": 0,
+          "pageOverflow": 0
+        },
+        "unavailable": {
+          "panelWidth": 800,
+          "panelHeight": 277.78125,
+          "headingSize": 20,
+          "footerHeight": 44,
+          "controls": [
+            {
+              "label": "Back to queue",
+              "width": 168,
+              "height": 44,
+              "fill": "rgb(40, 36, 41)",
+              "withinPanel": true
+            },
+            {
+              "label": "Retry",
+              "width": 240,
+              "height": 44,
+              "fill": "rgb(108, 67, 135)",
+              "withinPanel": true
+            }
+          ],
+          "overflow": 0,
+          "pageOverflow": 0
+        }
+      },
+      "searchFocus": {
+        "border": "1px",
+        "outline": "0px",
+        "gap": "0px",
+        "artLoaded": true
+      },
+      "checked": {
+        "initialOpen": 0,
+        "afterCreation": 1,
+        "unmatchedSearchResults": 0,
+        "openDuringUnmatchedSearch": 1,
+        "unavailableOpen": "—",
+        "confirmedEscalationsDuringPartialRead": 0,
+        "restoredOpen": 1,
+        "caseCreates": 1
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "states": {
+        "loading": {
+          "panelWidth": 368,
+          "panelHeight": 328.140625,
+          "headingSize": 20,
+          "footerHeight": 44,
+          "controls": [
+            {
+              "label": "Back to queue",
+              "width": 147.1875,
+              "height": 44,
+              "fill": "rgb(245, 240, 231)",
+              "withinPanel": true
+            }
+          ],
+          "overflow": 0,
+          "pageOverflow": 0
+        },
+        "empty": {
+          "panelWidth": 368,
+          "panelHeight": 318.0625,
+          "headingSize": 20,
+          "footerHeight": 44,
+          "controls": [
+            {
+              "label": "Back to queue",
+              "width": 147.1875,
+              "height": 44,
+              "fill": "rgb(245, 240, 231)",
+              "withinPanel": true
+            },
+            {
+              "label": "New case",
+              "width": 160,
+              "height": 44,
+              "fill": "rgb(107, 99, 110)",
+              "withinPanel": true
+            }
+          ],
+          "overflow": 0,
+          "pageOverflow": 0
+        },
+        "filtered": {
+          "panelWidth": 368,
+          "panelHeight": 318.0625,
+          "headingSize": 20,
+          "footerHeight": 44,
+          "controls": [
+            {
+              "label": "Back to queue",
+              "width": 147.1875,
+              "height": 44,
+              "fill": "rgb(245, 240, 231)",
+              "withinPanel": true
+            },
+            {
+              "label": "Clear search",
+              "width": 160,
+              "height": 44,
+              "fill": "rgb(107, 99, 110)",
+              "withinPanel": true
+            }
+          ],
+          "overflow": 0,
+          "pageOverflow": 0
+        },
+        "unavailable": {
+          "panelWidth": 368,
+          "panelHeight": 297.921875,
+          "headingSize": 20,
+          "footerHeight": 44,
+          "controls": [
+            {
+              "label": "Back to queue",
+              "width": 147.1875,
+              "height": 44,
+              "fill": "rgb(245, 240, 231)",
+              "withinPanel": true
+            },
+            {
+              "label": "Retry",
+              "width": 160,
+              "height": 44,
+              "fill": "rgb(107, 99, 110)",
+              "withinPanel": true
+            }
+          ],
+          "overflow": 0,
+          "pageOverflow": 0
+        }
+      },
+      "searchFocus": {
+        "border": "1px",
+        "outline": "0px",
+        "gap": "0px",
+        "artLoaded": true
+      },
+      "checked": {
+        "initialOpen": 0,
+        "afterCreation": 1,
+        "unmatchedSearchResults": 0,
+        "openDuringUnmatchedSearch": 1,
+        "unavailableOpen": "—",
+        "confirmedEscalationsDuringPartialRead": 0,
+        "restoredOpen": 1,
+        "caseCreates": 1
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "states": {
+        "loading": {
+          "panelWidth": 368,
+          "panelHeight": 328.140625,
+          "headingSize": 20,
+          "footerHeight": 44,
+          "controls": [
+            {
+              "label": "Back to queue",
+              "width": 147.1875,
+              "height": 44,
+              "fill": "rgb(40, 36, 41)",
+              "withinPanel": true
+            }
+          ],
+          "overflow": 0,
+          "pageOverflow": 0
+        },
+        "empty": {
+          "panelWidth": 368,
+          "panelHeight": 318.0625,
+          "headingSize": 20,
+          "footerHeight": 44,
+          "controls": [
+            {
+              "label": "Back to queue",
+              "width": 147.1875,
+              "height": 44,
+              "fill": "rgb(40, 36, 41)",
+              "withinPanel": true
+            },
+            {
+              "label": "New case",
+              "width": 160,
+              "height": 44,
+              "fill": "rgb(108, 67, 135)",
+              "withinPanel": true
+            }
+          ],
+          "overflow": 0,
+          "pageOverflow": 0
+        },
+        "filtered": {
+          "panelWidth": 368,
+          "panelHeight": 318.0625,
+          "headingSize": 20,
+          "footerHeight": 44,
+          "controls": [
+            {
+              "label": "Back to queue",
+              "width": 147.1875,
+              "height": 44,
+              "fill": "rgb(40, 36, 41)",
+              "withinPanel": true
+            },
+            {
+              "label": "Clear search",
+              "width": 160,
+              "height": 44,
+              "fill": "rgb(108, 67, 135)",
+              "withinPanel": true
+            }
+          ],
+          "overflow": 0,
+          "pageOverflow": 0
+        },
+        "unavailable": {
+          "panelWidth": 368,
+          "panelHeight": 297.921875,
+          "headingSize": 20,
+          "footerHeight": 44,
+          "controls": [
+            {
+              "label": "Back to queue",
+              "width": 147.1875,
+              "height": 44,
+              "fill": "rgb(40, 36, 41)",
+              "withinPanel": true
+            },
+            {
+              "label": "Retry",
+              "width": 160,
+              "height": 44,
+              "fill": "rgb(108, 67, 135)",
+              "withinPanel": true
+            }
+          ],
+          "overflow": 0,
+          "pageOverflow": 0
+        }
+      },
+      "searchFocus": {
+        "border": "1px",
+        "outline": "0px",
+        "gap": "0px",
+        "artLoaded": true
+      },
+      "checked": {
+        "initialOpen": 0,
+        "afterCreation": 1,
+        "unmatchedSearchResults": 0,
+        "openDuringUnmatchedSearch": 1,
+        "unavailableOpen": "—",
+        "confirmedEscalationsDuringPartialRead": 0,
+        "restoredOpen": 1,
+        "caseCreates": 1
+      }
+    }
+  ],
+  "hosted": {
+    "renders": [
+      {
+        "width": 1440,
+        "height": 1024,
+        "theme": "light",
+        "emptyOpen": 0,
+        "unmatchedOpen": 1,
+        "unmatchedResults": 0,
+        "delayed": "—",
+        "failed": "—",
+        "partialEscalations": 0,
+        "afterRetry": 1,
+        "newCaseRetained": true,
+        "horizontalOverflow": 0
+      },
+      {
+        "width": 1440,
+        "height": 1024,
+        "theme": "dark",
+        "emptyOpen": 0,
+        "unmatchedOpen": 1,
+        "unmatchedResults": 0,
+        "delayed": "—",
+        "failed": "—",
+        "partialEscalations": 0,
+        "afterRetry": 1,
+        "newCaseRetained": true,
+        "horizontalOverflow": 0
+      },
+      {
+        "width": 834,
+        "height": 1194,
+        "theme": "light",
+        "emptyOpen": 0,
+        "unmatchedOpen": 1,
+        "unmatchedResults": 0,
+        "delayed": "—",
+        "failed": "—",
+        "partialEscalations": 0,
+        "afterRetry": 1,
+        "newCaseRetained": true,
+        "horizontalOverflow": 0
+      },
+      {
+        "width": 834,
+        "height": 1194,
+        "theme": "dark",
+        "emptyOpen": 0,
+        "unmatchedOpen": 1,
+        "unmatchedResults": 0,
+        "delayed": "—",
+        "failed": "—",
+        "partialEscalations": 0,
+        "afterRetry": 1,
+        "newCaseRetained": true,
+        "horizontalOverflow": 0
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "theme": "light",
+        "emptyOpen": 0,
+        "unmatchedOpen": 1,
+        "unmatchedResults": 0,
+        "delayed": "—",
+        "failed": "—",
+        "partialEscalations": 0,
+        "afterRetry": 1,
+        "newCaseRetained": true,
+        "horizontalOverflow": 0
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "theme": "dark",
+        "emptyOpen": 0,
+        "unmatchedOpen": 1,
+        "unmatchedResults": 0,
+        "delayed": "—",
+        "failed": "—",
+        "partialEscalations": 0,
+        "afterRetry": 1,
+        "newCaseRetained": true,
+        "horizontalOverflow": 0
+      }
+    ],
+    "servedAssets": {
+      "/support-queue/assets/3-DmznPu6J.js": "a947427e76784cba6b9c5425f96f306efa201ea8a2af3230cb8f2665e3df67da",
+      "/support-queue/assets/15-BstQMpmu.js": "83cf0f5e602ea4408f88b964939683dd62d1308f09302a7afbcd396d6dbdfe92",
+      "/support-queue/assets/0-BrU2qit2.js": "c1529fb5e88d03f77f0b3ef19d0767172dacc9595cf05a672acc86a63b756c6c",
+      "/support-queue/assets/123-DU5F0mLV.js": "1a6c90a91cff4fc3530cb8c9fa403fc5ca715cd561d7fcfc6d5c2fe70d3b3a09",
+      "/support-queue/assets/glyphs-Dpq9API8.js": "01a3c7635ee3df64049010fc2b98a8fe0c254da7a8ba8d106ab545c7ede8170d",
+      "/support-queue/assets/61-HGhbJ2mf.js": "a35b2bcb468988cc21ce2162da47321c6bbab5df99cffcf6aeaea702e46a8e22",
+      "/support-queue/assets/494-pHtV_z3B.js": "03acb5e0d4c1da63652eba3ebf91bd1ade007d6f4e2f3f66610e563bc8eb264a",
+      "/support-queue/assets/248-B15RaMJf.js": "62cfb4db03624938d75ebacf776e1b28de93d3ad6fa5e5520ffd093af2e59025",
+      "/support-queue/assets/7-CaEk6Z1h.js": "47a7f34d8e9015296df594a67048aad646a3eea8712974fe3d47cf562bdf4350",
+      "/support-queue/assets/index-B51ztBuH.js": "5c299860c0c6ac344d8cb61f028d6c9e5a5628c2cf1d395695a5fc41ce46fc6e",
+      "/support-queue/assets/494-DyfdkZcS.js": "10c1f2af56fec41b2183d6b42eb8a754689685aa184c0b3c419b31c7472fda0d",
+      "/support-queue/assets/0-dOLakPfD.js": "81d81b0a36ba99e0f5a39e35a00ae39c01dad5a8c6f4d7c61ad5933423d14c81",
+      "/support-queue/assets/124-65ITNb1v.js": "8359fd0363d03e3dec92ac4ffea1b0eee4318c8308df5abe17d3ad371d59a8b9",
+      "/support-queue/assets/496-CsQhwJLv.js": "d6ae75a873f6ac030e7c48f7dac1cfed815855a5f9cc0c9850461890ef123eaf",
+      "/support-queue/assets/247-U_FzhA-e.js": "68340dfe87219d090a155759e1ae08ab9ac6541378074ddadbf6e4adbc8a8115",
+      "/support-queue/assets/LiveMap-DrYrooiq.js": "55de7c1ffab0c63af0624927930535dc4095252dc9bba74519065fd2cd68cbc0",
+      "/support-queue/assets/124-CwXZzBUi.js": "a64b336b034c66205cff186e1a618d33a5169c5f0ee4939eed59e46d71c5e37a",
+      "/support-queue/assets/0-Com9IGr_.js": "3710a30afa72ca14536c199649c853a30f1bfff077b6070d49369bdda55d660b",
+      "/support-queue/assets/3-CsWV_nT1.js": "b67b7f619c9968d47c02ac68e3ef598dd80b0ce283c8a0d9069b955d088b8e0b",
+      "/support-queue/assets/495-cef46UMn.js": "88ec74d912550b6a946e907afad0fff0da5c3ceb184bfa2b69ce8fcd54f88664",
+      "/support-queue/assets/_virtual_accra-reference-CmiAnEKD.js": "25fb10d9655310c337ffe1469d6427cbc79edd9e6fe06e452500e76e39a97173",
+      "/support-queue/assets/496-8j7Yd4DK.js": "03db9e21dbb2e769adcc8ef56f0bdff5f23c5898a42ab718840254bba2455803",
+      "/support-queue/assets/30-tQyXab4F.js": "188526ce81e6ae9b686849fd55b58a3b3bce1d0c2724d03e931a136e589d1596",
+      "/support-queue/assets/123-CAlPnj2b.js": "45bb45ae36a1574d41982a271fe898a21c708c212b1e571065bb8d9d3def5fd1",
+      "/support-queue/assets/61-baCJ0Zfg.js": "fc6050298b4efec6822daee40cabde2e7045737f8b38f52afd8ed8b71863de92",
+      "/support-queue/assets/style-CwxVtMLm.css": "d6e5c4de0ad763d1131dfb75b02d7024295710f9dc9984528211309fe149942f",
+      "/support-queue/assets/31-heIqoiy6.js": "bcaa2d8cb5786c782f6ae83d181f3c0073acd701941511cf0834afffbede322d",
+      "/support-queue/assets/0-BbFR3hRY.js": "5fee630bee2f9feb80203938813b37adbc7e464c9c604326aeb1ed877b1e2790",
+      "/support-queue/assets/247-CIGvC2Fu.js": "4485e547bfaddc1da2720e8cb5ce7d7ff22e412ef9493f7ef42b4492788d4bac",
+      "/support-queue/assets/30-OKi-3nU0.js": "792238772e832551f81d4e9962ba3ab323e161f07f1dff0ddcf202a645f8ca15",
+      "/support-queue/assets/maplibre-gl-worker-DddZ4Wha.js": "d18b45e7e28611c15c639e9fbcab7d53663dd1966cd3ff65f474a3fd1e96f1ad",
+      "/support-queue/assets/496-BDnpBSVA.js": "83d32f9079f243b636bb55c738cc57d6210b915cf227c013714f41711310775f",
+      "/support-queue/assets/62-xbEQEz8F.js": "72de7c883243b1006533185ca8c1d4f0815c0358471d554c0227f1ea1b37d9f6",
+      "/support-queue/assets/0-DoHe-KjK.js": "a8ec0178402550ef58b04be71ad1f44a84cf69a4b006d2257140bd332c5d124e",
+      "/support-queue/assets/15-DGmoY6Ev.js": "88d6ec7396d9f350dffe9d9046c99f6c39edbdf9ea46b3605ddef1e7a28784ee",
+      "/support-queue/assets/7-DlfbXCWL.js": "1b1b4ed26a2303a02b558b71099a56f7627d91a3b0cd41f356790062590673ac",
+      "/support-queue/assets/495-Dz8INWig.js": "a1556ff8bd7208a8e90df0c946186bf46b82c823af3b24cb0e576a8fb286097a",
+      "/support-queue/assets/1-bMkVZFZp.js": "413bd6261ba4822b016b8c9e1cd6cc36454534b5a481b294497421d5afc0651b",
+      "/support-queue/assets/1-Ccb9kGfh.js": "3fb9c8218186c85ace9ad1eb646e38ae8986ffce0e53f74a096e1af13dbaf2f7",
+      "/support-queue/assets/495-ChMuk3ac.js": "b4870c5ec55168ee659a4a0758ea43c6c4e22921f1007702084887fe2b54b4ee",
+      "/support-queue/assets/62-C0iaMLvP.js": "b9ea532843ddebc7809ba7728c32d700403dc886630662e05f074d6900efc5ee",
+      "/support-queue/assets/248-2DSSYgN9.js": "74963896fced0893c5e3515ce46bb3946c0adc01de6e17860bf1c94d14601636",
+      "/support-queue/assets/31-CHJWUYCY.js": "ecd39b47a33ce151730827d5d8ffe610a05f8d8e1951df1a2eaad5c81ad83890",
+      "/support-queue/assets/494-B5TXiRm1.js": "7ac8102c8a73cdabed8a12d1788c4aee45023d26ff4ff2dffb5f37a6e80ce4d7"
+    }
+  },
+  "standalonePhone": {
+    "renders": [
+      {
+        "width": 390,
+        "height": 844,
+        "theme": "light",
+        "emptyOpen": 0,
+        "unmatchedOpen": 1,
+        "unmatchedResults": 0,
+        "delayed": "—",
+        "failed": "—",
+        "partialEscalations": 0,
+        "afterRetry": 1,
+        "newCaseRetained": true,
+        "horizontalOverflow": 0
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "theme": "dark",
+        "emptyOpen": 0,
+        "unmatchedOpen": 1,
+        "unmatchedResults": 0,
+        "delayed": "—",
+        "failed": "—",
+        "partialEscalations": 0,
+        "afterRetry": 1,
+        "newCaseRetained": true,
+        "horizontalOverflow": 0
+      }
+    ],
+    "servedAssets": {}
+  },
+  "privateVersion": {
+    "version": 20,
+    "source": "20581a4e1010ca09f8fe063c768426d79ccef86e",
+    "archiveContentHash": "sha256:de0b018c3e6adf57e50c5ad1136e3ac43c44a18b2ac5114981712c607a243ef5",
+    "productPatchSha256": "9e2e1e5cb91d623e5688fa9ece64a978bb6436ee97bf121b0d9d23f4e5d26b4a",
+    "interactiveUrl": "https://trotxi-ops-visual-review.baccahmike.chatgpt.site/support-queue/index.html"
+  },
+  "database": "Disposable PostgreSQL 16.4 / PostGIS 3.4.3",
+  "regressions": [
+    "190 Ops component checks",
+    "Both Ops TypeScript configurations",
+    "Six regular Support escalation and acknowledgement sessions with retained history",
+    "Six normal app queue sessions with one isolated case creation each"
+  ],
+  "screenshots": {
+    "empty-1440-dark.png": "7cb89f609cac4f19e8bb0ff0a22c4c91c195aa1d57b7e0c7daf9b9781749af47",
+    "empty-1440-light.png": "6546ebdf60919a0b732f527968a32fb231ee1082e9bac52a40f9da5f789d2368",
+    "empty-390-dark-panel.png": "11b364de2b98f279d1969da0ae59d3cce5f3bdcfdd5d36f61c4b595de8bc9e4f",
+    "empty-390-dark.png": "af69c1ea2eef3090561a09b21148c7e669e00f1f3502e2948785a80888ae79ac",
+    "empty-390-light-panel.png": "14eb679b057250ce76496b1fd537a7e88770d701570617fc2d3d2353f8dfebe2",
+    "empty-390-light.png": "44bb289528fddc84f5cf7c1f750b5d042d923026f010226866ec1f93b2dc93b8",
+    "empty-834-dark-panel.png": "a9ddb3aea924bb6e031b218be3f9ddc5a34f16725a4da4219866b88d49f47f07",
+    "empty-834-dark.png": "d7603f3f6f64a9f9970924b28a28ceb3b6f12f73c213b0ec2991d3af3fc8ac57",
+    "empty-834-light-panel.png": "3bed56c744e16c4fff15babbac1dff17ea3b84c582798540253ce64f6a103770",
+    "empty-834-light.png": "6b473645ab57a15c0c451bfba152c7e6d2640cf1c3363146f5ae949d7c14cf74",
+    "filtered-1440-dark.png": "bf3a7a32adfa2e8cb099278da032cd7ab893aa96204f77de7b988323054b44a1",
+    "filtered-1440-light.png": "8065eca9e23f5de013fa660b1d185e7495feb75fb1b0cff3476ac91a5fc327ed",
+    "filtered-390-dark-panel.png": "a634b248f38d50a25ce4154285b59895fdc66d98ce3c05dd001d3d1b07b13fd9",
+    "filtered-390-dark.png": "a655fe0e5efa0729e49d3c180b54ff2f43dae8060055b988f5e9a28e97ae8331",
+    "filtered-390-light-panel.png": "9b2d0cdb632cadaf1ac4e829caad94f28e4d28910277f521f7cfa2de8cffa3c5",
+    "filtered-390-light.png": "fb0e3b593a9f51728129dcc9db8465d6dbdf997b349e544f1953f8c635f0e31f",
+    "filtered-834-dark-panel.png": "e95354b349e73c2637b005d866592f6160803c822c606642dfc485633334dabc",
+    "filtered-834-dark.png": "f97dc1019527b2db74aadb2a7cdf3385957931252047c6c93d4cad5ada9c5662",
+    "filtered-834-light-panel.png": "e5c949c90341924c9ade9d7a8d5afe34007ddd32dbc9466ac706b74506ceaad9",
+    "filtered-834-light.png": "a3e52ced88df8c9a033231996eb25eb1091d70f475d5232ef308fab206a6e1a5",
+    "loading-1440-dark.png": "c2a2f761ea99b2d7261a9fb117fd983b835521950da238bba490726946fca471",
+    "loading-1440-light.png": "37a2c476390d88cae7d41f27ccdfd838427e3d26d8898cd53d7f8aaaf997f166",
+    "loading-390-dark-panel.png": "b146a4b2dc31e2e46a27d8e56e503df04e382274e90b8bb739d22a59e67d1090",
+    "loading-390-dark.png": "497d07f6c4d9f056009c31304eed35811a60334d1325c1477314aabbc1dd92ff",
+    "loading-390-light-panel.png": "b79595efaf1a3a99a9f4531d353c8f1a14e206b02e883cde15be6ae8571ede15",
+    "loading-390-light.png": "06e95476dc434f143779bf2cea4d1425f3c7d030f75a5210aad18a18e79197ca",
+    "loading-834-dark-panel.png": "7a757b4834c80cab8d679a7ae79fd188430821fff790e2afd52c2db8688c2771",
+    "loading-834-dark.png": "bc0b40bedd61edcfe36aa7131ad6f04b0b09387d3f5eb6a6cd2ca8bc385b8729",
+    "loading-834-light-panel.png": "f036c97783a205713bf75641bce1636ca2c8135d5b02fe5f89c2ce8970402c74",
+    "loading-834-light.png": "2f98419cf28f3d7b3da7a0017d522faa0ae702d8deeeef702be79a259d8678e4",
+    "source-empty-dark.png": "61926c46c3b793f91d61d8656b01626e355e7078d96d473e9f671bf6428efe34",
+    "source-empty-light.png": "d73acb875ca8e6383a8761b14c8367a8c8fa3dcbc9febef44724febe06bd18e1",
+    "source-error-dark.png": "f8a80b1245d62de0be70cb009ae3bd95672a95ea7d74d6badd4f52d61c793edc",
+    "source-error-light.png": "d9cfb6ba7ffc3d51fe7bb07742073f2b9edc6a12a56a89dde527405b45f4d5fb",
+    "source-loading-dark.png": "6a8e70cd218fdc6819c89bc892eba5346e4b3f267f44b894bfc8a3b64f6218e1",
+    "source-loading-light.png": "1a2ea660841253d8e771b46d0173de3068bee3a9ff0091b45fe72d30397099b3",
+    "source-search-dark.png": "785ad620c279a1ae38fac6e38c185a80c0e37420c40b29c73d64d3ab610b731f",
+    "source-search-light.png": "99ff0587dda62194c37c088e5ebd95ef8ed4aa72f24f9dc142cc7492b8c4169f",
+    "unavailable-1440-dark.png": "b22112f0f3f31884e4bfc284f6852d217eecc93e4430409449649c80024e8f5c",
+    "unavailable-1440-light.png": "ea839d0d9ed0beb7f90a63fe9d96fc27bff515a9a8707cc7488e4b60db346dbe",
+    "unavailable-390-dark-panel.png": "03d5ec4e49ade7ab4640637022b5a0ec2531eb3a43c29ce16d94560f7ecabf55",
+    "unavailable-390-dark.png": "1a4c4e5167300a61cc09468e85257bdcb44267047055611c88bb16e01cf66fe4",
+    "unavailable-390-light-panel.png": "b7b31b77cb66a78c4514e646f10067c070a185785795f27a9a1e0063e80c7e9f",
+    "unavailable-390-light.png": "12931555138177713125c6a8b4ec8199757ddd11c475740a14661738c9c194c1",
+    "unavailable-834-dark-panel.png": "a17d7213212f9bb81d9ed93f672c4553081c1d76ba82ce76285f66933129b199",
+    "unavailable-834-dark.png": "ec3fbf9578a67f7c6b24622ab319c6d06a856a3f976ec26c477fb38d1080f7dc",
+    "unavailable-834-light-panel.png": "40644afca2c597d108b5b839f119ba22a9574589f17dc2193da769a126396705",
+    "unavailable-834-light.png": "8cea26f8d0f7e70f46b479a7f8dc474bf3dfbbb9d2de6e42ae07b4f0d2e67491"
+  }
+}

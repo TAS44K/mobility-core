@@ -2124,6 +2124,45 @@
     {
       "workspace": "13 — Support & Incidents",
       "page": "4:15",
+      "queueStateEvidence": {
+        "scenarios": [
+          {
+            "scenario": "OPS-SUPPORT-QUEUE-01",
+            "name": "Loading support cases",
+            "light": "2777:11752",
+            "dark": "2777:11044",
+            "presentationLight": "3512:499316",
+            "presentationDark": "3512:499005"
+          },
+          {
+            "scenario": "OPS-SUPPORT-QUEUE-02",
+            "name": "No open cases",
+            "light": "2777:10339",
+            "dark": "2777:9631",
+            "presentationLight": "3512:498696",
+            "presentationDark": "3512:498384"
+          },
+          {
+            "scenario": "OPS-SUPPORT-QUEUE-03",
+            "name": "No matching cases",
+            "light": "2777:8926",
+            "dark": "2777:8218",
+            "presentationLight": "3512:498075",
+            "presentationDark": "3512:497763"
+          },
+          {
+            "scenario": "OPS-SUPPORT-QUEUE-04",
+            "name": "Support cases are unavailable",
+            "light": "2777:13165",
+            "dark": "2777:12457",
+            "presentationLight": "3512:499936",
+            "presentationDark": "3512:499624"
+          }
+        ],
+        "notes": "checkpoints/2026-12-03/support-queue-recovery.md",
+        "measurements": "checkpoints/2026-12-03/support-queue-recovery.json",
+        "scope": "Four queue data states, their recovery actions and intake handoff. Route filtering, sort, callback, accepted ownership transfer and broader parity remain open."
+      },
       "states": [
         {
           "name": "Support Queue — Web / {theme} / Live Cases",
