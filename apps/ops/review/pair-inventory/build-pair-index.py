@@ -209,6 +209,134 @@ if calls_path in docs:
     add('2775:71370', '2775:71344', note, None, 1, 'Receipt after reopening.',
         gap='Retain the previous closure and return to the reopened case.')
 
+reopen_path = CHECKPOINT + 'support-case-reopening.md'
+related_refs = {}
+if reopen_path in docs:
+    # Each measurement is a retained checkpoint from the regular UI and disposable PostgreSQL,
+    # or a completed regular app test. Keep the original branch and source identity on each.
+    reopen = json.loads(read(CHECKPOINT + 'support-case-reopening.json'))
+    observations = reopen['rendered']['regular']['results'] or []
+    required = {(w, t) for w in (390, 834, 1440) for t in ('light', 'dark')}
+    note = '@support-case-reopening'
+
+    def valid_dialog(record, name):
+        d = record.get('dialogs', {}).get(name, {})
+        return (d.get('width', 0) > 0 and d.get('height', 0) > 0
+                and d.get('pageOverflow') == 0 and d.get('dialogOverflow') == 0)
+
+    def retained(record):
+        p = record.get('preserved', {})
+        return (record.get('confirmedFrom') == 'Reopen to call' and p.get('returnToSameCase')
+                and p.get('priorClosure') and p.get('priorCalls') == 1 and p.get('eventsAfterReload') == 5)
+
+    def archived(record):
+        a = record.get('archive', {})
+        return (a.get('returnToSameCase') and a.get('caseOwnerRetained')
+                and a.get('retainedClosedUntilDecision') and a.get('requesterCannotDecide')
+                and a.get('otherStaffCannotDecide') and set(a.get('decisions', [])) == {'declined','approved'})
+
+    def checkpoint(light, dark, subject, scope, ids, gap, maximum=4, source_only=False):
+        pair = (light, dark)
+        if not any({light,dark} <= node_ids(line) for line in docs[reopen_path]):
+            if source_only:
+                return
+            raise ValueError(f'Missing paired reopening citation for {pair}')
+        prior = records.pop(pair, None)
+        seen = set()
+        subjects_by_build = defaultdict(set)
+        outcomes_observed = set()
+        complete_by_build = defaultdict(set)
+        for observation in observations:
+            if observation.get('kind') not in {'partial','completed'}:
+                raise ValueError('Expected a regular-app checkpoint with an explicit completion scope.')
+            r = observation['record']
+            point = (r['width'], r['theme'])
+            if point not in required:
+                continue
+            subject_match = False
+            sufficient = False
+            if subject in {'closed-call-log','reopen-form','reopen-receipt'}:
+                subject_match = valid_dialog(r,subject)
+                sufficient = subject_match and retained(r)
+            elif subject in {'archive-reopen-form','archive-save-failed','supervisor-review-required','review-request-receipt'}:
+                subject_match = valid_dialog(r,subject)
+                sufficient = subject_match and archived(r)
+            elif subject == 'same-case-overview':
+                subject_match = retained(r) or archived(r)
+            elif subject == 'archived-entry':
+                subject_match = valid_dialog(r,'archive-reopen-form') or archived(r)
+            if subject_match:
+                seen.add(point)
+                subjects_by_build[observation.get('entrySha256') or 'unrecorded build'].add(point)
+            if sufficient:
+                outcomes_observed.add(point)
+            # Combining size/theme evidence from different binaries would overstate the result.
+            build = observation.get('entrySha256') or ''
+            if sufficient and observation['kind'] == 'completed' and re.fullmatch(r'[a-f0-9]{64}',build):
+                complete_by_build[build].add(point)
+        complete = any(points == required for points in complete_by_build.values())
+        stage = min(maximum,4 if complete else 3 if seen else 0)
+        suffix = ''
+        if seen:
+            def scope_for_build(build, points):
+                where=', '.join(f'{w} {t}' for w,t in sorted(points, key=lambda p: (-p[0],p[1]!='light')))
+                identity=build[:8] if len(build)==64 else build
+                return f'{where} ({identity})'
+            suffix=' Measured at '+', '.join(scope_for_build(b,p) for b,p in sorted(subjects_by_build.items()))+'.'
+        if seen and not outcomes_observed:
+            entry_scopes={'reopen-form':'Opened the short reason form from closed call history.',
+                          'reopen-receipt':'Displayed the reopening receipt for the selected case.',
+                          'archive-reopen-form':'Opened the archived form and entered the reason and details.',
+                          'archive-save-failed':'Displayed the failed save after submitting the archived reopening form.',
+                          'supervisor-review-required':'Displayed the older-case review requirement and its recipient controls.',
+                          'review-request-receipt':'Displayed the receipt for the requested supervisor review.'}
+            scope=entry_scopes.get(subject,scope)
+        if stage==0:
+            scope = 'Source actions traced. This reopening interaction has no regular-app viewport measurement.'
+        elif stage==3 and maximum==4:
+            gap = 'Regular-app evidence does not yet establish this journey across all six viewport and appearance combinations. '+gap
+        if stage==4 and subject=='reopen-receipt':
+            gap = 'Other actions on the destination case and any telephony event remain outside this receipt.'
+        if stage==4 and subject=='archive-reopen-form':
+            gap = 'The operational supervisor decision and proposed SLA policy remain separate.'
+        add(light,dark,note,None,stage,scope+suffix,ids if stage >= 3 else '',gap)
+        current = records[pair]
+        if prior:
+            previous_stage = STAGES.index(prior[0])
+            if previous_stage >= 3:
+                main, secondary = (current,prior) if stage >= previous_stage else (prior,current)
+                related_refs[pair]=secondary[3]
+                tests = ', '.join(dict.fromkeys(s.strip() for s in (prior[1]+', '+current[1]).split(',') if s.strip()))
+                # Shared source forms already carry measured calls or ownership workflows.
+                # Their original scenario and evidence remain independently discoverable.
+                records[pair]=(main[0],tests,prior[2]+' '+current[2],main[3],current[4])
+            elif previous_stage == 1 and stage == 0:
+                # An existing demonstrated gap remains a gap while there is only source evidence.
+                related_refs[pair]=current[3]
+                records[pair]=prior
+            else:
+                related_refs[pair]=prior[3]
+    checkpoint('2763:2491','2763:2462','closed-call-log','Closed case history offers Reopen to call.',
+               'OPS-SUPPORT-REOPEN-01','Device telephony and earlier provider event history remain unavailable.')
+    checkpoint('2775:71318','2775:71292','reopen-form','Enter a reopening reason from the closed log and confirm the selected case.',
+               'OPS-SUPPORT-REOPEN-01, OPS-SUPPORT-REOPEN-03','The source short-path guard requires a separately verified Figma repair.')
+    checkpoint('2775:71370','2775:71344','reopen-receipt','Read the saved receipt and return to the same case with its earlier closure and call.',
+               'OPS-SUPPORT-REOPEN-01','Check closure, calls, ownership and reload for the named journey.')
+    checkpoint('2762:66704','2762:66672','archive-reopen-form','Preserve the archived case, reopening reason, details and owner through the direct flow.',
+               'OPS-SUPPORT-REOPEN-01, OPS-SUPPORT-REOPEN-REVIEW-01','Check direct and outside-window submissions on the same case.')
+    checkpoint('2761:66919','2761:66890','archive-save-failed','Recover the editable archived-case draft or replay its exact command after a lost receipt.',
+               'OPS-SUPPORT-REOPEN-03, OPS-SUPPORT-REOPEN-REVIEW-02','The reopening failure path is separate from the earlier case-owner handoff test.')
+    checkpoint('2762:66765','2762:66736','supervisor-review-required','After the allowed window, select another eligible supervisor and submit the request.',
+               'OPS-SUPPORT-REOPEN-REVIEW-01, OPS-SUPPORT-REOPEN-REVIEW-02','The subsequent supervisor decision has no dedicated source design.')
+    checkpoint('2762:66823','2762:66794','review-request-receipt','Dismiss the request receipt with the case still closed and verify the named review outcome.',
+               'OPS-SUPPORT-REOPEN-REVIEW-02, OPS-SUPPORT-REOPEN-REVIEW-03','The operational decision screen has no dedicated source design.')
+    checkpoint('1335:710','1335:314','same-case-overview','The selected case reopens, retains its history and can be revisited.',
+               'OPS-SUPPORT-REOPEN-01','The whole reopened overview and response deadline remain unverified.',maximum=3)
+    checkpoint('1334:659','1334:263','archived-entry','The archived case action opens the longer form.',
+               'OPS-SUPPORT-REOPEN-01','The full archived overview composition remains unverified.',maximum=3,source_only=True)
+    checkpoint('2779:13201','2779:12517','other-closed-entry','',
+               '','The separate closed overview composition still needs its own normal-app verification.',maximum=0,source_only=True)
+
 # Audit potentially missed exact pair references, including reports of gaps. Never promote
 # a pair simply because its IDs co-occur, or substitute one appearance's ID for the other.
 referenced = set()
@@ -223,6 +351,8 @@ args.output.mkdir(parents=True, exist_ok=True)
 columns = ['workspace', 'pair_name', 'light', 'dark', 'evidence_level', 'test_ids',
            'checked_scope', 'evidence_link', 'outstanding', 'light_design', 'dark_design']
 default = (STAGES[0], '', '', '', 'Frame-specific interaction evidence unavailable.')
+if reopen_path in docs:
+    columns += ['additional_evidence_link']
 groups = defaultdict(Counter)
 with (args.output / 'desktop-pair-evidence.csv').open('w', newline='') as stream:
     writer = csv.writer(stream, lineterminator='\n')
@@ -233,7 +363,8 @@ with (args.output / 'desktop-pair-evidence.csv').open('w', newline='') as stream
             stage, ids, scope, ref, gap = records.get(pair, default)
             href = '../' + ref if ref else ''
             designs = [figma_base + node.replace(':', '-') for node in pair]
-            writer.writerow([w['workspace'], s['name'], *pair, stage, ids, scope, href, gap, *designs])
+            extra = ['../'+related_refs[pair] if pair in related_refs else ''] if reopen_path in docs else []
+            writer.writerow([w['workspace'], s['name'], *pair, stage, ids, scope, href, gap, *designs, *extra])
             groups[w['workspace']][stage] += 1
 
 print('Inventory SHA-256:', sha256(read('desktop-states.json').encode()).hexdigest())
@@ -295,6 +426,15 @@ with (args.output / 'desktop-pair-coverage.md').open('w') as out:
                   'saving a staff-reported outcome and reading the call log. The 18 role-specific ringing, connection and '
                   'terminal overlays remain open. Recording “No answer” is an observed staff action. The device call result '
                   'has no independent measurement in this workflow. [Call scope and source references](../checkpoints/2026-12-03/support-case-calls.md)')
+    if reopen_path in docs:
+        paragraph('The reopening record identifies each observed viewport and appearance. Where new evidence shares a frame with '
+                  'an earlier call-history or handoff scenario, the CSV links both notes. Supervisor decisions have no dedicated design pair. '
+                  '[Reopening evidence](../checkpoints/2026-12-03/support-case-reopening.md)')
+    if reopen_path in docs and reopen.get('phoneDeadlineGlyphs'):
+        paragraph('At 390 × 844 px the archived-form note’s layout box extended 3 px beyond the scroll body. '
+                  'The complete last 80 × 9 px of painted text was identical before and after scrolling in each appearance, '
+                  'with 2.5 px of clearance and zero painted pixels outside. This fixture measurement is recorded separately '
+                  'from app workflow coverage. [Source observations](../checkpoints/2026-12-03/support-case-reopening.json)')
     paragraph('## Replay')
     digest = sha256(read('desktop-states.json').encode()).hexdigest()
     paragraph('From the repository root, run the script below at the revision containing this index. It reads the committed '

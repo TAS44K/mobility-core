@@ -53,3 +53,7 @@ Support queue recovery covers loading, confirmed empty, unmatched search, unavai
 Two-account case-owner handoff and the complete 665-pair evidence index are available. [Handoff interactions and measurements](support-owner-handoff.md) · [Desktop pair coverage](../../pair-inventory/desktop-pair-coverage.md) · [Private workflow previews](https://trotxi-ops-visual-review.baccahmike.chatgpt.site/review/index.html)
 
 The case-call review covers participant eligibility, staff-reported outcomes, history on reload and redial. The evidence records the refresh fix and the outstanding provider and closed-case screens. [Case participant and call history](support-case-calls.md) · [Regular interaction measurements](support-case-calls.json)
+
+The closing version 22 regressions cover two-account handoffs, four queue data states and offline phone scrolling. [Post-publication measurements](post-publication-regressions.json)
+
+The reopening review covers both closed-case entry points, eight PostgreSQL scenarios, scoped signed desktop checks and local companion interactions. The complete signed and hosted matrices remain open. [Reopening evidence and open checks](support-case-reopening.md) · [Scenario records](support-case-reopening.json)

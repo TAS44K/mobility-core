@@ -2124,6 +2124,99 @@
     {
       "workspace": "13 — Support & Incidents",
       "page": "4:15",
+      "caseReopeningEvidence": {
+        "checkpoint": "interim",
+        "notes": "checkpoints/2026-12-03/support-case-reopening.md",
+        "measurements": "checkpoints/2026-12-03/support-case-reopening.json",
+        "pairs": [
+          {
+            "name": "closed call history",
+            "light": "2763:2491",
+            "dark": "2763:2462",
+            "scenarios": [
+              "OPS-SUPPORT-REOPEN-01"
+            ],
+            "reopeningScope": "partial",
+            "observed": "From closed history, Reopen to call opened the short form."
+          },
+          {
+            "name": "short reason",
+            "light": "2775:71318",
+            "dark": "2775:71292",
+            "scenarios": [
+              "OPS-SUPPORT-REOPEN-01",
+              "OPS-SUPPORT-REOPEN-03"
+            ],
+            "reopeningScope": "partial",
+            "observed": "1440 light on build 65d2cc7e. Measured 680 × 413 px. Confirmed the selected case and recovered its prior closure."
+          },
+          {
+            "name": "short receipt",
+            "light": "2775:71370",
+            "dark": "2775:71344",
+            "scenarios": [
+              "OPS-SUPPORT-REOPEN-01"
+            ],
+            "reopeningScope": "partial",
+            "observed": "1440 light on build 65d2cc7e. Measured 680 × 368 px. Back to case retained the previous owner, closure, call and five timeline events after reload."
+          },
+          {
+            "name": "archived form",
+            "light": "2762:66704",
+            "dark": "2762:66672",
+            "scenarios": [
+              "OPS-SUPPORT-REOPEN-01",
+              "OPS-SUPPORT-REOPEN-REVIEW-01"
+            ],
+            "reopeningScope": "partial",
+            "observed": "1440 light on build 34d5124e. Observed the reason, details and owner controls."
+          },
+          {
+            "name": "shared failure",
+            "light": "2761:66919",
+            "dark": "2761:66890",
+            "scenarios": [
+              "OPS-SUPPORT-REOPEN-03",
+              "OPS-SUPPORT-REOPEN-REVIEW-02"
+            ],
+            "reopeningScope": "partial",
+            "observed": "1440 light on build 34d5124e. Observed the failed archive save. The prior handoff recovery has separate evidence."
+          },
+          {
+            "name": "supervisor required",
+            "light": "2762:66765",
+            "dark": "2762:66736",
+            "scenarios": [
+              "OPS-SUPPORT-REOPEN-REVIEW-01",
+              "OPS-SUPPORT-REOPEN-REVIEW-02"
+            ],
+            "reopeningScope": "source",
+            "observed": "Prototype controls and database behavior traced. Cross-device regular-app workflow pending."
+          },
+          {
+            "name": "supervisor requested",
+            "light": "2762:66823",
+            "dark": "2762:66794",
+            "scenarios": [
+              "OPS-SUPPORT-REOPEN-REVIEW-02",
+              "OPS-SUPPORT-REOPEN-REVIEW-03"
+            ],
+            "reopeningScope": "source",
+            "observed": "Prototype request receipt traced. The decision UI is an operational extension without a dedicated source frame."
+          },
+          {
+            "name": "reopened overview",
+            "light": "1335:710",
+            "dark": "1335:314",
+            "scenarios": [
+              "OPS-SUPPORT-REOPEN-01"
+            ],
+            "reopeningScope": "partial",
+            "observed": "Same-case return and history observed at 1440 light. Separate overview composition and response policy remain open."
+          }
+        ],
+        "coverage": "Eight isolated database scenarios passed. The archived form and failure surfaces, short call-history reopening and prior-owner recovery have separately identified scopes. Responsive private fixture interactions and phone glyph measurements do not certify a regular-app journey in both appearances. The new hosted preview is pending."
+      },
       "caseCallEvidence": {
         "scenarios": [
           {
