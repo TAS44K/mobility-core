@@ -357,6 +357,65 @@ if CHECKPOINT + source_note + '.md' in docs:
     assert len(hits)==1 and pair in records
     related_refs[pair]=f'{src}#L{hits[0]}'
 
+report_path = CHECKPOINT + 'report-schedule-workflow.md'
+if report_path in docs:
+    report = json.loads(read(CHECKPOINT + 'report-schedule-workflow.json'))
+    sessions = report['sessions']
+    captures = report['dialogMeasurements']
+    expected = {(w, t) for w in (390, 834, 1440) for t in ('light', 'dark')}
+    build = report['buildSha256']
+    assert re.fullmatch('[0-9a-f]{64}', build)
+    assert len(sessions) == 6 and {(r['width'], r['theme']) for r in sessions} == expected
+    assert len({r['selectedSchedule'] for r in sessions}) == 6
+    assert all(r['persistedSchedules'] == 1 and r['saveAttempts'] == 2
+               and r['retainedRecipientCount'] == 1 and r['confirmedRunCount'] == 0
+               and r['externalDeliveries'] == 0 and r['retryUsedSameKey']
+               and r['unavailableReadObserved'] for r in sessions)
+    assert report['authoritativeRecipientDeliveryCount'] is None
+    served_reports = report.get('separatelyServedReportsVerification')
+    assert len(captures) == 54
+    for decision in report['caseScopes']:
+        stage = decision['subject']
+        pair = tuple(decision['pair'])
+        previous = records.pop(pair, None)
+        if stage in {'register', 'selected'}:
+            # Each is a verified destination or entry within a larger workspace.
+            level = 3
+        else:
+            assert list(pair) == report['sourceAndHandoff']['pairs'][stage][:2]
+            observations = [r for r in captures if r['stage'] == stage]
+            assert len(observations) == 6
+            assert {(r['viewport'], r['theme']) for r in observations} == expected
+            for obs in observations:
+                assert obs['reference'] == pair[obs['theme'] == 'dark']
+                assert obs['footerFullyVisible'] and obs['horizontalOverflow'] == [0, 0, 0]
+                assert obs['keyboardPrimary']['focused'] and obs['keyboardPrimary']['focusVisible']
+                assert obs['keyboardPrimary']['centerReceivesPointer']
+                assert re.fullmatch('[0-9a-f]{64}', obs['sha256'])
+                assert obs['viewport'] != 1440 or obs['fullDesktopSizeMatched']
+            # Keeping the draft exercised one path of the discard confirmation.
+            # A focus test cannot certify that the destructive path discarded the draft.
+            level = 3 if stage == 'discard' else 4
+        add(*pair, '@report-schedule-workflow', None, level, decision['scope'],
+            decision['id'], decision['gap'])
+        if previous:
+            assert STAGES.index(previous[0]) < level
+            related_refs[pair] = previous[3]
+
+
+    if served_reports:
+        # Destructive confirmation was measured through the preview's browser-local
+        # transport. It has independent scope from the database-backed cancel action.
+        fixture = served_reports['verification']['hosted']['scenarios']
+        assert len(fixture) == 6 and {(r['width'], r['theme']) for r in fixture} == expected
+        assert all(r['recipientRemovalAndRestore'] and r['dialogs']['removeRecipient']['primaryKeyboardReachable']
+                   and r['outgoingMutations'] == 0 for r in fixture)
+        removal = served_reports['additionalSourceRemovalFrames']
+        assert [f['id'] for f in removal][:2] == ['2908:5163', '2908:5137']
+        scope = report['exampleRemovalScope']
+        add('2908:5163', '2908:5137', '@report-schedule-workflow', None, 3,
+            scope['scope'], scope['id'], scope['gap'])
+
 # Audit potentially missed exact pair references, including reports of gaps. Never promote
 # a pair simply because its IDs co-occur, or substitute one appearance's ID for the other.
 referenced = set()
@@ -455,6 +514,8 @@ with (args.output / 'desktop-pair-coverage.md').open('w') as out:
                   'The complete last 80 × 9 px of painted text was identical before and after scrolling in each appearance, '
                   'with 2.5 px of clearance and zero painted pixels outside. This fixture measurement is recorded separately '
                   'from app workflow coverage. [Source observations](../checkpoints/2026-12-03/support-case-reopening.json)')
+    if report_path in docs:
+        paragraph('Reports includes a signed schedule-creation journey, recovery from a lost receipt and return to the selected schedule. The owner-private example also exercises the cancellation and confirmation paths for a recipient. A delivered report requires separate evidence. [Report dialogs, measurements and open controls](../checkpoints/2026-12-03/report-schedule-workflow.md)')
     paragraph('## Replay')
     digest = sha256(read('desktop-states.json').encode()).hexdigest()
     paragraph('From the repository root, run the script below at the revision containing this index. It reads the committed '

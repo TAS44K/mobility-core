@@ -1,14 +1,14 @@
 # Desktop pair evidence coverage
 
-Of the 665 unique light/dark pairs, 73 have frame-specific interaction evidence. 23 have a measured named journey through the regular app and disposable PostgreSQL at desktop, tablet and phone sizes in both appearances. A tested action can coexist with outstanding controls on the same screen. The overall completion percentage is unavailable. [All pairs and their evidence](desktop-pair-evidence.csv) · [Design inventory](../desktop-states.json)
+Of the 665 unique light/dark pairs, 85 have frame-specific interaction evidence. 31 have a measured named journey through the regular app and disposable PostgreSQL at desktop, tablet and phone sizes in both appearances. A tested action can coexist with outstanding controls on the same screen. The overall completion percentage is unavailable. [All pairs and their evidence](desktop-pair-evidence.csv) · [Design inventory](../desktop-states.json)
 
 | Evidence level | Pairs | Meaning |
 | --- | ---: | --- |
-| Source only | 559 | The inventory identifies both frames. Frame-specific application evidence is unavailable. |
-| Reported gap | 20 | A cited review records a specific unverified operation. |
+| Source only | 548 | The inventory identifies both frames. Frame-specific application evidence is unavailable. |
+| Reported gap | 19 | A cited review records a specific unverified operation. |
 | Layout only | 13 | Chromium measured workspace regions. The underlying actions require separate evidence. |
-| Partial interaction | 50 | A recorded action covers part of a frame, or the UI fixture and database test ran separately. |
-| Tested journey | 23 | The linked note traces the named user action across both appearances with a measured frame or dialog and a verified result in the regular app using disposable PostgreSQL. |
+| Partial interaction | 54 | A recorded action covers part of a frame, or the UI fixture and database test ran separately. |
+| Tested journey | 31 | The linked note traces the named user action across both appearances with a measured frame or dialog and a verified result in the regular app using disposable PostgreSQL. |
 
 ## Distribution
 
@@ -23,13 +23,13 @@ Of the 665 unique light/dark pairs, 73 have frame-specific interaction evidence.
 | 11 — Drivers | 67 | 0 | 1 | 2 | 0 | 70 |
 | 12 — Riders | 104 | 0 | 2 | 2 | 1 | 109 |
 | 13 — Support & Incidents | 89 | 18 | 0 | 6 | 20 | 133 |
-| 14 — Reports & Analytics | 99 | 1 | 1 | 0 | 0 | 101 |
+| 14 — Reports & Analytics | 88 | 0 | 1 | 4 | 8 | 101 |
 | 15 — Settings & Platform Controls | 9 | 0 | 0 | 1 | 0 | 10 |
 | 16 — Profile & Account | 11 | 0 | 1 | 0 | 0 | 12 |
 | 16A — People & Messages | 7 | 0 | 1 | 0 | 0 | 8 |
 | 17 — Audit Log & Roles | 8 | 1 | 1 | 0 | 0 | 10 |
 | 18 — Subscriptions, Payments & Credits | 4 | 0 | 1 | 6 | 0 | 11 |
-| All | 559 | 20 | 13 | 50 | 23 | 665 |
+| All | 548 | 19 | 13 | 54 | 31 | 665 |
 
 ## How to read a row
 
@@ -47,9 +47,11 @@ The reopening record identifies each observed viewport and appearance. Where new
 
 At 390 × 844 px the archived-form note’s layout box extended 3 px beyond the scroll body. The complete last 80 × 9 px of painted text was identical before and after scrolling in each appearance, with 2.5 px of clearance and zero painted pixels outside. This fixture measurement is recorded separately from app workflow coverage. [Source observations](../checkpoints/2026-12-03/support-case-reopening.json)
 
+Reports includes a signed schedule-creation journey, recovery from a lost receipt and return to the selected schedule. The owner-private example also exercises the cancellation and confirmation paths for a recipient. A delivered report requires separate evidence. [Report dialogs, measurements and open controls](../checkpoints/2026-12-03/report-schedule-workflow.md)
+
 ## Replay
 
-From the repository root, run the script below at the revision containing this index. It reads the committed evidence tree, checks the unique IDs and each cited pair, then writes the index to the chosen directory. The indexed desktop register has SHA-256 `8b79817375bad2e1c6928214fbd28fd017fb0e8e878d17b241dcf7684d737459`. [Index builder and reviewed mappings](build-pair-index.py)
+From the repository root, run the script below at the revision containing this index. It reads the committed evidence tree, checks the unique IDs and each cited pair, then writes the index to the chosen directory. The indexed desktop register has SHA-256 `1f044a0fa535406326a92fbcda1ff2872923d53616fa38bfdbf301c9b5fe53a5`. [Index builder and reviewed mappings](build-pair-index.py)
 
 ```sh
 python3 apps/ops/review/pair-inventory/build-pair-index.py --repo . --output /tmp/ops-pair-index

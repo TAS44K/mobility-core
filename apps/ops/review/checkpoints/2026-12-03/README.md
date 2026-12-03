@@ -59,3 +59,5 @@ The closing version 22 regressions cover two-account handoffs, four queue data s
 The reopening review covers both closed-case entry points, eight PostgreSQL scenarios, scoped signed desktop checks and local companion interactions. The updated product has completed 12 of 12 signed sessions on the final build. The owner-private example passed all six hosted sessions. [Open private review](https://trotxi-ops-visual-review.baccahmike.chatgpt.site/support-reopen/index.html) [Reopening evidence and open checks](support-case-reopening.md) · [Scenario records](support-case-reopening.json)
 
 The separate scheduled-report and Audit candidates have four isolated database scenarios. [Source controls and measured service outcomes](report-schedule-and-access.md)
+
+The signed Reports workflow covers creating an Accra schedule, recovering the same save and reopening the selected record. [Version 27 private Reports preview](https://trotxi-ops-visual-review.baccahmike.chatgpt.site/report-schedules/index.html) · [Regular, hosted and standalone evidence](report-schedule-workflow.md) · [Per-scenario measurements and source actions](report-schedule-workflow.json)
