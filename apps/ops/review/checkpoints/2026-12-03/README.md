@@ -31,3 +31,5 @@ The updated private candidate includes a thinner joined search field, smaller in
 The longer branch verification completed successfully, including the isolated Postgres work and Chromium route checks. [Completed workflow](https://github.com/TAS44K/mobility-core/actions/runs/47032662272)
 
 The assignment, external company monitoring and opening-screen checks have regular-app measurements and an interactive private example. [Fleet assignments, external access and startup](fleet-access-and-opening.md)
+
+The rider offer review covers keep, withdraw, reoffer and stale acceptance. The same checkpoint records the updated loading line. [Rider offer withdrawal and loading copy](rider-offer-and-loading.md)
