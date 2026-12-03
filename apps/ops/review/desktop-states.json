@@ -2308,17 +2308,35 @@
         {
           "name": "Support / Overlay / {theme} / escalation_reason",
           "dark": "2761:66706",
-          "light": "2761:66738"
+          "light": "2761:66738",
+          "interactionEvidence": {
+            "checkedOn": "2026-12-03",
+            "scenario": "OPS-SUPPORT-ESC-03",
+            "notes": "checkpoints/2026-12-03/support-escalation.md",
+            "measurements": "checkpoints/2026-12-03/support-measurements.json"
+          }
         },
         {
           "name": "Support / Overlay / {theme} / escalation_confirm",
           "dark": "2761:66770",
-          "light": "2761:66800"
+          "light": "2761:66800",
+          "interactionEvidence": {
+            "checkedOn": "2026-12-03",
+            "scenario": "OPS-SUPPORT-ESC-03",
+            "notes": "checkpoints/2026-12-03/support-escalation.md",
+            "measurements": "checkpoints/2026-12-03/support-measurements.json"
+          }
         },
         {
           "name": "Support / Overlay / {theme} / escalated",
           "dark": "2761:66830",
-          "light": "2761:66860"
+          "light": "2761:66860",
+          "interactionEvidence": {
+            "checkedOn": "2026-12-03",
+            "scenario": "OPS-SUPPORT-ESC-03",
+            "notes": "checkpoints/2026-12-03/support-escalation.md",
+            "measurements": "checkpoints/2026-12-03/support-measurements.json"
+          }
         },
         {
           "name": "Support / Overlay / {theme} / action_failed",

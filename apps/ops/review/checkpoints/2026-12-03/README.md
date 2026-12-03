@@ -33,3 +33,5 @@ The longer branch verification completed successfully, including the isolated Po
 The assignment, external company monitoring and opening-screen checks have regular-app measurements and an interactive private example. [Fleet assignments, external access and startup](fleet-access-and-opening.md)
 
 The rider offer review covers keep, withdraw, reoffer and stale acceptance. The same checkpoint records the updated loading line. [Rider offer withdrawal and loading copy](rider-offer-and-loading.md)
+
+The Support check follows a case from intake through supervisor acknowledgement and a retained timeline. [Supervisor escalation and retained case history](support-escalation.md)
