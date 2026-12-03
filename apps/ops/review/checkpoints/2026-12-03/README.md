@@ -35,3 +35,5 @@ The assignment, external company monitoring and opening-screen checks have regul
 The rider offer review covers keep, withdraw, reoffer and stale acceptance. The same checkpoint records the updated loading line. [Rider offer withdrawal and loading copy](rider-offer-and-loading.md)
 
 The Support check follows a case from intake through supervisor acknowledgement and a retained timeline. [Supervisor escalation and retained case history](support-escalation.md)
+
+The Dispatch example covers selecting a relief crew, rejecting changed availability, replaying a lost receipt and reopening the assigned trip. [Dispatch relief reassignment](dispatch-relief.md)

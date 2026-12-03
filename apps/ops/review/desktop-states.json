@@ -392,7 +392,13 @@
         {
           "name": "Handoff / {theme} / Confirm relief",
           "dark": "3716:2",
-          "light": "3716:25"
+          "light": "3716:25",
+          "interactionEvidence": {
+            "checkedOn": "2026-12-03",
+            "scenario": "OPS-DISPATCH-RELIEF-03",
+            "notes": "checkpoints/2026-12-03/dispatch-relief.md",
+            "measurements": "checkpoints/2026-12-03/relief-measurements.json"
+          }
         },
         {
           "name": "Handoff / {theme} / No replacement selected",

@@ -1,0 +1,339 @@
+[
+  {
+    "width": 1440,
+    "height": 1024,
+    "theme": "light",
+    "dialog": [
+      380,
+      243.5,
+      680,
+      537
+    ],
+    "instructionHiddenPixels": 0,
+    "fields": [
+      [
+        408,
+        352.5,
+        610,
+        75
+      ],
+      [
+        408,
+        441.5,
+        610,
+        75
+      ],
+      [
+        408,
+        530.5,
+        610,
+        96
+      ]
+    ],
+    "actions": [
+      [
+        408,
+        710.5,
+        208,
+        42
+      ],
+      [
+        628,
+        710.5,
+        404,
+        42
+      ]
+    ],
+    "viewportHorizontalOverflow": 0,
+    "dialogHorizontalOverflow": 0,
+    "fieldHorizontalOverflow": 0,
+    "fieldTextOverflow": 0,
+    "writeStatuses": [
+      409,
+      200
+    ],
+    "assignmentEvents": 1,
+    "reopenedSameTrip": true
+  },
+  {
+    "width": 1440,
+    "height": 1024,
+    "theme": "dark",
+    "dialog": [
+      380,
+      243.5,
+      680,
+      537
+    ],
+    "instructionHiddenPixels": 0,
+    "fields": [
+      [
+        408,
+        352.5,
+        610,
+        75
+      ],
+      [
+        408,
+        441.5,
+        610,
+        75
+      ],
+      [
+        408,
+        530.5,
+        610,
+        96
+      ]
+    ],
+    "actions": [
+      [
+        408,
+        710.5,
+        208,
+        42
+      ],
+      [
+        628,
+        710.5,
+        404,
+        42
+      ]
+    ],
+    "viewportHorizontalOverflow": 0,
+    "dialogHorizontalOverflow": 0,
+    "fieldHorizontalOverflow": 0,
+    "fieldTextOverflow": 0,
+    "writeStatuses": [
+      409,
+      200,
+      200
+    ],
+    "assignmentEvents": 1,
+    "reopenedSameTrip": true
+  },
+  {
+    "width": 834,
+    "height": 1194,
+    "theme": "light",
+    "dialog": [
+      77,
+      328.5,
+      680,
+      537
+    ],
+    "instructionHiddenPixels": 0,
+    "fields": [
+      [
+        105,
+        437.5,
+        610,
+        75
+      ],
+      [
+        105,
+        526.5,
+        610,
+        75
+      ],
+      [
+        105,
+        615.5,
+        610,
+        96
+      ]
+    ],
+    "actions": [
+      [
+        105,
+        793.5,
+        208,
+        44
+      ],
+      [
+        325,
+        793.5,
+        404,
+        44
+      ]
+    ],
+    "viewportHorizontalOverflow": 0,
+    "dialogHorizontalOverflow": 0,
+    "fieldHorizontalOverflow": 0,
+    "fieldTextOverflow": 0,
+    "writeStatuses": [
+      409,
+      200
+    ],
+    "assignmentEvents": 1,
+    "reopenedSameTrip": true
+  },
+  {
+    "width": 834,
+    "height": 1194,
+    "theme": "dark",
+    "dialog": [
+      77,
+      328.5,
+      680,
+      537
+    ],
+    "instructionHiddenPixels": 0,
+    "fields": [
+      [
+        105,
+        437.5,
+        610,
+        75
+      ],
+      [
+        105,
+        526.5,
+        610,
+        75
+      ],
+      [
+        105,
+        615.5,
+        610,
+        96
+      ]
+    ],
+    "actions": [
+      [
+        105,
+        793.5,
+        208,
+        44
+      ],
+      [
+        325,
+        793.5,
+        404,
+        44
+      ]
+    ],
+    "viewportHorizontalOverflow": 0,
+    "dialogHorizontalOverflow": 0,
+    "fieldHorizontalOverflow": 0,
+    "fieldTextOverflow": 0,
+    "writeStatuses": [
+      409,
+      200
+    ],
+    "assignmentEvents": 1,
+    "reopenedSameTrip": true
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "theme": "light",
+    "dialog": [
+      16,
+      122,
+      358,
+      600
+    ],
+    "instructionHiddenPixels": 0,
+    "fields": [
+      [
+        36,
+        239,
+        318,
+        75
+      ],
+      [
+        36,
+        328,
+        318,
+        75
+      ],
+      [
+        36,
+        417,
+        318,
+        117
+      ]
+    ],
+    "actions": [
+      [
+        36,
+        658,
+        122.4,
+        44
+      ],
+      [
+        170.4,
+        658,
+        183.6,
+        44
+      ]
+    ],
+    "viewportHorizontalOverflow": 0,
+    "dialogHorizontalOverflow": 0,
+    "fieldHorizontalOverflow": 0,
+    "fieldTextOverflow": 0,
+    "writeStatuses": [
+      409,
+      200
+    ],
+    "assignmentEvents": 1,
+    "reopenedSameTrip": true
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "theme": "dark",
+    "dialog": [
+      16,
+      122,
+      358,
+      600
+    ],
+    "instructionHiddenPixels": 0,
+    "fields": [
+      [
+        36,
+        239,
+        318,
+        75
+      ],
+      [
+        36,
+        328,
+        318,
+        75
+      ],
+      [
+        36,
+        417,
+        318,
+        117
+      ]
+    ],
+    "actions": [
+      [
+        36,
+        658,
+        122.4,
+        44
+      ],
+      [
+        170.4,
+        658,
+        183.6,
+        44
+      ]
+    ],
+    "viewportHorizontalOverflow": 0,
+    "dialogHorizontalOverflow": 0,
+    "fieldHorizontalOverflow": 0,
+    "fieldTextOverflow": 0,
+    "writeStatuses": [
+      409,
+      200
+    ],
+    "assignmentEvents": 1,
+    "reopenedSameTrip": true
+  }
+]
