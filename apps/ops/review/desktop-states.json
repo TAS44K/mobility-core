@@ -3534,6 +3534,14 @@
           "name": "Subscriptions, Payments & Credits — Web / {theme} / Payments & Transaction Ledger",
           "dark": "3462:807",
           "light": "3462:1496",
+          "providerComparisonEvidence": {
+            "checkedOn": "2026-12-03",
+            "scenarios": [
+              "OPS-FIN-LEDGER-02"
+            ],
+            "notes": "checkpoints/2026-12-03/provider-comparison.md",
+            "measurements": "checkpoints/2026-12-03/provider-comparison-measurements.json"
+          },
           "interactionEvidence": {
             "checkedOn": "2026-12-03",
             "scenario": "OPS-FIN-NAV-01",
@@ -3551,6 +3559,17 @@
           "name": "Subscriptions, Payments & Credits — Web / {theme} / Reconciliation Work Queue",
           "dark": "3462:3500",
           "light": "3462:4168",
+          "providerComparisonEvidence": {
+            "checkedOn": "2026-12-03",
+            "scenarios": [
+              "OPS-FIN-COMPARE-01",
+              "OPS-FIN-COMPARE-02",
+              "OPS-FIN-COMPARE-03",
+              "OPS-FIN-COMPARE-04"
+            ],
+            "notes": "checkpoints/2026-12-03/provider-comparison.md",
+            "measurements": "checkpoints/2026-12-03/provider-comparison-measurements.json"
+          },
           "interactionEvidence": {
             "checkedOn": "2026-12-03",
             "scenario": "OPS-FIN-RECON-01",
@@ -3567,7 +3586,15 @@
         {
           "name": "18 / record / {theme}",
           "dark": "3468:265333",
-          "light": "3468:265342"
+          "light": "3468:265342",
+          "providerComparisonEvidence": {
+            "checkedOn": "2026-12-03",
+            "scenarios": [
+              "OPS-FIN-COMPARE-04"
+            ],
+            "notes": "checkpoints/2026-12-03/provider-comparison.md",
+            "measurements": "checkpoints/2026-12-03/provider-comparison-measurements.json"
+          }
         },
         {
           "name": "18 / adjustment / {theme}",
@@ -3577,12 +3604,28 @@
         {
           "name": "18 / confirm / {theme}",
           "dark": "3468:265361",
-          "light": "3468:265366"
+          "light": "3468:265366",
+          "providerComparisonEvidence": {
+            "checkedOn": "2026-12-03",
+            "scenarios": [
+              "OPS-FIN-COMPARE-02"
+            ],
+            "notes": "checkpoints/2026-12-03/provider-comparison.md",
+            "measurements": "checkpoints/2026-12-03/provider-comparison-measurements.json"
+          }
         },
         {
           "name": "18 / feedback / {theme}",
           "dark": "3468:265371",
-          "light": "3468:265376"
+          "light": "3468:265376",
+          "providerComparisonEvidence": {
+            "checkedOn": "2026-12-03",
+            "scenarios": [
+              "OPS-FIN-COMPARE-02"
+            ],
+            "notes": "checkpoints/2026-12-03/provider-comparison.md",
+            "measurements": "checkpoints/2026-12-03/provider-comparison-measurements.json"
+          }
         },
         {
           "name": "18 / notifications / {theme}",
