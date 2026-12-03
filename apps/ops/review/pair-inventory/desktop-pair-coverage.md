@@ -1,0 +1,50 @@
+# Desktop pair evidence coverage
+
+Of the 665 unique light/dark pairs, 62 have frame-specific interaction evidence. 16 have a measured named journey through the regular app and disposable PostgreSQL at desktop, tablet and phone sizes in both appearances. A tested action can coexist with outstanding controls on the same screen. The overall completion percentage is unavailable. [All pairs and their evidence](desktop-pair-evidence.csv) · [Design inventory](../desktop-states.json)
+
+| Evidence level | Pairs | Meaning |
+| --- | ---: | --- |
+| Source only | 588 | The inventory identifies both frames. Frame-specific application evidence is unavailable. |
+| Reported gap | 2 | A cited review records a specific unverified operation. |
+| Layout only | 13 | Chromium measured workspace regions. The underlying actions require separate evidence. |
+| Partial interaction | 46 | A recorded action covers part of a frame, or the UI fixture and database test ran separately. |
+| Tested journey | 16 | The linked note traces the named user action across both appearances with a measured frame or dialog and a verified result in the regular app using disposable PostgreSQL. |
+
+## Distribution
+
+| Workspace | Source only | Reported gap | Layout only | Partial interaction | Tested journey | Total |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 05 — Authentication & Access | 18 | 0 | 1 | 0 | 0 | 19 |
+| 06 — Home / Live Operations | 15 | 0 | 0 | 1 | 0 | 16 |
+| 07 — Dispatch & Trips | 3 | 0 | 1 | 4 | 0 | 8 |
+| 08 — Trip Detail & Assignment | 42 | 0 | 1 | 0 | 1 | 44 |
+| 09 — Routes & Stops | 18 | 0 | 1 | 25 | 1 | 45 |
+| 10 — Fleets & Vehicles | 65 | 0 | 1 | 3 | 0 | 69 |
+| 11 — Drivers | 67 | 0 | 1 | 2 | 0 | 70 |
+| 12 — Riders | 104 | 0 | 2 | 2 | 1 | 109 |
+| 13 — Support & Incidents | 118 | 0 | 0 | 2 | 13 | 133 |
+| 14 — Reports & Analytics | 99 | 1 | 1 | 0 | 0 | 101 |
+| 15 — Settings & Platform Controls | 9 | 0 | 0 | 1 | 0 | 10 |
+| 16 — Profile & Account | 11 | 0 | 1 | 0 | 0 | 12 |
+| 16A — People & Messages | 7 | 0 | 1 | 0 | 0 | 8 |
+| 17 — Audit Log & Roles | 8 | 1 | 1 | 0 | 0 | 10 |
+| 18 — Subscriptions, Payments & Credits | 4 | 0 | 1 | 6 | 0 | 11 |
+| All | 588 | 2 | 13 | 46 | 16 | 665 |
+
+## How to read a row
+
+The CSV keeps the same workspace order and names as the source inventory. A pair is identified by both source IDs. The two design links open the exact Figma frames. The evidence link is relative to this directory and points to the applicable passage of the review note. The note links to measurements, captures or tests. Some earlier notes identify the test by filename alone. The test-ID column is empty in those rows. A blank outstanding field means the cited assessment has no additional recorded gap for that row.
+
+A successful layout check, one source ID, a Figma navigation link or a provider-wide test count cannot establish a paired workflow result. The index counts each pair once at its strongest evidenced level. An entire screen can be signed off only after verifying all applicable controls, appearances, data states and their consequences. The aggregate here counts scoped evidence. It cannot establish how many complete-product workflows are ready for a pull request.
+
+The fleet-company presentation destination `3512:156674` / `3512:156376` and the dedicated cancellation overlays `4073:4353` / `4073:4345` have separate evidence outside the frozen list. The external operator portal had no dedicated companion reference. [Finance dialogs](../checkpoints/2026-12-03/finance-plan-records.md) · [Fleet references](../route-operator-contact.md)
+
+The Settings search uses dark detail `770:660` within the dark overview `770:564`. Its light overview is `825:573`. The search evidence covers this control. [Settings search](../checkpoints/2026-12-03/search-and-fleet.md)
+
+## Replay
+
+From the repository root, run the script below at the revision containing this index. It reads the committed evidence tree, checks the unique IDs and each cited pair, then writes the index to the chosen directory. The indexed desktop register has SHA-256 `370c5ebf58a5da929a6d1b4d32bc9a42ab681fb3efa15f19c71a4c6f38370543`. [Index builder and reviewed mappings](build-pair-index.py)
+
+```sh
+python3 apps/ops/review/pair-inventory/build-pair-index.py --repo . --output /tmp/ops-pair-index
+```

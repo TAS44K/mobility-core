@@ -1,0 +1,255 @@
+"""Index recorded evidence against an immutable design-target snapshot. Requires Python 3 and Git."""
+import argparse
+import csv
+import json
+import re
+import subprocess
+from collections import Counter, defaultdict
+from hashlib import sha256
+from pathlib import Path
+
+BASE = 'apps/ops/review/'
+CHECKPOINT = 'checkpoints/2026-12-03/'
+STAGES = ['source only', 'reported gap', 'layout only', 'partial interaction', 'tested journey']
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--repo', default='.')
+sources = parser.add_mutually_exclusive_group()
+sources.add_argument('--tree', default='HEAD', help='Evidence tree or commit in the checkout.')
+sources.add_argument('--review-dir', type=Path, help='Read an assembled apps/ops/review tree.')
+parser.add_argument('--output', type=Path, default=Path('.'))
+args = parser.parse_args()
+
+
+def git(*parts):
+    return subprocess.check_output(['git', '-C', args.repo, *parts], text=True)
+
+
+def read(path):
+    if args.review_dir:
+        return (args.review_dir / path).read_text()
+    return git('show', f'{args.tree}:{BASE}{path}')
+
+
+def node_ids(text):
+    plain = set(re.findall(r'(?<![\d:])\d+:\d+(?![\d:])', text))
+    linked = set(re.findall(r'node-id=(\d+)-(\d+)', text))
+    return plain | {f'{a}:{b}' for a, b in linked}
+
+
+register = json.loads(read('desktop-states.json'))
+workspaces = register['workspaces']
+figma_base = f"https://www.figma.com/design/{register['fileKey']}/?node-id="
+rows = {(s['light'], s['dark']): s for w in workspaces for s in w['states']}
+assert len(rows) == sum(len(w['states']) for w in workspaces) == 665
+assert len({node for pair in rows for node in pair}) == 1330
+if args.review_dir:
+    paths = [p.relative_to(args.review_dir).as_posix() for p in args.review_dir.rglob('*.md')]
+else:
+    paths = [p[len(BASE):] for p in git('ls-tree', '-r', '--name-only', args.tree, '--', BASE).splitlines()]
+docs = {p: read(p).splitlines() for p in paths if p.endswith('.md') and not p.startswith('pair-inventory/')}
+# References alone never determine status. Each line below is a human-reviewed decision
+# about a particular source pair. Validate the actual pair in the cited note before promotion.
+records = {}
+
+
+def add(light, dark, doc, line, stage, scope, scenario_ids='', gap=''):
+    pair = (light, dark)
+    assert pair in rows and pair not in records, pair
+    path = CHECKPOINT + doc[1:] + '.md' if doc.startswith('@') else doc + '.md'
+    lines = docs[path]
+    if line is None or line > len(lines) or not {light, dark} <= node_ids(lines[line - 1]):
+        matches = [n for n, text in enumerate(lines, 1) if {light, dark} <= node_ids(text)]
+        if len(matches) != 1:
+            raise ValueError(f'Expected one matching citation for {pair} in {path}: {matches}')
+        line = matches[0]
+    records[pair] = (STAGES[stage], scenario_ids, scope, f'{path}#L{line}', gap)
+
+
+def group(doc, stage, scope, entries, scenario_ids='', gap=''):
+    for line, light, dark in entries:
+        add(light, dark, doc, line, stage, scope, scenario_ids, gap)
+
+
+# Layout acceptance does not check an interaction on that frame. Use the table's actual
+# light and dark IDs; search-and-fleet.md uses a different dark Settings reference.
+for line in range(31, 47):
+    cells = docs['README.md'][line-1].split('|')
+    pair = (cells[2].strip(), cells[3].strip())
+    if pair[0] not in ['599:608', '822:567'] and not (
+        pair[0] == '825:573' and set(pair) <= node_ids(' '.join(docs[CHECKPOINT+'search-and-fleet.md']))
+    ):
+        add(*pair, 'README', line, 2, cells[4].strip(), gap='Check frame actions and their destinations.')
+
+if ('825:573', '770:564') not in records:
+    add('825:573', '770:564', '@search-and-fleet', 8,3, 'Search Settings from the synchronized category field. Dark detail 770:660 belongs to the overview.', 'OPS-SEARCH-02')
+add('599:608', '593:480', '@search-and-fleet', 7,3, 'Home search, synchronized typing, occupancy artwork and measured controls.', 'OPS-SEARCH-01, OPS-SEARCH-03, OPS-HOME-SEATS-01')
+add('822:567', '766:540', '@support-queue-recovery', 18,3, 'Return to the case queue from search and retry.', '', 'Route sorting, queue metrics and other queue actions remain open.')
+add('2225:5748', '2225:5164', '@search-and-fleet', 9,3, 'Search by operator, distinguish company records and open the selected fleet.', 'OPS-SEARCH-03')
+add('2226:5865', '2226:5286', '@README', 11,3, 'Save and reopen the selected fleet company.', 'OPS-PARTNER-02, OPS-PARTNER-03')
+add('2227:32659', '2227:32039', '@search-and-fleet', 11,3, 'Saved company, conflicts, failed refresh and interrupted receipt.', 'OPS-PARTNER-03, OPS-PARTNER-04')
+add('2367:10466', '2367:9981', 'README', 70,3, 'Coverage map counts, layer toggle and return.', '', 'Route traces, status legend and marker detail remain open.')
+add('2367:11432', '2367:10947', 'fleet-operator-search', 5,3, 'Company-name search, empty readout, clear and recover the populated roster.', 'DRV-60')
+group('README', 3, 'Open and exercise the selected directory inspector tab.',[
+ (81, '2128:10851', '2128:10222'),(82, '2128:12020', '2128:11391'),
+ (96, '2128:13189', '2128:12560'),(97, '2128:14358', '2128:13729')])
+add('2005:737', '2005:210', 'README', 107,3, 'Open stops, filter occurrences, scroll, clear, retry and return.')
+group('README', 3, 'Edit or validate the ordered stop occurrences in a private route draft.',[
+ (126, '3663:257492', '3663:257463'),(127, '3663:257550', '3663:257521'),(128, '3663:257608', '3663:257579'),
+ (134, '2128:8727', '2128:8313'),(152, '3663:257898', '3663:257869')])
+add('2128:7810', '2128:7304', 'README', 144,3, 'Removal is announced.', '', 'Subsequent route-builder canvas and validation panel still need comparison.')
+group('README', 3, 'Effective-date publication, isolated submission, receipt and navigation.',[
+ (164, '2009:857', '2009:416'),(165, '2009:1733', '2009:1297')])
+group('README', 3, 'Exercise the selected step of stop-template download and CSV replacement.',[
+ (179, '3663:257840', '3663:257811'),(180, '3663:257666', '3663:257637'),
+ (181, '3663:257724', '3663:257695'),(182, '3663:257782', '3663:257753')])
+group('route-draft-setup', 3, 'Create or copy a draft, handle cancellation, review isolated retry.',[
+ (7, '3663:257376', '3663:257347'),(8, '3663:257434', '3663:257405')], 'CAT-17')
+add('3651:257370', '3651:257277', 'editable-route-draft', 3,3, 'Save, reload and resume the stored draft and camera.', 'CAT-18')
+group('route-version-return', 3, 'Cancel or save a revision, recover the receipt and return to the same editor.',[
+ (7, '3651:257401', '3651:257308'),(8, '3651:257432', '3651:257339')], 'CAT-15, CAT-18')
+add('3654:61', '3654:8', 'route-map-layers', 3,3, 'Stop markers, vehicle markers and place labels, dismissal and restore.')
+add('3656:34', '3656:2', 'route-operator-contact', 11,3, 'Recorded company identity, contacts, retry, profile and return.', 'OPS-PARTNER-01')
+add('2006:784', '2006:267', '@fleet-access-and-opening', 12,4, 'Search and select the company and vehicle, check service window, cancel or save, reload the persisted route assignment.', 'OPS-ROUTE-PARTNER-ASSIGN')
+add('2002:511', '2002:151', '@fleet-access-and-opening', 12,3, 'Launch Assign Partner and return to the selected route console.', 'OPS-ROUTE-PARTNER-ASSIGN')
+add('1874:24261', '1874:23633', '@dispatch-interval-results', 17,3, 'Overlapping driver and vehicle runs, adjacent intervals, unresolved times and retry.', 'OPS-DISPATCH-CONFLICT-01, OPS-DISPATCH-CONFLICT-02', 'Other conflict types, full map and resolved board remain open.')
+add('1893:1298', '1893:670', '@dispatch-interval-results', 17,3, 'Manual crew selection, clear, eligibility, confirmation and retained assignment.', 'OPS-DISPATCH-CONFLICT-03', 'Full map and selected-trip composition remain open.')
+group('@dispatch-relief', 3, 'Reach the relief suggestion and assignment receipt with actual crew and recorded availability.',[
+ (15, '1275:2755', '1275:1865'),(15, '1315:705', '1315:94')], 'OPS-DISPATCH-RELIEF-03', 'Full map compositions and reliable ETA remain open.')
+add('3716:25', '3716:2', '@dispatch-relief', 15,4, 'Cancel or confirm relief, revalidate availability, recover the receipt and reopen the same trip.', 'OPS-DISPATCH-RELIEF-03')
+add('2537:50515', '2537:49811', '@rider-offer-and-loading', 10,3, 'Selected service offer leads to the withdrawal decision.', 'OPS-RIDER-OFFER-03')
+add('2634:65458', '2634:63719', '@rider-offer-and-loading', 10,4, 'Keep or withdraw the selected offer, retain the application and reload.', 'OPS-RIDER-OFFER-03')
+add('2634:68934', '2634:67195', '@rider-offer-and-loading', 10,3, 'Withdrawn offer is retained in history on reload, application eligible for reoffer.', 'OPS-RIDER-OFFER-03')
+group('@support-escalation', 4, 'Record a named supervisor escalation, confirm, return, acknowledge and reload the case history.',[
+ (13, '2761:66738', '2761:66706'),(14, '2761:66800', '2761:66770'),(15, '2761:66860', '2761:66830')], 'OPS-SUPPORT-ESC-03')
+for line, light, dark, sid, action in [
+ (9, '2777:11752', '2777:11044', '01', 'A deliberate read delay keeps the count unavailable until both sources return.'),
+ (10, '2777:10339', '2777:9631', '02', 'Confirmed zero, real New case intake, reload the created case.'),
+ (11, '2777:8926', '2777:8218', '03', 'Zero matches with one open case, clear the search, reset filters and return.'),
+ (12, '2777:13165', '2777:12457', '04', 'Partial read failure preserves known cases, retry the failed source and recover.')]:
+    add(light,dark,'@support-queue-recovery',line,4,action,'OPS-SUPPORT-QUEUE-'+sid,
+        'Broader Support filtering, first-response and awaiting-reply metrics remain open.')
+handoff_path = CHECKPOINT + 'support-owner-handoff.md'
+if handoff_path in docs:
+    # A draft note or a single desktop capture is insufficient to promote the new journey.
+    handoff_record = json.loads(read(CHECKPOINT + 'support-owner-handoff.json'))
+    observed = handoff_record['regularApp']
+    required_matrix = {(width, theme) for width in (390, 834, 1440) for theme in ('light', 'dark')}
+    accepted_matrix = {(r['width'], r['theme']) for r in observed
+                       if set(r.get('states', {})) >= {'accepted', 'declined'}}
+    if accepted_matrix != required_matrix:
+        raise ValueError('Missing verified regular-app acceptance or decline sessions.')
+    note = '@support-owner-handoff'
+    add('1304:20139', '1304:110',note,9,3, 'Ownership launcher and retained responsibility. Inactive owner reclaim was covered by a database regression.', 'OPS-SUPPORT-HANDOFF-01, OPS-SUPPORT-HANDOFF-04', 'Broader ownership-board controls and composition remain open.')
+    for line, light, dark, test, scope in [
+        (10, '2761:2080', '2761:2048', '01', 'Select an active recipient, enter the reason, cancel or review.'),
+        (11, '2761:2142', '2761:2112', '01', 'Confirm the chosen recipient and reason, then request acceptance.'),
+        (12, '2761:2201', '2761:2172', '01', 'Inspect pending handoff while the current owner remains responsible.'),
+        (13, '2761:2259', '2761:2230', '01', 'Recipient accepts, both accounts see retained ownership and history after reload.'),
+        (14, '2761:2317', '2761:2288', '02', 'Recipient declines with a reason, the current owner remains responsible and can request again.'),
+        (15, '2761:66919', '2761:66890', '03', 'Recover an unconfirmed request without losing recipient or reason; retry has one recorded effect.')]:
+        dialog = {'2761:2080': 'assign', '2761:2142': 'review', '2761:2201': 'pending',
+                  '2761:2259': 'accepted', '2761:2317': 'declined', '2761:66919': 'failure'}[light]
+        matrix = {(r['width'], r['theme']) for r in observed if dialog in r['dialog']}
+        gap = '' if matrix == required_matrix else 'Published measurements omit some viewport or appearance combinations for this dialog.'
+        add(light, dark, note, line,4 if matrix == required_matrix else 3, scope,'OPS-SUPPORT-HANDOFF-'+test, gap)
+else:
+    group('@support-queue-recovery', 1, 'Handoff starts from the ownership workspace.',[
+     (28, '1304:20139', '1304:110'),(28, '2761:2080', '2761:2048')],
+     gap='Acceptance-based transfer and retained responsibility are open at this checkpoint.')
+add('2915:11705', '2915:10442', 'README', 61,1, 'Scheduled report delivery.', '', 'Save, run, deliver and audit in an isolated environment.')
+add('3413:1619', '3413:788', 'README', 62,1, 'Privileged-access review.', '', 'Verify the privileged decision, enforcement and audit under isolated roles.')
+add('3490:4520', '3490:3853', '@finance-plan-records', 23,3, 'Current-month recorded endings, search, correctly owned purchase and return.', 'OPS-FIN-PLAN-02', 'Paid-plan cancellation cause and cohort unavailable. Exact visual parity is open.')
+add('3462:4168', '3462:3500', '@provider-comparison', 23,3, 'Page through reconciliation, comparisons, retry and saved Match/Flag decision.', 'OPS-FIN-RECON-01, OPS-FIN-RECON-02, OPS-FIN-COMPARE-01, OPS-FIN-COMPARE-02, OPS-FIN-COMPARE-03, OPS-FIN-COMPARE-04', 'Employer remittance and bank payout remain open.')
+add('3462:1496', '3462:807', '@provider-comparison', 23,3, 'Payment KPI navigation and Settled, Pending and Refunded ledger filters.', 'OPS-FIN-NAV-01, OPS-FIN-LEDGER-02')
+group('@provider-comparison', 3, 'Decision or feedback for a selected provider comparison.',[
+ (23, '3468:265366', '3468:265361'),(23, '3468:265376', '3468:265371')], 'OPS-FIN-COMPARE-02')
+add('3468:265342', '3468:265333', '@provider-comparison', 23,3, 'Open and reload the verified purchase and its comparison.', 'OPS-FIN-COMPARE-04')
+
+# Audit potentially missed exact pair references, including reports of gaps. Never promote
+# a pair simply because its IDs co-occur, or substitute one appearance's ID for the other.
+referenced = set()
+for lines in docs.values():
+    for line in lines:
+        ids = node_ids(line)
+        if len(ids) >= 2:
+            referenced.update(pair for pair in rows if set(pair) <= ids)
+assert referenced <= records.keys(), ('Classify new paired citations', referenced - records.keys())
+
+args.output.mkdir(parents=True, exist_ok=True)
+columns = ['workspace', 'pair_name', 'light', 'dark', 'evidence_level', 'test_ids',
+           'checked_scope', 'evidence_link', 'outstanding', 'light_design', 'dark_design']
+default = (STAGES[0], '', '', '', 'Frame-specific interaction evidence unavailable.')
+groups = defaultdict(Counter)
+with (args.output / 'desktop-pair-evidence.csv').open('w', newline='') as stream:
+    writer = csv.writer(stream, lineterminator='\n')
+    writer.writerow(columns)
+    for w in workspaces:
+        for s in w['states']:
+            pair = (s['light'], s['dark'])
+            stage, ids, scope, ref, gap = records.get(pair, default)
+            href = '../' + ref if ref else ''
+            designs = [figma_base + node.replace(':', '-') for node in pair]
+            writer.writerow([w['workspace'], s['name'], *pair, stage, ids, scope, href, gap, *designs])
+            groups[w['workspace']][stage] += 1
+
+print('Inventory SHA-256:', sha256(read('desktop-states.json').encode()).hexdigest())
+print('Workspace | ' + ' | '.join(STAGES) + ' | total')
+for name, counts in groups.items():
+    print(' | '.join([name, *(str(counts[k]) for k in STAGES), str(sum(counts.values()))]))
+total = sum(groups.values(), Counter())
+print(' | '.join(['All', *(str(total[k]) for k in STAGES), str(sum(total.values()))]))
+
+with (args.output / 'desktop-pair-coverage.md').open('w') as out:
+    def paragraph(sentence):
+        out.write(sentence + '\n\n')
+
+    paragraph('# Desktop pair evidence coverage')
+    paragraph(f"Of the {len(rows)} unique light/dark pairs, {total['partial interaction'] + total['tested journey']} "
+              f"have frame-specific interaction evidence. {total['tested journey']} have a measured named journey "
+              "through the regular app and disposable PostgreSQL at desktop, tablet and phone sizes in both appearances. "
+              "A tested action can coexist with outstanding controls on the same screen. The overall completion "
+              "percentage is unavailable. [All pairs and their evidence](desktop-pair-evidence.csv) · "
+              "[Design inventory](../desktop-states.json)")
+    descriptions = [
+        ('Source only', 'The inventory identifies both frames. Frame-specific application evidence is unavailable.'),
+        ('Reported gap', 'A cited review records a specific unverified operation.'),
+        ('Layout only', 'Chromium measured workspace regions. The underlying actions require separate evidence.'),
+        ('Partial interaction', 'A recorded action covers part of a frame, or the UI fixture and database test ran separately.'),
+        ('Tested journey', 'The linked note traces the named user action across both appearances with a measured frame or dialog and a verified result in the regular app using disposable PostgreSQL.'),
+    ]
+    out.write('| Evidence level | Pairs | Meaning |\n| --- | ---: | --- |\n')
+    for name, meaning in descriptions:
+        out.write(f'| {name} | {total[name.lower()]} | {meaning} |\n')
+    out.write('\n')
+    paragraph('## Distribution')
+    out.write('| Workspace | Source only | Reported gap | Layout only | Partial interaction | Tested journey | Total |\n'
+              '| --- | ---: | ---: | ---: | ---: | ---: | ---: |\n')
+    for name, counts in [*groups.items(), ('All', total)]:
+        out.write('| ' + ' | '.join([name, *(str(counts[k]) for k in STAGES), str(sum(counts.values()))]) + ' |\n')
+    out.write('\n')
+    paragraph('## How to read a row')
+    paragraph('The CSV keeps the same workspace order and names as the source inventory. A pair is identified by both source IDs. '
+              'The two design links open the exact Figma frames. The evidence link is relative to this directory and points to the applicable passage of the review note. '
+              'The note links to measurements, captures or tests. Some earlier notes identify the test by filename alone. '
+              'The test-ID column is empty in those rows. A blank outstanding field means the cited assessment has no additional recorded gap for that row.')
+    paragraph('A successful layout check, one source ID, a Figma navigation link or a provider-wide test count cannot establish a paired workflow result. '
+              'The index counts each pair once at its strongest evidenced level. An entire screen can be signed off only after verifying all applicable controls, appearances, data states and their consequences. '
+              'The aggregate here counts scoped evidence. It cannot establish how many complete-product workflows are ready for a pull request.')
+    paragraph('The fleet-company presentation destination `3512:156674` / `3512:156376` and the dedicated cancellation overlays '
+              '`4073:4353` / `4073:4345` have separate evidence outside the frozen list. The external operator portal had no dedicated companion reference. '
+              '[Finance dialogs](../checkpoints/2026-12-03/finance-plan-records.md) · [Fleet references](../route-operator-contact.md)')
+    if records[('825:573', '770:564')][0] == 'partial interaction':
+        paragraph('The Settings search uses dark detail `770:660` within the dark overview `770:564`. '
+                  'Its light overview is `825:573`. The search evidence covers this control. '
+                  '[Settings search](../checkpoints/2026-12-03/search-and-fleet.md)')
+    else:
+        paragraph('The Settings search note cites dark `770:660`. This snapshot pairs light `825:573` with overview `770:564`. '
+                  'Search behavior has independent evidence. This snapshot credits only layout to that exact pair. '
+                  '[Settings search](../checkpoints/2026-12-03/search-and-fleet.md)')
+    paragraph('## Replay')
+    digest = sha256(read('desktop-states.json').encode()).hexdigest()
+    paragraph('From the repository root, run the script below at the revision containing this index. It reads the committed '
+              'evidence tree, checks the unique IDs and each cited pair, then writes the index to the chosen directory. '
+              f'The indexed desktop register has SHA-256 `{digest}`. '
+              '[Index builder and reviewed mappings](build-pair-index.py)')
+    out.write('```sh\npython3 apps/ops/review/pair-inventory/build-pair-index.py --repo . --output /tmp/ops-pair-index\n```\n')

@@ -49,3 +49,5 @@ The Dispatch conflict review measured a missed 25-minute overlap and verified bo
 The private Dispatch candidate resolves overlapping driver and vehicle assignments through a checked crew change and a retained trip receipt. [Dispatch interval results and device evidence](dispatch-interval-results.md)
 
 Support queue recovery covers loading, confirmed empty, unmatched search, unavailable data, retry and retained case creation. [Support queue interactions, measurements and scope](support-queue-recovery.md)
+
+Two-account case-owner handoff and the complete 665-pair evidence index are available. [Handoff interactions and measurements](support-owner-handoff.md) · [Desktop pair coverage](../../pair-inventory/desktop-pair-coverage.md) · [Private workflow previews](https://trotxi-ops-visual-review.baccahmike.chatgpt.site/review/index.html)

@@ -2124,6 +2124,84 @@
     {
       "workspace": "13 — Support & Incidents",
       "page": "4:15",
+      "handoffEvidence": {
+        "scenarios": [
+          {
+            "name": "ownership",
+            "light": "1304:20139",
+            "dark": "1304:110",
+            "presentationLight": "3512:427845",
+            "presentationDark": "3512:427272",
+            "scenarios": [
+              "OPS-SUPPORT-HANDOFF-01",
+              "OPS-SUPPORT-HANDOFF-04"
+            ]
+          },
+          {
+            "name": "assign",
+            "light": "2761:2080",
+            "dark": "2761:2048",
+            "presentationLight": "3512:484462",
+            "presentationDark": "3512:484438",
+            "scenarios": [
+              "OPS-SUPPORT-HANDOFF-01"
+            ]
+          },
+          {
+            "name": "review",
+            "light": "2761:2142",
+            "dark": "2761:2112",
+            "presentationLight": "3512:484508",
+            "presentationDark": "3512:484486",
+            "scenarios": [
+              "OPS-SUPPORT-HANDOFF-01"
+            ]
+          },
+          {
+            "name": "pending",
+            "light": "2761:2201",
+            "dark": "2761:2172",
+            "presentationLight": "3512:484551",
+            "presentationDark": "3512:484530",
+            "scenarios": [
+              "OPS-SUPPORT-HANDOFF-01"
+            ]
+          },
+          {
+            "name": "accepted",
+            "light": "2761:2259",
+            "dark": "2761:2230",
+            "presentationLight": "3512:484593",
+            "presentationDark": "3512:484572",
+            "scenarios": [
+              "OPS-SUPPORT-HANDOFF-01"
+            ]
+          },
+          {
+            "name": "declined",
+            "light": "2761:2317",
+            "dark": "2761:2288",
+            "presentationLight": "3512:484635",
+            "presentationDark": "3512:484614",
+            "scenarios": [
+              "OPS-SUPPORT-HANDOFF-02"
+            ]
+          },
+          {
+            "name": "failure",
+            "light": "2761:66919",
+            "dark": "2761:66890",
+            "presentationLight": "3512:484813",
+            "presentationDark": "3512:484792",
+            "scenarios": [
+              "OPS-SUPPORT-HANDOFF-03"
+            ]
+          }
+        ],
+        "notes": "checkpoints/2026-12-03/support-owner-handoff.md",
+        "measurements": "checkpoints/2026-12-03/support-owner-handoff.json",
+        "scope": "Internal staff handoff, rejection of a rider account, recovery and retained decision history. The wider Support board and case-linked calls remain open."
+      },
       "queueStateEvidence": {
         "scenarios": [
           {
@@ -2161,7 +2239,7 @@
         ],
         "notes": "checkpoints/2026-12-03/support-queue-recovery.md",
         "measurements": "checkpoints/2026-12-03/support-queue-recovery.json",
-        "scope": "Four queue data states, their recovery actions and intake handoff. Route filtering, sort, callback, accepted ownership transfer and broader parity remain open."
+        "scope": "Four queue data states, their recovery actions and intake handoff. The handoffEvidence record covers acceptance and retained ownership. Route filtering, sorting, calls and broader parity remain open."
       },
       "states": [
         {
