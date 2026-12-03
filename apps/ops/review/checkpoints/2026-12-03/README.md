@@ -39,3 +39,5 @@ The Support check follows a case from intake through supervisor acknowledgement 
 The Dispatch example covers selecting a relief crew, rejecting changed availability, replaying a lost receipt and reopening the assigned trip. [Dispatch relief reassignment](dispatch-relief.md)
 
 The Finance checkpoint records the active-plan count correction, payment ownership on reload, monthly membership endings and the dedicated Cancelled Plans dialogs in the design and presentation. [Finance plan records, measurements and private preview](finance-plan-records.md)
+
+The 201-review reconciliation fixture covers paged records, the selected purchase, idempotent decisions after a lost receipt and phone table fit. [Reconciliation queue and ledger navigation](finance-reconciliation.md)
