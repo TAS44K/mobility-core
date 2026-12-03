@@ -43,3 +43,5 @@ The Finance checkpoint records the active-plan count correction, payment ownersh
 The 201-review reconciliation fixture covers paged records, the selected purchase, idempotent decisions after a lost receipt and phone table fit. [Reconciliation queue and ledger navigation](finance-reconciliation.md)
 
 The provider comparison covers exact and discrepant charges, refund identity, missing evidence, match and flag decisions, linked records and three ledger filters. [Provider comparison and ledger filters](provider-comparison.md)
+
+The Dispatch conflict review measured a missed 25-minute overlap and verified both repaired Reassign connections in the editable Figma source. [Dispatch interval and manual reassignment](dispatch-interval.md)

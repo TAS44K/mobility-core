@@ -192,6 +192,25 @@
     {
       "workspace": "07 — Dispatch & Trips",
       "page": "4:8",
+      "intervalReviewEvidence": {
+        "checkedOn": "2026-12-03",
+        "designScenario": "OPS-DISPATCH-CONFLICT-FIGMA",
+        "applicationScenario": "OPS-DISPATCH-CONFLICT-01",
+        "states": [
+          {
+            "light": "1874:24261",
+            "dark": "1874:23633",
+            "appStatus": "overlapping departures missed"
+          },
+          {
+            "light": "1893:1298",
+            "dark": "1893:670",
+            "appStatus": "manual resolution open"
+          }
+        ],
+        "notes": "checkpoints/2026-12-03/dispatch-interval.md",
+        "measurements": "checkpoints/2026-12-03/dispatch-interval-measurements.json"
+      },
       "states": [
         {
           "name": "Dispatch & Trips — Web / {theme} / Dispatch Context Received",
