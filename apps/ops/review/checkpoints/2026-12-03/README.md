@@ -51,3 +51,5 @@ The private Dispatch candidate resolves overlapping driver and vehicle assignmen
 Support queue recovery covers loading, confirmed empty, unmatched search, unavailable data, retry and retained case creation. [Support queue interactions, measurements and scope](support-queue-recovery.md)
 
 Two-account case-owner handoff and the complete 665-pair evidence index are available. [Handoff interactions and measurements](support-owner-handoff.md) · [Desktop pair coverage](../../pair-inventory/desktop-pair-coverage.md) · [Private workflow previews](https://trotxi-ops-visual-review.baccahmike.chatgpt.site/review/index.html)
+
+The case-call review covers participant eligibility, staff-reported outcomes, history on reload and redial. The evidence records the refresh fix and the outstanding provider and closed-case screens. [Case participant and call history](support-case-calls.md) · [Regular interaction measurements](support-case-calls.json)

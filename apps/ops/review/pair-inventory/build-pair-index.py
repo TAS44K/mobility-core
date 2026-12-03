@@ -165,6 +165,50 @@ group('@provider-comparison', 3, 'Decision or feedback for a selected provider c
  (23, '3468:265366', '3468:265361'),(23, '3468:265376', '3468:265371')], 'OPS-FIN-COMPARE-02')
 add('3468:265342', '3468:265333', '@provider-comparison', 23,3, 'Open and reload the verified purchase and its comparison.', 'OPS-FIN-COMPARE-04')
 
+calls_path = CHECKPOINT + 'support-case-calls.md'
+if calls_path in docs:
+    call_evidence = json.loads(read(CHECKPOINT + 'support-case-calls.json'))
+    calls = call_evidence['regularApp']
+    required = {(width, theme) for width in (390, 834, 1440) for theme in ('light', 'dark')}
+    observations = {(r['width'], r['theme']) for r in calls
+                    if r['recordedBy'] == 'staff_report' and r['blockedDialRequests'] > 0}
+    if observations != required:
+        raise ValueError('The complete two-appearance case-call matrix is unavailable.')
+    note = '@support-case-calls'
+    add('1303:86', '1302:59', note, None, 3, 'Overview opens the case participant picker.',
+        'OPS-SUPPORT-CALL-01', 'The source Call rider control opens a ringing overlay.')
+    add('1306:188', '1305:161', note, None, 3, 'Conversation opens the selected case call log.',
+        'OPS-SUPPORT-CALL-02', 'Other conversation and evidence actions remain open.')
+    for light, dark, scope, ids, required_dialogs, required_states, gap in [
+        ('2763:2366', '2763:2328', 'Case-linked rider and driver contact selection and intercepted telephone links.',
+         'OPS-SUPPORT-CALL-01, OPS-SUPPORT-CALL-03', {'participant-picker','driver-picker','contacts-unavailable'},
+         {'unlinked liaison','driver case separate','revoked phone denied'}, 'No callable liaison or in-app call session.'),
+        ('2763:2491', '2763:2462', 'Staff-reported outcomes, scoped retry, history on reload and redial for an open case.',
+         'OPS-SUPPORT-CALL-02', {'history-empty','history-unavailable','history-populated'},
+         {'closed history retained without redial','redial verified','ended with measured zero'},
+         'Closed-case reopening and device call events remain open.')]:
+        matched = {(r['width'], r['theme']) for r in calls
+                   if required_dialogs <= set(r['dialogs']) and required_states <= set(r['states'])}
+        add(light, dark, note, None, 4 if matched == required else 3, scope, ids, gap)
+    # Staff reports and history are tested on their own surfaces. No app render of a
+    # role-specific live/terminal overlay is established by saving a similarly named outcome.
+    for state, targets in [
+        ('ringing', [('2764:2206','2764:2178'),('2764:66902','2764:66874'),('2764:67239','2764:67210')]),
+        ('connected', [('2764:2262','2764:2234'),('2764:66958','2764:66930'),('2764:67297','2764:67268')]),
+        ('no answer', [('2764:2318','2764:2290'),('2764:67014','2764:66986'),('2764:67355','2764:67326')]),
+        ('connection failed', [('2764:2374','2764:2346'),('2764:67070','2764:67042'),('2764:67413','2764:67384')]),
+        ('cancelled', [('2764:2430','2764:2402'),('2764:67126','2764:67098'),('2764:67471','2764:67442')]),
+        ('ended', [('2764:2486','2764:2458'),('2764:67182','2764:67154'),('2764:67529','2764:67500')])]:
+        for role, (light, dark) in zip(('rider','driver','liaison'), targets):
+            gap = 'No source-specific call overlay or verified device connection state.'
+            if role == 'liaison':
+                gap = 'A callable case-linked liaison, source-specific overlay and its actions remain open.'
+            add(light, dark, note, None, 1, f'{role.capitalize()} call — {state}.', gap=gap)
+    add('2775:71318', '2775:71292', note, None, 1, 'Closed-history reopening form.',
+        gap='Reopen the selected closed case for a new call with a recorded reason.')
+    add('2775:71370', '2775:71344', note, None, 1, 'Receipt after reopening.',
+        gap='Retain the previous closure and return to the reopened case.')
+
 # Audit potentially missed exact pair references, including reports of gaps. Never promote
 # a pair simply because its IDs co-occur, or substitute one appearance's ID for the other.
 referenced = set()
@@ -246,6 +290,11 @@ with (args.output / 'desktop-pair-coverage.md').open('w') as out:
         paragraph('The Settings search note cites dark `770:660`. This snapshot pairs light `825:573` with overview `770:564`. '
                   'Search behavior has independent evidence. This snapshot credits only layout to that exact pair. '
                   '[Settings search](../checkpoints/2026-12-03/search-and-fleet.md)')
+    if calls_path in docs:
+        paragraph('The case-call evidence covers selecting a verified case contact, opening an intercepted telephone link, '
+                  'saving a staff-reported outcome and reading the call log. The 18 role-specific ringing, connection and '
+                  'terminal overlays remain open. Recording “No answer” is an observed staff action. The device call result '
+                  'has no independent measurement in this workflow. [Call scope and source references](../checkpoints/2026-12-03/support-case-calls.md)')
     paragraph('## Replay')
     digest = sha256(read('desktop-states.json').encode()).hexdigest()
     paragraph('From the repository root, run the script below at the revision containing this index. It reads the committed '

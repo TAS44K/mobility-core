@@ -2124,6 +2124,50 @@
     {
       "workspace": "13 — Support & Incidents",
       "page": "4:15",
+      "caseCallEvidence": {
+        "scenarios": [
+          {
+            "name": "case details and conversation entry",
+            "light": "1303:86",
+            "dark": "1302:59",
+            "scenarios": [
+              "OPS-SUPPORT-CALL-01"
+            ]
+          },
+          {
+            "name": "conversation call history entry",
+            "light": "1306:188",
+            "dark": "1305:161",
+            "scenarios": [
+              "OPS-SUPPORT-CALL-02"
+            ]
+          },
+          {
+            "name": "participant picker",
+            "light": "2763:2366",
+            "dark": "2763:2328",
+            "presentationLight": "3512:486255",
+            "presentationDark": "3512:486229",
+            "scenarios": [
+              "OPS-SUPPORT-CALL-01",
+              "OPS-SUPPORT-CALL-03"
+            ]
+          },
+          {
+            "name": "case call history",
+            "light": "2763:2491",
+            "dark": "2763:2462",
+            "presentationLight": "3512:486351",
+            "presentationDark": "3512:486323",
+            "scenarios": [
+              "OPS-SUPPORT-CALL-02"
+            ]
+          }
+        ],
+        "notes": "checkpoints/2026-12-03/support-case-calls.md",
+        "measurements": "checkpoints/2026-12-03/support-case-calls.json",
+        "scope": "Six regular app sessions measured participant choice and case history through normal application entry points with isolated PostgreSQL and blocked telephone links. No confirmed provider event or liaison call. The 18 role-specific telephone screens, closed-case reopening and a reopen receipt remain open."
+      },
       "handoffEvidence": {
         "scenarios": [
           {
