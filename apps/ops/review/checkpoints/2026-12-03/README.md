@@ -56,4 +56,6 @@ The case-call review covers participant eligibility, staff-reported outcomes, hi
 
 The closing version 22 regressions cover two-account handoffs, four queue data states and offline phone scrolling. [Post-publication measurements](post-publication-regressions.json)
 
-The reopening review covers both closed-case entry points, eight PostgreSQL scenarios, scoped signed desktop checks and local companion interactions. The complete signed and hosted matrices remain open. [Reopening evidence and open checks](support-case-reopening.md) · [Scenario records](support-case-reopening.json)
+The reopening review covers both closed-case entry points, eight PostgreSQL scenarios, scoped signed desktop checks and local companion interactions. The updated product has completed 12 of 12 signed sessions on the final build. The owner-private example passed all six hosted sessions. [Open private review](https://trotxi-ops-visual-review.baccahmike.chatgpt.site/support-reopen/index.html) [Reopening evidence and open checks](support-case-reopening.md) · [Scenario records](support-case-reopening.json)
+
+The separate scheduled-report and Audit candidates have four isolated database scenarios. [Source controls and measured service outcomes](report-schedule-and-access.md)

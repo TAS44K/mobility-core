@@ -337,6 +337,26 @@ if reopen_path in docs:
     checkpoint('2779:13201','2779:12517','other-closed-entry','',
                '','The separate closed overview composition still needs its own normal-app verification.',maximum=0,source_only=True)
 
+source_note='report-schedule-and-access'
+if CHECKPOINT + source_note + '.md' in docs:
+    # These records trace prototype actions and isolated service behavior. They do not
+    # certify a rendered interaction, even when a component test covers the same input.
+    for light,dark,scope in [
+        ('2907:83130','2907:83083','Schedule creator and supported draft controls traced.'),
+        ('2907:83306','2907:83271','Delivery frequency and its return action traced.'),
+        ('2907:83377','2907:83341','Schedule review and confirmation controls traced.'),
+        ('2907:83439','2907:83413','Receipt returns to the selected saved schedule.'),
+        ('3418:2819','3418:2789','Approval and decline confirmation controls traced.'),
+        ('3418:2841','3418:2811','Recorded decision receipt and destination traced.'),
+        ('3413:4943','3413:4112','Privileged-user directory source and KPI navigation traced.')
+    ]:
+        add(light,dark,'@'+source_note,None,0,scope,'','Regular-app desktop and companion interaction comparison remains open.')
+    pair=('3413:1619','3413:788')
+    src=CHECKPOINT+source_note+'.md'
+    hits=[n for n,line in enumerate(docs[src],1) if set(pair)<=node_ids(line)]
+    assert len(hits)==1 and pair in records
+    related_refs[pair]=f'{src}#L{hits[0]}'
+
 # Audit potentially missed exact pair references, including reports of gaps. Never promote
 # a pair simply because its IDs co-occur, or substitute one appearance's ID for the other.
 referenced = set()

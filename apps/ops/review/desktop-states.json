@@ -2125,7 +2125,7 @@
       "workspace": "13 — Support & Incidents",
       "page": "4:15",
       "caseReopeningEvidence": {
-        "checkpoint": "interim",
+        "checkpoint": "scoped regular-app verification",
         "notes": "checkpoints/2026-12-03/support-case-reopening.md",
         "measurements": "checkpoints/2026-12-03/support-case-reopening.json",
         "pairs": [
@@ -2136,8 +2136,8 @@
             "scenarios": [
               "OPS-SUPPORT-REOPEN-01"
             ],
-            "reopeningScope": "partial",
-            "observed": "From closed history, Reopen to call opened the short form."
+            "reopeningScope": "journey",
+            "observed": "6 final-build signed sessions for the short Call log, receipt and same-case return. Earlier scoped results are retained in the checkpoint JSON."
           },
           {
             "name": "short reason",
@@ -2147,8 +2147,8 @@
               "OPS-SUPPORT-REOPEN-01",
               "OPS-SUPPORT-REOPEN-03"
             ],
-            "reopeningScope": "partial",
-            "observed": "1440 light on build 65d2cc7e. Measured 680 × 413 px. Confirmed the selected case and recovered its prior closure."
+            "reopeningScope": "journey",
+            "observed": "6 final-build signed sessions for the short Call log, receipt and same-case return. Earlier scoped results are retained in the checkpoint JSON."
           },
           {
             "name": "short receipt",
@@ -2157,8 +2157,8 @@
             "scenarios": [
               "OPS-SUPPORT-REOPEN-01"
             ],
-            "reopeningScope": "partial",
-            "observed": "1440 light on build 65d2cc7e. Measured 680 × 368 px. Back to case retained the previous owner, closure, call and five timeline events after reload."
+            "reopeningScope": "journey",
+            "observed": "6 final-build signed sessions for the short Call log, receipt and same-case return. Earlier scoped results are retained in the checkpoint JSON."
           },
           {
             "name": "archived form",
@@ -2168,8 +2168,8 @@
               "OPS-SUPPORT-REOPEN-01",
               "OPS-SUPPORT-REOPEN-REVIEW-01"
             ],
-            "reopeningScope": "partial",
-            "observed": "1440 light on build 34d5124e. Observed the reason, details and owner controls."
+            "reopeningScope": "journey",
+            "observed": "6 final-build signed sessions for the archived Overview and independent supervisor decision. Earlier scoped results are retained in the checkpoint JSON."
           },
           {
             "name": "shared failure",
@@ -2179,8 +2179,8 @@
               "OPS-SUPPORT-REOPEN-03",
               "OPS-SUPPORT-REOPEN-REVIEW-02"
             ],
-            "reopeningScope": "partial",
-            "observed": "1440 light on build 34d5124e. Observed the failed archive save. The prior handoff recovery has separate evidence."
+            "reopeningScope": "journey",
+            "observed": "6 final-build signed sessions for the archived Overview and independent supervisor decision. Earlier scoped results are retained in the checkpoint JSON."
           },
           {
             "name": "supervisor required",
@@ -2190,8 +2190,8 @@
               "OPS-SUPPORT-REOPEN-REVIEW-01",
               "OPS-SUPPORT-REOPEN-REVIEW-02"
             ],
-            "reopeningScope": "source",
-            "observed": "Prototype controls and database behavior traced. Cross-device regular-app workflow pending."
+            "reopeningScope": "journey",
+            "observed": "6 final-build signed sessions for the archived Overview and independent supervisor decision. Earlier scoped results are retained in the checkpoint JSON."
           },
           {
             "name": "supervisor requested",
@@ -2201,8 +2201,8 @@
               "OPS-SUPPORT-REOPEN-REVIEW-02",
               "OPS-SUPPORT-REOPEN-REVIEW-03"
             ],
-            "reopeningScope": "source",
-            "observed": "Prototype request receipt traced. The decision UI is an operational extension without a dedicated source frame."
+            "reopeningScope": "journey",
+            "observed": "6 final-build signed sessions for the archived Overview and independent supervisor decision. Earlier scoped results are retained in the checkpoint JSON."
           },
           {
             "name": "reopened overview",
@@ -2212,10 +2212,10 @@
               "OPS-SUPPORT-REOPEN-01"
             ],
             "reopeningScope": "partial",
-            "observed": "Same-case return and history observed at 1440 light. Separate overview composition and response policy remain open."
+            "observed": "6 final-build signed sessions for the short Call log, receipt and same-case return. Earlier scoped results are retained in the checkpoint JSON."
           }
         ],
-        "coverage": "Eight isolated database scenarios passed. The archived form and failure surfaces, short call-history reopening and prior-owner recovery have separately identified scopes. Responsive private fixture interactions and phone glyph measurements do not certify a regular-app journey in both appearances. The new hosted preview is pending."
+        "coverage": "12 of 12 signed sessions on the final build. The private fixture completed six browser sessions and two offline phone sessions. The owner-private example passed all six hosted sessions."
       },
       "caseCallEvidence": {
         "scenarios": [
