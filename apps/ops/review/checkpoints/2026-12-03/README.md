@@ -29,3 +29,5 @@ The private branch job started at 03:51 UTC, continued through the light route i
 The updated private candidate includes a thinner joined search field, smaller individual seat symbols and recovery of interrupted fleet edits. The follow-up records the scenario IDs, source frames, measurements and isolated test outcomes. [Search, seats and fleet recovery](search-and-fleet.md)
 
 The longer branch verification completed successfully, including the isolated Postgres work and Chromium route checks. [Completed workflow](https://github.com/TAS44K/mobility-core/actions/runs/47032662272)
+
+The assignment, external company monitoring and opening-screen checks have regular-app measurements and an interactive private example. [Fleet assignments, external access and startup](fleet-access-and-opening.md)
