@@ -45,3 +45,5 @@ The 201-review reconciliation fixture covers paged records, the selected purchas
 The provider comparison covers exact and discrepant charges, refund identity, missing evidence, match and flag decisions, linked records and three ledger filters. [Provider comparison and ledger filters](provider-comparison.md)
 
 The Dispatch conflict review measured a missed 25-minute overlap and verified both repaired Reassign connections in the editable Figma source. [Dispatch interval and manual reassignment](dispatch-interval.md)
+
+The private Dispatch candidate resolves overlapping driver and vehicle assignments through a checked crew change and a retained trip receipt. [Dispatch interval results and device evidence](dispatch-interval-results.md)
