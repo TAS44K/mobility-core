@@ -25,3 +25,7 @@ The remaining chains include Assign Partner (`2006:784` / `2006:267`), own-asset
 ## Review job runtime
 
 The private branch job started at 03:51 UTC, continued through the light route interactions and reached the dark phone save-version dialog. GitHub cancelled it at 04:03 while the route tests were still advancing. On the previous revision, the same review job was also cancelled. The branch-only job now allows 25 minutes for the existing database, build and browser checks. [Interrupted run](https://github.com/TAS44K/mobility-core/actions/runs/47030767139)
+
+The updated private candidate includes a thinner joined search field, smaller individual seat symbols and recovery of interrupted fleet edits. The follow-up records the scenario IDs, source frames, measurements and isolated test outcomes. [Search, seats and fleet recovery](search-and-fleet.md)
+
+The longer branch verification completed successfully, including the isolated Postgres work and Chromium route checks. [Completed workflow](https://github.com/TAS44K/mobility-core/actions/runs/47032662272)
