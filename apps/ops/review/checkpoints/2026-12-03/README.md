@@ -37,3 +37,5 @@ The rider offer review covers keep, withdraw, reoffer and stale acceptance. The 
 The Support check follows a case from intake through supervisor acknowledgement and a retained timeline. [Supervisor escalation and retained case history](support-escalation.md)
 
 The Dispatch example covers selecting a relief crew, rejecting changed availability, replaying a lost receipt and reopening the assigned trip. [Dispatch relief reassignment](dispatch-relief.md)
+
+The Finance checkpoint records the active-plan count correction, payment ownership on reload, monthly membership endings and the dedicated Cancelled Plans dialogs in the design and presentation. [Finance plan records, measurements and private preview](finance-plan-records.md)

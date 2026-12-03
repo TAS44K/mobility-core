@@ -3578,7 +3578,14 @@
         {
           "name": "Subscriptions, Payments & Credits — Web / {theme} / Cancelled Plans",
           "dark": "3490:3853",
-          "light": "3490:4520"
+          "light": "3490:4520",
+          "interactionEvidence": {
+            "checkedOn": "2026-12-03",
+            "scenario": "OPS-FIN-PLAN-02",
+            "notes": "checkpoints/2026-12-03/finance-plan-records.md",
+            "measurements": "checkpoints/2026-12-03/finance-plan-measurements.json",
+            "scope": "Recorded endings, record identity and design actions. Classifying paid-plan cancellations remains open."
+          }
         }
       ]
     }
