@@ -12,7 +12,7 @@ jobs:
   preview:
     name: Build and publish the review interface
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 25
     services:
       postgres:
         image: postgis/postgis:16-3.4
