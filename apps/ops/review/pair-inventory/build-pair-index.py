@@ -416,6 +416,11 @@ if report_path in docs:
         add('2908:5163', '2908:5137', '@report-schedule-workflow', None, 3,
             scope['scope'], scope['id'], scope['gap'])
 
+if 'checkpoints/2026-12-04/scheduled-report-files.md' in docs:
+    add('2912:91607', '2912:90849', 'checkpoints/2026-12-04/scheduled-report-files', None, 1,
+        'The file download is verified through schedule details.', 'OPS-REPORT-FILE-03',
+        'Dedicated history, selected recipient and retry outcomes require their own workflows.')
+
 # Audit potentially missed exact pair references, including reports of gaps. Never promote
 # a pair simply because its IDs co-occur, or substitute one appearance's ID for the other.
 referenced = set()
@@ -516,6 +521,8 @@ with (args.output / 'desktop-pair-coverage.md').open('w') as out:
                   'from app workflow coverage. [Source observations](../checkpoints/2026-12-03/support-case-reopening.json)')
     if report_path in docs:
         paragraph('Reports includes a signed schedule-creation journey, recovery from a lost receipt and return to the selected schedule. The owner-private example also exercises the cancellation and confirmation paths for a recipient. A delivered report requires separate evidence. [Report dialogs, measurements and open controls](../checkpoints/2026-12-03/report-schedule-workflow.md)')
+    if 'checkpoints/2026-12-04/scheduled-report-files.md' in docs:
+        paragraph('Scheduled run files retain their service dates and trip counts. The owner download passed independently of the dedicated Figma delivery history workspace. [Scheduled CSV evidence](../checkpoints/2026-12-04/scheduled-report-files.md)')
     paragraph('## Replay')
     digest = sha256(read('desktop-states.json').encode()).hexdigest()
     paragraph('From the repository root, run the script below at the revision containing this index. It reads the committed '
