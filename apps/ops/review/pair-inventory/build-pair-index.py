@@ -416,7 +416,19 @@ if report_path in docs:
         add('2908:5163', '2908:5137', '@report-schedule-workflow', None, 3,
             scope['scope'], scope['id'], scope['gap'])
 
-if 'checkpoints/2026-12-04/scheduled-report-files.md' in docs:
+if 'checkpoints/2026-12-04/report-delivery-history.md' in docs:
+    history = json.loads(read('checkpoints/2026-12-04/report-delivery-history.json'))
+    expected = {(width, theme) for width in (1440, 834, 390) for theme in ('light', 'dark')}
+    observed = history['normal']
+    assert len(observed) == 6 and {(row['width'], row['theme']) for row in observed} == expected
+    assert all(row['listMeasure']['documentOverflow'] == 0 and row['originalRecipients'] == 2
+               and row['confirmedDeliveries'] is None and row['zeroRecipientRun'] == 0 for row in observed)
+    add('2912:91607', '2912:90849', 'checkpoints/2026-12-04/report-delivery-history', None, 4,
+        'Select a scheduled run, inspect its original recipients, recover a failed read and download its recorded CSV.',
+        'OPS-REPORT-HISTORY-01, OPS-REPORT-HISTORY-02, OPS-REPORT-HISTORY-03',
+        'Provider outcomes, retry and remaining visual differences are recorded separately.')
+    related_refs[('2912:91607', '2912:90849')] = 'checkpoints/2026-12-04/scheduled-report-files.md'
+elif 'checkpoints/2026-12-04/scheduled-report-files.md' in docs:
     add('2912:91607', '2912:90849', 'checkpoints/2026-12-04/scheduled-report-files', None, 1,
         'The file download is verified through schedule details.', 'OPS-REPORT-FILE-03',
         'Dedicated history, selected recipient and retry outcomes require their own workflows.')
@@ -523,6 +535,8 @@ with (args.output / 'desktop-pair-coverage.md').open('w') as out:
         paragraph('Reports includes a signed schedule-creation journey, recovery from a lost receipt and return to the selected schedule. The owner-private example also exercises the cancellation and confirmation paths for a recipient. A delivered report requires separate evidence. [Report dialogs, measurements and open controls](../checkpoints/2026-12-03/report-schedule-workflow.md)')
     if 'checkpoints/2026-12-04/scheduled-report-files.md' in docs:
         paragraph('Scheduled run files retain their service dates and trip counts. The owner download passed independently of the dedicated Figma delivery history workspace. [Scheduled CSV evidence](../checkpoints/2026-12-04/scheduled-report-files.md)')
+    if 'checkpoints/2026-12-04/report-delivery-history.md' in docs:
+        paragraph('Delivery history now has a measured run-selection journey. Its evidence covers filters, original recipients, the selected CSV and read recovery. [History evidence and remaining controls](../checkpoints/2026-12-04/report-delivery-history.md)')
     paragraph('## Replay')
     digest = sha256(read('desktop-states.json').encode()).hexdigest()
     paragraph('From the repository root, run the script below at the revision containing this index. It reads the committed '

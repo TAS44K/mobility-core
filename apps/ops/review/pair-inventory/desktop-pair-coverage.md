@@ -1,14 +1,14 @@
 # Desktop pair evidence coverage
 
-Of the 665 unique light/dark pairs, 85 have frame-specific interaction evidence. 31 have a measured named journey through the regular app and disposable PostgreSQL at desktop, tablet and phone sizes in both appearances. A tested action can coexist with outstanding controls on the same screen. The overall completion percentage is unavailable. [All pairs and their evidence](desktop-pair-evidence.csv) · [Design inventory](../desktop-states.json)
+Of the 665 unique light/dark pairs, 86 have frame-specific interaction evidence. 32 have a measured named journey through the regular app and disposable PostgreSQL at desktop, tablet and phone sizes in both appearances. A tested action can coexist with outstanding controls on the same screen. The overall completion percentage is unavailable. [All pairs and their evidence](desktop-pair-evidence.csv) · [Design inventory](../desktop-states.json)
 
 | Evidence level | Pairs | Meaning |
 | --- | ---: | --- |
 | Source only | 547 | The inventory identifies both frames. Frame-specific application evidence is unavailable. |
-| Reported gap | 20 | A cited review records a specific unverified operation. |
+| Reported gap | 19 | A cited review records a specific unverified operation. |
 | Layout only | 13 | Chromium measured workspace regions. The underlying actions require separate evidence. |
 | Partial interaction | 54 | A recorded action covers part of a frame, or the UI fixture and database test ran separately. |
-| Tested journey | 31 | The linked note traces the named user action across both appearances with a measured frame or dialog and a verified result in the regular app using disposable PostgreSQL. |
+| Tested journey | 32 | The linked note traces the named user action across both appearances with a measured frame or dialog and a verified result in the regular app using disposable PostgreSQL. |
 
 ## Distribution
 
@@ -23,13 +23,13 @@ Of the 665 unique light/dark pairs, 85 have frame-specific interaction evidence.
 | 11 — Drivers | 67 | 0 | 1 | 2 | 0 | 70 |
 | 12 — Riders | 104 | 0 | 2 | 2 | 1 | 109 |
 | 13 — Support & Incidents | 89 | 18 | 0 | 6 | 20 | 133 |
-| 14 — Reports & Analytics | 87 | 1 | 1 | 4 | 8 | 101 |
+| 14 — Reports & Analytics | 87 | 0 | 1 | 4 | 9 | 101 |
 | 15 — Settings & Platform Controls | 9 | 0 | 0 | 1 | 0 | 10 |
 | 16 — Profile & Account | 11 | 0 | 1 | 0 | 0 | 12 |
 | 16A — People & Messages | 7 | 0 | 1 | 0 | 0 | 8 |
 | 17 — Audit Log & Roles | 8 | 1 | 1 | 0 | 0 | 10 |
 | 18 — Subscriptions, Payments & Credits | 4 | 0 | 1 | 6 | 0 | 11 |
-| All | 547 | 20 | 13 | 54 | 31 | 665 |
+| All | 547 | 19 | 13 | 54 | 32 | 665 |
 
 ## How to read a row
 
@@ -50,6 +50,8 @@ At 390 × 844 px the archived-form note’s layout box extended 3 px beyond the 
 Reports includes a signed schedule-creation journey, recovery from a lost receipt and return to the selected schedule. The owner-private example also exercises the cancellation and confirmation paths for a recipient. A delivered report requires separate evidence. [Report dialogs, measurements and open controls](../checkpoints/2026-12-03/report-schedule-workflow.md)
 
 Scheduled run files retain their service dates and trip counts. The owner download passed independently of the dedicated Figma delivery history workspace. [Scheduled CSV evidence](../checkpoints/2026-12-04/scheduled-report-files.md)
+
+Delivery history now has a measured run-selection journey. Its evidence covers filters, original recipients, the selected CSV and read recovery. [History evidence and remaining controls](../checkpoints/2026-12-04/report-delivery-history.md)
 
 ## Replay
 
