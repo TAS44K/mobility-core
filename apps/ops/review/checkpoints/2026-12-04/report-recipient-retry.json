@@ -1,0 +1,3018 @@
+{
+  "source": "3QUXXUAFlm9fQl5gPnzZBC",
+  "range": "OPS-REPORT-DELIVERY-01/02/03/04/05/06, OPS-REPORT-DELIVERY-AUTH, OPS-REPORT-DELIVERY-BATCH",
+  "normalBuild": "8863ae1f1da7f7870050f3e2d2b64d0ceedfbc608adb9ec319d9684376173151",
+  "normal": [
+    {
+      "width": 1440,
+      "height": 1024,
+      "theme": "light",
+      "build": "8863ae1f1da7f7870050f3e2d2b64d0ceedfbc608adb9ec319d9684376173151",
+      "statuses": {
+        "initial": {
+          "recordedRecipientCount": 5,
+          "unavailableRecipientCount": 1,
+          "queuedCount": 0,
+          "retryingCount": 1,
+          "acceptedCount": 1,
+          "failedCount": 2,
+          "cancelledCount": 1,
+          "unknownCount": 0
+        },
+        "queued": {
+          "recordedRecipientCount": 5,
+          "unavailableRecipientCount": 1,
+          "queuedCount": 2,
+          "retryingCount": 1,
+          "acceptedCount": 1,
+          "failedCount": 0,
+          "cancelledCount": 1,
+          "unknownCount": 0
+        },
+        "partial": {
+          "recordedRecipientCount": 5,
+          "unavailableRecipientCount": 1,
+          "queuedCount": 0,
+          "retryingCount": 1,
+          "acceptedCount": 2,
+          "failedCount": 1,
+          "cancelledCount": 1,
+          "unknownCount": 0
+        },
+        "complete": {
+          "recordedRecipientCount": 5,
+          "unavailableRecipientCount": 1,
+          "queuedCount": 0,
+          "retryingCount": 1,
+          "acceptedCount": 3,
+          "failedCount": 0,
+          "cancelledCount": 1,
+          "unknownCount": 0
+        }
+      },
+      "originalRecipients": 6,
+      "confirmedInboxDeliveries": null,
+      "originalCsvSha256": "ecdfb95272e60c9f7f52522878e58ee3fa1caa49ebd78b340865d687a13aff79",
+      "lostReceiptReplayedWithSameKey": true,
+      "actualSignedReportReads": 18,
+      "measurements": {
+        "attempts": {
+          "bounds": {
+            "x": 513.78125,
+            "y": 266,
+            "width": 899.203125,
+            "height": 764,
+            "fill": "rgb(254, 252, 247)",
+            "ink": "rgb(41, 37, 43)",
+            "border": "rgb(196, 184, 201)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 551.78125,
+              "y": -43.4375,
+              "width": 131,
+              "height": 40,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(245, 240, 231)"
+            },
+            {
+              "x": 547.78125,
+              "y": 441.1875,
+              "width": 831.203125,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 547.78125,
+              "y": 495.1875,
+              "width": 831.203125,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 547.78125,
+              "y": 581.578125,
+              "width": 831.203125,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 547.78125,
+              "y": 814.140625,
+              "width": 831.203125,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 547.78125,
+              "y": 868.140625,
+              "width": 831.203125,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 547.78125,
+              "y": 1100.703125,
+              "width": 831.203125,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 534.78125,
+              "y": 969,
+              "width": 220,
+              "height": 40,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(245, 240, 231)"
+            },
+            {
+              "x": 766.78125,
+              "y": 969,
+              "width": 250,
+              "height": 40,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(209, 200, 178)"
+            }
+          ]
+        },
+        "confirm": {
+          "bounds": {
+            "x": 380,
+            "y": 327,
+            "width": 680,
+            "height": 370,
+            "fill": "rgb(245, 235, 219)",
+            "ink": "rgb(23, 20, 31)",
+            "border": "rgba(201, 184, 163, 0.72)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 1004,
+              "y": 349,
+              "width": 32,
+              "height": 36,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(209, 200, 178)"
+            },
+            {
+              "x": 400,
+              "y": 637,
+              "width": 186,
+              "height": 40,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(234, 229, 234)"
+            },
+            {
+              "x": 630,
+              "y": 637,
+              "width": 410,
+              "height": 40,
+              "ink": "rgb(255, 255, 255)",
+              "fill": "rgb(107, 99, 110)"
+            }
+          ]
+        },
+        "changed": {
+          "bounds": {
+            "x": 380,
+            "y": 327,
+            "width": 680,
+            "height": 370,
+            "fill": "rgb(245, 235, 219)",
+            "ink": "rgb(23, 20, 31)",
+            "border": "rgba(201, 184, 163, 0.72)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 1004,
+              "y": 349,
+              "width": 32,
+              "height": 36,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(209, 200, 178)"
+            },
+            {
+              "x": 400,
+              "y": 637,
+              "width": 640,
+              "height": 40,
+              "ink": "rgb(255, 255, 255)",
+              "fill": "rgb(107, 99, 110)"
+            }
+          ]
+        },
+        "progress": {
+          "bounds": {
+            "x": 380,
+            "y": 327,
+            "width": 680,
+            "height": 370,
+            "fill": "rgb(245, 235, 219)",
+            "ink": "rgb(23, 20, 31)",
+            "border": "rgba(201, 184, 163, 0.72)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 1004,
+              "y": 349,
+              "width": 32,
+              "height": 36,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(209, 200, 178)"
+            },
+            {
+              "x": 400,
+              "y": 637,
+              "width": 186,
+              "height": 40,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(234, 229, 234)"
+            },
+            {
+              "x": 630,
+              "y": 637,
+              "width": 410,
+              "height": 40,
+              "ink": "rgb(255, 255, 255)",
+              "fill": "rgb(107, 99, 110)"
+            }
+          ]
+        },
+        "lost": {
+          "bounds": {
+            "x": 380,
+            "y": 327,
+            "width": 680,
+            "height": 370,
+            "fill": "rgb(245, 235, 219)",
+            "ink": "rgb(23, 20, 31)",
+            "border": "rgba(201, 184, 163, 0.72)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 1004,
+              "y": 349,
+              "width": 32,
+              "height": 36,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(209, 200, 178)"
+            },
+            {
+              "x": 400,
+              "y": 637,
+              "width": 186,
+              "height": 40,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(234, 229, 234)"
+            },
+            {
+              "x": 630,
+              "y": 637,
+              "width": 410,
+              "height": 40,
+              "ink": "rgb(255, 255, 255)",
+              "fill": "rgb(107, 99, 110)"
+            }
+          ]
+        },
+        "receipt": {
+          "bounds": {
+            "x": 380,
+            "y": 327,
+            "width": 680,
+            "height": 370,
+            "fill": "rgb(245, 235, 219)",
+            "ink": "rgb(23, 20, 31)",
+            "border": "rgba(201, 184, 163, 0.72)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 1004,
+              "y": 349,
+              "width": 32,
+              "height": 36,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(209, 200, 178)"
+            },
+            {
+              "x": 400,
+              "y": 637,
+              "width": 640,
+              "height": 40,
+              "ink": "rgb(255, 255, 255)",
+              "fill": "rgb(107, 99, 110)"
+            }
+          ]
+        },
+        "final": {
+          "bounds": {
+            "x": 513.78125,
+            "y": 266,
+            "width": 899.203125,
+            "height": 764,
+            "fill": "rgb(254, 252, 247)",
+            "ink": "rgb(41, 37, 43)",
+            "border": "rgb(196, 184, 201)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 551.78125,
+              "y": 633.5625,
+              "width": 131,
+              "height": 40,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(245, 240, 231)"
+            },
+            {
+              "x": 547.78125,
+              "y": 1118.1875,
+              "width": 831.203125,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 547.78125,
+              "y": 1172.1875,
+              "width": 831.203125,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 547.78125,
+              "y": 1226.1875,
+              "width": 831.203125,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 547.78125,
+              "y": 1280.1875,
+              "width": 831.203125,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 547.78125,
+              "y": 1813.875,
+              "width": 831.203125,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 547.78125,
+              "y": 1867.875,
+              "width": 831.203125,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 534.78125,
+              "y": 969,
+              "width": 220,
+              "height": 40,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(245, 240, 231)"
+            },
+            {
+              "x": 766.78125,
+              "y": 969,
+              "width": 250,
+              "height": 40,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(209, 200, 178)"
+            }
+          ]
+        }
+      },
+      "clientSubmittedSetSizes": [
+        2,
+        2,
+        2,
+        1
+      ],
+      "originalFileOnEveryCapturedHandoff": true,
+      "originallyAcceptedHandoffs": 1,
+      "search": {
+        "historySearch": {
+          "resting": {
+            "gap": 11,
+            "centersY": 0,
+            "border": "1px",
+            "edge": "rgb(196, 184, 201)",
+            "shadow": "none",
+            "outline": "3px"
+          },
+          "focused": {
+            "gap": 0,
+            "centersY": 0,
+            "border": "1px",
+            "edge": "rgb(134, 114, 139)",
+            "shadow": "none",
+            "outline": "0px"
+          }
+        },
+        "scheduleSearch": {
+          "resting": {
+            "gap": 11,
+            "centersY": 0,
+            "border": "1px",
+            "edge": "rgb(196, 184, 201)",
+            "shadow": "none",
+            "outline": "3px"
+          },
+          "focused": {
+            "gap": 0,
+            "centersY": 0,
+            "border": "1px",
+            "edge": "rgb(134, 114, 139)",
+            "shadow": "none",
+            "outline": "0px"
+          }
+        }
+      }
+    },
+    {
+      "width": 1440,
+      "height": 1024,
+      "theme": "dark",
+      "build": "8863ae1f1da7f7870050f3e2d2b64d0ceedfbc608adb9ec319d9684376173151",
+      "statuses": {
+        "initial": {
+          "recordedRecipientCount": 5,
+          "unavailableRecipientCount": 1,
+          "queuedCount": 0,
+          "retryingCount": 1,
+          "acceptedCount": 1,
+          "failedCount": 2,
+          "cancelledCount": 1,
+          "unknownCount": 0
+        },
+        "queued": {
+          "recordedRecipientCount": 5,
+          "unavailableRecipientCount": 1,
+          "queuedCount": 2,
+          "retryingCount": 1,
+          "acceptedCount": 1,
+          "failedCount": 0,
+          "cancelledCount": 1,
+          "unknownCount": 0
+        },
+        "partial": {
+          "recordedRecipientCount": 5,
+          "unavailableRecipientCount": 1,
+          "queuedCount": 0,
+          "retryingCount": 1,
+          "acceptedCount": 2,
+          "failedCount": 1,
+          "cancelledCount": 1,
+          "unknownCount": 0
+        },
+        "complete": {
+          "recordedRecipientCount": 5,
+          "unavailableRecipientCount": 1,
+          "queuedCount": 0,
+          "retryingCount": 1,
+          "acceptedCount": 3,
+          "failedCount": 0,
+          "cancelledCount": 1,
+          "unknownCount": 0
+        }
+      },
+      "originalRecipients": 6,
+      "confirmedInboxDeliveries": null,
+      "originalCsvSha256": "ecdfb95272e60c9f7f52522878e58ee3fa1caa49ebd78b340865d687a13aff79",
+      "lostReceiptReplayedWithSameKey": true,
+      "actualSignedReportReads": 18,
+      "measurements": {
+        "attempts": {
+          "bounds": {
+            "x": 513.78125,
+            "y": 266,
+            "width": 899.203125,
+            "height": 764,
+            "fill": "rgb(27, 26, 29)",
+            "ink": "rgb(255, 249, 238)",
+            "border": "rgb(64, 57, 69)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 551.78125,
+              "y": -371.4375,
+              "width": 131,
+              "height": 40,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(40, 36, 41)"
+            },
+            {
+              "x": 547.78125,
+              "y": 113.1875,
+              "width": 831.203125,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 547.78125,
+              "y": 167.1875,
+              "width": 831.203125,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 547.78125,
+              "y": 399.75,
+              "width": 831.203125,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 547.78125,
+              "y": 632.3125,
+              "width": 831.203125,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 547.78125,
+              "y": 718.703125,
+              "width": 831.203125,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 547.78125,
+              "y": 772.703125,
+              "width": 831.203125,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 534.78125,
+              "y": 969,
+              "width": 220,
+              "height": 40,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(40, 36, 41)"
+            },
+            {
+              "x": 766.78125,
+              "y": 969,
+              "width": 250,
+              "height": 40,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(98, 78, 116)"
+            }
+          ]
+        },
+        "confirm": {
+          "bounds": {
+            "x": 380,
+            "y": 327,
+            "width": 680,
+            "height": 370,
+            "fill": "rgb(31, 26, 38)",
+            "ink": "rgb(250, 249, 252)",
+            "border": "rgba(87, 74, 99, 0.72)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 1004,
+              "y": 349,
+              "width": 32,
+              "height": 36,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(107, 99, 110)"
+            },
+            {
+              "x": 400,
+              "y": 637,
+              "width": 186,
+              "height": 40,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(47, 37, 56)"
+            },
+            {
+              "x": 630,
+              "y": 637,
+              "width": 410,
+              "height": 40,
+              "ink": "rgb(255, 255, 255)",
+              "fill": "rgb(108, 67, 135)"
+            }
+          ]
+        },
+        "changed": {
+          "bounds": {
+            "x": 380,
+            "y": 327,
+            "width": 680,
+            "height": 370,
+            "fill": "rgb(31, 26, 38)",
+            "ink": "rgb(250, 249, 252)",
+            "border": "rgba(87, 74, 99, 0.72)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 1004,
+              "y": 349,
+              "width": 32,
+              "height": 36,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(107, 99, 110)"
+            },
+            {
+              "x": 400,
+              "y": 637,
+              "width": 640,
+              "height": 40,
+              "ink": "rgb(255, 255, 255)",
+              "fill": "rgb(108, 67, 135)"
+            }
+          ]
+        },
+        "progress": {
+          "bounds": {
+            "x": 380,
+            "y": 327,
+            "width": 680,
+            "height": 370,
+            "fill": "rgb(31, 26, 38)",
+            "ink": "rgb(250, 249, 252)",
+            "border": "rgba(87, 74, 99, 0.72)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 1004,
+              "y": 349,
+              "width": 32,
+              "height": 36,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(107, 99, 110)"
+            },
+            {
+              "x": 400,
+              "y": 637,
+              "width": 186,
+              "height": 40,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(47, 37, 56)"
+            },
+            {
+              "x": 630,
+              "y": 637,
+              "width": 410,
+              "height": 40,
+              "ink": "rgb(255, 255, 255)",
+              "fill": "rgb(108, 67, 135)"
+            }
+          ]
+        },
+        "lost": {
+          "bounds": {
+            "x": 380,
+            "y": 327,
+            "width": 680,
+            "height": 370,
+            "fill": "rgb(31, 26, 38)",
+            "ink": "rgb(250, 249, 252)",
+            "border": "rgba(87, 74, 99, 0.72)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 1004,
+              "y": 349,
+              "width": 32,
+              "height": 36,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(107, 99, 110)"
+            },
+            {
+              "x": 400,
+              "y": 637,
+              "width": 186,
+              "height": 40,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(47, 37, 56)"
+            },
+            {
+              "x": 630,
+              "y": 637,
+              "width": 410,
+              "height": 40,
+              "ink": "rgb(255, 255, 255)",
+              "fill": "rgb(108, 67, 135)"
+            }
+          ]
+        },
+        "receipt": {
+          "bounds": {
+            "x": 380,
+            "y": 327,
+            "width": 680,
+            "height": 370,
+            "fill": "rgb(31, 26, 38)",
+            "ink": "rgb(250, 249, 252)",
+            "border": "rgba(87, 74, 99, 0.72)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 1004,
+              "y": 349,
+              "width": 32,
+              "height": 36,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(107, 99, 110)"
+            },
+            {
+              "x": 400,
+              "y": 637,
+              "width": 640,
+              "height": 40,
+              "ink": "rgb(255, 255, 255)",
+              "fill": "rgb(108, 67, 135)"
+            }
+          ]
+        },
+        "final": {
+          "bounds": {
+            "x": 513.78125,
+            "y": 266,
+            "width": 899.203125,
+            "height": 764,
+            "fill": "rgb(27, 26, 29)",
+            "ink": "rgb(255, 249, 238)",
+            "border": "rgb(64, 57, 69)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 551.78125,
+              "y": 633.5625,
+              "width": 131,
+              "height": 40,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(40, 36, 41)"
+            },
+            {
+              "x": 547.78125,
+              "y": 1118.1875,
+              "width": 831.203125,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 547.78125,
+              "y": 1651.875,
+              "width": 831.203125,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 547.78125,
+              "y": 1705.875,
+              "width": 831.203125,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 547.78125,
+              "y": 1759.875,
+              "width": 831.203125,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 547.78125,
+              "y": 1813.875,
+              "width": 831.203125,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 547.78125,
+              "y": 1867.875,
+              "width": 831.203125,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 534.78125,
+              "y": 969,
+              "width": 220,
+              "height": 40,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(40, 36, 41)"
+            },
+            {
+              "x": 766.78125,
+              "y": 969,
+              "width": 250,
+              "height": 40,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(98, 78, 116)"
+            }
+          ]
+        }
+      },
+      "clientSubmittedSetSizes": [
+        2,
+        2,
+        2,
+        1
+      ],
+      "originalFileOnEveryCapturedHandoff": true,
+      "originallyAcceptedHandoffs": 1,
+      "search": {
+        "historySearch": {
+          "resting": {
+            "gap": 11,
+            "centersY": 0,
+            "border": "1px",
+            "edge": "rgb(64, 57, 69)",
+            "shadow": "none",
+            "outline": "3px"
+          },
+          "focused": {
+            "gap": 0,
+            "centersY": 0,
+            "border": "1px",
+            "edge": "rgb(141, 126, 151)",
+            "shadow": "none",
+            "outline": "0px"
+          }
+        },
+        "scheduleSearch": {
+          "resting": {
+            "gap": 11,
+            "centersY": 0,
+            "border": "1px",
+            "edge": "rgb(64, 57, 69)",
+            "shadow": "none",
+            "outline": "3px"
+          },
+          "focused": {
+            "gap": 0,
+            "centersY": 0,
+            "border": "1px",
+            "edge": "rgb(141, 126, 151)",
+            "shadow": "none",
+            "outline": "0px"
+          }
+        }
+      }
+    },
+    {
+      "width": 834,
+      "height": 1194,
+      "theme": "light",
+      "build": "8863ae1f1da7f7870050f3e2d2b64d0ceedfbc608adb9ec319d9684376173151",
+      "statuses": {
+        "initial": {
+          "recordedRecipientCount": 5,
+          "unavailableRecipientCount": 1,
+          "queuedCount": 0,
+          "retryingCount": 1,
+          "acceptedCount": 1,
+          "failedCount": 2,
+          "cancelledCount": 1,
+          "unknownCount": 0
+        },
+        "queued": {
+          "recordedRecipientCount": 5,
+          "unavailableRecipientCount": 1,
+          "queuedCount": 2,
+          "retryingCount": 1,
+          "acceptedCount": 1,
+          "failedCount": 0,
+          "cancelledCount": 1,
+          "unknownCount": 0
+        },
+        "partial": {
+          "recordedRecipientCount": 5,
+          "unavailableRecipientCount": 1,
+          "queuedCount": 0,
+          "retryingCount": 1,
+          "acceptedCount": 2,
+          "failedCount": 1,
+          "cancelledCount": 1,
+          "unknownCount": 0
+        },
+        "complete": {
+          "recordedRecipientCount": 5,
+          "unavailableRecipientCount": 1,
+          "queuedCount": 0,
+          "retryingCount": 1,
+          "acceptedCount": 3,
+          "failedCount": 0,
+          "cancelledCount": 1,
+          "unknownCount": 0
+        }
+      },
+      "originalRecipients": 6,
+      "confirmedInboxDeliveries": null,
+      "originalCsvSha256": "ecdfb95272e60c9f7f52522878e58ee3fa1caa49ebd78b340865d687a13aff79",
+      "lostReceiptReplayedWithSameKey": true,
+      "actualSignedReportReads": 18,
+      "measurements": {
+        "attempts": {
+          "bounds": {
+            "x": 17,
+            "y": -322,
+            "width": 800,
+            "height": 1879.09375,
+            "fill": "rgb(254, 252, 247)",
+            "ink": "rgb(41, 37, 43)",
+            "border": "rgb(196, 184, 201)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 55,
+              "y": 86.390625,
+              "width": 131,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(245, 240, 231)"
+            },
+            {
+              "x": 51,
+              "y": 575.015625,
+              "width": 732,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 51,
+              "y": 661.40625,
+              "width": 732,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 51,
+              "y": 715.40625,
+              "width": 732,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 51,
+              "y": 947.96875,
+              "width": 732,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 51,
+              "y": 1180.53125,
+              "width": 732,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 51,
+              "y": 1413.09375,
+              "width": 732,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 38,
+              "y": 1492.09375,
+              "width": 220,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(245, 240, 231)"
+            },
+            {
+              "x": 270,
+              "y": 1492.09375,
+              "width": 250,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(209, 200, 178)"
+            }
+          ]
+        },
+        "confirm": {
+          "bounds": {
+            "x": 77,
+            "y": 412,
+            "width": 680,
+            "height": 370,
+            "fill": "rgb(245, 235, 219)",
+            "ink": "rgb(23, 20, 31)",
+            "border": "rgba(201, 184, 163, 0.72)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 689,
+              "y": 434,
+              "width": 44,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(209, 200, 178)"
+            },
+            {
+              "x": 97,
+              "y": 718,
+              "width": 186,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(234, 229, 234)"
+            },
+            {
+              "x": 327,
+              "y": 718,
+              "width": 410,
+              "height": 44,
+              "ink": "rgb(255, 255, 255)",
+              "fill": "rgb(107, 99, 110)"
+            }
+          ]
+        },
+        "changed": {
+          "bounds": {
+            "x": 77,
+            "y": 412,
+            "width": 680,
+            "height": 370,
+            "fill": "rgb(245, 235, 219)",
+            "ink": "rgb(23, 20, 31)",
+            "border": "rgba(201, 184, 163, 0.72)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 689,
+              "y": 434,
+              "width": 44,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(209, 200, 178)"
+            },
+            {
+              "x": 97,
+              "y": 718,
+              "width": 640,
+              "height": 44,
+              "ink": "rgb(255, 255, 255)",
+              "fill": "rgb(107, 99, 110)"
+            }
+          ]
+        },
+        "progress": {
+          "bounds": {
+            "x": 77,
+            "y": 412,
+            "width": 680,
+            "height": 370,
+            "fill": "rgb(245, 235, 219)",
+            "ink": "rgb(23, 20, 31)",
+            "border": "rgba(201, 184, 163, 0.72)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 689,
+              "y": 434,
+              "width": 44,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(209, 200, 178)"
+            },
+            {
+              "x": 97,
+              "y": 718,
+              "width": 186,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(234, 229, 234)"
+            },
+            {
+              "x": 327,
+              "y": 718,
+              "width": 410,
+              "height": 44,
+              "ink": "rgb(255, 255, 255)",
+              "fill": "rgb(107, 99, 110)"
+            }
+          ]
+        },
+        "lost": {
+          "bounds": {
+            "x": 77,
+            "y": 412,
+            "width": 680,
+            "height": 370,
+            "fill": "rgb(245, 235, 219)",
+            "ink": "rgb(23, 20, 31)",
+            "border": "rgba(201, 184, 163, 0.72)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 689,
+              "y": 434,
+              "width": 44,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(209, 200, 178)"
+            },
+            {
+              "x": 97,
+              "y": 718,
+              "width": 186,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(234, 229, 234)"
+            },
+            {
+              "x": 327,
+              "y": 718,
+              "width": 410,
+              "height": 44,
+              "ink": "rgb(255, 255, 255)",
+              "fill": "rgb(107, 99, 110)"
+            }
+          ]
+        },
+        "receipt": {
+          "bounds": {
+            "x": 77,
+            "y": 412,
+            "width": 680,
+            "height": 370,
+            "fill": "rgb(245, 235, 219)",
+            "ink": "rgb(23, 20, 31)",
+            "border": "rgba(201, 184, 163, 0.72)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 689,
+              "y": 434,
+              "width": 44,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(209, 200, 178)"
+            },
+            {
+              "x": 97,
+              "y": 718,
+              "width": 640,
+              "height": 44,
+              "ink": "rgb(255, 255, 255)",
+              "fill": "rgb(107, 99, 110)"
+            }
+          ]
+        },
+        "final": {
+          "bounds": {
+            "x": 17,
+            "y": 167,
+            "width": 800,
+            "height": 1790.703125,
+            "fill": "rgb(254, 252, 247)",
+            "ink": "rgb(41, 37, 43)",
+            "border": "rgb(196, 184, 201)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 55,
+              "y": 575.390625,
+              "width": 131,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(245, 240, 231)"
+            },
+            {
+              "x": 51,
+              "y": 1064.015625,
+              "width": 732,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 51,
+              "y": 1118.015625,
+              "width": 732,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 51,
+              "y": 1651.703125,
+              "width": 732,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 51,
+              "y": 1705.703125,
+              "width": 732,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 51,
+              "y": 1759.703125,
+              "width": 732,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 51,
+              "y": 1813.703125,
+              "width": 732,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 38,
+              "y": 1892.703125,
+              "width": 220,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(245, 240, 231)"
+            },
+            {
+              "x": 270,
+              "y": 1892.703125,
+              "width": 250,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(209, 200, 178)"
+            }
+          ]
+        }
+      },
+      "clientSubmittedSetSizes": [
+        2,
+        2,
+        2,
+        1
+      ],
+      "originalFileOnEveryCapturedHandoff": true,
+      "originallyAcceptedHandoffs": 1,
+      "search": {
+        "historySearch": {
+          "resting": {
+            "gap": 8,
+            "centersY": 0,
+            "border": "1px",
+            "edge": "rgb(196, 184, 201)",
+            "shadow": "none",
+            "outline": "3px"
+          },
+          "focused": {
+            "gap": 0,
+            "centersY": 0,
+            "border": "1px",
+            "edge": "rgb(134, 114, 139)",
+            "shadow": "none",
+            "outline": "0px"
+          }
+        },
+        "scheduleSearch": {
+          "resting": {
+            "gap": 8,
+            "centersY": 0,
+            "border": "1px",
+            "edge": "rgb(196, 184, 201)",
+            "shadow": "none",
+            "outline": "3px"
+          },
+          "focused": {
+            "gap": 0,
+            "centersY": 0,
+            "border": "1px",
+            "edge": "rgb(134, 114, 139)",
+            "shadow": "none",
+            "outline": "0px"
+          }
+        }
+      }
+    },
+    {
+      "width": 834,
+      "height": 1194,
+      "theme": "dark",
+      "build": "8863ae1f1da7f7870050f3e2d2b64d0ceedfbc608adb9ec319d9684376173151",
+      "statuses": {
+        "initial": {
+          "recordedRecipientCount": 5,
+          "unavailableRecipientCount": 1,
+          "queuedCount": 0,
+          "retryingCount": 1,
+          "acceptedCount": 1,
+          "failedCount": 2,
+          "cancelledCount": 1,
+          "unknownCount": 0
+        },
+        "queued": {
+          "recordedRecipientCount": 5,
+          "unavailableRecipientCount": 1,
+          "queuedCount": 2,
+          "retryingCount": 1,
+          "acceptedCount": 1,
+          "failedCount": 0,
+          "cancelledCount": 1,
+          "unknownCount": 0
+        },
+        "partial": {
+          "recordedRecipientCount": 5,
+          "unavailableRecipientCount": 1,
+          "queuedCount": 0,
+          "retryingCount": 1,
+          "acceptedCount": 2,
+          "failedCount": 1,
+          "cancelledCount": 1,
+          "unknownCount": 0
+        },
+        "complete": {
+          "recordedRecipientCount": 5,
+          "unavailableRecipientCount": 1,
+          "queuedCount": 0,
+          "retryingCount": 1,
+          "acceptedCount": 3,
+          "failedCount": 0,
+          "cancelledCount": 1,
+          "unknownCount": 0
+        }
+      },
+      "originalRecipients": 6,
+      "confirmedInboxDeliveries": null,
+      "originalCsvSha256": "ecdfb95272e60c9f7f52522878e58ee3fa1caa49ebd78b340865d687a13aff79",
+      "lostReceiptReplayedWithSameKey": true,
+      "actualSignedReportReads": 18,
+      "measurements": {
+        "attempts": {
+          "bounds": {
+            "x": 17,
+            "y": 253,
+            "width": 800,
+            "height": 1879.09375,
+            "fill": "rgb(27, 26, 29)",
+            "ink": "rgb(255, 249, 238)",
+            "border": "rgb(64, 57, 69)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 55,
+              "y": 661.390625,
+              "width": 131,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(40, 36, 41)"
+            },
+            {
+              "x": 51,
+              "y": 1150.015625,
+              "width": 732,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 51,
+              "y": 1236.40625,
+              "width": 732,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 51,
+              "y": 1468.96875,
+              "width": 732,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 51,
+              "y": 1701.53125,
+              "width": 732,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 51,
+              "y": 1934.09375,
+              "width": 732,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 51,
+              "y": 1988.09375,
+              "width": 732,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 38,
+              "y": 2067.09375,
+              "width": 220,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(40, 36, 41)"
+            },
+            {
+              "x": 270,
+              "y": 2067.09375,
+              "width": 250,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(98, 78, 116)"
+            }
+          ]
+        },
+        "confirm": {
+          "bounds": {
+            "x": 77,
+            "y": 412,
+            "width": 680,
+            "height": 370,
+            "fill": "rgb(31, 26, 38)",
+            "ink": "rgb(250, 249, 252)",
+            "border": "rgba(87, 74, 99, 0.72)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 689,
+              "y": 434,
+              "width": 44,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(107, 99, 110)"
+            },
+            {
+              "x": 97,
+              "y": 718,
+              "width": 186,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(47, 37, 56)"
+            },
+            {
+              "x": 327,
+              "y": 718,
+              "width": 410,
+              "height": 44,
+              "ink": "rgb(255, 255, 255)",
+              "fill": "rgb(108, 67, 135)"
+            }
+          ]
+        },
+        "changed": {
+          "bounds": {
+            "x": 77,
+            "y": 412,
+            "width": 680,
+            "height": 370,
+            "fill": "rgb(31, 26, 38)",
+            "ink": "rgb(250, 249, 252)",
+            "border": "rgba(87, 74, 99, 0.72)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 689,
+              "y": 434,
+              "width": 44,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(107, 99, 110)"
+            },
+            {
+              "x": 97,
+              "y": 718,
+              "width": 640,
+              "height": 44,
+              "ink": "rgb(255, 255, 255)",
+              "fill": "rgb(108, 67, 135)"
+            }
+          ]
+        },
+        "progress": {
+          "bounds": {
+            "x": 77,
+            "y": 412,
+            "width": 680,
+            "height": 370,
+            "fill": "rgb(31, 26, 38)",
+            "ink": "rgb(250, 249, 252)",
+            "border": "rgba(87, 74, 99, 0.72)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 689,
+              "y": 434,
+              "width": 44,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(107, 99, 110)"
+            },
+            {
+              "x": 97,
+              "y": 718,
+              "width": 186,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(47, 37, 56)"
+            },
+            {
+              "x": 327,
+              "y": 718,
+              "width": 410,
+              "height": 44,
+              "ink": "rgb(255, 255, 255)",
+              "fill": "rgb(108, 67, 135)"
+            }
+          ]
+        },
+        "lost": {
+          "bounds": {
+            "x": 77,
+            "y": 412,
+            "width": 680,
+            "height": 370,
+            "fill": "rgb(31, 26, 38)",
+            "ink": "rgb(250, 249, 252)",
+            "border": "rgba(87, 74, 99, 0.72)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 689,
+              "y": 434,
+              "width": 44,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(107, 99, 110)"
+            },
+            {
+              "x": 97,
+              "y": 718,
+              "width": 186,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(47, 37, 56)"
+            },
+            {
+              "x": 327,
+              "y": 718,
+              "width": 410,
+              "height": 44,
+              "ink": "rgb(255, 255, 255)",
+              "fill": "rgb(108, 67, 135)"
+            }
+          ]
+        },
+        "receipt": {
+          "bounds": {
+            "x": 77,
+            "y": 412,
+            "width": 680,
+            "height": 370,
+            "fill": "rgb(31, 26, 38)",
+            "ink": "rgb(250, 249, 252)",
+            "border": "rgba(87, 74, 99, 0.72)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 689,
+              "y": 434,
+              "width": 44,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(107, 99, 110)"
+            },
+            {
+              "x": 97,
+              "y": 718,
+              "width": 640,
+              "height": 44,
+              "ink": "rgb(255, 255, 255)",
+              "fill": "rgb(108, 67, 135)"
+            }
+          ]
+        },
+        "final": {
+          "bounds": {
+            "x": 17,
+            "y": 167,
+            "width": 800,
+            "height": 1790.703125,
+            "fill": "rgb(27, 26, 29)",
+            "ink": "rgb(255, 249, 238)",
+            "border": "rgb(64, 57, 69)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 55,
+              "y": 575.390625,
+              "width": 131,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(40, 36, 41)"
+            },
+            {
+              "x": 51,
+              "y": 1064.015625,
+              "width": 732,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 51,
+              "y": 1118.015625,
+              "width": 732,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 51,
+              "y": 1172.015625,
+              "width": 732,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 51,
+              "y": 1226.015625,
+              "width": 732,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 51,
+              "y": 1280.015625,
+              "width": 732,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 51,
+              "y": 1813.703125,
+              "width": 732,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 38,
+              "y": 1892.703125,
+              "width": 220,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(40, 36, 41)"
+            },
+            {
+              "x": 270,
+              "y": 1892.703125,
+              "width": 250,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(98, 78, 116)"
+            }
+          ]
+        }
+      },
+      "clientSubmittedSetSizes": [
+        2,
+        2,
+        2,
+        1
+      ],
+      "originalFileOnEveryCapturedHandoff": true,
+      "originallyAcceptedHandoffs": 1,
+      "search": {
+        "historySearch": {
+          "resting": {
+            "gap": 8,
+            "centersY": 0,
+            "border": "1px",
+            "edge": "rgb(64, 57, 69)",
+            "shadow": "none",
+            "outline": "3px"
+          },
+          "focused": {
+            "gap": 0,
+            "centersY": 0,
+            "border": "1px",
+            "edge": "rgb(141, 126, 151)",
+            "shadow": "none",
+            "outline": "0px"
+          }
+        },
+        "scheduleSearch": {
+          "resting": {
+            "gap": 8,
+            "centersY": 0,
+            "border": "1px",
+            "edge": "rgb(64, 57, 69)",
+            "shadow": "none",
+            "outline": "3px"
+          },
+          "focused": {
+            "gap": 0,
+            "centersY": 0,
+            "border": "1px",
+            "edge": "rgb(141, 126, 151)",
+            "shadow": "none",
+            "outline": "0px"
+          }
+        }
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "build": "8863ae1f1da7f7870050f3e2d2b64d0ceedfbc608adb9ec319d9684376173151",
+      "statuses": {
+        "initial": {
+          "recordedRecipientCount": 5,
+          "unavailableRecipientCount": 1,
+          "queuedCount": 0,
+          "retryingCount": 1,
+          "acceptedCount": 1,
+          "failedCount": 2,
+          "cancelledCount": 1,
+          "unknownCount": 0
+        },
+        "queued": {
+          "recordedRecipientCount": 5,
+          "unavailableRecipientCount": 1,
+          "queuedCount": 2,
+          "retryingCount": 1,
+          "acceptedCount": 1,
+          "failedCount": 0,
+          "cancelledCount": 1,
+          "unknownCount": 0
+        },
+        "partial": {
+          "recordedRecipientCount": 5,
+          "unavailableRecipientCount": 1,
+          "queuedCount": 0,
+          "retryingCount": 1,
+          "acceptedCount": 2,
+          "failedCount": 1,
+          "cancelledCount": 1,
+          "unknownCount": 0
+        },
+        "complete": {
+          "recordedRecipientCount": 5,
+          "unavailableRecipientCount": 1,
+          "queuedCount": 0,
+          "retryingCount": 1,
+          "acceptedCount": 3,
+          "failedCount": 0,
+          "cancelledCount": 1,
+          "unknownCount": 0
+        }
+      },
+      "originalRecipients": 6,
+      "confirmedInboxDeliveries": null,
+      "originalCsvSha256": "ecdfb95272e60c9f7f52522878e58ee3fa1caa49ebd78b340865d687a13aff79",
+      "lostReceiptReplayedWithSameKey": true,
+      "actualSignedReportReads": 18,
+      "measurements": {
+        "attempts": {
+          "bounds": {
+            "x": 11,
+            "y": -1235.328125,
+            "width": 368,
+            "height": 2714.625,
+            "fill": "rgb(254, 252, 247)",
+            "ink": "rgb(41, 37, 43)",
+            "border": "rgb(196, 184, 201)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 43,
+              "y": -733.546875,
+              "width": 131,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(245, 240, 231)"
+            },
+            {
+              "x": 39,
+              "y": 346.484375,
+              "width": 312,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 39,
+              "y": 453.265625,
+              "width": 312,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 39,
+              "y": 726.609375,
+              "width": 312,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 39,
+              "y": 780.609375,
+              "width": 312,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 39,
+              "y": 1053.953125,
+              "width": 312,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 39,
+              "y": 1107.953125,
+              "width": 312,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 26,
+              "y": 1406.296875,
+              "width": 165,
+              "height": 58,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(245, 240, 231)"
+            },
+            {
+              "x": 199,
+              "y": 1406.296875,
+              "width": 165,
+              "height": 58,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(209, 200, 178)"
+            }
+          ]
+        },
+        "confirm": {
+          "bounds": {
+            "x": 16,
+            "y": 237,
+            "width": 358,
+            "height": 370,
+            "fill": "rgb(245, 235, 219)",
+            "ink": "rgb(23, 20, 31)",
+            "border": "rgba(201, 184, 163, 0.72)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 311,
+              "y": 256,
+              "width": 44,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(209, 200, 178)"
+            },
+            {
+              "x": 31,
+              "y": 546,
+              "width": 126.390625,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(234, 229, 234)"
+            },
+            {
+              "x": 169.390625,
+              "y": 546,
+              "width": 189.609375,
+              "height": 44,
+              "ink": "rgb(255, 255, 255)",
+              "fill": "rgb(107, 99, 110)"
+            }
+          ]
+        },
+        "changed": {
+          "bounds": {
+            "x": 16,
+            "y": 237,
+            "width": 358,
+            "height": 370,
+            "fill": "rgb(245, 235, 219)",
+            "ink": "rgb(23, 20, 31)",
+            "border": "rgba(201, 184, 163, 0.72)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 311,
+              "y": 256,
+              "width": 44,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(209, 200, 178)"
+            },
+            {
+              "x": 31,
+              "y": 546,
+              "width": 328,
+              "height": 44,
+              "ink": "rgb(255, 255, 255)",
+              "fill": "rgb(107, 99, 110)"
+            }
+          ]
+        },
+        "progress": {
+          "bounds": {
+            "x": 16,
+            "y": 237,
+            "width": 358,
+            "height": 370,
+            "fill": "rgb(245, 235, 219)",
+            "ink": "rgb(23, 20, 31)",
+            "border": "rgba(201, 184, 163, 0.72)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 311,
+              "y": 256,
+              "width": 44,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(209, 200, 178)"
+            },
+            {
+              "x": 31,
+              "y": 546,
+              "width": 126.390625,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(234, 229, 234)"
+            },
+            {
+              "x": 169.390625,
+              "y": 546,
+              "width": 189.609375,
+              "height": 44,
+              "ink": "rgb(255, 255, 255)",
+              "fill": "rgb(107, 99, 110)"
+            }
+          ]
+        },
+        "lost": {
+          "bounds": {
+            "x": 16,
+            "y": 237,
+            "width": 358,
+            "height": 370,
+            "fill": "rgb(245, 235, 219)",
+            "ink": "rgb(23, 20, 31)",
+            "border": "rgba(201, 184, 163, 0.72)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 311,
+              "y": 256,
+              "width": 44,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(209, 200, 178)"
+            },
+            {
+              "x": 31,
+              "y": 546,
+              "width": 126.390625,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(234, 229, 234)"
+            },
+            {
+              "x": 169.390625,
+              "y": 546,
+              "width": 189.609375,
+              "height": 44,
+              "ink": "rgb(255, 255, 255)",
+              "fill": "rgb(107, 99, 110)"
+            }
+          ]
+        },
+        "receipt": {
+          "bounds": {
+            "x": 16,
+            "y": 237,
+            "width": 358,
+            "height": 370,
+            "fill": "rgb(245, 235, 219)",
+            "ink": "rgb(23, 20, 31)",
+            "border": "rgba(201, 184, 163, 0.72)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 311,
+              "y": 256,
+              "width": 44,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(209, 200, 178)"
+            },
+            {
+              "x": 31,
+              "y": 546,
+              "width": 328,
+              "height": 44,
+              "ink": "rgb(255, 255, 255)",
+              "fill": "rgb(107, 99, 110)"
+            }
+          ]
+        },
+        "final": {
+          "bounds": {
+            "x": 11,
+            "y": -101.328125,
+            "width": 368,
+            "height": 2565.0625,
+            "fill": "rgb(254, 252, 247)",
+            "ink": "rgb(41, 37, 43)",
+            "border": "rgb(196, 184, 201)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 43,
+              "y": 400.453125,
+              "width": 131,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(245, 240, 231)"
+            },
+            {
+              "x": 39,
+              "y": 1480.484375,
+              "width": 312,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 39,
+              "y": 1534.484375,
+              "width": 312,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 39,
+              "y": 1588.484375,
+              "width": 312,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 39,
+              "y": 2203.734375,
+              "width": 312,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 39,
+              "y": 2257.734375,
+              "width": 312,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 39,
+              "y": 2311.734375,
+              "width": 312,
+              "height": 44,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 26,
+              "y": 2390.734375,
+              "width": 165,
+              "height": 58,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(245, 240, 231)"
+            },
+            {
+              "x": 199,
+              "y": 2390.734375,
+              "width": 165,
+              "height": 58,
+              "ink": "rgb(41, 37, 43)",
+              "fill": "rgb(209, 200, 178)"
+            }
+          ]
+        }
+      },
+      "clientSubmittedSetSizes": [
+        2,
+        2,
+        2,
+        1
+      ],
+      "originalFileOnEveryCapturedHandoff": true,
+      "originallyAcceptedHandoffs": 1,
+      "search": {
+        "historySearch": {
+          "resting": {
+            "gap": 8,
+            "centersY": 0,
+            "border": "1px",
+            "edge": "rgb(196, 184, 201)",
+            "shadow": "none",
+            "outline": "3px"
+          },
+          "focused": {
+            "gap": 0,
+            "centersY": 0,
+            "border": "1px",
+            "edge": "rgb(134, 114, 139)",
+            "shadow": "none",
+            "outline": "0px"
+          }
+        },
+        "scheduleSearch": {
+          "resting": {
+            "gap": 8,
+            "centersY": 0,
+            "border": "1px",
+            "edge": "rgb(196, 184, 201)",
+            "shadow": "none",
+            "outline": "3px"
+          },
+          "focused": {
+            "gap": 0,
+            "centersY": 0,
+            "border": "1px",
+            "edge": "rgb(134, 114, 139)",
+            "shadow": "none",
+            "outline": "0px"
+          }
+        }
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "build": "8863ae1f1da7f7870050f3e2d2b64d0ceedfbc608adb9ec319d9684376173151",
+      "statuses": {
+        "initial": {
+          "recordedRecipientCount": 5,
+          "unavailableRecipientCount": 1,
+          "queuedCount": 0,
+          "retryingCount": 1,
+          "acceptedCount": 1,
+          "failedCount": 2,
+          "cancelledCount": 1,
+          "unknownCount": 0
+        },
+        "queued": {
+          "recordedRecipientCount": 5,
+          "unavailableRecipientCount": 1,
+          "queuedCount": 2,
+          "retryingCount": 1,
+          "acceptedCount": 1,
+          "failedCount": 0,
+          "cancelledCount": 1,
+          "unknownCount": 0
+        },
+        "partial": {
+          "recordedRecipientCount": 5,
+          "unavailableRecipientCount": 1,
+          "queuedCount": 0,
+          "retryingCount": 1,
+          "acceptedCount": 2,
+          "failedCount": 1,
+          "cancelledCount": 1,
+          "unknownCount": 0
+        },
+        "complete": {
+          "recordedRecipientCount": 5,
+          "unavailableRecipientCount": 1,
+          "queuedCount": 0,
+          "retryingCount": 1,
+          "acceptedCount": 3,
+          "failedCount": 0,
+          "cancelledCount": 1,
+          "unknownCount": 0
+        }
+      },
+      "originalRecipients": 6,
+      "confirmedInboxDeliveries": null,
+      "originalCsvSha256": "ecdfb95272e60c9f7f52522878e58ee3fa1caa49ebd78b340865d687a13aff79",
+      "lostReceiptReplayedWithSameKey": true,
+      "actualSignedReportReads": 18,
+      "measurements": {
+        "attempts": {
+          "bounds": {
+            "x": 11,
+            "y": -1256.328125,
+            "width": 368,
+            "height": 2735.625,
+            "fill": "rgb(27, 26, 29)",
+            "ink": "rgb(255, 249, 238)",
+            "border": "rgb(64, 57, 69)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 43,
+              "y": -733.546875,
+              "width": 131,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(40, 36, 41)"
+            },
+            {
+              "x": 39,
+              "y": 346.484375,
+              "width": 312,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 39,
+              "y": 453.265625,
+              "width": 312,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 39,
+              "y": 726.609375,
+              "width": 312,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 39,
+              "y": 999.953125,
+              "width": 312,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 39,
+              "y": 1053.953125,
+              "width": 312,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 39,
+              "y": 1327.296875,
+              "width": 312,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 26,
+              "y": 1406.296875,
+              "width": 165,
+              "height": 58,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(40, 36, 41)"
+            },
+            {
+              "x": 199,
+              "y": 1406.296875,
+              "width": 165,
+              "height": 58,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(98, 78, 116)"
+            }
+          ]
+        },
+        "confirm": {
+          "bounds": {
+            "x": 16,
+            "y": 237,
+            "width": 358,
+            "height": 370,
+            "fill": "rgb(31, 26, 38)",
+            "ink": "rgb(250, 249, 252)",
+            "border": "rgba(87, 74, 99, 0.72)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 311,
+              "y": 256,
+              "width": 44,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(107, 99, 110)"
+            },
+            {
+              "x": 31,
+              "y": 546,
+              "width": 126.390625,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(47, 37, 56)"
+            },
+            {
+              "x": 169.390625,
+              "y": 546,
+              "width": 189.609375,
+              "height": 44,
+              "ink": "rgb(255, 255, 255)",
+              "fill": "rgb(108, 67, 135)"
+            }
+          ]
+        },
+        "changed": {
+          "bounds": {
+            "x": 16,
+            "y": 237,
+            "width": 358,
+            "height": 370,
+            "fill": "rgb(31, 26, 38)",
+            "ink": "rgb(250, 249, 252)",
+            "border": "rgba(87, 74, 99, 0.72)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 311,
+              "y": 256,
+              "width": 44,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(107, 99, 110)"
+            },
+            {
+              "x": 31,
+              "y": 546,
+              "width": 328,
+              "height": 44,
+              "ink": "rgb(255, 255, 255)",
+              "fill": "rgb(108, 67, 135)"
+            }
+          ]
+        },
+        "progress": {
+          "bounds": {
+            "x": 16,
+            "y": 237,
+            "width": 358,
+            "height": 370,
+            "fill": "rgb(31, 26, 38)",
+            "ink": "rgb(250, 249, 252)",
+            "border": "rgba(87, 74, 99, 0.72)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 311,
+              "y": 256,
+              "width": 44,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(107, 99, 110)"
+            },
+            {
+              "x": 31,
+              "y": 546,
+              "width": 126.390625,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(47, 37, 56)"
+            },
+            {
+              "x": 169.390625,
+              "y": 546,
+              "width": 189.609375,
+              "height": 44,
+              "ink": "rgb(255, 255, 255)",
+              "fill": "rgb(108, 67, 135)"
+            }
+          ]
+        },
+        "lost": {
+          "bounds": {
+            "x": 16,
+            "y": 237,
+            "width": 358,
+            "height": 370,
+            "fill": "rgb(31, 26, 38)",
+            "ink": "rgb(250, 249, 252)",
+            "border": "rgba(87, 74, 99, 0.72)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 311,
+              "y": 256,
+              "width": 44,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(107, 99, 110)"
+            },
+            {
+              "x": 31,
+              "y": 546,
+              "width": 126.390625,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(47, 37, 56)"
+            },
+            {
+              "x": 169.390625,
+              "y": 546,
+              "width": 189.609375,
+              "height": 44,
+              "ink": "rgb(255, 255, 255)",
+              "fill": "rgb(108, 67, 135)"
+            }
+          ]
+        },
+        "receipt": {
+          "bounds": {
+            "x": 16,
+            "y": 237,
+            "width": 358,
+            "height": 370,
+            "fill": "rgb(31, 26, 38)",
+            "ink": "rgb(250, 249, 252)",
+            "border": "rgba(87, 74, 99, 0.72)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 311,
+              "y": 256,
+              "width": 44,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(107, 99, 110)"
+            },
+            {
+              "x": 31,
+              "y": 546,
+              "width": 328,
+              "height": 44,
+              "ink": "rgb(255, 255, 255)",
+              "fill": "rgb(108, 67, 135)"
+            }
+          ]
+        },
+        "final": {
+          "bounds": {
+            "x": 11,
+            "y": -122.328125,
+            "width": 368,
+            "height": 2586.0625,
+            "fill": "rgb(27, 26, 29)",
+            "ink": "rgb(255, 249, 238)",
+            "border": "rgb(64, 57, 69)"
+          },
+          "documentOverflow": 0,
+          "regionOverflow": 0,
+          "controls": [
+            {
+              "x": 43,
+              "y": 400.453125,
+              "width": 131,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(40, 36, 41)"
+            },
+            {
+              "x": 39,
+              "y": 1480.484375,
+              "width": 312,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 39,
+              "y": 1534.484375,
+              "width": 312,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 39,
+              "y": 1588.484375,
+              "width": 312,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 39,
+              "y": 1642.484375,
+              "width": 312,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 39,
+              "y": 1696.484375,
+              "width": 312,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 39,
+              "y": 1750.484375,
+              "width": 312,
+              "height": 44,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "x": 26,
+              "y": 2390.734375,
+              "width": 165,
+              "height": 58,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(40, 36, 41)"
+            },
+            {
+              "x": 199,
+              "y": 2390.734375,
+              "width": 165,
+              "height": 58,
+              "ink": "rgb(255, 249, 238)",
+              "fill": "rgb(98, 78, 116)"
+            }
+          ]
+        }
+      },
+      "clientSubmittedSetSizes": [
+        2,
+        2,
+        2,
+        1
+      ],
+      "originalFileOnEveryCapturedHandoff": true,
+      "originallyAcceptedHandoffs": 1,
+      "search": {
+        "historySearch": {
+          "resting": {
+            "gap": 8,
+            "centersY": 0,
+            "border": "1px",
+            "edge": "rgb(64, 57, 69)",
+            "shadow": "none",
+            "outline": "3px"
+          },
+          "focused": {
+            "gap": 0,
+            "centersY": 0,
+            "border": "1px",
+            "edge": "rgb(141, 126, 151)",
+            "shadow": "none",
+            "outline": "0px"
+          }
+        },
+        "scheduleSearch": {
+          "resting": {
+            "gap": 8,
+            "centersY": 0,
+            "border": "1px",
+            "edge": "rgb(64, 57, 69)",
+            "shadow": "none",
+            "outline": "3px"
+          },
+          "focused": {
+            "gap": 0,
+            "centersY": 0,
+            "border": "1px",
+            "edge": "rgb(141, 126, 151)",
+            "shadow": "none",
+            "outline": "0px"
+          }
+        }
+      }
+    }
+  ],
+  "privateExample": {
+    "version": 32,
+    "source": "ae2e831dde0ba7c45a111f520cf9adc71a13b14e",
+    "archiveSha256": "2e05f8da7fc38e92b9c49f96cd6eb1cb4cd5ec4baecc3caaac35859ccf9ab800",
+    "fixtureCapture": "5e94de93cf72d5bc935c7f7f6f66facd5f48cd1f9c5901a07b6449730c27cb99",
+    "offlineFile": {
+      "name": "Trotxi_Ops_Report_Delivery.html",
+      "sha256": "69a1232d22c4776a0b0b4891af8e2154a5099e64ff90417a8842449fa5fd6f47",
+      "bytes": 1527675
+    },
+    "served": {
+      "digest": "d183e5c96dc4105e766ddfe43642b1d4b88a68cb956593ae2ed4ecdc3bf3b900",
+      "sessions": [
+        {
+          "width": 1440,
+          "height": 1024,
+          "theme": "light",
+          "accepted": 3,
+          "checksum": "ecdfb95272e60c9f7f52522878e58ee3fa1caa49ebd78b340865d687a13aff79",
+          "confirmedInboxDeliveries": null,
+          "lostReceiptRechecked": true,
+          "externalRequests": 0,
+          "blockedHostScripts": [
+            "/cdn-cgi/challenge-platform/scripts/jsd/main.js",
+            "/cdn-cgi/challenge-platform/scripts/jsd/main.js",
+            "/cdn-cgi/challenge-platform/scripts/jsd/main.js"
+          ]
+        },
+        {
+          "width": 1440,
+          "height": 1024,
+          "theme": "dark",
+          "accepted": 3,
+          "checksum": "ecdfb95272e60c9f7f52522878e58ee3fa1caa49ebd78b340865d687a13aff79",
+          "confirmedInboxDeliveries": null,
+          "lostReceiptRechecked": true,
+          "externalRequests": 0,
+          "blockedHostScripts": [
+            "/cdn-cgi/challenge-platform/scripts/jsd/main.js",
+            "/cdn-cgi/challenge-platform/scripts/jsd/main.js",
+            "/cdn-cgi/challenge-platform/scripts/jsd/main.js"
+          ]
+        },
+        {
+          "width": 834,
+          "height": 1194,
+          "theme": "light",
+          "accepted": 3,
+          "checksum": "ecdfb95272e60c9f7f52522878e58ee3fa1caa49ebd78b340865d687a13aff79",
+          "confirmedInboxDeliveries": null,
+          "lostReceiptRechecked": true,
+          "externalRequests": 0,
+          "blockedHostScripts": [
+            "/cdn-cgi/challenge-platform/scripts/jsd/main.js",
+            "/cdn-cgi/challenge-platform/scripts/jsd/main.js",
+            "/cdn-cgi/challenge-platform/scripts/jsd/main.js"
+          ]
+        },
+        {
+          "width": 834,
+          "height": 1194,
+          "theme": "dark",
+          "accepted": 3,
+          "checksum": "ecdfb95272e60c9f7f52522878e58ee3fa1caa49ebd78b340865d687a13aff79",
+          "confirmedInboxDeliveries": null,
+          "lostReceiptRechecked": true,
+          "externalRequests": 0,
+          "blockedHostScripts": [
+            "/cdn-cgi/challenge-platform/scripts/jsd/main.js",
+            "/cdn-cgi/challenge-platform/scripts/jsd/main.js",
+            "/cdn-cgi/challenge-platform/scripts/jsd/main.js"
+          ]
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "theme": "light",
+          "accepted": 3,
+          "checksum": "ecdfb95272e60c9f7f52522878e58ee3fa1caa49ebd78b340865d687a13aff79",
+          "confirmedInboxDeliveries": null,
+          "lostReceiptRechecked": true,
+          "externalRequests": 0,
+          "blockedHostScripts": [
+            "/cdn-cgi/challenge-platform/scripts/jsd/main.js",
+            "/cdn-cgi/challenge-platform/scripts/jsd/main.js",
+            "/cdn-cgi/challenge-platform/scripts/jsd/main.js"
+          ]
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "theme": "dark",
+          "accepted": 3,
+          "checksum": "ecdfb95272e60c9f7f52522878e58ee3fa1caa49ebd78b340865d687a13aff79",
+          "confirmedInboxDeliveries": null,
+          "lostReceiptRechecked": true,
+          "externalRequests": 0,
+          "blockedHostScripts": [
+            "/cdn-cgi/challenge-platform/scripts/jsd/main.js",
+            "/cdn-cgi/challenge-platform/scripts/jsd/main.js",
+            "/cdn-cgi/challenge-platform/scripts/jsd/main.js"
+          ]
+        }
+      ]
+    },
+    "offline": {
+      "digest": "d4cb0947d2c3e8de61d311a3cd8f2e215c7b0554e1e5e53f7e72d81a92e4b04f",
+      "sessions": [
+        {
+          "width": 390,
+          "height": 844,
+          "theme": "light",
+          "accepted": 3,
+          "checksum": "ecdfb95272e60c9f7f52522878e58ee3fa1caa49ebd78b340865d687a13aff79",
+          "confirmedInboxDeliveries": null,
+          "lostReceiptRechecked": true,
+          "externalRequests": 0,
+          "blockedHostScripts": []
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "theme": "dark",
+          "accepted": 3,
+          "checksum": "ecdfb95272e60c9f7f52522878e58ee3fa1caa49ebd78b340865d687a13aff79",
+          "confirmedInboxDeliveries": null,
+          "lostReceiptRechecked": true,
+          "externalRequests": 0,
+          "blockedHostScripts": []
+        }
+      ]
+    },
+    "nearby": {
+      "digest": "9a4cda1f4874df149a0208827ee9e504ba0aba13c56a0ee505eadca9a95ea189",
+      "sessions": [
+        {
+          "width": 375,
+          "height": 812,
+          "theme": "light",
+          "accepted": 3,
+          "checksum": "ecdfb95272e60c9f7f52522878e58ee3fa1caa49ebd78b340865d687a13aff79",
+          "confirmedInboxDeliveries": null,
+          "lostReceiptRechecked": true,
+          "externalRequests": 0,
+          "blockedHostScripts": []
+        },
+        {
+          "width": 375,
+          "height": 812,
+          "theme": "dark",
+          "accepted": 3,
+          "checksum": "ecdfb95272e60c9f7f52522878e58ee3fa1caa49ebd78b340865d687a13aff79",
+          "confirmedInboxDeliveries": null,
+          "lostReceiptRechecked": true,
+          "externalRequests": 0,
+          "blockedHostScripts": []
+        },
+        {
+          "width": 430,
+          "height": 932,
+          "theme": "light",
+          "accepted": 3,
+          "checksum": "ecdfb95272e60c9f7f52522878e58ee3fa1caa49ebd78b340865d687a13aff79",
+          "confirmedInboxDeliveries": null,
+          "lostReceiptRechecked": true,
+          "externalRequests": 0,
+          "blockedHostScripts": []
+        },
+        {
+          "width": 430,
+          "height": 932,
+          "theme": "dark",
+          "accepted": 3,
+          "checksum": "ecdfb95272e60c9f7f52522878e58ee3fa1caa49ebd78b340865d687a13aff79",
+          "confirmedInboxDeliveries": null,
+          "lostReceiptRechecked": true,
+          "externalRequests": 0,
+          "blockedHostScripts": []
+        },
+        {
+          "width": 810,
+          "height": 1080,
+          "theme": "light",
+          "accepted": 3,
+          "checksum": "ecdfb95272e60c9f7f52522878e58ee3fa1caa49ebd78b340865d687a13aff79",
+          "confirmedInboxDeliveries": null,
+          "lostReceiptRechecked": true,
+          "externalRequests": 0,
+          "blockedHostScripts": []
+        },
+        {
+          "width": 810,
+          "height": 1080,
+          "theme": "dark",
+          "accepted": 3,
+          "checksum": "ecdfb95272e60c9f7f52522878e58ee3fa1caa49ebd78b340865d687a13aff79",
+          "confirmedInboxDeliveries": null,
+          "lostReceiptRechecked": true,
+          "externalRequests": 0,
+          "blockedHostScripts": []
+        },
+        {
+          "width": 860,
+          "height": 1180,
+          "theme": "light",
+          "accepted": 3,
+          "checksum": "ecdfb95272e60c9f7f52522878e58ee3fa1caa49ebd78b340865d687a13aff79",
+          "confirmedInboxDeliveries": null,
+          "lostReceiptRechecked": true,
+          "externalRequests": 0,
+          "blockedHostScripts": []
+        },
+        {
+          "width": 860,
+          "height": 1180,
+          "theme": "dark",
+          "accepted": 3,
+          "checksum": "ecdfb95272e60c9f7f52522878e58ee3fa1caa49ebd78b340865d687a13aff79",
+          "confirmedInboxDeliveries": null,
+          "lostReceiptRechecked": true,
+          "externalRequests": 0,
+          "blockedHostScripts": []
+        }
+      ]
+    }
+  },
+  "sourceTraceDigests": {
+    "retry-native-controls.json": "34066d35329041b949bde22e1a8d99a043443bd2ba3c7fc89d2c0201cfa02370",
+    "failed-recipient-scope.json": "b727f179d6ab196d6ac0b08c56abb1becda0e49a0501c500059e9077b52a5c50",
+    "confirm-paint.json": "855de4bdefe6ed9c55abc3513d9c88aaf7b1448f6ec0eb9ea469573f8efe1b14"
+  },
+  "verificationDigests": {
+    "pg-regressions-final.log": "01b8356da7e614f5822211135c964fec59c28923e47e06d9819a893c94e1a004",
+    "authorization-final.log": "f36f48e53fa5bee9ac7a1b77516bf5e99e68013936d5764c6dbcad9ef54cdd10",
+    "contracts-final.log": "e3de2090846c13c90346a8481f3e22ca1f32ac0e502ec8fd0d2a2eb128a1c364",
+    "ui-retry-and-history.log": "a49cadd7e13e070b2009c2126cb92e141010a381b87d28e0850ac83599e39a4d",
+    "independent-types.json": "c1218506cc53df7dea455710966ff80298810232e61764e88cf2943d9327633e",
+    "independent-csv.log": "a754eb0da777e79dbec5f190a5f3fcb0c9c3d817c63f3b15cd1d2d7766eb6934",
+    "captured-transport.json": "03fa60afcaef6526ce63fe86ecc99eb4a0d8b3ed24143a749c1872e253ce7a5b",
+    "verified-final.log": "93888f66f1adb9dc25e84fdf78e9b00262d4ac4b2e9f55d8a67916f639910182"
+  },
+  "privateImplementation": {
+    "official": "2daa13a1f917e312be87c0ef29a234e7c72cf3b7",
+    "candidateTree": "b602152cf8dcd60a418433174266a2d4873f57a9",
+    "previousCandidateTree": "d0ea900db0ccb69273225ab3ba01cdde8b130e86",
+    "cumulativeSha256": "f4ac68058e9827a7add159ed372d57a66b1ab8c00b8ac908b2cdf57c22ab9ea1",
+    "incrementSha256": "1824ed01d38055df20def808a923a1d3f9cfdf97a8312dcc62edc9af01293080",
+    "paths": [
+      "apps/ops/review/tests/report-delivery-fixture.mjs",
+      "apps/ops/review/tests/report-delivery.mjs",
+      "apps/ops/src/generated/api.ts",
+      "apps/ops/src/screens/ReportDeliveryAttempts.tsx",
+      "apps/ops/src/screens/ReportDeliveryRetry.test.tsx",
+      "apps/ops/src/screens/ReportDeliveryRetry.tsx",
+      "apps/ops/src/screens/ReportRunHistory.test.tsx",
+      "apps/ops/src/screens/ReportRunHistory.tsx",
+      "apps/ops/src/screens/ReportScheduleMetrics.tsx",
+      "apps/ops/src/screens/ReportSchedules.tsx",
+      "apps/ops/src/screens/report-delivery-attempts.css",
+      "apps/ops/src/screens/report-delivery-retry.css",
+      "apps/ops/src/screens/report-run-history.css",
+      "apps/ops/src/screens/reportDeliveryState.ts",
+      "docs/design/contracts/operation-scope.mjs",
+      "docs/design/contracts/replacement.openapi.json",
+      "docs/design/contracts/target-contract.mjs",
+      "docs/design/contracts/target.openapi.json",
+      "docs/design/scripts/build-transport-contract.mjs",
+      "docs/design/scripts/contract.test.mjs",
+      "docs/design/stage-1-endpoints.md",
+      "docs/design/stage-2-operation-scope.md",
+      "services/api-next/migrations/076_ops_report_delivery.sql",
+      "services/api-next/src/auth/service.ts",
+      "services/api-next/src/http/contract.json",
+      "services/api-next/src/notifications/email.ts",
+      "services/api-next/src/notifications/report-mail.ts",
+      "services/api-next/src/notifications/resend.ts",
+      "services/api-next/src/runtime/compose.ts",
+      "services/api-next/src/runtime/maintenance.ts",
+      "services/api-next/src/transport/operations.ts",
+      "services/api-next/src/transport/report-schedules.ts",
+      "services/api-next/src/transport/service.ts",
+      "services/api-next/tests/auth.pg.test.ts",
+      "services/api-next/tests/helpers/support-case-fixture.ts",
+      "services/api-next/tests/report-delivery.pg.test.ts",
+      "services/api-next/tests/report-history.pg.test.ts"
+    ]
+  }
+}

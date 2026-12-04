@@ -433,6 +433,27 @@ elif 'checkpoints/2026-12-04/scheduled-report-files.md' in docs:
         'The file download is verified through schedule details.', 'OPS-REPORT-FILE-03',
         'Dedicated history, selected recipient and retry outcomes require their own workflows.')
 
+delivery_doc = 'checkpoints/2026-12-04/report-recipient-retry'
+if delivery_doc + '.md' in docs:
+    delivery = json.loads(read(delivery_doc + '.json'))
+    seen = delivery['normal']
+    assert len(seen) == 6 and {(r['width'], r['theme']) for r in seen} == expected
+    assert all(r['confirmedInboxDeliveries'] is None and r['lostReceiptReplayedWithSameKey']
+               and r['measurements']['confirm']['regionOverflow'] == 0 for r in seen)
+    add('2909:83481', '2909:83455', delivery_doc, None, 4,
+        'Cancel or confirm the entire reviewed failed set for the selected run; recover the receipt and recheck the original file.',
+        'OPS-REPORT-DELIVERY-06, OPS-REPORT-DELIVERY-BATCH', 'The app lists the actual recipient names in the confirmation.')
+    add('2912:93184', '2912:92362', delivery_doc, None, 3, 'Inspect a selected recipient rejection and the current retryable scope.',
+        'OPS-REPORT-DELIVERY-05', 'Full inspector and Update recipients action.')
+    add('2912:94825', '2912:94003', delivery_doc, None, 3, 'Read a recorded retrying handoff and retained recipient history.',
+        'OPS-REPORT-DELIVERY-05', 'Full composition and run activity.')
+    add('2909:83528', '2909:83507', delivery_doc, None, 3, 'Hold the actual guarded request, then read its queued receipt.',
+        'OPS-REPORT-DELIVERY-06', 'Provider processing state and dismissal while processing.')
+    add('2909:83627', '2909:83601', delivery_doc, None, 1, 'A subsequent rejection can be retried on the selected run.',
+        gap='Standalone needs-attention outcome.')
+    add('2909:83575', '2909:83549', delivery_doc, None, 1, 'Provider acceptance is observed separately from recipient confirmation.',
+        gap='Confirmed inbox delivery and matching outcome overlay.')
+
 # Audit potentially missed exact pair references, including reports of gaps. Never promote
 # a pair simply because its IDs co-occur, or substitute one appearance's ID for the other.
 referenced = set()
@@ -537,6 +558,8 @@ with (args.output / 'desktop-pair-coverage.md').open('w') as out:
         paragraph('Scheduled run files retain their service dates and trip counts. The owner download passed independently of the dedicated Figma delivery history workspace. [Scheduled CSV evidence](../checkpoints/2026-12-04/scheduled-report-files.md)')
     if 'checkpoints/2026-12-04/report-delivery-history.md' in docs:
         paragraph('Delivery history now has a measured run-selection journey. Its evidence covers filters, original recipients, the selected CSV and read recovery. [History evidence and remaining controls](../checkpoints/2026-12-04/report-delivery-history.md)')
+    if delivery_doc + '.md' in docs:
+        paragraph('Recipient-level history and the guarded batch retry retain the selected run and original file. [Retry evidence and outstanding delivery states](../checkpoints/2026-12-04/report-recipient-retry.md)')
     paragraph('## Replay')
     digest = sha256(read('desktop-states.json').encode()).hexdigest()
     paragraph('From the repository root, run the script below at the revision containing this index. It reads the committed '
