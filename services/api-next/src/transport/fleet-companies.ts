@@ -51,8 +51,11 @@ export async function readFleetCompany(client: PoolClient, id: string): Promise<
 
 export function normalizeCompanyEdit(body: Body): Body {
   const result: Body = {};
-  for (const [key, value] of Object.entries(body)) {
-    if (!Object.hasOwn(fields, key)) fail(400, 'invalid_field', 'Unknown company detail.');
+  if (Object.keys(body).some((key) => !Object.hasOwn(fields, key)))
+    fail(400, 'invalid_field', 'Unknown company detail.');
+  for (const key of Object.keys(fields) as Field[]) {
+    if (!Object.hasOwn(body, key)) continue;
+    const value = body[key];
     const limit =
       key === 'recordResponsibility' ? 500 : key === 'email' ? 254 : key === 'phone' ? 64 : 200;
     if (value === null && key !== 'name') {

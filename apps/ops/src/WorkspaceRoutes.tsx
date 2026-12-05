@@ -2,6 +2,7 @@ import { lazy, Suspense, useContext } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { LoadingPage } from './components/Page';
 import { Shell } from './components/Shell';
+import { RoutekeeperSplash } from './components/RoutekeeperSplash';
 import { ReviewContext } from './components/ReviewContext';
 import type { AppearanceControls } from './components/OpsTheme';
 
@@ -50,6 +51,7 @@ export function WorkspaceRoutes({ appearance, toggleAppearance }: AppearanceCont
   return (
     <Suspense fallback={<LoadingPage />}>
       <Routes>
+        {review && <Route path="splash" element={<RoutekeeperSplash />} />}
         {review && <Route path="access" element={<AccessPreview />} />}
         <Route element={<Shell appearance={appearance} toggleAppearance={toggleAppearance} />}>
           <Route index element={<Overview />} />

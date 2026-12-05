@@ -1,0 +1,192 @@
+.rk-launch {
+  --launch-bg: #f6f1e5;
+  --launch-ink: #332b3b;
+  --launch-accent: #c5b4a3;
+  --launch-line: #e0d6c2;
+  --launch-hq-fill: #f6f1e5;
+  --launch-hq-ink: #332b3b;
+  --launch-art-opacity: 0.55;
+  --launch-logo: url('/figma/access/light/trotxi-wordmark.svg');
+  --launch-map: url('/figma/access/light/accra-landmarks.webp');
+  --launch-vehicle: url('/figma/access/light/trotxi-van.webp');
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  isolation: isolate;
+  margin: 0;
+  border: 1px solid var(--launch-line);
+  border-radius: clamp(18px, 2.92vw, 42px);
+  background: var(--launch-bg);
+  color: var(--launch-ink);
+  text-align: center;
+  font:
+    400 14px/1.4 Poppins,
+    system-ui,
+    sans-serif;
+}
+html[data-ops-opening='dark'] .rk-launch:not([data-theme='light'] *),
+[data-theme='dark'] .rk-launch {
+  --launch-bg: #17151b;
+  --launch-ink: #e8e0d4;
+  --launch-accent: #6b636e;
+  --launch-line: #51465d;
+  --launch-hq-fill: #e8e0d4;
+  --launch-hq-ink: #6b636e;
+  --launch-art-opacity: 0.2;
+  --launch-logo: url('/figma/access/dark/trotxi-wordmark.svg');
+  --launch-map: url('/figma/access/dark/accra-landmarks.webp');
+  --launch-vehicle: url('/figma/access/dark/trotxi-van.webp');
+}
+.rk-launch-skyline {
+  position: absolute;
+  inset: 1.5%;
+  z-index: -1;
+  background: var(--launch-map) bottom center / contain no-repeat;
+  opacity: var(--launch-art-opacity);
+}
+.rk-launch-brand,
+.rk-launch-footer {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  display: grid;
+  justify-items: center;
+}
+.rk-launch-brand {
+  top: 13%;
+}
+.rk-launch-wordmark {
+  width: min(44vw, 64vh, 650px);
+  aspect-ratio: 311 / 112.238;
+  background: var(--launch-logo) center / contain no-repeat;
+}
+.rk-launch-badges {
+  display: flex;
+  align-items: center;
+  gap: clamp(5px, 0.6vw, 9px);
+}
+.rk-launch-badges strong,
+.rk-launch-badges b {
+  display: grid;
+  place-items: center;
+  border-radius: 100px;
+}
+.rk-launch-badges strong {
+  background: var(--launch-accent);
+  padding: 0.5em 0.82em;
+  font-size: clamp(13px, 1.53vw, 22px);
+}
+.rk-launch-badges b {
+  background: var(--launch-hq-fill);
+  color: var(--launch-hq-ink);
+  box-sizing: border-box;
+  width: clamp(40px, 5.6vw, 81px);
+  aspect-ratio: 1;
+  border: clamp(5px, 0.6vw, 9px) solid var(--launch-accent);
+  font-size: clamp(16px, 1.67vw, 24px);
+}
+.rk-launch-brand h1 {
+  margin: 0.2em 0 0.1em;
+  font:
+    600 clamp(17px, 1.67vw, 24px)/1.4 Poppins,
+    system-ui,
+    sans-serif;
+}
+.rk-launch-brand p {
+  margin: 0;
+  font-size: clamp(12px, 1.04vw, 15px);
+}
+.rk-launch-footer {
+  bottom: 3.2%;
+  gap: 5px;
+}
+.rk-launch-van {
+  width: min(14vw, 22vh, 192px);
+  aspect-ratio: 192 / 85;
+  background: var(--launch-vehicle) center / contain no-repeat;
+}
+.rk-launch-track {
+  width: min(32vw, 444px);
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 20px;
+  background: var(--launch-accent);
+  overflow: hidden;
+}
+.rk-launch-track i {
+  display: block;
+  width: 72%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--launch-ink);
+  animation: rk-preparing 1.6s ease-in-out infinite alternate;
+}
+.rk-launch-footer small {
+  font-size: 11px;
+}
+.rk-launch-footer strong {
+  color: var(--launch-accent);
+  font-size: clamp(12px, 1.4vw, 20px);
+}
+@keyframes rk-preparing {
+  from {
+    transform: translateX(-55%);
+  }
+  to {
+    transform: translateX(80%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rk-launch-track i {
+    animation: none;
+  }
+}
+@media (max-width: 650px) {
+  .rk-launch-brand {
+    top: 18%;
+  }
+  .rk-launch-wordmark {
+    width: min(70vw, 42vh);
+  }
+  .rk-launch-skyline {
+    background-size: auto 65%;
+  }
+  .rk-launch-footer {
+    bottom: max(4%, env(safe-area-inset-bottom));
+    padding-inline: 8px;
+  }
+  .rk-launch-footer strong {
+    max-width: 28ch;
+  }
+  .rk-launch-van {
+    width: min(29vw, 17vh);
+  }
+  .rk-launch-track {
+    width: min(65vw, 320px);
+    height: 6px;
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .rk-launch-brand {
+    top: 4%;
+  }
+  .rk-launch-wordmark {
+    width: 37vh;
+  }
+  .rk-launch-footer {
+    bottom: 2%;
+    gap: 1px;
+  }
+  .rk-launch-van {
+    width: 17vh;
+  }
+  .rk-launch-badges b {
+    width: 36px;
+  }
+}
+html[data-shared-trip] .rk-launch,
+html:not([data-shared-trip]) .ops-shared-start {
+  display: none;
+}

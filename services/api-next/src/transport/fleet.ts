@@ -99,7 +99,7 @@ export function incidentText(value: unknown, field: string): string | null {
     /\b(?:sk_(?:test|live)_|pk_(?:test|live)_|bearer\s+\S+|eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)/i.test(
       text,
     ) ||
-    /\b(?:otp|pin|password|passcode|cvv|cvc|api[ -]?key)\s*[:= -]\s*\S+/i.test(text) ||
+    /\b(?:otp|pin|password|passcode|cvv|cvc|api[ -]?key)(?:\s*[:=-]\s*|\s+)\S+/i.test(text) ||
     cardLike.some((candidate) => {
       const digits = candidate.replace(/\D/g, '');
       return digits.length >= 13 && digits.length <= 19 && luhn(digits);

@@ -1,144 +1,132 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { createServer } from 'node:http';
-import { readFile, stat } from 'node:fs/promises';
-import { resolve, extname } from 'node:path';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
+import { preview } from 'vite';
 
 const ops = fileURLToPath(new URL('../..', import.meta.url));
 const out = process.env.OPS_EVIDENCE_DIR;
-if (out) mkdirSync(out, { recursive: true });
-const mime = {
-  '.html': 'text/html',
-  '.json': 'application/json',
-  '.js': 'text/javascript',
-  '.css': 'text/css',
-  '.png': 'image/png',
-  '.woff2': 'font/woff2',
-  '.svg': 'image/svg+xml',
-};
+if (out) await mkdir(out, { recursive: true });
+
 async function serve(root) {
-  const server = createServer(async (req, res) => {
-    let path = resolve(root, '.' + new URL(req.url, 'http://localhost').pathname);
-    if (path !== root && !path.startsWith(root + '/')) {
-      res.writeHead(404).end();
-      return;
-    }
-    try {
-      if (!(await stat(path)).isFile()) path = resolve(root, 'index.html');
-    } catch {
-      path = resolve(root, 'index.html');
-    }
-    res.setHeader('Content-Type', mime[extname(path)] ?? 'application/octet-stream');
-    res.end(await readFile(path));
+  const server = await preview({
+    root,
+    configFile: false,
+    preview: { host: '127.0.0.1', port: 0 },
   });
-  await new Promise((done) => server.listen(0, '127.0.0.1', done));
-  return { url: 'http://127.0.0.1:' + server.address().port, server };
+  return {
+    url: 'http://127.0.0.1:' + server.httpServer.address().port,
+    close: () => server.close(),
+  };
 }
-const actual = await serve(resolve(ops, 'dist')),
-  visual = await serve(resolve(ops, 'review/dist'));
-const browser = await chromium.launch({
-  headless: true,
-  executablePath: process.env.OPS_TEST_CHROME,
-});
-const summary = [];
-function gate() {
-  let open;
-  const wait = new Promise((r) => (open = r));
-  return { wait, open };
-}
-async function measure(page, sel, expected, theme) {
-  const node = page.locator(sel).first();
-  await node.waitFor({ state: 'visible' });
-  const result = await node.evaluate((n) => ({
-    text: n.innerText.trim(),
-    background: getComputedStyle(n).backgroundColor,
-    ink: getComputedStyle(n).color,
-    marks: n.querySelectorAll('svg rect').length,
-    iconWidth: n.querySelector('svg').getBoundingClientRect().width,
-    role: n.getAttribute('role'),
-  }));
-  assert.equal(result.text, expected);
-  assert.equal(result.marks, 12);
-  assert.equal(result.iconWidth, 80);
-  assert.equal(result.role, 'status');
-  assert.equal(result.background, theme === 'dark' ? 'rgb(45, 40, 57)' : 'rgb(244, 239, 227)');
-  assert.equal(result.ink, theme === 'dark' ? 'rgb(209, 200, 216)' : 'rgb(107, 99, 110)');
+
+const actual = await serve(ops);
+const visual = await serve(resolve(ops, 'review'));
+const browser = await chromium.launch({ executablePath: process.env.OPS_TEST_CHROME });
+const measurements = [];
+
+async function checkSplash(page, theme) {
+  const splash = page.getByRole('status', { name: 'Preparing Routekeeper HQ' });
+  await splash.waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  const result = await splash.evaluate((root) => {
+    const box = (s) => root.querySelector(s).getBoundingClientRect();
+    const logo = box('.rk-launch-wordmark');
+    const brand = box('.rk-launch-brand');
+    const footer = box('.rk-launch-footer');
+    const assets = ['.rk-launch-wordmark', '.rk-launch-skyline', '.rk-launch-van'].map(
+      (s) => getComputedStyle(root.querySelector(s)).backgroundImage,
+    );
+    return {
+      background: getComputedStyle(root).backgroundColor,
+      width: logo.width,
+      overlap: brand.bottom > footer.top,
+      assets,
+    };
+  });
+  assert.ok(result.width > 100);
+  assert.equal(result.overlap, false);
+  assert.equal(result.background, theme === 'dark' ? 'rgb(23, 21, 27)' : 'rgb(246, 241, 229)');
+  for (const asset of result.assets) assert.ok(asset.includes('/access/' + theme + '/'));
   return result;
 }
 try {
-  for (const theme of ['light', 'dark'])
-    for (const [surface, host] of [
-      ['app', actual.url],
-      ['visual', visual.url],
-    ]) {
-      const c = await browser.newContext({ viewport: { width: 1440, height: 1024 } });
-      await c.addInitScript((t) => {
-        localStorage.setItem('trotxi-ops-appearance', t);
-        sessionStorage.setItem('trotxi.ops.refresh', 'disposable-opening-check');
-      }, theme);
-      let moduleGate = gate(),
-        authGate = gate();
-      await c.route('**/*', async (r) => {
-        const url = new URL(r.request().url());
-        if (url.origin === host) {
-          if (
-            (surface === 'visual' && url.pathname.startsWith('/ops-package-')) ||
-            (surface === 'app' &&
-              url.pathname.startsWith('/assets/index-') &&
-              url.pathname.endsWith('.js'))
-          )
-            await moduleGate.wait;
-          return r.continue();
-        }
-        if (
-          surface === 'app' &&
-          url.origin === 'http://127.0.0.1:4186' &&
-          url.pathname === '/v1/auth/refresh'
-        ) {
-          await authGate.wait;
-          return r.fulfill({
-            status: 401,
-            json: { error: { code: 'unauthenticated', message: 'Sign in to continue.' } },
+  for (const [width, height] of [
+    [320, 568],
+    [394, 896],
+    [768, 1024],
+    [1440, 1024],
+  ]) {
+    for (const theme of ['light', 'dark']) {
+      for (const [name, host] of [
+        ['app', actual.url],
+        ['visual', visual.url],
+      ]) {
+        const context = await browser.newContext({ viewport: { width, height } });
+        await context.addInitScript((t) => localStorage.setItem('trotxi-ops-appearance', t), theme);
+        const page = await context.newPage();
+        let resume;
+        const pending = new Promise((r) => {
+          resume = r;
+        });
+        try {
+          await page.route('**/assets/index-*.js', async (route) => {
+            await pending;
+            await route.continue();
           });
-        }
-        return r.abort();
-      });
-      const page = await c.newPage();
-      page.setDefaultTimeout(8500);
-      for (const stage of ['first load', 'refresh']) {
-        moduleGate = gate();
-        authGate = gate();
-        if (stage === 'first load') await page.goto(host, { waitUntil: 'commit' });
-        else await page.reload({ waitUntil: 'commit' });
-        const selector = surface === 'visual' ? '#ops-start' : '.ops-opening';
-        const opening = await measure(page, selector, 'Loading Routekeeper HQ…', theme);
-        if (out && stage === 'refresh')
-          await page.screenshot({ path: resolve(out, `${surface}-${theme}.png`) });
-        moduleGate.open();
-        if (surface === 'app') {
-          await page.waitForFunction(
-            () => !!document.querySelector('.ops-opening:not(:has(.ops-opening-name))'),
-          );
-          await measure(page, '.ops-opening', 'Loading Routekeeper HQ…', theme);
-          authGate.open();
+          await page.goto(host + (name === 'visual' ? '/#/access' : '/'), { waitUntil: 'commit' });
+          const splash = await checkSplash(page, theme);
+          if (out && name === 'app')
+            await page.screenshot({ path: resolve(out, `splash-${width}-${theme}.png`) });
+          resume();
           await page.getByRole('heading', { name: 'Sign in to Routekeeper HQ' }).waitFor();
-        } else await page.locator('#ops-start').waitFor({ state: 'detached' });
-        summary.push({ surface, theme, stage, ...opening });
+          await page.evaluate(() => document.fonts.ready);
+          const signedOut = await page.locator('.rk-access').evaluate((el) => {
+            const visibleImages = [...el.querySelectorAll('img')].filter(
+              (i) => i.getClientRects().length,
+            );
+            return {
+              overflow: document.documentElement.scrollWidth > window.innerWidth,
+              assets: visibleImages.every((i) => i.complete && i.naturalWidth > 0),
+              theme: el.closest('[data-theme]').getAttribute('data-theme'),
+            };
+          });
+          assert.equal(signedOut.overflow, false);
+          assert.equal(signedOut.assets, true);
+          assert.equal(signedOut.theme, theme);
+          if (out && name === 'visual')
+            await page.screenshot({ path: resolve(out, `sign-in-${width}-${theme}.png`) });
+          await page
+            .getByRole('button', {
+              name: theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode',
+            })
+            .click();
+          await page
+            .getByRole('button', {
+              name: theme === 'light' ? 'Switch to light mode' : 'Switch to dark mode',
+            })
+            .waitFor();
+
+          measurements.push({ name, width, height, theme, splash, signedOut });
+        } finally {
+          resume();
+          await context.close();
+        }
       }
-      moduleGate.open();
-      authGate.open();
-      await c.close();
     }
+  }
   if (out)
-    writeFileSync(resolve(out, 'opening-measurements.json'), JSON.stringify(summary, null, 2));
+    await writeFile(
+      resolve(out, 'opening-measurements.json'),
+      JSON.stringify(measurements, null, 2),
+    );
   console.log(
-    'Verified first load and refresh in light and dark on both surfaces:',
-    summary.length,
+    'Verified branded splash, sign-in and appearance switching in',
+    measurements.length,
+    'layouts.',
   );
 } finally {
   await browser.close();
-  actual.server.close();
-  visual.server.close();
+  await Promise.all([actual.close(), visual.close()]);
 }

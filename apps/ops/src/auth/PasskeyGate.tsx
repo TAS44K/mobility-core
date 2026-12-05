@@ -1,3 +1,4 @@
+import { AccessHeader } from './AccessHeader';
 import { OpsArtwork } from '../components/OpsArtwork';
 import { Button, Spinner } from '@fluentui/react-components';
 import { startRegistration } from '@simplewebauthn/browser';
@@ -139,10 +140,7 @@ export function AuthFrame({
           name="accra-landmarks"
           format="webp"
         />
-        <header className="rk-access-header">
-          <strong>Routekeeper HQ</strong>
-          <span>Secure access</span>
-        </header>
+        <AccessHeader />
         <section className="rk-access-story" aria-label="Trotxi Routekeeper HQ">
           <OpsArtwork
             className="rk-access-landmarks"
@@ -161,6 +159,7 @@ export function AuthFrame({
             <h2>Secure access. Clear control.</h2>
             <p>Enter Routekeeper HQ with the role, region and safeguards assigned to you.</p>
           </div>
+          <div className="rk-access-trust">Secure workspace · Role-based access</div>
           <OpsArtwork
             className="rk-access-van"
             workspace="access"
@@ -170,7 +169,7 @@ export function AuthFrame({
         </section>
         <section className="rk-access-form">
           <div>
-            <small>Welcome back</small>
+            <small>Welcome back, Routekeeper</small>
             <h1>{title}</h1>
             <p>{copy}</p>
           </div>

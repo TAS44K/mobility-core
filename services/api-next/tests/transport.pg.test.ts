@@ -405,7 +405,8 @@ test('MIG-01 clean install records hashes, rerun is no-op, historical drift fail
     // 049 adds private, reservation-owned ride ratings. 051 adds immutable
     // commuter Terms acceptance records.
     // 056 adds account-bound trip invitations and recipient decisions.
-    assert.equal(tables.rows[0].n, 116);
+    // 057–080 add operations workspaces, route publication and associated audit history.
+    assert.equal(tables.rows[0].n, 143);
     assert.deepEqual(
       (
         await pool.query(

@@ -1,5 +1,6 @@
 import { Button, Spinner } from '@fluentui/react-components';
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
+import { OpsAppearance } from '../components/OpsArtwork';
 import { useAuth } from './AuthContext';
 
 declare global {
@@ -21,6 +22,7 @@ declare global {
 
 export function GoogleButton() {
   const { session } = useAuth();
+  const appearance = useContext(OpsAppearance);
   const host = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [message, setMessage] = useState('');
@@ -51,7 +53,7 @@ export function GoogleButton() {
       host.current.replaceChildren();
       window.google.accounts.id.renderButton(host.current, {
         type: 'standard',
-        theme: 'filled_black',
+        theme: appearance === 'dark' ? 'filled_black' : 'outline',
         size: 'large',
         shape: 'pill',
         text: 'continue_with',
@@ -77,7 +79,7 @@ export function GoogleButton() {
       setState('error');
     });
     document.head.append(script);
-  }, [clientId, session, attempt]);
+  }, [clientId, session, attempt, appearance]);
 
   if (state === 'error')
     return (

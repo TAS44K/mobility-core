@@ -4,7 +4,7 @@ import { AuthProvider, useAuth } from './auth/AuthContext';
 import { PasskeyGate, AuthFrame } from './auth/PasskeyGate';
 import { OperatorFleet } from './screens/OperatorFleet';
 import { SignIn } from './auth/SignIn';
-import { LoadingPage } from './components/Page';
+import { RoutekeeperSplash } from './components/RoutekeeperSplash';
 import { CommuterEmailAccess } from './auth/CommuterEmailAccess';
 import { OpsTheme } from './components/OpsTheme';
 import { WorkspaceRoutes } from './WorkspaceRoutes';
@@ -33,7 +33,7 @@ function Entry({
   toggleAppearance: () => void;
 }) {
   const { account, restoring, session } = useAuth();
-  if (restoring) return <LoadingPage />;
+  if (restoring) return <RoutekeeperSplash />;
   if (!account) return <SignIn />;
   if (account.role === 'commuter' && account.fleetMonitoring)
     return <OperatorFleet appearance={appearance} toggleAppearance={toggleAppearance} />;
