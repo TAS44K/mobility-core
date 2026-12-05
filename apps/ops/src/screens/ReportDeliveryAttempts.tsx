@@ -37,20 +37,38 @@ export function ReportDeliveryAttempts({ recipients }: { recipients: Recipient[]
               {person.attempts.map((attempt) => (
                 <li key={attempt.id}>
                   <strong>{deliveryStatusLabels[attempt.status]}</strong>
-                  <p>Queued <time dateTime={attempt.queuedAt}>{deliveryTime(attempt.queuedAt)}</time></p>
+                  <p>
+                    Queued <time dateTime={attempt.queuedAt}>{deliveryTime(attempt.queuedAt)}</time>
+                  </p>
                   {attempt.firstAttemptAt && (
-                    <p>First handoff attempt <time dateTime={attempt.firstAttemptAt}>{deliveryTime(attempt.firstAttemptAt)}</time></p>
+                    <p>
+                      First handoff attempt{' '}
+                      <time dateTime={attempt.firstAttemptAt}>
+                        {deliveryTime(attempt.firstAttemptAt)}
+                      </time>
+                    </p>
                   )}
                   <p>Handoff attempts · {attempt.transportAttempts}</p>
-                  {attempt.providerAcceptanceId && <p>Provider reference · {attempt.providerAcceptanceId}</p>}
-                  {attempt.mailServerAcceptedAt && (
-                    <p>Receiving mail server accepted · <time dateTime={attempt.mailServerAcceptedAt}>{deliveryTime(attempt.mailServerAcceptedAt)}</time></p>
+                  {attempt.providerAcceptanceId && (
+                    <p>Provider reference · {attempt.providerAcceptanceId}</p>
                   )}
-                  {attempt.reason && <p>{reasons[attempt.reason] ?? 'Further outcome details are unavailable.'}</p>}
+                  {attempt.mailServerAcceptedAt && (
+                    <p>
+                      Receiving mail server accepted ·{' '}
+                      <time dateTime={attempt.mailServerAcceptedAt}>
+                        {deliveryTime(attempt.mailServerAcceptedAt)}
+                      </time>
+                    </p>
+                  )}
+                  {attempt.reason && (
+                    <p>{reasons[attempt.reason] ?? 'Further outcome details are unavailable.'}</p>
+                  )}
                 </li>
               ))}
             </ol>
-          ) : <p>Delivery evidence is unavailable for this recipient.</p>}
+          ) : (
+            <p>Delivery evidence is unavailable for this recipient.</p>
+          )}
         </details>
       ))}
     </section>

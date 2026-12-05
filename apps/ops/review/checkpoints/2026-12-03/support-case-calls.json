@@ -147,72 +147,52 @@
           {
             "label": "Action / New case",
             "node": "2759:2313",
-            "destinations": [
-              "2761:1814"
-            ]
+            "destinations": ["2761:1814"]
           },
           {
             "label": "Action / Internal notes",
             "node": "2755:1572",
-            "destinations": [
-              "2763:2433"
-            ]
+            "destinations": ["2763:2433"]
           },
           {
             "label": "Action / Call log",
             "node": "2755:1575",
-            "destinations": [
-              "2763:2491"
-            ]
+            "destinations": ["2763:2491"]
           },
           {
             "label": "Action / Attachments",
             "node": "2755:1578",
-            "destinations": [
-              "2765:67038"
-            ]
+            "destinations": ["2765:67038"]
           },
           {
             "label": "Action / View photo",
             "node": "2755:1602",
-            "destinations": [
-              "2765:67107"
-            ]
+            "destinations": ["2765:67107"]
           },
           {
             "label": "Action / View PDF",
             "node": "2755:1605",
-            "destinations": [
-              "2765:67164"
-            ]
+            "destinations": ["2765:67164"]
           },
           {
             "label": "Action / Play call note",
             "node": "2755:1608",
-            "destinations": [
-              "2765:67223"
-            ]
+            "destinations": ["2765:67223"]
           },
           {
             "label": "Action / Back to queue",
             "node": "2755:1613",
-            "destinations": [
-              "822:567"
-            ]
+            "destinations": ["822:567"]
           },
           {
             "label": "Action / Add evidence",
             "node": "2755:1617",
-            "destinations": [
-              "2765:2426"
-            ]
+            "destinations": ["2765:2426"]
           },
           {
             "label": "Action / Write message",
             "node": "2755:1620",
-            "destinations": [
-              "2763:2116"
-            ]
+            "destinations": ["2763:2116"]
           }
         ]
       },
@@ -223,72 +203,52 @@
           {
             "label": "Action / New case",
             "node": "2759:2076",
-            "destinations": [
-              "2761:1774"
-            ]
+            "destinations": ["2761:1774"]
           },
           {
             "label": "Action / Internal notes",
             "node": "2755:1488",
-            "destinations": [
-              "2763:2404"
-            ]
+            "destinations": ["2763:2404"]
           },
           {
             "label": "Action / Call log",
             "node": "2755:1491",
-            "destinations": [
-              "2763:2462"
-            ]
+            "destinations": ["2763:2462"]
           },
           {
             "label": "Action / Attachments",
             "node": "2755:1494",
-            "destinations": [
-              "2765:66996"
-            ]
+            "destinations": ["2765:66996"]
           },
           {
             "label": "Action / View photo",
             "node": "2755:1518",
-            "destinations": [
-              "2765:67080"
-            ]
+            "destinations": ["2765:67080"]
           },
           {
             "label": "Action / View PDF",
             "node": "2755:1521",
-            "destinations": [
-              "2765:67134"
-            ]
+            "destinations": ["2765:67134"]
           },
           {
             "label": "Action / Play call note",
             "node": "2755:1524",
-            "destinations": [
-              "2765:67194"
-            ]
+            "destinations": ["2765:67194"]
           },
           {
             "label": "Action / Back to queue",
             "node": "2755:1529",
-            "destinations": [
-              "766:540"
-            ]
+            "destinations": ["766:540"]
           },
           {
             "label": "Action / Add evidence",
             "node": "2755:1533",
-            "destinations": [
-              "2765:2394"
-            ]
+            "destinations": ["2765:2394"]
           },
           {
             "label": "Action / Write message",
             "node": "2755:1536",
-            "destinations": [
-              "2763:2074"
-            ]
+            "destinations": ["2763:2074"]
           }
         ]
       },
@@ -299,30 +259,22 @@
           {
             "label": "Action / Call driver",
             "node": "2763:2398",
-            "destinations": [
-              "2764:66902"
-            ]
+            "destinations": ["2764:66902"]
           },
           {
             "label": "Action / Call liaison",
             "node": "2763:2401",
-            "destinations": [
-              "2764:67239"
-            ]
+            "destinations": ["2764:67239"]
           },
           {
             "label": "Action / Cancel",
             "node": "2763:2380",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / Call rider",
             "node": "2763:2384",
-            "destinations": [
-              "2764:2206"
-            ]
+            "destinations": ["2764:2206"]
           }
         ]
       },
@@ -333,30 +285,22 @@
           {
             "label": "Action / Call driver",
             "node": "2763:2360",
-            "destinations": [
-              "2764:66874"
-            ]
+            "destinations": ["2764:66874"]
           },
           {
             "label": "Action / Call liaison",
             "node": "2763:2363",
-            "destinations": [
-              "2764:67210"
-            ]
+            "destinations": ["2764:67210"]
           },
           {
             "label": "Action / Cancel",
             "node": "2763:2342",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / Call rider",
             "node": "2763:2346",
-            "destinations": [
-              "2764:2178"
-            ]
+            "destinations": ["2764:2178"]
           }
         ]
       },
@@ -367,17 +311,12 @@
           {
             "label": "Action / Close",
             "node": "2763:2505",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / Call rider",
             "node": "2763:2509",
-            "destinations": [
-              "2764:2206",
-              "2775:71318"
-            ]
+            "destinations": ["2764:2206", "2775:71318"]
           }
         ]
       },
@@ -388,17 +327,12 @@
           {
             "label": "Action / Close",
             "node": "2763:2476",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / Call rider",
             "node": "2763:2480",
-            "destinations": [
-              "2764:2178",
-              "2775:71292"
-            ]
+            "destinations": ["2764:2178", "2775:71292"]
           }
         ]
       },
@@ -409,16 +343,12 @@
           {
             "label": "Action / Close",
             "node": "2764:2220",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / End call",
             "node": "2764:2224",
-            "destinations": [
-              "2764:2430"
-            ]
+            "destinations": ["2764:2430"]
           }
         ]
       },
@@ -429,16 +359,12 @@
           {
             "label": "Action / Close",
             "node": "2764:2192",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / End call",
             "node": "2764:2196",
-            "destinations": [
-              "2764:2402"
-            ]
+            "destinations": ["2764:2402"]
           }
         ]
       },
@@ -449,16 +375,12 @@
           {
             "label": "Action / Close",
             "node": "2764:2276",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / End call",
             "node": "2764:2280",
-            "destinations": [
-              "2764:2486"
-            ]
+            "destinations": ["2764:2486"]
           }
         ]
       },
@@ -469,16 +391,12 @@
           {
             "label": "Action / Close",
             "node": "2764:2248",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / End call",
             "node": "2764:2252",
-            "destinations": [
-              "2764:2458"
-            ]
+            "destinations": ["2764:2458"]
           }
         ]
       },
@@ -489,16 +407,12 @@
           {
             "label": "Action / Message",
             "node": "2764:2332",
-            "destinations": [
-              "2763:2116"
-            ]
+            "destinations": ["2763:2116"]
           },
           {
             "label": "Action / Call again",
             "node": "2764:2336",
-            "destinations": [
-              "2764:2206"
-            ]
+            "destinations": ["2764:2206"]
           }
         ]
       },
@@ -509,16 +423,12 @@
           {
             "label": "Action / Message",
             "node": "2764:2304",
-            "destinations": [
-              "2763:2074"
-            ]
+            "destinations": ["2763:2074"]
           },
           {
             "label": "Action / Call again",
             "node": "2764:2308",
-            "destinations": [
-              "2764:2178"
-            ]
+            "destinations": ["2764:2178"]
           }
         ]
       },
@@ -529,16 +439,12 @@
           {
             "label": "Action / Message",
             "node": "2764:2388",
-            "destinations": [
-              "2763:2116"
-            ]
+            "destinations": ["2763:2116"]
           },
           {
             "label": "Action / Try again",
             "node": "2764:2392",
-            "destinations": [
-              "2764:2206"
-            ]
+            "destinations": ["2764:2206"]
           }
         ]
       },
@@ -549,16 +455,12 @@
           {
             "label": "Action / Message",
             "node": "2764:2360",
-            "destinations": [
-              "2763:2074"
-            ]
+            "destinations": ["2763:2074"]
           },
           {
             "label": "Action / Try again",
             "node": "2764:2364",
-            "destinations": [
-              "2764:2178"
-            ]
+            "destinations": ["2764:2178"]
           }
         ]
       },
@@ -569,16 +471,12 @@
           {
             "label": "Action / Message",
             "node": "2764:2444",
-            "destinations": [
-              "2763:2116"
-            ]
+            "destinations": ["2763:2116"]
           },
           {
             "label": "Action / Call again",
             "node": "2764:2448",
-            "destinations": [
-              "2764:2206"
-            ]
+            "destinations": ["2764:2206"]
           }
         ]
       },
@@ -589,16 +487,12 @@
           {
             "label": "Action / Message",
             "node": "2764:2416",
-            "destinations": [
-              "2763:2074"
-            ]
+            "destinations": ["2763:2074"]
           },
           {
             "label": "Action / Call again",
             "node": "2764:2420",
-            "destinations": [
-              "2764:2178"
-            ]
+            "destinations": ["2764:2178"]
           }
         ]
       },
@@ -609,16 +503,12 @@
           {
             "label": "Action / Message",
             "node": "2764:2500",
-            "destinations": [
-              "2763:2116"
-            ]
+            "destinations": ["2763:2116"]
           },
           {
             "label": "Action / Call again",
             "node": "2764:2504",
-            "destinations": [
-              "2764:2206"
-            ]
+            "destinations": ["2764:2206"]
           }
         ]
       },
@@ -629,16 +519,12 @@
           {
             "label": "Action / Message",
             "node": "2764:2472",
-            "destinations": [
-              "2763:2074"
-            ]
+            "destinations": ["2763:2074"]
           },
           {
             "label": "Action / Call again",
             "node": "2764:2476",
-            "destinations": [
-              "2764:2178"
-            ]
+            "destinations": ["2764:2178"]
           }
         ]
       },
@@ -649,9 +535,7 @@
           {
             "label": "Action / Call rider",
             "node": "2754:18451",
-            "destinations": [
-              "2764:2206"
-            ]
+            "destinations": ["2764:2206"]
           }
         ]
       },
@@ -662,9 +546,7 @@
           {
             "label": "Action / Call rider",
             "node": "2754:18358",
-            "destinations": [
-              "2764:2178"
-            ]
+            "destinations": ["2764:2178"]
           }
         ]
       },
@@ -675,25 +557,17 @@
           {
             "label": "Support / Overlay / Dark / call_driver_ringing",
             "node": "2764:66874",
-            "destinations": [
-              "2764:66930",
-              "2764:66986",
-              "2764:67042"
-            ]
+            "destinations": ["2764:66930", "2764:66986", "2764:67042"]
           },
           {
             "label": "Action / Close",
             "node": "2764:66888",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / End call",
             "node": "2764:66892",
-            "destinations": [
-              "2764:67098"
-            ]
+            "destinations": ["2764:67098"]
           }
         ]
       },
@@ -704,25 +578,17 @@
           {
             "label": "Support / Overlay / Light / call_driver_ringing",
             "node": "2764:66902",
-            "destinations": [
-              "2764:66958",
-              "2764:67014",
-              "2764:67070"
-            ]
+            "destinations": ["2764:66958", "2764:67014", "2764:67070"]
           },
           {
             "label": "Action / Close",
             "node": "2764:66916",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / End call",
             "node": "2764:66920",
-            "destinations": [
-              "2764:67126"
-            ]
+            "destinations": ["2764:67126"]
           }
         ]
       },
@@ -733,16 +599,12 @@
           {
             "label": "Action / Close",
             "node": "2764:66944",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / End call",
             "node": "2764:66948",
-            "destinations": [
-              "2764:67154"
-            ]
+            "destinations": ["2764:67154"]
           }
         ]
       },
@@ -753,16 +615,12 @@
           {
             "label": "Action / Close",
             "node": "2764:66972",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / End call",
             "node": "2764:66976",
-            "destinations": [
-              "2764:67182"
-            ]
+            "destinations": ["2764:67182"]
           }
         ]
       },
@@ -773,16 +631,12 @@
           {
             "label": "Action / Message",
             "node": "2764:67000",
-            "destinations": [
-              "2763:2074"
-            ]
+            "destinations": ["2763:2074"]
           },
           {
             "label": "Action / Call again",
             "node": "2764:67004",
-            "destinations": [
-              "2764:66874"
-            ]
+            "destinations": ["2764:66874"]
           }
         ]
       },
@@ -793,16 +647,12 @@
           {
             "label": "Action / Message",
             "node": "2764:67028",
-            "destinations": [
-              "2763:2116"
-            ]
+            "destinations": ["2763:2116"]
           },
           {
             "label": "Action / Call again",
             "node": "2764:67032",
-            "destinations": [
-              "2764:66902"
-            ]
+            "destinations": ["2764:66902"]
           }
         ]
       },
@@ -813,16 +663,12 @@
           {
             "label": "Action / Message",
             "node": "2764:67056",
-            "destinations": [
-              "2763:2074"
-            ]
+            "destinations": ["2763:2074"]
           },
           {
             "label": "Action / Try again",
             "node": "2764:67060",
-            "destinations": [
-              "2764:66874"
-            ]
+            "destinations": ["2764:66874"]
           }
         ]
       },
@@ -833,16 +679,12 @@
           {
             "label": "Action / Message",
             "node": "2764:67084",
-            "destinations": [
-              "2763:2116"
-            ]
+            "destinations": ["2763:2116"]
           },
           {
             "label": "Action / Try again",
             "node": "2764:67088",
-            "destinations": [
-              "2764:66902"
-            ]
+            "destinations": ["2764:66902"]
           }
         ]
       },
@@ -853,16 +695,12 @@
           {
             "label": "Action / Message",
             "node": "2764:67112",
-            "destinations": [
-              "2763:2074"
-            ]
+            "destinations": ["2763:2074"]
           },
           {
             "label": "Action / Call again",
             "node": "2764:67116",
-            "destinations": [
-              "2764:66874"
-            ]
+            "destinations": ["2764:66874"]
           }
         ]
       },
@@ -873,16 +711,12 @@
           {
             "label": "Action / Message",
             "node": "2764:67140",
-            "destinations": [
-              "2763:2116"
-            ]
+            "destinations": ["2763:2116"]
           },
           {
             "label": "Action / Call again",
             "node": "2764:67144",
-            "destinations": [
-              "2764:66902"
-            ]
+            "destinations": ["2764:66902"]
           }
         ]
       },
@@ -893,16 +727,12 @@
           {
             "label": "Action / Message",
             "node": "2764:67168",
-            "destinations": [
-              "2763:2074"
-            ]
+            "destinations": ["2763:2074"]
           },
           {
             "label": "Action / Call again",
             "node": "2764:67172",
-            "destinations": [
-              "2764:66874"
-            ]
+            "destinations": ["2764:66874"]
           }
         ]
       },
@@ -913,16 +743,12 @@
           {
             "label": "Action / Message",
             "node": "2764:67196",
-            "destinations": [
-              "2763:2116"
-            ]
+            "destinations": ["2763:2116"]
           },
           {
             "label": "Action / Call again",
             "node": "2764:67200",
-            "destinations": [
-              "2764:66902"
-            ]
+            "destinations": ["2764:66902"]
           }
         ]
       },
@@ -933,25 +759,17 @@
           {
             "label": "Support / Overlay / Dark / call_liaison_ringing",
             "node": "2764:67210",
-            "destinations": [
-              "2764:67268",
-              "2764:67326",
-              "2764:67384"
-            ]
+            "destinations": ["2764:67268", "2764:67326", "2764:67384"]
           },
           {
             "label": "Action / Close",
             "node": "2764:67224",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / End call",
             "node": "2764:67228",
-            "destinations": [
-              "2764:67442"
-            ]
+            "destinations": ["2764:67442"]
           }
         ]
       },
@@ -962,25 +780,17 @@
           {
             "label": "Support / Overlay / Light / call_liaison_ringing",
             "node": "2764:67239",
-            "destinations": [
-              "2764:67297",
-              "2764:67355",
-              "2764:67413"
-            ]
+            "destinations": ["2764:67297", "2764:67355", "2764:67413"]
           },
           {
             "label": "Action / Close",
             "node": "2764:67253",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / End call",
             "node": "2764:67257",
-            "destinations": [
-              "2764:67471"
-            ]
+            "destinations": ["2764:67471"]
           }
         ]
       },
@@ -991,16 +801,12 @@
           {
             "label": "Action / Close",
             "node": "2764:67282",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / End call",
             "node": "2764:67286",
-            "destinations": [
-              "2764:67500"
-            ]
+            "destinations": ["2764:67500"]
           }
         ]
       },
@@ -1011,16 +817,12 @@
           {
             "label": "Action / Close",
             "node": "2764:67311",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / End call",
             "node": "2764:67315",
-            "destinations": [
-              "2764:67529"
-            ]
+            "destinations": ["2764:67529"]
           }
         ]
       },
@@ -1031,16 +833,12 @@
           {
             "label": "Action / Message",
             "node": "2764:67340",
-            "destinations": [
-              "2763:2074"
-            ]
+            "destinations": ["2763:2074"]
           },
           {
             "label": "Action / Call again",
             "node": "2764:67344",
-            "destinations": [
-              "2764:67210"
-            ]
+            "destinations": ["2764:67210"]
           }
         ]
       },
@@ -1051,16 +849,12 @@
           {
             "label": "Action / Message",
             "node": "2764:67369",
-            "destinations": [
-              "2763:2116"
-            ]
+            "destinations": ["2763:2116"]
           },
           {
             "label": "Action / Call again",
             "node": "2764:67373",
-            "destinations": [
-              "2764:67239"
-            ]
+            "destinations": ["2764:67239"]
           }
         ]
       },
@@ -1071,16 +865,12 @@
           {
             "label": "Action / Message",
             "node": "2764:67398",
-            "destinations": [
-              "2763:2074"
-            ]
+            "destinations": ["2763:2074"]
           },
           {
             "label": "Action / Try again",
             "node": "2764:67402",
-            "destinations": [
-              "2764:67210"
-            ]
+            "destinations": ["2764:67210"]
           }
         ]
       },
@@ -1091,16 +881,12 @@
           {
             "label": "Action / Message",
             "node": "2764:67427",
-            "destinations": [
-              "2763:2116"
-            ]
+            "destinations": ["2763:2116"]
           },
           {
             "label": "Action / Try again",
             "node": "2764:67431",
-            "destinations": [
-              "2764:67239"
-            ]
+            "destinations": ["2764:67239"]
           }
         ]
       },
@@ -1111,16 +897,12 @@
           {
             "label": "Action / Message",
             "node": "2764:67456",
-            "destinations": [
-              "2763:2074"
-            ]
+            "destinations": ["2763:2074"]
           },
           {
             "label": "Action / Call again",
             "node": "2764:67460",
-            "destinations": [
-              "2764:67210"
-            ]
+            "destinations": ["2764:67210"]
           }
         ]
       },
@@ -1131,16 +913,12 @@
           {
             "label": "Action / Message",
             "node": "2764:67485",
-            "destinations": [
-              "2763:2116"
-            ]
+            "destinations": ["2763:2116"]
           },
           {
             "label": "Action / Call again",
             "node": "2764:67489",
-            "destinations": [
-              "2764:67239"
-            ]
+            "destinations": ["2764:67239"]
           }
         ]
       },
@@ -1151,16 +929,12 @@
           {
             "label": "Action / Message",
             "node": "2764:67514",
-            "destinations": [
-              "2763:2074"
-            ]
+            "destinations": ["2763:2074"]
           },
           {
             "label": "Action / Call again",
             "node": "2764:67518",
-            "destinations": [
-              "2764:67210"
-            ]
+            "destinations": ["2764:67210"]
           }
         ]
       },
@@ -1171,16 +945,12 @@
           {
             "label": "Action / Message",
             "node": "2764:67543",
-            "destinations": [
-              "2763:2116"
-            ]
+            "destinations": ["2763:2116"]
           },
           {
             "label": "Action / Call again",
             "node": "2764:67547",
-            "destinations": [
-              "2764:67239"
-            ]
+            "destinations": ["2764:67239"]
           }
         ]
       },
@@ -1191,16 +961,12 @@
           {
             "label": "Action / Close",
             "node": "2775:71332",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / Reopen selected case",
             "node": "2775:71336",
-            "destinations": [
-              "2775:71370"
-            ]
+            "destinations": ["2775:71370"]
           }
         ]
       },
@@ -1211,16 +977,12 @@
           {
             "label": "Action / Close",
             "node": "2775:71306",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / Reopen selected case",
             "node": "2775:71310",
-            "destinations": [
-              "2775:71344"
-            ]
+            "destinations": ["2775:71344"]
           }
         ]
       },
@@ -1231,9 +993,7 @@
           {
             "label": "Action / Close",
             "node": "2775:71384",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / Back to case",
@@ -1268,9 +1028,7 @@
           {
             "label": "Action / Close",
             "node": "2775:71358",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / Back to case",
@@ -1307,16 +1065,12 @@
           {
             "label": "Action / Call rider",
             "node": "3512:426514",
-            "destinations": [
-              "3512:486379"
-            ]
+            "destinations": ["3512:486379"]
           },
           {
             "label": "Action / Call driver",
             "node": "3512:426515",
-            "destinations": [
-              "3512:486703"
-            ]
+            "destinations": ["3512:486703"]
           }
         ]
       },
@@ -1327,16 +1081,12 @@
           {
             "label": "Action / Call rider",
             "node": "3512:427102",
-            "destinations": [
-              "3512:486406"
-            ]
+            "destinations": ["3512:486406"]
           },
           {
             "label": "Action / Call driver",
             "node": "3512:427103",
-            "destinations": [
-              "3512:486723"
-            ]
+            "destinations": ["3512:486723"]
           }
         ]
       },
@@ -1347,9 +1097,7 @@
           {
             "label": "Action / Call log",
             "node": "3512:428810",
-            "destinations": [
-              "3512:486323"
-            ]
+            "destinations": ["3512:486323"]
           }
         ]
       },
@@ -1360,9 +1108,7 @@
           {
             "label": "Action / Call log",
             "node": "3512:429385",
-            "destinations": [
-              "3512:486351"
-            ]
+            "destinations": ["3512:486351"]
           }
         ]
       },
@@ -1373,37 +1119,27 @@
           {
             "label": "Close dialog",
             "node": "3512:486233",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / Call driver",
             "node": "3512:486246",
-            "destinations": [
-              "3512:486703"
-            ]
+            "destinations": ["3512:486703"]
           },
           {
             "label": "Action / Call liaison",
             "node": "3512:486247",
-            "destinations": [
-              "3512:486943"
-            ]
+            "destinations": ["3512:486943"]
           },
           {
             "label": "Action / Cancel",
             "node": "3512:486252",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / Call rider",
             "node": "3512:486253",
-            "destinations": [
-              "3512:486379"
-            ]
+            "destinations": ["3512:486379"]
           }
         ]
       },
@@ -1414,37 +1150,27 @@
           {
             "label": "Close dialog",
             "node": "3512:486259",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / Call driver",
             "node": "3512:486272",
-            "destinations": [
-              "3512:486723"
-            ]
+            "destinations": ["3512:486723"]
           },
           {
             "label": "Action / Call liaison",
             "node": "3512:486273",
-            "destinations": [
-              "3512:486964"
-            ]
+            "destinations": ["3512:486964"]
           },
           {
             "label": "Action / Cancel",
             "node": "3512:486278",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / Call rider",
             "node": "3512:486279",
-            "destinations": [
-              "3512:486406"
-            ]
+            "destinations": ["3512:486406"]
           }
         ]
       },
@@ -1455,24 +1181,17 @@
           {
             "label": "Close dialog",
             "node": "3512:486327",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / Close",
             "node": "3512:486348",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / Call rider",
             "node": "3512:486349",
-            "destinations": [
-              "3512:485550",
-              "3512:486379"
-            ]
+            "destinations": ["3512:485550", "3512:486379"]
           }
         ]
       },
@@ -1483,24 +1202,17 @@
           {
             "label": "Close dialog",
             "node": "3512:486355",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / Close",
             "node": "3512:486376",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / Call rider",
             "node": "3512:486377",
-            "destinations": [
-              "3512:485569",
-              "3512:486406"
-            ]
+            "destinations": ["3512:485569", "3512:486406"]
           }
         ]
       },
@@ -1511,32 +1223,22 @@
           {
             "label": "Support / Overlay / Dark / call_rider_ringing",
             "node": "3512:486379",
-            "destinations": [
-              "3512:486433",
-              "3512:486487",
-              "3512:486541"
-            ]
+            "destinations": ["3512:486433", "3512:486487", "3512:486541"]
           },
           {
             "label": "Close dialog",
             "node": "3512:486383",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / Close",
             "node": "3512:486403",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / End call",
             "node": "3512:486404",
-            "destinations": [
-              "3512:486595"
-            ]
+            "destinations": ["3512:486595"]
           }
         ]
       },
@@ -1547,32 +1249,22 @@
           {
             "label": "Support / Overlay / Light / call_rider_ringing",
             "node": "3512:486406",
-            "destinations": [
-              "3512:486460",
-              "3512:486514",
-              "3512:486568"
-            ]
+            "destinations": ["3512:486460", "3512:486514", "3512:486568"]
           },
           {
             "label": "Close dialog",
             "node": "3512:486410",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / Close",
             "node": "3512:486430",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / End call",
             "node": "3512:486431",
-            "destinations": [
-              "3512:486622"
-            ]
+            "destinations": ["3512:486622"]
           }
         ]
       },
@@ -1583,23 +1275,17 @@
           {
             "label": "Close dialog",
             "node": "3512:486437",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / Close",
             "node": "3512:486457",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / End call",
             "node": "3512:486458",
-            "destinations": [
-              "3512:486649"
-            ]
+            "destinations": ["3512:486649"]
           }
         ]
       },
@@ -1610,23 +1296,17 @@
           {
             "label": "Close dialog",
             "node": "3512:486464",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / Close",
             "node": "3512:486484",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / End call",
             "node": "3512:486485",
-            "destinations": [
-              "3512:486676"
-            ]
+            "destinations": ["3512:486676"]
           }
         ]
       },
@@ -1637,23 +1317,17 @@
           {
             "label": "Close dialog",
             "node": "3512:486491",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / Message",
             "node": "3512:486511",
-            "destinations": [
-              "3512:486051"
-            ]
+            "destinations": ["3512:486051"]
           },
           {
             "label": "Action / Call again",
             "node": "3512:486512",
-            "destinations": [
-              "3512:486379"
-            ]
+            "destinations": ["3512:486379"]
           }
         ]
       },
@@ -1664,23 +1338,17 @@
           {
             "label": "Close dialog",
             "node": "3512:486518",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / Message",
             "node": "3512:486538",
-            "destinations": [
-              "3512:486079"
-            ]
+            "destinations": ["3512:486079"]
           },
           {
             "label": "Action / Call again",
             "node": "3512:486539",
-            "destinations": [
-              "3512:486406"
-            ]
+            "destinations": ["3512:486406"]
           }
         ]
       },
@@ -1691,23 +1359,17 @@
           {
             "label": "Close dialog",
             "node": "3512:486545",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / Message",
             "node": "3512:486565",
-            "destinations": [
-              "3512:486051"
-            ]
+            "destinations": ["3512:486051"]
           },
           {
             "label": "Action / Try again",
             "node": "3512:486566",
-            "destinations": [
-              "3512:486379"
-            ]
+            "destinations": ["3512:486379"]
           }
         ]
       },
@@ -1718,23 +1380,17 @@
           {
             "label": "Close dialog",
             "node": "3512:486572",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / Message",
             "node": "3512:486592",
-            "destinations": [
-              "3512:486079"
-            ]
+            "destinations": ["3512:486079"]
           },
           {
             "label": "Action / Try again",
             "node": "3512:486593",
-            "destinations": [
-              "3512:486406"
-            ]
+            "destinations": ["3512:486406"]
           }
         ]
       },
@@ -1745,23 +1401,17 @@
           {
             "label": "Close dialog",
             "node": "3512:486599",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / Message",
             "node": "3512:486619",
-            "destinations": [
-              "3512:486051"
-            ]
+            "destinations": ["3512:486051"]
           },
           {
             "label": "Action / Call again",
             "node": "3512:486620",
-            "destinations": [
-              "3512:486379"
-            ]
+            "destinations": ["3512:486379"]
           }
         ]
       },
@@ -1772,23 +1422,17 @@
           {
             "label": "Close dialog",
             "node": "3512:486626",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / Message",
             "node": "3512:486646",
-            "destinations": [
-              "3512:486079"
-            ]
+            "destinations": ["3512:486079"]
           },
           {
             "label": "Action / Call again",
             "node": "3512:486647",
-            "destinations": [
-              "3512:486406"
-            ]
+            "destinations": ["3512:486406"]
           }
         ]
       },
@@ -1799,23 +1443,17 @@
           {
             "label": "Close dialog",
             "node": "3512:486653",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / Message",
             "node": "3512:486673",
-            "destinations": [
-              "3512:486051"
-            ]
+            "destinations": ["3512:486051"]
           },
           {
             "label": "Action / Call again",
             "node": "3512:486674",
-            "destinations": [
-              "3512:486379"
-            ]
+            "destinations": ["3512:486379"]
           }
         ]
       },
@@ -1826,40 +1464,25 @@
           {
             "label": "Close dialog",
             "node": "3512:486680",
-            "destinations": [
-              "CLOSE"
-            ]
+            "destinations": ["CLOSE"]
           },
           {
             "label": "Action / Message",
             "node": "3512:486700",
-            "destinations": [
-              "3512:486079"
-            ]
+            "destinations": ["3512:486079"]
           },
           {
             "label": "Action / Call again",
             "node": "3512:486701",
-            "destinations": [
-              "3512:486406"
-            ]
+            "destinations": ["3512:486406"]
           }
         ]
       }
     ],
     "dialogDimensionsPx": {
-      "participant": [
-        680,
-        586
-      ],
-      "history": [
-        680,
-        466
-      ],
-      "riderNoAnswer": [
-        520,
-        580
-      ]
+      "participant": [680, 586],
+      "history": [680, 466],
+      "riderNoAnswer": [520, 580]
     },
     "unreferencedCompanionLayouts": "Adaptations at 834 and 390 px. Independent companion workflow frame unavailable.",
     "callbackSearch": {
@@ -3134,17 +2757,11 @@
       "failedReadDistinguished": true,
       "receiptRetryWithoutDuplicate": true,
       "riderReportsAfterReload": 2,
-      "riderObservedDurations": [
-        null,
-        0
-      ],
+      "riderObservedDurations": [null, 0],
       "reportedAccraTime": "2026-12-02T07:15:00Z",
       "driverReports": 1,
       "historyRows": {
-        "heights": [
-          91,
-          91
-        ],
+        "heights": [91, 91],
         "fullyVisible": 2,
         "viewportHeight": 274,
         "scrollHeight": 274,
@@ -3228,17 +2845,11 @@
       "failedReadDistinguished": true,
       "receiptRetryWithoutDuplicate": true,
       "riderReportsAfterReload": 2,
-      "riderObservedDurations": [
-        null,
-        0
-      ],
+      "riderObservedDurations": [null, 0],
       "reportedAccraTime": "2026-12-02T07:15:00Z",
       "driverReports": 1,
       "historyRows": {
-        "heights": [
-          91,
-          91
-        ],
+        "heights": [91, 91],
         "fullyVisible": 2,
         "viewportHeight": 274,
         "scrollHeight": 274,
@@ -3322,17 +2933,11 @@
       "failedReadDistinguished": true,
       "receiptRetryWithoutDuplicate": true,
       "riderReportsAfterReload": 2,
-      "riderObservedDurations": [
-        null,
-        0
-      ],
+      "riderObservedDurations": [null, 0],
       "reportedAccraTime": "2026-12-02T07:15:00Z",
       "driverReports": 1,
       "historyRows": {
-        "heights": [
-          91,
-          91
-        ],
+        "heights": [91, 91],
         "fullyVisible": 2,
         "viewportHeight": 272,
         "scrollHeight": 272,
@@ -3416,17 +3021,11 @@
       "failedReadDistinguished": true,
       "receiptRetryWithoutDuplicate": true,
       "riderReportsAfterReload": 2,
-      "riderObservedDurations": [
-        null,
-        0
-      ],
+      "riderObservedDurations": [null, 0],
       "reportedAccraTime": "2026-12-02T07:15:00Z",
       "driverReports": 1,
       "historyRows": {
-        "heights": [
-          91,
-          91
-        ],
+        "heights": [91, 91],
         "fullyVisible": 2,
         "viewportHeight": 272,
         "scrollHeight": 272,
@@ -3510,17 +3109,11 @@
       "failedReadDistinguished": true,
       "receiptRetryWithoutDuplicate": true,
       "riderReportsAfterReload": 2,
-      "riderObservedDurations": [
-        null,
-        0
-      ],
+      "riderObservedDurations": [null, 0],
       "reportedAccraTime": "2026-12-02T07:15:00Z",
       "driverReports": 1,
       "historyRows": {
-        "heights": [
-          192,
-          172
-        ],
+        "heights": [192, 172],
         "fullyVisible": 1,
         "viewportHeight": 301,
         "scrollHeight": 410,
@@ -3604,17 +3197,11 @@
       "failedReadDistinguished": true,
       "receiptRetryWithoutDuplicate": true,
       "riderReportsAfterReload": 2,
-      "riderObservedDurations": [
-        null,
-        0
-      ],
+      "riderObservedDurations": [null, 0],
       "reportedAccraTime": "2026-12-02T07:15:00Z",
       "driverReports": 1,
       "historyRows": {
-        "heights": [
-          192,
-          172
-        ],
+        "heights": [192, 172],
         "fullyVisible": 1,
         "viewportHeight": 301,
         "scrollHeight": 410,
@@ -3700,17 +3287,11 @@
       "failedReadDistinguished": true,
       "receiptRetryWithoutDuplicate": true,
       "riderReportsAfterReload": 2,
-      "riderObservedDurations": [
-        null,
-        0
-      ],
+      "riderObservedDurations": [null, 0],
       "reportedAccraTime": "2026-12-02T07:15:00Z",
       "driverReports": 1,
       "historyRows": {
-        "heights": [
-          192,
-          172
-        ],
+        "heights": [192, 172],
         "fullyVisible": 1,
         "viewportHeight": 301,
         "scrollHeight": 410
@@ -3790,17 +3371,11 @@
       "failedReadDistinguished": true,
       "receiptRetryWithoutDuplicate": true,
       "riderReportsAfterReload": 2,
-      "riderObservedDurations": [
-        null,
-        0
-      ],
+      "riderObservedDurations": [null, 0],
       "reportedAccraTime": "2026-12-02T07:15:00Z",
       "driverReports": 1,
       "historyRows": {
-        "heights": [
-          192,
-          172
-        ],
+        "heights": [192, 172],
         "fullyVisible": 1,
         "viewportHeight": 301,
         "scrollHeight": 410
@@ -3884,17 +3459,11 @@
         "failedReadDistinguished": true,
         "receiptRetryWithoutDuplicate": true,
         "riderReportsAfterReload": 2,
-        "riderObservedDurations": [
-          null,
-          0
-        ],
+        "riderObservedDurations": [null, 0],
         "reportedAccraTime": "2026-12-02T07:15:00Z",
         "driverReports": 1,
         "historyRows": {
-          "heights": [
-            91,
-            91
-          ],
+          "heights": [91, 91],
           "fullyVisible": 2,
           "viewportHeight": 274,
           "scrollHeight": 274,
@@ -3978,17 +3547,11 @@
         "failedReadDistinguished": true,
         "receiptRetryWithoutDuplicate": true,
         "riderReportsAfterReload": 2,
-        "riderObservedDurations": [
-          null,
-          0
-        ],
+        "riderObservedDurations": [null, 0],
         "reportedAccraTime": "2026-12-02T07:15:00Z",
         "driverReports": 1,
         "historyRows": {
-          "heights": [
-            91,
-            91
-          ],
+          "heights": [91, 91],
           "fullyVisible": 2,
           "viewportHeight": 274,
           "scrollHeight": 274,
@@ -4072,17 +3635,11 @@
         "failedReadDistinguished": true,
         "receiptRetryWithoutDuplicate": true,
         "riderReportsAfterReload": 2,
-        "riderObservedDurations": [
-          null,
-          0
-        ],
+        "riderObservedDurations": [null, 0],
         "reportedAccraTime": "2026-12-02T07:15:00Z",
         "driverReports": 1,
         "historyRows": {
-          "heights": [
-            91,
-            91
-          ],
+          "heights": [91, 91],
           "fullyVisible": 2,
           "viewportHeight": 272,
           "scrollHeight": 272,
@@ -4166,17 +3723,11 @@
         "failedReadDistinguished": true,
         "receiptRetryWithoutDuplicate": true,
         "riderReportsAfterReload": 2,
-        "riderObservedDurations": [
-          null,
-          0
-        ],
+        "riderObservedDurations": [null, 0],
         "reportedAccraTime": "2026-12-02T07:15:00Z",
         "driverReports": 1,
         "historyRows": {
-          "heights": [
-            91,
-            91
-          ],
+          "heights": [91, 91],
           "fullyVisible": 2,
           "viewportHeight": 272,
           "scrollHeight": 272,
@@ -4260,17 +3811,11 @@
         "failedReadDistinguished": true,
         "receiptRetryWithoutDuplicate": true,
         "riderReportsAfterReload": 2,
-        "riderObservedDurations": [
-          null,
-          0
-        ],
+        "riderObservedDurations": [null, 0],
         "reportedAccraTime": "2026-12-02T07:15:00Z",
         "driverReports": 1,
         "historyRows": {
-          "heights": [
-            192,
-            172
-          ],
+          "heights": [192, 172],
           "fullyVisible": 1,
           "viewportHeight": 301,
           "scrollHeight": 410,
@@ -4354,17 +3899,11 @@
         "failedReadDistinguished": true,
         "receiptRetryWithoutDuplicate": true,
         "riderReportsAfterReload": 2,
-        "riderObservedDurations": [
-          null,
-          0
-        ],
+        "riderObservedDurations": [null, 0],
         "reportedAccraTime": "2026-12-02T07:15:00Z",
         "driverReports": 1,
         "historyRows": {
-          "heights": [
-            192,
-            172
-          ],
+          "heights": [192, 172],
           "fullyVisible": 1,
           "viewportHeight": 301,
           "scrollHeight": 410,

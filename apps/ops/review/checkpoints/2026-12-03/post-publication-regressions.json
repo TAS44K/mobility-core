@@ -3,68 +3,26 @@
   "productIndex": "ee5173cc6bd0fd6981c16b09b7ec0f4621be492f6263c6237264428da9d85b88",
   "handoffAndQueue": {
     "handoff": [
-      [
-        1440,
-        "light"
-      ],
-      [
-        1440,
-        "dark"
-      ],
-      [
-        834,
-        "light"
-      ],
-      [
-        834,
-        "dark"
-      ],
-      [
-        390,
-        "light"
-      ],
-      [
-        390,
-        "dark"
-      ]
+      [1440, "light"],
+      [1440, "dark"],
+      [834, "light"],
+      [834, "dark"],
+      [390, "light"],
+      [390, "dark"]
     ],
     "queue": [
-      [
-        1440,
-        "light"
-      ],
-      [
-        1440,
-        "dark"
-      ],
-      [
-        834,
-        "light"
-      ],
-      [
-        834,
-        "dark"
-      ],
-      [
-        390,
-        "light"
-      ],
-      [
-        390,
-        "dark"
-      ]
+      [1440, "light"],
+      [1440, "dark"],
+      [834, "light"],
+      [834, "dark"],
+      [390, "light"],
+      [390, "dark"]
     ]
   },
   "regressionSha256": "a236479d094687a0d0b5218f4799828a07ac2ce764af250a3433345de668a25b",
   "offlinePhone": [
-    [
-      390,
-      "light"
-    ],
-    [
-      390,
-      "dark"
-    ]
+    [390, "light"],
+    [390, "dark"]
   ],
   "offlineMeasurementsSha256": "708aa95a4388b7ee0d21ee79c08a77649d0f370168304d4b4a0859ac459b13fa",
   "scope": "The final four queue regressions and additional phone scroll assertion completed after the V22 branch checkpoint."

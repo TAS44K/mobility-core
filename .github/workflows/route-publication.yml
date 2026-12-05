@@ -60,10 +60,21 @@ jobs:
           node --import tsx --test ../../apps/ops/review/tests/partner-stop-publication.mjs
           test -s "$OPS_EVIDENCE_DIR/http-checks.json"
           test -s "$OPS_EVIDENCE_DIR/results.json"
-          echo "Three separate browser sessions verified all five stop visibility stages." >> "$GITHUB_STEP_SUMMARY"
+          node --input-type=module <<'JS' >> "$GITHUB_STEP_SUMMARY"
+          import { readFileSync } from 'node:fs';
+          import { join } from 'node:path';
+          const read = (name) => JSON.parse(readFileSync(join(process.env.OPS_EVIDENCE_DIR, name)));
+          console.log('## Operating partner stop visibility\n');
+          console.log('| Stage | Stops visible to the partner |\n| --- | --- |');
+          for (const { stage, visibleStops } of read('results.json')) {
+            console.log('| ' + stage + ' | ' + visibleStops.join(', ') + ' |');
+          }
+          console.log('\nVerified HTTP requests: ' + Object.keys(read('http-checks.json')).join(', '));
+          JS
       - name: Save observed stops and screenshots
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
+        continue-on-error: true
         with:
           name: route-publication-evidence
           path: ${{ runner.temp }}/route-publication-evidence

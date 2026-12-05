@@ -15,7 +15,7 @@ test('Fleet accounts sign in, monitor only their company, refresh and lose acces
   const first = await ok(await f.login(f.first)),
     second = await ok(await f.login(f.second));
   assert.equal(first.account.role, 'commuter');
-  assert.equal(first.account.fleetMonitoring,true);
+  assert.equal(first.account.fleetMonitoring, true);
   const own = '/v1/ops/my-fleet';
   assert.equal((await ok(await f.read(own, first.accessToken))).ownedVehicles, 1);
   const south = await ok(await f.read(own, second.accessToken));

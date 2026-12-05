@@ -227,7 +227,8 @@ export async function readReportRunFile(c: PoolClient, actor: Actor, runId: stri
      JOIN app.ops_report_runs r ON r.id=f.run_id
      JOIN app.ops_report_schedules s ON s.id=r.schedule_id
      JOIN app.users u ON u.id=s.owner_id
-     WHERE f.run_id=$1 AND s.owner_id=$2 AND ${eligible}`, [runId, actor.userId],
+     WHERE f.run_id=$1 AND s.owner_id=$2 AND ${eligible}`,
+    [runId, actor.userId],
   );
   if (!result.rowCount) fail(404, 'not_found', 'Report file unavailable.');
   return result.rows[0];

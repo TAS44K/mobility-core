@@ -13,8 +13,8 @@ The expected count is two distinct affected departures. Sharing a second resourc
 **OPS-DISPATCH-CONFLICT-FIGMA** covers the source interaction only. Inspection found zero reactions on each editable Reassign control. Both presentation controls already had a working click to a matching manual reassignment frame. The editable controls now use the same navigation, scroll reset and 150 ms dissolve. A separate read reopened all four and verified their targets.
 
 | Appearance | Editable conflict → manual reassignment | Presentation conflict → manual reassignment |
-| --- | --- | --- |
-| Light | 1874:24261 → 1893:1298 | 3512:24445 → 3512:25710 |
-| Dark | 1874:23633 → 1893:670 | 3512:23813 → 3512:25077 |
+| ---------- | --------------------------------------- | ------------------------------------------- |
+| Light      | 1874:24261 → 1893:1298                  | 3512:24445 → 3512:25710                     |
+| Dark       | 1874:23633 → 1893:670                   | 3512:23813 → 3512:25077                     |
 
 [Light source](https://www.figma.com/design/3QUXXUAFlm9fQl5gPnzZBC/?node-id=1874-24261) · [Dark source](https://www.figma.com/design/3QUXXUAFlm9fQl5gPnzZBC/?node-id=1874-23633) · [Measured app results and exact prototype controls](dispatch-interval-measurements.json)

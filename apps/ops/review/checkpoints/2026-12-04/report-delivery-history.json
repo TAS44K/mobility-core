@@ -1,17 +1,7 @@
 {
-  "ids": [
-    "OPS-REPORT-HISTORY-01",
-    "OPS-REPORT-HISTORY-02",
-    "OPS-REPORT-HISTORY-03"
-  ],
-  "sourcePair": [
-    "2912:91607",
-    "2912:90849"
-  ],
-  "presentationPair": [
-    "3512:865481",
-    "3512:865072"
-  ],
+  "ids": ["OPS-REPORT-HISTORY-01", "OPS-REPORT-HISTORY-02", "OPS-REPORT-HISTORY-03"],
+  "sourcePair": ["2912:91607", "2912:90849"],
+  "presentationPair": ["3512:865481", "3512:865072"],
   "normal": [
     {
       "width": 1440,
@@ -20,20 +10,10 @@
       "originalRecipients": 2,
       "zeroRecipientRun": 0,
       "confirmedDeliveries": null,
-      "emptySignedHistoryMetricValues": [
-        0,
-        0,
-        0
-      ],
+      "emptySignedHistoryMetricValues": [0, 0, 0],
       "rowsBeforeEarlier": 10,
       "rowsAfterEarlier": 13,
-      "queueControls": [
-        "next",
-        "name",
-        "issues",
-        "unmatched",
-        "search"
-      ],
+      "queueControls": ["next", "name", "issues", "unmatched", "search"],
       "failedRevalidationAndPendingRetryHidPriorRosterAndDownload": true,
       "listMeasure": {
         "panel": {
@@ -151,20 +131,10 @@
       "originalRecipients": 2,
       "zeroRecipientRun": 0,
       "confirmedDeliveries": null,
-      "emptySignedHistoryMetricValues": [
-        0,
-        0,
-        0
-      ],
+      "emptySignedHistoryMetricValues": [0, 0, 0],
       "rowsBeforeEarlier": 10,
       "rowsAfterEarlier": 13,
-      "queueControls": [
-        "next",
-        "name",
-        "issues",
-        "unmatched",
-        "search"
-      ],
+      "queueControls": ["next", "name", "issues", "unmatched", "search"],
       "failedRevalidationAndPendingRetryHidPriorRosterAndDownload": true,
       "listMeasure": {
         "panel": {
@@ -282,20 +252,10 @@
       "originalRecipients": 2,
       "zeroRecipientRun": 0,
       "confirmedDeliveries": null,
-      "emptySignedHistoryMetricValues": [
-        0,
-        0,
-        0
-      ],
+      "emptySignedHistoryMetricValues": [0, 0, 0],
       "rowsBeforeEarlier": 10,
       "rowsAfterEarlier": 13,
-      "queueControls": [
-        "next",
-        "name",
-        "issues",
-        "unmatched",
-        "search"
-      ],
+      "queueControls": ["next", "name", "issues", "unmatched", "search"],
       "failedRevalidationAndPendingRetryHidPriorRosterAndDownload": true,
       "listMeasure": {
         "panel": {
@@ -413,20 +373,10 @@
       "originalRecipients": 2,
       "zeroRecipientRun": 0,
       "confirmedDeliveries": null,
-      "emptySignedHistoryMetricValues": [
-        0,
-        0,
-        0
-      ],
+      "emptySignedHistoryMetricValues": [0, 0, 0],
       "rowsBeforeEarlier": 10,
       "rowsAfterEarlier": 13,
-      "queueControls": [
-        "next",
-        "name",
-        "issues",
-        "unmatched",
-        "search"
-      ],
+      "queueControls": ["next", "name", "issues", "unmatched", "search"],
       "failedRevalidationAndPendingRetryHidPriorRosterAndDownload": true,
       "listMeasure": {
         "panel": {
@@ -544,20 +494,10 @@
       "originalRecipients": 2,
       "zeroRecipientRun": 0,
       "confirmedDeliveries": null,
-      "emptySignedHistoryMetricValues": [
-        0,
-        0,
-        0
-      ],
+      "emptySignedHistoryMetricValues": [0, 0, 0],
       "rowsBeforeEarlier": 10,
       "rowsAfterEarlier": 13,
-      "queueControls": [
-        "next",
-        "name",
-        "issues",
-        "unmatched",
-        "search"
-      ],
+      "queueControls": ["next", "name", "issues", "unmatched", "search"],
       "failedRevalidationAndPendingRetryHidPriorRosterAndDownload": true,
       "listMeasure": {
         "panel": {
@@ -675,20 +615,10 @@
       "originalRecipients": 2,
       "zeroRecipientRun": 0,
       "confirmedDeliveries": null,
-      "emptySignedHistoryMetricValues": [
-        0,
-        0,
-        0
-      ],
+      "emptySignedHistoryMetricValues": [0, 0, 0],
       "rowsBeforeEarlier": 10,
       "rowsAfterEarlier": 13,
-      "queueControls": [
-        "next",
-        "name",
-        "issues",
-        "unmatched",
-        "search"
-      ],
+      "queueControls": ["next", "name", "issues", "unmatched", "search"],
       "failedRevalidationAndPendingRetryHidPriorRosterAndDownload": true,
       "listMeasure": {
         "panel": {

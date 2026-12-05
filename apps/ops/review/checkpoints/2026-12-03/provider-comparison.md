@@ -2,13 +2,13 @@
 
 Reviewed 3 December 2026. The regular Ops app reads a charge or refund from the selected purchase and compares independently recorded amounts. The owner-private preview uses isolated example accounts. [Open the comparison](https://trotxi-ops-visual-review.baccahmike.chatgpt.site/finance/index.html#/payments?finance=provider-comparison)
 
-| Scenario | Interaction and evidence |
-| --- | --- |
-| OPS-FIN-COMPARE-01 | Open a charge. A recorded GHS 264.00 and provider GHS 264.00 produced GHS 0.00. A second signed receipt for GHS 244.00 against GHS 264.00 produced a GHS 20.00 shortfall. A missing receipt displayed Unavailable in the provider amount, reference and difference. |
+| Scenario           | Interaction and evidence                                                                                                                                                                                                                                                                                             |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| OPS-FIN-COMPARE-01 | Open a charge. A recorded GHS 264.00 and provider GHS 264.00 produced GHS 0.00. A second signed receipt for GHS 244.00 against GHS 264.00 produced a GHS 20.00 shortfall. A missing receipt displayed Unavailable in the provider amount, reference and difference.                                                  |
 | OPS-FIN-COMPARE-02 | Confirm an exact match or flag a discrepancy. The decision appears under Matched or Flagged and survives reload. A lost receipt and retry produced one decision. Competing writes produced one decision and one stale response. Insufficient finance authority, stale evidence and unsupported matches were refused. |
-| OPS-FIN-COMPARE-03 | Open a refund. The recorded GHS 15.00 request became comparable after its own processed provider refund arrived. A separate GHS 15.00 refund with another reference kept its recorded app amount and difference unavailable. A later contradictory charge receipt reopened a previously matched charge. |
-| OPS-FIN-COMPARE-04 | Open the full record, reload and return. The receipt shows the selected comparison alongside its own purchase. A substituted purchase fails the ownership check. An empty Matched filter, a different rider with no matching rows, and a failed data read have separate evidence. |
-| OPS-FIN-LEDGER-02 | Open Payments and choose Settled, Pending or Refunded. Each filter returned one different purchase in this fixture. A requested refund stays in Settled until the independent processed refund arrives. |
+| OPS-FIN-COMPARE-03 | Open a refund. The recorded GHS 15.00 request became comparable after its own processed provider refund arrived. A separate GHS 15.00 refund with another reference kept its recorded app amount and difference unavailable. A later contradictory charge receipt reopened a previously matched charge.              |
+| OPS-FIN-COMPARE-04 | Open the full record, reload and return. The receipt shows the selected comparison alongside its own purchase. A substituted purchase fails the ownership check. An empty Matched filter, a different rider with no matching rows, and a failed data read have separate evidence.                                    |
+| OPS-FIN-LEDGER-02  | Open Payments and choose Settled, Pending or Refunded. Each filter returned one different purchase in this fixture. A requested refund stays in Settled until the independent processed refund arrives.                                                                                                              |
 
 ## Operational definitions
 
@@ -22,11 +22,11 @@ Match and flag decisions classify a specific evidence snapshot. Database checks 
 
 The source reconciliation pair is 3462:4168 / 3462:3500. The Full record, decision and feedback frames are 3468:265342 / 3468:265333, 3468:265366 / 3468:265361 and 3468:265376 / 3468:265371. The ledger pair is 3462:1496 / 3462:807. The active filter and review button use the sampled source fills `#6b636e` in light and `#8d5ab8` in dark. The source payment and provider references remain visible in the regular app. Manual reviews and card renewals remain available as separate tools.
 
-| Viewport | Review dialog width | Comparison columns | Horizontal overflow |
-| --- | --- | --- | --- |
-| 1440 × 1024 | 680 px | 445.2 and 404.8 px | 0 px in both appearances |
-| 834 × 1194 | 680 px | Two stacked 762 px sections | 0 px in both appearances |
-| 390 × 844 | 358 px | Two stacked 330 px sections | 0 px in both appearances |
+| Viewport    | Review dialog width | Comparison columns          | Horizontal overflow      |
+| ----------- | ------------------- | --------------------------- | ------------------------ |
+| 1440 × 1024 | 680 px              | 445.2 and 404.8 px          | 0 px in both appearances |
+| 834 × 1194  | 680 px              | Two stacked 762 px sections | 0 px in both appearances |
+| 390 × 844   | 358 px              | Two stacked 330 px sections | 0 px in both appearances |
 
 The phone amount and KPI artwork occupy separate rows with a measured 4 px gap. Show all accounts clears the rider and search together. The visual comparison uses the desktop source with isolated records. Phone and tablet checks use companion guidance. The dedicated companion page 4:19 still has zero direct children.
 

@@ -1,10 +1,6 @@
 {
   "date": "2026-12-03",
-  "scenarios": [
-    "OPS-DISPATCH-CONFLICT-01",
-    "OPS-DISPATCH-CONFLICT-02",
-    "OPS-DISPATCH-CONFLICT-03"
-  ],
+  "scenarios": ["OPS-DISPATCH-CONFLICT-01", "OPS-DISPATCH-CONFLICT-02", "OPS-DISPATCH-CONFLICT-03"],
   "sourceFrames": [
     {
       "id": "1874:24261",

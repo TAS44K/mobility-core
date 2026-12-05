@@ -74,44 +74,32 @@
         {
           "id": "2906:4119",
           "name": "Metric / Scheduled reports",
-          "destinations": [
-            "2915:9694"
-          ]
+          "destinations": ["2915:9694"]
         },
         {
           "id": "2906:4719",
           "name": "Filter / All",
-          "destinations": [
-            "2915:9694"
-          ]
+          "destinations": ["2915:9694"]
         },
         {
           "id": "2906:4723",
           "name": "Filter / Active",
-          "destinations": [
-            "2915:9694"
-          ]
+          "destinations": ["2915:9694"]
         },
         {
           "id": "2906:4727",
           "name": "Filter / Paused",
-          "destinations": [
-            "2915:9694"
-          ]
+          "destinations": ["2915:9694"]
         },
         {
           "id": "2906:4731",
           "name": "Filter / Issues",
-          "destinations": [
-            "2915:9694"
-          ]
+          "destinations": ["2915:9694"]
         },
         {
           "id": "2906:4849",
           "name": "Action / Reports",
-          "destinations": [
-            "824:570"
-          ]
+          "destinations": ["824:570"]
         },
         {
           "id": "2906:4858",
@@ -141,44 +129,32 @@
         {
           "id": "2906:2881",
           "name": "Metric / Scheduled reports",
-          "destinations": [
-            "2915:8943"
-          ]
+          "destinations": ["2915:8943"]
         },
         {
           "id": "2906:3452",
           "name": "Filter / All",
-          "destinations": [
-            "2915:8943"
-          ]
+          "destinations": ["2915:8943"]
         },
         {
           "id": "2906:3456",
           "name": "Filter / Active",
-          "destinations": [
-            "2915:8943"
-          ]
+          "destinations": ["2915:8943"]
         },
         {
           "id": "2906:3460",
           "name": "Filter / Paused",
-          "destinations": [
-            "2915:8943"
-          ]
+          "destinations": ["2915:8943"]
         },
         {
           "id": "2906:3464",
           "name": "Filter / Issues",
-          "destinations": [
-            "2915:8943"
-          ]
+          "destinations": ["2915:8943"]
         },
         {
           "id": "2906:3582",
           "name": "Action / Reports",
-          "destinations": [
-            "769:552"
-          ]
+          "destinations": ["769:552"]
         },
         {
           "id": "2906:3591",

@@ -4,7 +4,7 @@ export interface EmailMessage {
   subject: string;
   text: string;
   html?: string;
-  tags?: Array<{name:string;value:string}>;
+  tags?: Array<{ name: string; value: string }>;
   attachments?: Array<{ filename: string; content: string }>;
 }
 export interface EmailSender {

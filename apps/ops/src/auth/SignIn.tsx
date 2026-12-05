@@ -8,9 +8,7 @@ export function SignIn() {
       copy="Use your invited Google account. Operating partner staff have read-only Observer access to their company’s fleet."
     >
       <GoogleButton />
-      <div className="auth-note">
-        Trotxi staff also verify their identity with a passkey.
-      </div>
+      <div className="auth-note">Trotxi staff also verify their identity with a passkey.</div>
     </AuthFrame>
   );
 }

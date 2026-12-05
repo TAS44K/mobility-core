@@ -676,10 +676,7 @@
           "light": "3651:257370",
           "verification": {
             "checkedOn": "2026-12-02",
-            "viewport": [
-              1440,
-              1024
-            ],
+            "viewport": [1440, 1024],
             "comparison": "evidence/editable-route-draft.webp",
             "notes": "editable-route-draft.md",
             "interactionTest": "tests/route-checkpoint.mjs",
@@ -688,30 +685,12 @@
             "companion": {
               "guidanceNode": "2700:53100",
               "viewports": [
-                [
-                  320,
-                  568
-                ],
-                [
-                  390,
-                  844
-                ],
-                [
-                  844,
-                  390
-                ],
-                [
-                  768,
-                  1024
-                ],
-                [
-                  834,
-                  1194
-                ],
-                [
-                  1194,
-                  834
-                ]
+                [320, 568],
+                [390, 844],
+                [844, 390],
+                [768, 1024],
+                [834, 1194],
+                [1194, 834]
               ],
               "interactionTest": "tests/route-checkpoint.mjs"
             }
@@ -723,10 +702,7 @@
           "light": "3651:257401",
           "verification": {
             "checkedOn": "2026-12-02",
-            "viewport": [
-              1440,
-              1024
-            ],
+            "viewport": [1440, 1024],
             "comparison": "evidence/route-version-return.webp",
             "notes": "route-version-return.md",
             "interactionTest": "tests/route-version-return.mjs",
@@ -735,30 +711,12 @@
             "companion": {
               "guidanceNode": "2700:53100",
               "viewports": [
-                [
-                  320,
-                  568
-                ],
-                [
-                  390,
-                  844
-                ],
-                [
-                  844,
-                  390
-                ],
-                [
-                  768,
-                  1024
-                ],
-                [
-                  834,
-                  1194
-                ],
-                [
-                  1194,
-                  834
-                ]
+                [320, 568],
+                [390, 844],
+                [844, 390],
+                [768, 1024],
+                [834, 1194],
+                [1194, 834]
               ],
               "interactionTest": "tests/route-version-return.mjs"
             }
@@ -770,10 +728,7 @@
           "light": "3651:257432",
           "verification": {
             "checkedOn": "2026-12-02",
-            "viewport": [
-              1440,
-              1024
-            ],
+            "viewport": [1440, 1024],
             "comparison": "evidence/route-version-return.webp",
             "notes": "route-version-return.md",
             "interactionTest": "tests/route-version-return.mjs",
@@ -782,30 +737,12 @@
             "companion": {
               "guidanceNode": "2700:53100",
               "viewports": [
-                [
-                  320,
-                  568
-                ],
-                [
-                  390,
-                  844
-                ],
-                [
-                  844,
-                  390
-                ],
-                [
-                  768,
-                  1024
-                ],
-                [
-                  834,
-                  1194
-                ],
-                [
-                  1194,
-                  834
-                ]
+                [320, 568],
+                [390, 844],
+                [844, 390],
+                [768, 1024],
+                [834, 1194],
+                [1194, 834]
               ],
               "interactionTest": "tests/route-version-return.mjs"
             }
@@ -817,10 +754,7 @@
           "light": "3654:61",
           "verification": {
             "checkedOn": "2026-12-02",
-            "viewport": [
-              1440,
-              1024
-            ],
+            "viewport": [1440, 1024],
             "comparison": "evidence/route-map-layers.webp",
             "notes": "route-map-layers.md",
             "interactionTest": "tests/route-map-layers.mjs",
@@ -828,30 +762,12 @@
             "companion": {
               "guidanceNode": "2700:53100",
               "viewports": [
-                [
-                  320,
-                  568
-                ],
-                [
-                  390,
-                  844
-                ],
-                [
-                  844,
-                  390
-                ],
-                [
-                  768,
-                  1024
-                ],
-                [
-                  834,
-                  1194
-                ],
-                [
-                  1194,
-                  834
-                ]
+                [320, 568],
+                [390, 844],
+                [844, 390],
+                [768, 1024],
+                [834, 1194],
+                [1194, 834]
               ],
               "interactionTest": "tests/route-map-layers.mjs"
             }
@@ -881,10 +797,7 @@
           "light": "3663:257376",
           "verification": {
             "checkedOn": "2026-12-02",
-            "viewport": [
-              1440,
-              1024
-            ],
+            "viewport": [1440, 1024],
             "comparison": "evidence/route-draft-setup.webp",
             "notes": "route-draft-setup.md",
             "interactionTest": "tests/route-states.mjs",
@@ -893,30 +806,12 @@
               "checkedOn": "2026-12-02",
               "guidanceNode": "2700:53100",
               "viewports": [
-                [
-                  390,
-                  844
-                ],
-                [
-                  320,
-                  568
-                ],
-                [
-                  844,
-                  390
-                ],
-                [
-                  768,
-                  1024
-                ],
-                [
-                  834,
-                  1194
-                ],
-                [
-                  1194,
-                  834
-                ]
+                [390, 844],
+                [320, 568],
+                [844, 390],
+                [768, 1024],
+                [834, 1194],
+                [1194, 834]
               ],
               "evidence": "evidence/route-draft-responsive.webp",
               "interactionTest": "tests/route-form-layout.mjs",
@@ -930,10 +825,7 @@
           "light": "3663:257434",
           "verification": {
             "checkedOn": "2026-12-02",
-            "viewport": [
-              1440,
-              1024
-            ],
+            "viewport": [1440, 1024],
             "comparison": "evidence/route-draft-setup.webp",
             "notes": "route-draft-setup.md",
             "interactionTest": "tests/route-states.mjs",
@@ -942,30 +834,12 @@
               "checkedOn": "2026-12-02",
               "guidanceNode": "2700:53100",
               "viewports": [
-                [
-                  390,
-                  844
-                ],
-                [
-                  320,
-                  568
-                ],
-                [
-                  844,
-                  390
-                ],
-                [
-                  768,
-                  1024
-                ],
-                [
-                  834,
-                  1194
-                ],
-                [
-                  1194,
-                  834
-                ]
+                [390, 844],
+                [320, 568],
+                [844, 390],
+                [768, 1024],
+                [834, 1194],
+                [1194, 834]
               ],
               "evidence": "evidence/route-draft-responsive.webp",
               "interactionTest": "tests/route-form-layout.mjs",
@@ -2316,9 +2190,7 @@
             "name": "closed call history",
             "light": "2763:2491",
             "dark": "2763:2462",
-            "scenarios": [
-              "OPS-SUPPORT-REOPEN-01"
-            ],
+            "scenarios": ["OPS-SUPPORT-REOPEN-01"],
             "reopeningScope": "journey",
             "observed": "6 final-build signed sessions for the short Call log, receipt and same-case return. Earlier scoped results are retained in the checkpoint JSON."
           },
@@ -2326,10 +2198,7 @@
             "name": "short reason",
             "light": "2775:71318",
             "dark": "2775:71292",
-            "scenarios": [
-              "OPS-SUPPORT-REOPEN-01",
-              "OPS-SUPPORT-REOPEN-03"
-            ],
+            "scenarios": ["OPS-SUPPORT-REOPEN-01", "OPS-SUPPORT-REOPEN-03"],
             "reopeningScope": "journey",
             "observed": "6 final-build signed sessions for the short Call log, receipt and same-case return. Earlier scoped results are retained in the checkpoint JSON."
           },
@@ -2337,9 +2206,7 @@
             "name": "short receipt",
             "light": "2775:71370",
             "dark": "2775:71344",
-            "scenarios": [
-              "OPS-SUPPORT-REOPEN-01"
-            ],
+            "scenarios": ["OPS-SUPPORT-REOPEN-01"],
             "reopeningScope": "journey",
             "observed": "6 final-build signed sessions for the short Call log, receipt and same-case return. Earlier scoped results are retained in the checkpoint JSON."
           },
@@ -2347,10 +2214,7 @@
             "name": "archived form",
             "light": "2762:66704",
             "dark": "2762:66672",
-            "scenarios": [
-              "OPS-SUPPORT-REOPEN-01",
-              "OPS-SUPPORT-REOPEN-REVIEW-01"
-            ],
+            "scenarios": ["OPS-SUPPORT-REOPEN-01", "OPS-SUPPORT-REOPEN-REVIEW-01"],
             "reopeningScope": "journey",
             "observed": "6 final-build signed sessions for the archived Overview and independent supervisor decision. Earlier scoped results are retained in the checkpoint JSON."
           },
@@ -2358,10 +2222,7 @@
             "name": "shared failure",
             "light": "2761:66919",
             "dark": "2761:66890",
-            "scenarios": [
-              "OPS-SUPPORT-REOPEN-03",
-              "OPS-SUPPORT-REOPEN-REVIEW-02"
-            ],
+            "scenarios": ["OPS-SUPPORT-REOPEN-03", "OPS-SUPPORT-REOPEN-REVIEW-02"],
             "reopeningScope": "journey",
             "observed": "6 final-build signed sessions for the archived Overview and independent supervisor decision. Earlier scoped results are retained in the checkpoint JSON."
           },
@@ -2369,10 +2230,7 @@
             "name": "supervisor required",
             "light": "2762:66765",
             "dark": "2762:66736",
-            "scenarios": [
-              "OPS-SUPPORT-REOPEN-REVIEW-01",
-              "OPS-SUPPORT-REOPEN-REVIEW-02"
-            ],
+            "scenarios": ["OPS-SUPPORT-REOPEN-REVIEW-01", "OPS-SUPPORT-REOPEN-REVIEW-02"],
             "reopeningScope": "journey",
             "observed": "6 final-build signed sessions for the archived Overview and independent supervisor decision. Earlier scoped results are retained in the checkpoint JSON."
           },
@@ -2380,10 +2238,7 @@
             "name": "supervisor requested",
             "light": "2762:66823",
             "dark": "2762:66794",
-            "scenarios": [
-              "OPS-SUPPORT-REOPEN-REVIEW-02",
-              "OPS-SUPPORT-REOPEN-REVIEW-03"
-            ],
+            "scenarios": ["OPS-SUPPORT-REOPEN-REVIEW-02", "OPS-SUPPORT-REOPEN-REVIEW-03"],
             "reopeningScope": "journey",
             "observed": "6 final-build signed sessions for the archived Overview and independent supervisor decision. Earlier scoped results are retained in the checkpoint JSON."
           },
@@ -2391,9 +2246,7 @@
             "name": "reopened overview",
             "light": "1335:710",
             "dark": "1335:314",
-            "scenarios": [
-              "OPS-SUPPORT-REOPEN-01"
-            ],
+            "scenarios": ["OPS-SUPPORT-REOPEN-01"],
             "reopeningScope": "partial",
             "observed": "6 final-build signed sessions for the short Call log, receipt and same-case return. Earlier scoped results are retained in the checkpoint JSON."
           }
@@ -2406,17 +2259,13 @@
             "name": "case details and conversation entry",
             "light": "1303:86",
             "dark": "1302:59",
-            "scenarios": [
-              "OPS-SUPPORT-CALL-01"
-            ]
+            "scenarios": ["OPS-SUPPORT-CALL-01"]
           },
           {
             "name": "conversation call history entry",
             "light": "1306:188",
             "dark": "1305:161",
-            "scenarios": [
-              "OPS-SUPPORT-CALL-02"
-            ]
+            "scenarios": ["OPS-SUPPORT-CALL-02"]
           },
           {
             "name": "participant picker",
@@ -2424,10 +2273,7 @@
             "dark": "2763:2328",
             "presentationLight": "3512:486255",
             "presentationDark": "3512:486229",
-            "scenarios": [
-              "OPS-SUPPORT-CALL-01",
-              "OPS-SUPPORT-CALL-03"
-            ]
+            "scenarios": ["OPS-SUPPORT-CALL-01", "OPS-SUPPORT-CALL-03"]
           },
           {
             "name": "case call history",
@@ -2435,9 +2281,7 @@
             "dark": "2763:2462",
             "presentationLight": "3512:486351",
             "presentationDark": "3512:486323",
-            "scenarios": [
-              "OPS-SUPPORT-CALL-02"
-            ]
+            "scenarios": ["OPS-SUPPORT-CALL-02"]
           }
         ],
         "notes": "checkpoints/2026-12-03/support-case-calls.md",
@@ -2452,10 +2296,7 @@
             "dark": "1304:110",
             "presentationLight": "3512:427845",
             "presentationDark": "3512:427272",
-            "scenarios": [
-              "OPS-SUPPORT-HANDOFF-01",
-              "OPS-SUPPORT-HANDOFF-04"
-            ]
+            "scenarios": ["OPS-SUPPORT-HANDOFF-01", "OPS-SUPPORT-HANDOFF-04"]
           },
           {
             "name": "assign",
@@ -2463,9 +2304,7 @@
             "dark": "2761:2048",
             "presentationLight": "3512:484462",
             "presentationDark": "3512:484438",
-            "scenarios": [
-              "OPS-SUPPORT-HANDOFF-01"
-            ]
+            "scenarios": ["OPS-SUPPORT-HANDOFF-01"]
           },
           {
             "name": "review",
@@ -2473,9 +2312,7 @@
             "dark": "2761:2112",
             "presentationLight": "3512:484508",
             "presentationDark": "3512:484486",
-            "scenarios": [
-              "OPS-SUPPORT-HANDOFF-01"
-            ]
+            "scenarios": ["OPS-SUPPORT-HANDOFF-01"]
           },
           {
             "name": "pending",
@@ -2483,9 +2320,7 @@
             "dark": "2761:2172",
             "presentationLight": "3512:484551",
             "presentationDark": "3512:484530",
-            "scenarios": [
-              "OPS-SUPPORT-HANDOFF-01"
-            ]
+            "scenarios": ["OPS-SUPPORT-HANDOFF-01"]
           },
           {
             "name": "accepted",
@@ -2493,9 +2328,7 @@
             "dark": "2761:2230",
             "presentationLight": "3512:484593",
             "presentationDark": "3512:484572",
-            "scenarios": [
-              "OPS-SUPPORT-HANDOFF-01"
-            ]
+            "scenarios": ["OPS-SUPPORT-HANDOFF-01"]
           },
           {
             "name": "declined",
@@ -2503,9 +2336,7 @@
             "dark": "2761:2288",
             "presentationLight": "3512:484635",
             "presentationDark": "3512:484614",
-            "scenarios": [
-              "OPS-SUPPORT-HANDOFF-02"
-            ]
+            "scenarios": ["OPS-SUPPORT-HANDOFF-02"]
           },
           {
             "name": "failure",
@@ -2513,9 +2344,7 @@
             "dark": "2761:66890",
             "presentationLight": "3512:484813",
             "presentationDark": "3512:484792",
-            "scenarios": [
-              "OPS-SUPPORT-HANDOFF-03"
-            ]
+            "scenarios": ["OPS-SUPPORT-HANDOFF-03"]
           }
         ],
         "notes": "checkpoints/2026-12-03/support-owner-handoff.md",
@@ -4011,9 +3840,7 @@
           "light": "3462:1496",
           "providerComparisonEvidence": {
             "checkedOn": "2026-12-03",
-            "scenarios": [
-              "OPS-FIN-LEDGER-02"
-            ],
+            "scenarios": ["OPS-FIN-LEDGER-02"],
             "notes": "checkpoints/2026-12-03/provider-comparison.md",
             "measurements": "checkpoints/2026-12-03/provider-comparison-measurements.json"
           },
@@ -4064,9 +3891,7 @@
           "light": "3468:265342",
           "providerComparisonEvidence": {
             "checkedOn": "2026-12-03",
-            "scenarios": [
-              "OPS-FIN-COMPARE-04"
-            ],
+            "scenarios": ["OPS-FIN-COMPARE-04"],
             "notes": "checkpoints/2026-12-03/provider-comparison.md",
             "measurements": "checkpoints/2026-12-03/provider-comparison-measurements.json"
           }
@@ -4082,9 +3907,7 @@
           "light": "3468:265366",
           "providerComparisonEvidence": {
             "checkedOn": "2026-12-03",
-            "scenarios": [
-              "OPS-FIN-COMPARE-02"
-            ],
+            "scenarios": ["OPS-FIN-COMPARE-02"],
             "notes": "checkpoints/2026-12-03/provider-comparison.md",
             "measurements": "checkpoints/2026-12-03/provider-comparison-measurements.json"
           }
@@ -4095,9 +3918,7 @@
           "light": "3468:265376",
           "providerComparisonEvidence": {
             "checkedOn": "2026-12-03",
-            "scenarios": [
-              "OPS-FIN-COMPARE-02"
-            ],
+            "scenarios": ["OPS-FIN-COMPARE-02"],
             "notes": "checkpoints/2026-12-03/provider-comparison.md",
             "measurements": "checkpoints/2026-12-03/provider-comparison-measurements.json"
           }

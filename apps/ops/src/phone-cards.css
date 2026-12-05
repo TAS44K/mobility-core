@@ -338,7 +338,10 @@
 }
 .rk-shell :is(.rk-roster-search, .ps-category-search) > :is(img, button, input) {
   box-sizing: border-box;
-  transition: border-radius var(--search-motion), border-color var(--search-motion), background-color var(--search-motion);
+  transition:
+    border-radius var(--search-motion),
+    border-color var(--search-motion),
+    background-color var(--search-motion);
 }
 .rk-shell :is(.rk-roster-search, .ps-category-search):focus-within {
   column-gap: 0;

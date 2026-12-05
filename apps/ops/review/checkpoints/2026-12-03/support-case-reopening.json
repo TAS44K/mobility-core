@@ -61,10 +61,7 @@
         "description": "decline retains the case, revoked recipient can be replaced, racing decisions and erasure preserve audit integrity",
         "runnerDurationMs": 2014.159621,
         "measurement": {
-          "simultaneousDecisionStatuses": [
-            200,
-            412
-          ],
+          "simultaneousDecisionStatuses": [200, 412],
           "eventsForLatestReview": 2
         }
       },
@@ -119,123 +116,54 @@
   },
   "design": {
     "file": "3QUXXUAFlm9fQl5gPnzZBC",
-    "nativeDesktopFrame": [
-      1440,
-      1024
-    ],
+    "nativeDesktopFrame": [1440, 1024],
     "sourceAndPresentationPairs": [
       {
         "state": "Closed case, Call log",
-        "sourceLightDark": [
-          "2763:2491",
-          "2763:2462"
-        ],
-        "presentationLightDark": [
-          "3512:486351",
-          "3512:486323"
-        ],
+        "sourceLightDark": ["2763:2491", "2763:2462"],
+        "presentationLightDark": ["3512:486351", "3512:486323"],
         "sourcePanelPx": null
       },
       {
         "state": "Reopen selected case",
-        "sourceLightDark": [
-          "2775:71318",
-          "2775:71292"
-        ],
-        "presentationLightDark": [
-          "3512:485569",
-          "3512:485550"
-        ],
-        "sourcePanelPx": [
-          680,
-          413
-        ]
+        "sourceLightDark": ["2775:71318", "2775:71292"],
+        "presentationLightDark": ["3512:485569", "3512:485550"],
+        "sourcePanelPx": [680, 413]
       },
       {
         "state": "Case reopened, Call log receipt",
-        "sourceLightDark": [
-          "2775:71370",
-          "2775:71344"
-        ],
-        "presentationLightDark": [
-          "3512:485606",
-          "3512:485588"
-        ],
-        "sourcePanelPx": [
-          680,
-          368
-        ]
+        "sourceLightDark": ["2775:71370", "2775:71344"],
+        "presentationLightDark": ["3512:485606", "3512:485588"],
+        "sourcePanelPx": [680, 368]
       },
       {
         "state": "Archived reason, details and owner",
-        "sourceLightDark": [
-          "2762:66704",
-          "2762:66672"
-        ],
-        "presentationLightDark": [
-          "3512:485144",
-          "3512:485120"
-        ],
-        "sourcePanelPx": [
-          680,
-          537
-        ]
+        "sourceLightDark": ["2762:66704", "2762:66672"],
+        "presentationLightDark": ["3512:485144", "3512:485120"],
+        "sourcePanelPx": [680, 537]
       },
       {
         "state": "Supervisor review required",
-        "sourceLightDark": [
-          "2762:66765",
-          "2762:66736"
-        ],
-        "presentationLightDark": [
-          "3512:485189",
-          "3512:485168"
-        ],
-        "sourcePanelPx": [
-          680,
-          457
-        ]
+        "sourceLightDark": ["2762:66765", "2762:66736"],
+        "presentationLightDark": ["3512:485189", "3512:485168"],
+        "sourcePanelPx": [680, 457]
       },
       {
         "state": "Supervisor review requested",
-        "sourceLightDark": [
-          "2762:66823",
-          "2762:66794"
-        ],
-        "presentationLightDark": [
-          "3512:485231",
-          "3512:485210"
-        ],
-        "sourcePanelPx": [
-          680,
-          461
-        ]
+        "sourceLightDark": ["2762:66823", "2762:66794"],
+        "presentationLightDark": ["3512:485231", "3512:485210"],
+        "sourcePanelPx": [680, 461]
       },
       {
         "state": "Save failure and retry",
-        "sourceLightDark": [
-          "2761:66919",
-          "2761:66890"
-        ],
-        "presentationLightDark": [
-          "3512:484813",
-          "3512:484792"
-        ],
-        "sourcePanelPx": [
-          680,
-          461
-        ]
+        "sourceLightDark": ["2761:66919", "2761:66890"],
+        "presentationLightDark": ["3512:484813", "3512:484792"],
+        "sourcePanelPx": [680, 461]
       },
       {
         "state": "Reopened case Overview",
-        "sourceLightDark": [
-          "1335:710",
-          "1335:314"
-        ],
-        "presentationLightDark": [
-          "3512:432398",
-          "3512:431831"
-        ],
+        "sourceLightDark": ["1335:710", "1335:314"],
+        "presentationLightDark": ["3512:432398", "3512:431831"],
         "sourcePanelPx": null
       }
     ],
@@ -907,15 +835,9 @@
               "guardedAgeSeconds": 604862.172405,
               "previousCallCount": 0,
               "returnToSameCase": true,
-              "reviewEntries": [
-                "archived overview",
-                "closed call log"
-              ],
+              "reviewEntries": ["archived overview", "closed call log"],
               "retainedClosedUntilDecision": true,
-              "decisions": [
-                "declined",
-                "approved"
-              ],
+              "decisions": ["declined", "approved"],
               "archivedRecovery": "same-body receipt replay",
               "requesterCannotDecide": true,
               "otherStaffCannotDecide": true,
@@ -1272,15 +1194,9 @@
               "guardedAgeSeconds": 604861.708595,
               "previousCallCount": 0,
               "returnToSameCase": true,
-              "reviewEntries": [
-                "archived overview",
-                "closed call log"
-              ],
+              "reviewEntries": ["archived overview", "closed call log"],
               "retainedClosedUntilDecision": true,
-              "decisions": [
-                "declined",
-                "approved"
-              ],
+              "decisions": ["declined", "approved"],
               "archivedRecovery": "retained editable draft after unavailable write",
               "requesterCannotDecide": true,
               "otherStaffCannotDecide": true,
@@ -1652,15 +1568,9 @@
               "guardedAgeSeconds": 604861.063124,
               "previousCallCount": 0,
               "returnToSameCase": true,
-              "reviewEntries": [
-                "archived overview",
-                "closed call log"
-              ],
+              "reviewEntries": ["archived overview", "closed call log"],
               "retainedClosedUntilDecision": true,
-              "decisions": [
-                "declined",
-                "approved"
-              ],
+              "decisions": ["declined", "approved"],
               "archivedRecovery": "same-body receipt replay",
               "requesterCannotDecide": true,
               "otherStaffCannotDecide": true,
@@ -2012,15 +1922,9 @@
               "guardedAgeSeconds": 604861.032743,
               "previousCallCount": 0,
               "returnToSameCase": true,
-              "reviewEntries": [
-                "archived overview",
-                "closed call log"
-              ],
+              "reviewEntries": ["archived overview", "closed call log"],
               "retainedClosedUntilDecision": true,
-              "decisions": [
-                "declined",
-                "approved"
-              ],
+              "decisions": ["declined", "approved"],
               "archivedRecovery": "retained editable draft after unavailable write",
               "requesterCannotDecide": true,
               "otherStaffCannotDecide": true,
@@ -2332,15 +2236,9 @@
               "guardedAgeSeconds": 604860.982677,
               "previousCallCount": 0,
               "returnToSameCase": true,
-              "reviewEntries": [
-                "archived overview",
-                "closed call log"
-              ],
+              "reviewEntries": ["archived overview", "closed call log"],
               "retainedClosedUntilDecision": true,
-              "decisions": [
-                "declined",
-                "approved"
-              ],
+              "decisions": ["declined", "approved"],
               "archivedRecovery": "same-body receipt replay",
               "requesterCannotDecide": true,
               "otherStaffCannotDecide": true,
@@ -2653,15 +2551,9 @@
               "guardedAgeSeconds": 604861.572295,
               "previousCallCount": 0,
               "returnToSameCase": true,
-              "reviewEntries": [
-                "archived overview",
-                "closed call log"
-              ],
+              "reviewEntries": ["archived overview", "closed call log"],
               "retainedClosedUntilDecision": true,
-              "decisions": [
-                "declined",
-                "approved"
-              ],
+              "decisions": ["declined", "approved"],
               "archivedRecovery": "retained editable draft after unavailable write",
               "requesterCannotDecide": true,
               "otherStaffCannotDecide": true,
@@ -2950,15 +2842,9 @@
               "guardedAgeSeconds": 604886.635328,
               "previousCallCount": 0,
               "returnToSameCase": true,
-              "reviewEntries": [
-                "archived overview",
-                "closed call log"
-              ],
+              "reviewEntries": ["archived overview", "closed call log"],
               "retainedClosedUntilDecision": true,
-              "decisions": [
-                "declined",
-                "approved"
-              ],
+              "decisions": ["declined", "approved"],
               "archivedRecovery": "retained editable draft after unavailable write",
               "requesterCannotDecide": true,
               "otherStaffCannotDecide": true,
@@ -3158,15 +3044,9 @@
               "guardedAgeSeconds": 604865.740092,
               "previousCallCount": 0,
               "returnToSameCase": true,
-              "reviewEntries": [
-                "archived overview",
-                "closed call log"
-              ],
+              "reviewEntries": ["archived overview", "closed call log"],
               "retainedClosedUntilDecision": true,
-              "decisions": [
-                "declined",
-                "approved"
-              ],
+              "decisions": ["declined", "approved"],
               "archivedRecovery": "same-body receipt replay",
               "requesterCannotDecide": true,
               "otherStaffCannotDecide": true,
@@ -3377,15 +3257,9 @@
               "guardedAgeSeconds": 604872.775388,
               "previousCallCount": 0,
               "returnToSameCase": true,
-              "reviewEntries": [
-                "archived overview",
-                "closed call log"
-              ],
+              "reviewEntries": ["archived overview", "closed call log"],
               "retainedClosedUntilDecision": true,
-              "decisions": [
-                "declined",
-                "approved"
-              ],
+              "decisions": ["declined", "approved"],
               "archivedRecovery": "retained editable draft after unavailable write",
               "requesterCannotDecide": true,
               "otherStaffCannotDecide": true,
@@ -3585,15 +3459,9 @@
               "guardedAgeSeconds": 604861.14825,
               "previousCallCount": 0,
               "returnToSameCase": true,
-              "reviewEntries": [
-                "archived overview",
-                "closed call log"
-              ],
+              "reviewEntries": ["archived overview", "closed call log"],
               "retainedClosedUntilDecision": true,
-              "decisions": [
-                "declined",
-                "approved"
-              ],
+              "decisions": ["declined", "approved"],
               "archivedRecovery": "same-body receipt replay",
               "requesterCannotDecide": true,
               "otherStaffCannotDecide": true,
@@ -3793,15 +3661,9 @@
               "guardedAgeSeconds": 604861.045882,
               "previousCallCount": 0,
               "returnToSameCase": true,
-              "reviewEntries": [
-                "archived overview",
-                "closed call log"
-              ],
+              "reviewEntries": ["archived overview", "closed call log"],
               "retainedClosedUntilDecision": true,
-              "decisions": [
-                "declined",
-                "approved"
-              ],
+              "decisions": ["declined", "approved"],
               "archivedRecovery": "retained editable draft after unavailable write",
               "requesterCannotDecide": true,
               "otherStaffCannotDecide": true,
@@ -3840,11 +3702,7 @@
         "834-light/fresh"
       ],
       "remaining": "Full pair composition and source shortcut correction are tracked independently.",
-      "authorityRuns": [
-        "1440-dark",
-        "1440-light",
-        "390-dark"
-      ]
+      "authorityRuns": ["1440-dark", "1440-light", "390-dark"]
     },
     "servedPrivate": {
       "status": "passed on the published private example",
@@ -6238,28 +6096,11 @@
         "light": "2775:71318",
         "dark": "2775:71292",
         "appearance": "light",
-        "sourcePanelCssPx": [
-          680,
-          413
-        ],
-        "figmaExportPx": [
-          900,
-          640
-        ],
-        "renderedScreenshotPixels": [
-          680,
-          412
-        ],
-        "sourceMostFrequentRgb": [
-          245,
-          235,
-          219
-        ],
-        "renderMostFrequentRgb": [
-          245,
-          235,
-          219
-        ],
+        "sourcePanelCssPx": [680, 413],
+        "figmaExportPx": [900, 640],
+        "renderedScreenshotPixels": [680, 412],
+        "sourceMostFrequentRgb": [245, 235, 219],
+        "renderMostFrequentRgb": [245, 235, 219],
         "maxChannelDifference": 0,
         "sourceSha256": "1569b9918eadbdb4f20bb5a95e1a247a1a66b3724d6265ea5468710d225f13ab",
         "renderSha256": "0480b7ca94b1947bd105a63ea0b57f24f3f8f92f0898f26628fa1c9f5e77c84a"
@@ -6268,28 +6109,11 @@
         "light": "2775:71370",
         "dark": "2775:71344",
         "appearance": "light",
-        "sourcePanelCssPx": [
-          680,
-          368
-        ],
-        "figmaExportPx": [
-          900,
-          640
-        ],
-        "renderedScreenshotPixels": [
-          680,
-          368
-        ],
-        "sourceMostFrequentRgb": [
-          245,
-          235,
-          219
-        ],
-        "renderMostFrequentRgb": [
-          245,
-          235,
-          219
-        ],
+        "sourcePanelCssPx": [680, 368],
+        "figmaExportPx": [900, 640],
+        "renderedScreenshotPixels": [680, 368],
+        "sourceMostFrequentRgb": [245, 235, 219],
+        "renderMostFrequentRgb": [245, 235, 219],
         "maxChannelDifference": 0,
         "sourceSha256": "ad1c63be9b8f74c66fe226eb419099520311ac7045d4ea69b4b4acbdda62c8f2",
         "renderSha256": "c0b0ace715c6ea85c553eaa598b061a11b4afc813fa0e7e2bf9d655c28c057d6"
@@ -6298,28 +6122,11 @@
         "light": "2762:66704",
         "dark": "2762:66672",
         "appearance": "light",
-        "sourcePanelCssPx": [
-          680,
-          537
-        ],
-        "figmaExportPx": [
-          900,
-          640
-        ],
-        "renderedScreenshotPixels": [
-          680,
-          536
-        ],
-        "sourceMostFrequentRgb": [
-          245,
-          235,
-          219
-        ],
-        "renderMostFrequentRgb": [
-          245,
-          235,
-          219
-        ],
+        "sourcePanelCssPx": [680, 537],
+        "figmaExportPx": [900, 640],
+        "renderedScreenshotPixels": [680, 536],
+        "sourceMostFrequentRgb": [245, 235, 219],
+        "renderMostFrequentRgb": [245, 235, 219],
         "maxChannelDifference": 0,
         "sourceSha256": "110476aad26a485aa85d0b3172f7cd62d531eeb8c5e9adf5534c12b694a9a70e",
         "renderSha256": "d7766c87d55ce5b256b17c93bd026b41557c73c0d272ff6f2731a800619bfe5a"
@@ -6328,28 +6135,11 @@
         "light": "2762:66765",
         "dark": "2762:66736",
         "appearance": "light",
-        "sourcePanelCssPx": [
-          680,
-          457
-        ],
-        "figmaExportPx": [
-          900,
-          640
-        ],
-        "renderedScreenshotPixels": [
-          680,
-          456
-        ],
-        "sourceMostFrequentRgb": [
-          245,
-          235,
-          219
-        ],
-        "renderMostFrequentRgb": [
-          245,
-          235,
-          219
-        ],
+        "sourcePanelCssPx": [680, 457],
+        "figmaExportPx": [900, 640],
+        "renderedScreenshotPixels": [680, 456],
+        "sourceMostFrequentRgb": [245, 235, 219],
+        "renderMostFrequentRgb": [245, 235, 219],
         "maxChannelDifference": 0,
         "sourceSha256": "11cfbef6b107d70757c289ef52e2a4a6464366000be5fa8dc83be6a622e8af29",
         "renderSha256": "fc44985a6ebb705a8d9127c206672c518a59f5668964edac08f765944a6267ae"
@@ -6358,28 +6148,11 @@
         "light": "2762:66823",
         "dark": "2762:66794",
         "appearance": "light",
-        "sourcePanelCssPx": [
-          680,
-          461
-        ],
-        "figmaExportPx": [
-          900,
-          640
-        ],
-        "renderedScreenshotPixels": [
-          680,
-          460
-        ],
-        "sourceMostFrequentRgb": [
-          245,
-          235,
-          219
-        ],
-        "renderMostFrequentRgb": [
-          245,
-          235,
-          219
-        ],
+        "sourcePanelCssPx": [680, 461],
+        "figmaExportPx": [900, 640],
+        "renderedScreenshotPixels": [680, 460],
+        "sourceMostFrequentRgb": [245, 235, 219],
+        "renderMostFrequentRgb": [245, 235, 219],
         "maxChannelDifference": 0,
         "sourceSha256": "90389787ccec3f24ec58cf2a9b29990316c2e2ffef9220a90cf65cb3449fce1a",
         "renderSha256": "8c6dfae9dd6f0e9d0fe90a1433cf77ea961c6fa3a6f590765e8a5df5e10ac40a"
@@ -6388,28 +6161,11 @@
         "light": "2761:66919",
         "dark": "2761:66890",
         "appearance": "light",
-        "sourcePanelCssPx": [
-          680,
-          461
-        ],
-        "figmaExportPx": [
-          900,
-          640
-        ],
-        "renderedScreenshotPixels": [
-          680,
-          460
-        ],
-        "sourceMostFrequentRgb": [
-          245,
-          235,
-          219
-        ],
-        "renderMostFrequentRgb": [
-          245,
-          235,
-          219
-        ],
+        "sourcePanelCssPx": [680, 461],
+        "figmaExportPx": [900, 640],
+        "renderedScreenshotPixels": [680, 460],
+        "sourceMostFrequentRgb": [245, 235, 219],
+        "renderMostFrequentRgb": [245, 235, 219],
         "maxChannelDifference": 0,
         "sourceSha256": "c3ceff05ec82c10c6779fd01cc68bb64d1329e4852c205761332344adfb4ad38",
         "renderSha256": "d5cadb2c413f27192e48d5149d4641f6f092e1b0511fb30c9d2d53b4ed570ded"
@@ -6418,28 +6174,11 @@
         "light": "2775:71318",
         "dark": "2775:71292",
         "appearance": "dark",
-        "sourcePanelCssPx": [
-          680,
-          413
-        ],
-        "figmaExportPx": [
-          900,
-          640
-        ],
-        "renderedScreenshotPixels": [
-          680,
-          412
-        ],
-        "sourceMostFrequentRgb": [
-          31,
-          26,
-          38
-        ],
-        "renderMostFrequentRgb": [
-          31,
-          26,
-          38
-        ],
+        "sourcePanelCssPx": [680, 413],
+        "figmaExportPx": [900, 640],
+        "renderedScreenshotPixels": [680, 412],
+        "sourceMostFrequentRgb": [31, 26, 38],
+        "renderMostFrequentRgb": [31, 26, 38],
         "maxChannelDifference": 0,
         "sourceSha256": "bf097ab977a0dc85ada5f37070eb6d24f3f85a931c1eb01fa23c7a69c1c7eaf6",
         "renderSha256": "24a411217d7b416d6a7b3e42c3c7041f789158930fe1e619c8f1182344c4efd4"
@@ -6448,28 +6187,11 @@
         "light": "2775:71370",
         "dark": "2775:71344",
         "appearance": "dark",
-        "sourcePanelCssPx": [
-          680,
-          368
-        ],
-        "figmaExportPx": [
-          900,
-          640
-        ],
-        "renderedScreenshotPixels": [
-          680,
-          368
-        ],
-        "sourceMostFrequentRgb": [
-          31,
-          26,
-          38
-        ],
-        "renderMostFrequentRgb": [
-          31,
-          26,
-          38
-        ],
+        "sourcePanelCssPx": [680, 368],
+        "figmaExportPx": [900, 640],
+        "renderedScreenshotPixels": [680, 368],
+        "sourceMostFrequentRgb": [31, 26, 38],
+        "renderMostFrequentRgb": [31, 26, 38],
         "maxChannelDifference": 0,
         "sourceSha256": "ba12841ea58d4037ef36aba64b698e594bf3a693b18f3e39c07541c865410719",
         "renderSha256": "a6b1875ec50594036f7e6e416191964d31c0231945f82c451ffbff1d76abff48"
@@ -6478,28 +6200,11 @@
         "light": "2762:66704",
         "dark": "2762:66672",
         "appearance": "dark",
-        "sourcePanelCssPx": [
-          680,
-          537
-        ],
-        "figmaExportPx": [
-          900,
-          640
-        ],
-        "renderedScreenshotPixels": [
-          680,
-          536
-        ],
-        "sourceMostFrequentRgb": [
-          31,
-          26,
-          38
-        ],
-        "renderMostFrequentRgb": [
-          31,
-          26,
-          38
-        ],
+        "sourcePanelCssPx": [680, 537],
+        "figmaExportPx": [900, 640],
+        "renderedScreenshotPixels": [680, 536],
+        "sourceMostFrequentRgb": [31, 26, 38],
+        "renderMostFrequentRgb": [31, 26, 38],
         "maxChannelDifference": 0,
         "sourceSha256": "2ae1c6ee8ca702adc8ede07091cb1bd5f63cd3d1a61f9bc8685fcced0f7e24da",
         "renderSha256": "8ee62e7dffc82695370e02640eb127c4573a101cfa6fef360a94dc40a7a25bf9"
@@ -6508,28 +6213,11 @@
         "light": "2762:66765",
         "dark": "2762:66736",
         "appearance": "dark",
-        "sourcePanelCssPx": [
-          680,
-          457
-        ],
-        "figmaExportPx": [
-          900,
-          640
-        ],
-        "renderedScreenshotPixels": [
-          680,
-          456
-        ],
-        "sourceMostFrequentRgb": [
-          31,
-          26,
-          38
-        ],
-        "renderMostFrequentRgb": [
-          31,
-          26,
-          38
-        ],
+        "sourcePanelCssPx": [680, 457],
+        "figmaExportPx": [900, 640],
+        "renderedScreenshotPixels": [680, 456],
+        "sourceMostFrequentRgb": [31, 26, 38],
+        "renderMostFrequentRgb": [31, 26, 38],
         "maxChannelDifference": 0,
         "sourceSha256": "5adadbfb58e22ef0a963fef626c671328254f0c7d05ce03fd028accbded3a70c",
         "renderSha256": "2dc59787ec56361bd49d5bb94b2349ae6a736202bfc0a9df7a924161fff1a27f"
@@ -6538,28 +6226,11 @@
         "light": "2762:66823",
         "dark": "2762:66794",
         "appearance": "dark",
-        "sourcePanelCssPx": [
-          680,
-          461
-        ],
-        "figmaExportPx": [
-          900,
-          640
-        ],
-        "renderedScreenshotPixels": [
-          680,
-          460
-        ],
-        "sourceMostFrequentRgb": [
-          31,
-          26,
-          38
-        ],
-        "renderMostFrequentRgb": [
-          31,
-          26,
-          38
-        ],
+        "sourcePanelCssPx": [680, 461],
+        "figmaExportPx": [900, 640],
+        "renderedScreenshotPixels": [680, 460],
+        "sourceMostFrequentRgb": [31, 26, 38],
+        "renderMostFrequentRgb": [31, 26, 38],
         "maxChannelDifference": 0,
         "sourceSha256": "1e58b8d1e117fdca8d5a2a9555e6117a5325d6fd4fd512b4f942547d93ae8e5a",
         "renderSha256": "62650736b4da3f867a6671ade102c31d91cede9fbced88128a2cba5fe2a1c2f7"
@@ -6568,28 +6239,11 @@
         "light": "2761:66919",
         "dark": "2761:66890",
         "appearance": "dark",
-        "sourcePanelCssPx": [
-          680,
-          461
-        ],
-        "figmaExportPx": [
-          900,
-          640
-        ],
-        "renderedScreenshotPixels": [
-          680,
-          460
-        ],
-        "sourceMostFrequentRgb": [
-          31,
-          26,
-          38
-        ],
-        "renderMostFrequentRgb": [
-          31,
-          26,
-          38
-        ],
+        "sourcePanelCssPx": [680, 461],
+        "figmaExportPx": [900, 640],
+        "renderedScreenshotPixels": [680, 460],
+        "sourceMostFrequentRgb": [31, 26, 38],
+        "renderMostFrequentRgb": [31, 26, 38],
         "maxChannelDifference": 0,
         "sourceSha256": "39ccfdcce3d2890646a20cfece27821af73a4ef59f6a916e86ff037af752eddc",
         "renderSha256": "8ced57648e1c8309ccc48e1b259b61878301d1d6e1b60d1cfd1b997657511789"
@@ -6607,28 +6261,10 @@
         "width": 1440,
         "scope": "fresh",
         "dialog": "reopen-form",
-        "sourceBox": [
-          380,
-          305.5,
-          1060,
-          718.5
-        ],
-        "signedAppBox": [
-          380,
-          305.5,
-          1060,
-          718.5
-        ],
-        "sourceRgb": [
-          245,
-          235,
-          219
-        ],
-        "signedJpegRgb": [
-          246,
-          235,
-          217
-        ],
+        "sourceBox": [380, 305.5, 1060, 718.5],
+        "signedAppBox": [380, 305.5, 1060, 718.5],
+        "sourceRgb": [245, 235, 219],
+        "signedJpegRgb": [246, 235, 217],
         "maxAbsChannelDelta": 2,
         "noHorizontalOverflow": true,
         "sourceSha256": "1569b9918eadbdb4f20bb5a95e1a247a1a66b3724d6265ea5468710d225f13ab",
@@ -6642,28 +6278,10 @@
         "width": 1440,
         "scope": "fresh",
         "dialog": "reopen-receipt",
-        "sourceBox": [
-          380,
-          328.0,
-          1060,
-          696.0
-        ],
-        "signedAppBox": [
-          380,
-          328,
-          1060,
-          696
-        ],
-        "sourceRgb": [
-          245,
-          235,
-          219
-        ],
-        "signedJpegRgb": [
-          244,
-          235,
-          218
-        ],
+        "sourceBox": [380, 328.0, 1060, 696.0],
+        "signedAppBox": [380, 328, 1060, 696],
+        "sourceRgb": [245, 235, 219],
+        "signedJpegRgb": [244, 235, 218],
         "maxAbsChannelDelta": 1,
         "noHorizontalOverflow": true,
         "sourceSha256": "ad1c63be9b8f74c66fe226eb419099520311ac7045d4ea69b4b4acbdda62c8f2",
@@ -6677,28 +6295,10 @@
         "width": 1440,
         "scope": "archive",
         "dialog": "archive-reopen-form",
-        "sourceBox": [
-          380,
-          243.5,
-          1060,
-          780.5
-        ],
-        "signedAppBox": [
-          380,
-          243.5,
-          1060,
-          780.5
-        ],
-        "sourceRgb": [
-          245,
-          235,
-          219
-        ],
-        "signedJpegRgb": [
-          244,
-          235,
-          218
-        ],
+        "sourceBox": [380, 243.5, 1060, 780.5],
+        "signedAppBox": [380, 243.5, 1060, 780.5],
+        "sourceRgb": [245, 235, 219],
+        "signedJpegRgb": [244, 235, 218],
         "maxAbsChannelDelta": 1,
         "noHorizontalOverflow": true,
         "sourceSha256": "110476aad26a485aa85d0b3172f7cd62d531eeb8c5e9adf5534c12b694a9a70e",
@@ -6712,28 +6312,10 @@
         "width": 1440,
         "scope": "archive",
         "dialog": "supervisor-review-required",
-        "sourceBox": [
-          380,
-          283.5,
-          1060,
-          740.5
-        ],
-        "signedAppBox": [
-          380,
-          283.5,
-          1060,
-          740.5
-        ],
-        "sourceRgb": [
-          245,
-          235,
-          219
-        ],
-        "signedJpegRgb": [
-          244,
-          235,
-          218
-        ],
+        "sourceBox": [380, 283.5, 1060, 740.5],
+        "signedAppBox": [380, 283.5, 1060, 740.5],
+        "sourceRgb": [245, 235, 219],
+        "signedJpegRgb": [244, 235, 218],
         "maxAbsChannelDelta": 1,
         "noHorizontalOverflow": true,
         "sourceSha256": "11cfbef6b107d70757c289ef52e2a4a6464366000be5fa8dc83be6a622e8af29",
@@ -6747,28 +6329,10 @@
         "width": 1440,
         "scope": "archive",
         "dialog": "review-request-receipt",
-        "sourceBox": [
-          380,
-          281.5,
-          1060,
-          742.5
-        ],
-        "signedAppBox": [
-          380,
-          281.5,
-          1060,
-          742.5
-        ],
-        "sourceRgb": [
-          245,
-          235,
-          219
-        ],
-        "signedJpegRgb": [
-          244,
-          235,
-          218
-        ],
+        "sourceBox": [380, 281.5, 1060, 742.5],
+        "signedAppBox": [380, 281.5, 1060, 742.5],
+        "sourceRgb": [245, 235, 219],
+        "signedJpegRgb": [244, 235, 218],
         "maxAbsChannelDelta": 1,
         "noHorizontalOverflow": true,
         "sourceSha256": "90389787ccec3f24ec58cf2a9b29990316c2e2ffef9220a90cf65cb3449fce1a",
@@ -6782,28 +6346,10 @@
         "width": 1440,
         "scope": "archive",
         "dialog": "archive-save-failed",
-        "sourceBox": [
-          380,
-          281.5,
-          1060,
-          742.5
-        ],
-        "signedAppBox": [
-          380,
-          281.5,
-          1060,
-          742.5
-        ],
-        "sourceRgb": [
-          245,
-          235,
-          219
-        ],
-        "signedJpegRgb": [
-          244,
-          235,
-          218
-        ],
+        "sourceBox": [380, 281.5, 1060, 742.5],
+        "signedAppBox": [380, 281.5, 1060, 742.5],
+        "sourceRgb": [245, 235, 219],
+        "signedJpegRgb": [244, 235, 218],
         "maxAbsChannelDelta": 1,
         "noHorizontalOverflow": true,
         "sourceSha256": "c3ceff05ec82c10c6779fd01cc68bb64d1329e4852c205761332344adfb4ad38",
@@ -6817,28 +6363,10 @@
         "width": 1440,
         "scope": "fresh",
         "dialog": "reopen-form",
-        "sourceBox": [
-          380,
-          305.5,
-          1060,
-          718.5
-        ],
-        "signedAppBox": [
-          380,
-          305.5,
-          1060,
-          718.5
-        ],
-        "sourceRgb": [
-          31,
-          26,
-          38
-        ],
-        "signedJpegRgb": [
-          32,
-          26,
-          38
-        ],
+        "sourceBox": [380, 305.5, 1060, 718.5],
+        "signedAppBox": [380, 305.5, 1060, 718.5],
+        "sourceRgb": [31, 26, 38],
+        "signedJpegRgb": [32, 26, 38],
         "maxAbsChannelDelta": 1,
         "noHorizontalOverflow": true,
         "sourceSha256": "bf097ab977a0dc85ada5f37070eb6d24f3f85a931c1eb01fa23c7a69c1c7eaf6",
@@ -6852,28 +6380,10 @@
         "width": 1440,
         "scope": "fresh",
         "dialog": "reopen-receipt",
-        "sourceBox": [
-          380,
-          328.0,
-          1060,
-          696.0
-        ],
-        "signedAppBox": [
-          380,
-          328,
-          1060,
-          696
-        ],
-        "sourceRgb": [
-          31,
-          26,
-          38
-        ],
-        "signedJpegRgb": [
-          32,
-          26,
-          38
-        ],
+        "sourceBox": [380, 328.0, 1060, 696.0],
+        "signedAppBox": [380, 328, 1060, 696],
+        "sourceRgb": [31, 26, 38],
+        "signedJpegRgb": [32, 26, 38],
         "maxAbsChannelDelta": 1,
         "noHorizontalOverflow": true,
         "sourceSha256": "ba12841ea58d4037ef36aba64b698e594bf3a693b18f3e39c07541c865410719",
@@ -6887,28 +6397,10 @@
         "width": 1440,
         "scope": "archive",
         "dialog": "archive-reopen-form",
-        "sourceBox": [
-          380,
-          243.5,
-          1060,
-          780.5
-        ],
-        "signedAppBox": [
-          380,
-          243.5,
-          1060,
-          780.5
-        ],
-        "sourceRgb": [
-          31,
-          26,
-          38
-        ],
-        "signedJpegRgb": [
-          32,
-          26,
-          38
-        ],
+        "sourceBox": [380, 243.5, 1060, 780.5],
+        "signedAppBox": [380, 243.5, 1060, 780.5],
+        "sourceRgb": [31, 26, 38],
+        "signedJpegRgb": [32, 26, 38],
         "maxAbsChannelDelta": 1,
         "noHorizontalOverflow": true,
         "sourceSha256": "2ae1c6ee8ca702adc8ede07091cb1bd5f63cd3d1a61f9bc8685fcced0f7e24da",
@@ -6922,28 +6414,10 @@
         "width": 1440,
         "scope": "archive",
         "dialog": "supervisor-review-required",
-        "sourceBox": [
-          380,
-          283.5,
-          1060,
-          740.5
-        ],
-        "signedAppBox": [
-          380,
-          283.5,
-          1060,
-          740.5
-        ],
-        "sourceRgb": [
-          31,
-          26,
-          38
-        ],
-        "signedJpegRgb": [
-          32,
-          26,
-          38
-        ],
+        "sourceBox": [380, 283.5, 1060, 740.5],
+        "signedAppBox": [380, 283.5, 1060, 740.5],
+        "sourceRgb": [31, 26, 38],
+        "signedJpegRgb": [32, 26, 38],
         "maxAbsChannelDelta": 1,
         "noHorizontalOverflow": true,
         "sourceSha256": "5adadbfb58e22ef0a963fef626c671328254f0c7d05ce03fd028accbded3a70c",
@@ -6957,28 +6431,10 @@
         "width": 1440,
         "scope": "archive",
         "dialog": "review-request-receipt",
-        "sourceBox": [
-          380,
-          281.5,
-          1060,
-          742.5
-        ],
-        "signedAppBox": [
-          380,
-          281.5,
-          1060,
-          742.5
-        ],
-        "sourceRgb": [
-          31,
-          26,
-          38
-        ],
-        "signedJpegRgb": [
-          32,
-          26,
-          38
-        ],
+        "sourceBox": [380, 281.5, 1060, 742.5],
+        "signedAppBox": [380, 281.5, 1060, 742.5],
+        "sourceRgb": [31, 26, 38],
+        "signedJpegRgb": [32, 26, 38],
         "maxAbsChannelDelta": 1,
         "noHorizontalOverflow": true,
         "sourceSha256": "1e58b8d1e117fdca8d5a2a9555e6117a5325d6fd4fd512b4f942547d93ae8e5a",
@@ -6992,28 +6448,10 @@
         "width": 1440,
         "scope": "archive",
         "dialog": "archive-save-failed",
-        "sourceBox": [
-          380,
-          281.5,
-          1060,
-          742.5
-        ],
-        "signedAppBox": [
-          380,
-          281.5,
-          1060,
-          742.5
-        ],
-        "sourceRgb": [
-          31,
-          26,
-          38
-        ],
-        "signedJpegRgb": [
-          32,
-          26,
-          38
-        ],
+        "sourceBox": [380, 281.5, 1060, 742.5],
+        "signedAppBox": [380, 281.5, 1060, 742.5],
+        "sourceRgb": [31, 26, 38],
+        "signedJpegRgb": [32, 26, 38],
         "maxAbsChannelDelta": 1,
         "noHorizontalOverflow": true,
         "sourceSha256": "39ccfdcce3d2890646a20cfece27821af73a4ef59f6a916e86ff037af752eddc",
@@ -7337,28 +6775,10 @@
           "width": 1440,
           "scope": "archive",
           "dialog": "archive-reopen-form",
-          "sourceBox": [
-            380,
-            243.5,
-            1060,
-            780.5
-          ],
-          "signedAppBox": [
-            380,
-            243.5,
-            1060,
-            780.5
-          ],
-          "sourceRgb": [
-            245,
-            235,
-            219
-          ],
-          "signedJpegRgb": [
-            244,
-            235,
-            218
-          ],
+          "sourceBox": [380, 243.5, 1060, 780.5],
+          "signedAppBox": [380, 243.5, 1060, 780.5],
+          "sourceRgb": [245, 235, 219],
+          "signedJpegRgb": [244, 235, 218],
           "maxAbsChannelDelta": 1,
           "noHorizontalOverflow": true,
           "sourceSha256": "110476aad26a485aa85d0b3172f7cd62d531eeb8c5e9adf5534c12b694a9a70e",
@@ -7372,28 +6792,10 @@
           "width": 1440,
           "scope": "archive",
           "dialog": "supervisor-review-required",
-          "sourceBox": [
-            380,
-            283.5,
-            1060,
-            740.5
-          ],
-          "signedAppBox": [
-            380,
-            283.5,
-            1060,
-            740.5
-          ],
-          "sourceRgb": [
-            245,
-            235,
-            219
-          ],
-          "signedJpegRgb": [
-            244,
-            235,
-            218
-          ],
+          "sourceBox": [380, 283.5, 1060, 740.5],
+          "signedAppBox": [380, 283.5, 1060, 740.5],
+          "sourceRgb": [245, 235, 219],
+          "signedJpegRgb": [244, 235, 218],
           "maxAbsChannelDelta": 1,
           "noHorizontalOverflow": true,
           "sourceSha256": "11cfbef6b107d70757c289ef52e2a4a6464366000be5fa8dc83be6a622e8af29",
@@ -7407,28 +6809,10 @@
           "width": 1440,
           "scope": "archive",
           "dialog": "review-request-receipt",
-          "sourceBox": [
-            380,
-            281.5,
-            1060,
-            742.5
-          ],
-          "signedAppBox": [
-            380,
-            281.5,
-            1060,
-            742.5
-          ],
-          "sourceRgb": [
-            245,
-            235,
-            219
-          ],
-          "signedJpegRgb": [
-            244,
-            235,
-            218
-          ],
+          "sourceBox": [380, 281.5, 1060, 742.5],
+          "signedAppBox": [380, 281.5, 1060, 742.5],
+          "sourceRgb": [245, 235, 219],
+          "signedJpegRgb": [244, 235, 218],
           "maxAbsChannelDelta": 1,
           "noHorizontalOverflow": true,
           "sourceSha256": "90389787ccec3f24ec58cf2a9b29990316c2e2ffef9220a90cf65cb3449fce1a",
@@ -7442,28 +6826,10 @@
           "width": 1440,
           "scope": "archive",
           "dialog": "archive-save-failed",
-          "sourceBox": [
-            380,
-            281.5,
-            1060,
-            742.5
-          ],
-          "signedAppBox": [
-            380,
-            281.5,
-            1060,
-            742.5
-          ],
-          "sourceRgb": [
-            245,
-            235,
-            219
-          ],
-          "signedJpegRgb": [
-            244,
-            235,
-            218
-          ],
+          "sourceBox": [380, 281.5, 1060, 742.5],
+          "signedAppBox": [380, 281.5, 1060, 742.5],
+          "sourceRgb": [245, 235, 219],
+          "signedJpegRgb": [244, 235, 218],
           "maxAbsChannelDelta": 1,
           "noHorizontalOverflow": true,
           "sourceSha256": "c3ceff05ec82c10c6779fd01cc68bb64d1329e4852c205761332344adfb4ad38",
@@ -7477,28 +6843,10 @@
           "width": 1440,
           "scope": "archive",
           "dialog": "archive-reopen-form",
-          "sourceBox": [
-            380,
-            243.5,
-            1060,
-            780.5
-          ],
-          "signedAppBox": [
-            380,
-            243.5,
-            1060,
-            780.5
-          ],
-          "sourceRgb": [
-            31,
-            26,
-            38
-          ],
-          "signedJpegRgb": [
-            32,
-            26,
-            38
-          ],
+          "sourceBox": [380, 243.5, 1060, 780.5],
+          "signedAppBox": [380, 243.5, 1060, 780.5],
+          "sourceRgb": [31, 26, 38],
+          "signedJpegRgb": [32, 26, 38],
           "maxAbsChannelDelta": 1,
           "noHorizontalOverflow": true,
           "sourceSha256": "2ae1c6ee8ca702adc8ede07091cb1bd5f63cd3d1a61f9bc8685fcced0f7e24da",
@@ -7512,28 +6860,10 @@
           "width": 1440,
           "scope": "archive",
           "dialog": "supervisor-review-required",
-          "sourceBox": [
-            380,
-            283.5,
-            1060,
-            740.5
-          ],
-          "signedAppBox": [
-            380,
-            283.5,
-            1060,
-            740.5
-          ],
-          "sourceRgb": [
-            31,
-            26,
-            38
-          ],
-          "signedJpegRgb": [
-            32,
-            26,
-            38
-          ],
+          "sourceBox": [380, 283.5, 1060, 740.5],
+          "signedAppBox": [380, 283.5, 1060, 740.5],
+          "sourceRgb": [31, 26, 38],
+          "signedJpegRgb": [32, 26, 38],
           "maxAbsChannelDelta": 1,
           "noHorizontalOverflow": true,
           "sourceSha256": "5adadbfb58e22ef0a963fef626c671328254f0c7d05ce03fd028accbded3a70c",
@@ -7547,28 +6877,10 @@
           "width": 1440,
           "scope": "archive",
           "dialog": "review-request-receipt",
-          "sourceBox": [
-            380,
-            281.5,
-            1060,
-            742.5
-          ],
-          "signedAppBox": [
-            380,
-            281.5,
-            1060,
-            742.5
-          ],
-          "sourceRgb": [
-            31,
-            26,
-            38
-          ],
-          "signedJpegRgb": [
-            32,
-            26,
-            38
-          ],
+          "sourceBox": [380, 281.5, 1060, 742.5],
+          "signedAppBox": [380, 281.5, 1060, 742.5],
+          "sourceRgb": [31, 26, 38],
+          "signedJpegRgb": [32, 26, 38],
           "maxAbsChannelDelta": 1,
           "noHorizontalOverflow": true,
           "sourceSha256": "1e58b8d1e117fdca8d5a2a9555e6117a5325d6fd4fd512b4f942547d93ae8e5a",
@@ -7582,28 +6894,10 @@
           "width": 1440,
           "scope": "archive",
           "dialog": "archive-save-failed",
-          "sourceBox": [
-            380,
-            281.5,
-            1060,
-            742.5
-          ],
-          "signedAppBox": [
-            380,
-            281.5,
-            1060,
-            742.5
-          ],
-          "sourceRgb": [
-            31,
-            26,
-            38
-          ],
-          "signedJpegRgb": [
-            32,
-            26,
-            38
-          ],
+          "sourceBox": [380, 281.5, 1060, 742.5],
+          "signedAppBox": [380, 281.5, 1060, 742.5],
+          "sourceRgb": [31, 26, 38],
+          "signedJpegRgb": [32, 26, 38],
           "maxAbsChannelDelta": 1,
           "noHorizontalOverflow": true,
           "sourceSha256": "39ccfdcce3d2890646a20cfece27821af73a4ef59f6a916e86ff037af752eddc",

@@ -4,12 +4,17 @@
     "slug": "part-1",
     "files": [
       "tests/config.pg.test.ts",
+      "tests/fleet-access.pg.test.ts",
       "tests/fleet.pg.test.ts",
       "tests/pricing.pg.test.ts",
       "tests/push.pg.test.ts",
+      "tests/relief-assignment.pg.test.ts",
+      "tests/report-mail-receipts.pg.test.ts",
+      "tests/support-calls.pg.test.ts",
+      "tests/support-reopen.pg.test.ts",
       "tests/transport-commands.pg.test.ts",
-      "tests/trips.pg.test.ts",
-      "tests/trip-sharing.pg.test.ts"
+      "tests/trip-sharing.pg.test.ts",
+      "tests/trips.pg.test.ts"
     ]
   },
   {
@@ -22,7 +27,10 @@
       "tests/erasure-recovery.pg.test.ts",
       "tests/gps.pg.test.ts",
       "tests/performance.pg.test.ts",
+      "tests/report-delivery.pg.test.ts",
+      "tests/report-schedules.pg.test.ts",
       "tests/scheduler.pg.test.ts",
+      "tests/support-cases.pg.test.ts",
       "tests/transport.pg.test.ts"
     ]
   },
@@ -32,10 +40,15 @@
     "files": [
       "tests/assembly.pg.test.ts",
       "tests/catalog.pg.test.ts",
+      "tests/dispatch-interval.pg.test.ts",
       "tests/driver-credentials.pg.test.ts",
       "tests/notifications.pg.test.ts",
       "tests/operations.pg.test.ts",
-      "tests/overview.pg.test.ts"
+      "tests/overview.pg.test.ts",
+      "tests/payment-comparison.pg.test.ts",
+      "tests/report-history.pg.test.ts",
+      "tests/route-partner.pg.test.ts",
+      "tests/support-handoffs.pg.test.ts"
     ]
   },
   {
@@ -50,6 +63,8 @@
       "tests/personal-pauses.pg.test.ts",
       "tests/refund-initiation.pg.test.ts",
       "tests/riders.pg.test.ts",
+      "tests/standby-offer-withdrawal.pg.test.ts",
+      "tests/support-reopen-reviews.pg.test.ts",
       "tests/trip-generation.pg.test.ts"
     ]
   }

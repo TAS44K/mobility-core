@@ -2,34 +2,34 @@
 
 Of the 665 unique light/dark pairs, 96 have frame-specific interaction evidence. 38 have a measured named journey through the regular app and disposable PostgreSQL at desktop, tablet and phone sizes in both appearances. A tested action can coexist with outstanding controls on the same screen. The overall completion percentage is unavailable. [All pairs and their evidence](desktop-pair-evidence.csv) · [Design inventory](../desktop-states.json)
 
-| Evidence level | Pairs | Meaning |
-| --- | ---: | --- |
-| Source only | 535 | The inventory identifies both frames. Frame-specific application evidence is unavailable. |
-| Reported gap | 21 | A cited review records a specific unverified operation. |
-| Layout only | 13 | Chromium measured workspace regions. The underlying actions require separate evidence. |
-| Partial interaction | 58 | A recorded action covers part of a frame, or the UI fixture and database test ran separately. |
-| Tested journey | 38 | The linked note traces the named user action across both appearances with a measured frame or dialog and a verified result in the regular app using disposable PostgreSQL. |
+| Evidence level      | Pairs | Meaning                                                                                                                                                                    |
+| ------------------- | ----: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Source only         |   535 | The inventory identifies both frames. Frame-specific application evidence is unavailable.                                                                                  |
+| Reported gap        |    21 | A cited review records a specific unverified operation.                                                                                                                    |
+| Layout only         |    13 | Chromium measured workspace regions. The underlying actions require separate evidence.                                                                                     |
+| Partial interaction |    58 | A recorded action covers part of a frame, or the UI fixture and database test ran separately.                                                                              |
+| Tested journey      |    38 | The linked note traces the named user action across both appearances with a measured frame or dialog and a verified result in the regular app using disposable PostgreSQL. |
 
 ## Distribution
 
-| Workspace | Source only | Reported gap | Layout only | Partial interaction | Tested journey | Total |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 05 — Authentication & Access | 18 | 0 | 1 | 0 | 0 | 19 |
-| 06 — Home / Live Operations | 15 | 0 | 0 | 1 | 0 | 16 |
-| 07 — Dispatch & Trips | 3 | 0 | 1 | 4 | 0 | 8 |
-| 08 — Trip Detail & Assignment | 41 | 0 | 1 | 1 | 1 | 44 |
-| 09 — Routes & Stops | 18 | 0 | 1 | 25 | 1 | 45 |
-| 10 — Fleets & Vehicles | 65 | 0 | 1 | 3 | 0 | 69 |
-| 11 — Drivers | 67 | 0 | 1 | 2 | 0 | 70 |
-| 12 — Riders | 104 | 0 | 2 | 2 | 1 | 109 |
-| 13 — Support & Incidents | 88 | 18 | 0 | 6 | 21 | 133 |
-| 14 — Reports & Analytics | 79 | 3 | 1 | 7 | 11 | 101 |
-| 15 — Settings & Platform Controls | 9 | 0 | 0 | 1 | 0 | 10 |
-| 16 — Profile & Account | 11 | 0 | 1 | 0 | 0 | 12 |
-| 16A — People & Messages | 7 | 0 | 1 | 0 | 0 | 8 |
-| 17 — Audit Log & Roles | 6 | 0 | 1 | 0 | 3 | 10 |
-| 18 — Subscriptions, Payments & Credits | 4 | 0 | 1 | 6 | 0 | 11 |
-| All | 535 | 21 | 13 | 58 | 38 | 665 |
+| Workspace                              | Source only | Reported gap | Layout only | Partial interaction | Tested journey | Total |
+| -------------------------------------- | ----------: | -----------: | ----------: | ------------------: | -------------: | ----: |
+| 05 — Authentication & Access           |          18 |            0 |           1 |                   0 |              0 |    19 |
+| 06 — Home / Live Operations            |          15 |            0 |           0 |                   1 |              0 |    16 |
+| 07 — Dispatch & Trips                  |           3 |            0 |           1 |                   4 |              0 |     8 |
+| 08 — Trip Detail & Assignment          |          41 |            0 |           1 |                   1 |              1 |    44 |
+| 09 — Routes & Stops                    |          18 |            0 |           1 |                  25 |              1 |    45 |
+| 10 — Fleets & Vehicles                 |          65 |            0 |           1 |                   3 |              0 |    69 |
+| 11 — Drivers                           |          67 |            0 |           1 |                   2 |              0 |    70 |
+| 12 — Riders                            |         104 |            0 |           2 |                   2 |              1 |   109 |
+| 13 — Support & Incidents               |          88 |           18 |           0 |                   6 |             21 |   133 |
+| 14 — Reports & Analytics               |          79 |            3 |           1 |                   7 |             11 |   101 |
+| 15 — Settings & Platform Controls      |           9 |            0 |           0 |                   1 |              0 |    10 |
+| 16 — Profile & Account                 |          11 |            0 |           1 |                   0 |              0 |    12 |
+| 16A — People & Messages                |           7 |            0 |           1 |                   0 |              0 |     8 |
+| 17 — Audit Log & Roles                 |           6 |            0 |           1 |                   0 |              3 |    10 |
+| 18 — Subscriptions, Payments & Credits |           4 |            0 |           1 |                   6 |              0 |    11 |
+| All                                    |         535 |           21 |          13 |                  58 |             38 |   665 |
 
 ## How to read a row
 

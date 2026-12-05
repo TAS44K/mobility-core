@@ -9,31 +9,13 @@
     "OPS-FIN-LEDGER-02"
   ],
   "frames": {
-    "reconciliation": [
-      "3462:4168",
-      "3462:3500"
-    ],
-    "fullRecord": [
-      "3468:265342",
-      "3468:265333"
-    ],
-    "confirmation": [
-      "3468:265366",
-      "3468:265361"
-    ],
-    "feedback": [
-      "3468:265376",
-      "3468:265371"
-    ],
-    "ledger": [
-      "3462:1496",
-      "3462:807"
-    ]
+    "reconciliation": ["3462:4168", "3462:3500"],
+    "fullRecord": ["3468:265342", "3468:265333"],
+    "confirmation": ["3468:265366", "3468:265361"],
+    "feedback": ["3468:265376", "3468:265371"],
+    "ledger": ["3462:1496", "3462:807"]
   },
-  "sourceFramePx": [
-    1440,
-    1024
-  ],
+  "sourceFramePx": [1440, 1024],
   "dedicatedCompanionWorkflowChildren": 0,
   "database": "Isolated PostgreSQL 16.4 / PostGIS 3.4.3",
   "regularApp": [

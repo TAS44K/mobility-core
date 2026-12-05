@@ -100,7 +100,8 @@ function ReportChart({ rows, donut }: { rows: Row[]; donut: boolean }) {
 }
 export function Reports() {
   const [params] = useSearchParams();
-  if (params.get('view') === 'schedules' || params.get('view') === 'history') return <ReportSchedules />;
+  if (params.get('view') === 'schedules' || params.get('view') === 'history')
+    return <ReportSchedules />;
   return <ReportSummary />;
 }
 
@@ -208,7 +209,15 @@ function ReportSummary() {
         ]}
       />
       <div className="rk-two-panels">
-        <DirectoryPanel title="Report library" actions={<nav className="rk-report-navigation" aria-label="Report workflows"><Link to="?view=schedules">Scheduled reports</Link><Link to="?view=history">Delivery history</Link></nav>}>
+        <DirectoryPanel
+          title="Report library"
+          actions={
+            <nav className="rk-report-navigation" aria-label="Report workflows">
+              <Link to="?view=schedules">Scheduled reports</Link>
+              <Link to="?view=history">Delivery history</Link>
+            </nav>
+          }
+        >
           <input
             type="search"
             aria-label="Find a report"

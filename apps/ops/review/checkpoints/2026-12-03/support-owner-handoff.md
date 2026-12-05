@@ -4,16 +4,16 @@ Two staff accounts used the regular Support workspace to request, decline and ac
 
 [Private interactive handoff](https://trotxi-ops-visual-review.baccahmike.chatgpt.site/support-handoff/index.html) · [Measurements, prototype destinations and regression evidence](support-owner-handoff.json)
 
-| Scenario | Source light / dark | Interaction |
-| --- | --- | --- |
-| OPS-SUPPORT-HANDOFF-01 | 1304:20139 / 1304:110 | In Ownership, Change owner and Request handoff open the same assignment form for the selected case. |
-| OPS-SUPPORT-HANDOFF-01 | 2761:2080 / 2761:2048 | Select another active colleague and enter a reason. Cancel returns to the selected case. |
-| OPS-SUPPORT-HANDOFF-01 | 2761:2142 / 2761:2112 | Review the current owner, proposed owner and reason. Request acceptance creates one pending handoff. |
-| OPS-SUPPORT-HANDOFF-01 | 2761:2201 / 2761:2172 | The pending receipt names the two staff members. Responsibility stays with the original owner until acceptance. |
-| OPS-SUPPORT-HANDOFF-01 | 2761:2259 / 2761:2230 | The addressed recipient accepts. The same case keeps its new owner and history on reload. |
-| OPS-SUPPORT-HANDOFF-02 | 2761:2317 / 2761:2288 | Declining requires a reason, preserves the owner and records the decision. The original owner can make a new request. |
-| OPS-SUPPORT-HANDOFF-03 | 2761:66919 / 2761:66890 | An unconfirmed request keeps the selected recipient and reason. A repeated receipt has one recorded effect. A stale case requires a fresh read. |
-| OPS-SUPPORT-HANDOFF-04 | 1304:20139 / 1304:110 | PostgreSQL regression for staff deactivation and reclaim. Accept and decline cannot transfer the case after the current owner is deactivated. Reclaim retires the pending request and retains the history. |
+| Scenario               | Source light / dark     | Interaction                                                                                                                                                                                                |
+| ---------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| OPS-SUPPORT-HANDOFF-01 | 1304:20139 / 1304:110   | In Ownership, Change owner and Request handoff open the same assignment form for the selected case.                                                                                                        |
+| OPS-SUPPORT-HANDOFF-01 | 2761:2080 / 2761:2048   | Select another active colleague and enter a reason. Cancel returns to the selected case.                                                                                                                   |
+| OPS-SUPPORT-HANDOFF-01 | 2761:2142 / 2761:2112   | Review the current owner, proposed owner and reason. Request acceptance creates one pending handoff.                                                                                                       |
+| OPS-SUPPORT-HANDOFF-01 | 2761:2201 / 2761:2172   | The pending receipt names the two staff members. Responsibility stays with the original owner until acceptance.                                                                                            |
+| OPS-SUPPORT-HANDOFF-01 | 2761:2259 / 2761:2230   | The addressed recipient accepts. The same case keeps its new owner and history on reload.                                                                                                                  |
+| OPS-SUPPORT-HANDOFF-02 | 2761:2317 / 2761:2288   | Declining requires a reason, preserves the owner and records the decision. The original owner can make a new request.                                                                                      |
+| OPS-SUPPORT-HANDOFF-03 | 2761:66919 / 2761:66890 | An unconfirmed request keeps the selected recipient and reason. A repeated receipt has one recorded effect. A stale case requires a fresh read.                                                            |
+| OPS-SUPPORT-HANDOFF-04 | 1304:20139 / 1304:110   | PostgreSQL regression for staff deactivation and reclaim. Accept and decline cannot transfer the case after the current owner is deactivated. Reclaim retires the pending request and retains the history. |
 
 ## Responsibility and history
 

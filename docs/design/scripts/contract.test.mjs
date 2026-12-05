@@ -744,7 +744,10 @@ test('runtime subset implements only selected cutover operations and contains no
       assert.notEqual(operation['x-delivery-stage'], 'deferred');
     }
   assert.equal(count, 262);
-  assert.equal(runtime.paths['/v1/ops/audit/access-summary'].get.operationId, 'getOpsAccessSummary');
+  assert.equal(
+    runtime.paths['/v1/ops/audit/access-summary'].get.operationId,
+    'getOpsAccessSummary',
+  );
   assert.equal(
     runtime.paths['/v1/ops/reports/schedules'].post.operationId,
     'createOpsReportSchedule',

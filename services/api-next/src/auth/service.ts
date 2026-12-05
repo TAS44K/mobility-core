@@ -359,7 +359,7 @@ export class AuthService {
       refreshToken,
       accessExpiresAt: new Date(Math.floor(accessExpires.getTime() / 1000) * 1000).toISOString(),
       refreshExpiresAt: expiresAt.toISOString(),
-      account: {...this.account(user), ...(fleetOnly ? {fleetMonitoring:true} : {})},
+      account: { ...this.account(user), ...(fleetOnly ? { fleetMonitoring: true } : {}) },
     };
   }
   private async newSession(

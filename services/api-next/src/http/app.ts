@@ -412,7 +412,8 @@ export async function createTransportApp(options: AppOptions) {
             },
             async (request, reply) => {
               reply.header('Cache-Control', 'no-store');
-              if (name === 'receiveResendWebhook') return options.reportReceipts!.accept(request.body as Buffer,request.headers);
+              if (name === 'receiveResendWebhook')
+                return options.reportReceipts!.accept(request.body as Buffer, request.headers);
               return options.payments!.acceptWebhook(
                 request.body as Buffer,
                 request.headers['x-paystack-signature'],

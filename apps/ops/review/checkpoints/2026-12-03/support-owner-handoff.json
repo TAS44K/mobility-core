@@ -6,10 +6,7 @@
       "dark": "1304:110",
       "presentationLight": "3512:427845",
       "presentationDark": "3512:427272",
-      "scenarios": [
-        "OPS-SUPPORT-HANDOFF-01",
-        "OPS-SUPPORT-HANDOFF-04"
-      ]
+      "scenarios": ["OPS-SUPPORT-HANDOFF-01", "OPS-SUPPORT-HANDOFF-04"]
     },
     {
       "name": "assign",
@@ -17,9 +14,7 @@
       "dark": "2761:2048",
       "presentationLight": "3512:484462",
       "presentationDark": "3512:484438",
-      "scenarios": [
-        "OPS-SUPPORT-HANDOFF-01"
-      ]
+      "scenarios": ["OPS-SUPPORT-HANDOFF-01"]
     },
     {
       "name": "review",
@@ -27,9 +22,7 @@
       "dark": "2761:2112",
       "presentationLight": "3512:484508",
       "presentationDark": "3512:484486",
-      "scenarios": [
-        "OPS-SUPPORT-HANDOFF-01"
-      ]
+      "scenarios": ["OPS-SUPPORT-HANDOFF-01"]
     },
     {
       "name": "pending",
@@ -37,9 +30,7 @@
       "dark": "2761:2172",
       "presentationLight": "3512:484551",
       "presentationDark": "3512:484530",
-      "scenarios": [
-        "OPS-SUPPORT-HANDOFF-01"
-      ]
+      "scenarios": ["OPS-SUPPORT-HANDOFF-01"]
     },
     {
       "name": "accepted",
@@ -47,9 +38,7 @@
       "dark": "2761:2230",
       "presentationLight": "3512:484593",
       "presentationDark": "3512:484572",
-      "scenarios": [
-        "OPS-SUPPORT-HANDOFF-01"
-      ]
+      "scenarios": ["OPS-SUPPORT-HANDOFF-01"]
     },
     {
       "name": "declined",
@@ -57,9 +46,7 @@
       "dark": "2761:2288",
       "presentationLight": "3512:484635",
       "presentationDark": "3512:484614",
-      "scenarios": [
-        "OPS-SUPPORT-HANDOFF-02"
-      ]
+      "scenarios": ["OPS-SUPPORT-HANDOFF-02"]
     },
     {
       "name": "failure",
@@ -67,9 +54,7 @@
       "dark": "2761:66890",
       "presentationLight": "3512:484813",
       "presentationDark": "3512:484792",
-      "scenarios": [
-        "OPS-SUPPORT-HANDOFF-03"
-      ]
+      "scenarios": ["OPS-SUPPORT-HANDOFF-03"]
     }
   ],
   "baseline": [
@@ -2134,36 +2119,8 @@
     {
       "id": "2761:2080",
       "controls": [
-        [
-          "2761:2084",
-          "Close dialog",
-          620,
-          24,
-          32,
-          36,
-          [
-            [
-              "CLOSE",
-              null,
-              null
-            ]
-          ]
-        ],
-        [
-          "2761:2094",
-          "Action / Cancel",
-          0,
-          0,
-          208,
-          42,
-          [
-            [
-              "CLOSE",
-              null,
-              null
-            ]
-          ]
-        ],
+        ["2761:2084", "Close dialog", 620, 24, 32, 36, [["CLOSE", null, null]]],
+        ["2761:2094", "Action / Cancel", 0, 0, 208, 42, [["CLOSE", null, null]]],
         [
           "2761:2098",
           "Action / Review assignment",
@@ -2171,115 +2128,25 @@
           0,
           404,
           42,
-          [
-            [
-              "NODE",
-              "SWAP",
-              "2761:2142"
-            ]
-          ]
+          [["NODE", "SWAP", "2761:2142"]]
         ]
       ],
       "contents": [
-        [
-          "2761:2082",
-          "Dialog heading",
-          28,
-          24,
-          572,
-          36
-        ],
-        [
-          "2761:2083",
-          "Context / Case",
-          28,
-          68,
-          588,
-          18
-        ],
-        [
-          "2761:2084",
-          "Close dialog",
-          620,
-          24,
-          32,
-          36
-        ],
-        [
-          "2761:2088",
-          "Dialog content / Scroll viewport",
-          28,
-          110,
-          624,
-          436
-        ],
-        [
-          "2761:2090",
-          "Dialog scrollbar / Track",
-          648,
-          122,
-          3,
-          308
-        ],
-        [
-          "2761:2091",
-          "Dialog scrollbar / Thumb",
-          648,
-          122,
-          3,
-          90
-        ],
-        [
-          "2761:2092",
-          "Fixed footer / Curved blur",
-          10,
-          456,
-          660,
-          90
-        ],
-        [
-          "2761:2093",
-          "Dialog actions",
-          28,
-          476,
-          624,
-          42
-        ]
+        ["2761:2082", "Dialog heading", 28, 24, 572, 36],
+        ["2761:2083", "Context / Case", 28, 68, 588, 18],
+        ["2761:2084", "Close dialog", 620, 24, 32, 36],
+        ["2761:2088", "Dialog content / Scroll viewport", 28, 110, 624, 436],
+        ["2761:2090", "Dialog scrollbar / Track", 648, 122, 3, 308],
+        ["2761:2091", "Dialog scrollbar / Thumb", 648, 122, 3, 90],
+        ["2761:2092", "Fixed footer / Curved blur", 10, 456, 660, 90],
+        ["2761:2093", "Dialog actions", 28, 476, 624, 42]
       ]
     },
     {
       "id": "2761:2048",
       "controls": [
-        [
-          "2761:2052",
-          "Close dialog",
-          620,
-          24,
-          32,
-          36,
-          [
-            [
-              "CLOSE",
-              null,
-              null
-            ]
-          ]
-        ],
-        [
-          "2761:2062",
-          "Action / Cancel",
-          0,
-          0,
-          208,
-          42,
-          [
-            [
-              "CLOSE",
-              null,
-              null
-            ]
-          ]
-        ],
+        ["2761:2052", "Close dialog", 620, 24, 32, 36, [["CLOSE", null, null]]],
+        ["2761:2062", "Action / Cancel", 0, 0, 208, 42, [["CLOSE", null, null]]],
         [
           "2761:2066",
           "Action / Review assignment",
@@ -2287,115 +2154,25 @@
           0,
           404,
           42,
-          [
-            [
-              "NODE",
-              "SWAP",
-              "2761:2112"
-            ]
-          ]
+          [["NODE", "SWAP", "2761:2112"]]
         ]
       ],
       "contents": [
-        [
-          "2761:2050",
-          "Dialog heading",
-          28,
-          24,
-          572,
-          36
-        ],
-        [
-          "2761:2051",
-          "Context / Case",
-          28,
-          68,
-          588,
-          18
-        ],
-        [
-          "2761:2052",
-          "Close dialog",
-          620,
-          24,
-          32,
-          36
-        ],
-        [
-          "2761:2056",
-          "Dialog content / Scroll viewport",
-          28,
-          110,
-          624,
-          436
-        ],
-        [
-          "2761:2058",
-          "Dialog scrollbar / Track",
-          648,
-          122,
-          3,
-          308
-        ],
-        [
-          "2761:2059",
-          "Dialog scrollbar / Thumb",
-          648,
-          122,
-          3,
-          90
-        ],
-        [
-          "2761:2060",
-          "Fixed footer / Curved blur",
-          10,
-          456,
-          660,
-          90
-        ],
-        [
-          "2761:2061",
-          "Dialog actions",
-          28,
-          476,
-          624,
-          42
-        ]
+        ["2761:2050", "Dialog heading", 28, 24, 572, 36],
+        ["2761:2051", "Context / Case", 28, 68, 588, 18],
+        ["2761:2052", "Close dialog", 620, 24, 32, 36],
+        ["2761:2056", "Dialog content / Scroll viewport", 28, 110, 624, 436],
+        ["2761:2058", "Dialog scrollbar / Track", 648, 122, 3, 308],
+        ["2761:2059", "Dialog scrollbar / Thumb", 648, 122, 3, 90],
+        ["2761:2060", "Fixed footer / Curved blur", 10, 456, 660, 90],
+        ["2761:2061", "Dialog actions", 28, 476, 624, 42]
       ]
     },
     {
       "id": "2761:2142",
       "controls": [
-        [
-          "2761:2146",
-          "Close dialog",
-          620,
-          24,
-          32,
-          36,
-          [
-            [
-              "CLOSE",
-              null,
-              null
-            ]
-          ]
-        ],
-        [
-          "2761:2156",
-          "Action / Cancel",
-          0,
-          0,
-          208,
-          42,
-          [
-            [
-              "CLOSE",
-              null,
-              null
-            ]
-          ]
-        ],
+        ["2761:2146", "Close dialog", 620, 24, 32, 36, [["CLOSE", null, null]]],
+        ["2761:2156", "Action / Cancel", 0, 0, 208, 42, [["CLOSE", null, null]]],
         [
           "2761:2160",
           "Action / Request acceptance",
@@ -2404,119 +2181,27 @@
           404,
           42,
           [
-            [
-              "NODE",
-              "SWAP",
-              "2761:66919"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2201"
-            ]
+            ["NODE", "SWAP", "2761:66919"],
+            ["NODE", "SWAP", "2761:2201"]
           ]
         ]
       ],
       "contents": [
-        [
-          "2761:2144",
-          "Dialog heading",
-          28,
-          24,
-          572,
-          36
-        ],
-        [
-          "2761:2145",
-          "Context / Case",
-          28,
-          68,
-          588,
-          18
-        ],
-        [
-          "2761:2146",
-          "Close dialog",
-          620,
-          24,
-          32,
-          36
-        ],
-        [
-          "2761:2150",
-          "Dialog content / Scroll viewport",
-          28,
-          110,
-          624,
-          385
-        ],
-        [
-          "2761:2152",
-          "Dialog scrollbar / Track",
-          648,
-          122,
-          3,
-          257
-        ],
-        [
-          "2761:2153",
-          "Dialog scrollbar / Thumb",
-          648,
-          122,
-          3,
-          90
-        ],
-        [
-          "2761:2154",
-          "Fixed footer / Curved blur",
-          10,
-          405,
-          660,
-          90
-        ],
-        [
-          "2761:2155",
-          "Dialog actions",
-          28,
-          425,
-          624,
-          42
-        ]
+        ["2761:2144", "Dialog heading", 28, 24, 572, 36],
+        ["2761:2145", "Context / Case", 28, 68, 588, 18],
+        ["2761:2146", "Close dialog", 620, 24, 32, 36],
+        ["2761:2150", "Dialog content / Scroll viewport", 28, 110, 624, 385],
+        ["2761:2152", "Dialog scrollbar / Track", 648, 122, 3, 257],
+        ["2761:2153", "Dialog scrollbar / Thumb", 648, 122, 3, 90],
+        ["2761:2154", "Fixed footer / Curved blur", 10, 405, 660, 90],
+        ["2761:2155", "Dialog actions", 28, 425, 624, 42]
       ]
     },
     {
       "id": "2761:2112",
       "controls": [
-        [
-          "2761:2116",
-          "Close dialog",
-          620,
-          24,
-          32,
-          36,
-          [
-            [
-              "CLOSE",
-              null,
-              null
-            ]
-          ]
-        ],
-        [
-          "2761:2126",
-          "Action / Cancel",
-          0,
-          0,
-          208,
-          42,
-          [
-            [
-              "CLOSE",
-              null,
-              null
-            ]
-          ]
-        ],
+        ["2761:2116", "Close dialog", 620, 24, 32, 36, [["CLOSE", null, null]]],
+        ["2761:2126", "Action / Cancel", 0, 0, 208, 42, [["CLOSE", null, null]]],
         [
           "2761:2130",
           "Action / Request acceptance",
@@ -2525,119 +2210,27 @@
           404,
           42,
           [
-            [
-              "NODE",
-              "SWAP",
-              "2761:66890"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2172"
-            ]
+            ["NODE", "SWAP", "2761:66890"],
+            ["NODE", "SWAP", "2761:2172"]
           ]
         ]
       ],
       "contents": [
-        [
-          "2761:2114",
-          "Dialog heading",
-          28,
-          24,
-          572,
-          36
-        ],
-        [
-          "2761:2115",
-          "Context / Case",
-          28,
-          68,
-          588,
-          18
-        ],
-        [
-          "2761:2116",
-          "Close dialog",
-          620,
-          24,
-          32,
-          36
-        ],
-        [
-          "2761:2120",
-          "Dialog content / Scroll viewport",
-          28,
-          110,
-          624,
-          385
-        ],
-        [
-          "2761:2122",
-          "Dialog scrollbar / Track",
-          648,
-          122,
-          3,
-          257
-        ],
-        [
-          "2761:2123",
-          "Dialog scrollbar / Thumb",
-          648,
-          122,
-          3,
-          90
-        ],
-        [
-          "2761:2124",
-          "Fixed footer / Curved blur",
-          10,
-          405,
-          660,
-          90
-        ],
-        [
-          "2761:2125",
-          "Dialog actions",
-          28,
-          425,
-          624,
-          42
-        ]
+        ["2761:2114", "Dialog heading", 28, 24, 572, 36],
+        ["2761:2115", "Context / Case", 28, 68, 588, 18],
+        ["2761:2116", "Close dialog", 620, 24, 32, 36],
+        ["2761:2120", "Dialog content / Scroll viewport", 28, 110, 624, 385],
+        ["2761:2122", "Dialog scrollbar / Track", 648, 122, 3, 257],
+        ["2761:2123", "Dialog scrollbar / Thumb", 648, 122, 3, 90],
+        ["2761:2124", "Fixed footer / Curved blur", 10, 405, 660, 90],
+        ["2761:2125", "Dialog actions", 28, 425, 624, 42]
       ]
     },
     {
       "id": "2761:2201",
       "controls": [
-        [
-          "2761:2205",
-          "Close dialog",
-          620,
-          24,
-          32,
-          36,
-          [
-            [
-              "CLOSE",
-              null,
-              null
-            ]
-          ]
-        ],
-        [
-          "2761:2215",
-          "Action / Close",
-          0,
-          0,
-          208,
-          42,
-          [
-            [
-              "CLOSE",
-              null,
-              null
-            ]
-          ]
-        ],
+        ["2761:2205", "Close dialog", 620, 24, 32, 36, [["CLOSE", null, null]]],
+        ["2761:2215", "Action / Close", 0, 0, 208, 42, [["CLOSE", null, null]]],
         [
           "2761:2219",
           "Action / View handoff status",
@@ -2646,204 +2239,44 @@
           404,
           42,
           [
-            [
-              "NODE",
-              "SWAP",
-              "2761:2317"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2259"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2259"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2259"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2259"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2259"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2259"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2259"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2259"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2259"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2259"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2259"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2259"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2259"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2259"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2259"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2259"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2259"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2259"
-            ]
+            ["NODE", "SWAP", "2761:2317"],
+            ["NODE", "SWAP", "2761:2259"],
+            ["NODE", "SWAP", "2761:2259"],
+            ["NODE", "SWAP", "2761:2259"],
+            ["NODE", "SWAP", "2761:2259"],
+            ["NODE", "SWAP", "2761:2259"],
+            ["NODE", "SWAP", "2761:2259"],
+            ["NODE", "SWAP", "2761:2259"],
+            ["NODE", "SWAP", "2761:2259"],
+            ["NODE", "SWAP", "2761:2259"],
+            ["NODE", "SWAP", "2761:2259"],
+            ["NODE", "SWAP", "2761:2259"],
+            ["NODE", "SWAP", "2761:2259"],
+            ["NODE", "SWAP", "2761:2259"],
+            ["NODE", "SWAP", "2761:2259"],
+            ["NODE", "SWAP", "2761:2259"],
+            ["NODE", "SWAP", "2761:2259"],
+            ["NODE", "SWAP", "2761:2259"],
+            ["NODE", "SWAP", "2761:2259"]
           ]
         ]
       ],
       "contents": [
-        [
-          "2761:2203",
-          "Dialog heading",
-          28,
-          24,
-          572,
-          36
-        ],
-        [
-          "2761:2204",
-          "Context / Case",
-          28,
-          68,
-          588,
-          18
-        ],
-        [
-          "2761:2205",
-          "Close dialog",
-          620,
-          24,
-          32,
-          36
-        ],
-        [
-          "2761:2209",
-          "Dialog content / Scroll viewport",
-          28,
-          110,
-          624,
-          351
-        ],
-        [
-          "2761:2211",
-          "Dialog scrollbar / Track",
-          648,
-          122,
-          3,
-          223
-        ],
-        [
-          "2761:2212",
-          "Dialog scrollbar / Thumb",
-          648,
-          122,
-          3,
-          90
-        ],
-        [
-          "2761:2213",
-          "Fixed footer / Curved blur",
-          10,
-          371,
-          660,
-          90
-        ],
-        [
-          "2761:2214",
-          "Dialog actions",
-          28,
-          391,
-          624,
-          42
-        ]
+        ["2761:2203", "Dialog heading", 28, 24, 572, 36],
+        ["2761:2204", "Context / Case", 28, 68, 588, 18],
+        ["2761:2205", "Close dialog", 620, 24, 32, 36],
+        ["2761:2209", "Dialog content / Scroll viewport", 28, 110, 624, 351],
+        ["2761:2211", "Dialog scrollbar / Track", 648, 122, 3, 223],
+        ["2761:2212", "Dialog scrollbar / Thumb", 648, 122, 3, 90],
+        ["2761:2213", "Fixed footer / Curved blur", 10, 371, 660, 90],
+        ["2761:2214", "Dialog actions", 28, 391, 624, 42]
       ]
     },
     {
       "id": "2761:2172",
       "controls": [
-        [
-          "2761:2176",
-          "Close dialog",
-          620,
-          24,
-          32,
-          36,
-          [
-            [
-              "CLOSE",
-              null,
-              null
-            ]
-          ]
-        ],
-        [
-          "2761:2186",
-          "Action / Close",
-          0,
-          0,
-          208,
-          42,
-          [
-            [
-              "CLOSE",
-              null,
-              null
-            ]
-          ]
-        ],
+        ["2761:2176", "Close dialog", 620, 24, 32, 36, [["CLOSE", null, null]]],
+        ["2761:2186", "Action / Close", 0, 0, 208, 42, [["CLOSE", null, null]]],
         [
           "2761:2190",
           "Action / View handoff status",
@@ -2852,436 +2285,80 @@
           404,
           42,
           [
-            [
-              "NODE",
-              "SWAP",
-              "2761:2288"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2230"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2230"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2230"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2230"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2230"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2230"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2230"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2230"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2230"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2230"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2230"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2230"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2230"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2230"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2230"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2230"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2230"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2230"
-            ]
+            ["NODE", "SWAP", "2761:2288"],
+            ["NODE", "SWAP", "2761:2230"],
+            ["NODE", "SWAP", "2761:2230"],
+            ["NODE", "SWAP", "2761:2230"],
+            ["NODE", "SWAP", "2761:2230"],
+            ["NODE", "SWAP", "2761:2230"],
+            ["NODE", "SWAP", "2761:2230"],
+            ["NODE", "SWAP", "2761:2230"],
+            ["NODE", "SWAP", "2761:2230"],
+            ["NODE", "SWAP", "2761:2230"],
+            ["NODE", "SWAP", "2761:2230"],
+            ["NODE", "SWAP", "2761:2230"],
+            ["NODE", "SWAP", "2761:2230"],
+            ["NODE", "SWAP", "2761:2230"],
+            ["NODE", "SWAP", "2761:2230"],
+            ["NODE", "SWAP", "2761:2230"],
+            ["NODE", "SWAP", "2761:2230"],
+            ["NODE", "SWAP", "2761:2230"],
+            ["NODE", "SWAP", "2761:2230"]
           ]
         ]
       ],
       "contents": [
-        [
-          "2761:2174",
-          "Dialog heading",
-          28,
-          24,
-          572,
-          36
-        ],
-        [
-          "2761:2175",
-          "Context / Case",
-          28,
-          68,
-          588,
-          18
-        ],
-        [
-          "2761:2176",
-          "Close dialog",
-          620,
-          24,
-          32,
-          36
-        ],
-        [
-          "2761:2180",
-          "Dialog content / Scroll viewport",
-          28,
-          110,
-          624,
-          351
-        ],
-        [
-          "2761:2182",
-          "Dialog scrollbar / Track",
-          648,
-          122,
-          3,
-          223
-        ],
-        [
-          "2761:2183",
-          "Dialog scrollbar / Thumb",
-          648,
-          122,
-          3,
-          90
-        ],
-        [
-          "2761:2184",
-          "Fixed footer / Curved blur",
-          10,
-          371,
-          660,
-          90
-        ],
-        [
-          "2761:2185",
-          "Dialog actions",
-          28,
-          391,
-          624,
-          42
-        ]
+        ["2761:2174", "Dialog heading", 28, 24, 572, 36],
+        ["2761:2175", "Context / Case", 28, 68, 588, 18],
+        ["2761:2176", "Close dialog", 620, 24, 32, 36],
+        ["2761:2180", "Dialog content / Scroll viewport", 28, 110, 624, 351],
+        ["2761:2182", "Dialog scrollbar / Track", 648, 122, 3, 223],
+        ["2761:2183", "Dialog scrollbar / Thumb", 648, 122, 3, 90],
+        ["2761:2184", "Fixed footer / Curved blur", 10, 371, 660, 90],
+        ["2761:2185", "Dialog actions", 28, 391, 624, 42]
       ]
     },
     {
       "id": "2761:2259",
       "controls": [
-        [
-          "2761:2263",
-          "Close dialog",
-          620,
-          24,
-          32,
-          36,
-          [
-            [
-              "CLOSE",
-              null,
-              null
-            ]
-          ]
-        ],
-        [
-          "2761:2273",
-          "Action / Close",
-          0,
-          0,
-          208,
-          42,
-          [
-            [
-              "CLOSE",
-              null,
-              null
-            ]
-          ]
-        ],
-        [
-          "2761:2277",
-          "Action / Done",
-          220,
-          0,
-          404,
-          42,
-          [
-            [
-              "CLOSE",
-              null,
-              null
-            ]
-          ]
-        ]
+        ["2761:2263", "Close dialog", 620, 24, 32, 36, [["CLOSE", null, null]]],
+        ["2761:2273", "Action / Close", 0, 0, 208, 42, [["CLOSE", null, null]]],
+        ["2761:2277", "Action / Done", 220, 0, 404, 42, [["CLOSE", null, null]]]
       ],
       "contents": [
-        [
-          "2761:2261",
-          "Dialog heading",
-          28,
-          24,
-          572,
-          36
-        ],
-        [
-          "2761:2262",
-          "Context / Case",
-          28,
-          68,
-          588,
-          18
-        ],
-        [
-          "2761:2263",
-          "Close dialog",
-          620,
-          24,
-          32,
-          36
-        ],
-        [
-          "2761:2267",
-          "Dialog content / Scroll viewport",
-          28,
-          110,
-          624,
-          351
-        ],
-        [
-          "2761:2269",
-          "Dialog scrollbar / Track",
-          648,
-          122,
-          3,
-          223
-        ],
-        [
-          "2761:2270",
-          "Dialog scrollbar / Thumb",
-          648,
-          122,
-          3,
-          90
-        ],
-        [
-          "2761:2271",
-          "Fixed footer / Curved blur",
-          10,
-          371,
-          660,
-          90
-        ],
-        [
-          "2761:2272",
-          "Dialog actions",
-          28,
-          391,
-          624,
-          42
-        ]
+        ["2761:2261", "Dialog heading", 28, 24, 572, 36],
+        ["2761:2262", "Context / Case", 28, 68, 588, 18],
+        ["2761:2263", "Close dialog", 620, 24, 32, 36],
+        ["2761:2267", "Dialog content / Scroll viewport", 28, 110, 624, 351],
+        ["2761:2269", "Dialog scrollbar / Track", 648, 122, 3, 223],
+        ["2761:2270", "Dialog scrollbar / Thumb", 648, 122, 3, 90],
+        ["2761:2271", "Fixed footer / Curved blur", 10, 371, 660, 90],
+        ["2761:2272", "Dialog actions", 28, 391, 624, 42]
       ]
     },
     {
       "id": "2761:2230",
       "controls": [
-        [
-          "2761:2234",
-          "Close dialog",
-          620,
-          24,
-          32,
-          36,
-          [
-            [
-              "CLOSE",
-              null,
-              null
-            ]
-          ]
-        ],
-        [
-          "2761:2244",
-          "Action / Close",
-          0,
-          0,
-          208,
-          42,
-          [
-            [
-              "CLOSE",
-              null,
-              null
-            ]
-          ]
-        ],
-        [
-          "2761:2248",
-          "Action / Done",
-          220,
-          0,
-          404,
-          42,
-          [
-            [
-              "CLOSE",
-              null,
-              null
-            ]
-          ]
-        ]
+        ["2761:2234", "Close dialog", 620, 24, 32, 36, [["CLOSE", null, null]]],
+        ["2761:2244", "Action / Close", 0, 0, 208, 42, [["CLOSE", null, null]]],
+        ["2761:2248", "Action / Done", 220, 0, 404, 42, [["CLOSE", null, null]]]
       ],
       "contents": [
-        [
-          "2761:2232",
-          "Dialog heading",
-          28,
-          24,
-          572,
-          36
-        ],
-        [
-          "2761:2233",
-          "Context / Case",
-          28,
-          68,
-          588,
-          18
-        ],
-        [
-          "2761:2234",
-          "Close dialog",
-          620,
-          24,
-          32,
-          36
-        ],
-        [
-          "2761:2238",
-          "Dialog content / Scroll viewport",
-          28,
-          110,
-          624,
-          351
-        ],
-        [
-          "2761:2240",
-          "Dialog scrollbar / Track",
-          648,
-          122,
-          3,
-          223
-        ],
-        [
-          "2761:2241",
-          "Dialog scrollbar / Thumb",
-          648,
-          122,
-          3,
-          90
-        ],
-        [
-          "2761:2242",
-          "Fixed footer / Curved blur",
-          10,
-          371,
-          660,
-          90
-        ],
-        [
-          "2761:2243",
-          "Dialog actions",
-          28,
-          391,
-          624,
-          42
-        ]
+        ["2761:2232", "Dialog heading", 28, 24, 572, 36],
+        ["2761:2233", "Context / Case", 28, 68, 588, 18],
+        ["2761:2234", "Close dialog", 620, 24, 32, 36],
+        ["2761:2238", "Dialog content / Scroll viewport", 28, 110, 624, 351],
+        ["2761:2240", "Dialog scrollbar / Track", 648, 122, 3, 223],
+        ["2761:2241", "Dialog scrollbar / Thumb", 648, 122, 3, 90],
+        ["2761:2242", "Fixed footer / Curved blur", 10, 371, 660, 90],
+        ["2761:2243", "Dialog actions", 28, 391, 624, 42]
       ]
     },
     {
       "id": "2761:2317",
       "controls": [
-        [
-          "2761:2321",
-          "Close dialog",
-          620,
-          24,
-          32,
-          36,
-          [
-            [
-              "CLOSE",
-              null,
-              null
-            ]
-          ]
-        ],
-        [
-          "2761:2331",
-          "Action / Keep current owner",
-          0,
-          0,
-          208,
-          42,
-          [
-            [
-              "CLOSE",
-              null,
-              null
-            ]
-          ]
-        ],
+        ["2761:2321", "Close dialog", 620, 24, 32, 36, [["CLOSE", null, null]]],
+        ["2761:2331", "Action / Keep current owner", 0, 0, 208, 42, [["CLOSE", null, null]]],
         [
           "2761:2335",
           "Action / Choose another owner",
@@ -3289,115 +2366,25 @@
           0,
           404,
           42,
-          [
-            [
-              "NODE",
-              "SWAP",
-              "2761:2080"
-            ]
-          ]
+          [["NODE", "SWAP", "2761:2080"]]
         ]
       ],
       "contents": [
-        [
-          "2761:2319",
-          "Dialog heading",
-          28,
-          24,
-          572,
-          36
-        ],
-        [
-          "2761:2320",
-          "Context / Case",
-          28,
-          68,
-          588,
-          18
-        ],
-        [
-          "2761:2321",
-          "Close dialog",
-          620,
-          24,
-          32,
-          36
-        ],
-        [
-          "2761:2325",
-          "Dialog content / Scroll viewport",
-          28,
-          110,
-          624,
-          351
-        ],
-        [
-          "2761:2327",
-          "Dialog scrollbar / Track",
-          648,
-          122,
-          3,
-          223
-        ],
-        [
-          "2761:2328",
-          "Dialog scrollbar / Thumb",
-          648,
-          122,
-          3,
-          90
-        ],
-        [
-          "2761:2329",
-          "Fixed footer / Curved blur",
-          10,
-          371,
-          660,
-          90
-        ],
-        [
-          "2761:2330",
-          "Dialog actions",
-          28,
-          391,
-          624,
-          42
-        ]
+        ["2761:2319", "Dialog heading", 28, 24, 572, 36],
+        ["2761:2320", "Context / Case", 28, 68, 588, 18],
+        ["2761:2321", "Close dialog", 620, 24, 32, 36],
+        ["2761:2325", "Dialog content / Scroll viewport", 28, 110, 624, 351],
+        ["2761:2327", "Dialog scrollbar / Track", 648, 122, 3, 223],
+        ["2761:2328", "Dialog scrollbar / Thumb", 648, 122, 3, 90],
+        ["2761:2329", "Fixed footer / Curved blur", 10, 371, 660, 90],
+        ["2761:2330", "Dialog actions", 28, 391, 624, 42]
       ]
     },
     {
       "id": "2761:2288",
       "controls": [
-        [
-          "2761:2292",
-          "Close dialog",
-          620,
-          24,
-          32,
-          36,
-          [
-            [
-              "CLOSE",
-              null,
-              null
-            ]
-          ]
-        ],
-        [
-          "2761:2302",
-          "Action / Keep current owner",
-          0,
-          0,
-          208,
-          42,
-          [
-            [
-              "CLOSE",
-              null,
-              null
-            ]
-          ]
-        ],
+        ["2761:2292", "Close dialog", 620, 24, 32, 36, [["CLOSE", null, null]]],
+        ["2761:2302", "Action / Keep current owner", 0, 0, 208, 42, [["CLOSE", null, null]]],
         [
           "2761:2306",
           "Action / Choose another owner",
@@ -3405,115 +2392,25 @@
           0,
           404,
           42,
-          [
-            [
-              "NODE",
-              "SWAP",
-              "2761:2048"
-            ]
-          ]
+          [["NODE", "SWAP", "2761:2048"]]
         ]
       ],
       "contents": [
-        [
-          "2761:2290",
-          "Dialog heading",
-          28,
-          24,
-          572,
-          36
-        ],
-        [
-          "2761:2291",
-          "Context / Case",
-          28,
-          68,
-          588,
-          18
-        ],
-        [
-          "2761:2292",
-          "Close dialog",
-          620,
-          24,
-          32,
-          36
-        ],
-        [
-          "2761:2296",
-          "Dialog content / Scroll viewport",
-          28,
-          110,
-          624,
-          351
-        ],
-        [
-          "2761:2298",
-          "Dialog scrollbar / Track",
-          648,
-          122,
-          3,
-          223
-        ],
-        [
-          "2761:2299",
-          "Dialog scrollbar / Thumb",
-          648,
-          122,
-          3,
-          90
-        ],
-        [
-          "2761:2300",
-          "Fixed footer / Curved blur",
-          10,
-          371,
-          660,
-          90
-        ],
-        [
-          "2761:2301",
-          "Dialog actions",
-          28,
-          391,
-          624,
-          42
-        ]
+        ["2761:2290", "Dialog heading", 28, 24, 572, 36],
+        ["2761:2291", "Context / Case", 28, 68, 588, 18],
+        ["2761:2292", "Close dialog", 620, 24, 32, 36],
+        ["2761:2296", "Dialog content / Scroll viewport", 28, 110, 624, 351],
+        ["2761:2298", "Dialog scrollbar / Track", 648, 122, 3, 223],
+        ["2761:2299", "Dialog scrollbar / Thumb", 648, 122, 3, 90],
+        ["2761:2300", "Fixed footer / Curved blur", 10, 371, 660, 90],
+        ["2761:2301", "Dialog actions", 28, 391, 624, 42]
       ]
     },
     {
       "id": "2761:66919",
       "controls": [
-        [
-          "2761:66923",
-          "Close dialog",
-          620,
-          24,
-          32,
-          36,
-          [
-            [
-              "CLOSE",
-              null,
-              null
-            ]
-          ]
-        ],
-        [
-          "2761:66933",
-          "Action / Keep draft",
-          0,
-          0,
-          208,
-          42,
-          [
-            [
-              "CLOSE",
-              null,
-              null
-            ]
-          ]
-        ],
+        ["2761:66923", "Close dialog", 620, 24, 32, 36, [["CLOSE", null, null]]],
+        ["2761:66933", "Action / Keep draft", 0, 0, 208, 42, [["CLOSE", null, null]]],
         [
           "2761:66937",
           "Action / Try again",
@@ -3522,149 +2419,33 @@
           404,
           42,
           [
-            [
-              "NODE",
-              "SWAP",
-              "2761:1814"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2142"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:66738"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2763:2187"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2762:2051"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2775:6854"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2762:66704"
-            ],
-            [
-              "CLOSE",
-              null,
-              null
-            ]
+            ["NODE", "SWAP", "2761:1814"],
+            ["NODE", "SWAP", "2761:2142"],
+            ["NODE", "SWAP", "2761:66738"],
+            ["NODE", "SWAP", "2763:2187"],
+            ["NODE", "SWAP", "2762:2051"],
+            ["NODE", "SWAP", "2775:6854"],
+            ["NODE", "SWAP", "2762:66704"],
+            ["CLOSE", null, null]
           ]
         ]
       ],
       "contents": [
-        [
-          "2761:66921",
-          "Dialog heading",
-          28,
-          24,
-          572,
-          36
-        ],
-        [
-          "2761:66922",
-          "Context / Case",
-          28,
-          68,
-          588,
-          18
-        ],
-        [
-          "2761:66923",
-          "Close dialog",
-          620,
-          24,
-          32,
-          36
-        ],
-        [
-          "2761:66927",
-          "Dialog content / Scroll viewport",
-          28,
-          110,
-          624,
-          351
-        ],
-        [
-          "2761:66929",
-          "Dialog scrollbar / Track",
-          648,
-          122,
-          3,
-          223
-        ],
-        [
-          "2761:66930",
-          "Dialog scrollbar / Thumb",
-          648,
-          122,
-          3,
-          90
-        ],
-        [
-          "2761:66931",
-          "Fixed footer / Curved blur",
-          10,
-          371,
-          660,
-          90
-        ],
-        [
-          "2761:66932",
-          "Dialog actions",
-          28,
-          391,
-          624,
-          42
-        ]
+        ["2761:66921", "Dialog heading", 28, 24, 572, 36],
+        ["2761:66922", "Context / Case", 28, 68, 588, 18],
+        ["2761:66923", "Close dialog", 620, 24, 32, 36],
+        ["2761:66927", "Dialog content / Scroll viewport", 28, 110, 624, 351],
+        ["2761:66929", "Dialog scrollbar / Track", 648, 122, 3, 223],
+        ["2761:66930", "Dialog scrollbar / Thumb", 648, 122, 3, 90],
+        ["2761:66931", "Fixed footer / Curved blur", 10, 371, 660, 90],
+        ["2761:66932", "Dialog actions", 28, 391, 624, 42]
       ]
     },
     {
       "id": "2761:66890",
       "controls": [
-        [
-          "2761:66894",
-          "Close dialog",
-          620,
-          24,
-          32,
-          36,
-          [
-            [
-              "CLOSE",
-              null,
-              null
-            ]
-          ]
-        ],
-        [
-          "2761:66904",
-          "Action / Keep draft",
-          0,
-          0,
-          208,
-          42,
-          [
-            [
-              "CLOSE",
-              null,
-              null
-            ]
-          ]
-        ],
+        ["2761:66894", "Close dialog", 620, 24, 32, 36, [["CLOSE", null, null]]],
+        ["2761:66904", "Action / Keep draft", 0, 0, 208, 42, [["CLOSE", null, null]]],
         [
           "2761:66908",
           "Action / Try again",
@@ -3673,114 +2454,26 @@
           404,
           42,
           [
-            [
-              "NODE",
-              "SWAP",
-              "2761:1774"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:2112"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2761:66706"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2763:2158"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2762:2014"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2775:6828"
-            ],
-            [
-              "NODE",
-              "SWAP",
-              "2762:66672"
-            ],
-            [
-              "CLOSE",
-              null,
-              null
-            ]
+            ["NODE", "SWAP", "2761:1774"],
+            ["NODE", "SWAP", "2761:2112"],
+            ["NODE", "SWAP", "2761:66706"],
+            ["NODE", "SWAP", "2763:2158"],
+            ["NODE", "SWAP", "2762:2014"],
+            ["NODE", "SWAP", "2775:6828"],
+            ["NODE", "SWAP", "2762:66672"],
+            ["CLOSE", null, null]
           ]
         ]
       ],
       "contents": [
-        [
-          "2761:66892",
-          "Dialog heading",
-          28,
-          24,
-          572,
-          36
-        ],
-        [
-          "2761:66893",
-          "Context / Case",
-          28,
-          68,
-          588,
-          18
-        ],
-        [
-          "2761:66894",
-          "Close dialog",
-          620,
-          24,
-          32,
-          36
-        ],
-        [
-          "2761:66898",
-          "Dialog content / Scroll viewport",
-          28,
-          110,
-          624,
-          351
-        ],
-        [
-          "2761:66900",
-          "Dialog scrollbar / Track",
-          648,
-          122,
-          3,
-          223
-        ],
-        [
-          "2761:66901",
-          "Dialog scrollbar / Thumb",
-          648,
-          122,
-          3,
-          90
-        ],
-        [
-          "2761:66902",
-          "Fixed footer / Curved blur",
-          10,
-          371,
-          660,
-          90
-        ],
-        [
-          "2761:66903",
-          "Dialog actions",
-          28,
-          391,
-          624,
-          42
-        ]
+        ["2761:66892", "Dialog heading", 28, 24, 572, 36],
+        ["2761:66893", "Context / Case", 28, 68, 588, 18],
+        ["2761:66894", "Close dialog", 620, 24, 32, 36],
+        ["2761:66898", "Dialog content / Scroll viewport", 28, 110, 624, 351],
+        ["2761:66900", "Dialog scrollbar / Track", 648, 122, 3, 223],
+        ["2761:66901", "Dialog scrollbar / Thumb", 648, 122, 3, 90],
+        ["2761:66902", "Fixed footer / Curved blur", 10, 371, 660, 90],
+        ["2761:66903", "Dialog actions", 28, 391, 624, 42]
       ]
     }
   ],
@@ -3796,9 +2489,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:486379"
-              ]
+              "to": ["3512:486379"]
             }
           ]
         ],
@@ -3809,9 +2500,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:486703"
-              ]
+              "to": ["3512:486703"]
             }
           ]
         ]
@@ -3828,9 +2517,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:486406"
-              ]
+              "to": ["3512:486406"]
             }
           ]
         ],
@@ -3841,9 +2528,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:486723"
-              ]
+              "to": ["3512:486723"]
             }
           ]
         ]
@@ -3860,9 +2545,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:486323"
-              ]
+              "to": ["3512:486323"]
             }
           ]
         ]
@@ -3879,9 +2562,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:486351"
-              ]
+              "to": ["3512:486351"]
             }
           ]
         ]
@@ -3898,9 +2579,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -3911,9 +2590,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -3924,9 +2601,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:484486"
-              ]
+              "to": ["3512:484486"]
             }
           ]
         ]
@@ -3943,9 +2618,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -3956,9 +2629,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -3969,9 +2640,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:484508"
-              ]
+              "to": ["3512:484508"]
             }
           ]
         ]
@@ -3988,9 +2657,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -4001,9 +2668,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -4014,10 +2679,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:484792",
-                "3512:484530"
-              ]
+              "to": ["3512:484792", "3512:484530"]
             }
           ]
         ]
@@ -4034,9 +2696,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -4047,9 +2707,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -4060,10 +2718,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:484813",
-                "3512:484551"
-              ]
+              "to": ["3512:484813", "3512:484551"]
             }
           ]
         ]
@@ -4080,9 +2735,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -4093,9 +2746,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -4106,10 +2757,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:484614",
-                "3512:484572"
-              ]
+              "to": ["3512:484614", "3512:484572"]
             }
           ]
         ]
@@ -4126,9 +2774,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -4139,9 +2785,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -4152,10 +2796,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:484635",
-                "3512:484593"
-              ]
+              "to": ["3512:484635", "3512:484593"]
             }
           ]
         ]
@@ -4172,9 +2813,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -4185,9 +2824,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -4198,9 +2835,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ]
@@ -4217,9 +2852,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -4230,9 +2863,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -4243,9 +2874,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ]
@@ -4262,9 +2891,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -4275,9 +2902,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -4288,9 +2913,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:484438"
-              ]
+              "to": ["3512:484438"]
             }
           ]
         ]
@@ -4307,9 +2930,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -4320,9 +2941,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -4333,9 +2952,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:484462"
-              ]
+              "to": ["3512:484462"]
             }
           ]
         ]
@@ -4352,9 +2969,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -4365,9 +2980,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -4404,9 +3017,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -4417,9 +3028,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -4456,9 +3065,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -4469,9 +3076,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:486703"
-              ]
+              "to": ["3512:486703"]
             }
           ]
         ],
@@ -4482,9 +3087,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:486943"
-              ]
+              "to": ["3512:486943"]
             }
           ]
         ],
@@ -4495,9 +3098,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -4508,9 +3109,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:486379"
-              ]
+              "to": ["3512:486379"]
             }
           ]
         ]
@@ -4527,9 +3126,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -4540,9 +3137,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:486723"
-              ]
+              "to": ["3512:486723"]
             }
           ]
         ],
@@ -4553,9 +3148,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:486964"
-              ]
+              "to": ["3512:486964"]
             }
           ]
         ],
@@ -4566,9 +3159,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -4579,9 +3170,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:486406"
-              ]
+              "to": ["3512:486406"]
             }
           ]
         ]
@@ -4598,9 +3187,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -4611,9 +3198,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -4624,10 +3209,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:485550",
-                "3512:486379"
-              ]
+              "to": ["3512:485550", "3512:486379"]
             }
           ]
         ]
@@ -4644,9 +3226,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -4657,9 +3237,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -4670,10 +3248,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:485569",
-                "3512:486406"
-              ]
+              "to": ["3512:485569", "3512:486406"]
             }
           ]
         ]
@@ -4690,11 +3265,7 @@
             {
               "trigger": "AFTER_TIMEOUT",
               "delay": 3,
-              "to": [
-                "3512:486541",
-                "3512:486487",
-                "3512:486433"
-              ]
+              "to": ["3512:486541", "3512:486487", "3512:486433"]
             }
           ]
         ],
@@ -4705,9 +3276,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -4718,9 +3287,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -4731,9 +3298,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:486595"
-              ]
+              "to": ["3512:486595"]
             }
           ]
         ]
@@ -4750,11 +3315,7 @@
             {
               "trigger": "AFTER_TIMEOUT",
               "delay": 3,
-              "to": [
-                "3512:486568",
-                "3512:486514",
-                "3512:486460"
-              ]
+              "to": ["3512:486568", "3512:486514", "3512:486460"]
             }
           ]
         ],
@@ -4765,9 +3326,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -4778,9 +3337,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -4791,9 +3348,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:486622"
-              ]
+              "to": ["3512:486622"]
             }
           ]
         ]
@@ -4810,9 +3365,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -4823,9 +3376,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -4836,9 +3387,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:486649"
-              ]
+              "to": ["3512:486649"]
             }
           ]
         ]
@@ -4855,9 +3404,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -4868,9 +3415,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -4881,9 +3426,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:486676"
-              ]
+              "to": ["3512:486676"]
             }
           ]
         ]
@@ -4900,9 +3443,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -4913,9 +3454,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:486051"
-              ]
+              "to": ["3512:486051"]
             }
           ]
         ],
@@ -4926,9 +3465,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:486379"
-              ]
+              "to": ["3512:486379"]
             }
           ]
         ]
@@ -4945,9 +3482,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -4958,9 +3493,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:486079"
-              ]
+              "to": ["3512:486079"]
             }
           ]
         ],
@@ -4971,9 +3504,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:486406"
-              ]
+              "to": ["3512:486406"]
             }
           ]
         ]
@@ -4990,9 +3521,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -5003,9 +3532,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:486051"
-              ]
+              "to": ["3512:486051"]
             }
           ]
         ],
@@ -5016,9 +3543,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:486379"
-              ]
+              "to": ["3512:486379"]
             }
           ]
         ]
@@ -5035,9 +3560,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -5048,9 +3571,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:486079"
-              ]
+              "to": ["3512:486079"]
             }
           ]
         ],
@@ -5061,9 +3582,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:486406"
-              ]
+              "to": ["3512:486406"]
             }
           ]
         ]
@@ -5080,9 +3599,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -5093,9 +3610,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:486051"
-              ]
+              "to": ["3512:486051"]
             }
           ]
         ],
@@ -5106,9 +3621,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:486379"
-              ]
+              "to": ["3512:486379"]
             }
           ]
         ]
@@ -5125,9 +3638,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -5138,9 +3649,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:486079"
-              ]
+              "to": ["3512:486079"]
             }
           ]
         ],
@@ -5151,9 +3660,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:486406"
-              ]
+              "to": ["3512:486406"]
             }
           ]
         ]
@@ -5170,9 +3677,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -5183,9 +3688,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:486051"
-              ]
+              "to": ["3512:486051"]
             }
           ]
         ],
@@ -5196,9 +3699,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:486379"
-              ]
+              "to": ["3512:486379"]
             }
           ]
         ]
@@ -5215,9 +3716,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "CLOSE"
-              ]
+              "to": ["CLOSE"]
             }
           ]
         ],
@@ -5228,9 +3727,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:486079"
-              ]
+              "to": ["3512:486079"]
             }
           ]
         ],
@@ -5241,9 +3738,7 @@
             {
               "trigger": "ON_CLICK",
               "delay": null,
-              "to": [
-                "3512:486406"
-              ]
+              "to": ["3512:486406"]
             }
           ]
         ]
@@ -5257,76 +3752,13 @@
       "w": 1440,
       "h": 1024,
       "fields": [
-        [
-          "2761:2082",
-          "Assign case owner",
-          24,
-          "SemiBold",
-          408,
-          263,
-          572,
-          36
-        ],
-        [
-          "2761:2083",
-          "INC-2048 · Abena Owusu",
-          12,
-          "Regular",
-          408,
-          307,
-          588,
-          18
-        ],
-        [
-          "2761:2103",
-          "Current owner",
-          14,
-          "SemiBold",
-          425,
-          366,
-          578,
-          21
-        ],
-        [
-          "2761:2104",
-          "Ama Mensah",
-          13,
-          "Regular",
-          425,
-          396,
-          578,
-          20
-        ],
-        [
-          "2761:2106",
-          "Assign to",
-          12,
-          "Medium",
-          423,
-          462,
-          582,
-          18
-        ],
-        [
-          "2761:2107",
-          "Esi Tetteh · Support specialist",
-          14,
-          "Regular",
-          423,
-          486,
-          582,
-          21
-        ],
-        [
-          "2761:2109",
-          "Reason",
-          12,
-          "Medium",
-          423,
-          551,
-          582,
-          18
-        ],
+        ["2761:2082", "Assign case owner", 24, "SemiBold", 408, 263, 572, 36],
+        ["2761:2083", "INC-2048 · Abena Owusu", 12, "Regular", 408, 307, 588, 18],
+        ["2761:2103", "Current owner", 14, "SemiBold", 425, 366, 578, 21],
+        ["2761:2104", "Ama Mensah", 13, "Regular", 425, 396, 578, 20],
+        ["2761:2106", "Assign to", 12, "Medium", 423, 462, 582, 18],
+        ["2761:2107", "Esi Tetteh · Support specialist", 14, "Regular", 423, 486, 582, 21],
+        ["2761:2109", "Reason", 12, "Medium", 423, 551, 582, 18],
         [
           "2761:2110",
           "Shift handover; continue the rider follow-up.",
@@ -5348,24 +3780,7 @@
           20
         ]
       ],
-      "ch": [
-        [
-          "2761:2081",
-          "Dialog / assign_owner",
-          380,
-          239,
-          680,
-          546,
-          [
-            [
-              245,
-              235,
-              219
-            ]
-          ],
-          28
-        ]
-      ]
+      "ch": [["2761:2081", "Dialog / assign_owner", 380, 239, 680, 546, [[245, 235, 219]], 28]]
     },
     {
       "id": "2761:2048",
@@ -5373,76 +3788,13 @@
       "w": 1440,
       "h": 1024,
       "fields": [
-        [
-          "2761:2050",
-          "Assign case owner",
-          24,
-          "SemiBold",
-          408,
-          263,
-          572,
-          36
-        ],
-        [
-          "2761:2051",
-          "INC-2048 · Abena Owusu",
-          12,
-          "Regular",
-          408,
-          307,
-          588,
-          18
-        ],
-        [
-          "2761:2071",
-          "Current owner",
-          14,
-          "SemiBold",
-          425,
-          366,
-          578,
-          21
-        ],
-        [
-          "2761:2072",
-          "Ama Mensah",
-          13,
-          "Regular",
-          425,
-          396,
-          578,
-          20
-        ],
-        [
-          "2761:2074",
-          "Assign to",
-          12,
-          "Medium",
-          423,
-          462,
-          582,
-          18
-        ],
-        [
-          "2761:2075",
-          "Esi Tetteh · Support specialist",
-          14,
-          "Regular",
-          423,
-          486,
-          582,
-          21
-        ],
-        [
-          "2761:2077",
-          "Reason",
-          12,
-          "Medium",
-          423,
-          551,
-          582,
-          18
-        ],
+        ["2761:2050", "Assign case owner", 24, "SemiBold", 408, 263, 572, 36],
+        ["2761:2051", "INC-2048 · Abena Owusu", 12, "Regular", 408, 307, 588, 18],
+        ["2761:2071", "Current owner", 14, "SemiBold", 425, 366, 578, 21],
+        ["2761:2072", "Ama Mensah", 13, "Regular", 425, 396, 578, 20],
+        ["2761:2074", "Assign to", 12, "Medium", 423, 462, 582, 18],
+        ["2761:2075", "Esi Tetteh · Support specialist", 14, "Regular", 423, 486, 582, 21],
+        ["2761:2077", "Reason", 12, "Medium", 423, 551, 582, 18],
         [
           "2761:2078",
           "Shift handover; continue the rider follow-up.",
@@ -5464,24 +3816,7 @@
           20
         ]
       ],
-      "ch": [
-        [
-          "2761:2049",
-          "Dialog / assign_owner",
-          380,
-          239,
-          680,
-          546,
-          [
-            [
-              31,
-              26,
-              38
-            ]
-          ],
-          28
-        ]
-      ]
+      "ch": [["2761:2049", "Dialog / assign_owner", 380, 239, 680, 546, [[31, 26, 38]], 28]]
     },
     {
       "id": "2761:2142",
@@ -5489,66 +3824,12 @@
       "w": 1440,
       "h": 1024,
       "fields": [
-        [
-          "2761:2144",
-          "Review owner change",
-          24,
-          "SemiBold",
-          408,
-          289,
-          572,
-          36
-        ],
-        [
-          "2761:2145",
-          "INC-2048 · Abena Owusu",
-          12,
-          "Regular",
-          408,
-          333,
-          588,
-          18
-        ],
-        [
-          "2761:2165",
-          "Proposed owner",
-          14,
-          "SemiBold",
-          425,
-          392,
-          578,
-          21
-        ],
-        [
-          "2761:2166",
-          "Esi Tetteh · Support specialist",
-          13,
-          "Regular",
-          425,
-          422,
-          578,
-          20
-        ],
-        [
-          "2761:2167",
-          "Previous owner: Ama Mensah",
-          13,
-          "Regular",
-          425,
-          451,
-          578,
-          20
-        ],
-        [
-          "2761:2169",
-          "Reason",
-          14,
-          "SemiBold",
-          425,
-          519,
-          578,
-          21
-        ],
+        ["2761:2144", "Review owner change", 24, "SemiBold", 408, 289, 572, 36],
+        ["2761:2145", "INC-2048 · Abena Owusu", 12, "Regular", 408, 333, 588, 18],
+        ["2761:2165", "Proposed owner", 14, "SemiBold", 425, 392, 578, 21],
+        ["2761:2166", "Esi Tetteh · Support specialist", 13, "Regular", 425, 422, 578, 20],
+        ["2761:2167", "Previous owner: Ama Mensah", 13, "Regular", 425, 451, 578, 20],
+        ["2761:2169", "Reason", 14, "SemiBold", 425, 519, 578, 21],
         [
           "2761:2170",
           "Shift handover; continue the rider follow-up.",
@@ -5570,24 +3851,7 @@
           20
         ]
       ],
-      "ch": [
-        [
-          "2761:2143",
-          "Dialog / owner_review",
-          380,
-          264.5,
-          680,
-          495,
-          [
-            [
-              245,
-              235,
-              219
-            ]
-          ],
-          28
-        ]
-      ]
+      "ch": [["2761:2143", "Dialog / owner_review", 380, 264.5, 680, 495, [[245, 235, 219]], 28]]
     },
     {
       "id": "2761:2112",
@@ -5595,66 +3859,12 @@
       "w": 1440,
       "h": 1024,
       "fields": [
-        [
-          "2761:2114",
-          "Review owner change",
-          24,
-          "SemiBold",
-          408,
-          289,
-          572,
-          36
-        ],
-        [
-          "2761:2115",
-          "INC-2048 · Abena Owusu",
-          12,
-          "Regular",
-          408,
-          333,
-          588,
-          18
-        ],
-        [
-          "2761:2135",
-          "Proposed owner",
-          14,
-          "SemiBold",
-          425,
-          392,
-          578,
-          21
-        ],
-        [
-          "2761:2136",
-          "Esi Tetteh · Support specialist",
-          13,
-          "Regular",
-          425,
-          422,
-          578,
-          20
-        ],
-        [
-          "2761:2137",
-          "Previous owner: Ama Mensah",
-          13,
-          "Regular",
-          425,
-          451,
-          578,
-          20
-        ],
-        [
-          "2761:2139",
-          "Reason",
-          14,
-          "SemiBold",
-          425,
-          519,
-          578,
-          21
-        ],
+        ["2761:2114", "Review owner change", 24, "SemiBold", 408, 289, 572, 36],
+        ["2761:2115", "INC-2048 · Abena Owusu", 12, "Regular", 408, 333, 588, 18],
+        ["2761:2135", "Proposed owner", 14, "SemiBold", 425, 392, 578, 21],
+        ["2761:2136", "Esi Tetteh · Support specialist", 13, "Regular", 425, 422, 578, 20],
+        ["2761:2137", "Previous owner: Ama Mensah", 13, "Regular", 425, 451, 578, 20],
+        ["2761:2139", "Reason", 14, "SemiBold", 425, 519, 578, 21],
         [
           "2761:2140",
           "Shift handover; continue the rider follow-up.",
@@ -5676,24 +3886,7 @@
           20
         ]
       ],
-      "ch": [
-        [
-          "2761:2113",
-          "Dialog / owner_review",
-          380,
-          264.5,
-          680,
-          495,
-          [
-            [
-              31,
-              26,
-              38
-            ]
-          ],
-          28
-        ]
-      ]
+      "ch": [["2761:2113", "Dialog / owner_review", 380, 264.5, 680, 495, [[31, 26, 38]], 28]]
     },
     {
       "id": "2761:2201",
@@ -5701,36 +3894,9 @@
       "w": 1440,
       "h": 1024,
       "fields": [
-        [
-          "2761:2203",
-          "Handoff awaiting acceptance",
-          24,
-          "SemiBold",
-          408,
-          306,
-          572,
-          36
-        ],
-        [
-          "2761:2204",
-          "INC-2048 · Abena Owusu",
-          12,
-          "Regular",
-          408,
-          350,
-          588,
-          18
-        ],
-        [
-          "2761:2224",
-          "Request sent to Esi Tetteh",
-          14,
-          "SemiBold",
-          425,
-          409,
-          578,
-          21
-        ],
+        ["2761:2203", "Handoff awaiting acceptance", 24, "SemiBold", 408, 306, 572, 36],
+        ["2761:2204", "INC-2048 · Abena Owusu", 12, "Regular", 408, 350, 588, 18],
+        ["2761:2224", "Request sent to Esi Tetteh", 14, "SemiBold", 425, 409, 578, 21],
         [
           "2761:2225",
           "Ama Mensah remains accountable while acceptance is pending.",
@@ -5741,16 +3907,7 @@
           578,
           20
         ],
-        [
-          "2761:2227",
-          "Recorded handoff",
-          14,
-          "SemiBold",
-          425,
-          507,
-          578,
-          21
-        ],
+        ["2761:2227", "Recorded handoff", 14, "SemiBold", 425, 507, 578, 21],
         [
           "2761:2228",
           "Reason: shift handover; continue the rider follow-up.",
@@ -5761,35 +3918,9 @@
           578,
           20
         ],
-        [
-          "2761:2229",
-          "Requested 08:53 · Ama Mensah",
-          13,
-          "Regular",
-          425,
-          566,
-          578,
-          20
-        ]
+        ["2761:2229", "Requested 08:53 · Ama Mensah", 13, "Regular", 425, 566, 578, 20]
       ],
-      "ch": [
-        [
-          "2761:2202",
-          "Dialog / handoff_pending",
-          380,
-          281.5,
-          680,
-          461,
-          [
-            [
-              245,
-              235,
-              219
-            ]
-          ],
-          28
-        ]
-      ]
+      "ch": [["2761:2202", "Dialog / handoff_pending", 380, 281.5, 680, 461, [[245, 235, 219]], 28]]
     },
     {
       "id": "2761:2172",
@@ -5797,36 +3928,9 @@
       "w": 1440,
       "h": 1024,
       "fields": [
-        [
-          "2761:2174",
-          "Handoff awaiting acceptance",
-          24,
-          "SemiBold",
-          408,
-          306,
-          572,
-          36
-        ],
-        [
-          "2761:2175",
-          "INC-2048 · Abena Owusu",
-          12,
-          "Regular",
-          408,
-          350,
-          588,
-          18
-        ],
-        [
-          "2761:2195",
-          "Request sent to Esi Tetteh",
-          14,
-          "SemiBold",
-          425,
-          409,
-          578,
-          21
-        ],
+        ["2761:2174", "Handoff awaiting acceptance", 24, "SemiBold", 408, 306, 572, 36],
+        ["2761:2175", "INC-2048 · Abena Owusu", 12, "Regular", 408, 350, 588, 18],
+        ["2761:2195", "Request sent to Esi Tetteh", 14, "SemiBold", 425, 409, 578, 21],
         [
           "2761:2196",
           "Ama Mensah remains accountable while acceptance is pending.",
@@ -5837,16 +3941,7 @@
           578,
           20
         ],
-        [
-          "2761:2198",
-          "Recorded handoff",
-          14,
-          "SemiBold",
-          425,
-          507,
-          578,
-          21
-        ],
+        ["2761:2198", "Recorded handoff", 14, "SemiBold", 425, 507, 578, 21],
         [
           "2761:2199",
           "Reason: shift handover; continue the rider follow-up.",
@@ -5857,35 +3952,9 @@
           578,
           20
         ],
-        [
-          "2761:2200",
-          "Requested 08:53 · Ama Mensah",
-          13,
-          "Regular",
-          425,
-          566,
-          578,
-          20
-        ]
+        ["2761:2200", "Requested 08:53 · Ama Mensah", 13, "Regular", 425, 566, 578, 20]
       ],
-      "ch": [
-        [
-          "2761:2173",
-          "Dialog / handoff_pending",
-          380,
-          281.5,
-          680,
-          461,
-          [
-            [
-              31,
-              26,
-              38
-            ]
-          ],
-          28
-        ]
-      ]
+      "ch": [["2761:2173", "Dialog / handoff_pending", 380, 281.5, 680, 461, [[31, 26, 38]], 28]]
     },
     {
       "id": "2761:2259",
@@ -5893,36 +3962,9 @@
       "w": 1440,
       "h": 1024,
       "fields": [
-        [
-          "2761:2261",
-          "Handoff accepted",
-          24,
-          "SemiBold",
-          408,
-          306,
-          572,
-          36
-        ],
-        [
-          "2761:2262",
-          "INC-2048 · Abena Owusu",
-          12,
-          "Regular",
-          408,
-          350,
-          588,
-          18
-        ],
-        [
-          "2761:2282",
-          "Esi Tetteh accepted ownership",
-          14,
-          "SemiBold",
-          425,
-          409,
-          578,
-          21
-        ],
+        ["2761:2261", "Handoff accepted", 24, "SemiBold", 408, 306, 572, 36],
+        ["2761:2262", "INC-2048 · Abena Owusu", 12, "Regular", 408, 350, 588, 18],
+        ["2761:2282", "Esi Tetteh accepted ownership", 14, "SemiBold", 425, 409, 578, 21],
         [
           "2761:2283",
           "Accepted 08:54 · The owner change is recorded in the case history.",
@@ -5933,54 +3975,12 @@
           578,
           20
         ],
-        [
-          "2761:2285",
-          "Responsibility transferred",
-          14,
-          "SemiBold",
-          425,
-          507,
-          578,
-          21
-        ],
-        [
-          "2761:2286",
-          "New owner: Esi Tetteh",
-          13,
-          "Regular",
-          425,
-          537,
-          578,
-          20
-        ],
-        [
-          "2761:2287",
-          "Previous owner: Ama Mensah",
-          13,
-          "Regular",
-          425,
-          566,
-          578,
-          20
-        ]
+        ["2761:2285", "Responsibility transferred", 14, "SemiBold", 425, 507, 578, 21],
+        ["2761:2286", "New owner: Esi Tetteh", 13, "Regular", 425, 537, 578, 20],
+        ["2761:2287", "Previous owner: Ama Mensah", 13, "Regular", 425, 566, 578, 20]
       ],
       "ch": [
-        [
-          "2761:2260",
-          "Dialog / handoff_accepted",
-          380,
-          281.5,
-          680,
-          461,
-          [
-            [
-              245,
-              235,
-              219
-            ]
-          ],
-          28
-        ]
+        ["2761:2260", "Dialog / handoff_accepted", 380, 281.5, 680, 461, [[245, 235, 219]], 28]
       ]
     },
     {
@@ -5989,36 +3989,9 @@
       "w": 1440,
       "h": 1024,
       "fields": [
-        [
-          "2761:2232",
-          "Handoff accepted",
-          24,
-          "SemiBold",
-          408,
-          306,
-          572,
-          36
-        ],
-        [
-          "2761:2233",
-          "INC-2048 · Abena Owusu",
-          12,
-          "Regular",
-          408,
-          350,
-          588,
-          18
-        ],
-        [
-          "2761:2253",
-          "Esi Tetteh accepted ownership",
-          14,
-          "SemiBold",
-          425,
-          409,
-          578,
-          21
-        ],
+        ["2761:2232", "Handoff accepted", 24, "SemiBold", 408, 306, 572, 36],
+        ["2761:2233", "INC-2048 · Abena Owusu", 12, "Regular", 408, 350, 588, 18],
+        ["2761:2253", "Esi Tetteh accepted ownership", 14, "SemiBold", 425, 409, 578, 21],
         [
           "2761:2254",
           "Accepted 08:54 · The owner change is recorded in the case history.",
@@ -6029,55 +4002,11 @@
           578,
           20
         ],
-        [
-          "2761:2256",
-          "Responsibility transferred",
-          14,
-          "SemiBold",
-          425,
-          507,
-          578,
-          21
-        ],
-        [
-          "2761:2257",
-          "New owner: Esi Tetteh",
-          13,
-          "Regular",
-          425,
-          537,
-          578,
-          20
-        ],
-        [
-          "2761:2258",
-          "Previous owner: Ama Mensah",
-          13,
-          "Regular",
-          425,
-          566,
-          578,
-          20
-        ]
+        ["2761:2256", "Responsibility transferred", 14, "SemiBold", 425, 507, 578, 21],
+        ["2761:2257", "New owner: Esi Tetteh", 13, "Regular", 425, 537, 578, 20],
+        ["2761:2258", "Previous owner: Ama Mensah", 13, "Regular", 425, 566, 578, 20]
       ],
-      "ch": [
-        [
-          "2761:2231",
-          "Dialog / handoff_accepted",
-          380,
-          281.5,
-          680,
-          461,
-          [
-            [
-              31,
-              26,
-              38
-            ]
-          ],
-          28
-        ]
-      ]
+      "ch": [["2761:2231", "Dialog / handoff_accepted", 380, 281.5, 680, 461, [[31, 26, 38]], 28]]
     },
     {
       "id": "2761:2317",
@@ -6085,36 +4014,9 @@
       "w": 1440,
       "h": 1024,
       "fields": [
-        [
-          "2761:2319",
-          "Handoff declined",
-          24,
-          "SemiBold",
-          408,
-          306,
-          572,
-          36
-        ],
-        [
-          "2761:2320",
-          "INC-2048 · Abena Owusu",
-          12,
-          "Regular",
-          408,
-          350,
-          588,
-          18
-        ],
-        [
-          "2761:2340",
-          "Esi Tetteh could not accept",
-          14,
-          "SemiBold",
-          425,
-          409,
-          578,
-          21
-        ],
+        ["2761:2319", "Handoff declined", 24, "SemiBold", 408, 306, 572, 36],
+        ["2761:2320", "INC-2048 · Abena Owusu", 12, "Regular", 408, 350, 588, 18],
+        ["2761:2340", "Esi Tetteh could not accept", 14, "SemiBold", 425, 409, 578, 21],
         [
           "2761:2341",
           "Reason: unavailable for the remainder of this shift.",
@@ -6125,26 +4027,8 @@
           578,
           20
         ],
-        [
-          "2761:2343",
-          "Ownership unchanged",
-          14,
-          "SemiBold",
-          425,
-          507,
-          578,
-          21
-        ],
-        [
-          "2761:2344",
-          "Ama Mensah remains the case owner.",
-          13,
-          "Regular",
-          425,
-          537,
-          578,
-          20
-        ],
+        ["2761:2343", "Ownership unchanged", 14, "SemiBold", 425, 507, 578, 21],
+        ["2761:2344", "Ama Mensah remains the case owner.", 13, "Regular", 425, 537, 578, 20],
         [
           "2761:2345",
           "Choose another available owner or keep the current assignment.",
@@ -6157,22 +4041,7 @@
         ]
       ],
       "ch": [
-        [
-          "2761:2318",
-          "Dialog / handoff_declined",
-          380,
-          281.5,
-          680,
-          461,
-          [
-            [
-              245,
-              235,
-              219
-            ]
-          ],
-          28
-        ]
+        ["2761:2318", "Dialog / handoff_declined", 380, 281.5, 680, 461, [[245, 235, 219]], 28]
       ]
     },
     {
@@ -6181,36 +4050,9 @@
       "w": 1440,
       "h": 1024,
       "fields": [
-        [
-          "2761:2290",
-          "Handoff declined",
-          24,
-          "SemiBold",
-          408,
-          306,
-          572,
-          36
-        ],
-        [
-          "2761:2291",
-          "INC-2048 · Abena Owusu",
-          12,
-          "Regular",
-          408,
-          350,
-          588,
-          18
-        ],
-        [
-          "2761:2311",
-          "Esi Tetteh could not accept",
-          14,
-          "SemiBold",
-          425,
-          409,
-          578,
-          21
-        ],
+        ["2761:2290", "Handoff declined", 24, "SemiBold", 408, 306, 572, 36],
+        ["2761:2291", "INC-2048 · Abena Owusu", 12, "Regular", 408, 350, 588, 18],
+        ["2761:2311", "Esi Tetteh could not accept", 14, "SemiBold", 425, 409, 578, 21],
         [
           "2761:2312",
           "Reason: unavailable for the remainder of this shift.",
@@ -6221,26 +4063,8 @@
           578,
           20
         ],
-        [
-          "2761:2314",
-          "Ownership unchanged",
-          14,
-          "SemiBold",
-          425,
-          507,
-          578,
-          21
-        ],
-        [
-          "2761:2315",
-          "Ama Mensah remains the case owner.",
-          13,
-          "Regular",
-          425,
-          537,
-          578,
-          20
-        ],
+        ["2761:2314", "Ownership unchanged", 14, "SemiBold", 425, 507, 578, 21],
+        ["2761:2315", "Ama Mensah remains the case owner.", 13, "Regular", 425, 537, 578, 20],
         [
           "2761:2316",
           "Choose another available owner or keep the current assignment.",
@@ -6252,24 +4076,7 @@
           20
         ]
       ],
-      "ch": [
-        [
-          "2761:2289",
-          "Dialog / handoff_declined",
-          380,
-          281.5,
-          680,
-          461,
-          [
-            [
-              31,
-              26,
-              38
-            ]
-          ],
-          28
-        ]
-      ]
+      "ch": [["2761:2289", "Dialog / handoff_declined", 380, 281.5, 680, 461, [[31, 26, 38]], 28]]
     },
     {
       "id": "2761:66919",
@@ -6277,36 +4084,9 @@
       "w": 1440,
       "h": 1024,
       "fields": [
-        [
-          "2761:66921",
-          "Change could not be saved",
-          24,
-          "SemiBold",
-          408,
-          306,
-          572,
-          36
-        ],
-        [
-          "2761:66922",
-          "INC-2048 · Abena Owusu",
-          12,
-          "Regular",
-          408,
-          350,
-          588,
-          18
-        ],
-        [
-          "2761:66942",
-          "No change was confirmed",
-          14,
-          "SemiBold",
-          425,
-          409,
-          578,
-          21
-        ],
+        ["2761:66921", "Change could not be saved", 24, "SemiBold", 408, 306, 572, 36],
+        ["2761:66922", "INC-2048 · Abena Owusu", 12, "Regular", 408, 350, 588, 18],
+        ["2761:66942", "No change was confirmed", 14, "SemiBold", 425, 409, 578, 21],
         [
           "2761:66943",
           "Your selections and reason are retained.",
@@ -6317,26 +4097,8 @@
           578,
           20
         ],
-        [
-          "2761:66945",
-          "Recover this action",
-          14,
-          "SemiBold",
-          425,
-          507,
-          578,
-          21
-        ],
-        [
-          "2761:66946",
-          "Check the connection and try again.",
-          13,
-          "Regular",
-          425,
-          537,
-          578,
-          20
-        ],
+        ["2761:66945", "Recover this action", 14, "SemiBold", 425, 507, 578, 21],
+        ["2761:66946", "Check the connection and try again.", 13, "Regular", 425, 537, 578, 20],
         [
           "2761:66947",
           "The previously confirmed case state remains in effect.",
@@ -6348,24 +4110,7 @@
           20
         ]
       ],
-      "ch": [
-        [
-          "2761:66920",
-          "Dialog / action_failed",
-          380,
-          281.5,
-          680,
-          461,
-          [
-            [
-              245,
-              235,
-              219
-            ]
-          ],
-          28
-        ]
-      ]
+      "ch": [["2761:66920", "Dialog / action_failed", 380, 281.5, 680, 461, [[245, 235, 219]], 28]]
     },
     {
       "id": "2761:66890",
@@ -6373,36 +4118,9 @@
       "w": 1440,
       "h": 1024,
       "fields": [
-        [
-          "2761:66892",
-          "Change could not be saved",
-          24,
-          "SemiBold",
-          408,
-          306,
-          572,
-          36
-        ],
-        [
-          "2761:66893",
-          "INC-2048 · Abena Owusu",
-          12,
-          "Regular",
-          408,
-          350,
-          588,
-          18
-        ],
-        [
-          "2761:66913",
-          "No change was confirmed",
-          14,
-          "SemiBold",
-          425,
-          409,
-          578,
-          21
-        ],
+        ["2761:66892", "Change could not be saved", 24, "SemiBold", 408, 306, 572, 36],
+        ["2761:66893", "INC-2048 · Abena Owusu", 12, "Regular", 408, 350, 588, 18],
+        ["2761:66913", "No change was confirmed", 14, "SemiBold", 425, 409, 578, 21],
         [
           "2761:66914",
           "Your selections and reason are retained.",
@@ -6413,26 +4131,8 @@
           578,
           20
         ],
-        [
-          "2761:66916",
-          "Recover this action",
-          14,
-          "SemiBold",
-          425,
-          507,
-          578,
-          21
-        ],
-        [
-          "2761:66917",
-          "Check the connection and try again.",
-          13,
-          "Regular",
-          425,
-          537,
-          578,
-          20
-        ],
+        ["2761:66916", "Recover this action", 14, "SemiBold", 425, 507, 578, 21],
+        ["2761:66917", "Check the connection and try again.", 13, "Regular", 425, 537, 578, 20],
         [
           "2761:66918",
           "The previously confirmed case state remains in effect.",
@@ -6444,24 +4144,7 @@
           20
         ]
       ],
-      "ch": [
-        [
-          "2761:66891",
-          "Dialog / action_failed",
-          380,
-          281.5,
-          680,
-          461,
-          [
-            [
-              31,
-              26,
-              38
-            ]
-          ],
-          28
-        ]
-      ]
+      "ch": [["2761:66891", "Dialog / action_failed", 380, 281.5, 680, 461, [[31, 26, 38]], 28]]
     },
     {
       "id": "4:19",

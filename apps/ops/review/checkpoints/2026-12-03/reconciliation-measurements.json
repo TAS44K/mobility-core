@@ -1,9 +1,5 @@
 {
-  "scenarios": [
-    "OPS-FIN-RECON-01",
-    "OPS-FIN-RECON-02",
-    "OPS-FIN-NAV-01"
-  ],
+  "scenarios": ["OPS-FIN-RECON-01", "OPS-FIN-RECON-02", "OPS-FIN-NAV-01"],
   "regularApp": [
     {
       "width": 1440,
@@ -26,13 +22,7 @@
       "documentOverflow": 0,
       "openBefore": 0,
       "openSeeded": 201,
-      "pageSizes": [
-        50,
-        50,
-        50,
-        50,
-        1
-      ],
+      "pageSizes": [50, 50, 50, 50, 1],
       "laterPageEmpty": true,
       "retryRecovered": true,
       "purchaseReload": true,
@@ -62,13 +52,7 @@
       "documentOverflow": 0,
       "openBefore": 0,
       "openSeeded": 201,
-      "pageSizes": [
-        50,
-        50,
-        50,
-        50,
-        1
-      ],
+      "pageSizes": [50, 50, 50, 50, 1],
       "laterPageEmpty": true,
       "retryRecovered": true,
       "purchaseReload": true,
@@ -98,13 +82,7 @@
       "documentOverflow": 0,
       "openBefore": 0,
       "openSeeded": 201,
-      "pageSizes": [
-        50,
-        50,
-        50,
-        50,
-        1
-      ],
+      "pageSizes": [50, 50, 50, 50, 1],
       "laterPageEmpty": true,
       "retryRecovered": true,
       "purchaseReload": true,
@@ -134,13 +112,7 @@
       "documentOverflow": 0,
       "openBefore": 0,
       "openSeeded": 201,
-      "pageSizes": [
-        50,
-        50,
-        50,
-        50,
-        1
-      ],
+      "pageSizes": [50, 50, 50, 50, 1],
       "laterPageEmpty": true,
       "retryRecovered": true,
       "purchaseReload": true,
@@ -170,13 +142,7 @@
       "documentOverflow": 0,
       "openBefore": 0,
       "openSeeded": 201,
-      "pageSizes": [
-        50,
-        50,
-        50,
-        50,
-        1
-      ],
+      "pageSizes": [50, 50, 50, 50, 1],
       "laterPageEmpty": true,
       "retryRecovered": true,
       "purchaseReload": true,
@@ -206,13 +172,7 @@
       "documentOverflow": 0,
       "openBefore": 0,
       "openSeeded": 201,
-      "pageSizes": [
-        50,
-        50,
-        50,
-        50,
-        1
-      ],
+      "pageSizes": [50, 50, 50, 50, 1],
       "laterPageEmpty": true,
       "retryRecovered": true,
       "purchaseReload": true,
@@ -231,13 +191,7 @@
       "width": 1440,
       "height": 1024,
       "theme": "light",
-      "pageSizes": [
-        50,
-        50,
-        50,
-        50,
-        1
-      ],
+      "pageSizes": [50, 50, 50, 50, 1],
       "empty": true,
       "unavailable": true,
       "purchaseReload": true,
@@ -247,13 +201,7 @@
       "width": 1440,
       "height": 1024,
       "theme": "dark",
-      "pageSizes": [
-        50,
-        50,
-        50,
-        50,
-        1
-      ],
+      "pageSizes": [50, 50, 50, 50, 1],
       "empty": true,
       "unavailable": true,
       "purchaseReload": true,
@@ -263,13 +211,7 @@
       "width": 834,
       "height": 1194,
       "theme": "light",
-      "pageSizes": [
-        50,
-        50,
-        50,
-        50,
-        1
-      ],
+      "pageSizes": [50, 50, 50, 50, 1],
       "empty": true,
       "unavailable": true,
       "purchaseReload": true,
@@ -279,13 +221,7 @@
       "width": 834,
       "height": 1194,
       "theme": "dark",
-      "pageSizes": [
-        50,
-        50,
-        50,
-        50,
-        1
-      ],
+      "pageSizes": [50, 50, 50, 50, 1],
       "empty": true,
       "unavailable": true,
       "purchaseReload": true,
@@ -295,13 +231,7 @@
       "width": 390,
       "height": 844,
       "theme": "light",
-      "pageSizes": [
-        50,
-        50,
-        50,
-        50,
-        1
-      ],
+      "pageSizes": [50, 50, 50, 50, 1],
       "empty": true,
       "unavailable": true,
       "purchaseReload": true,
@@ -311,13 +241,7 @@
       "width": 390,
       "height": 844,
       "theme": "dark",
-      "pageSizes": [
-        50,
-        50,
-        50,
-        50,
-        1
-      ],
+      "pageSizes": [50, 50, 50, 50, 1],
       "empty": true,
       "unavailable": true,
       "purchaseReload": true,

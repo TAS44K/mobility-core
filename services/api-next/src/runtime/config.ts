@@ -364,7 +364,15 @@ export function readConfiguration(env: Env = process.env): RuntimeConfig {
       ? { firebaseServiceAccount: required(env, 'FIREBASE_SERVICE_ACCOUNT') }
       : {}),
     ...(optional(env, 'RESEND_API_KEY')
-      ? { email: { apiKey: required(env, 'RESEND_API_KEY'), staging: deployment === 'staging', ...(optional(env,'RESEND_WEBHOOK_SECRET') ? { webhookSecret: required(env,'RESEND_WEBHOOK_SECRET') } : {}) } }
+      ? {
+          email: {
+            apiKey: required(env, 'RESEND_API_KEY'),
+            staging: deployment === 'staging',
+            ...(optional(env, 'RESEND_WEBHOOK_SECRET')
+              ? { webhookSecret: required(env, 'RESEND_WEBHOOK_SECRET') }
+              : {}),
+          },
+        }
       : {}),
     ...(optional(env, 'MNOTIFY_API_KEY')
       ? {

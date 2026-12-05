@@ -2,11 +2,11 @@
 
 Reviewed on 3 December 2026 in the regular Ops application and the Finance source and presentation frames.
 
-| Scenario | Interaction checked | Result |
-| --- | --- | --- |
-| OPS-FIN-PLAN-01 | Accounts → account → Full plan record → linked purchase → reload → Close | The purchase belongs to the selected rider, membership and billing period. A changed rider, different period or subsequently ended plan withholds that payment. Closing returns to the selected account record. |
-| OPS-FIN-PLAN-02 | Cancelled plans → recorded endings this month → rider or plan search → Full record → Done → Back to accounts | A recorded ending shows its membership ID and effective date. An ending without a trustworthy reason or payment link shows that information as unavailable. |
-| OPS-FIN-PLAN-03 | Change a membership to ended while its current billing period remains open → refresh account and rider counts | Finance had reported two active plans after one ended. The corrected count is one. The same definition is used by the rider and operational summary queries. |
+| Scenario        | Interaction checked                                                                                           | Result                                                                                                                                                                                                          |
+| --------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| OPS-FIN-PLAN-01 | Accounts → account → Full plan record → linked purchase → reload → Close                                      | The purchase belongs to the selected rider, membership and billing period. A changed rider, different period or subsequently ended plan withholds that payment. Closing returns to the selected account record. |
+| OPS-FIN-PLAN-02 | Cancelled plans → recorded endings this month → rider or plan search → Full record → Done → Back to accounts  | A recorded ending shows its membership ID and effective date. An ending without a trustworthy reason or payment link shows that information as unavailable.                                                     |
+| OPS-FIN-PLAN-03 | Change a membership to ended while its current billing period remains open → refresh account and rider counts | Finance had reported two active plans after one ended. The corrected count is one. The same definition is used by the rider and operational summary queries.                                                    |
 
 ## What the numbers mean
 
@@ -18,9 +18,9 @@ The isolated test moved one of two active memberships to ended, while its billin
 
 The original Full record control already populated the shared dialog from the selected row. Its independent default was an unrelated failed payment. The Cancelled Plans screens now open dedicated dialogs with their own record binding on both the source page and the presentation page. Payment screens still use their payment dialog.
 
-| Location | Light frame → dialog | Dark frame → dialog |
-| --- | --- | --- |
-| Finance source | 3490:4520 → 4073:4353 | 3490:3853 → 4073:4345 |
+| Location            | Light frame → dialog     | Dark frame → dialog      |
+| ------------------- | ------------------------ | ------------------------ |
+| Finance source      | 3490:4520 → 4073:4353    | 3490:3853 → 4073:4345    |
 | Prototype & Handoff | 3511:14458 → 4079:258269 | 3511:14151 → 4079:258262 |
 
 The saved actions were read back for all three records on all four frames, including both hit targets for each selection (24). Each record supplied its own rider, plan, effective date and reason. The dialog closes with Done or the scrim. Back to accounts returns to the matching theme. Both appearances were rendered from the source and handoff file. The 1440 × 1024 reference uses a 720 × 740 dialog at (360, 142) with a 664 × 568 vertical scroll area. The app uses a 680 × 495 dialog for the information it can verify and a 358 × 495 dialog at 390 px. Exact visual parity and a populated, classified cancellation cohort remain open.

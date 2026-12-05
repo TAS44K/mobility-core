@@ -1,9 +1,5 @@
 {
-  "scenarios": [
-    "OPS-FIN-PLAN-01",
-    "OPS-FIN-PLAN-02",
-    "OPS-FIN-PLAN-03"
-  ],
+  "scenarios": ["OPS-FIN-PLAN-01", "OPS-FIN-PLAN-02", "OPS-FIN-PLAN-03"],
   "regularApp": [
     {
       "width": 1440,
@@ -180,10 +176,7 @@
         "height": 1024,
         "theme": "light",
         "activePlans": 1,
-        "recordedEndings": [
-          0,
-          1
-        ],
+        "recordedEndings": [0, 1],
         "cancelledPlans": null,
         "unmatched": true,
         "unavailable": true,
@@ -201,10 +194,7 @@
         "height": 1024,
         "theme": "dark",
         "activePlans": 1,
-        "recordedEndings": [
-          0,
-          1
-        ],
+        "recordedEndings": [0, 1],
         "cancelledPlans": null,
         "unmatched": true,
         "unavailable": true,
@@ -222,10 +212,7 @@
         "height": 1194,
         "theme": "light",
         "activePlans": 1,
-        "recordedEndings": [
-          0,
-          1
-        ],
+        "recordedEndings": [0, 1],
         "cancelledPlans": null,
         "unmatched": true,
         "unavailable": true,
@@ -243,10 +230,7 @@
         "height": 1194,
         "theme": "dark",
         "activePlans": 1,
-        "recordedEndings": [
-          0,
-          1
-        ],
+        "recordedEndings": [0, 1],
         "cancelledPlans": null,
         "unmatched": true,
         "unavailable": true,
@@ -264,10 +248,7 @@
         "height": 844,
         "theme": "light",
         "activePlans": 1,
-        "recordedEndings": [
-          0,
-          1
-        ],
+        "recordedEndings": [0, 1],
         "cancelledPlans": null,
         "unmatched": true,
         "unavailable": true,
@@ -285,10 +266,7 @@
         "height": 844,
         "theme": "dark",
         "activePlans": 1,
-        "recordedEndings": [
-          0,
-          1
-        ],
+        "recordedEndings": [0, 1],
         "cancelledPlans": null,
         "unmatched": true,
         "unavailable": true,

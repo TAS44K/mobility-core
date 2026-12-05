@@ -649,10 +649,16 @@ export class TransactionalEmail {
           );
           stats[state]++;
         };
-        const alreadyConfirmed = row.kind === 'scheduled_report' && (await c.query(
-          `SELECT 1 FROM app.email_outbox e JOIN app.report_mail_receipts v ON v.attempt_id=e.id
-             WHERE e.source_id=$1 AND e.user_id=$2 AND e.kind='scheduled_report' LIMIT 1`,[row.source_id,row.user_id])).rowCount;
-        if (alreadyConfirmed) await terminal('cancelled','prior_report_confirmation');
+        const alreadyConfirmed =
+          row.kind === 'scheduled_report' &&
+          (
+            await c.query(
+              `SELECT 1 FROM app.email_outbox e JOIN app.report_mail_receipts v ON v.attempt_id=e.id
+             WHERE e.source_id=$1 AND e.user_id=$2 AND e.kind='scheduled_report' LIMIT 1`,
+              [row.source_id, row.user_id],
+            )
+          ).rowCount;
+        if (alreadyConfirmed) await terminal('cancelled', 'prior_report_confirmation');
         else if (current.now - current.first_attempt_at >= 23 * 3600000)
           await terminal('unknown', 'retry_window_elapsed');
         else if (current.now >= current.expires_at) await terminal('cancelled', 'expired');
@@ -755,10 +761,29 @@ export class TransactionalEmail {
                   'accepted',
                   null,
                   await this.options.sender.send(
-                    attachments ? { ...message, attachments, ...(row.report_receipt_enabled ? {tags:[
-                      {name:'trotxi_attempt',value:row.id},
-                      {name:'trotxi_binding',value:reportBinding(this.options.encryptionKey,row.id,row.source_id,row.user_id,payload.to)},
-                    ]} : {}) } : message,
+                    attachments
+                      ? {
+                          ...message,
+                          attachments,
+                          ...(row.report_receipt_enabled
+                            ? {
+                                tags: [
+                                  { name: 'trotxi_attempt', value: row.id },
+                                  {
+                                    name: 'trotxi_binding',
+                                    value: reportBinding(
+                                      this.options.encryptionKey,
+                                      row.id,
+                                      row.source_id,
+                                      row.user_id,
+                                      payload.to,
+                                    ),
+                                  },
+                                ],
+                              }
+                            : {}),
+                        }
+                      : message,
                     `trotxi-email/${row.id}`,
                   ),
                 );

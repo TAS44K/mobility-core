@@ -15,1203 +15,426 @@
   "runtimeScope": "Production static files served at loopback, committed navigation followed by control assertions, separately confined service process forwarding the actual database-backed handlers.",
   "sourceAndHandoff": {
     "pairs": {
-      "create": [
-        "2907:83130",
-        "2907:83083",
-        "3512:887581",
-        "3512:887562"
-      ],
-      "frequency": [
-        "2907:83306",
-        "2907:83271",
-        "3512:887655",
-        "3512:887638"
-      ],
-      "review": [
-        "2907:83377",
-        "2907:83341",
-        "3512:887689",
-        "3512:887672"
-      ],
-      "receipt": [
-        "2907:83439",
-        "2907:83413",
-        "3512:887724",
-        "3512:887706"
-      ],
-      "invalid": [
-        "2908:4483",
-        "2908:4455",
-        "3512:887794",
-        "3512:887778"
-      ],
-      "failed": [
-        "2908:4537",
-        "2908:4511",
-        "3512:887826",
-        "3512:887810"
-      ],
-      "discard": [
-        "2908:4961",
-        "2908:4935",
-        "3512:888078",
-        "3512:888062"
-      ],
-      "manageRecipients": [
-        "2908:5031",
-        "2908:4987",
-        "3512:888111",
-        "3512:888094"
-      ],
-      "addRecipient": [
-        "2908:5106",
-        "2908:5075",
-        "3512:888143",
-        "3512:888128"
-      ]
+      "create": ["2907:83130", "2907:83083", "3512:887581", "3512:887562"],
+      "frequency": ["2907:83306", "2907:83271", "3512:887655", "3512:887638"],
+      "review": ["2907:83377", "2907:83341", "3512:887689", "3512:887672"],
+      "receipt": ["2907:83439", "2907:83413", "3512:887724", "3512:887706"],
+      "invalid": ["2908:4483", "2908:4455", "3512:887794", "3512:887778"],
+      "failed": ["2908:4537", "2908:4511", "3512:887826", "3512:887810"],
+      "discard": ["2908:4961", "2908:4935", "3512:888078", "3512:888062"],
+      "manageRecipients": ["2908:5031", "2908:4987", "3512:888111", "3512:888094"],
+      "addRecipient": ["2908:5106", "2908:5075", "3512:888143", "3512:888128"]
     },
     "frames": [
       {
         "id": "2907:83130",
         "name": "Reports — Light / Create report schedule",
-        "size": [
-          680,
-          740
-        ],
+        "size": [680, 740],
         "controls": [
-          [
-            "2907:83133",
-            "Close",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            [
-              "2908:4961"
-            ]
-          ],
-          [
-            "2907:83158",
-            "Option / Choose frequency",
-            [
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "2907:83306"
-            ]
-          ],
+          ["2907:83133", "Close", ["CONDITIONAL", "NODE", "CLOSE", "ON_CLICK"], ["2908:4961"]],
+          ["2907:83158", "Option / Choose frequency", ["NODE", "ON_CLICK"], ["2907:83306"]],
           [
             "2907:83162",
             "Option / Choose recipients",
-            [
-              "SET_VARIABLE",
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "2908:5031"
-            ]
+            ["SET_VARIABLE", "NODE", "ON_CLICK"],
+            ["2908:5031"]
           ],
           [
             "2907:83168",
             "Action / Cancel",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            [
-              "2908:4961"
-            ]
+            ["CONDITIONAL", "NODE", "CLOSE", "ON_CLICK"],
+            ["2908:4961"]
           ],
           [
             "2907:83173",
             "Action / Review new schedule",
-            [
-              "SET_VARIABLE",
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "2908:4483",
-              "2907:83377"
-            ]
+            ["SET_VARIABLE", "CONDITIONAL", "NODE", "ON_CLICK"],
+            ["2908:4483", "2907:83377"]
           ]
         ]
       },
       {
         "id": "2907:83083",
         "name": "Reports — Dark / Create report schedule",
-        "size": [
-          680,
-          740
-        ],
+        "size": [680, 740],
         "controls": [
-          [
-            "2907:83086",
-            "Close",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            [
-              "2908:4935"
-            ]
-          ],
-          [
-            "2907:83111",
-            "Option / Choose frequency",
-            [
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "2907:83271"
-            ]
-          ],
+          ["2907:83086", "Close", ["CONDITIONAL", "NODE", "CLOSE", "ON_CLICK"], ["2908:4935"]],
+          ["2907:83111", "Option / Choose frequency", ["NODE", "ON_CLICK"], ["2907:83271"]],
           [
             "2907:83115",
             "Option / Choose recipients",
-            [
-              "SET_VARIABLE",
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "2908:4987"
-            ]
+            ["SET_VARIABLE", "NODE", "ON_CLICK"],
+            ["2908:4987"]
           ],
           [
             "2907:83121",
             "Action / Cancel",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            [
-              "2908:4935"
-            ]
+            ["CONDITIONAL", "NODE", "CLOSE", "ON_CLICK"],
+            ["2908:4935"]
           ],
           [
             "2907:83126",
             "Action / Review new schedule",
-            [
-              "SET_VARIABLE",
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "2908:4455",
-              "2907:83341"
-            ]
+            ["SET_VARIABLE", "CONDITIONAL", "NODE", "ON_CLICK"],
+            ["2908:4455", "2907:83341"]
           ]
         ]
       },
       {
         "id": "3512:887581",
         "name": "Reports — Light / Create report schedule",
-        "size": [
-          680,
-          740
-        ],
+        "size": [680, 740],
         "controls": [
-          [
-            "3512:887584",
-            "Close",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:888078"
-            ]
-          ],
-          [
-            "3512:887591",
-            "Option / Choose frequency",
-            [
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:887655"
-            ]
-          ],
+          ["3512:887584", "Close", ["CONDITIONAL", "NODE", "CLOSE", "ON_CLICK"], ["3512:888078"]],
+          ["3512:887591", "Option / Choose frequency", ["NODE", "ON_CLICK"], ["3512:887655"]],
           [
             "3512:887592",
             "Option / Choose recipients",
-            [
-              "SET_VARIABLE",
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:888111"
-            ]
+            ["SET_VARIABLE", "NODE", "ON_CLICK"],
+            ["3512:888111"]
           ],
           [
             "3512:887597",
             "Action / Cancel",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:888078"
-            ]
+            ["CONDITIONAL", "NODE", "CLOSE", "ON_CLICK"],
+            ["3512:888078"]
           ],
           [
             "3512:887599",
             "Action / Review new schedule",
-            [
-              "SET_VARIABLE",
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:887794",
-              "3512:887689"
-            ]
+            ["SET_VARIABLE", "CONDITIONAL", "NODE", "ON_CLICK"],
+            ["3512:887794", "3512:887689"]
           ]
         ]
       },
       {
         "id": "3512:887562",
         "name": "Reports — Dark / Create report schedule",
-        "size": [
-          680,
-          740
-        ],
+        "size": [680, 740],
         "controls": [
-          [
-            "3512:887565",
-            "Close",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:888062"
-            ]
-          ],
-          [
-            "3512:887572",
-            "Option / Choose frequency",
-            [
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:887638"
-            ]
-          ],
+          ["3512:887565", "Close", ["CONDITIONAL", "NODE", "CLOSE", "ON_CLICK"], ["3512:888062"]],
+          ["3512:887572", "Option / Choose frequency", ["NODE", "ON_CLICK"], ["3512:887638"]],
           [
             "3512:887573",
             "Option / Choose recipients",
-            [
-              "SET_VARIABLE",
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:888094"
-            ]
+            ["SET_VARIABLE", "NODE", "ON_CLICK"],
+            ["3512:888094"]
           ],
           [
             "3512:887578",
             "Action / Cancel",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:888062"
-            ]
+            ["CONDITIONAL", "NODE", "CLOSE", "ON_CLICK"],
+            ["3512:888062"]
           ],
           [
             "3512:887580",
             "Action / Review new schedule",
-            [
-              "SET_VARIABLE",
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:887778",
-              "3512:887672"
-            ]
+            ["SET_VARIABLE", "CONDITIONAL", "NODE", "ON_CLICK"],
+            ["3512:887778", "3512:887672"]
           ]
         ]
       },
       {
         "id": "2907:83306",
         "name": "Reports — Light / Delivery frequency",
-        "size": [
-          680,
-          474
-        ],
+        "size": [680, 474],
         "controls": [
-          [
-            "2907:83309",
-            "Close",
-            [
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            []
-          ],
-          [
-            "2907:83318",
-            "Option / Daily · 08:30 GMT",
-            [
-              "SET_VARIABLE",
-              "ON_CLICK"
-            ],
-            []
-          ],
-          [
-            "2907:83322",
-            "Option / Weekly · Monday 06:00 GMT",
-            [
-              "SET_VARIABLE",
-              "ON_CLICK"
-            ],
-            []
-          ],
-          [
-            "2907:83326",
-            "Option / Monthly · 1st day 07:00 GMT",
-            [
-              "SET_VARIABLE",
-              "ON_CLICK"
-            ],
-            []
-          ],
+          ["2907:83309", "Close", ["CLOSE", "ON_CLICK"], []],
+          ["2907:83318", "Option / Daily · 08:30 GMT", ["SET_VARIABLE", "ON_CLICK"], []],
+          ["2907:83322", "Option / Weekly · Monday 06:00 GMT", ["SET_VARIABLE", "ON_CLICK"], []],
+          ["2907:83326", "Option / Monthly · 1st day 07:00 GMT", ["SET_VARIABLE", "ON_CLICK"], []],
           [
             "2907:83332",
             "Action / Cancel",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "2907:83130",
-              "2907:83224"
-            ]
+            ["CONDITIONAL", "NODE", "ON_CLICK"],
+            ["2907:83130", "2907:83224"]
           ],
           [
             "2907:83337",
             "Action / Apply frequency",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "2907:83130",
-              "2907:83224"
-            ]
+            ["CONDITIONAL", "NODE", "ON_CLICK"],
+            ["2907:83130", "2907:83224"]
           ]
         ]
       },
       {
         "id": "2907:83271",
         "name": "Reports — Dark / Delivery frequency",
-        "size": [
-          680,
-          474
-        ],
+        "size": [680, 474],
         "controls": [
-          [
-            "2907:83274",
-            "Close",
-            [
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            []
-          ],
-          [
-            "2907:83283",
-            "Option / Daily · 08:30 GMT",
-            [
-              "SET_VARIABLE",
-              "ON_CLICK"
-            ],
-            []
-          ],
-          [
-            "2907:83287",
-            "Option / Weekly · Monday 06:00 GMT",
-            [
-              "SET_VARIABLE",
-              "ON_CLICK"
-            ],
-            []
-          ],
-          [
-            "2907:83291",
-            "Option / Monthly · 1st day 07:00 GMT",
-            [
-              "SET_VARIABLE",
-              "ON_CLICK"
-            ],
-            []
-          ],
+          ["2907:83274", "Close", ["CLOSE", "ON_CLICK"], []],
+          ["2907:83283", "Option / Daily · 08:30 GMT", ["SET_VARIABLE", "ON_CLICK"], []],
+          ["2907:83287", "Option / Weekly · Monday 06:00 GMT", ["SET_VARIABLE", "ON_CLICK"], []],
+          ["2907:83291", "Option / Monthly · 1st day 07:00 GMT", ["SET_VARIABLE", "ON_CLICK"], []],
           [
             "2907:83297",
             "Action / Cancel",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "2907:83083",
-              "2907:83177"
-            ]
+            ["CONDITIONAL", "NODE", "ON_CLICK"],
+            ["2907:83083", "2907:83177"]
           ],
           [
             "2907:83302",
             "Action / Apply frequency",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "2907:83083",
-              "2907:83177"
-            ]
+            ["CONDITIONAL", "NODE", "ON_CLICK"],
+            ["2907:83083", "2907:83177"]
           ]
         ]
       },
       {
         "id": "3512:887655",
         "name": "Reports — Light / Delivery frequency",
-        "size": [
-          680,
-          474
-        ],
+        "size": [680, 474],
         "controls": [
-          [
-            "3512:887658",
-            "Close",
-            [
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            []
-          ],
-          [
-            "3512:887662",
-            "Option / Daily · 08:30 GMT",
-            [
-              "SET_VARIABLE",
-              "ON_CLICK"
-            ],
-            []
-          ],
-          [
-            "3512:887663",
-            "Option / Weekly · Monday 06:00 GMT",
-            [
-              "SET_VARIABLE",
-              "ON_CLICK"
-            ],
-            []
-          ],
-          [
-            "3512:887664",
-            "Option / Monthly · 1st day 07:00 GMT",
-            [
-              "SET_VARIABLE",
-              "ON_CLICK"
-            ],
-            []
-          ],
+          ["3512:887658", "Close", ["CLOSE", "ON_CLICK"], []],
+          ["3512:887662", "Option / Daily · 08:30 GMT", ["SET_VARIABLE", "ON_CLICK"], []],
+          ["3512:887663", "Option / Weekly · Monday 06:00 GMT", ["SET_VARIABLE", "ON_CLICK"], []],
+          ["3512:887664", "Option / Monthly · 1st day 07:00 GMT", ["SET_VARIABLE", "ON_CLICK"], []],
           [
             "3512:887669",
             "Action / Cancel",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:887581",
-              "3512:887619"
-            ]
+            ["CONDITIONAL", "NODE", "ON_CLICK"],
+            ["3512:887581", "3512:887619"]
           ],
           [
             "3512:887671",
             "Action / Apply frequency",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:887581",
-              "3512:887619"
-            ]
+            ["CONDITIONAL", "NODE", "ON_CLICK"],
+            ["3512:887581", "3512:887619"]
           ]
         ]
       },
       {
         "id": "3512:887638",
         "name": "Reports — Dark / Delivery frequency",
-        "size": [
-          680,
-          474
-        ],
+        "size": [680, 474],
         "controls": [
-          [
-            "3512:887641",
-            "Close",
-            [
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            []
-          ],
-          [
-            "3512:887645",
-            "Option / Daily · 08:30 GMT",
-            [
-              "SET_VARIABLE",
-              "ON_CLICK"
-            ],
-            []
-          ],
-          [
-            "3512:887646",
-            "Option / Weekly · Monday 06:00 GMT",
-            [
-              "SET_VARIABLE",
-              "ON_CLICK"
-            ],
-            []
-          ],
-          [
-            "3512:887647",
-            "Option / Monthly · 1st day 07:00 GMT",
-            [
-              "SET_VARIABLE",
-              "ON_CLICK"
-            ],
-            []
-          ],
+          ["3512:887641", "Close", ["CLOSE", "ON_CLICK"], []],
+          ["3512:887645", "Option / Daily · 08:30 GMT", ["SET_VARIABLE", "ON_CLICK"], []],
+          ["3512:887646", "Option / Weekly · Monday 06:00 GMT", ["SET_VARIABLE", "ON_CLICK"], []],
+          ["3512:887647", "Option / Monthly · 1st day 07:00 GMT", ["SET_VARIABLE", "ON_CLICK"], []],
           [
             "3512:887652",
             "Action / Cancel",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:887562",
-              "3512:887600"
-            ]
+            ["CONDITIONAL", "NODE", "ON_CLICK"],
+            ["3512:887562", "3512:887600"]
           ],
           [
             "3512:887654",
             "Action / Apply frequency",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:887562",
-              "3512:887600"
-            ]
+            ["CONDITIONAL", "NODE", "ON_CLICK"],
+            ["3512:887562", "3512:887600"]
           ]
         ]
       },
       {
         "id": "2907:83377",
         "name": "Reports — Light / Review schedule changes",
-        "size": [
-          680,
-          588
-        ],
+        "size": [680, 588],
         "controls": [
-          [
-            "2907:83380",
-            "Close",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            [
-              "2908:4961"
-            ]
-          ],
+          ["2907:83380", "Close", ["CONDITIONAL", "NODE", "CLOSE", "ON_CLICK"], ["2908:4961"]],
           [
             "2907:83404",
             "Action / Edit schedule",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "2907:83130",
-              "2907:83224"
-            ]
+            ["CONDITIONAL", "NODE", "ON_CLICK"],
+            ["2907:83130", "2907:83224"]
           ],
           [
             "2907:83409",
             "Action / Save schedule",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "SET_VARIABLE",
-              "ON_CLICK"
-            ],
-            [
-              "2908:4483",
-              "2908:4537",
-              "2907:83439",
-              "2907:83491"
-            ]
+            ["CONDITIONAL", "NODE", "SET_VARIABLE", "ON_CLICK"],
+            ["2908:4483", "2908:4537", "2907:83439", "2907:83491"]
           ]
         ]
       },
       {
         "id": "2907:83341",
         "name": "Reports — Dark / Review schedule changes",
-        "size": [
-          680,
-          588
-        ],
+        "size": [680, 588],
         "controls": [
-          [
-            "2907:83344",
-            "Close",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            [
-              "2908:4935"
-            ]
-          ],
+          ["2907:83344", "Close", ["CONDITIONAL", "NODE", "CLOSE", "ON_CLICK"], ["2908:4935"]],
           [
             "2907:83368",
             "Action / Edit schedule",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "2907:83083",
-              "2907:83177"
-            ]
+            ["CONDITIONAL", "NODE", "ON_CLICK"],
+            ["2907:83083", "2907:83177"]
           ],
           [
             "2907:83373",
             "Action / Save schedule",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "SET_VARIABLE",
-              "ON_CLICK"
-            ],
-            [
-              "2908:4455",
-              "2908:4511",
-              "2907:83413",
-              "2907:83465"
-            ]
+            ["CONDITIONAL", "NODE", "SET_VARIABLE", "ON_CLICK"],
+            ["2908:4455", "2908:4511", "2907:83413", "2907:83465"]
           ]
         ]
       },
       {
         "id": "3512:887689",
         "name": "Reports — Light / Review schedule changes",
-        "size": [
-          680,
-          588
-        ],
+        "size": [680, 588],
         "controls": [
-          [
-            "3512:887692",
-            "Close",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:888078"
-            ]
-          ],
+          ["3512:887692", "Close", ["CONDITIONAL", "NODE", "CLOSE", "ON_CLICK"], ["3512:888078"]],
           [
             "3512:887703",
             "Action / Edit schedule",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:887581",
-              "3512:887619"
-            ]
+            ["CONDITIONAL", "NODE", "ON_CLICK"],
+            ["3512:887581", "3512:887619"]
           ],
           [
             "3512:887705",
             "Action / Save schedule",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "SET_VARIABLE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:887794",
-              "3512:887826",
-              "3512:887724",
-              "3512:887760"
-            ]
+            ["CONDITIONAL", "NODE", "SET_VARIABLE", "ON_CLICK"],
+            ["3512:887794", "3512:887826", "3512:887724", "3512:887760"]
           ]
         ]
       },
       {
         "id": "3512:887672",
         "name": "Reports — Dark / Review schedule changes",
-        "size": [
-          680,
-          588
-        ],
+        "size": [680, 588],
         "controls": [
-          [
-            "3512:887675",
-            "Close",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:888062"
-            ]
-          ],
+          ["3512:887675", "Close", ["CONDITIONAL", "NODE", "CLOSE", "ON_CLICK"], ["3512:888062"]],
           [
             "3512:887686",
             "Action / Edit schedule",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:887562",
-              "3512:887600"
-            ]
+            ["CONDITIONAL", "NODE", "ON_CLICK"],
+            ["3512:887562", "3512:887600"]
           ],
           [
             "3512:887688",
             "Action / Save schedule",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "SET_VARIABLE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:887778",
-              "3512:887810",
-              "3512:887706",
-              "3512:887742"
-            ]
+            ["CONDITIONAL", "NODE", "SET_VARIABLE", "ON_CLICK"],
+            ["3512:887778", "3512:887810", "3512:887706", "3512:887742"]
           ]
         ]
       },
       {
         "id": "2908:4483",
         "name": "Reports — Light / Complete the schedule details",
-        "size": [
-          680,
-          370
-        ],
+        "size": [680, 370],
         "controls": [
-          [
-            "2908:4486",
-            "Close",
-            [
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            []
-          ],
-          [
-            "2908:4501",
-            "Action / Cancel",
-            [
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            []
-          ],
+          ["2908:4486", "Close", ["CLOSE", "ON_CLICK"], []],
+          ["2908:4501", "Action / Cancel", ["CLOSE", "ON_CLICK"], []],
           [
             "2908:4506",
             "Action / Edit schedule",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "2907:83130",
-              "2907:83224"
-            ]
+            ["CONDITIONAL", "NODE", "ON_CLICK"],
+            ["2907:83130", "2907:83224"]
           ]
         ]
       },
       {
         "id": "2908:4455",
         "name": "Reports — Dark / Complete the schedule details",
-        "size": [
-          680,
-          370
-        ],
+        "size": [680, 370],
         "controls": [
-          [
-            "2908:4458",
-            "Close",
-            [
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            []
-          ],
-          [
-            "2908:4473",
-            "Action / Cancel",
-            [
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            []
-          ],
+          ["2908:4458", "Close", ["CLOSE", "ON_CLICK"], []],
+          ["2908:4473", "Action / Cancel", ["CLOSE", "ON_CLICK"], []],
           [
             "2908:4478",
             "Action / Edit schedule",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "2907:83083",
-              "2907:83177"
-            ]
+            ["CONDITIONAL", "NODE", "ON_CLICK"],
+            ["2907:83083", "2907:83177"]
           ]
         ]
       },
       {
         "id": "3512:887794",
         "name": "Reports — Light / Complete the schedule details",
-        "size": [
-          680,
-          370
-        ],
+        "size": [680, 370],
         "controls": [
-          [
-            "3512:887797",
-            "Close",
-            [
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            []
-          ],
-          [
-            "3512:887807",
-            "Action / Cancel",
-            [
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            []
-          ],
+          ["3512:887797", "Close", ["CLOSE", "ON_CLICK"], []],
+          ["3512:887807", "Action / Cancel", ["CLOSE", "ON_CLICK"], []],
           [
             "3512:887809",
             "Action / Edit schedule",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:887581",
-              "3512:887619"
-            ]
+            ["CONDITIONAL", "NODE", "ON_CLICK"],
+            ["3512:887581", "3512:887619"]
           ]
         ]
       },
       {
         "id": "3512:887778",
         "name": "Reports — Dark / Complete the schedule details",
-        "size": [
-          680,
-          370
-        ],
+        "size": [680, 370],
         "controls": [
-          [
-            "3512:887781",
-            "Close",
-            [
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            []
-          ],
-          [
-            "3512:887791",
-            "Action / Cancel",
-            [
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            []
-          ],
+          ["3512:887781", "Close", ["CLOSE", "ON_CLICK"], []],
+          ["3512:887791", "Action / Cancel", ["CLOSE", "ON_CLICK"], []],
           [
             "3512:887793",
             "Action / Edit schedule",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:887562",
-              "3512:887600"
-            ]
+            ["CONDITIONAL", "NODE", "ON_CLICK"],
+            ["3512:887562", "3512:887600"]
           ]
         ]
       },
       {
         "id": "2908:4537",
         "name": "Reports — Light / Schedule could not be saved",
-        "size": [
-          680,
-          370
-        ],
+        "size": [680, 370],
         "controls": [
-          [
-            "2908:4540",
-            "Close",
-            [
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            []
-          ],
+          ["2908:4540", "Close", ["CLOSE", "ON_CLICK"], []],
           [
             "2908:4554",
             "Action / Keep editing",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "2907:83130",
-              "2907:83224"
-            ]
+            ["CONDITIONAL", "NODE", "ON_CLICK"],
+            ["2907:83130", "2907:83224"]
           ],
-          [
-            "2908:4559",
-            "Action / Try saving again",
-            [
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "2907:83377"
-            ]
-          ]
+          ["2908:4559", "Action / Try saving again", ["NODE", "ON_CLICK"], ["2907:83377"]]
         ]
       },
       {
         "id": "2908:4511",
         "name": "Reports — Dark / Schedule could not be saved",
-        "size": [
-          680,
-          370
-        ],
+        "size": [680, 370],
         "controls": [
-          [
-            "2908:4514",
-            "Close",
-            [
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            []
-          ],
+          ["2908:4514", "Close", ["CLOSE", "ON_CLICK"], []],
           [
             "2908:4528",
             "Action / Keep editing",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "2907:83083",
-              "2907:83177"
-            ]
+            ["CONDITIONAL", "NODE", "ON_CLICK"],
+            ["2907:83083", "2907:83177"]
           ],
-          [
-            "2908:4533",
-            "Action / Try saving again",
-            [
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "2907:83341"
-            ]
-          ]
+          ["2908:4533", "Action / Try saving again", ["NODE", "ON_CLICK"], ["2907:83341"]]
         ]
       },
       {
         "id": "3512:887826",
         "name": "Reports — Light / Schedule could not be saved",
-        "size": [
-          680,
-          370
-        ],
+        "size": [680, 370],
         "controls": [
-          [
-            "3512:887829",
-            "Close",
-            [
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            []
-          ],
+          ["3512:887829", "Close", ["CLOSE", "ON_CLICK"], []],
           [
             "3512:887839",
             "Action / Keep editing",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:887581",
-              "3512:887619"
-            ]
+            ["CONDITIONAL", "NODE", "ON_CLICK"],
+            ["3512:887581", "3512:887619"]
           ],
-          [
-            "3512:887841",
-            "Action / Try saving again",
-            [
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:887689"
-            ]
-          ]
+          ["3512:887841", "Action / Try saving again", ["NODE", "ON_CLICK"], ["3512:887689"]]
         ]
       },
       {
         "id": "3512:887810",
         "name": "Reports — Dark / Schedule could not be saved",
-        "size": [
-          680,
-          370
-        ],
+        "size": [680, 370],
         "controls": [
-          [
-            "3512:887813",
-            "Close",
-            [
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            []
-          ],
+          ["3512:887813", "Close", ["CLOSE", "ON_CLICK"], []],
           [
             "3512:887823",
             "Action / Keep editing",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:887562",
-              "3512:887600"
-            ]
+            ["CONDITIONAL", "NODE", "ON_CLICK"],
+            ["3512:887562", "3512:887600"]
           ],
-          [
-            "3512:887825",
-            "Action / Try saving again",
-            [
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:887672"
-            ]
-          ]
+          ["3512:887825", "Action / Try saving again", ["NODE", "ON_CLICK"], ["3512:887672"]]
         ]
       },
       {
         "id": "2907:83439",
         "name": "Reports — Light / Schedule created",
-        "size": [
-          680,
-          554
-        ],
+        "size": [680, 554],
         "controls": [
           [
             "2907:83442",
             "Close",
-            [
-              "SET_VARIABLE",
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
+            ["SET_VARIABLE", "CONDITIONAL", "NODE", "ON_CLICK"],
             [
               "2905:3591",
               "1135:508",
@@ -1227,12 +450,7 @@
           [
             "2907:83456",
             "Action / Close",
-            [
-              "SET_VARIABLE",
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
+            ["SET_VARIABLE", "CONDITIONAL", "NODE", "ON_CLICK"],
             [
               "2905:3591",
               "1135:508",
@@ -1248,12 +466,7 @@
           [
             "2907:83461",
             "Action / View new schedule",
-            [
-              "SET_VARIABLE",
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
+            ["SET_VARIABLE", "CONDITIONAL", "NODE", "ON_CLICK"],
             [
               "2905:3591",
               "1135:508",
@@ -1271,20 +484,12 @@
       {
         "id": "2907:83413",
         "name": "Reports — Dark / Schedule created",
-        "size": [
-          680,
-          554
-        ],
+        "size": [680, 554],
         "controls": [
           [
             "2907:83416",
             "Close",
-            [
-              "SET_VARIABLE",
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
+            ["SET_VARIABLE", "CONDITIONAL", "NODE", "ON_CLICK"],
             [
               "2905:2321",
               "1135:82",
@@ -1300,12 +505,7 @@
           [
             "2907:83430",
             "Action / Close",
-            [
-              "SET_VARIABLE",
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
+            ["SET_VARIABLE", "CONDITIONAL", "NODE", "ON_CLICK"],
             [
               "2905:2321",
               "1135:82",
@@ -1321,12 +521,7 @@
           [
             "2907:83435",
             "Action / View new schedule",
-            [
-              "SET_VARIABLE",
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
+            ["SET_VARIABLE", "CONDITIONAL", "NODE", "ON_CLICK"],
             [
               "2905:2321",
               "1135:82",
@@ -1344,20 +539,12 @@
       {
         "id": "3512:887724",
         "name": "Reports — Light / Schedule created",
-        "size": [
-          680,
-          554
-        ],
+        "size": [680, 554],
         "controls": [
           [
             "3512:887727",
             "Close",
-            [
-              "SET_VARIABLE",
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
+            ["SET_VARIABLE", "CONDITIONAL", "NODE", "ON_CLICK"],
             [
               "3512:834730",
               "3512:815563",
@@ -1373,12 +560,7 @@
           [
             "3512:887739",
             "Action / Close",
-            [
-              "SET_VARIABLE",
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
+            ["SET_VARIABLE", "CONDITIONAL", "NODE", "ON_CLICK"],
             [
               "3512:834730",
               "3512:815563",
@@ -1394,12 +576,7 @@
           [
             "3512:887741",
             "Action / View new schedule",
-            [
-              "SET_VARIABLE",
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
+            ["SET_VARIABLE", "CONDITIONAL", "NODE", "ON_CLICK"],
             [
               "3512:834730",
               "3512:815563",
@@ -1417,20 +594,12 @@
       {
         "id": "3512:887706",
         "name": "Reports — Dark / Schedule created",
-        "size": [
-          680,
-          554
-        ],
+        "size": [680, 554],
         "controls": [
           [
             "3512:887709",
             "Close",
-            [
-              "SET_VARIABLE",
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
+            ["SET_VARIABLE", "CONDITIONAL", "NODE", "ON_CLICK"],
             [
               "3512:834205",
               "3512:815038",
@@ -1446,12 +615,7 @@
           [
             "3512:887721",
             "Action / Close",
-            [
-              "SET_VARIABLE",
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
+            ["SET_VARIABLE", "CONDITIONAL", "NODE", "ON_CLICK"],
             [
               "3512:834205",
               "3512:815038",
@@ -1467,12 +631,7 @@
           [
             "3512:887723",
             "Action / View new schedule",
-            [
-              "SET_VARIABLE",
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
+            ["SET_VARIABLE", "CONDITIONAL", "NODE", "ON_CLICK"],
             [
               "3512:834205",
               "3512:815038",
@@ -1490,628 +649,208 @@
       {
         "id": "2908:4961",
         "name": "Reports — Light / Discard schedule changes?",
-        "size": [
-          680,
-          370
-        ],
+        "size": [680, 370],
         "controls": [
-          [
-            "2908:4964",
-            "Close",
-            [
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            []
-          ],
+          ["2908:4964", "Close", ["CLOSE", "ON_CLICK"], []],
           [
             "2908:4978",
             "Action / Keep editing",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "2907:83130",
-              "2907:83224"
-            ]
+            ["CONDITIONAL", "NODE", "ON_CLICK"],
+            ["2907:83130", "2907:83224"]
           ],
-          [
-            "2908:4983",
-            "Action / Discard changes",
-            [
-              "SET_VARIABLE",
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            []
-          ]
+          ["2908:4983", "Action / Discard changes", ["SET_VARIABLE", "CLOSE", "ON_CLICK"], []]
         ]
       },
       {
         "id": "2908:4935",
         "name": "Reports — Dark / Discard schedule changes?",
-        "size": [
-          680,
-          370
-        ],
+        "size": [680, 370],
         "controls": [
-          [
-            "2908:4938",
-            "Close",
-            [
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            []
-          ],
+          ["2908:4938", "Close", ["CLOSE", "ON_CLICK"], []],
           [
             "2908:4952",
             "Action / Keep editing",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "2907:83083",
-              "2907:83177"
-            ]
+            ["CONDITIONAL", "NODE", "ON_CLICK"],
+            ["2907:83083", "2907:83177"]
           ],
-          [
-            "2908:4957",
-            "Action / Discard changes",
-            [
-              "SET_VARIABLE",
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            []
-          ]
+          ["2908:4957", "Action / Discard changes", ["SET_VARIABLE", "CLOSE", "ON_CLICK"], []]
         ]
       },
       {
         "id": "3512:888078",
         "name": "Reports — Light / Discard schedule changes?",
-        "size": [
-          680,
-          370
-        ],
+        "size": [680, 370],
         "controls": [
-          [
-            "3512:888081",
-            "Close",
-            [
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            []
-          ],
+          ["3512:888081", "Close", ["CLOSE", "ON_CLICK"], []],
           [
             "3512:888091",
             "Action / Keep editing",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:887581",
-              "3512:887619"
-            ]
+            ["CONDITIONAL", "NODE", "ON_CLICK"],
+            ["3512:887581", "3512:887619"]
           ],
-          [
-            "3512:888093",
-            "Action / Discard changes",
-            [
-              "SET_VARIABLE",
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            []
-          ]
+          ["3512:888093", "Action / Discard changes", ["SET_VARIABLE", "CLOSE", "ON_CLICK"], []]
         ]
       },
       {
         "id": "3512:888062",
         "name": "Reports — Dark / Discard schedule changes?",
-        "size": [
-          680,
-          370
-        ],
+        "size": [680, 370],
         "controls": [
-          [
-            "3512:888065",
-            "Close",
-            [
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            []
-          ],
+          ["3512:888065", "Close", ["CLOSE", "ON_CLICK"], []],
           [
             "3512:888075",
             "Action / Keep editing",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:887562",
-              "3512:887600"
-            ]
+            ["CONDITIONAL", "NODE", "ON_CLICK"],
+            ["3512:887562", "3512:887600"]
           ],
-          [
-            "3512:888077",
-            "Action / Discard changes",
-            [
-              "SET_VARIABLE",
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            []
-          ]
+          ["3512:888077", "Action / Discard changes", ["SET_VARIABLE", "CLOSE", "ON_CLICK"], []]
         ]
       },
       {
         "id": "2908:5031",
         "name": "Reports — Light / Manage recipients",
-        "size": [
-          680,
-          460
-        ],
+        "size": [680, 460],
         "controls": [
-          [
-            "2908:5034",
-            "Close",
-            [
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            []
-          ],
-          [
-            "2921:9870",
-            "Action / Add recipient",
-            [
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "2908:5106"
-            ]
-          ],
-          [
-            "2921:9874",
-            "Action / Remove recipient",
-            [
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "2908:5163"
-            ]
-          ],
+          ["2908:5034", "Close", ["CLOSE", "ON_CLICK"], []],
+          ["2921:9870", "Action / Add recipient", ["NODE", "ON_CLICK"], ["2908:5106"]],
+          ["2921:9874", "Action / Remove recipient", ["NODE", "ON_CLICK"], ["2908:5163"]],
           [
             "2908:5066",
             "Action / Cancel",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            [
-              "2907:83130",
-              "2907:83224"
-            ]
+            ["CONDITIONAL", "NODE", "CLOSE", "ON_CLICK"],
+            ["2907:83130", "2907:83224"]
           ],
           [
             "2908:5071",
             "Action / Save recipients",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "SET_VARIABLE",
-              "ON_CLICK"
-            ],
-            [
-              "2908:4483",
-              "2907:83130",
-              "2907:83224",
-              "2908:5267"
-            ]
+            ["CONDITIONAL", "NODE", "SET_VARIABLE", "ON_CLICK"],
+            ["2908:4483", "2907:83130", "2907:83224", "2908:5267"]
           ]
         ]
       },
       {
         "id": "2908:4987",
         "name": "Reports — Dark / Manage recipients",
-        "size": [
-          680,
-          460
-        ],
+        "size": [680, 460],
         "controls": [
-          [
-            "2908:4990",
-            "Close",
-            [
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            []
-          ],
-          [
-            "2921:9849",
-            "Action / Add recipient",
-            [
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "2908:5075"
-            ]
-          ],
-          [
-            "2921:9853",
-            "Action / Remove recipient",
-            [
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "2908:5137"
-            ]
-          ],
+          ["2908:4990", "Close", ["CLOSE", "ON_CLICK"], []],
+          ["2921:9849", "Action / Add recipient", ["NODE", "ON_CLICK"], ["2908:5075"]],
+          ["2921:9853", "Action / Remove recipient", ["NODE", "ON_CLICK"], ["2908:5137"]],
           [
             "2908:5022",
             "Action / Cancel",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            [
-              "2907:83083",
-              "2907:83177"
-            ]
+            ["CONDITIONAL", "NODE", "CLOSE", "ON_CLICK"],
+            ["2907:83083", "2907:83177"]
           ],
           [
             "2908:5027",
             "Action / Save recipients",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "SET_VARIABLE",
-              "ON_CLICK"
-            ],
-            [
-              "2908:4455",
-              "2907:83083",
-              "2907:83177",
-              "2908:5241"
-            ]
+            ["CONDITIONAL", "NODE", "SET_VARIABLE", "ON_CLICK"],
+            ["2908:4455", "2907:83083", "2907:83177", "2908:5241"]
           ]
         ]
       },
       {
         "id": "3512:888111",
         "name": "Reports — Light / Manage recipients",
-        "size": [
-          680,
-          460
-        ],
+        "size": [680, 460],
         "controls": [
-          [
-            "3512:888114",
-            "Close",
-            [
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            []
-          ],
-          [
-            "3512:888118",
-            "Action / Add recipient",
-            [
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:888143"
-            ]
-          ],
-          [
-            "3512:888119",
-            "Action / Remove recipient",
-            [
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:888173"
-            ]
-          ],
+          ["3512:888114", "Close", ["CLOSE", "ON_CLICK"], []],
+          ["3512:888118", "Action / Add recipient", ["NODE", "ON_CLICK"], ["3512:888143"]],
+          ["3512:888119", "Action / Remove recipient", ["NODE", "ON_CLICK"], ["3512:888173"]],
           [
             "3512:888125",
             "Action / Cancel",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:887581",
-              "3512:887619"
-            ]
+            ["CONDITIONAL", "NODE", "CLOSE", "ON_CLICK"],
+            ["3512:887581", "3512:887619"]
           ],
           [
             "3512:888127",
             "Action / Save recipients",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "SET_VARIABLE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:887794",
-              "3512:887581",
-              "3512:887619",
-              "3512:888236"
-            ]
+            ["CONDITIONAL", "NODE", "SET_VARIABLE", "ON_CLICK"],
+            ["3512:887794", "3512:887581", "3512:887619", "3512:888236"]
           ]
         ]
       },
       {
         "id": "3512:888094",
         "name": "Reports — Dark / Manage recipients",
-        "size": [
-          680,
-          460
-        ],
+        "size": [680, 460],
         "controls": [
-          [
-            "3512:888097",
-            "Close",
-            [
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            []
-          ],
-          [
-            "3512:888101",
-            "Action / Add recipient",
-            [
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:888128"
-            ]
-          ],
-          [
-            "3512:888102",
-            "Action / Remove recipient",
-            [
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:888158"
-            ]
-          ],
+          ["3512:888097", "Close", ["CLOSE", "ON_CLICK"], []],
+          ["3512:888101", "Action / Add recipient", ["NODE", "ON_CLICK"], ["3512:888128"]],
+          ["3512:888102", "Action / Remove recipient", ["NODE", "ON_CLICK"], ["3512:888158"]],
           [
             "3512:888108",
             "Action / Cancel",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:887562",
-              "3512:887600"
-            ]
+            ["CONDITIONAL", "NODE", "CLOSE", "ON_CLICK"],
+            ["3512:887562", "3512:887600"]
           ],
           [
             "3512:888110",
             "Action / Save recipients",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "SET_VARIABLE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:887778",
-              "3512:887562",
-              "3512:887600",
-              "3512:888220"
-            ]
+            ["CONDITIONAL", "NODE", "SET_VARIABLE", "ON_CLICK"],
+            ["3512:887778", "3512:887562", "3512:887600", "3512:888220"]
           ]
         ]
       },
       {
         "id": "2908:5106",
         "name": "Reports — Light / Add report recipient",
-        "size": [
-          680,
-          436
-        ],
+        "size": [680, 436],
         "controls": [
-          [
-            "2908:5109",
-            "Close",
-            [
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            []
-          ],
-          [
-            "2908:5128",
-            "Action / Cancel",
-            [
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "2908:5031"
-            ]
-          ],
+          ["2908:5109", "Close", ["CLOSE", "ON_CLICK"], []],
+          ["2908:5128", "Action / Cancel", ["NODE", "ON_CLICK"], ["2908:5031"]],
           [
             "2908:5133",
             "Action / Add recipient",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "SET_VARIABLE",
-              "ON_CLICK"
-            ],
-            [
-              "2908:5215",
-              "2908:5031"
-            ]
+            ["CONDITIONAL", "NODE", "SET_VARIABLE", "ON_CLICK"],
+            ["2908:5215", "2908:5031"]
           ]
         ]
       },
       {
         "id": "2908:5075",
         "name": "Reports — Dark / Add report recipient",
-        "size": [
-          680,
-          436
-        ],
+        "size": [680, 436],
         "controls": [
-          [
-            "2908:5078",
-            "Close",
-            [
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            []
-          ],
-          [
-            "2908:5097",
-            "Action / Cancel",
-            [
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "2908:4987"
-            ]
-          ],
+          ["2908:5078", "Close", ["CLOSE", "ON_CLICK"], []],
+          ["2908:5097", "Action / Cancel", ["NODE", "ON_CLICK"], ["2908:4987"]],
           [
             "2908:5102",
             "Action / Add recipient",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "SET_VARIABLE",
-              "ON_CLICK"
-            ],
-            [
-              "2908:5189",
-              "2908:4987"
-            ]
+            ["CONDITIONAL", "NODE", "SET_VARIABLE", "ON_CLICK"],
+            ["2908:5189", "2908:4987"]
           ]
         ]
       },
       {
         "id": "3512:888143",
         "name": "Reports — Light / Add report recipient",
-        "size": [
-          680,
-          436
-        ],
+        "size": [680, 436],
         "controls": [
-          [
-            "3512:888146",
-            "Close",
-            [
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            []
-          ],
-          [
-            "3512:888155",
-            "Action / Cancel",
-            [
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:888111"
-            ]
-          ],
+          ["3512:888146", "Close", ["CLOSE", "ON_CLICK"], []],
+          ["3512:888155", "Action / Cancel", ["NODE", "ON_CLICK"], ["3512:888111"]],
           [
             "3512:888157",
             "Action / Add recipient",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "SET_VARIABLE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:888204",
-              "3512:888111"
-            ]
+            ["CONDITIONAL", "NODE", "SET_VARIABLE", "ON_CLICK"],
+            ["3512:888204", "3512:888111"]
           ]
         ]
       },
       {
         "id": "3512:888128",
         "name": "Reports — Dark / Add report recipient",
-        "size": [
-          680,
-          436
-        ],
+        "size": [680, 436],
         "controls": [
-          [
-            "3512:888131",
-            "Close",
-            [
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            []
-          ],
-          [
-            "3512:888140",
-            "Action / Cancel",
-            [
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:888094"
-            ]
-          ],
+          ["3512:888131", "Close", ["CLOSE", "ON_CLICK"], []],
+          ["3512:888140", "Action / Cancel", ["NODE", "ON_CLICK"], ["3512:888094"]],
           [
             "3512:888142",
             "Action / Add recipient",
-            [
-              "CONDITIONAL",
-              "NODE",
-              "SET_VARIABLE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:888188",
-              "3512:888094"
-            ]
+            ["CONDITIONAL", "NODE", "SET_VARIABLE", "ON_CLICK"],
+            ["3512:888188", "3512:888094"]
           ]
         ]
       }
@@ -2141,26 +880,14 @@
   "signedBrowserLogSha256": "0316f418fe5c38af321454f77e58c1cc820cec52610fef9e60aca20117ca3f4f",
   "supersededSharedRegisterLogSha256": "b2cd98d28f0a726e5ca9e0bdc7420499b16222082816a260f06ca39e517af5c3",
   "verifiedViewportSizes": [
-    [
-      1440,
-      1024
-    ],
-    [
-      834,
-      1194
-    ],
-    [
-      390,
-      844
-    ]
+    [1440, 1024],
+    [834, 1194],
+    [390, 844]
   ],
   "caseScopes": [
     {
       "subject": "register",
-      "pair": [
-        "1135:508",
-        "1135:82"
-      ],
+      "pair": ["1135:508", "1135:82"],
       "label": "Scheduled report register",
       "id": "OPS-REPORT-SCHED-UI-01",
       "scope": "Open Scheduled reports from Reports, retry an unavailable register, create a schedule and distinguish an empty register from an unmatched search.",
@@ -2168,10 +895,7 @@
     },
     {
       "subject": "create",
-      "pair": [
-        "2907:83130",
-        "2907:83083"
-      ],
+      "pair": ["2907:83130", "2907:83083"],
       "label": "Create report schedule",
       "id": "OPS-REPORT-SCHED-UI-01",
       "scope": "Draft a named network-performance schedule with editable Accra time and one authorised staff recipient.",
@@ -2179,10 +903,7 @@
     },
     {
       "subject": "discard",
-      "pair": [
-        "2908:4961",
-        "2908:4935"
-      ],
+      "pair": ["2908:4961", "2908:4935"],
       "label": "Keep editing a draft",
       "id": "OPS-REPORT-SCHED-UI-02",
       "scope": "Cancel changes, choose Keep editing and recover the entered name.",
@@ -2190,10 +911,7 @@
     },
     {
       "subject": "invalid",
-      "pair": [
-        "2908:4483",
-        "2908:4455"
-      ],
+      "pair": ["2908:4483", "2908:4455"],
       "label": "Complete the schedule details",
       "id": "OPS-REPORT-SCHED-UI-02",
       "scope": "Attempt review with no recipient, read the reason and return to the editor with the name retained.",
@@ -2201,10 +919,7 @@
     },
     {
       "subject": "frequency",
-      "pair": [
-        "2907:83306",
-        "2907:83271"
-      ],
+      "pair": ["2907:83306", "2907:83271"],
       "label": "Delivery frequency",
       "id": "OPS-REPORT-SCHED-UI-03",
       "scope": "Choose Daily, apply the selection and verify the draft time changes to 08:30 in Accra.",
@@ -2212,10 +927,7 @@
     },
     {
       "subject": "manageRecipients",
-      "pair": [
-        "2908:5031",
-        "2908:4987"
-      ],
+      "pair": ["2908:5031", "2908:4987"],
       "label": "Manage recipients",
       "id": "OPS-REPORT-SCHED-UI-04",
       "scope": "Add an authorised recipient, start removal, cancel it and save the retained selection.",
@@ -2223,10 +935,7 @@
     },
     {
       "subject": "addRecipient",
-      "pair": [
-        "2908:5106",
-        "2908:5075"
-      ],
+      "pair": ["2908:5106", "2908:5075"],
       "label": "Add report recipient",
       "id": "OPS-REPORT-SCHED-UI-04",
       "scope": "Observe no match, search for an eligible staff member and add that exact person to the draft.",
@@ -2234,10 +943,7 @@
     },
     {
       "subject": "review",
-      "pair": [
-        "2907:83377",
-        "2907:83341"
-      ],
+      "pair": ["2907:83377", "2907:83341"],
       "label": "Review schedule changes",
       "id": "OPS-REPORT-SCHED-UI-05",
       "scope": "Review the selected daily CSV configuration, save and recover the selected persisted schedule.",
@@ -2245,10 +951,7 @@
     },
     {
       "subject": "failed",
-      "pair": [
-        "2908:4537",
-        "2908:4511"
-      ],
+      "pair": ["2908:4537", "2908:4511"],
       "label": "Schedule could not be saved",
       "id": "OPS-REPORT-SCHED-UI-05",
       "scope": "Recover after the database accepted the save but the browser lost the receipt. The retry uses the same key and retains one schedule.",
@@ -2256,10 +959,7 @@
     },
     {
       "subject": "receipt",
-      "pair": [
-        "2907:83439",
-        "2907:83413"
-      ],
+      "pair": ["2907:83439", "2907:83413"],
       "label": "Schedule created",
       "id": "OPS-REPORT-SCHED-UI-06",
       "scope": "Open the exact returned schedule from its receipt and retain the selected recipient and zero prior runs through reload.",
@@ -2267,10 +967,7 @@
     },
     {
       "subject": "selected",
-      "pair": [
-        "2915:11705",
-        "2915:10442"
-      ],
+      "pair": ["2915:11705", "2915:10442"],
       "label": "New schedule detail",
       "id": "OPS-REPORT-SCHED-UI-06",
       "scope": "Follow the receipt to the saved schedule ID and reload its recipient and run history.",
@@ -2370,14 +1067,8 @@
       "theme": "light",
       "stage": "create",
       "reference": "2907:83130",
-      "designSize": [
-        680,
-        740
-      ],
-      "measuredSize": [
-        680,
-        740
-      ],
+      "designSize": [680, 740],
+      "measuredSize": [680, 740],
       "surface": "rgb(245, 235, 219)",
       "fields": [
         {
@@ -2414,11 +1105,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": true,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/1440-light-create.png",
       "sha256": "944ddf428aecd415f8b3557889b890419ebe56f4eaec30f999690bee7569dc3b"
@@ -2428,14 +1115,8 @@
       "theme": "light",
       "stage": "discard",
       "reference": "2908:4961",
-      "designSize": [
-        680,
-        370
-      ],
-      "measuredSize": [
-        680,
-        370
-      ],
+      "designSize": [680, 370],
+      "measuredSize": [680, 370],
       "surface": "rgb(245, 235, 219)",
       "fields": [
         {
@@ -2460,11 +1141,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": true,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/1440-light-discard.png",
       "sha256": "68ee72fea812240c2408ae5c7b7b78843a804e95fac600681c5cb861f4b0881f"
@@ -2474,14 +1151,8 @@
       "theme": "light",
       "stage": "invalid",
       "reference": "2908:4483",
-      "designSize": [
-        680,
-        370
-      ],
-      "measuredSize": [
-        680,
-        370
-      ],
+      "designSize": [680, 370],
+      "measuredSize": [680, 370],
       "surface": "rgb(245, 235, 219)",
       "fields": [
         {
@@ -2506,11 +1177,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": true,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/1440-light-invalid.png",
       "sha256": "38652445e43a9e4e21f1ee04d2550f15ccd9d9986ede35a35f376ef65b9792ff"
@@ -2520,14 +1187,8 @@
       "theme": "light",
       "stage": "frequency",
       "reference": "2907:83306",
-      "designSize": [
-        680,
-        474
-      ],
-      "measuredSize": [
-        680,
-        474
-      ],
+      "designSize": [680, 474],
+      "measuredSize": [680, 474],
       "surface": "rgb(245, 235, 219)",
       "fields": [
         {
@@ -2552,11 +1213,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": true,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/1440-light-frequency.png",
       "sha256": "26fb31babfeb97d1e1f093e88fe6f29378eb97a9d1ebf64674015099f6d2934d"
@@ -2566,14 +1223,8 @@
       "theme": "light",
       "stage": "manageRecipients",
       "reference": "2908:5031",
-      "designSize": [
-        680,
-        460
-      ],
-      "measuredSize": [
-        680,
-        460
-      ],
+      "designSize": [680, 460],
+      "measuredSize": [680, 460],
       "surface": "rgb(245, 235, 219)",
       "fields": [
         {
@@ -2598,11 +1249,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": true,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/1440-light-manageRecipients.png",
       "sha256": "42310985e0fc7fe6cf618a8902bae59f1d902049f285407db8fe1a3ccdbad960"
@@ -2612,14 +1259,8 @@
       "theme": "light",
       "stage": "addRecipient",
       "reference": "2908:5106",
-      "designSize": [
-        680,
-        436
-      ],
-      "measuredSize": [
-        680,
-        436
-      ],
+      "designSize": [680, 436],
+      "measuredSize": [680, 436],
       "surface": "rgb(245, 235, 219)",
       "fields": [
         {
@@ -2648,11 +1289,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": true,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/1440-light-addRecipient.png",
       "sha256": "f9e1a2b635a9f00418603f509a62268e246ec18f1020190b85093ccedc4d2308"
@@ -2662,14 +1299,8 @@
       "theme": "light",
       "stage": "review",
       "reference": "2907:83377",
-      "designSize": [
-        680,
-        588
-      ],
-      "measuredSize": [
-        680,
-        588
-      ],
+      "designSize": [680, 588],
+      "measuredSize": [680, 588],
       "surface": "rgb(245, 235, 219)",
       "fields": [
         {
@@ -2702,11 +1333,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": true,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/1440-light-review.png",
       "sha256": "f861127f552b64094c1459e479d0621ee3da04910b8002fdaa91708fd6531914"
@@ -2716,14 +1343,8 @@
       "theme": "light",
       "stage": "failed",
       "reference": "2908:4537",
-      "designSize": [
-        680,
-        370
-      ],
-      "measuredSize": [
-        680,
-        370
-      ],
+      "designSize": [680, 370],
+      "measuredSize": [680, 370],
       "surface": "rgb(245, 235, 219)",
       "fields": [
         {
@@ -2748,11 +1369,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": true,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/1440-light-failed.png",
       "sha256": "04f0569ecbfb0f8e388d6ecec52c87170e43c895985fc890240eeca4513c9215"
@@ -2762,14 +1379,8 @@
       "theme": "light",
       "stage": "receipt",
       "reference": "2907:83439",
-      "designSize": [
-        680,
-        554
-      ],
-      "measuredSize": [
-        680,
-        554
-      ],
+      "designSize": [680, 554],
+      "measuredSize": [680, 554],
       "surface": "rgb(245, 235, 219)",
       "fields": [
         {
@@ -2802,11 +1413,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": true,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/1440-light-receipt.png",
       "sha256": "e81c14afd9f53114247fcde37d2a70c67e3821e7042f8ee2cde68bf307937f9f"
@@ -2816,14 +1423,8 @@
       "theme": "dark",
       "stage": "create",
       "reference": "2907:83083",
-      "designSize": [
-        680,
-        740
-      ],
-      "measuredSize": [
-        680,
-        740
-      ],
+      "designSize": [680, 740],
+      "measuredSize": [680, 740],
       "surface": "rgb(31, 26, 38)",
       "fields": [
         {
@@ -2860,11 +1461,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": true,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/1440-dark-create.png",
       "sha256": "302c64587487df929838431a04f40bb67d11fbbaf69f781a3df7b26ebd47bbac"
@@ -2874,14 +1471,8 @@
       "theme": "dark",
       "stage": "discard",
       "reference": "2908:4935",
-      "designSize": [
-        680,
-        370
-      ],
-      "measuredSize": [
-        680,
-        370
-      ],
+      "designSize": [680, 370],
+      "measuredSize": [680, 370],
       "surface": "rgb(31, 26, 38)",
       "fields": [
         {
@@ -2906,11 +1497,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": true,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/1440-dark-discard.png",
       "sha256": "f7d665c905c476cac5f8d4de516dda64698a10e4acaabbad9e3daf315cd9d9d4"
@@ -2920,14 +1507,8 @@
       "theme": "dark",
       "stage": "invalid",
       "reference": "2908:4455",
-      "designSize": [
-        680,
-        370
-      ],
-      "measuredSize": [
-        680,
-        370
-      ],
+      "designSize": [680, 370],
+      "measuredSize": [680, 370],
       "surface": "rgb(31, 26, 38)",
       "fields": [
         {
@@ -2952,11 +1533,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": true,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/1440-dark-invalid.png",
       "sha256": "b85eb10aafa75fbe42d1cb0ebef5e3e80f65fa740b22f6ebfecf8bb980131095"
@@ -2966,14 +1543,8 @@
       "theme": "dark",
       "stage": "frequency",
       "reference": "2907:83271",
-      "designSize": [
-        680,
-        474
-      ],
-      "measuredSize": [
-        680,
-        474
-      ],
+      "designSize": [680, 474],
+      "measuredSize": [680, 474],
       "surface": "rgb(31, 26, 38)",
       "fields": [
         {
@@ -2998,11 +1569,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": true,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/1440-dark-frequency.png",
       "sha256": "8d8f699df53369f42c467b6a4bfc55012eb25bfacb0b77d159ae509184c90709"
@@ -3012,14 +1579,8 @@
       "theme": "dark",
       "stage": "manageRecipients",
       "reference": "2908:4987",
-      "designSize": [
-        680,
-        460
-      ],
-      "measuredSize": [
-        680,
-        460
-      ],
+      "designSize": [680, 460],
+      "measuredSize": [680, 460],
       "surface": "rgb(31, 26, 38)",
       "fields": [
         {
@@ -3044,11 +1605,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": true,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/1440-dark-manageRecipients.png",
       "sha256": "a7cc6013144b6dbf7041b9a9c3ea8817fe3e5b7efd2fe71a6d4e934543275795"
@@ -3058,14 +1615,8 @@
       "theme": "dark",
       "stage": "addRecipient",
       "reference": "2908:5075",
-      "designSize": [
-        680,
-        436
-      ],
-      "measuredSize": [
-        680,
-        436
-      ],
+      "designSize": [680, 436],
+      "measuredSize": [680, 436],
       "surface": "rgb(31, 26, 38)",
       "fields": [
         {
@@ -3094,11 +1645,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": true,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/1440-dark-addRecipient.png",
       "sha256": "3e84b0e5c1a88d15bea9ea3b2a2232a6eab5bbd205268986a615b0080805d5b6"
@@ -3108,14 +1655,8 @@
       "theme": "dark",
       "stage": "review",
       "reference": "2907:83341",
-      "designSize": [
-        680,
-        588
-      ],
-      "measuredSize": [
-        680,
-        588
-      ],
+      "designSize": [680, 588],
+      "measuredSize": [680, 588],
       "surface": "rgb(31, 26, 38)",
       "fields": [
         {
@@ -3148,11 +1689,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": true,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/1440-dark-review.png",
       "sha256": "adfba3eea5dbf4bedec7fe5c6ea1e1f8e1823deab32c4febe69c55ea985ac552"
@@ -3162,14 +1699,8 @@
       "theme": "dark",
       "stage": "failed",
       "reference": "2908:4511",
-      "designSize": [
-        680,
-        370
-      ],
-      "measuredSize": [
-        680,
-        370
-      ],
+      "designSize": [680, 370],
+      "measuredSize": [680, 370],
       "surface": "rgb(31, 26, 38)",
       "fields": [
         {
@@ -3194,11 +1725,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": true,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/1440-dark-failed.png",
       "sha256": "3a5e11d1dec098f531ff1c7aa8d545c0aa7facf49fac15fb1af415a475da3d75"
@@ -3208,14 +1735,8 @@
       "theme": "dark",
       "stage": "receipt",
       "reference": "2907:83413",
-      "designSize": [
-        680,
-        554
-      ],
-      "measuredSize": [
-        680,
-        554
-      ],
+      "designSize": [680, 554],
+      "measuredSize": [680, 554],
       "surface": "rgb(31, 26, 38)",
       "fields": [
         {
@@ -3248,11 +1769,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": true,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/1440-dark-receipt.png",
       "sha256": "cfac3280d7f41e375319266dabc3e2acf91497a154297c35172f0bf821819f19"
@@ -3262,14 +1779,8 @@
       "theme": "light",
       "stage": "create",
       "reference": "2907:83130",
-      "designSize": [
-        680,
-        740
-      ],
-      "measuredSize": [
-        680,
-        740
-      ],
+      "designSize": [680, 740],
+      "measuredSize": [680, 740],
       "surface": "rgb(245, 235, 219)",
       "fields": [
         {
@@ -3306,11 +1817,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": null,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/834-light-create.png",
       "sha256": "d6efb478e2a49c873630ec1d07453f35abc9c9737b80f3de4877762a060eb1a2"
@@ -3320,14 +1827,8 @@
       "theme": "light",
       "stage": "discard",
       "reference": "2908:4961",
-      "designSize": [
-        680,
-        370
-      ],
-      "measuredSize": [
-        680,
-        370
-      ],
+      "designSize": [680, 370],
+      "measuredSize": [680, 370],
       "surface": "rgb(245, 235, 219)",
       "fields": [
         {
@@ -3352,11 +1853,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": null,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/834-light-discard.png",
       "sha256": "bd995201101359d9d8ce3e471f62559fe54a3478f61920752765288c797b2ec7"
@@ -3366,14 +1863,8 @@
       "theme": "light",
       "stage": "invalid",
       "reference": "2908:4483",
-      "designSize": [
-        680,
-        370
-      ],
-      "measuredSize": [
-        680,
-        370
-      ],
+      "designSize": [680, 370],
+      "measuredSize": [680, 370],
       "surface": "rgb(245, 235, 219)",
       "fields": [
         {
@@ -3398,11 +1889,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": null,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/834-light-invalid.png",
       "sha256": "ffa898f09f877fe64472d365cac6c5870045a89a84793e80967eb9530e670e07"
@@ -3412,14 +1899,8 @@
       "theme": "light",
       "stage": "frequency",
       "reference": "2907:83306",
-      "designSize": [
-        680,
-        474
-      ],
-      "measuredSize": [
-        680,
-        474
-      ],
+      "designSize": [680, 474],
+      "measuredSize": [680, 474],
       "surface": "rgb(245, 235, 219)",
       "fields": [
         {
@@ -3444,11 +1925,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": null,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/834-light-frequency.png",
       "sha256": "b3168e72598eb1d5f07cc63b81338b6d0a47acfe46774608aa3da827e59d7ec1"
@@ -3458,14 +1935,8 @@
       "theme": "light",
       "stage": "manageRecipients",
       "reference": "2908:5031",
-      "designSize": [
-        680,
-        460
-      ],
-      "measuredSize": [
-        680,
-        460
-      ],
+      "designSize": [680, 460],
+      "measuredSize": [680, 460],
       "surface": "rgb(245, 235, 219)",
       "fields": [
         {
@@ -3490,11 +1961,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": null,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/834-light-manageRecipients.png",
       "sha256": "14e8a7689c91e461c28f8ef0ad96f687439279102f57dc7d21656c4f771138af"
@@ -3504,14 +1971,8 @@
       "theme": "light",
       "stage": "addRecipient",
       "reference": "2908:5106",
-      "designSize": [
-        680,
-        436
-      ],
-      "measuredSize": [
-        680,
-        436
-      ],
+      "designSize": [680, 436],
+      "measuredSize": [680, 436],
       "surface": "rgb(245, 235, 219)",
       "fields": [
         {
@@ -3540,11 +2001,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": null,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/834-light-addRecipient.png",
       "sha256": "30202040957669b7a5f1a901da329c592da87851e68d0f80976b62fc3710b6e8"
@@ -3554,14 +2011,8 @@
       "theme": "light",
       "stage": "review",
       "reference": "2907:83377",
-      "designSize": [
-        680,
-        588
-      ],
-      "measuredSize": [
-        680,
-        588
-      ],
+      "designSize": [680, 588],
+      "measuredSize": [680, 588],
       "surface": "rgb(245, 235, 219)",
       "fields": [
         {
@@ -3594,11 +2045,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": null,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/834-light-review.png",
       "sha256": "f5cf8f69a0636cf202907bcf6e4bddace16bc2555e7f98360bd4ef25424e225d"
@@ -3608,14 +2055,8 @@
       "theme": "light",
       "stage": "failed",
       "reference": "2908:4537",
-      "designSize": [
-        680,
-        370
-      ],
-      "measuredSize": [
-        680,
-        370
-      ],
+      "designSize": [680, 370],
+      "measuredSize": [680, 370],
       "surface": "rgb(245, 235, 219)",
       "fields": [
         {
@@ -3640,11 +2081,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": null,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/834-light-failed.png",
       "sha256": "7497b4fd8a88cedd3c534fa47b6fcce76c00d39d52588be525a682cfbed56fe4"
@@ -3654,14 +2091,8 @@
       "theme": "light",
       "stage": "receipt",
       "reference": "2907:83439",
-      "designSize": [
-        680,
-        554
-      ],
-      "measuredSize": [
-        680,
-        554
-      ],
+      "designSize": [680, 554],
+      "measuredSize": [680, 554],
       "surface": "rgb(245, 235, 219)",
       "fields": [
         {
@@ -3694,11 +2125,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": null,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/834-light-receipt.png",
       "sha256": "13c7aaa119bf2c6baff830c0ecd11a135b665020be2af78195f25a41e07439ed"
@@ -3708,14 +2135,8 @@
       "theme": "dark",
       "stage": "create",
       "reference": "2907:83083",
-      "designSize": [
-        680,
-        740
-      ],
-      "measuredSize": [
-        680,
-        740
-      ],
+      "designSize": [680, 740],
+      "measuredSize": [680, 740],
       "surface": "rgb(31, 26, 38)",
       "fields": [
         {
@@ -3752,11 +2173,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": null,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/834-dark-create.png",
       "sha256": "4e74e238e30444c45d881cbaa225fb89d5d1917583f7da7f3f967f10c2a190a4"
@@ -3766,14 +2183,8 @@
       "theme": "dark",
       "stage": "discard",
       "reference": "2908:4935",
-      "designSize": [
-        680,
-        370
-      ],
-      "measuredSize": [
-        680,
-        370
-      ],
+      "designSize": [680, 370],
+      "measuredSize": [680, 370],
       "surface": "rgb(31, 26, 38)",
       "fields": [
         {
@@ -3798,11 +2209,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": null,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/834-dark-discard.png",
       "sha256": "814280a017e761443be5665a8eaef5667e1870653e32072a20ca0b2354e322fd"
@@ -3812,14 +2219,8 @@
       "theme": "dark",
       "stage": "invalid",
       "reference": "2908:4455",
-      "designSize": [
-        680,
-        370
-      ],
-      "measuredSize": [
-        680,
-        370
-      ],
+      "designSize": [680, 370],
+      "measuredSize": [680, 370],
       "surface": "rgb(31, 26, 38)",
       "fields": [
         {
@@ -3844,11 +2245,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": null,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/834-dark-invalid.png",
       "sha256": "cb26106c211d2d9c8fb5c80ad0c02cf03346bd7e80ca817df6c1278331b65bf4"
@@ -3858,14 +2255,8 @@
       "theme": "dark",
       "stage": "frequency",
       "reference": "2907:83271",
-      "designSize": [
-        680,
-        474
-      ],
-      "measuredSize": [
-        680,
-        474
-      ],
+      "designSize": [680, 474],
+      "measuredSize": [680, 474],
       "surface": "rgb(31, 26, 38)",
       "fields": [
         {
@@ -3890,11 +2281,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": null,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/834-dark-frequency.png",
       "sha256": "77c732dc070c0fb5b6776ef89be8f995d641c59598273e8aee85f49291d9858d"
@@ -3904,14 +2291,8 @@
       "theme": "dark",
       "stage": "manageRecipients",
       "reference": "2908:4987",
-      "designSize": [
-        680,
-        460
-      ],
-      "measuredSize": [
-        680,
-        460
-      ],
+      "designSize": [680, 460],
+      "measuredSize": [680, 460],
       "surface": "rgb(31, 26, 38)",
       "fields": [
         {
@@ -3936,11 +2317,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": null,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/834-dark-manageRecipients.png",
       "sha256": "acca1a0e01c687d82d0a2ee05d813db72a64f5d59a0a7025e8220224b66742db"
@@ -3950,14 +2327,8 @@
       "theme": "dark",
       "stage": "addRecipient",
       "reference": "2908:5075",
-      "designSize": [
-        680,
-        436
-      ],
-      "measuredSize": [
-        680,
-        436
-      ],
+      "designSize": [680, 436],
+      "measuredSize": [680, 436],
       "surface": "rgb(31, 26, 38)",
       "fields": [
         {
@@ -3986,11 +2357,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": null,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/834-dark-addRecipient.png",
       "sha256": "ecd8ec2d5e37cf9ae1d5a69887a0c27563054299ccee3e8579cc376ad782a097"
@@ -4000,14 +2367,8 @@
       "theme": "dark",
       "stage": "review",
       "reference": "2907:83341",
-      "designSize": [
-        680,
-        588
-      ],
-      "measuredSize": [
-        680,
-        588
-      ],
+      "designSize": [680, 588],
+      "measuredSize": [680, 588],
       "surface": "rgb(31, 26, 38)",
       "fields": [
         {
@@ -4040,11 +2401,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": null,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/834-dark-review.png",
       "sha256": "e4736a1411b371d97c7afc24cb662f383cbdd22a1093e9e789aeabe9e91684f5"
@@ -4054,14 +2411,8 @@
       "theme": "dark",
       "stage": "failed",
       "reference": "2908:4511",
-      "designSize": [
-        680,
-        370
-      ],
-      "measuredSize": [
-        680,
-        370
-      ],
+      "designSize": [680, 370],
+      "measuredSize": [680, 370],
       "surface": "rgb(31, 26, 38)",
       "fields": [
         {
@@ -4086,11 +2437,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": null,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/834-dark-failed.png",
       "sha256": "bc242067af1a431c72cf6c672ccc92dc5fdc9cd1e28d51d1a952c5f0d77222ca"
@@ -4100,14 +2447,8 @@
       "theme": "dark",
       "stage": "receipt",
       "reference": "2907:83413",
-      "designSize": [
-        680,
-        554
-      ],
-      "measuredSize": [
-        680,
-        554
-      ],
+      "designSize": [680, 554],
+      "measuredSize": [680, 554],
       "surface": "rgb(31, 26, 38)",
       "fields": [
         {
@@ -4140,11 +2481,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": null,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/834-dark-receipt.png",
       "sha256": "061f9858532833232604159cbad14d8d498f78ed055c20887a207d6048f38a66"
@@ -4154,14 +2491,8 @@
       "theme": "light",
       "stage": "create",
       "reference": "2907:83130",
-      "designSize": [
-        680,
-        740
-      ],
-      "measuredSize": [
-        358,
-        740
-      ],
+      "designSize": [680, 740],
+      "measuredSize": [358, 740],
       "surface": "rgb(245, 235, 219)",
       "fields": [
         {
@@ -4198,11 +2529,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": null,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/390-light-create.png",
       "sha256": "27b89c9e0d0ffb7797dbbe27eb3508c5b2807bf726f8cd887252d0da6d862ade"
@@ -4212,14 +2539,8 @@
       "theme": "light",
       "stage": "discard",
       "reference": "2908:4961",
-      "designSize": [
-        680,
-        370
-      ],
-      "measuredSize": [
-        358,
-        370
-      ],
+      "designSize": [680, 370],
+      "measuredSize": [358, 370],
       "surface": "rgb(245, 235, 219)",
       "fields": [
         {
@@ -4244,11 +2565,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": null,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/390-light-discard.png",
       "sha256": "aed1d3ecf714239c7632c95c5721b43b3139470a5cbe58f39e79e072dce8d75a"
@@ -4258,14 +2575,8 @@
       "theme": "light",
       "stage": "invalid",
       "reference": "2908:4483",
-      "designSize": [
-        680,
-        370
-      ],
-      "measuredSize": [
-        358,
-        370
-      ],
+      "designSize": [680, 370],
+      "measuredSize": [358, 370],
       "surface": "rgb(245, 235, 219)",
       "fields": [
         {
@@ -4290,11 +2601,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": null,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/390-light-invalid.png",
       "sha256": "b76823248d4dd630e6f7284c4f7460a734875d8497cbf83aced19d321b2ae8c8"
@@ -4304,14 +2611,8 @@
       "theme": "light",
       "stage": "frequency",
       "reference": "2907:83306",
-      "designSize": [
-        680,
-        474
-      ],
-      "measuredSize": [
-        358,
-        474
-      ],
+      "designSize": [680, 474],
+      "measuredSize": [358, 474],
       "surface": "rgb(245, 235, 219)",
       "fields": [
         {
@@ -4336,11 +2637,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": null,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/390-light-frequency.png",
       "sha256": "377e889f5afb250d3599cee52a5e5980416f874c92579285ec9aae85aa5ae2e0"
@@ -4350,14 +2647,8 @@
       "theme": "light",
       "stage": "manageRecipients",
       "reference": "2908:5031",
-      "designSize": [
-        680,
-        460
-      ],
-      "measuredSize": [
-        358,
-        460
-      ],
+      "designSize": [680, 460],
+      "measuredSize": [358, 460],
       "surface": "rgb(245, 235, 219)",
       "fields": [
         {
@@ -4382,11 +2673,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": null,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/390-light-manageRecipients.png",
       "sha256": "c7a7256ed2b65e30e297299a7ab622e1d568ed0e3f91530026fa087f01f862da"
@@ -4396,14 +2683,8 @@
       "theme": "light",
       "stage": "addRecipient",
       "reference": "2908:5106",
-      "designSize": [
-        680,
-        436
-      ],
-      "measuredSize": [
-        358,
-        436
-      ],
+      "designSize": [680, 436],
+      "measuredSize": [358, 436],
       "surface": "rgb(245, 235, 219)",
       "fields": [
         {
@@ -4432,11 +2713,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": null,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/390-light-addRecipient.png",
       "sha256": "02373cc9a3aae0bfb176ebce9c21a88f6ea49e6dbaf732f4391244e71167561f"
@@ -4446,14 +2723,8 @@
       "theme": "light",
       "stage": "review",
       "reference": "2907:83377",
-      "designSize": [
-        680,
-        588
-      ],
-      "measuredSize": [
-        358,
-        588
-      ],
+      "designSize": [680, 588],
+      "measuredSize": [358, 588],
       "surface": "rgb(245, 235, 219)",
       "fields": [
         {
@@ -4486,11 +2757,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": null,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/390-light-review.png",
       "sha256": "1caa23cfc8bb116cbe24fe7d91715d20c214a49f90e53d1f7160ff24a290e891"
@@ -4500,14 +2767,8 @@
       "theme": "light",
       "stage": "failed",
       "reference": "2908:4537",
-      "designSize": [
-        680,
-        370
-      ],
-      "measuredSize": [
-        358,
-        370
-      ],
+      "designSize": [680, 370],
+      "measuredSize": [358, 370],
       "surface": "rgb(245, 235, 219)",
       "fields": [
         {
@@ -4532,11 +2793,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": null,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/390-light-failed.png",
       "sha256": "10703a56c472ee70482b5359e877cdde5464ff1bd66100c8e9eb094bdff84d8e"
@@ -4546,14 +2803,8 @@
       "theme": "light",
       "stage": "receipt",
       "reference": "2907:83439",
-      "designSize": [
-        680,
-        554
-      ],
-      "measuredSize": [
-        358,
-        554
-      ],
+      "designSize": [680, 554],
+      "measuredSize": [358, 554],
       "surface": "rgb(245, 235, 219)",
       "fields": [
         {
@@ -4586,11 +2837,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": null,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/390-light-receipt.png",
       "sha256": "4526616a81fdcea314ca4ff3777a92d3b846d8e4fc7533006cdefc1a8477f265"
@@ -4600,14 +2847,8 @@
       "theme": "dark",
       "stage": "create",
       "reference": "2907:83083",
-      "designSize": [
-        680,
-        740
-      ],
-      "measuredSize": [
-        358,
-        740
-      ],
+      "designSize": [680, 740],
+      "measuredSize": [358, 740],
       "surface": "rgb(31, 26, 38)",
       "fields": [
         {
@@ -4644,11 +2885,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": null,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/390-dark-create.png",
       "sha256": "2d70ce0db4d34b4c00fe647daa8e9a53ef6baaaf858d80fb9bfb217fce2b15d5"
@@ -4658,14 +2895,8 @@
       "theme": "dark",
       "stage": "discard",
       "reference": "2908:4935",
-      "designSize": [
-        680,
-        370
-      ],
-      "measuredSize": [
-        358,
-        370
-      ],
+      "designSize": [680, 370],
+      "measuredSize": [358, 370],
       "surface": "rgb(31, 26, 38)",
       "fields": [
         {
@@ -4690,11 +2921,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": null,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/390-dark-discard.png",
       "sha256": "627299b4fe55b90ab5f2778cdb3ac34031582883f1536f8ad79dfbb9b546c842"
@@ -4704,14 +2931,8 @@
       "theme": "dark",
       "stage": "invalid",
       "reference": "2908:4455",
-      "designSize": [
-        680,
-        370
-      ],
-      "measuredSize": [
-        358,
-        370
-      ],
+      "designSize": [680, 370],
+      "measuredSize": [358, 370],
       "surface": "rgb(31, 26, 38)",
       "fields": [
         {
@@ -4736,11 +2957,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": null,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/390-dark-invalid.png",
       "sha256": "11ff8d7f5d142e9e8925a68e96c20fe0036b11ba35a07a3494fc7f93cdd8e89d"
@@ -4750,14 +2967,8 @@
       "theme": "dark",
       "stage": "frequency",
       "reference": "2907:83271",
-      "designSize": [
-        680,
-        474
-      ],
-      "measuredSize": [
-        358,
-        474
-      ],
+      "designSize": [680, 474],
+      "measuredSize": [358, 474],
       "surface": "rgb(31, 26, 38)",
       "fields": [
         {
@@ -4782,11 +2993,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": null,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/390-dark-frequency.png",
       "sha256": "b82e8daa5e2450e77291a3b575514722909ecb9a8c55e243fc386b0c8078d586"
@@ -4796,14 +3003,8 @@
       "theme": "dark",
       "stage": "manageRecipients",
       "reference": "2908:4987",
-      "designSize": [
-        680,
-        460
-      ],
-      "measuredSize": [
-        358,
-        460
-      ],
+      "designSize": [680, 460],
+      "measuredSize": [358, 460],
       "surface": "rgb(31, 26, 38)",
       "fields": [
         {
@@ -4828,11 +3029,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": null,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/390-dark-manageRecipients.png",
       "sha256": "9242009103edf1c387cc9e814e7fd5a5550b88141cbc895cda0dcf44d5e176cf"
@@ -4842,14 +3039,8 @@
       "theme": "dark",
       "stage": "addRecipient",
       "reference": "2908:5075",
-      "designSize": [
-        680,
-        436
-      ],
-      "measuredSize": [
-        358,
-        436
-      ],
+      "designSize": [680, 436],
+      "measuredSize": [358, 436],
       "surface": "rgb(31, 26, 38)",
       "fields": [
         {
@@ -4878,11 +3069,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": null,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/390-dark-addRecipient.png",
       "sha256": "6f09ac70b32a6accbfdf2b8f622cc34a888c7c8ba4b2d97048c2970fb0dac394"
@@ -4892,14 +3079,8 @@
       "theme": "dark",
       "stage": "review",
       "reference": "2907:83341",
-      "designSize": [
-        680,
-        588
-      ],
-      "measuredSize": [
-        358,
-        588
-      ],
+      "designSize": [680, 588],
+      "measuredSize": [358, 588],
       "surface": "rgb(31, 26, 38)",
       "fields": [
         {
@@ -4932,11 +3113,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": null,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/390-dark-review.png",
       "sha256": "d5589ea131398e92876167368a55a3bbd0268517cacfdbe7f438762fb7f6ed07"
@@ -4946,14 +3123,8 @@
       "theme": "dark",
       "stage": "failed",
       "reference": "2908:4511",
-      "designSize": [
-        680,
-        370
-      ],
-      "measuredSize": [
-        358,
-        370
-      ],
+      "designSize": [680, 370],
+      "measuredSize": [358, 370],
       "surface": "rgb(31, 26, 38)",
       "fields": [
         {
@@ -4978,11 +3149,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": null,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/390-dark-failed.png",
       "sha256": "01842ff79c95189da79ed49a3fd731f4d434acafe4ed219ac8a4fbae8663d653"
@@ -4992,14 +3159,8 @@
       "theme": "dark",
       "stage": "receipt",
       "reference": "2907:83413",
-      "designSize": [
-        680,
-        554
-      ],
-      "measuredSize": [
-        358,
-        554
-      ],
+      "designSize": [680, 554],
+      "measuredSize": [358, 554],
       "surface": "rgb(31, 26, 38)",
       "fields": [
         {
@@ -5032,11 +3193,7 @@
         "centerReceivesPointer": true
       },
       "fullDesktopSizeMatched": null,
-      "horizontalOverflow": [
-        0,
-        0,
-        0
-      ],
+      "horizontalOverflow": [0, 0, 0],
       "footerFullyVisible": true,
       "screenshot": "signed/390-dark-receipt.png",
       "sha256": "fa97575a3ae6dcade43b00787293aab375e7559a0d684f54a93c6be9217e1ed7"
@@ -5416,9 +3573,7 @@
             "confirmedRunCount": 0,
             "unmatchedSearch": true,
             "sameIdAfterReload": "bb30ccf1-b5cd-4fc6-a518-b5596b862c7a",
-            "fixtureDirectoryRecipientIds": [
-              "cb6bd678-16df-4a39-824d-1a17c6b1f937"
-            ],
+            "fixtureDirectoryRecipientIds": ["cb6bd678-16df-4a39-824d-1a17c6b1f937"],
             "externalRequests": 0,
             "outgoingMutations": 0
           },
@@ -5717,9 +3872,7 @@
             "confirmedRunCount": 0,
             "unmatchedSearch": true,
             "sameIdAfterReload": "c50ff697-2c89-4dc9-8b1a-b5c670d6e307",
-            "fixtureDirectoryRecipientIds": [
-              "cb6bd678-16df-4a39-824d-1a17c6b1f937"
-            ],
+            "fixtureDirectoryRecipientIds": ["cb6bd678-16df-4a39-824d-1a17c6b1f937"],
             "externalRequests": 0,
             "outgoingMutations": 0
           },
@@ -6018,9 +4171,7 @@
             "confirmedRunCount": 0,
             "unmatchedSearch": true,
             "sameIdAfterReload": "8f663c60-3e64-4916-89a6-c88005a1d895",
-            "fixtureDirectoryRecipientIds": [
-              "cb6bd678-16df-4a39-824d-1a17c6b1f937"
-            ],
+            "fixtureDirectoryRecipientIds": ["cb6bd678-16df-4a39-824d-1a17c6b1f937"],
             "externalRequests": 0,
             "outgoingMutations": 0
           },
@@ -6319,9 +4470,7 @@
             "confirmedRunCount": 0,
             "unmatchedSearch": true,
             "sameIdAfterReload": "5eff7fa2-3a22-4346-a1b9-a904d8cce141",
-            "fixtureDirectoryRecipientIds": [
-              "cb6bd678-16df-4a39-824d-1a17c6b1f937"
-            ],
+            "fixtureDirectoryRecipientIds": ["cb6bd678-16df-4a39-824d-1a17c6b1f937"],
             "externalRequests": 0,
             "outgoingMutations": 0
           },
@@ -6620,9 +4769,7 @@
             "confirmedRunCount": 0,
             "unmatchedSearch": true,
             "sameIdAfterReload": "0914d14b-d4e0-4962-8fd7-ea9e8916e0b1",
-            "fixtureDirectoryRecipientIds": [
-              "cb6bd678-16df-4a39-824d-1a17c6b1f937"
-            ],
+            "fixtureDirectoryRecipientIds": ["cb6bd678-16df-4a39-824d-1a17c6b1f937"],
             "externalRequests": 0,
             "outgoingMutations": 0
           },
@@ -6921,9 +5068,7 @@
             "confirmedRunCount": 0,
             "unmatchedSearch": true,
             "sameIdAfterReload": "532eb917-e6e2-412f-9b8e-1712b69983ac",
-            "fixtureDirectoryRecipientIds": [
-              "cb6bd678-16df-4a39-824d-1a17c6b1f937"
-            ],
+            "fixtureDirectoryRecipientIds": ["cb6bd678-16df-4a39-824d-1a17c6b1f937"],
             "externalRequests": 0,
             "outgoingMutations": 0
           }
@@ -7228,9 +5373,7 @@
             "confirmedRunCount": 0,
             "unmatchedSearch": true,
             "sameIdAfterReload": "dc7aaedc-6192-4493-b83e-64bb19e511cd",
-            "fixtureDirectoryRecipientIds": [
-              "cb6bd678-16df-4a39-824d-1a17c6b1f937"
-            ],
+            "fixtureDirectoryRecipientIds": ["cb6bd678-16df-4a39-824d-1a17c6b1f937"],
             "externalRequests": 0,
             "outgoingMutations": 0
           },
@@ -7529,9 +5672,7 @@
             "confirmedRunCount": 0,
             "unmatchedSearch": true,
             "sameIdAfterReload": "92a8a775-b0a0-4b02-aeaa-d638d4366bb4",
-            "fixtureDirectoryRecipientIds": [
-              "cb6bd678-16df-4a39-824d-1a17c6b1f937"
-            ],
+            "fixtureDirectoryRecipientIds": ["cb6bd678-16df-4a39-824d-1a17c6b1f937"],
             "externalRequests": 0,
             "outgoingMutations": 0
           },
@@ -7830,9 +5971,7 @@
             "confirmedRunCount": 0,
             "unmatchedSearch": true,
             "sameIdAfterReload": "31a89b36-34fc-4c97-8104-534b4136338c",
-            "fixtureDirectoryRecipientIds": [
-              "cb6bd678-16df-4a39-824d-1a17c6b1f937"
-            ],
+            "fixtureDirectoryRecipientIds": ["cb6bd678-16df-4a39-824d-1a17c6b1f937"],
             "externalRequests": 0,
             "outgoingMutations": 0
           },
@@ -8131,9 +6270,7 @@
             "confirmedRunCount": 0,
             "unmatchedSearch": true,
             "sameIdAfterReload": "b7bb92b1-9985-4b1a-b97c-28ce3d77ca14",
-            "fixtureDirectoryRecipientIds": [
-              "cb6bd678-16df-4a39-824d-1a17c6b1f937"
-            ],
+            "fixtureDirectoryRecipientIds": ["cb6bd678-16df-4a39-824d-1a17c6b1f937"],
             "externalRequests": 0,
             "outgoingMutations": 0
           },
@@ -8432,9 +6569,7 @@
             "confirmedRunCount": 0,
             "unmatchedSearch": true,
             "sameIdAfterReload": "2d023874-f9b7-4c9e-a9cc-edb9b4a2a99c",
-            "fixtureDirectoryRecipientIds": [
-              "cb6bd678-16df-4a39-824d-1a17c6b1f937"
-            ],
+            "fixtureDirectoryRecipientIds": ["cb6bd678-16df-4a39-824d-1a17c6b1f937"],
             "externalRequests": 0,
             "outgoingMutations": 0
           },
@@ -8733,9 +6868,7 @@
             "confirmedRunCount": 0,
             "unmatchedSearch": true,
             "sameIdAfterReload": "431a44f9-0513-445c-a213-d4d359b40a1e",
-            "fixtureDirectoryRecipientIds": [
-              "cb6bd678-16df-4a39-824d-1a17c6b1f937"
-            ],
+            "fixtureDirectoryRecipientIds": ["cb6bd678-16df-4a39-824d-1a17c6b1f937"],
             "externalRequests": 0,
             "outgoingMutations": 0
           }
@@ -9040,9 +7173,7 @@
             "confirmedRunCount": 0,
             "unmatchedSearch": true,
             "sameIdAfterReload": "ef471a43-76d9-4842-b80a-5e64e842a77a",
-            "fixtureDirectoryRecipientIds": [
-              "cb6bd678-16df-4a39-824d-1a17c6b1f937"
-            ],
+            "fixtureDirectoryRecipientIds": ["cb6bd678-16df-4a39-824d-1a17c6b1f937"],
             "externalRequests": 0,
             "outgoingMutations": 0
           },
@@ -9341,9 +7472,7 @@
             "confirmedRunCount": 0,
             "unmatchedSearch": true,
             "sameIdAfterReload": "72e91b4e-baf6-4b1b-ba1e-d0acdf2f5188",
-            "fixtureDirectoryRecipientIds": [
-              "cb6bd678-16df-4a39-824d-1a17c6b1f937"
-            ],
+            "fixtureDirectoryRecipientIds": ["cb6bd678-16df-4a39-824d-1a17c6b1f937"],
             "externalRequests": 0,
             "outgoingMutations": 0
           }
@@ -9403,10 +7532,7 @@
       {
         "id": "2908:5163",
         "name": "Reports — Light / Remove this recipient group?",
-        "size": [
-          680,
-          370
-        ],
+        "size": [680, 370],
         "texts": [
           "Remove this recipient?",
           "Weekly route performance",
@@ -9417,26 +7543,8 @@
           "Remove recipient"
         ],
         "controls": [
-          [
-            "2908:5166",
-            "Close",
-            [
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            []
-          ],
-          [
-            "2908:5180",
-            "Action / Keep recipient",
-            [
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "2908:5031"
-            ]
-          ],
+          ["2908:5166", "Close", ["CLOSE", "ON_CLICK"], []],
+          ["2908:5180", "Action / Keep recipient", ["NODE", "ON_CLICK"], ["2908:5031"]],
           [
             "2908:5185",
             "Action / Remove recipient",
@@ -9450,19 +7558,14 @@
               "NODE",
               "ON_CLICK"
             ],
-            [
-              "2908:5031"
-            ]
+            ["2908:5031"]
           ]
         ]
       },
       {
         "id": "2908:5137",
         "name": "Reports — Dark / Remove this recipient group?",
-        "size": [
-          680,
-          370
-        ],
+        "size": [680, 370],
         "texts": [
           "Remove this recipient?",
           "Weekly route performance",
@@ -9473,26 +7576,8 @@
           "Remove recipient"
         ],
         "controls": [
-          [
-            "2908:5140",
-            "Close",
-            [
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            []
-          ],
-          [
-            "2908:5154",
-            "Action / Keep recipient",
-            [
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "2908:4987"
-            ]
-          ],
+          ["2908:5140", "Close", ["CLOSE", "ON_CLICK"], []],
+          ["2908:5154", "Action / Keep recipient", ["NODE", "ON_CLICK"], ["2908:4987"]],
           [
             "2908:5159",
             "Action / Remove recipient",
@@ -9506,19 +7591,14 @@
               "NODE",
               "ON_CLICK"
             ],
-            [
-              "2908:4987"
-            ]
+            ["2908:4987"]
           ]
         ]
       },
       {
         "id": "3512:888173",
         "name": "Reports — Light / Remove this recipient group?",
-        "size": [
-          680,
-          370
-        ],
+        "size": [680, 370],
         "texts": [
           "Remove this recipient?",
           "Weekly route performance",
@@ -9529,26 +7609,8 @@
           "Remove recipient"
         ],
         "controls": [
-          [
-            "3512:888176",
-            "Close",
-            [
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            []
-          ],
-          [
-            "3512:888185",
-            "Action / Keep recipient",
-            [
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:888111"
-            ]
-          ],
+          ["3512:888176", "Close", ["CLOSE", "ON_CLICK"], []],
+          ["3512:888185", "Action / Keep recipient", ["NODE", "ON_CLICK"], ["3512:888111"]],
           [
             "3512:888187",
             "Action / Remove recipient",
@@ -9562,19 +7624,14 @@
               "NODE",
               "ON_CLICK"
             ],
-            [
-              "3512:888111"
-            ]
+            ["3512:888111"]
           ]
         ]
       },
       {
         "id": "3512:888158",
         "name": "Reports — Dark / Remove this recipient group?",
-        "size": [
-          680,
-          370
-        ],
+        "size": [680, 370],
         "texts": [
           "Remove this recipient?",
           "Weekly route performance",
@@ -9585,26 +7642,8 @@
           "Remove recipient"
         ],
         "controls": [
-          [
-            "3512:888161",
-            "Close",
-            [
-              "CLOSE",
-              "ON_CLICK"
-            ],
-            []
-          ],
-          [
-            "3512:888170",
-            "Action / Keep recipient",
-            [
-              "NODE",
-              "ON_CLICK"
-            ],
-            [
-              "3512:888094"
-            ]
-          ],
+          ["3512:888161", "Close", ["CLOSE", "ON_CLICK"], []],
+          ["3512:888170", "Action / Keep recipient", ["NODE", "ON_CLICK"], ["3512:888094"]],
           [
             "3512:888172",
             "Action / Remove recipient",
@@ -9618,9 +7657,7 @@
               "NODE",
               "ON_CLICK"
             ],
-            [
-              "3512:888094"
-            ]
+            ["3512:888094"]
           ]
         ]
       }
@@ -9635,18 +7672,8 @@
     "superseded": [
       {
         "buildSha256": "4f3311db0cd2577d327a727576498a5c1185dd240f9b204bd806d23721aaba15",
-        "creatorFieldHeights": [
-          126,
-          104,
-          126,
-          104
-        ],
-        "referenceFieldHeights": [
-          104,
-          104,
-          104,
-          104
-        ]
+        "creatorFieldHeights": [126, 104, 126, 104],
+        "referenceFieldHeights": [104, 104, 104, 104]
       },
       {
         "buildSha256": "07904e44e952af2eed6e4b177526c93197f3ab8ae32ea1eca9cc6483ff3e483b",

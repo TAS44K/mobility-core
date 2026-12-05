@@ -53,11 +53,7 @@ export function FleetAccessPanel({
       }
       throw new Error(r.error.error.message);
     }
-    setNotice(
-      r.data.data.granted
-        ? 'Observer access granted.'
-        : 'Observer access revoked.',
-    );
+    setNotice(r.data.data.granted ? 'Observer access granted.' : 'Observer access revoked.');
     setAccountId('');
     members.retry();
     refreshCompany();
@@ -67,8 +63,8 @@ export function FleetAccessPanel({
     <section className="fleet-access" aria-label="Partner Observer access">
       <h3>Partner Observer access</h3>
       <p>
-        Observers can view this company’s vehicles, operated routes and trip status. Grant Observer access
-        using the partner staff member’s Google-linked Trotxi account.
+        Observers can view this company’s vehicles, operated routes and trip status. Grant Observer
+        access using the partner staff member’s Google-linked Trotxi account.
       </p>
       <label>
         Trotxi account ID
@@ -98,7 +94,9 @@ export function FleetAccessPanel({
           </button>
         </p>
       )}
-      {!members.error && members.data?.length === 0 && <p>No observers have access to this company.</p>}
+      {!members.error && members.data?.length === 0 && (
+        <p>No observers have access to this company.</p>
+      )}
       {!members.error && (
         <ul>
           {members.data?.map((m) => (
@@ -131,7 +129,9 @@ export function FleetAccessPanel({
         onClose={() => setDecision(null)}
       >
         <p>
-          {decision?.decision === 'grant' ? 'Allow this account to view' : 'End Observer access for'}{' '}
+          {decision?.decision === 'grant'
+            ? 'Allow this account to view'
+            : 'End Observer access for'}{' '}
           {company.name}’s fleet.
         </p>
         <p>{decision?.accountId}</p>

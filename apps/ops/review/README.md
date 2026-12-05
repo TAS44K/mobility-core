@@ -26,24 +26,24 @@ The [route draft phone and tablet checks](companion-layout.md) cover touch inter
 
 At 1440 × 1024 each review build measures the regions below in Chromium against the referenced Figma frames in both themes. Measurements allow two CSS pixels for rounding. The check also opens 15 workspace destinations at 1366 × 768, 1440 × 900, 1920 × 1080 and 2560 × 1440 and checks for the expected heading and horizontal overflow. These checks cover landing layouts. Individual case states and permission-dependent actions have separate acceptance criteria.
 
-| Desktop comparison | Light frame | Dark frame | Measured regions |
-| --- | --- | --- | --- |
-| Sign-in | 1527:1239 | 1527:508 | Canvas and command header |
-| Home | 599:608 | 593:480 | Roster, live map, trip inspector |
-| Dispatch | 1275:982 | 1275:94 | Planning map and assignment queue |
-| Trip Console | 1270:1829 | 1268:851 | Overview, rider manifest, current assignment |
-| Routes & stops | 814:555 | 741:492 | Service routes, map, inspector |
-| Fleet | 2244:8394 | 2244:7879 | Fleet overview |
-| Drivers | 818:558 | 750:504 | Roster, coverage map, inspector |
-| Riders | 820:561 | 759:516 | Rider directory, demand map, inspector |
-| Waitlist | 2537:38144 | 2536:1966 | Rider directory, service demand |
-| Support | 822:567 | 766:540 | Support queue, incident map, inspector |
-| Reports | 824:570 | 769:552 | Library and Network performance |
-| Settings | 825:573 | 770:564 | Categories, organisation configuration, platform attention |
-| Profile | 827:576 | 771:576 | Profile navigation, personal details, account controls |
-| People | 3241:960 | 3241:4 | Inbox and conversation |
-| Audit | 1258:2207 | 1258:1821 | People and audit activity |
-| Finance | 1260:1246 | 1260:860 | Financial accounts and commute plans |
+| Desktop comparison | Light frame | Dark frame | Measured regions                                           |
+| ------------------ | ----------- | ---------- | ---------------------------------------------------------- |
+| Sign-in            | 1527:1239   | 1527:508   | Canvas and command header                                  |
+| Home               | 599:608     | 593:480    | Roster, live map, trip inspector                           |
+| Dispatch           | 1275:982    | 1275:94    | Planning map and assignment queue                          |
+| Trip Console       | 1270:1829   | 1268:851   | Overview, rider manifest, current assignment               |
+| Routes & stops     | 814:555     | 741:492    | Service routes, map, inspector                             |
+| Fleet              | 2244:8394   | 2244:7879  | Fleet overview                                             |
+| Drivers            | 818:558     | 750:504    | Roster, coverage map, inspector                            |
+| Riders             | 820:561     | 759:516    | Rider directory, demand map, inspector                     |
+| Waitlist           | 2537:38144  | 2536:1966  | Rider directory, service demand                            |
+| Support            | 822:567     | 766:540    | Support queue, incident map, inspector                     |
+| Reports            | 824:570     | 769:552    | Library and Network performance                            |
+| Settings           | 825:573     | 770:564    | Categories, organisation configuration, platform attention |
+| Profile            | 827:576     | 771:576    | Profile navigation, personal details, account controls     |
+| People             | 3241:960    | 3241:4     | Inbox and conversation                                     |
+| Audit              | 1258:2207   | 1258:1821  | People and audit activity                                  |
+| Finance            | 1260:1246   | 1260:860   | Financial accounts and commute plans                       |
 
 Route coverage counts each physical stop once across the non-cancelled trips on the selected Accra service date. A route counts as on time when all its completed trips that day have recorded terminal arrivals and all met the five-minute tolerance. The percentage uses fully measured routes as its denominator. The Delayed filter includes a route whenever an observed terminal arrival was late.
 
@@ -51,24 +51,23 @@ The branch preview opens the same React components as the operational app. The h
 
 Internal conversations require an authenticated deployment with the branch API and its database migrations. The preview never opens an account or sends a message. Occupancy uses recorded boardings and capacity captured at departure for completed trips in the selected service dates. The report displays the number of measured trips. Legacy departures without recorded capacity remain unmeasured.
 
-
 ### Workflows still awaiting end-to-end verification
 
-| Workflow | Example light and dark frame IDs | Remaining check |
-| --- | --- | --- |
-| Withdraw a service offer | 2634:65458, 2634:63719 | Withdraw the selected offer, keep its application open and verify that only the current offer can be accepted. |
-| Escalate a case | 2761:66800, 2761:66770 | Record the escalation, reason and assignee and reopen its history with the required permissions. |
-| Schedule a report | 2915:11705, 2915:10442 | Save a schedule, run it for the requested period and verify delivery and its audit entry. |
-| Review privileged access | 3413:1619, 3413:788 | Verify the review decision, enforcement and audit record using isolated roles. |
+| Workflow                 | Example light and dark frame IDs | Remaining check                                                                                                |
+| ------------------------ | -------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Withdraw a service offer | 2634:65458, 2634:63719           | Withdraw the selected offer, keep its application open and verify that only the current offer can be accepted. |
+| Escalate a case          | 2761:66800, 2761:66770           | Record the escalation, reason and assignee and reopen its history with the required permissions.               |
+| Schedule a report        | 2915:11705, 2915:10442           | Save a schedule, run it for the requested period and verify delivery and its audit entry.                      |
+| Review privileged access | 3413:1619, 3413:788              | Verify the review decision, enforcement and audit record using isolated roles.                                 |
 
 ### Driver interaction evidence · 29 November 2026
 
 The [render comparison](evidence/driver-desktop.webp) places the Figma export beside the regular Ops app at 1440 × 1024. The [Chromium test](tests/driver-states.mjs) runs against that app with browser-local responses. Coordinates below are CSS pixels measured from the top-left of the viewport. Both appearances produced the listed rectangles.
 
-| Scenario | Light frame | Dark frame | Measured app bounds (x, y, width, height) | Interactions exercised |
-| --- | --- | --- | --- | --- |
-| Expanded driver coverage | 2367:10466 | 2367:9981 | Panel (114, 228, 1299, 764). Return button (1165, 928, 220, 42). | Open from roster, count two distinct active trips with positions, turn location layer off and on, return to roster. |
-| Driver search — No results | 2367:11432 | 2367:10947 | Panel (509, 228, 904, 764). Heading (549, 529, 824, 36). Description (549, 585, 824, 44). Clear search (871, 649, 180, 42). | Enter an unmatched query in a populated roster, clear it and recover the original driver. |
+| Scenario                   | Light frame | Dark frame | Measured app bounds (x, y, width, height)                                                                                   | Interactions exercised                                                                                              |
+| -------------------------- | ----------- | ---------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Expanded driver coverage   | 2367:10466  | 2367:9981  | Panel (114, 228, 1299, 764). Return button (1165, 928, 220, 42).                                                            | Open from roster, count two distinct active trips with positions, turn location layer off and on, return to roster. |
+| Driver search — No results | 2367:11432  | 2367:10947 | Panel (509, 228, 904, 764). Heading (549, 529, 824, 36). Description (549, 585, 824, 44). Clear search (871, 649, 180, 42). | Enter an unmatched query in a populated roster, clear it and recover the original driver.                           |
 
 Availability counts active driver records. An exact total requires a reported availability flag for every active driver. The test checks an unknown total with partial coverage and zero with complete coverage. Map values come from reported positions on active trips. Remaining map comparisons include the source frame’s route traces, status legend and marker-detail treatment.
 
@@ -76,10 +75,10 @@ Availability counts active driver records. An exact total requires a reported av
 
 [App and Figma captures](evidence/route-inspector.webp) show the selected route inspector in the regular Ops build with local fixtures. The [browser checks](tests/route-states.mjs) exercise both appearances at 1440 × 1024.
 
-| Directory scenario | Light frame | Dark frame | Interactions checked |
-| --- | --- | --- | --- |
-| Stops tab | 2128:10851 | 2128:10222 | Open Stops, switch direction, retry an unavailable read, display a measured empty list, and open the chosen direction in route setup. |
-| Schedule tab | 2128:12020 | 2128:11391 | Open Schedule, read the effective timetable, switch to an unscheduled route, and open that route’s recurring departures. |
+| Directory scenario | Light frame | Dark frame | Interactions checked                                                                                                                  |
+| ------------------ | ----------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Stops tab          | 2128:10851  | 2128:10222 | Open Stops, switch direction, retry an unavailable read, display a measured empty list, and open the chosen direction in route setup. |
+| Schedule tab       | 2128:12020  | 2128:11391 | Open Schedule, read the effective timetable, switch to an unscheduled route, and open that route’s recurring departures.              |
 
 In all four renders the inspector measured 904 × 268 at (509, 724). The three detail cards each measured 190 × 78 at y = 838 and x = 527, 731 and 935, matching the source frames. Shared route-status, partner assignment and fleet summaries remain outside these verified interactions.
 
@@ -107,11 +106,11 @@ The operating-partner value remains unavailable until a partner-to-fleet assignm
 [Drawer comparison](evidence/route-stops-drawer.webp) pairs the actual Figma drawer with the authenticated Ops component running on isolated browser fixtures. The source scenario is **Routes / Stops Drawer**, light `2005:737` and dark `2005:210`. The [interaction test](tests/route-states.mjs) starts on the route directory and opens **View stops**.
 
 | Region at 1440 × 1024 | Figma (x, y, width, height) | Chromium, both appearances (CSS px, rounded) |
-| --- | --- | --- |
-| Drawer | 880, 150, 500, 800 | 880, 150, 500, 800 |
-| Search | 904, 250, 452, 44 | 904, 250, 452, 44 |
-| First stop | 904, 362, 436, 80 | 904, 362, 436, 80 |
-| Edit stops | 1066, 886, 290, 40 | 1066, 886, 290, 40 |
+| --------------------- | --------------------------- | -------------------------------------------- |
+| Drawer                | 880, 150, 500, 800          | 880, 150, 500, 800                           |
+| Search                | 904, 250, 452, 44           | 904, 250, 452, 44                            |
+| First stop            | 904, 362, 436, 80           | 904, 362, 436, 80                            |
+| Edit stops            | 1066, 886, 290, 40          | 1066, 886, 290, 40                           |
 
 The eight-occurrence test route includes five visits to the same physical stop. Search keeps their original positions (03–07). The test scrolls to the final stop, exercises an unmatched search, closes with Escape, checks focus returns to View stops, and reopens with the search cleared. Both close buttons are exercised. On the return direction, a failed read gives an unavailable count. A successful retry on an empty version gives zero. Edit stops opens the chosen route and direction in pattern setup.
 
@@ -121,11 +120,11 @@ The drawer reads stop names and order from the selected published version. Its w
 
 Open **Directions & stops → New version → Add to route**. The [render comparison](evidence/draft-stop-selection.webp) shows each source frame beside the same state exercised in the regular Ops app. The [browser test](tests/route-states.mjs) uses a private loopback fixture with one active stop and one archived stop.
 
-| State | Light frame | Dark frame | Interaction checked |
-| --- | --- | --- | --- |
-| Selection required | 3663:257492 | 3663:257463 | Open with no selection, go back with zero occurrences, reopen, and select the active catalog stop. Selecting it leaves the draft untouched until Add to route. |
-| Stop added | 3663:257550 | 3663:257521 | Append the selected stop and return to the editor with one occurrence. Close also returns to the editor after a second confirmed visit. |
-| Already added | 3663:257608 | 3663:257579 | Trying to append the same physical stop opens a duplicate notice. Return to draft preserves one occurrence. Add repeat visit explicitly appends the second occurrence for a loop route. |
+| State              | Light frame | Dark frame  | Interaction checked                                                                                                                                                                     |
+| ------------------ | ----------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Selection required | 3663:257492 | 3663:257463 | Open with no selection, go back with zero occurrences, reopen, and select the active catalog stop. Selecting it leaves the draft untouched until Add to route.                          |
+| Stop added         | 3663:257550 | 3663:257521 | Append the selected stop and return to the editor with one occurrence. Close also returns to the editor after a second confirmed visit.                                                 |
+| Already added      | 3663:257608 | 3663:257579 | Trying to append the same physical stop opens a duplicate notice. Return to draft preserves one occurrence. Add repeat visit explicitly appends the second occurrence for a loop route. |
 
 At 1440 × 1024 the six app dialogs each measured 680 × 537 CSS pixels at (380, 243.5). The first field measured 610 × 75 at (408, 353.5), and the action row measured 624 × 42 at (408, 710.5). The checks assert the measured light and dark panel background colors as well as the geometry. The source’s named example uses the first active stop returned by the catalog. Per-stop time and dwell are unavailable in the pattern draft and display a dash. Each addition updates local draft state. The separate version creation and publication commands retain responsibility for database writes. The isolated catalog database test CAT-01 exercises a loop version through publication, scheduling and trip creation.
 
@@ -133,11 +132,11 @@ At 1440 × 1024 the six app dialogs each measured 680 × 537 CSS pixels at (380,
 
 **Remove Stop Confirmation** uses light frame `2128:8727` and dark frame `2128:8313`. The [comparison](evidence/remove-draft-stop.webp) pairs the Figma modal with the regular app. The [interaction test](tests/route-states.mjs) opens it by removing the second visit to the same stop from a four-occurrence pattern draft.
 
-| Region | Figma and measured app bounds at 1440 × 1024, both appearances (CSS pixels, rounded) |
-| --- | --- |
-| Confirmation | x 415, y 212, width 650, height 600 |
-| Draft impact | x 443, y 320, width 594, height 104 |
-| Remove stop | x 675, y 710, width 362, height 42 |
+| Region       | Figma and measured app bounds at 1440 × 1024, both appearances (CSS pixels, rounded) |
+| ------------ | ------------------------------------------------------------------------------------ |
+| Confirmation | x 415, y 212, width 650, height 600                                                  |
+| Draft impact | x 443, y 320, width 594, height 104                                                  |
+| Remove stop  | x 675, y 710, width 362, height 42                                                   |
 
 Keep stop and Escape each retain four occurrences. Confirming removes only occurrence 02, retains the first visit and yields three ordered stops. The replacement leg requires review. An unaffected leg retains its waypoint and review flag after its index changes. The test also removes the final occurrence and measures zero remaining stops. Each removal edits the in-memory draft, so the confirmation describes draft review and makes no claim of a server audit entry. CAT-04 exercises geometry order and cardinality in the isolated catalog database.
 
@@ -147,11 +146,11 @@ The updated editor announces the removed stop. The complete route-builder canvas
 
 The [version review and receipt comparison](route-version-return.md) and [validation captures](evidence/route-version-review.webp) show the Figma frames and regular Ops app at 1440 × 1024. The [browser test](tests/route-states.mjs) opens **Directions & stops → New version → Save version** in its isolated fixture.
 
-| Scenario | Light frame | Dark frame | Observed behavior |
-| --- | --- | --- | --- |
-| Draft / Review required | 3663:257898 | 3663:257869 | An empty sequence reports the two-stop minimum. After adding two stops, a second attempt identifies the unreviewed leg by position and endpoint names. Continue editing and Escape preserve the draft. Travel time displays a dash because this draft has no timetable. |
-| Save version / Review | 3651:257401 | 3651:257308 | After reviewing the leg, the dialog shows two ordered stops and one reviewed leg. Cancel returns to the editor with zero save requests. Save version submits the two stops in order and their measured geometry. |
-| Version saved | 3651:257432 | 3651:257339 | An interrupted save response leaves the editor open. Retrying the same payload uses the same idempotency key. The success dialog displays revision 7 and draft status from the returned record. Continue editing and Close return to the existing editor with the confirmed leg, stop order and pending input. The new revision is also selected in the direction’s history. |
+| Scenario                | Light frame | Dark frame  | Observed behavior                                                                                                                                                                                                                                                                                                                                                            |
+| ----------------------- | ----------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Draft / Review required | 3663:257898 | 3663:257869 | An empty sequence reports the two-stop minimum. After adding two stops, a second attempt identifies the unreviewed leg by position and endpoint names. Continue editing and Escape preserve the draft. Travel time displays a dash because this draft has no timetable.                                                                                                      |
+| Save version / Review   | 3651:257401 | 3651:257308 | After reviewing the leg, the dialog shows two ordered stops and one reviewed leg. Cancel returns to the editor with zero save requests. Save version submits the two stops in order and their measured geometry.                                                                                                                                                             |
+| Version saved           | 3651:257432 | 3651:257339 | An interrupted save response leaves the editor open. Retrying the same payload uses the same idempotency key. The success dialog displays revision 7 and draft status from the returned record. Continue editing and Close return to the existing editor with the confirmed leg, stop order and pending input. The new revision is also selected in the direction’s history. |
 
 All six dialogs measured 680 × 537 CSS pixels at (380, 243.5). The first field measured 610 × 75 at (408, 353.5), and the action row measured 624 × 42 at (408, 710.5). The review uses the same stop sequence and geometry checks as submission. This workflow saves an immutable draft version. Publication is a separate action. CAT-15 exercises concurrent identical retries against isolated PostgreSQL and checks the geometry, revision, audit event and receipt are each committed once.
 
@@ -159,10 +158,10 @@ All six dialogs measured 680 × 537 CSS pixels at (380, 243.5). The first field 
 
 From **Directions & stops**, select a draft revision and **Publish revision**. The [comparison](evidence/route-publication.webp) pairs each Figma dialog with the regular app. The [browser test](tests/route-states.mjs) intercepts all API calls on loopback and exercises both destinations in each appearance.
 
-| Scenario | Light frame | Dark frame | Figma and Chromium bounds at 1440 × 1024 (CSS pixels) |
-| --- | --- | --- | --- |
-| Publish Confirmation | 2009:857 | 2009:416 | Dialog (415, 237, 650, 550), summary (443, 345, 594, 120), actions (443, 709, 594, 42). |
-| Route Published | 2009:1733 | 2009:1297 | Dialog (415, 242, 650, 540), summary (443, 441, 594, 124), actions (443, 707, 594, 42). |
+| Scenario             | Light frame | Dark frame | Figma and Chromium bounds at 1440 × 1024 (CSS pixels)                                   |
+| -------------------- | ----------- | ---------- | --------------------------------------------------------------------------------------- |
+| Publish Confirmation | 2009:857    | 2009:416   | Dialog (415, 237, 650, 550), summary (443, 345, 594, 120), actions (443, 709, 594, 42). |
+| Route Published      | 2009:1733   | 2009:1297  | Dialog (415, 242, 650, 540), summary (443, 441, 594, 124), actions (443, 707, 594, 42). |
 
 The operator enters an effective time in Accra and a reason. Closing the review preserves the entries. Confirming sends the selected version’s edit token. After an interrupted response, retrying the same publication reuses its idempotency key. The receipt shows the committed revision, response update timestamp and effective time. A future effective date is displayed explicitly. Return to routes opens the directory; View route console opens the selected route.
 
@@ -174,12 +173,12 @@ The isolated PostgreSQL catalog tests cover rollback when publication would orph
 
 Open **Directions & stops → New version → Import stops**. The [render comparison](evidence/route-stop-import.webp) pairs four actual Figma states with the regular app in both appearances. The [Chromium test](tests/route-states.mjs) selects local files in an isolated browser fixture and saves the resulting sequence through the normal version workflow.
 
-| Import state | Light frame | Dark frame | Interaction evidence |
-| --- | --- | --- | --- |
-| Template | 3663:257840 | 3663:257811 | Downloaded the CSV and checked its filename and exact header. Returned to the chooser. |
-| Choose file | 3663:257666 | 3663:257637 | An unsupported header reported a format error. A header-only file measured zero records. A three-row file produced two valid stops and one skipped row. |
-| Confirm replacement | 3663:257724 | 3663:257695 | Expanded the lists and checked the ordered names and skipped row reason. Back and Cancel preserved the previous two-stop draft. |
-| Completed | 3663:257782 | 3663:257753 | Confirmed replacement with West interchange followed by East. The leg required a new review. Import itself sent zero version-save requests. The subsequent save included those two physical stop IDs in order. |
+| Import state        | Light frame | Dark frame  | Interaction evidence                                                                                                                                                                                           |
+| ------------------- | ----------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Template            | 3663:257840 | 3663:257811 | Downloaded the CSV and checked its filename and exact header. Returned to the chooser.                                                                                                                         |
+| Choose file         | 3663:257666 | 3663:257637 | An unsupported header reported a format error. A header-only file measured zero records. A three-row file produced two valid stops and one skipped row.                                                        |
+| Confirm replacement | 3663:257724 | 3663:257695 | Expanded the lists and checked the ordered names and skipped row reason. Back and Cancel preserved the previous two-stop draft.                                                                                |
+| Completed           | 3663:257782 | 3663:257753 | Confirmed replacement with West interchange followed by East. The leg required a new review. Import itself sent zero version-save requests. The subsequent save included those two physical stop IDs in order. |
 
 At a 1440 × 1024 desktop viewport, all eight dialogs measured 680 × 537 CSS pixels at (380, 243.5). In each render the first field was 610 × 75 at (408, 353.5); the footer was 624 × 42 at (408, 710.5).
 

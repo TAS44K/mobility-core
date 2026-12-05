@@ -771,168 +771,42 @@
       {
         "id": "2777:8926",
         "text": [
-          [
-            "No matching cases",
-            252,
-            []
-          ],
-          [
-            "No case or person matches “ZZZ”. Check the spelling or clear the search.",
-            310,
-            []
-          ],
-          [
-            "Try another search",
-            405,
-            []
-          ],
-          [
-            "Search by case number or the person’s name.",
-            435,
-            []
-          ],
-          [
-            "Back to queue",
-            943,
-            [
-              [
-                "Action / Back to queue",
-                "NAVIGATE",
-                "822:567"
-              ]
-            ]
-          ],
-          [
-            "Clear search",
-            944,
-            [
-              [
-                "Action / Clear search",
-                "NAVIGATE",
-                "822:567"
-              ]
-            ]
-          ]
+          ["No matching cases", 252, []],
+          ["No case or person matches “ZZZ”. Check the spelling or clear the search.", 310, []],
+          ["Try another search", 405, []],
+          ["Search by case number or the person’s name.", 435, []],
+          ["Back to queue", 943, [["Action / Back to queue", "NAVIGATE", "822:567"]]],
+          ["Clear search", 944, [["Action / Clear search", "NAVIGATE", "822:567"]]]
         ]
       },
       {
         "id": "2777:10339",
         "text": [
-          [
-            "No open cases",
-            252,
-            []
-          ],
-          [
-            "There are no cases awaiting action. New reports will appear here.",
-            310,
-            []
-          ],
-          [
-            "You are up to date",
-            405,
-            []
-          ],
-          [
-            "You can create a case when someone needs assistance.",
-            435,
-            []
-          ],
-          [
-            "Back to queue",
-            943,
-            [
-              [
-                "Action / Back to queue",
-                "NAVIGATE",
-                "822:567"
-              ]
-            ]
-          ],
-          [
-            "New case",
-            944,
-            [
-              [
-                "Action / New case",
-                "OVERLAY",
-                "2761:1814"
-              ]
-            ]
-          ]
+          ["No open cases", 252, []],
+          ["There are no cases awaiting action. New reports will appear here.", 310, []],
+          ["You are up to date", 405, []],
+          ["You can create a case when someone needs assistance.", 435, []],
+          ["Back to queue", 943, [["Action / Back to queue", "NAVIGATE", "822:567"]]],
+          ["New case", 944, [["Action / New case", "OVERLAY", "2761:1814"]]]
         ]
       },
       {
         "id": "2777:11752",
         "text": [
-          [
-            "Loading support cases",
-            252,
-            []
-          ],
-          [
-            "Retrieving the queue, owners and latest updates.",
-            310,
-            []
-          ],
-          [
-            "Back to queue",
-            943,
-            [
-              [
-                "Action / Back to queue",
-                "NAVIGATE",
-                "822:567"
-              ]
-            ]
-          ]
+          ["Loading support cases", 252, []],
+          ["Retrieving the queue, owners and latest updates.", 310, []],
+          ["Back to queue", 943, [["Action / Back to queue", "NAVIGATE", "822:567"]]]
         ]
       },
       {
         "id": "2777:13165",
         "text": [
-          [
-            "Support cases are unavailable",
-            252,
-            []
-          ],
-          [
-            "The latest queue could not be loaded. Retry to get the current case status.",
-            310,
-            []
-          ],
-          [
-            "Please try again",
-            405,
-            []
-          ],
-          [
-            "The displayed state does not confirm that the queue is empty.",
-            435,
-            []
-          ],
-          [
-            "Back to queue",
-            943,
-            [
-              [
-                "Action / Back to queue",
-                "NAVIGATE",
-                "822:567"
-              ]
-            ]
-          ],
-          [
-            "Retry",
-            944,
-            [
-              [
-                "Action / Retry",
-                "NAVIGATE",
-                "2777:11752"
-              ]
-            ]
-          ]
+          ["Support cases are unavailable", 252, []],
+          ["The latest queue could not be loaded. Retry to get the current case status.", 310, []],
+          ["Please try again", 405, []],
+          ["The displayed state does not confirm that the queue is empty.", 435, []],
+          ["Back to queue", 943, [["Action / Back to queue", "NAVIGATE", "822:567"]]],
+          ["Retry", 944, [["Action / Retry", "NAVIGATE", "2777:11752"]]]
         ]
       }
     ],
@@ -941,224 +815,70 @@
         "id": "3512:497763",
         "name": "Support — Web / Dark / Search · No matches",
         "actions": [
-          [
-            "Action / New case",
-            "3512:497856",
-            [
-              "OVERLAY",
-              "3512:484228"
-            ]
-          ],
-          [
-            "Action / Back to queue",
-            "3512:497926",
-            [
-              "NAVIGATE",
-              "3512:424733"
-            ]
-          ],
-          [
-            "Action / Clear search",
-            "3512:497928",
-            [
-              "NAVIGATE",
-              "3512:424733"
-            ]
-          ]
+          ["Action / New case", "3512:497856", ["OVERLAY", "3512:484228"]],
+          ["Action / Back to queue", "3512:497926", ["NAVIGATE", "3512:424733"]],
+          ["Action / Clear search", "3512:497928", ["NAVIGATE", "3512:424733"]]
         ]
       },
       {
         "id": "3512:498075",
         "name": "Support — Web / Light / Search · No matches",
         "actions": [
-          [
-            "Action / New case",
-            "3512:498174",
-            [
-              "OVERLAY",
-              "3512:484260"
-            ]
-          ],
-          [
-            "Action / Back to queue",
-            "3512:498238",
-            [
-              "NAVIGATE",
-              "3512:425446"
-            ]
-          ],
-          [
-            "Action / Clear search",
-            "3512:498240",
-            [
-              "NAVIGATE",
-              "3512:425446"
-            ]
-          ]
+          ["Action / New case", "3512:498174", ["OVERLAY", "3512:484260"]],
+          ["Action / Back to queue", "3512:498238", ["NAVIGATE", "3512:425446"]],
+          ["Action / Clear search", "3512:498240", ["NAVIGATE", "3512:425446"]]
         ]
       },
       {
         "id": "3512:498384",
         "name": "Support — Web / Dark / Queue · Empty",
         "actions": [
-          [
-            "Action / New case",
-            "3512:498477",
-            [
-              "OVERLAY",
-              "3512:484228"
-            ]
-          ],
-          [
-            "Action / Back to queue",
-            "3512:498547",
-            [
-              "NAVIGATE",
-              "3512:424733"
-            ]
-          ],
-          [
-            "Action / New case",
-            "3512:498549",
-            [
-              "OVERLAY",
-              "3512:484228"
-            ]
-          ]
+          ["Action / New case", "3512:498477", ["OVERLAY", "3512:484228"]],
+          ["Action / Back to queue", "3512:498547", ["NAVIGATE", "3512:424733"]],
+          ["Action / New case", "3512:498549", ["OVERLAY", "3512:484228"]]
         ]
       },
       {
         "id": "3512:498696",
         "name": "Support — Web / Light / Queue · Empty",
         "actions": [
-          [
-            "Action / New case",
-            "3512:498795",
-            [
-              "OVERLAY",
-              "3512:484260"
-            ]
-          ],
-          [
-            "Action / Back to queue",
-            "3512:498859",
-            [
-              "NAVIGATE",
-              "3512:425446"
-            ]
-          ],
-          [
-            "Action / New case",
-            "3512:498861",
-            [
-              "OVERLAY",
-              "3512:484260"
-            ]
-          ]
+          ["Action / New case", "3512:498795", ["OVERLAY", "3512:484260"]],
+          ["Action / Back to queue", "3512:498859", ["NAVIGATE", "3512:425446"]],
+          ["Action / New case", "3512:498861", ["OVERLAY", "3512:484260"]]
         ]
       },
       {
         "id": "3512:499005",
         "name": "Support — Web / Dark / Queue · Loading",
         "actions": [
-          [
-            "Action / New case",
-            "3512:499098",
-            [
-              "OVERLAY",
-              "3512:484228"
-            ]
-          ],
-          [
-            "Action / Back to queue",
-            "3512:499168",
-            [
-              "NAVIGATE",
-              "3512:424733"
-            ]
-          ]
+          ["Action / New case", "3512:499098", ["OVERLAY", "3512:484228"]],
+          ["Action / Back to queue", "3512:499168", ["NAVIGATE", "3512:424733"]]
         ]
       },
       {
         "id": "3512:499316",
         "name": "Support — Web / Light / Queue · Loading",
         "actions": [
-          [
-            "Action / New case",
-            "3512:499415",
-            [
-              "OVERLAY",
-              "3512:484260"
-            ]
-          ],
-          [
-            "Action / Back to queue",
-            "3512:499479",
-            [
-              "NAVIGATE",
-              "3512:425446"
-            ]
-          ]
+          ["Action / New case", "3512:499415", ["OVERLAY", "3512:484260"]],
+          ["Action / Back to queue", "3512:499479", ["NAVIGATE", "3512:425446"]]
         ]
       },
       {
         "id": "3512:499624",
         "name": "Support — Web / Dark / Queue · Unavailable",
         "actions": [
-          [
-            "Action / New case",
-            "3512:499717",
-            [
-              "OVERLAY",
-              "3512:484228"
-            ]
-          ],
-          [
-            "Action / Back to queue",
-            "3512:499787",
-            [
-              "NAVIGATE",
-              "3512:424733"
-            ]
-          ],
-          [
-            "Action / Retry",
-            "3512:499789",
-            [
-              "NAVIGATE",
-              "3512:499005"
-            ]
-          ]
+          ["Action / New case", "3512:499717", ["OVERLAY", "3512:484228"]],
+          ["Action / Back to queue", "3512:499787", ["NAVIGATE", "3512:424733"]],
+          ["Action / Retry", "3512:499789", ["NAVIGATE", "3512:499005"]]
         ]
       },
       {
         "id": "3512:499936",
         "name": "Support — Web / Light / Queue · Unavailable",
         "actions": [
-          [
-            "Action / New case",
-            "3512:500035",
-            [
-              "OVERLAY",
-              "3512:484260"
-            ]
-          ],
-          [
-            "Action / Back to queue",
-            "3512:500099",
-            [
-              "NAVIGATE",
-              "3512:425446"
-            ]
-          ],
-          [
-            "Action / Retry",
-            "3512:500101",
-            [
-              "NAVIGATE",
-              "3512:499316"
-            ]
-          ]
+          ["Action / New case", "3512:500035", ["OVERLAY", "3512:484260"]],
+          ["Action / Back to queue", "3512:500099", ["NAVIGATE", "3512:425446"]],
+          ["Action / Retry", "3512:500101", ["NAVIGATE", "3512:499316"]]
         ]
       }
     ]
@@ -1167,115 +887,32 @@
     {
       "id": "2777:8926",
       "title": [
-        [
-          "2777:9616",
-          "No matching cases",
-          533,
-          252,
-          840,
-          36,
-          "#17141f"
-        ],
-        [
-          "2777:9239",
-          "Support / Case workspace",
-          509,
-          228,
-          904,
-          764,
-          "#fffdf7"
-        ],
-        [
-          "2777:8972",
-          "Workspace",
-          103,
-          16,
-          1305,
-          992,
-          null
-        ]
+        ["2777:9616", "No matching cases", 533, 252, 840, 36, "#17141f"],
+        ["2777:9239", "Support / Case workspace", 509, 228, 904, 764, "#fffdf7"],
+        ["2777:8972", "Workspace", 103, 16, 1305, 992, null]
       ],
       "button": [
-        [
-          "2777:9628",
-          "Action / Clear search",
-          1153,
-          932,
-          240,
-          42,
-          "#6b636e"
-        ],
-        [
-          "I2777:9628;2701:59767",
-          "label",
-          1234,
-          944,
-          78,
-          18,
-          "#ffffff"
-        ]
+        ["2777:9628", "Action / Clear search", 1153, 932, 240, 42, "#6b636e"],
+        ["I2777:9628;2701:59767", "label", 1234, 944, 78, 18, "#ffffff"]
       ]
     },
     {
       "id": "2777:8218",
       "title": [
-        [
-          "2777:8911",
-          "No matching cases",
-          533,
-          252,
-          840,
-          36,
-          "#faf9fc"
-        ],
-        [
-          "2777:8531",
-          "Support / Case workspace",
-          509,
-          228,
-          904,
-          764,
-          "#1b181e"
-        ],
-        [
-          "2777:8263",
-          "Workspace",
-          103,
-          16,
-          1305,
-          992,
-          null
-        ]
+        ["2777:8911", "No matching cases", 533, 252, 840, 36, "#faf9fc"],
+        ["2777:8531", "Support / Case workspace", 509, 228, 904, 764, "#1b181e"],
+        ["2777:8263", "Workspace", 103, 16, 1305, 992, null]
       ],
       "button": [
-        [
-          "2777:8923",
-          "Action / Clear search",
-          1153,
-          932,
-          240,
-          42,
-          "#6c4387"
-        ],
-        [
-          "I2777:8923;2701:59760",
-          "label",
-          1234,
-          944,
-          78,
-          18,
-          "#ffffff"
-        ]
+        ["2777:8923", "Action / Clear search", 1153, 932, 240, 42, "#6c4387"],
+        ["I2777:8923;2701:59760", "label", 1234, 944, 78, 18, "#ffffff"]
       ]
     }
   ],
   "before": [
     {
       "theme": "light",
-      "viewport": [
-        1440,
-        1024
-      ],
+      "viewport": [1440, 1024],
       "scenario": "confirmed empty queue",
       "openCases": "0",
       "message": "No matching cases.",
@@ -1283,10 +920,7 @@
     },
     {
       "theme": "dark",
-      "viewport": [
-        1440,
-        1024
-      ],
+      "viewport": [1440, 1024],
       "scenario": "confirmed empty queue",
       "openCases": "0",
       "message": "No matching cases.",
@@ -1294,10 +928,7 @@
     },
     {
       "theme": "light",
-      "viewport": [
-        1440,
-        1024
-      ],
+      "viewport": [1440, 1024],
       "scenario": "unmatched rider search",
       "openCases": "1",
       "message": "No matching cases.",
@@ -1305,10 +936,7 @@
     },
     {
       "theme": "dark",
-      "viewport": [
-        1440,
-        1024
-      ],
+      "viewport": [1440, 1024],
       "scenario": "unmatched rider search",
       "openCases": "1",
       "message": "No matching cases.",

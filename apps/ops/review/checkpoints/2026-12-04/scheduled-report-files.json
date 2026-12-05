@@ -1,9 +1,5 @@
 {
-  "ids": [
-    "OPS-REPORT-FILE-01",
-    "OPS-REPORT-FILE-02",
-    "OPS-REPORT-FILE-03"
-  ],
+  "ids": ["OPS-REPORT-FILE-01", "OPS-REPORT-FILE-02", "OPS-REPORT-FILE-03"],
   "normal": [
     {
       "width": 1440,

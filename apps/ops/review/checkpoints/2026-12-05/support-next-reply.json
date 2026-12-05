@@ -17,27 +17,13 @@
       "width": 1440,
       "height": 1024,
       "theme": "light",
-      "values": [
-        "0",
-        "—",
-        "1",
-        "1",
-        "1",
-        "0",
-        "—",
-        "1",
-        "0",
-        "—"
-      ],
+      "values": ["0", "—", "1", "1", "1", "0", "—", "1", "0", "—"],
       "cardWidth": 315.75,
       "summaryWidth": 904,
       "summaryHeight": 764,
       "pageOverflow": 0,
       "historyCountAfterRetry": 1,
-      "concurrentStatuses": [
-        200,
-        412
-      ],
+      "concurrentStatuses": [200, 412],
       "reopenedReply": "unknown",
       "readBeyondFirstPage": true
     },
@@ -45,27 +31,13 @@
       "width": 1440,
       "height": 1024,
       "theme": "dark",
-      "values": [
-        "0",
-        "—",
-        "1",
-        "1",
-        "1",
-        "0",
-        "—",
-        "1",
-        "0",
-        "—"
-      ],
+      "values": ["0", "—", "1", "1", "1", "0", "—", "1", "0", "—"],
       "cardWidth": 315.75,
       "summaryWidth": 904,
       "summaryHeight": 764,
       "pageOverflow": 0,
       "historyCountAfterRetry": 1,
-      "concurrentStatuses": [
-        200,
-        412
-      ],
+      "concurrentStatuses": [200, 412],
       "reopenedReply": "unknown",
       "readBeyondFirstPage": true
     },
@@ -73,27 +45,13 @@
       "width": 834,
       "height": 1194,
       "theme": "light",
-      "values": [
-        "0",
-        "—",
-        "1",
-        "1",
-        "1",
-        "0",
-        "—",
-        "1",
-        "0",
-        "—"
-      ],
+      "values": ["0", "—", "1", "1", "1", "0", "—", "1", "0", "—"],
       "cardWidth": 394,
       "summaryWidth": 800,
       "summaryHeight": 303.921875,
       "pageOverflow": 0,
       "historyCountAfterRetry": 1,
-      "concurrentStatuses": [
-        200,
-        412
-      ],
+      "concurrentStatuses": [200, 412],
       "reopenedReply": "unknown",
       "readBeyondFirstPage": true
     },
@@ -101,27 +59,13 @@
       "width": 834,
       "height": 1194,
       "theme": "dark",
-      "values": [
-        "0",
-        "—",
-        "1",
-        "1",
-        "1",
-        "0",
-        "—",
-        "1",
-        "0",
-        "—"
-      ],
+      "values": ["0", "—", "1", "1", "1", "0", "—", "1", "0", "—"],
       "cardWidth": 394,
       "summaryWidth": 800,
       "summaryHeight": 303.921875,
       "pageOverflow": 0,
       "historyCountAfterRetry": 1,
-      "concurrentStatuses": [
-        200,
-        412
-      ],
+      "concurrentStatuses": [200, 412],
       "reopenedReply": "unknown",
       "readBeyondFirstPage": true
     },
@@ -129,27 +73,13 @@
       "width": 390,
       "height": 844,
       "theme": "light",
-      "values": [
-        "0",
-        "—",
-        "1",
-        "1",
-        "1",
-        "0",
-        "—",
-        "1",
-        "0",
-        "—"
-      ],
+      "values": ["0", "—", "1", "1", "1", "0", "—", "1", "0", "—"],
       "cardWidth": 180,
       "summaryWidth": 368,
       "summaryHeight": 344.203125,
       "pageOverflow": 0,
       "historyCountAfterRetry": 1,
-      "concurrentStatuses": [
-        200,
-        412
-      ],
+      "concurrentStatuses": [200, 412],
       "reopenedReply": "unknown",
       "readBeyondFirstPage": true
     },
@@ -157,27 +87,13 @@
       "width": 390,
       "height": 844,
       "theme": "dark",
-      "values": [
-        "0",
-        "—",
-        "1",
-        "1",
-        "1",
-        "0",
-        "—",
-        "1",
-        "0",
-        "—"
-      ],
+      "values": ["0", "—", "1", "1", "1", "0", "—", "1", "0", "—"],
       "cardWidth": 180,
       "summaryWidth": 368,
       "summaryHeight": 344.203125,
       "pageOverflow": 0,
       "historyCountAfterRetry": 1,
-      "concurrentStatuses": [
-        200,
-        412
-      ],
+      "concurrentStatuses": [200, 412],
       "reopenedReply": "unknown",
       "readBeyondFirstPage": true
     }
@@ -350,13 +266,7 @@
       "fieldHeight": 40,
       "saveHeight": 32,
       "pageOverflow": 0,
-      "queueStates": [
-        "empty",
-        "unavailable",
-        "unknown",
-        "participant",
-        "none"
-      ],
+      "queueStates": ["empty", "unavailable", "unknown", "participant", "none"],
       "retainedSelection": true
     },
     {
@@ -368,13 +278,7 @@
       "fieldHeight": 40,
       "saveHeight": 32,
       "pageOverflow": 0,
-      "queueStates": [
-        "empty",
-        "unavailable",
-        "unknown",
-        "participant",
-        "none"
-      ],
+      "queueStates": ["empty", "unavailable", "unknown", "participant", "none"],
       "retainedSelection": true
     },
     {
@@ -386,13 +290,7 @@
       "fieldHeight": 44,
       "saveHeight": 44,
       "pageOverflow": 0,
-      "queueStates": [
-        "empty",
-        "unavailable",
-        "unknown",
-        "participant",
-        "none"
-      ],
+      "queueStates": ["empty", "unavailable", "unknown", "participant", "none"],
       "retainedSelection": true
     },
     {
@@ -404,13 +302,7 @@
       "fieldHeight": 44,
       "saveHeight": 44,
       "pageOverflow": 0,
-      "queueStates": [
-        "empty",
-        "unavailable",
-        "unknown",
-        "participant",
-        "none"
-      ],
+      "queueStates": ["empty", "unavailable", "unknown", "participant", "none"],
       "retainedSelection": true
     },
     {
@@ -422,13 +314,7 @@
       "fieldHeight": 44,
       "saveHeight": 44,
       "pageOverflow": 0,
-      "queueStates": [
-        "empty",
-        "unavailable",
-        "unknown",
-        "participant",
-        "none"
-      ],
+      "queueStates": ["empty", "unavailable", "unknown", "participant", "none"],
       "retainedSelection": true
     },
     {
@@ -440,21 +326,12 @@
       "fieldHeight": 44,
       "saveHeight": 44,
       "pageOverflow": 0,
-      "queueStates": [
-        "empty",
-        "unavailable",
-        "unknown",
-        "participant",
-        "none"
-      ],
+      "queueStates": ["empty", "unavailable", "unknown", "participant", "none"],
       "retainedSelection": true
     }
   ],
   "servedFiles": 28,
-  "measuredDesktopSource": [
-    904,
-    764
-  ],
+  "measuredDesktopSource": [904, 764],
   "sessionsSha256": {
     "sessions.json": "96a1d2b2355a1467a94d958c4014103b4184bd99d3a548bf71bcc71b818d3d2c",
     "mixed.json": "c1ce8084764cc5da0b341a393f0d1b6e411807e852d8dc9d2027f2671e14ae83",

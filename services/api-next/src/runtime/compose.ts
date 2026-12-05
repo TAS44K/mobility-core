@@ -192,7 +192,15 @@ export async function composeBackend(config: RuntimeConfig): Promise<Backend> {
       credentialReplayKey: config.keys.credentialReplay,
       apiDocumentation: config.apiDocumentation,
       ...(email ? { driverEmail: email, reportMail: email } : {}),
-      ...(config.email?.webhookSecret ? { reportReceipts: new ReportMailReceipts(pool,config.email.webhookSecret,config.keys.device) } : {}),
+      ...(config.email?.webhookSecret
+        ? {
+            reportReceipts: new ReportMailReceipts(
+              pool,
+              config.email.webhookSecret,
+              config.keys.device,
+            ),
+          }
+        : {}),
       ...(sms ? { driverSms: sms } : {}),
       authProviders: config.providers,
       admit: (subject) => admission.spend(subject),

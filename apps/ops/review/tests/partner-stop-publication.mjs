@@ -315,7 +315,9 @@ test('Staff draft and publish independently and an operating partner sees only e
   response(await publish(publisher.accessToken, future, iso(86400000)));
   await seeStops('05-future-publication', 'East gate');
   const sent = (page, method, suffix) =>
-    [...observed.get(page)].some((entry) => entry.startsWith(method + ' ') && entry.endsWith(suffix));
+    [...observed.get(page)].some(
+      (entry) => entry.startsWith(method + ' ') && entry.endsWith(suffix),
+    );
   const wireChecks = {
     observerReadOwnFleet: sent(observerPage, 'GET', '/my-fleet/routes'),
     editorSavedDraft: sent(editorPage, 'POST', '/working-draft'),
@@ -326,6 +328,9 @@ test('Staff draft and publish independently and an operating partner sees only e
   }
   if (capture) {
     await writeFile(resolve(capture, 'results.json'), JSON.stringify(stages, null, 2) + '\n');
-    await writeFile(resolve(capture, 'http-checks.json'), JSON.stringify(wireChecks, null, 2) + '\n');
+    await writeFile(
+      resolve(capture, 'http-checks.json'),
+      JSON.stringify(wireChecks, null, 2) + '\n',
+    );
   }
 });

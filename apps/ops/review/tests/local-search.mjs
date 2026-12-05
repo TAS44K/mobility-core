@@ -22,7 +22,9 @@ export async function checkLocalSearch(page, selector, { touch, term, capture })
         gap: fieldBox.left - iconBox.right,
         width: el.getBoundingClientRect().width,
         height: fieldBox.height,
-        centerOffset: Math.abs(iconBox.top + iconBox.height / 2 - fieldBox.top - fieldBox.height / 2),
+        centerOffset: Math.abs(
+          iconBox.top + iconBox.height / 2 - fieldBox.top - fieldBox.height / 2,
+        ),
         outline: field.outlineWidth,
         outerBorder: field.borderTopWidth,
         edge: field.borderTopColor,

@@ -57,10 +57,6 @@
   "privatePreviewVersion": 14,
   "privateSource": "8bc914b870bd0a50c779f224421e2f7613a6cea9",
   "productPatchSha256": "3f2f7412a3a8b8af86f8503121074c0e5f5473179719e61e57863dbe70ccd45c",
-  "sourceScenarios": [
-    "OPS-SUPPORT-ESC-01",
-    "OPS-SUPPORT-ESC-02",
-    "OPS-SUPPORT-ESC-03"
-  ],
+  "sourceScenarios": ["OPS-SUPPORT-ESC-01", "OPS-SUPPORT-ESC-02", "OPS-SUPPORT-ESC-03"],
   "offlinePhoneVerified": true
 }

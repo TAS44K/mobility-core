@@ -62,7 +62,9 @@ export function AssignRoutePartner({
         }}
       >
         <DialogTrigger disableButtonEnhancement>
-          <Button ref={launch} disabled={route.archived}>Assign partner</Button>
+          <Button ref={launch} disabled={route.archived}>
+            Assign partner
+          </Button>
         </DialogTrigger>
         <PartnerDialog
           route={route}

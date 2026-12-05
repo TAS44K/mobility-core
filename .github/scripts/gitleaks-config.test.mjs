@@ -103,6 +103,14 @@ test('Gitleaks exceptions cover only reviewed public identifiers and SDK invento
     );
     write('apps/ops/review/unreviewed.json', json({ fileKey: figmaFileKey }));
 
+    const checkpoint = 'apps/ops/review/checkpoints/2026-12-03/support-case-calls.json';
+    const checksumLine = (value) => JSON.stringify({ 'api-type.log': value });
+    const approvedDigest = readFileSync(join(root, checkpoint), 'utf8')
+      .split('\n')
+      .find((line) => line.includes('"api-type.log":'));
+    assert.ok(approvedDigest);
+    write(checkpoint, approvedDigest + '\n' + checksumLine(randomBytes(32).toString('hex')) + '\n');
+
     const docker = process.env.GITLEAKS_DOCKER === '1';
     const prefix = docker
       ? [
@@ -193,6 +201,11 @@ test('Gitleaks exceptions cover only reviewed public identifiers and SDK invento
       found('tool/tests/unreviewed.py', 'generic-api-key').length,
       1,
       'Resource ID exception does not cover other paths',
+    );
+    const checkpointFindings = found(checkpoint, 'generic-api-key');
+    assert.deepEqual(
+      checkpointFindings.map((f) => f.StartLine),
+      [2],
     );
     const figmaFindings = found(figmaInventoryPath, 'generic-api-key');
     assert.equal(

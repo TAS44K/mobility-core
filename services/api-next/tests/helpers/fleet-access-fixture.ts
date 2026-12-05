@@ -34,7 +34,7 @@ export async function fleetAccessFixture(t: TestContext) {
     cursorSecret: randomBytes(32),
     authorizeSession: auth.authorizeActor,
   };
-  const membership = new MembershipService({...options,authorizeSession:auth.authorizeSession});
+  const membership = new MembershipService({ ...options, authorizeSession: auth.authorizeSession });
   const api = await createTransportApp({
     ...options,
     auth,

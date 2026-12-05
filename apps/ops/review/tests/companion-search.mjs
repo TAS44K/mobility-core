@@ -155,7 +155,8 @@ export async function checkCompanionWorkspaces(browser, origin, geometry, setupN
               const status = identity.querySelector('.rk-review-status');
               if (!status || !status.getClientRects().length) return (title.top + title.bottom) / 2;
               const lastLineBottom =
-                status.getBoundingClientRect().top + parseFloat(getComputedStyle(status).lineHeight);
+                status.getBoundingClientRect().top +
+                parseFloat(getComputedStyle(status).lineHeight);
               return (title.top + lastLineBottom) / 2;
             });
             assert.ok(

@@ -153,10 +153,14 @@ test('OPS-SUPPORT-ESC-03 staff create, escalate, find, acknowledge and reopen ca
           assert.ok(footer.y + footer.height <= height);
           return { box, footerHeight: footer.height, secondaryWidth: btn.width, overflow };
         };
-        const inputOverflow = await modal.locator('textarea').evaluate(el=>Math.max(0,el.scrollHeight-el.clientHeight));
-        const nameOverflow = await modal.locator('.support-selected-name').evaluate(el=>Math.max(0,el.scrollWidth-el.clientWidth));
-        assert.equal(inputOverflow,0,'The complete reason is visible');
-        assert.equal(nameOverflow,0,'The selected supervisor is visible');
+        const inputOverflow = await modal
+          .locator('textarea')
+          .evaluate((el) => Math.max(0, el.scrollHeight - el.clientHeight));
+        const nameOverflow = await modal
+          .locator('.support-selected-name')
+          .evaluate((el) => Math.max(0, el.scrollWidth - el.clientWidth));
+        assert.equal(inputOverflow, 0, 'The complete reason is visible');
+        assert.equal(nameOverflow, 0, 'The selected supervisor is visible');
         const form = await dims(modal),
           field = await modal.locator('label').first().boundingBox();
         if (width === 1440) {
@@ -169,7 +173,8 @@ test('OPS-SUPPORT-ESC-03 staff create, escalate, find, acknowledge and reopen ca
         const confirm = page.getByRole('dialog', { name: 'Confirm escalation' });
         await confirm.getByText(reason, { exact: true }).waitFor();
         const confirmation = await dims(confirm);
-        if (out) await page.screenshot({path:resolve(out,'confirm-'+width+'-'+theme+'.png')});
+        if (out)
+          await page.screenshot({ path: resolve(out, 'confirm-' + width + '-' + theme + '.png') });
         if (width === 1440)
           assert.deepEqual(confirmation.box, { x: 380, y: 264.5, width: 680, height: 495 });
         await confirm.getByRole('button', { name: 'Cancel' }).click();
@@ -185,7 +190,8 @@ test('OPS-SUPPORT-ESC-03 staff create, escalate, find, acknowledge and reopen ca
         const receipt = page.getByRole('dialog', { name: 'Case escalated', exact: true });
         await receipt.getByText('Supervisor notified', { exact: true }).waitFor();
         const success = await dims(receipt);
-        if (out) await page.screenshot({path:resolve(out,'success-'+width+'-'+theme+'.png')});
+        if (out)
+          await page.screenshot({ path: resolve(out, 'success-' + width + '-' + theme + '.png') });
         await receipt.getByText('Owner: Case owner').waitFor();
         await receipt.getByText('Escalated to: Review supervisor').waitFor();
         await receipt.getByRole('button', { name: 'Done' }).click();
@@ -227,8 +233,8 @@ test('OPS-SUPPORT-ESC-03 staff create, escalate, find, acknowledge and reopen ca
           theme,
           form,
           firstField: field,
-          reasonOverflow:inputOverflow,
-          supervisorNameOverflow:nameOverflow,
+          reasonOverflow: inputOverflow,
+          supervisorNameOverflow: nameOverflow,
           confirmation,
           success,
           historyEntries: 4,

@@ -40,10 +40,7 @@
     "scenario": "OPS-DISPATCH-CONFLICT-FIGMA",
     "status": "source navigation repaired and reopened",
     "file": "3QUXXUAFlm9fQl5gPnzZBC",
-    "sourceControlsInitiallyMissingReactions": [
-      "1874:24717",
-      "1874:24082"
-    ],
+    "sourceControlsInitiallyMissingReactions": ["1874:24717", "1874:24082"],
     "retainedControls": [
       {
         "frame": "1874:24261",

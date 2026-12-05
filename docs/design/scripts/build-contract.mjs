@@ -431,9 +431,14 @@ for (const o of operations) {
       content: { [o.contentType ?? 'application/json']: { schema: ref(o.input) } },
     };
   if (o.id === 'receiveResendWebhook' || o.path === '/webhooks/resend') {
-    for(const name of ['svix-id','svix-timestamp','svix-signature']) parameters.push(header(name,{type:'string'}));
-    requestBody={required:true, description:'Raw signed Resend webhook. Only verified, correlated mail-server receipts are retained.',
-      content:{'application/json':{schema:{type:'object',additionalProperties:true}}}};
+    for (const name of ['svix-id', 'svix-timestamp', 'svix-signature'])
+      parameters.push(header(name, { type: 'string' }));
+    requestBody = {
+      required: true,
+      description:
+        'Raw signed Resend webhook. Only verified, correlated mail-server receipts are retained.',
+      content: { 'application/json': { schema: { type: 'object', additionalProperties: true } } },
+    };
   } else if (o.access === 'provider_signature') {
     parameters.push(
       header('x-paystack-signature', { type: 'string', pattern: '^[a-fA-F0-9]{128}$' }),

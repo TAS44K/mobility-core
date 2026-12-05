@@ -105,7 +105,7 @@ test('OPS-REPORT-HISTORY-01 paginates owned runs across schedules and reads the 
     name: null,
     currentEligibility: 'ineligible',
     deliveryStatus: 'unavailable',
-      mailServerAcceptedAt: null,
+    mailServerAcceptedAt: null,
     attempts: [],
     retryAvailable: false,
   });

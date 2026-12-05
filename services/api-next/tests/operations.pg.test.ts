@@ -919,5 +919,4 @@ test('OPS-ACCESS-EXPORT-01 exports only posted collections and processed refunds
   const restored = await f.get(base + '?fromDate=2026-01-02&toDate=2026-01-03');
   assert.equal(restored.statusCode, 200, restored.body);
   assert.ok(restored.json().data.csv.includes('GHS,' + purchase.cashDuePesewas + ',125,'));
-
 });

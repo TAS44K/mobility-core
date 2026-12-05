@@ -21,7 +21,7 @@
   display: inline-block;
   margin-inline-start: 8px;
   color: var(--board-muted);
-  font-size: .84rem;
+  font-size: 0.84rem;
 }
 .rk-report-attempts ol {
   padding-inline-start: 1.5rem;
@@ -31,5 +31,5 @@
 }
 .rk-report-attempts p {
   margin-block: 4px 8px;
-  font-size: .85rem;
+  font-size: 0.85rem;
 }

@@ -147,39 +147,55 @@ test('OPS-REPORT-SCHED-03 durable due occurrence rechecks owner/recipients and n
   assert.equal((await enqueueDueReportRuns(f.runtime, 10)).considered, 0);
 });
 
-test('OPS-REPORT-FILE-01/02 snapshot uses completed service dates and remains bound to its owner and run', async t => {
+test('OPS-REPORT-FILE-01/02 snapshot uses completed service dates and remains bound to its owner and run', async (t) => {
   const f = await supportFixture(t);
   const schedule = read(await f.call('POST', schedules, 'owner', draft([f.people.lead!])), 201);
   const addTrip = async (day: string, state: string) => {
     const result = await f.owner.query(
-    `INSERT INTO app.trips(schedule_id,pattern_version_id,departure_id,service_date,scheduled_at,status)
+      `INSERT INTO app.trips(schedule_id,pattern_version_id,departure_id,service_date,scheduled_at,status)
      SELECT id,pattern_version_id,departure_id,$2::date,$2::date+time '07:00','scheduled' FROM app.service_schedules WHERE id=$1 RETURNING id`,
-    [f.input.legs[0]!.scheduleId,day]);
-    if (state === 'cancelled') await f.owner.query("UPDATE app.trips SET status='cancelled',version=version+1 WHERE id=$1",[result.rows[0].id]);
+      [f.input.legs[0]!.scheduleId, day],
+    );
+    if (state === 'cancelled')
+      await f.owner.query("UPDATE app.trips SET status='cancelled',version=version+1 WHERE id=$1", [
+        result.rows[0].id,
+      ]);
   };
-  await addTrip('2025-01-02','scheduled');
-  await addTrip('2025-01-31','cancelled');
-  await addTrip('2025-02-01','scheduled');
-  await addTrip('2025-01-01','cancelled');
+  await addTrip('2025-01-02', 'scheduled');
+  await addTrip('2025-01-31', 'cancelled');
+  await addTrip('2025-02-01', 'scheduled');
+  await addTrip('2025-01-01', 'cancelled');
   async function generate(when: string) {
-    await f.owner.query('UPDATE app.ops_report_schedules SET next_run_at=$2 WHERE id=$1',[schedule.id,when]);
-    await enqueueDueReportRuns(f.runtime,1);
-    return read(await f.call('GET',schedules+'/'+schedule.id+'/runs'))[0];
+    await f.owner.query('UPDATE app.ops_report_schedules SET next_run_at=$2 WHERE id=$1', [
+      schedule.id,
+      when,
+    ]);
+    await enqueueDueReportRuns(f.runtime, 1);
+    return read(await f.call('GET', schedules + '/' + schedule.id + '/runs'))[0];
   }
   const populated = await generate('2025-02-01T06:00:00Z');
-  assert.equal(populated.fileAvailable,true);
-  const path='/v1/ops/reports/runs/'+populated.id+'/file';
-  const file=read(await f.call('GET',path));
-  assert.equal(file.runId,populated.id);
-  assert.equal(file.csv,'from_date,to_date,completed_trips,cancelled_trips,other_departures\r\n2025-01-02,2025-01-31,0,1,1\r\n');
-  await addTrip('2025-01-12','cancelled');
-  assert.deepEqual(read(await f.call('GET',path)),file);
-  const empty=await generate('2019-02-01T06:00:00Z');
-  assert.match(read(await f.call('GET','/v1/ops/reports/runs/'+empty.id+'/file')).csv,/0,0,0\r\n$/);
-  assert.equal(empty.deliveredCount,null);
-  read(await f.call('GET',path,'lead'),404);
-  const old=await f.owner.query("INSERT INTO app.ops_report_runs(schedule_id,due_at,status) VALUES ($1,'2018-01-01','queued') RETURNING id",[schedule.id]);
-  read(await f.call('GET','/v1/ops/reports/runs/'+old.rows[0].id+'/file'),404);
-  await f.owner.query("UPDATE app.users SET role='commuter' WHERE id=$1",[f.people.owner]);
-  read(await f.call('GET',path,'owner'),403);
+  assert.equal(populated.fileAvailable, true);
+  const path = '/v1/ops/reports/runs/' + populated.id + '/file';
+  const file = read(await f.call('GET', path));
+  assert.equal(file.runId, populated.id);
+  assert.equal(
+    file.csv,
+    'from_date,to_date,completed_trips,cancelled_trips,other_departures\r\n2025-01-02,2025-01-31,0,1,1\r\n',
+  );
+  await addTrip('2025-01-12', 'cancelled');
+  assert.deepEqual(read(await f.call('GET', path)), file);
+  const empty = await generate('2019-02-01T06:00:00Z');
+  assert.match(
+    read(await f.call('GET', '/v1/ops/reports/runs/' + empty.id + '/file')).csv,
+    /0,0,0\r\n$/,
+  );
+  assert.equal(empty.deliveredCount, null);
+  read(await f.call('GET', path, 'lead'), 404);
+  const old = await f.owner.query(
+    "INSERT INTO app.ops_report_runs(schedule_id,due_at,status) VALUES ($1,'2018-01-01','queued') RETURNING id",
+    [schedule.id],
+  );
+  read(await f.call('GET', '/v1/ops/reports/runs/' + old.rows[0].id + '/file'), 404);
+  await f.owner.query("UPDATE app.users SET role='commuter' WHERE id=$1", [f.people.owner]);
+  read(await f.call('GET', path, 'owner'), 403);
 });
