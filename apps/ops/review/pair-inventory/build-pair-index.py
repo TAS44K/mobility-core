@@ -465,6 +465,41 @@ if tracking_doc + '.md' in docs:
         'Selected trip tracking before departure, missing or stale position, failed read and recovery.',
         tracking['scenario'], 'Vehicle diagnostics, fuel, ETA and full-frame parity remain open.')
 
+# Credit only the bounded, measured action for the source pair.
+review_day = 'checkpoints/2026-12-05/'
+new_journeys = [
+    ('3413:1619', '3413:788', 'access-and-receipts', 'OPS-ACCESS-REVIEW-01/04', 'Requested and retained payment export access.', 'Other privilege families and historical coverage.'),
+    ('3418:2819', '3418:2789', 'access-and-receipts', 'OPS-ACCESS-REVIEW-02/03', 'Assigned reviewer confirms approval or declines renewal.', 'Physical passkey ceremonies.'),
+    ('3418:2841', '3418:2811', 'access-and-receipts', 'OPS-ACCESS-REVIEW-02/03', 'Return to retained decision and check original expiry.', 'Other export types.'),
+    ('2909:83685', '2909:83653', 'access-and-receipts', 'OPS-REPORT-MAIL-01/02', 'Selected receiving-mail-server receipt and whole-run file.', 'Inbox placement, reading and retention.'),
+    ('2777:83595', '2777:82815', 'support-next-reply', 'OPS-SUPPORT-REPLY-01/02/03', 'Filter by recorded next reply, select case and retain observation on reload.', 'First-response SLA and complete companion design.'),
+]
+gap_doc = review_day + 'incident-sla-schedule-gap'
+if gap_doc + '.md' in docs:
+    baseline = json.loads(read(gap_doc + '.json'))
+    assert len(baseline['normal']) == 2 and all(s['incidentScopeOptions'] == 0 for s in baseline['normal'])
+    add('2906:4059', '2906:2789', gap_doc, None, 1,
+        'Source shows an incident SLA schedule. Normal creator only offers network performance.',
+        baseline['scenario'], 'Case-linked response evidence and the incident SLA scheduled scope.')
+for light, dark, chapter, ids, scope, gap in new_journeys:
+    doc = review_day + chapter
+    if doc + '.md' not in docs:
+        continue
+    evidence = json.loads(read(doc + '.json'))
+    if chapter == 'support-next-reply':
+        normal, served = evidence['normal'], evidence['served']
+        assert len(evidence['mixed']) == 12 and all(row['readBeyondFirstPage'] for row in normal)
+    else:
+        suite = evidence['mail-receipts' if light == '2909:83685' else 'access-reviews']
+        normal, served = suite['normal'], suite['servedV41']
+    for sessions in (normal, served):
+        assert len(sessions) == 6 and {(row['width'], row['theme']) for row in sessions} == {(w, t) for w in (390, 834, 1440) for t in ('light', 'dark')}
+    pair = (light, dark)
+    previous = records.pop(pair, None)
+    if previous:
+        related_refs.setdefault(pair, previous[3])
+    add(light, dark, doc, None, 4, scope, ids, gap)
+
 # Audit potentially missed exact pair references, including reports of gaps. Never promote
 # a pair simply because its IDs co-occur, or substitute one appearance's ID for the other.
 referenced = set()
