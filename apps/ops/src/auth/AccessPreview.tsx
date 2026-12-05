@@ -5,7 +5,12 @@ export default function AccessPreview() {
   return (
     <SignIn
       action={
-        <a className="rk-access-continue" href="https://trotxi-ops-staging.onrender.com/platform">
+        <a
+          className="rk-access-continue"
+          href="https://trotxi-ops-staging.onrender.com/platform"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           Continue with Google
         </a>
       }
