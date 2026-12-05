@@ -1,0 +1,37 @@
+.rk-review-status {
+  display: inline-flex;
+  flex-direction: column;
+  color: inherit;
+  text-decoration: none;
+  line-height: 1.25;
+  font-size: 10px;
+  font-weight: 600;
+  border-radius: 14px;
+  padding: 5px 10px;
+  background: var(--rk-selected);
+}
+.rk-review-status small {
+  font-size: 8px;
+  font-weight: 400;
+}
+.review-data-unavailable {
+  color: var(--rk-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+:is(.rk-home, .rk-dispatch) > .review-data-unavailable {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+@media (max-width: 850px) {
+  .rk-review-status {
+    padding: 3px 6px;
+  }
+  .rk-review-status small {
+    font-size: 7px;
+  }
+}

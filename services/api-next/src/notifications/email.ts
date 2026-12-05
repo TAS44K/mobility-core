@@ -1,3 +1,5 @@
+import { reportBinding, reportFrom } from './report-mail-receipts.js';
+import { reportMailTarget } from './report-mail.js';
 import { createCipheriv, createDecipheriv, hkdfSync, randomBytes, randomUUID } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
 import { z } from 'zod';
@@ -35,6 +37,7 @@ type Payload = z.infer<typeof payloadSchema>;
 type Kind =
   | 'commuter_email_access'
   | 'commuter_password_changed'
+  | 'scheduled_report'
   | 'ops_invitation'
   | 'subscription_active'
   | 'subscription_expiring'
@@ -103,6 +106,7 @@ export class TransactionalEmail {
       encryptionKey: Buffer;
       sender: EmailSender;
       staging: boolean;
+      reportReceipts?: boolean;
       /** Public web origin serving email images (the Ops site). */
       assetOrigin?: string;
     },
@@ -148,11 +152,13 @@ export class TransactionalEmail {
     // Staging mail says so, in words that fit what the message is about.
     const stagingNote = kind.startsWith('commuter_')
       ? 'This email is for a Trotxi staging test account, not production.'
-      : kind === 'ops_invitation'
-        ? 'This invitation is for Trotxi staging, not production.'
-        : kind.startsWith('driver_')
-          ? 'This is a Trotxi staging test account. It is not for live operations.'
-          : 'This is a Trotxi staging test. No real payment was taken.';
+      : kind === 'scheduled_report'
+        ? 'This scheduled report was generated in Trotxi staging.'
+        : kind === 'ops_invitation'
+          ? 'This invitation is for Trotxi staging, not production.'
+          : kind.startsWith('driver_')
+            ? 'This is a Trotxi staging test account. It is not for live operations.'
+            : 'This is a Trotxi staging test. No real payment was taken.';
     const theme = {
       ...(this.options.staging ? { stagingNote } : {}),
       ...(this.options.assetOrigin
@@ -161,7 +167,7 @@ export class TransactionalEmail {
     };
     const { expiresAt, ...bound } = extra;
     const payload = payloadSchema.parse({
-      from: 'Trotxi <hello@notifications.trotxi.com>',
+      from: reportFrom,
       to: email,
       subject: `${this.options.staging ? '[STAGING TEST] ' : ''}${subject}`,
       text: renderText(content, theme),
@@ -169,8 +175,8 @@ export class TransactionalEmail {
       ...Object.fromEntries(Object.entries(bound).filter(([, value]) => value !== undefined)),
     });
     const inserted = await c.query(
-      `INSERT INTO app.email_outbox(id,user_id,kind,source_id,dedupe_key,payload_ciphertext,expires_at)
-      VALUES($1,$2,$3,$4,$5,$6,COALESCE($7::timestamptz,transaction_timestamp()+interval '7 days'))
+      `INSERT INTO app.email_outbox(id,user_id,kind,source_id,dedupe_key,payload_ciphertext,expires_at,report_receipt_enabled)
+      VALUES($1,$2,$3,$4,$5,$6,COALESCE($7::timestamptz,transaction_timestamp()+interval '7 days'),$8)
       ON CONFLICT(dedupe_key) DO NOTHING RETURNING id`,
       [
         id,
@@ -180,6 +186,7 @@ export class TransactionalEmail {
         `${kind}:${source}${suffix}`,
         this.seal(payload, id),
         expiresAt ?? null,
+        kind === 'scheduled_report' && this.options.reportReceipts === true,
       ],
     );
     return inserted.rows[0]?.id as string | undefined;
@@ -230,6 +237,30 @@ export class TransactionalEmail {
     );
     if (!id) throw new Error('Credential email was not queued');
     return id;
+  };
+
+  queueReport = async (
+    c: PoolClient,
+    runId: string,
+    recipientId: string,
+    previousAttemptId?: string,
+  ) => {
+    const target = await reportMailTarget(c, runId, recipientId);
+    if (!target) return undefined;
+    return this.enqueue(
+      c,
+      recipientId,
+      'scheduled_report',
+      runId,
+      target.email,
+      {
+        preview: target.schedule_name,
+        heading: target.schedule_name,
+        paragraphs: ['The CSV for your scheduled network performance report is attached.'],
+      },
+      target.schedule_name,
+      `:${recipientId}:${previousAttemptId ?? 'first'}`,
+    );
   };
 
   queueInvitation = async (
@@ -581,8 +612,20 @@ export class TransactionalEmail {
         await c.query('BEGIN');
         // Same user-first lock order as erasure. A send already in flight may
         // finish before erasure; nothing new can start after erasure commits.
+        if (row.kind === 'scheduled_report') {
+          // Crossed owner/recipient pairs must acquire both user locks in the same order.
+          await c.query(
+            `SELECT id FROM app.users WHERE id=$1 OR id=(
+              SELECT s.owner_id FROM app.ops_report_runs r JOIN app.ops_report_schedules s ON s.id=r.schedule_id
+              WHERE r.id=$2) ORDER BY id FOR SHARE`,
+            [row.user_id, row.source_id],
+          );
+        }
         const user = (
-          await c.query('SELECT deleted_at FROM app.users WHERE id=$1 FOR UPDATE', [row.user_id])
+          await c.query(
+            `SELECT deleted_at FROM app.users WHERE id=$1 ${row.kind === 'scheduled_report' ? 'FOR SHARE' : 'FOR UPDATE'}`,
+            [row.user_id],
+          )
         ).rows[0];
         const current = (
           await c.query(
@@ -606,7 +649,11 @@ export class TransactionalEmail {
           );
           stats[state]++;
         };
-        if (current.now - current.first_attempt_at >= 23 * 3600000)
+        const alreadyConfirmed = row.kind === 'scheduled_report' && (await c.query(
+          `SELECT 1 FROM app.email_outbox e JOIN app.report_mail_receipts v ON v.attempt_id=e.id
+             WHERE e.source_id=$1 AND e.user_id=$2 AND e.kind='scheduled_report' LIMIT 1`,[row.source_id,row.user_id])).rowCount;
+        if (alreadyConfirmed) await terminal('cancelled','prior_report_confirmation');
+        else if (current.now - current.first_attempt_at >= 23 * 3600000)
           await terminal('unknown', 'retry_window_elapsed');
         else if (current.now >= current.expires_at) await terminal('cancelled', 'expired');
         else if ((!user || user.deleted_at) && row.kind !== 'erasure_requested')
@@ -667,7 +714,21 @@ export class TransactionalEmail {
                   [row.source_id],
                 )
               ).rowCount;
-            let stale: 'stale_reminder' | 'stale_credential' = 'stale_reminder';
+            let stale: 'stale_reminder' | 'stale_credential' | 'report_access_changed' =
+              'stale_reminder';
+            let attachments: EmailMessage['attachments'];
+            if (row.kind === 'scheduled_report') {
+              const target = await reportMailTarget(c, row.source_id, row.user_id);
+              eligible = !!target && target.email.toLowerCase() === payload.to.toLowerCase();
+              stale = 'report_access_changed';
+              if (target && eligible)
+                attachments = [
+                  {
+                    filename: `network-performance-${row.source_id}.csv`,
+                    content: Buffer.from(target.csv_text, 'utf8').toString('base64'),
+                  },
+                ];
+            }
             if ((credentialKinds as readonly string[]).includes(row.kind)) {
               // Still the credential, driver and address this message was
               // written for, and the temporary PIN in it still works.
@@ -693,7 +754,13 @@ export class TransactionalEmail {
                 await terminal(
                   'accepted',
                   null,
-                  await this.options.sender.send(message as EmailMessage, `trotxi-email/${row.id}`),
+                  await this.options.sender.send(
+                    attachments ? { ...message, attachments, ...(row.report_receipt_enabled ? {tags:[
+                      {name:'trotxi_attempt',value:row.id},
+                      {name:'trotxi_binding',value:reportBinding(this.options.encryptionKey,row.id,row.source_id,row.user_id,payload.to)},
+                    ]} : {}) } : message,
+                    `trotxi-email/${row.id}`,
+                  ),
                 );
               } catch (error) {
                 if (error instanceof EmailSendError && !error.retryable)

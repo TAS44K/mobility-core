@@ -17,3 +17,7 @@ export function dispatchLink(date: string | undefined, tripId?: string) {
   }
   return `/trips?${params}`;
 }
+
+export function isReliefView(params: URLSearchParams) {
+  return params.get('view') === 'relief' || params.get('action') === 'relief';
+}

@@ -1,0 +1,192 @@
+{
+  "scenario": "OPS-REPORT-SLA-BASELINE",
+  "normal": [
+    {
+      "width": 1440,
+      "height": 1024,
+      "theme": "light",
+      "options": [
+        "Network performance",
+        "Rider accounts",
+        "Payments & refunds",
+        "Delivery performance"
+      ],
+      "matched": 0,
+      "exportEnabled": true,
+      "creatorScope": "Network performance",
+      "incidentScopeOptions": 0,
+      "reads": [
+        {
+          "path": "/v1/ops/reports/summary",
+          "status": 200
+        },
+        {
+          "path": "/v1/ops/reports/schedules",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "height": 1024,
+      "theme": "dark",
+      "options": [
+        "Network performance",
+        "Rider accounts",
+        "Payments & refunds",
+        "Delivery performance"
+      ],
+      "matched": 0,
+      "exportEnabled": true,
+      "creatorScope": "Network performance",
+      "incidentScopeOptions": 0,
+      "reads": [
+        {
+          "path": "/v1/ops/reports/summary",
+          "status": 200
+        },
+        {
+          "path": "/v1/ops/reports/schedules",
+          "status": 200
+        }
+      ]
+    }
+  ],
+  "source": [
+    {
+      "id": "2906:4059",
+      "visibleScope": [
+        "Accra network · Reports · Scheduled reports & delivery",
+        "Scheduled reports",
+        "paused",
+        "Schedule queue",
+        "Incident SLA report",
+        "Paused",
+        "recipients · Times in GMT",
+        "Delivery settings apply to future runs. Editing does not resend past reports."
+      ],
+      "navigation": [
+        {
+          "id": "I3256:233972;3237:95871",
+          "name": "Navigation / Reports",
+          "destinations": []
+        },
+        {
+          "id": "2906:4119",
+          "name": "Metric / Scheduled reports",
+          "destinations": [
+            "2915:9694"
+          ]
+        },
+        {
+          "id": "2906:4719",
+          "name": "Filter / All",
+          "destinations": [
+            "2915:9694"
+          ]
+        },
+        {
+          "id": "2906:4723",
+          "name": "Filter / Active",
+          "destinations": [
+            "2915:9694"
+          ]
+        },
+        {
+          "id": "2906:4727",
+          "name": "Filter / Paused",
+          "destinations": [
+            "2915:9694"
+          ]
+        },
+        {
+          "id": "2906:4731",
+          "name": "Filter / Issues",
+          "destinations": [
+            "2915:9694"
+          ]
+        },
+        {
+          "id": "2906:4849",
+          "name": "Action / Reports",
+          "destinations": [
+            "824:570"
+          ]
+        },
+        {
+          "id": "2906:4858",
+          "name": "Action / Send test report",
+          "destinations": []
+        }
+      ]
+    },
+    {
+      "id": "2906:2789",
+      "visibleScope": [
+        "Accra network · Reports · Scheduled reports & delivery",
+        "Scheduled reports",
+        "paused",
+        "Schedule queue",
+        "Incident SLA report",
+        "Paused",
+        "recipients · Times in GMT",
+        "Delivery settings apply to future runs. Editing does not resend past reports."
+      ],
+      "navigation": [
+        {
+          "id": "I3256:233574;3237:93691",
+          "name": "Navigation / Reports",
+          "destinations": []
+        },
+        {
+          "id": "2906:2881",
+          "name": "Metric / Scheduled reports",
+          "destinations": [
+            "2915:8943"
+          ]
+        },
+        {
+          "id": "2906:3452",
+          "name": "Filter / All",
+          "destinations": [
+            "2915:8943"
+          ]
+        },
+        {
+          "id": "2906:3456",
+          "name": "Filter / Active",
+          "destinations": [
+            "2915:8943"
+          ]
+        },
+        {
+          "id": "2906:3460",
+          "name": "Filter / Paused",
+          "destinations": [
+            "2915:8943"
+          ]
+        },
+        {
+          "id": "2906:3464",
+          "name": "Filter / Issues",
+          "destinations": [
+            "2915:8943"
+          ]
+        },
+        {
+          "id": "2906:3582",
+          "name": "Action / Reports",
+          "destinations": [
+            "769:552"
+          ]
+        },
+        {
+          "id": "2906:3591",
+          "name": "Action / Send test report",
+          "destinations": []
+        }
+      ]
+    }
+  ],
+  "privateProduct": "6eee53f30d35af0213b41c6015f1f61d76e693a9"
+}

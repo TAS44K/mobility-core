@@ -1,0 +1,78 @@
+import { useContext, useEffect, useId, useRef, type ReactNode } from 'react';
+import { DismissRegular } from '@fluentui/react-icons';
+import { OpsAppearance } from './OpsArtwork';
+import '../screens/support-case.css';
+
+export function ReviewDialog({
+  title,
+  subtitle,
+  stage = 'review',
+  busy,
+  close,
+  footer,
+  children,
+}: {
+  title: string;
+  subtitle: string;
+  stage?:
+    | 'access-form'
+    | 'access-decision'
+    | 'access-receipt'
+    | 'form'
+    | 'review'
+    | 'intake'
+    | 'handoff-form'
+    | 'handoff-receipt'
+    | 'call-contacts'
+    | 'call-history'
+    | 'reopen-form'
+    | 'reopen-receipt'
+    | 'reopen-blocked';
+  busy?: boolean;
+  close: () => void;
+  footer: ReactNode;
+  children: ReactNode;
+}) {
+  const theme = useContext(OpsAppearance),
+    modal = useRef<HTMLDialogElement>(null),
+    heading = useRef<HTMLHeadingElement>(null),
+    label = useId();
+  useEffect(() => {
+    const node = modal.current!;
+    node.showModal();
+    return () => node.close();
+  }, []);
+  useEffect(() => {
+    heading.current?.focus({ preventScroll: true });
+    modal.current?.querySelector('.support-dialog-body')?.scrollTo(0, 0);
+  }, [title]);
+  return (
+    <dialog
+      ref={modal}
+      className="support-case-dialog"
+      data-appearance={theme}
+      data-stage={stage}
+      aria-labelledby={label}
+      onCancel={(e) => {
+        e.preventDefault();
+        if (!busy) close();
+      }}
+    >
+      <div className="support-dialog-layout">
+        <header>
+          <div>
+            <h2 tabIndex={-1} id={label} ref={heading}>
+              {title}
+            </h2>
+            <p>{subtitle}</p>
+          </div>
+          <button type="button" aria-label="Close dialog" disabled={busy} onClick={close}>
+            <DismissRegular />
+          </button>
+        </header>
+        <div className="support-dialog-body">{children}</div>
+        <footer>{footer}</footer>
+      </div>
+    </dialog>
+  );
+}

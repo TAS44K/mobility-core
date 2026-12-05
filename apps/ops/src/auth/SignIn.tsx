@@ -4,12 +4,12 @@ import { AuthFrame } from './PasskeyGate';
 export function SignIn() {
   return (
     <AuthFrame
-      title="Sign in to Trotxi Operations"
-      copy="Use the Google account invited by your organisation."
+      title="Sign in to Routekeeper HQ"
+      copy="Use your invited Google account. Operating partner staff have read-only Observer access to their company’s fleet."
     >
       <GoogleButton />
       <div className="auth-note">
-        Access is by invitation. A passkey keeps your workspace secure.
+        Trotxi staff also verify their identity with a passkey.
       </div>
     </AuthFrame>
   );

@@ -1,0 +1,104 @@
+[
+  {
+    "width": 1440,
+    "height": 1024,
+    "theme": "light",
+    "dialog": {
+      "x": 400,
+      "y": 152,
+      "width": 700,
+      "height": 720
+    },
+    "header": 66,
+    "footer": 40,
+    "dialogHorizontalOverflow": 0,
+    "pageHorizontalOverflow": 0,
+    "auditEvents": 1,
+    "accessibleReturnAfterConfirm": true
+  },
+  {
+    "width": 1440,
+    "height": 1024,
+    "theme": "dark",
+    "dialog": {
+      "x": 400,
+      "y": 152,
+      "width": 700,
+      "height": 720
+    },
+    "header": 66,
+    "footer": 40,
+    "dialogHorizontalOverflow": 0,
+    "pageHorizontalOverflow": 0,
+    "auditEvents": 1,
+    "accessibleReturnAfterConfirm": true
+  },
+  {
+    "width": 834,
+    "height": 1194,
+    "theme": "light",
+    "dialog": {
+      "x": 59.5,
+      "y": 237,
+      "width": 700,
+      "height": 720
+    },
+    "header": 66,
+    "footer": 40,
+    "dialogHorizontalOverflow": 0,
+    "pageHorizontalOverflow": 0,
+    "auditEvents": 1,
+    "accessibleReturnAfterConfirm": true
+  },
+  {
+    "width": 834,
+    "height": 1194,
+    "theme": "dark",
+    "dialog": {
+      "x": 59.5,
+      "y": 237,
+      "width": 700,
+      "height": 720
+    },
+    "header": 66,
+    "footer": 40,
+    "dialogHorizontalOverflow": 0,
+    "pageHorizontalOverflow": 0,
+    "auditEvents": 1,
+    "accessibleReturnAfterConfirm": true
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "theme": "light",
+    "dialog": {
+      "x": 2.5,
+      "y": 62,
+      "width": 370,
+      "height": 720
+    },
+    "header": 57,
+    "footer": 44,
+    "dialogHorizontalOverflow": 0,
+    "pageHorizontalOverflow": 0,
+    "auditEvents": 1,
+    "accessibleReturnAfterConfirm": true
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "theme": "dark",
+    "dialog": {
+      "x": 2.5,
+      "y": 62,
+      "width": 370,
+      "height": 720
+    },
+    "header": 57,
+    "footer": 44,
+    "dialogHorizontalOverflow": 0,
+    "pageHorizontalOverflow": 0,
+    "auditEvents": 1,
+    "accessibleReturnAfterConfirm": true
+  }
+]

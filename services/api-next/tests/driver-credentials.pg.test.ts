@@ -1,3 +1,4 @@
+import { seedRouteGrant } from './helpers/route-grants.js';
 import { purgeExpiredDriverSecrets } from '../src/auth/driver-service.js';
 import { test, after } from 'node:test';
 import type { TestContext } from 'node:test';
@@ -779,8 +780,15 @@ test('DRV-13: concurrent sign-in and reset serialize on the principal; old PIN c
 });
 
 test('DRV-14: open trip blocks archive and trip history blocks account transfer', async (t) => {
-  const f = await fixture(t),
-    driver = await f.create(),
+  const f = await fixture(t);
+  const publisher = await f.sign('route-publisher');
+  await f.owner.query("UPDATE app.users SET role='admin' WHERE id=$1", [publisher.account.id]);
+  await f.owner.query('UPDATE app.auth_sessions SET admin_verified_at=now() WHERE user_id=$1', [
+    publisher.account.id,
+  ]);
+  await seedRouteGrant(f.owner, f.ops.account.id, 'edit_route_drafts');
+  await seedRouteGrant(f.owner, publisher.account.id, 'publish_routes');
+  const driver = await f.create(),
     route = data(await f.call('POST', '/v1/ops/routes', { name: 'Driver archive test' }), 201),
     stop = data(
       await f.call('POST', '/v1/ops/stops', {
@@ -813,12 +821,12 @@ test('DRV-14: open trip blocks archive and trip history blocks account transfer'
   const now = new Date(),
     yesterday = new Date(now.getTime() - 86400000).toISOString();
   data(
-    await f.call(
+    await f.request(
       'POST',
       `/v1/ops/route-patterns/${pattern.id}/versions/${version.id}/publish`,
       { reason: 'Test publish', effectiveFrom: yesterday },
-      randomUUID(),
-      { 'if-match': version.editToken },
+      publisher.accessToken,
+      { 'if-match': version.editToken, 'idempotency-key': randomUUID() },
     ),
   );
   const schedule = data(
@@ -1700,4 +1708,29 @@ test('DRV-40: the credential email is sent straight after the issue commits, wit
   }
   assert.equal(pending.state, 'pending', 'still queued after a failed first attempt');
   assert.equal(f.sent.length, 1);
+});
+
+test('DRV-60: driver company is an explicit editable relationship independent of assignments', async (t) => {
+  const f = await fixture(t);
+  const company = (
+    await f.owner.query(
+      "INSERT INTO app.fleet_operators(name) VALUES ('Fixture Transport Company') RETURNING id,name",
+    )
+  ).rows[0];
+  const unlinked = await f.create();
+  assert.equal(unlinked.fleetOperator, null);
+  const driver = await f.create({ name: 'Company driver', fleetOperatorId: company.id });
+  assert.deepEqual(driver.fleetOperator, company);
+  const listed = data(await f.call('GET', '/v1/ops/drivers'));
+  assert.deepEqual(
+    listed.find((row: { id: string }) => row.id === driver.id).fleetOperator,
+    company,
+  );
+  const update = (id: string | null) =>
+    f.call('PATCH', '/v1/ops/drivers/' + driver.id, { fleetOperatorId: id }, randomUUID(), {
+      'If-Match': driver.editToken,
+    });
+  assert.equal((await update(randomUUID())).statusCode, 409);
+  assert.equal(data(await update(null)).fleetOperator, null);
+  assert.equal((await update(company.id)).statusCode, 412);
 });

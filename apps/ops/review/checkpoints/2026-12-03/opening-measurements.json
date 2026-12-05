@@ -1,0 +1,90 @@
+[
+  {
+    "surface": "app",
+    "theme": "light",
+    "stage": "first load",
+    "text": "Opening Routekeeper HQ…",
+    "background": "rgb(244, 239, 227)",
+    "ink": "rgb(107, 99, 110)",
+    "marks": 12,
+    "iconWidth": 80,
+    "role": "status"
+  },
+  {
+    "surface": "app",
+    "theme": "light",
+    "stage": "refresh",
+    "text": "Opening Routekeeper HQ…",
+    "background": "rgb(244, 239, 227)",
+    "ink": "rgb(107, 99, 110)",
+    "marks": 12,
+    "iconWidth": 80,
+    "role": "status"
+  },
+  {
+    "surface": "visual",
+    "theme": "light",
+    "stage": "first load",
+    "text": "Opening Routekeeper HQ…",
+    "background": "rgb(244, 239, 227)",
+    "ink": "rgb(107, 99, 110)",
+    "marks": 12,
+    "iconWidth": 80,
+    "role": "status"
+  },
+  {
+    "surface": "visual",
+    "theme": "light",
+    "stage": "refresh",
+    "text": "Opening Routekeeper HQ…",
+    "background": "rgb(244, 239, 227)",
+    "ink": "rgb(107, 99, 110)",
+    "marks": 12,
+    "iconWidth": 80,
+    "role": "status"
+  },
+  {
+    "surface": "app",
+    "theme": "dark",
+    "stage": "first load",
+    "text": "Opening Routekeeper HQ…",
+    "background": "rgb(45, 40, 57)",
+    "ink": "rgb(209, 200, 216)",
+    "marks": 12,
+    "iconWidth": 80,
+    "role": "status"
+  },
+  {
+    "surface": "app",
+    "theme": "dark",
+    "stage": "refresh",
+    "text": "Opening Routekeeper HQ…",
+    "background": "rgb(45, 40, 57)",
+    "ink": "rgb(209, 200, 216)",
+    "marks": 12,
+    "iconWidth": 80,
+    "role": "status"
+  },
+  {
+    "surface": "visual",
+    "theme": "dark",
+    "stage": "first load",
+    "text": "Opening Routekeeper HQ…",
+    "background": "rgb(45, 40, 57)",
+    "ink": "rgb(209, 200, 216)",
+    "marks": 12,
+    "iconWidth": 80,
+    "role": "status"
+  },
+  {
+    "surface": "visual",
+    "theme": "dark",
+    "stage": "refresh",
+    "text": "Opening Routekeeper HQ…",
+    "background": "rgb(45, 40, 57)",
+    "ink": "rgb(209, 200, 216)",
+    "marks": 12,
+    "iconWidth": 80,
+    "role": "status"
+  }
+]

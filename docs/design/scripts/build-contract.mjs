@@ -96,7 +96,7 @@ for (const o of operations) {
   if (o.path.includes('{')) failures.push(404);
   if (!['public', 'provider_signature'].includes(o.access)) failures.push(401, 403, 404);
   if (mutation && !o.stable) failures.push(409);
-  if (o.etag) failures.push(412, 428);
+  if (o.etag || o.operationId === 'acceptStandbyOffer') failures.push(412, 428);
   if (['signInDriver', 'changeDriverPin'].includes(o.operationId)) failures.push(401, 403, 423);
   if (/signIn|refreshSession/.test(o.operationId)) failures.push(401);
   if (['requestPhoneSignIn', 'verifyPhoneSignIn'].includes(o.operationId)) failures.push(403);
@@ -156,6 +156,14 @@ for (const o of operations) {
         'Page size. No silent truncation.',
       ),
     );
+  if (o.operationId === 'listOpsFleetCompanies')
+    parameters.push(
+      query(
+        'q',
+        { type: 'string', minLength: 1, maxLength: 100 },
+        'Literal company name or region search.',
+      ),
+    );
   if (o.operationId === 'listNotifications')
     parameters.push(
       query('unreadOnly', { type: 'boolean', default: false }, 'Only unread notifications.'),
@@ -188,10 +196,29 @@ for (const o of operations) {
   if (o.operationId === 'listOpsRiders')
     parameters.push(
       query(
+        'ending',
+        { type: 'string', enum: ['this_month'] },
+        'Memberships with a recorded effective end in the current Accra calendar month. Search also matches the membership reference.',
+      ),
+      query(
         'q',
         { type: 'string', minLength: 1, maxLength: 100 },
-        'Name, phone or email, partial.',
+        'Partial commuter name, phone, email or route.',
       ),
+    );
+  if (o.operationId === 'listOpsRiders')
+    parameters.push(
+      query(
+        'order',
+        { type: 'string', enum: ['newest', 'oldest', 'name', 'route'] },
+        'Directory ordering, applied before pagination.',
+      ),
+      query(
+        'status',
+        { type: 'string', enum: ['active', 'paused', 'lapsed', 'none'] },
+        'Current membership state.',
+      ),
+      query('routeId', { type: 'string', format: 'uuid' }, 'Exact current route.'),
     );
   if (o.operationId === 'listOpsStandby')
     parameters.push(
@@ -220,6 +247,28 @@ for (const o of operations) {
         'Literal partial rider name. Route demand totals respect these filters except routeId and pagination.',
       ),
     );
+  if (o.operationId === 'listPaymentComparisons')
+    parameters.push(
+      query(
+        'status',
+        { type: 'string', enum: ['open', 'matched', 'flagged'] },
+        'Current evidence decision.',
+      ),
+      query(
+        'sort',
+        { type: 'string', enum: ['newest', 'oldest'] },
+        'Recorded time, then source ID.',
+      ),
+      query('riderId', { type: 'string', format: 'uuid' }, 'Limit to the selected account.'),
+    );
+  if (o.operationId === 'getPaymentComparison')
+    parameters.push(
+      query(
+        'kind',
+        { type: 'string', enum: ['charge', 'refund'] },
+        'Source of the selected comparison.',
+      ),
+    );
   if (o.operationId === 'listOpsAutoRenewals')
     parameters.push(
       query(
@@ -242,7 +291,19 @@ for (const o of operations) {
       query('fromDate', { type: 'string', format: 'date' }, 'Earliest UTC date, inclusive.'),
       query('toDate', { type: 'string', format: 'date' }, 'Latest UTC date, inclusive.'),
     );
-  if (o.operationId === 'getOpsReportSummary')
+  if (o.operationId === 'getOpsReliefCandidates')
+    parameters.push(
+      query(
+        'vehicleId',
+        { type: 'string', format: 'uuid' },
+        'Proposed vehicle; defaults to the existing assignment.',
+      ),
+    );
+  if (o.operationId === 'getOpsRouteServiceDay')
+    parameters.push(
+      query('date', { type: 'string', format: 'date' }, 'Service day in Accra. Defaults to today.'),
+    );
+  if (o.operationId === 'getOpsReportSummary' || o.operationId === 'exportOpsPaymentSummaries')
     parameters.push(
       query('fromDate', { type: 'string', format: 'date' }, 'Inclusive reporting day.'),
       query('toDate', { type: 'string', format: 'date' }, 'Inclusive reporting day.'),
@@ -287,6 +348,15 @@ for (const o of operations) {
         retry === 'conditional_state'
           ? 'Missing = 428; stale = 412. Reload the current preferences and retry with its ETag.'
           : 'Missing = 428; stale = 412. Completed idempotent replay is checked first after authorization.',
+      ),
+    );
+  if (o.operationId === 'acceptStandbyOffer')
+    parameters.push(
+      header(
+        'If-Match',
+        str,
+        false,
+        'The quoted offer ID reviewed by the rider. Required for replacement offers. An earlier offer returns 412.',
       ),
     );
   if (['idempotency_key', 'short_lived', 'erasure'].includes(retry))
@@ -360,7 +430,11 @@ for (const o of operations) {
       required: true,
       content: { [o.contentType ?? 'application/json']: { schema: ref(o.input) } },
     };
-  if (o.access === 'provider_signature') {
+  if (o.id === 'receiveResendWebhook' || o.path === '/webhooks/resend') {
+    for(const name of ['svix-id','svix-timestamp','svix-signature']) parameters.push(header(name,{type:'string'}));
+    requestBody={required:true, description:'Raw signed Resend webhook. Only verified, correlated mail-server receipts are retained.',
+      content:{'application/json':{schema:{type:'object',additionalProperties:true}}}};
+  } else if (o.access === 'provider_signature') {
     parameters.push(
       header('x-paystack-signature', { type: 'string', pattern: '^[a-fA-F0-9]{128}$' }),
     );

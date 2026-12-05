@@ -1,0 +1,162 @@
+.rk-comparisons {
+  min-width: 0;
+}
+.rk-comparison-filters,
+.rk-comparison-detail .rk-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.rk-comparison-filters {
+  margin-block: 0.75rem;
+}
+.rk-comparison-filters select {
+  font: inherit;
+  background: var(--colorNeutralBackground1);
+  color: inherit;
+  border: 1px solid var(--colorNeutralStroke2);
+  border-radius: 2rem;
+  padding: 0.45rem 0.75rem;
+}
+.rk-comparison-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+.rk-comparison-row {
+  display: grid;
+  gap: 0.25rem;
+  width: 100%;
+  text-align: start;
+  padding: 0.75rem;
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--colorNeutralStroke2);
+  border-radius: 0.85rem;
+  background: var(--colorNeutralBackground1);
+  overflow-wrap: anywhere;
+}
+.rk-comparison-row[aria-pressed='true'] {
+  background: var(--colorNeutralBackground3);
+  border-color: var(--colorNeutralStroke1);
+}
+.rk-comparison-row small {
+  opacity: 0.85;
+}
+.rk-comparison-detail,
+.rk-comparison-detail dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rk-comparison-detail h3 {
+  margin: 0;
+}
+.rk-comparison-detail p {
+  margin: 0.25rem 0 0.6rem;
+}
+.rk-comparison-detail .rk-actions {
+  margin-top: 0.75rem;
+}
+.rk-comparison-reason {
+  display: grid;
+  gap: 0.4rem;
+}
+.rk-comparison-reason textarea {
+  font: inherit;
+  min-height: 4rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+@media (max-width: 1050px) {
+  .rk-comparison-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rk-comparison-columns .rk-directory-list {
+    max-height: 16rem;
+    overflow: auto;
+  }
+}
+
+.rk-comparison-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+}
+.rk-comparison-filters .rk-pills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.rk-comparison-filters :is(button, select) {
+  min-height: 36px;
+}
+.rk-comparison-detail .rk-directory-facts {
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+}
+.rk-comparison-detail .rk-directory-facts div {
+  border: 1px solid var(--board-border);
+  background: var(--board-panel);
+}
+.rk-comparison-row {
+  background: var(--board-panel);
+  border-color: var(--board-border);
+}
+.rk-comparison-row[aria-pressed='true'] {
+  background: var(--board-control);
+}
+@media (max-width: 600px) {
+  .rk-comparison-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rk-comparison-filters select {
+    width: fit-content;
+  }
+  .rk-comparison-filters :is(button, select) {
+    min-height: 42px;
+  }
+}
+@media (min-width: 701px) {
+  .rk-finance-page .rk-metric[data-long-value] .rk-metric-field {
+    width: 25%;
+    max-width: 80px;
+    flex-shrink: 0;
+  }
+  .rk-finance-page .rk-metric[data-long-value] strong {
+    font-size: clamp(18px, 1.65vw, 25px);
+    overflow-wrap: anywhere;
+  }
+}
+
+.rk-finance-page {
+  --rk-finance-selection: #6b636e;
+}
+[data-theme='dark'] .rk-finance-page {
+  --rk-finance-selection: #8d5ab8;
+}
+.rk-finance-page
+  :is(
+    [aria-label='Finance views'],
+    [aria-label='Reconciliation status'],
+    [aria-label='Ledger status']
+  )
+  button[aria-pressed='true'],
+.rk-finance-page .rk-comparison-detail .rk-comparison-primary {
+  background: var(--rk-finance-selection);
+  color: white;
+  border-color: var(--rk-finance-selection);
+}
+.rk-comparison-count {
+  grid-column: 1/-1;
+  color: var(--board-muted);
+}
+.rk-comparison-detail .rk-actions .fui-Button {
+  flex: 1 1 8rem;
+  min-height: 38px;
+  border-radius: 99px;
+}
+@media (max-width: 599px) {
+  .rk-shell .rk-finance-page .rk-metrics .rk-metric[data-long-value] {
+    row-gap: 8px;
+  }
+}

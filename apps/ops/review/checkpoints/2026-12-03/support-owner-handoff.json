@@ -1,0 +1,7120 @@
+{
+  "scenarios": [
+    {
+      "name": "ownership",
+      "light": "1304:20139",
+      "dark": "1304:110",
+      "presentationLight": "3512:427845",
+      "presentationDark": "3512:427272",
+      "scenarios": [
+        "OPS-SUPPORT-HANDOFF-01",
+        "OPS-SUPPORT-HANDOFF-04"
+      ]
+    },
+    {
+      "name": "assign",
+      "light": "2761:2080",
+      "dark": "2761:2048",
+      "presentationLight": "3512:484462",
+      "presentationDark": "3512:484438",
+      "scenarios": [
+        "OPS-SUPPORT-HANDOFF-01"
+      ]
+    },
+    {
+      "name": "review",
+      "light": "2761:2142",
+      "dark": "2761:2112",
+      "presentationLight": "3512:484508",
+      "presentationDark": "3512:484486",
+      "scenarios": [
+        "OPS-SUPPORT-HANDOFF-01"
+      ]
+    },
+    {
+      "name": "pending",
+      "light": "2761:2201",
+      "dark": "2761:2172",
+      "presentationLight": "3512:484551",
+      "presentationDark": "3512:484530",
+      "scenarios": [
+        "OPS-SUPPORT-HANDOFF-01"
+      ]
+    },
+    {
+      "name": "accepted",
+      "light": "2761:2259",
+      "dark": "2761:2230",
+      "presentationLight": "3512:484593",
+      "presentationDark": "3512:484572",
+      "scenarios": [
+        "OPS-SUPPORT-HANDOFF-01"
+      ]
+    },
+    {
+      "name": "declined",
+      "light": "2761:2317",
+      "dark": "2761:2288",
+      "presentationLight": "3512:484635",
+      "presentationDark": "3512:484614",
+      "scenarios": [
+        "OPS-SUPPORT-HANDOFF-02"
+      ]
+    },
+    {
+      "name": "failure",
+      "light": "2761:66919",
+      "dark": "2761:66890",
+      "presentationLight": "3512:484813",
+      "presentationDark": "3512:484792",
+      "scenarios": [
+        "OPS-SUPPORT-HANDOFF-03"
+      ]
+    }
+  ],
+  "baseline": [
+    {
+      "theme": "light",
+      "account": "current case owner",
+      "currentOwner": "original staff member",
+      "requestHandoffControls": 0,
+      "acceptanceControls": 0,
+      "historyEvents": 2,
+      "width": 1440,
+      "height": 1024
+    },
+    {
+      "theme": "light",
+      "account": "other active staff",
+      "currentOwner": "original staff member",
+      "requestHandoffControls": 0,
+      "acceptanceControls": 0,
+      "historyEvents": 2,
+      "width": 1440,
+      "height": 1024
+    },
+    {
+      "theme": "dark",
+      "account": "current case owner",
+      "currentOwner": "original staff member",
+      "requestHandoffControls": 0,
+      "acceptanceControls": 0,
+      "historyEvents": 2,
+      "width": 1440,
+      "height": 1024
+    },
+    {
+      "theme": "dark",
+      "account": "other active staff",
+      "currentOwner": "original staff member",
+      "requestHandoffControls": 0,
+      "acceptanceControls": 0,
+      "historyEvents": 2,
+      "width": 1440,
+      "height": 1024
+    }
+  ],
+  "regularApp": [
+    {
+      "width": 1440,
+      "height": 1024,
+      "theme": "light",
+      "dialog": {
+        "assign": {
+          "x": 380,
+          "y": 239,
+          "width": 680,
+          "height": 546,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "viewportWidth": 1440,
+          "viewportHeight": 1024,
+          "footerBottom": 757,
+          "headingSize": "24px",
+          "headingFont": "Poppins, \"Segoe UI\", sans-serif",
+          "bodyFill": "rgb(245, 235, 219)",
+          "buttons": [
+            {
+              "label": "Cancel",
+              "fill": "rgb(234, 229, 234)",
+              "width": 208,
+              "height": 42,
+              "left": 408,
+              "right": 616
+            },
+            {
+              "label": "Review assignment",
+              "fill": "rgb(107, 99, 110)",
+              "width": 404,
+              "height": 42,
+              "left": 628,
+              "right": 1032
+            }
+          ]
+        },
+        "review": {
+          "x": 380,
+          "y": 264.5,
+          "width": 680,
+          "height": 495,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "viewportWidth": 1440,
+          "viewportHeight": 1024,
+          "footerBottom": 731.5,
+          "headingSize": "24px",
+          "headingFont": "Poppins, \"Segoe UI\", sans-serif",
+          "bodyFill": "rgb(245, 235, 219)",
+          "buttons": [
+            {
+              "label": "Cancel",
+              "fill": "rgb(234, 229, 234)",
+              "width": 208,
+              "height": 42,
+              "left": 408,
+              "right": 616
+            },
+            {
+              "label": "Request acceptance",
+              "fill": "rgb(107, 99, 110)",
+              "width": 404,
+              "height": 42,
+              "left": 628,
+              "right": 1032
+            }
+          ]
+        },
+        "failure": {
+          "x": 380,
+          "y": 281.5,
+          "width": 680,
+          "height": 461,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "viewportWidth": 1440,
+          "viewportHeight": 1024,
+          "footerBottom": 714.5,
+          "headingSize": "24px",
+          "headingFont": "Poppins, \"Segoe UI\", sans-serif",
+          "bodyFill": "rgb(245, 235, 219)",
+          "buttons": [
+            {
+              "label": "Keep draft",
+              "fill": "rgb(234, 229, 234)",
+              "width": 208,
+              "height": 42,
+              "left": 408,
+              "right": 616
+            },
+            {
+              "label": "Try again",
+              "fill": "rgb(107, 99, 110)",
+              "width": 404,
+              "height": 42,
+              "left": 628,
+              "right": 1032
+            }
+          ]
+        },
+        "pending": {
+          "x": 380,
+          "y": 281.5,
+          "width": 680,
+          "height": 461,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "viewportWidth": 1440,
+          "viewportHeight": 1024,
+          "footerBottom": 714.5,
+          "headingSize": "24px",
+          "headingFont": "Poppins, \"Segoe UI\", sans-serif",
+          "bodyFill": "rgb(245, 235, 219)",
+          "buttons": [
+            {
+              "label": "Close",
+              "fill": "rgb(234, 229, 234)",
+              "width": 208,
+              "height": 42,
+              "left": 408,
+              "right": 616
+            },
+            {
+              "label": "View handoff status",
+              "fill": "rgb(107, 99, 110)",
+              "width": 404,
+              "height": 42,
+              "left": 628,
+              "right": 1032
+            }
+          ]
+        },
+        "declined": {
+          "x": 380,
+          "y": 281.5,
+          "width": 680,
+          "height": 461,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "viewportWidth": 1440,
+          "viewportHeight": 1024,
+          "footerBottom": 714.5,
+          "headingSize": "24px",
+          "headingFont": "Poppins, \"Segoe UI\", sans-serif",
+          "bodyFill": "rgb(245, 235, 219)",
+          "buttons": [
+            {
+              "label": "Keep current owner",
+              "fill": "rgb(234, 229, 234)",
+              "width": 208,
+              "height": 42,
+              "left": 408,
+              "right": 616
+            },
+            {
+              "label": "Done",
+              "fill": "rgb(107, 99, 110)",
+              "width": 404,
+              "height": 42,
+              "left": 628,
+              "right": 1032
+            }
+          ]
+        },
+        "accepted": {
+          "x": 380,
+          "y": 281.5,
+          "width": 680,
+          "height": 461,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "viewportWidth": 1440,
+          "viewportHeight": 1024,
+          "footerBottom": 714.5,
+          "headingSize": "24px",
+          "headingFont": "Poppins, \"Segoe UI\", sans-serif",
+          "bodyFill": "rgb(245, 235, 219)",
+          "buttons": [
+            {
+              "label": "Close",
+              "fill": "rgb(234, 229, 234)",
+              "width": 208,
+              "height": 42,
+              "left": 408,
+              "right": 616
+            },
+            {
+              "label": "Done",
+              "fill": "rgb(107, 99, 110)",
+              "width": 404,
+              "height": 42,
+              "left": 628,
+              "right": 1032
+            }
+          ]
+        }
+      },
+      "states": {
+        "declined": {
+          "ownerAfterReload": "Case owner",
+          "pendingEvents": 3,
+          "eventsAfterReload": [
+            "Handoff declined",
+            "Handoff requested",
+            "Ownership accepted",
+            "Case created"
+          ]
+        },
+        "accepted": {
+          "ownerAfterReload": "Case colleague",
+          "pendingEvents": 5,
+          "eventsAfterReload": [
+            "Handoff accepted",
+            "Handoff requested",
+            "Handoff declined",
+            "Handoff requested",
+            "Ownership accepted",
+            "Case created"
+          ]
+        }
+      },
+      "requestReceiptRetries": 0,
+      "retainedDraft": true,
+      "selectedCaseRetained": true,
+      "staleResponse": 412,
+      "outcomes": [
+        {
+          "actor": "owner",
+          "command": "/handoffs",
+          "http": 200
+        },
+        {
+          "actor": "staff",
+          "command": "/handoff-decisions",
+          "http": 200
+        },
+        {
+          "actor": "owner",
+          "command": "/handoffs",
+          "http": 200
+        },
+        {
+          "actor": "staff",
+          "command": "/handoff-decisions",
+          "http": 200
+        },
+        {
+          "actor": "owner",
+          "command": "/handoff-decisions",
+          "http": 412
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "height": 1024,
+      "theme": "dark",
+      "dialog": {
+        "assign": {
+          "x": 380,
+          "y": 239,
+          "width": 680,
+          "height": 546,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "viewportWidth": 1440,
+          "viewportHeight": 1024,
+          "footerBottom": 757,
+          "headingSize": "24px",
+          "headingFont": "Poppins, \"Segoe UI\", sans-serif",
+          "bodyFill": "rgb(31, 26, 38)",
+          "buttons": [
+            {
+              "label": "Cancel",
+              "fill": "rgb(47, 37, 56)",
+              "width": 208,
+              "height": 42,
+              "left": 408,
+              "right": 616
+            },
+            {
+              "label": "Review assignment",
+              "fill": "rgb(108, 67, 135)",
+              "width": 404,
+              "height": 42,
+              "left": 628,
+              "right": 1032
+            }
+          ]
+        },
+        "review": {
+          "x": 380,
+          "y": 264.5,
+          "width": 680,
+          "height": 495,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "viewportWidth": 1440,
+          "viewportHeight": 1024,
+          "footerBottom": 731.5,
+          "headingSize": "24px",
+          "headingFont": "Poppins, \"Segoe UI\", sans-serif",
+          "bodyFill": "rgb(31, 26, 38)",
+          "buttons": [
+            {
+              "label": "Cancel",
+              "fill": "rgb(47, 37, 56)",
+              "width": 208,
+              "height": 42,
+              "left": 408,
+              "right": 616
+            },
+            {
+              "label": "Request acceptance",
+              "fill": "rgb(108, 67, 135)",
+              "width": 404,
+              "height": 42,
+              "left": 628,
+              "right": 1032
+            }
+          ]
+        },
+        "failure": {
+          "x": 380,
+          "y": 281.5,
+          "width": 680,
+          "height": 461,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "viewportWidth": 1440,
+          "viewportHeight": 1024,
+          "footerBottom": 714.5,
+          "headingSize": "24px",
+          "headingFont": "Poppins, \"Segoe UI\", sans-serif",
+          "bodyFill": "rgb(31, 26, 38)",
+          "buttons": [
+            {
+              "label": "Keep draft",
+              "fill": "rgb(47, 37, 56)",
+              "width": 208,
+              "height": 42,
+              "left": 408,
+              "right": 616
+            },
+            {
+              "label": "Try again",
+              "fill": "rgb(108, 67, 135)",
+              "width": 404,
+              "height": 42,
+              "left": 628,
+              "right": 1032
+            }
+          ]
+        },
+        "pending": {
+          "x": 380,
+          "y": 281.5,
+          "width": 680,
+          "height": 461,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "viewportWidth": 1440,
+          "viewportHeight": 1024,
+          "footerBottom": 714.5,
+          "headingSize": "24px",
+          "headingFont": "Poppins, \"Segoe UI\", sans-serif",
+          "bodyFill": "rgb(31, 26, 38)",
+          "buttons": [
+            {
+              "label": "Close",
+              "fill": "rgb(47, 37, 56)",
+              "width": 208,
+              "height": 42,
+              "left": 408,
+              "right": 616
+            },
+            {
+              "label": "View handoff status",
+              "fill": "rgb(108, 67, 135)",
+              "width": 404,
+              "height": 42,
+              "left": 628,
+              "right": 1032
+            }
+          ]
+        },
+        "declined": {
+          "x": 380,
+          "y": 281.5,
+          "width": 680,
+          "height": 461,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "viewportWidth": 1440,
+          "viewportHeight": 1024,
+          "footerBottom": 714.5,
+          "headingSize": "24px",
+          "headingFont": "Poppins, \"Segoe UI\", sans-serif",
+          "bodyFill": "rgb(31, 26, 38)",
+          "buttons": [
+            {
+              "label": "Keep current owner",
+              "fill": "rgb(47, 37, 56)",
+              "width": 208,
+              "height": 42,
+              "left": 408,
+              "right": 616
+            },
+            {
+              "label": "Done",
+              "fill": "rgb(108, 67, 135)",
+              "width": 404,
+              "height": 42,
+              "left": 628,
+              "right": 1032
+            }
+          ]
+        },
+        "accepted": {
+          "x": 380,
+          "y": 281.5,
+          "width": 680,
+          "height": 461,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "viewportWidth": 1440,
+          "viewportHeight": 1024,
+          "footerBottom": 714.5,
+          "headingSize": "24px",
+          "headingFont": "Poppins, \"Segoe UI\", sans-serif",
+          "bodyFill": "rgb(31, 26, 38)",
+          "buttons": [
+            {
+              "label": "Close",
+              "fill": "rgb(47, 37, 56)",
+              "width": 208,
+              "height": 42,
+              "left": 408,
+              "right": 616
+            },
+            {
+              "label": "Done",
+              "fill": "rgb(108, 67, 135)",
+              "width": 404,
+              "height": 42,
+              "left": 628,
+              "right": 1032
+            }
+          ]
+        }
+      },
+      "states": {
+        "declined": {
+          "ownerAfterReload": "Case owner",
+          "pendingEvents": 3,
+          "eventsAfterReload": [
+            "Handoff declined",
+            "Handoff requested",
+            "Ownership accepted",
+            "Case created"
+          ]
+        },
+        "accepted": {
+          "ownerAfterReload": "Case colleague",
+          "pendingEvents": 5,
+          "eventsAfterReload": [
+            "Handoff accepted",
+            "Handoff requested",
+            "Handoff declined",
+            "Handoff requested",
+            "Ownership accepted",
+            "Case created"
+          ]
+        }
+      },
+      "requestReceiptRetries": 1,
+      "selectedCaseRetained": true,
+      "outcomes": [
+        {
+          "actor": "owner",
+          "command": "/handoffs",
+          "http": 200
+        },
+        {
+          "actor": "owner",
+          "command": "/handoffs",
+          "http": 200
+        },
+        {
+          "actor": "staff",
+          "command": "/handoff-decisions",
+          "http": 200
+        },
+        {
+          "actor": "owner",
+          "command": "/handoffs",
+          "http": 200
+        },
+        {
+          "actor": "staff",
+          "command": "/handoff-decisions",
+          "http": 200
+        }
+      ]
+    },
+    {
+      "width": 834,
+      "height": 1194,
+      "theme": "light",
+      "dialog": {
+        "assign": {
+          "x": 77,
+          "y": 324,
+          "width": 680,
+          "height": 546,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "viewportWidth": 834,
+          "viewportHeight": 1194,
+          "footerBottom": 842,
+          "headingSize": "24px",
+          "headingFont": "Poppins, \"Segoe UI\", sans-serif",
+          "bodyFill": "rgb(245, 235, 219)",
+          "buttons": [
+            {
+              "label": "Cancel",
+              "fill": "rgb(234, 229, 234)",
+              "width": 208,
+              "height": 44,
+              "left": 105,
+              "right": 313
+            },
+            {
+              "label": "Review assignment",
+              "fill": "rgb(107, 99, 110)",
+              "width": 404,
+              "height": 44,
+              "left": 325,
+              "right": 729
+            }
+          ]
+        },
+        "review": {
+          "x": 77,
+          "y": 349.5,
+          "width": 680,
+          "height": 495,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "viewportWidth": 834,
+          "viewportHeight": 1194,
+          "footerBottom": 816.5,
+          "headingSize": "24px",
+          "headingFont": "Poppins, \"Segoe UI\", sans-serif",
+          "bodyFill": "rgb(245, 235, 219)",
+          "buttons": [
+            {
+              "label": "Cancel",
+              "fill": "rgb(234, 229, 234)",
+              "width": 208,
+              "height": 44,
+              "left": 105,
+              "right": 313
+            },
+            {
+              "label": "Request acceptance",
+              "fill": "rgb(107, 99, 110)",
+              "width": 404,
+              "height": 44,
+              "left": 325,
+              "right": 729
+            }
+          ]
+        },
+        "failure": {
+          "x": 77,
+          "y": 366.5,
+          "width": 680,
+          "height": 461,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "viewportWidth": 834,
+          "viewportHeight": 1194,
+          "footerBottom": 799.5,
+          "headingSize": "24px",
+          "headingFont": "Poppins, \"Segoe UI\", sans-serif",
+          "bodyFill": "rgb(245, 235, 219)",
+          "buttons": [
+            {
+              "label": "Keep draft",
+              "fill": "rgb(234, 229, 234)",
+              "width": 208,
+              "height": 44,
+              "left": 105,
+              "right": 313
+            },
+            {
+              "label": "Try again",
+              "fill": "rgb(107, 99, 110)",
+              "width": 404,
+              "height": 44,
+              "left": 325,
+              "right": 729
+            }
+          ]
+        },
+        "pending": {
+          "x": 77,
+          "y": 366.5,
+          "width": 680,
+          "height": 461,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "viewportWidth": 834,
+          "viewportHeight": 1194,
+          "footerBottom": 799.5,
+          "headingSize": "24px",
+          "headingFont": "Poppins, \"Segoe UI\", sans-serif",
+          "bodyFill": "rgb(245, 235, 219)",
+          "buttons": [
+            {
+              "label": "Close",
+              "fill": "rgb(234, 229, 234)",
+              "width": 208,
+              "height": 44,
+              "left": 105,
+              "right": 313
+            },
+            {
+              "label": "View handoff status",
+              "fill": "rgb(107, 99, 110)",
+              "width": 404,
+              "height": 44,
+              "left": 325,
+              "right": 729
+            }
+          ]
+        },
+        "declined": {
+          "x": 77,
+          "y": 366.5,
+          "width": 680,
+          "height": 461,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "viewportWidth": 834,
+          "viewportHeight": 1194,
+          "footerBottom": 799.5,
+          "headingSize": "24px",
+          "headingFont": "Poppins, \"Segoe UI\", sans-serif",
+          "bodyFill": "rgb(245, 235, 219)",
+          "buttons": [
+            {
+              "label": "Keep current owner",
+              "fill": "rgb(234, 229, 234)",
+              "width": 208,
+              "height": 44,
+              "left": 105,
+              "right": 313
+            },
+            {
+              "label": "Done",
+              "fill": "rgb(107, 99, 110)",
+              "width": 404,
+              "height": 44,
+              "left": 325,
+              "right": 729
+            }
+          ]
+        },
+        "accepted": {
+          "x": 77,
+          "y": 366.5,
+          "width": 680,
+          "height": 461,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "viewportWidth": 834,
+          "viewportHeight": 1194,
+          "footerBottom": 799.5,
+          "headingSize": "24px",
+          "headingFont": "Poppins, \"Segoe UI\", sans-serif",
+          "bodyFill": "rgb(245, 235, 219)",
+          "buttons": [
+            {
+              "label": "Close",
+              "fill": "rgb(234, 229, 234)",
+              "width": 208,
+              "height": 44,
+              "left": 105,
+              "right": 313
+            },
+            {
+              "label": "Done",
+              "fill": "rgb(107, 99, 110)",
+              "width": 404,
+              "height": 44,
+              "left": 325,
+              "right": 729
+            }
+          ]
+        }
+      },
+      "states": {
+        "declined": {
+          "ownerAfterReload": "Case owner",
+          "pendingEvents": 3,
+          "eventsAfterReload": [
+            "Handoff declined",
+            "Handoff requested",
+            "Ownership accepted",
+            "Case created"
+          ]
+        },
+        "accepted": {
+          "ownerAfterReload": "Case colleague",
+          "pendingEvents": 5,
+          "eventsAfterReload": [
+            "Handoff accepted",
+            "Handoff requested",
+            "Handoff declined",
+            "Handoff requested",
+            "Ownership accepted",
+            "Case created"
+          ]
+        }
+      },
+      "requestReceiptRetries": 0,
+      "retainedDraft": true,
+      "selectedCaseRetained": true,
+      "outcomes": [
+        {
+          "actor": "owner",
+          "command": "/handoffs",
+          "http": 200
+        },
+        {
+          "actor": "staff",
+          "command": "/handoff-decisions",
+          "http": 200
+        },
+        {
+          "actor": "owner",
+          "command": "/handoffs",
+          "http": 200
+        },
+        {
+          "actor": "staff",
+          "command": "/handoff-decisions",
+          "http": 200
+        }
+      ]
+    },
+    {
+      "width": 834,
+      "height": 1194,
+      "theme": "dark",
+      "dialog": {
+        "assign": {
+          "x": 77,
+          "y": 324,
+          "width": 680,
+          "height": 546,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "viewportWidth": 834,
+          "viewportHeight": 1194,
+          "footerBottom": 842,
+          "headingSize": "24px",
+          "headingFont": "Poppins, \"Segoe UI\", sans-serif",
+          "bodyFill": "rgb(31, 26, 38)",
+          "buttons": [
+            {
+              "label": "Cancel",
+              "fill": "rgb(47, 37, 56)",
+              "width": 208,
+              "height": 44,
+              "left": 105,
+              "right": 313
+            },
+            {
+              "label": "Review assignment",
+              "fill": "rgb(108, 67, 135)",
+              "width": 404,
+              "height": 44,
+              "left": 325,
+              "right": 729
+            }
+          ]
+        },
+        "review": {
+          "x": 77,
+          "y": 349.5,
+          "width": 680,
+          "height": 495,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "viewportWidth": 834,
+          "viewportHeight": 1194,
+          "footerBottom": 816.5,
+          "headingSize": "24px",
+          "headingFont": "Poppins, \"Segoe UI\", sans-serif",
+          "bodyFill": "rgb(31, 26, 38)",
+          "buttons": [
+            {
+              "label": "Cancel",
+              "fill": "rgb(47, 37, 56)",
+              "width": 208,
+              "height": 44,
+              "left": 105,
+              "right": 313
+            },
+            {
+              "label": "Request acceptance",
+              "fill": "rgb(108, 67, 135)",
+              "width": 404,
+              "height": 44,
+              "left": 325,
+              "right": 729
+            }
+          ]
+        },
+        "failure": {
+          "x": 77,
+          "y": 366.5,
+          "width": 680,
+          "height": 461,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "viewportWidth": 834,
+          "viewportHeight": 1194,
+          "footerBottom": 799.5,
+          "headingSize": "24px",
+          "headingFont": "Poppins, \"Segoe UI\", sans-serif",
+          "bodyFill": "rgb(31, 26, 38)",
+          "buttons": [
+            {
+              "label": "Keep draft",
+              "fill": "rgb(47, 37, 56)",
+              "width": 208,
+              "height": 44,
+              "left": 105,
+              "right": 313
+            },
+            {
+              "label": "Try again",
+              "fill": "rgb(108, 67, 135)",
+              "width": 404,
+              "height": 44,
+              "left": 325,
+              "right": 729
+            }
+          ]
+        },
+        "pending": {
+          "x": 77,
+          "y": 366.5,
+          "width": 680,
+          "height": 461,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "viewportWidth": 834,
+          "viewportHeight": 1194,
+          "footerBottom": 799.5,
+          "headingSize": "24px",
+          "headingFont": "Poppins, \"Segoe UI\", sans-serif",
+          "bodyFill": "rgb(31, 26, 38)",
+          "buttons": [
+            {
+              "label": "Close",
+              "fill": "rgb(47, 37, 56)",
+              "width": 208,
+              "height": 44,
+              "left": 105,
+              "right": 313
+            },
+            {
+              "label": "View handoff status",
+              "fill": "rgb(108, 67, 135)",
+              "width": 404,
+              "height": 44,
+              "left": 325,
+              "right": 729
+            }
+          ]
+        },
+        "declined": {
+          "x": 77,
+          "y": 366.5,
+          "width": 680,
+          "height": 461,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "viewportWidth": 834,
+          "viewportHeight": 1194,
+          "footerBottom": 799.5,
+          "headingSize": "24px",
+          "headingFont": "Poppins, \"Segoe UI\", sans-serif",
+          "bodyFill": "rgb(31, 26, 38)",
+          "buttons": [
+            {
+              "label": "Keep current owner",
+              "fill": "rgb(47, 37, 56)",
+              "width": 208,
+              "height": 44,
+              "left": 105,
+              "right": 313
+            },
+            {
+              "label": "Done",
+              "fill": "rgb(108, 67, 135)",
+              "width": 404,
+              "height": 44,
+              "left": 325,
+              "right": 729
+            }
+          ]
+        },
+        "accepted": {
+          "x": 77,
+          "y": 366.5,
+          "width": 680,
+          "height": 461,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "viewportWidth": 834,
+          "viewportHeight": 1194,
+          "footerBottom": 799.5,
+          "headingSize": "24px",
+          "headingFont": "Poppins, \"Segoe UI\", sans-serif",
+          "bodyFill": "rgb(31, 26, 38)",
+          "buttons": [
+            {
+              "label": "Close",
+              "fill": "rgb(47, 37, 56)",
+              "width": 208,
+              "height": 44,
+              "left": 105,
+              "right": 313
+            },
+            {
+              "label": "Done",
+              "fill": "rgb(108, 67, 135)",
+              "width": 404,
+              "height": 44,
+              "left": 325,
+              "right": 729
+            }
+          ]
+        }
+      },
+      "states": {
+        "declined": {
+          "ownerAfterReload": "Case owner",
+          "pendingEvents": 3,
+          "eventsAfterReload": [
+            "Handoff declined",
+            "Handoff requested",
+            "Ownership accepted",
+            "Case created"
+          ]
+        },
+        "accepted": {
+          "ownerAfterReload": "Case colleague",
+          "pendingEvents": 5,
+          "eventsAfterReload": [
+            "Handoff accepted",
+            "Handoff requested",
+            "Handoff declined",
+            "Handoff requested",
+            "Ownership accepted",
+            "Case created"
+          ]
+        }
+      },
+      "requestReceiptRetries": 1,
+      "selectedCaseRetained": true,
+      "outcomes": [
+        {
+          "actor": "owner",
+          "command": "/handoffs",
+          "http": 200
+        },
+        {
+          "actor": "owner",
+          "command": "/handoffs",
+          "http": 200
+        },
+        {
+          "actor": "staff",
+          "command": "/handoff-decisions",
+          "http": 200
+        },
+        {
+          "actor": "owner",
+          "command": "/handoffs",
+          "http": 200
+        },
+        {
+          "actor": "staff",
+          "command": "/handoff-decisions",
+          "http": 200
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "dialog": {
+        "assign": {
+          "x": 16,
+          "y": 149,
+          "width": 358,
+          "height": 546,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "viewportWidth": 390,
+          "viewportHeight": 844,
+          "footerBottom": 675,
+          "headingSize": "20px",
+          "headingFont": "Poppins, \"Segoe UI\", sans-serif",
+          "bodyFill": "rgb(245, 235, 219)",
+          "buttons": [
+            {
+              "label": "Cancel",
+              "fill": "rgb(234, 229, 234)",
+              "width": 122.390625,
+              "height": 44,
+              "left": 36,
+              "right": 158.390625
+            },
+            {
+              "label": "Review assignment",
+              "fill": "rgb(107, 99, 110)",
+              "width": 183.609375,
+              "height": 44,
+              "left": 170.390625,
+              "right": 354
+            }
+          ]
+        },
+        "review": {
+          "x": 16,
+          "y": 174.5,
+          "width": 358,
+          "height": 495,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "viewportWidth": 390,
+          "viewportHeight": 844,
+          "footerBottom": 649.5,
+          "headingSize": "20px",
+          "headingFont": "Poppins, \"Segoe UI\", sans-serif",
+          "bodyFill": "rgb(245, 235, 219)",
+          "buttons": [
+            {
+              "label": "Cancel",
+              "fill": "rgb(234, 229, 234)",
+              "width": 122.390625,
+              "height": 44,
+              "left": 36,
+              "right": 158.390625
+            },
+            {
+              "label": "Request acceptance",
+              "fill": "rgb(107, 99, 110)",
+              "width": 183.609375,
+              "height": 44,
+              "left": 170.390625,
+              "right": 354
+            }
+          ]
+        },
+        "failure": {
+          "x": 16,
+          "y": 191.5,
+          "width": 358,
+          "height": 461,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "viewportWidth": 390,
+          "viewportHeight": 844,
+          "footerBottom": 632.5,
+          "headingSize": "20px",
+          "headingFont": "Poppins, \"Segoe UI\", sans-serif",
+          "bodyFill": "rgb(245, 235, 219)",
+          "buttons": [
+            {
+              "label": "Keep draft",
+              "fill": "rgb(234, 229, 234)",
+              "width": 122.390625,
+              "height": 44,
+              "left": 36,
+              "right": 158.390625
+            },
+            {
+              "label": "Try again",
+              "fill": "rgb(107, 99, 110)",
+              "width": 183.609375,
+              "height": 44,
+              "left": 170.390625,
+              "right": 354
+            }
+          ]
+        },
+        "pending": {
+          "x": 16,
+          "y": 191.5,
+          "width": 358,
+          "height": 461,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "viewportWidth": 390,
+          "viewportHeight": 844,
+          "footerBottom": 632.5,
+          "headingSize": "20px",
+          "headingFont": "Poppins, \"Segoe UI\", sans-serif",
+          "bodyFill": "rgb(245, 235, 219)",
+          "buttons": [
+            {
+              "label": "Close",
+              "fill": "rgb(234, 229, 234)",
+              "width": 122.390625,
+              "height": 44,
+              "left": 36,
+              "right": 158.390625
+            },
+            {
+              "label": "View handoff status",
+              "fill": "rgb(107, 99, 110)",
+              "width": 183.609375,
+              "height": 44,
+              "left": 170.390625,
+              "right": 354
+            }
+          ]
+        },
+        "declined": {
+          "x": 16,
+          "y": 191.5,
+          "width": 358,
+          "height": 461,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "viewportWidth": 390,
+          "viewportHeight": 844,
+          "footerBottom": 632.5,
+          "headingSize": "20px",
+          "headingFont": "Poppins, \"Segoe UI\", sans-serif",
+          "bodyFill": "rgb(245, 235, 219)",
+          "buttons": [
+            {
+              "label": "Keep current owner",
+              "fill": "rgb(234, 229, 234)",
+              "width": 122.390625,
+              "height": 44,
+              "left": 36,
+              "right": 158.390625
+            },
+            {
+              "label": "Done",
+              "fill": "rgb(107, 99, 110)",
+              "width": 183.609375,
+              "height": 44,
+              "left": 170.390625,
+              "right": 354
+            }
+          ]
+        },
+        "accepted": {
+          "x": 16,
+          "y": 191.5,
+          "width": 358,
+          "height": 461,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "viewportWidth": 390,
+          "viewportHeight": 844,
+          "footerBottom": 632.5,
+          "headingSize": "20px",
+          "headingFont": "Poppins, \"Segoe UI\", sans-serif",
+          "bodyFill": "rgb(245, 235, 219)",
+          "buttons": [
+            {
+              "label": "Close",
+              "fill": "rgb(234, 229, 234)",
+              "width": 122.390625,
+              "height": 44,
+              "left": 36,
+              "right": 158.390625
+            },
+            {
+              "label": "Done",
+              "fill": "rgb(107, 99, 110)",
+              "width": 183.609375,
+              "height": 44,
+              "left": 170.390625,
+              "right": 354
+            }
+          ]
+        }
+      },
+      "states": {
+        "declined": {
+          "ownerAfterReload": "Case owner",
+          "pendingEvents": 3,
+          "eventsAfterReload": [
+            "Handoff declined",
+            "Handoff requested",
+            "Ownership accepted",
+            "Case created"
+          ]
+        },
+        "accepted": {
+          "ownerAfterReload": "Case colleague",
+          "pendingEvents": 5,
+          "eventsAfterReload": [
+            "Handoff accepted",
+            "Handoff requested",
+            "Handoff declined",
+            "Handoff requested",
+            "Ownership accepted",
+            "Case created"
+          ]
+        }
+      },
+      "requestReceiptRetries": 0,
+      "retainedDraft": true,
+      "selectedCaseRetained": true,
+      "outcomes": [
+        {
+          "actor": "owner",
+          "command": "/handoffs",
+          "http": 200
+        },
+        {
+          "actor": "staff",
+          "command": "/handoff-decisions",
+          "http": 200
+        },
+        {
+          "actor": "owner",
+          "command": "/handoffs",
+          "http": 200
+        },
+        {
+          "actor": "staff",
+          "command": "/handoff-decisions",
+          "http": 200
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "dialog": {
+        "assign": {
+          "x": 16,
+          "y": 149,
+          "width": 358,
+          "height": 546,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "viewportWidth": 390,
+          "viewportHeight": 844,
+          "footerBottom": 675,
+          "headingSize": "20px",
+          "headingFont": "Poppins, \"Segoe UI\", sans-serif",
+          "bodyFill": "rgb(31, 26, 38)",
+          "buttons": [
+            {
+              "label": "Cancel",
+              "fill": "rgb(47, 37, 56)",
+              "width": 122.390625,
+              "height": 44,
+              "left": 36,
+              "right": 158.390625
+            },
+            {
+              "label": "Review assignment",
+              "fill": "rgb(108, 67, 135)",
+              "width": 183.609375,
+              "height": 44,
+              "left": 170.390625,
+              "right": 354
+            }
+          ]
+        },
+        "review": {
+          "x": 16,
+          "y": 174.5,
+          "width": 358,
+          "height": 495,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "viewportWidth": 390,
+          "viewportHeight": 844,
+          "footerBottom": 649.5,
+          "headingSize": "20px",
+          "headingFont": "Poppins, \"Segoe UI\", sans-serif",
+          "bodyFill": "rgb(31, 26, 38)",
+          "buttons": [
+            {
+              "label": "Cancel",
+              "fill": "rgb(47, 37, 56)",
+              "width": 122.390625,
+              "height": 44,
+              "left": 36,
+              "right": 158.390625
+            },
+            {
+              "label": "Request acceptance",
+              "fill": "rgb(108, 67, 135)",
+              "width": 183.609375,
+              "height": 44,
+              "left": 170.390625,
+              "right": 354
+            }
+          ]
+        },
+        "failure": {
+          "x": 16,
+          "y": 191.5,
+          "width": 358,
+          "height": 461,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "viewportWidth": 390,
+          "viewportHeight": 844,
+          "footerBottom": 632.5,
+          "headingSize": "20px",
+          "headingFont": "Poppins, \"Segoe UI\", sans-serif",
+          "bodyFill": "rgb(31, 26, 38)",
+          "buttons": [
+            {
+              "label": "Keep draft",
+              "fill": "rgb(47, 37, 56)",
+              "width": 122.390625,
+              "height": 44,
+              "left": 36,
+              "right": 158.390625
+            },
+            {
+              "label": "Try again",
+              "fill": "rgb(108, 67, 135)",
+              "width": 183.609375,
+              "height": 44,
+              "left": 170.390625,
+              "right": 354
+            }
+          ]
+        },
+        "pending": {
+          "x": 16,
+          "y": 191.5,
+          "width": 358,
+          "height": 461,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "viewportWidth": 390,
+          "viewportHeight": 844,
+          "footerBottom": 632.5,
+          "headingSize": "20px",
+          "headingFont": "Poppins, \"Segoe UI\", sans-serif",
+          "bodyFill": "rgb(31, 26, 38)",
+          "buttons": [
+            {
+              "label": "Close",
+              "fill": "rgb(47, 37, 56)",
+              "width": 122.390625,
+              "height": 44,
+              "left": 36,
+              "right": 158.390625
+            },
+            {
+              "label": "View handoff status",
+              "fill": "rgb(108, 67, 135)",
+              "width": 183.609375,
+              "height": 44,
+              "left": 170.390625,
+              "right": 354
+            }
+          ]
+        },
+        "declined": {
+          "x": 16,
+          "y": 191.5,
+          "width": 358,
+          "height": 461,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "viewportWidth": 390,
+          "viewportHeight": 844,
+          "footerBottom": 632.5,
+          "headingSize": "20px",
+          "headingFont": "Poppins, \"Segoe UI\", sans-serif",
+          "bodyFill": "rgb(31, 26, 38)",
+          "buttons": [
+            {
+              "label": "Keep current owner",
+              "fill": "rgb(47, 37, 56)",
+              "width": 122.390625,
+              "height": 44,
+              "left": 36,
+              "right": 158.390625
+            },
+            {
+              "label": "Done",
+              "fill": "rgb(108, 67, 135)",
+              "width": 183.609375,
+              "height": 44,
+              "left": 170.390625,
+              "right": 354
+            }
+          ]
+        },
+        "accepted": {
+          "x": 16,
+          "y": 191.5,
+          "width": 358,
+          "height": 461,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "viewportWidth": 390,
+          "viewportHeight": 844,
+          "footerBottom": 632.5,
+          "headingSize": "20px",
+          "headingFont": "Poppins, \"Segoe UI\", sans-serif",
+          "bodyFill": "rgb(31, 26, 38)",
+          "buttons": [
+            {
+              "label": "Close",
+              "fill": "rgb(47, 37, 56)",
+              "width": 122.390625,
+              "height": 44,
+              "left": 36,
+              "right": 158.390625
+            },
+            {
+              "label": "Done",
+              "fill": "rgb(108, 67, 135)",
+              "width": 183.609375,
+              "height": 44,
+              "left": 170.390625,
+              "right": 354
+            }
+          ]
+        }
+      },
+      "states": {
+        "declined": {
+          "ownerAfterReload": "Case owner",
+          "pendingEvents": 3,
+          "eventsAfterReload": [
+            "Handoff declined",
+            "Handoff requested",
+            "Ownership accepted",
+            "Case created"
+          ]
+        },
+        "accepted": {
+          "ownerAfterReload": "Case colleague",
+          "pendingEvents": 5,
+          "eventsAfterReload": [
+            "Handoff accepted",
+            "Handoff requested",
+            "Handoff declined",
+            "Handoff requested",
+            "Ownership accepted",
+            "Case created"
+          ]
+        }
+      },
+      "requestReceiptRetries": 1,
+      "selectedCaseRetained": true,
+      "outcomes": [
+        {
+          "actor": "owner",
+          "command": "/handoffs",
+          "http": 200
+        },
+        {
+          "actor": "owner",
+          "command": "/handoffs",
+          "http": 200
+        },
+        {
+          "actor": "staff",
+          "command": "/handoff-decisions",
+          "http": 200
+        },
+        {
+          "actor": "owner",
+          "command": "/handoffs",
+          "http": 200
+        },
+        {
+          "actor": "staff",
+          "command": "/handoff-decisions",
+          "http": 200
+        }
+      ]
+    }
+  ],
+  "localPrivateBuild": [
+    {
+      "width": 1440,
+      "height": 1024,
+      "theme": "light",
+      "pendingOwner": "Case owner",
+      "declinedOwner": "Case owner",
+      "acceptedOwner": "Case colleague",
+      "dialogs": {
+        "assignmentForm": {
+          "x": 380,
+          "y": 239,
+          "width": 680,
+          "height": 546,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "review": {
+          "x": 380,
+          "y": 264.5,
+          "width": 680,
+          "height": 495,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "failedSave": {
+          "x": 380,
+          "y": 281.5,
+          "width": 680,
+          "height": 461,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "pending": {
+          "x": 380,
+          "y": 281.5,
+          "width": 680,
+          "height": 461,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "declined": {
+          "x": 380,
+          "y": 281.5,
+          "width": 680,
+          "height": 461,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "accepted": {
+          "x": 380,
+          "y": 281.5,
+          "width": 680,
+          "height": 461,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        }
+      },
+      "initialLoadingBackground": "rgb(244, 239, 227)",
+      "historyAfterReload": 6,
+      "failedSaveDraftRetained": true,
+      "ownerAccountObservedDecision": true,
+      "horizontalOverflow": 0
+    },
+    {
+      "width": 1440,
+      "height": 1024,
+      "theme": "dark",
+      "pendingOwner": "Case owner",
+      "declinedOwner": "Case owner",
+      "acceptedOwner": "Case colleague",
+      "dialogs": {
+        "assignmentForm": {
+          "x": 380,
+          "y": 239,
+          "width": 680,
+          "height": 546,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "review": {
+          "x": 380,
+          "y": 264.5,
+          "width": 680,
+          "height": 495,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "failedSave": {
+          "x": 380,
+          "y": 281.5,
+          "width": 680,
+          "height": 461,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "pending": {
+          "x": 380,
+          "y": 281.5,
+          "width": 680,
+          "height": 461,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "declined": {
+          "x": 380,
+          "y": 281.5,
+          "width": 680,
+          "height": 461,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "accepted": {
+          "x": 380,
+          "y": 281.5,
+          "width": 680,
+          "height": 461,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        }
+      },
+      "initialLoadingBackground": "rgb(45, 40, 57)",
+      "historyAfterReload": 6,
+      "failedSaveDraftRetained": true,
+      "ownerAccountObservedDecision": true,
+      "horizontalOverflow": 0
+    },
+    {
+      "width": 834,
+      "height": 1194,
+      "theme": "light",
+      "pendingOwner": "Case owner",
+      "declinedOwner": "Case owner",
+      "acceptedOwner": "Case colleague",
+      "dialogs": {
+        "assignmentForm": {
+          "x": 77,
+          "y": 324,
+          "width": 680,
+          "height": 546,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "review": {
+          "x": 77,
+          "y": 349.5,
+          "width": 680,
+          "height": 495,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "failedSave": {
+          "x": 77,
+          "y": 366.5,
+          "width": 680,
+          "height": 461,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "pending": {
+          "x": 77,
+          "y": 366.5,
+          "width": 680,
+          "height": 461,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "declined": {
+          "x": 77,
+          "y": 366.5,
+          "width": 680,
+          "height": 461,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "accepted": {
+          "x": 77,
+          "y": 366.5,
+          "width": 680,
+          "height": 461,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        }
+      },
+      "initialLoadingBackground": "rgb(244, 239, 227)",
+      "historyAfterReload": 6,
+      "failedSaveDraftRetained": true,
+      "ownerAccountObservedDecision": true,
+      "horizontalOverflow": 0
+    },
+    {
+      "width": 834,
+      "height": 1194,
+      "theme": "dark",
+      "pendingOwner": "Case owner",
+      "declinedOwner": "Case owner",
+      "acceptedOwner": "Case colleague",
+      "dialogs": {
+        "assignmentForm": {
+          "x": 77,
+          "y": 324,
+          "width": 680,
+          "height": 546,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "review": {
+          "x": 77,
+          "y": 349.5,
+          "width": 680,
+          "height": 495,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "failedSave": {
+          "x": 77,
+          "y": 366.5,
+          "width": 680,
+          "height": 461,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "pending": {
+          "x": 77,
+          "y": 366.5,
+          "width": 680,
+          "height": 461,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "declined": {
+          "x": 77,
+          "y": 366.5,
+          "width": 680,
+          "height": 461,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "accepted": {
+          "x": 77,
+          "y": 366.5,
+          "width": 680,
+          "height": 461,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        }
+      },
+      "initialLoadingBackground": "rgb(45, 40, 57)",
+      "historyAfterReload": 6,
+      "failedSaveDraftRetained": true,
+      "ownerAccountObservedDecision": true,
+      "horizontalOverflow": 0
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "pendingOwner": "Case owner",
+      "declinedOwner": "Case owner",
+      "acceptedOwner": "Case colleague",
+      "dialogs": {
+        "assignmentForm": {
+          "x": 16,
+          "y": 149,
+          "width": 358,
+          "height": 546,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "review": {
+          "x": 16,
+          "y": 174.5,
+          "width": 358,
+          "height": 495,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "failedSave": {
+          "x": 16,
+          "y": 191.5,
+          "width": 358,
+          "height": 461,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "pending": {
+          "x": 16,
+          "y": 191.5,
+          "width": 358,
+          "height": 461,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "declined": {
+          "x": 16,
+          "y": 191.5,
+          "width": 358,
+          "height": 461,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "accepted": {
+          "x": 16,
+          "y": 191.5,
+          "width": 358,
+          "height": 461,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        }
+      },
+      "initialLoadingBackground": "rgb(244, 239, 227)",
+      "historyAfterReload": 6,
+      "failedSaveDraftRetained": true,
+      "ownerAccountObservedDecision": true,
+      "horizontalOverflow": 0
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "pendingOwner": "Case owner",
+      "declinedOwner": "Case owner",
+      "acceptedOwner": "Case colleague",
+      "dialogs": {
+        "assignmentForm": {
+          "x": 16,
+          "y": 149,
+          "width": 358,
+          "height": 546,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "review": {
+          "x": 16,
+          "y": 174.5,
+          "width": 358,
+          "height": 495,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "failedSave": {
+          "x": 16,
+          "y": 191.5,
+          "width": 358,
+          "height": 461,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "pending": {
+          "x": 16,
+          "y": 191.5,
+          "width": 358,
+          "height": 461,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "declined": {
+          "x": 16,
+          "y": 191.5,
+          "width": 358,
+          "height": 461,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "accepted": {
+          "x": 16,
+          "y": 191.5,
+          "width": 358,
+          "height": 461,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        }
+      },
+      "initialLoadingBackground": "rgb(45, 40, 57)",
+      "historyAfterReload": 6,
+      "failedSaveDraftRetained": true,
+      "ownerAccountObservedDecision": true,
+      "horizontalOverflow": 0
+    }
+  ],
+  "offlinePhone": [
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "pendingOwner": "Case owner",
+      "declinedOwner": "Case owner",
+      "acceptedOwner": "Case colleague",
+      "dialogs": {
+        "assignmentForm": {
+          "x": 16,
+          "y": 149,
+          "width": 358,
+          "height": 546,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "review": {
+          "x": 16,
+          "y": 174.5,
+          "width": 358,
+          "height": 495,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "failedSave": {
+          "x": 16,
+          "y": 191.5,
+          "width": 358,
+          "height": 461,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "pending": {
+          "x": 16,
+          "y": 191.5,
+          "width": 358,
+          "height": 461,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "declined": {
+          "x": 16,
+          "y": 191.5,
+          "width": 358,
+          "height": 461,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "accepted": {
+          "x": 16,
+          "y": 191.5,
+          "width": 358,
+          "height": 461,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        }
+      },
+      "initialLoadingBackground": null,
+      "historyAfterReload": 6,
+      "failedSaveDraftRetained": true,
+      "ownerAccountObservedDecision": true,
+      "horizontalOverflow": 0
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "pendingOwner": "Case owner",
+      "declinedOwner": "Case owner",
+      "acceptedOwner": "Case colleague",
+      "dialogs": {
+        "assignmentForm": {
+          "x": 16,
+          "y": 149,
+          "width": 358,
+          "height": 546,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "review": {
+          "x": 16,
+          "y": 174.5,
+          "width": 358,
+          "height": 495,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "failedSave": {
+          "x": 16,
+          "y": 191.5,
+          "width": 358,
+          "height": 461,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "pending": {
+          "x": 16,
+          "y": 191.5,
+          "width": 358,
+          "height": 461,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "declined": {
+          "x": 16,
+          "y": 191.5,
+          "width": 358,
+          "height": 461,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "accepted": {
+          "x": 16,
+          "y": 191.5,
+          "width": 358,
+          "height": 461,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        }
+      },
+      "initialLoadingBackground": null,
+      "historyAfterReload": 6,
+      "failedSaveDraftRetained": true,
+      "ownerAccountObservedDecision": true,
+      "horizontalOverflow": 0
+    }
+  ],
+  "verifiedSourceControls": [
+    {
+      "id": "2761:2080",
+      "controls": [
+        [
+          "2761:2084",
+          "Close dialog",
+          620,
+          24,
+          32,
+          36,
+          [
+            [
+              "CLOSE",
+              null,
+              null
+            ]
+          ]
+        ],
+        [
+          "2761:2094",
+          "Action / Cancel",
+          0,
+          0,
+          208,
+          42,
+          [
+            [
+              "CLOSE",
+              null,
+              null
+            ]
+          ]
+        ],
+        [
+          "2761:2098",
+          "Action / Review assignment",
+          220,
+          0,
+          404,
+          42,
+          [
+            [
+              "NODE",
+              "SWAP",
+              "2761:2142"
+            ]
+          ]
+        ]
+      ],
+      "contents": [
+        [
+          "2761:2082",
+          "Dialog heading",
+          28,
+          24,
+          572,
+          36
+        ],
+        [
+          "2761:2083",
+          "Context / Case",
+          28,
+          68,
+          588,
+          18
+        ],
+        [
+          "2761:2084",
+          "Close dialog",
+          620,
+          24,
+          32,
+          36
+        ],
+        [
+          "2761:2088",
+          "Dialog content / Scroll viewport",
+          28,
+          110,
+          624,
+          436
+        ],
+        [
+          "2761:2090",
+          "Dialog scrollbar / Track",
+          648,
+          122,
+          3,
+          308
+        ],
+        [
+          "2761:2091",
+          "Dialog scrollbar / Thumb",
+          648,
+          122,
+          3,
+          90
+        ],
+        [
+          "2761:2092",
+          "Fixed footer / Curved blur",
+          10,
+          456,
+          660,
+          90
+        ],
+        [
+          "2761:2093",
+          "Dialog actions",
+          28,
+          476,
+          624,
+          42
+        ]
+      ]
+    },
+    {
+      "id": "2761:2048",
+      "controls": [
+        [
+          "2761:2052",
+          "Close dialog",
+          620,
+          24,
+          32,
+          36,
+          [
+            [
+              "CLOSE",
+              null,
+              null
+            ]
+          ]
+        ],
+        [
+          "2761:2062",
+          "Action / Cancel",
+          0,
+          0,
+          208,
+          42,
+          [
+            [
+              "CLOSE",
+              null,
+              null
+            ]
+          ]
+        ],
+        [
+          "2761:2066",
+          "Action / Review assignment",
+          220,
+          0,
+          404,
+          42,
+          [
+            [
+              "NODE",
+              "SWAP",
+              "2761:2112"
+            ]
+          ]
+        ]
+      ],
+      "contents": [
+        [
+          "2761:2050",
+          "Dialog heading",
+          28,
+          24,
+          572,
+          36
+        ],
+        [
+          "2761:2051",
+          "Context / Case",
+          28,
+          68,
+          588,
+          18
+        ],
+        [
+          "2761:2052",
+          "Close dialog",
+          620,
+          24,
+          32,
+          36
+        ],
+        [
+          "2761:2056",
+          "Dialog content / Scroll viewport",
+          28,
+          110,
+          624,
+          436
+        ],
+        [
+          "2761:2058",
+          "Dialog scrollbar / Track",
+          648,
+          122,
+          3,
+          308
+        ],
+        [
+          "2761:2059",
+          "Dialog scrollbar / Thumb",
+          648,
+          122,
+          3,
+          90
+        ],
+        [
+          "2761:2060",
+          "Fixed footer / Curved blur",
+          10,
+          456,
+          660,
+          90
+        ],
+        [
+          "2761:2061",
+          "Dialog actions",
+          28,
+          476,
+          624,
+          42
+        ]
+      ]
+    },
+    {
+      "id": "2761:2142",
+      "controls": [
+        [
+          "2761:2146",
+          "Close dialog",
+          620,
+          24,
+          32,
+          36,
+          [
+            [
+              "CLOSE",
+              null,
+              null
+            ]
+          ]
+        ],
+        [
+          "2761:2156",
+          "Action / Cancel",
+          0,
+          0,
+          208,
+          42,
+          [
+            [
+              "CLOSE",
+              null,
+              null
+            ]
+          ]
+        ],
+        [
+          "2761:2160",
+          "Action / Request acceptance",
+          220,
+          0,
+          404,
+          42,
+          [
+            [
+              "NODE",
+              "SWAP",
+              "2761:66919"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2201"
+            ]
+          ]
+        ]
+      ],
+      "contents": [
+        [
+          "2761:2144",
+          "Dialog heading",
+          28,
+          24,
+          572,
+          36
+        ],
+        [
+          "2761:2145",
+          "Context / Case",
+          28,
+          68,
+          588,
+          18
+        ],
+        [
+          "2761:2146",
+          "Close dialog",
+          620,
+          24,
+          32,
+          36
+        ],
+        [
+          "2761:2150",
+          "Dialog content / Scroll viewport",
+          28,
+          110,
+          624,
+          385
+        ],
+        [
+          "2761:2152",
+          "Dialog scrollbar / Track",
+          648,
+          122,
+          3,
+          257
+        ],
+        [
+          "2761:2153",
+          "Dialog scrollbar / Thumb",
+          648,
+          122,
+          3,
+          90
+        ],
+        [
+          "2761:2154",
+          "Fixed footer / Curved blur",
+          10,
+          405,
+          660,
+          90
+        ],
+        [
+          "2761:2155",
+          "Dialog actions",
+          28,
+          425,
+          624,
+          42
+        ]
+      ]
+    },
+    {
+      "id": "2761:2112",
+      "controls": [
+        [
+          "2761:2116",
+          "Close dialog",
+          620,
+          24,
+          32,
+          36,
+          [
+            [
+              "CLOSE",
+              null,
+              null
+            ]
+          ]
+        ],
+        [
+          "2761:2126",
+          "Action / Cancel",
+          0,
+          0,
+          208,
+          42,
+          [
+            [
+              "CLOSE",
+              null,
+              null
+            ]
+          ]
+        ],
+        [
+          "2761:2130",
+          "Action / Request acceptance",
+          220,
+          0,
+          404,
+          42,
+          [
+            [
+              "NODE",
+              "SWAP",
+              "2761:66890"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2172"
+            ]
+          ]
+        ]
+      ],
+      "contents": [
+        [
+          "2761:2114",
+          "Dialog heading",
+          28,
+          24,
+          572,
+          36
+        ],
+        [
+          "2761:2115",
+          "Context / Case",
+          28,
+          68,
+          588,
+          18
+        ],
+        [
+          "2761:2116",
+          "Close dialog",
+          620,
+          24,
+          32,
+          36
+        ],
+        [
+          "2761:2120",
+          "Dialog content / Scroll viewport",
+          28,
+          110,
+          624,
+          385
+        ],
+        [
+          "2761:2122",
+          "Dialog scrollbar / Track",
+          648,
+          122,
+          3,
+          257
+        ],
+        [
+          "2761:2123",
+          "Dialog scrollbar / Thumb",
+          648,
+          122,
+          3,
+          90
+        ],
+        [
+          "2761:2124",
+          "Fixed footer / Curved blur",
+          10,
+          405,
+          660,
+          90
+        ],
+        [
+          "2761:2125",
+          "Dialog actions",
+          28,
+          425,
+          624,
+          42
+        ]
+      ]
+    },
+    {
+      "id": "2761:2201",
+      "controls": [
+        [
+          "2761:2205",
+          "Close dialog",
+          620,
+          24,
+          32,
+          36,
+          [
+            [
+              "CLOSE",
+              null,
+              null
+            ]
+          ]
+        ],
+        [
+          "2761:2215",
+          "Action / Close",
+          0,
+          0,
+          208,
+          42,
+          [
+            [
+              "CLOSE",
+              null,
+              null
+            ]
+          ]
+        ],
+        [
+          "2761:2219",
+          "Action / View handoff status",
+          220,
+          0,
+          404,
+          42,
+          [
+            [
+              "NODE",
+              "SWAP",
+              "2761:2317"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2259"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2259"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2259"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2259"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2259"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2259"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2259"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2259"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2259"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2259"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2259"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2259"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2259"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2259"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2259"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2259"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2259"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2259"
+            ]
+          ]
+        ]
+      ],
+      "contents": [
+        [
+          "2761:2203",
+          "Dialog heading",
+          28,
+          24,
+          572,
+          36
+        ],
+        [
+          "2761:2204",
+          "Context / Case",
+          28,
+          68,
+          588,
+          18
+        ],
+        [
+          "2761:2205",
+          "Close dialog",
+          620,
+          24,
+          32,
+          36
+        ],
+        [
+          "2761:2209",
+          "Dialog content / Scroll viewport",
+          28,
+          110,
+          624,
+          351
+        ],
+        [
+          "2761:2211",
+          "Dialog scrollbar / Track",
+          648,
+          122,
+          3,
+          223
+        ],
+        [
+          "2761:2212",
+          "Dialog scrollbar / Thumb",
+          648,
+          122,
+          3,
+          90
+        ],
+        [
+          "2761:2213",
+          "Fixed footer / Curved blur",
+          10,
+          371,
+          660,
+          90
+        ],
+        [
+          "2761:2214",
+          "Dialog actions",
+          28,
+          391,
+          624,
+          42
+        ]
+      ]
+    },
+    {
+      "id": "2761:2172",
+      "controls": [
+        [
+          "2761:2176",
+          "Close dialog",
+          620,
+          24,
+          32,
+          36,
+          [
+            [
+              "CLOSE",
+              null,
+              null
+            ]
+          ]
+        ],
+        [
+          "2761:2186",
+          "Action / Close",
+          0,
+          0,
+          208,
+          42,
+          [
+            [
+              "CLOSE",
+              null,
+              null
+            ]
+          ]
+        ],
+        [
+          "2761:2190",
+          "Action / View handoff status",
+          220,
+          0,
+          404,
+          42,
+          [
+            [
+              "NODE",
+              "SWAP",
+              "2761:2288"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2230"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2230"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2230"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2230"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2230"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2230"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2230"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2230"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2230"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2230"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2230"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2230"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2230"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2230"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2230"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2230"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2230"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2230"
+            ]
+          ]
+        ]
+      ],
+      "contents": [
+        [
+          "2761:2174",
+          "Dialog heading",
+          28,
+          24,
+          572,
+          36
+        ],
+        [
+          "2761:2175",
+          "Context / Case",
+          28,
+          68,
+          588,
+          18
+        ],
+        [
+          "2761:2176",
+          "Close dialog",
+          620,
+          24,
+          32,
+          36
+        ],
+        [
+          "2761:2180",
+          "Dialog content / Scroll viewport",
+          28,
+          110,
+          624,
+          351
+        ],
+        [
+          "2761:2182",
+          "Dialog scrollbar / Track",
+          648,
+          122,
+          3,
+          223
+        ],
+        [
+          "2761:2183",
+          "Dialog scrollbar / Thumb",
+          648,
+          122,
+          3,
+          90
+        ],
+        [
+          "2761:2184",
+          "Fixed footer / Curved blur",
+          10,
+          371,
+          660,
+          90
+        ],
+        [
+          "2761:2185",
+          "Dialog actions",
+          28,
+          391,
+          624,
+          42
+        ]
+      ]
+    },
+    {
+      "id": "2761:2259",
+      "controls": [
+        [
+          "2761:2263",
+          "Close dialog",
+          620,
+          24,
+          32,
+          36,
+          [
+            [
+              "CLOSE",
+              null,
+              null
+            ]
+          ]
+        ],
+        [
+          "2761:2273",
+          "Action / Close",
+          0,
+          0,
+          208,
+          42,
+          [
+            [
+              "CLOSE",
+              null,
+              null
+            ]
+          ]
+        ],
+        [
+          "2761:2277",
+          "Action / Done",
+          220,
+          0,
+          404,
+          42,
+          [
+            [
+              "CLOSE",
+              null,
+              null
+            ]
+          ]
+        ]
+      ],
+      "contents": [
+        [
+          "2761:2261",
+          "Dialog heading",
+          28,
+          24,
+          572,
+          36
+        ],
+        [
+          "2761:2262",
+          "Context / Case",
+          28,
+          68,
+          588,
+          18
+        ],
+        [
+          "2761:2263",
+          "Close dialog",
+          620,
+          24,
+          32,
+          36
+        ],
+        [
+          "2761:2267",
+          "Dialog content / Scroll viewport",
+          28,
+          110,
+          624,
+          351
+        ],
+        [
+          "2761:2269",
+          "Dialog scrollbar / Track",
+          648,
+          122,
+          3,
+          223
+        ],
+        [
+          "2761:2270",
+          "Dialog scrollbar / Thumb",
+          648,
+          122,
+          3,
+          90
+        ],
+        [
+          "2761:2271",
+          "Fixed footer / Curved blur",
+          10,
+          371,
+          660,
+          90
+        ],
+        [
+          "2761:2272",
+          "Dialog actions",
+          28,
+          391,
+          624,
+          42
+        ]
+      ]
+    },
+    {
+      "id": "2761:2230",
+      "controls": [
+        [
+          "2761:2234",
+          "Close dialog",
+          620,
+          24,
+          32,
+          36,
+          [
+            [
+              "CLOSE",
+              null,
+              null
+            ]
+          ]
+        ],
+        [
+          "2761:2244",
+          "Action / Close",
+          0,
+          0,
+          208,
+          42,
+          [
+            [
+              "CLOSE",
+              null,
+              null
+            ]
+          ]
+        ],
+        [
+          "2761:2248",
+          "Action / Done",
+          220,
+          0,
+          404,
+          42,
+          [
+            [
+              "CLOSE",
+              null,
+              null
+            ]
+          ]
+        ]
+      ],
+      "contents": [
+        [
+          "2761:2232",
+          "Dialog heading",
+          28,
+          24,
+          572,
+          36
+        ],
+        [
+          "2761:2233",
+          "Context / Case",
+          28,
+          68,
+          588,
+          18
+        ],
+        [
+          "2761:2234",
+          "Close dialog",
+          620,
+          24,
+          32,
+          36
+        ],
+        [
+          "2761:2238",
+          "Dialog content / Scroll viewport",
+          28,
+          110,
+          624,
+          351
+        ],
+        [
+          "2761:2240",
+          "Dialog scrollbar / Track",
+          648,
+          122,
+          3,
+          223
+        ],
+        [
+          "2761:2241",
+          "Dialog scrollbar / Thumb",
+          648,
+          122,
+          3,
+          90
+        ],
+        [
+          "2761:2242",
+          "Fixed footer / Curved blur",
+          10,
+          371,
+          660,
+          90
+        ],
+        [
+          "2761:2243",
+          "Dialog actions",
+          28,
+          391,
+          624,
+          42
+        ]
+      ]
+    },
+    {
+      "id": "2761:2317",
+      "controls": [
+        [
+          "2761:2321",
+          "Close dialog",
+          620,
+          24,
+          32,
+          36,
+          [
+            [
+              "CLOSE",
+              null,
+              null
+            ]
+          ]
+        ],
+        [
+          "2761:2331",
+          "Action / Keep current owner",
+          0,
+          0,
+          208,
+          42,
+          [
+            [
+              "CLOSE",
+              null,
+              null
+            ]
+          ]
+        ],
+        [
+          "2761:2335",
+          "Action / Choose another owner",
+          220,
+          0,
+          404,
+          42,
+          [
+            [
+              "NODE",
+              "SWAP",
+              "2761:2080"
+            ]
+          ]
+        ]
+      ],
+      "contents": [
+        [
+          "2761:2319",
+          "Dialog heading",
+          28,
+          24,
+          572,
+          36
+        ],
+        [
+          "2761:2320",
+          "Context / Case",
+          28,
+          68,
+          588,
+          18
+        ],
+        [
+          "2761:2321",
+          "Close dialog",
+          620,
+          24,
+          32,
+          36
+        ],
+        [
+          "2761:2325",
+          "Dialog content / Scroll viewport",
+          28,
+          110,
+          624,
+          351
+        ],
+        [
+          "2761:2327",
+          "Dialog scrollbar / Track",
+          648,
+          122,
+          3,
+          223
+        ],
+        [
+          "2761:2328",
+          "Dialog scrollbar / Thumb",
+          648,
+          122,
+          3,
+          90
+        ],
+        [
+          "2761:2329",
+          "Fixed footer / Curved blur",
+          10,
+          371,
+          660,
+          90
+        ],
+        [
+          "2761:2330",
+          "Dialog actions",
+          28,
+          391,
+          624,
+          42
+        ]
+      ]
+    },
+    {
+      "id": "2761:2288",
+      "controls": [
+        [
+          "2761:2292",
+          "Close dialog",
+          620,
+          24,
+          32,
+          36,
+          [
+            [
+              "CLOSE",
+              null,
+              null
+            ]
+          ]
+        ],
+        [
+          "2761:2302",
+          "Action / Keep current owner",
+          0,
+          0,
+          208,
+          42,
+          [
+            [
+              "CLOSE",
+              null,
+              null
+            ]
+          ]
+        ],
+        [
+          "2761:2306",
+          "Action / Choose another owner",
+          220,
+          0,
+          404,
+          42,
+          [
+            [
+              "NODE",
+              "SWAP",
+              "2761:2048"
+            ]
+          ]
+        ]
+      ],
+      "contents": [
+        [
+          "2761:2290",
+          "Dialog heading",
+          28,
+          24,
+          572,
+          36
+        ],
+        [
+          "2761:2291",
+          "Context / Case",
+          28,
+          68,
+          588,
+          18
+        ],
+        [
+          "2761:2292",
+          "Close dialog",
+          620,
+          24,
+          32,
+          36
+        ],
+        [
+          "2761:2296",
+          "Dialog content / Scroll viewport",
+          28,
+          110,
+          624,
+          351
+        ],
+        [
+          "2761:2298",
+          "Dialog scrollbar / Track",
+          648,
+          122,
+          3,
+          223
+        ],
+        [
+          "2761:2299",
+          "Dialog scrollbar / Thumb",
+          648,
+          122,
+          3,
+          90
+        ],
+        [
+          "2761:2300",
+          "Fixed footer / Curved blur",
+          10,
+          371,
+          660,
+          90
+        ],
+        [
+          "2761:2301",
+          "Dialog actions",
+          28,
+          391,
+          624,
+          42
+        ]
+      ]
+    },
+    {
+      "id": "2761:66919",
+      "controls": [
+        [
+          "2761:66923",
+          "Close dialog",
+          620,
+          24,
+          32,
+          36,
+          [
+            [
+              "CLOSE",
+              null,
+              null
+            ]
+          ]
+        ],
+        [
+          "2761:66933",
+          "Action / Keep draft",
+          0,
+          0,
+          208,
+          42,
+          [
+            [
+              "CLOSE",
+              null,
+              null
+            ]
+          ]
+        ],
+        [
+          "2761:66937",
+          "Action / Try again",
+          220,
+          0,
+          404,
+          42,
+          [
+            [
+              "NODE",
+              "SWAP",
+              "2761:1814"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2142"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:66738"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2763:2187"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2762:2051"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2775:6854"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2762:66704"
+            ],
+            [
+              "CLOSE",
+              null,
+              null
+            ]
+          ]
+        ]
+      ],
+      "contents": [
+        [
+          "2761:66921",
+          "Dialog heading",
+          28,
+          24,
+          572,
+          36
+        ],
+        [
+          "2761:66922",
+          "Context / Case",
+          28,
+          68,
+          588,
+          18
+        ],
+        [
+          "2761:66923",
+          "Close dialog",
+          620,
+          24,
+          32,
+          36
+        ],
+        [
+          "2761:66927",
+          "Dialog content / Scroll viewport",
+          28,
+          110,
+          624,
+          351
+        ],
+        [
+          "2761:66929",
+          "Dialog scrollbar / Track",
+          648,
+          122,
+          3,
+          223
+        ],
+        [
+          "2761:66930",
+          "Dialog scrollbar / Thumb",
+          648,
+          122,
+          3,
+          90
+        ],
+        [
+          "2761:66931",
+          "Fixed footer / Curved blur",
+          10,
+          371,
+          660,
+          90
+        ],
+        [
+          "2761:66932",
+          "Dialog actions",
+          28,
+          391,
+          624,
+          42
+        ]
+      ]
+    },
+    {
+      "id": "2761:66890",
+      "controls": [
+        [
+          "2761:66894",
+          "Close dialog",
+          620,
+          24,
+          32,
+          36,
+          [
+            [
+              "CLOSE",
+              null,
+              null
+            ]
+          ]
+        ],
+        [
+          "2761:66904",
+          "Action / Keep draft",
+          0,
+          0,
+          208,
+          42,
+          [
+            [
+              "CLOSE",
+              null,
+              null
+            ]
+          ]
+        ],
+        [
+          "2761:66908",
+          "Action / Try again",
+          220,
+          0,
+          404,
+          42,
+          [
+            [
+              "NODE",
+              "SWAP",
+              "2761:1774"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:2112"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2761:66706"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2763:2158"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2762:2014"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2775:6828"
+            ],
+            [
+              "NODE",
+              "SWAP",
+              "2762:66672"
+            ],
+            [
+              "CLOSE",
+              null,
+              null
+            ]
+          ]
+        ]
+      ],
+      "contents": [
+        [
+          "2761:66892",
+          "Dialog heading",
+          28,
+          24,
+          572,
+          36
+        ],
+        [
+          "2761:66893",
+          "Context / Case",
+          28,
+          68,
+          588,
+          18
+        ],
+        [
+          "2761:66894",
+          "Close dialog",
+          620,
+          24,
+          32,
+          36
+        ],
+        [
+          "2761:66898",
+          "Dialog content / Scroll viewport",
+          28,
+          110,
+          624,
+          351
+        ],
+        [
+          "2761:66900",
+          "Dialog scrollbar / Track",
+          648,
+          122,
+          3,
+          223
+        ],
+        [
+          "2761:66901",
+          "Dialog scrollbar / Thumb",
+          648,
+          122,
+          3,
+          90
+        ],
+        [
+          "2761:66902",
+          "Fixed footer / Curved blur",
+          10,
+          371,
+          660,
+          90
+        ],
+        [
+          "2761:66903",
+          "Dialog actions",
+          28,
+          391,
+          624,
+          42
+        ]
+      ]
+    }
+  ],
+  "verifiedPresentationControls": [
+    {
+      "id": "3512:426099",
+      "name": "Support & Incidents — Web / Dark / Incident Detail, Timeline & Response",
+      "controls": [
+        [
+          "Action / Call rider",
+          "3512:426514",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:486379"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Call driver",
+          "3512:426515",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:486703"
+              ]
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "3512:426687",
+      "name": "Support & Incidents — Web / Light / Incident Detail, Timeline & Response",
+      "controls": [
+        [
+          "Action / Call rider",
+          "3512:427102",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:486406"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Call driver",
+          "3512:427103",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:486723"
+              ]
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "3512:428415",
+      "name": "Support & Incidents — Web / Dark / Conversation, Evidence & Communication Log",
+      "controls": [
+        [
+          "Action / Call log",
+          "3512:428810",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:486323"
+              ]
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "3512:428990",
+      "name": "Support & Incidents — Web / Light / Conversation, Evidence & Communication Log",
+      "controls": [
+        [
+          "Action / Call log",
+          "3512:429385",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:486351"
+              ]
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "3512:484438",
+      "name": "Support / Overlay / Dark / assign_owner",
+      "controls": [
+        [
+          "Close dialog",
+          "3512:484442",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Cancel",
+          "3512:484459",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Review assignment",
+          "3512:484460",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:484486"
+              ]
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "3512:484462",
+      "name": "Support / Overlay / Light / assign_owner",
+      "controls": [
+        [
+          "Close dialog",
+          "3512:484466",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Cancel",
+          "3512:484483",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Review assignment",
+          "3512:484484",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:484508"
+              ]
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "3512:484486",
+      "name": "Support / Overlay / Dark / owner_review",
+      "controls": [
+        [
+          "Close dialog",
+          "3512:484490",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Cancel",
+          "3512:484505",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Request acceptance",
+          "3512:484506",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:484792",
+                "3512:484530"
+              ]
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "3512:484508",
+      "name": "Support / Overlay / Light / owner_review",
+      "controls": [
+        [
+          "Close dialog",
+          "3512:484512",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Cancel",
+          "3512:484527",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Request acceptance",
+          "3512:484528",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:484813",
+                "3512:484551"
+              ]
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "3512:484530",
+      "name": "Support / Overlay / Dark / handoff_pending",
+      "controls": [
+        [
+          "Close dialog",
+          "3512:484534",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Close",
+          "3512:484548",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / View handoff status",
+          "3512:484549",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:484614",
+                "3512:484572"
+              ]
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "3512:484551",
+      "name": "Support / Overlay / Light / handoff_pending",
+      "controls": [
+        [
+          "Close dialog",
+          "3512:484555",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Close",
+          "3512:484569",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / View handoff status",
+          "3512:484570",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:484635",
+                "3512:484593"
+              ]
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "3512:484572",
+      "name": "Support / Overlay / Dark / handoff_accepted",
+      "controls": [
+        [
+          "Close dialog",
+          "3512:484576",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Close",
+          "3512:484590",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Done",
+          "3512:484591",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "3512:484593",
+      "name": "Support / Overlay / Light / handoff_accepted",
+      "controls": [
+        [
+          "Close dialog",
+          "3512:484597",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Close",
+          "3512:484611",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Done",
+          "3512:484612",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "3512:484614",
+      "name": "Support / Overlay / Dark / handoff_declined",
+      "controls": [
+        [
+          "Close dialog",
+          "3512:484618",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Keep current owner",
+          "3512:484632",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Choose another owner",
+          "3512:484633",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:484438"
+              ]
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "3512:484635",
+      "name": "Support / Overlay / Light / handoff_declined",
+      "controls": [
+        [
+          "Close dialog",
+          "3512:484639",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Keep current owner",
+          "3512:484653",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Choose another owner",
+          "3512:484654",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:484462"
+              ]
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "3512:484792",
+      "name": "Support / Overlay / Dark / action_failed",
+      "controls": [
+        [
+          "Close dialog",
+          "3512:484796",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Keep draft",
+          "3512:484810",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Try again",
+          "3512:484811",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:484228",
+                "3512:484486",
+                "3512:484656",
+                "3512:486107",
+                "3512:484902",
+                "3512:485478",
+                "3512:485120",
+                "CLOSE"
+              ]
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "3512:484813",
+      "name": "Support / Overlay / Light / action_failed",
+      "controls": [
+        [
+          "Close dialog",
+          "3512:484817",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Keep draft",
+          "3512:484831",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Try again",
+          "3512:484832",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:484260",
+                "3512:484508",
+                "3512:484680",
+                "3512:486128",
+                "3512:484931",
+                "3512:485496",
+                "3512:485144",
+                "CLOSE"
+              ]
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "3512:486229",
+      "name": "Support / Overlay / Dark / call_participant",
+      "controls": [
+        [
+          "Close dialog",
+          "3512:486233",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Call driver",
+          "3512:486246",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:486703"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Call liaison",
+          "3512:486247",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:486943"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Cancel",
+          "3512:486252",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Call rider",
+          "3512:486253",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:486379"
+              ]
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "3512:486255",
+      "name": "Support / Overlay / Light / call_participant",
+      "controls": [
+        [
+          "Close dialog",
+          "3512:486259",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Call driver",
+          "3512:486272",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:486723"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Call liaison",
+          "3512:486273",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:486964"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Cancel",
+          "3512:486278",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Call rider",
+          "3512:486279",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:486406"
+              ]
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "3512:486323",
+      "name": "Support / Overlay / Dark / call_history",
+      "controls": [
+        [
+          "Close dialog",
+          "3512:486327",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Close",
+          "3512:486348",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Call rider",
+          "3512:486349",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:485550",
+                "3512:486379"
+              ]
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "3512:486351",
+      "name": "Support / Overlay / Light / call_history",
+      "controls": [
+        [
+          "Close dialog",
+          "3512:486355",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Close",
+          "3512:486376",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Call rider",
+          "3512:486377",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:485569",
+                "3512:486406"
+              ]
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "3512:486379",
+      "name": "Support / Overlay / Dark / call_rider_ringing",
+      "controls": [
+        [
+          "Support / Overlay / Dark / call_rider_ringing",
+          "3512:486379",
+          [
+            {
+              "trigger": "AFTER_TIMEOUT",
+              "delay": 3,
+              "to": [
+                "3512:486541",
+                "3512:486487",
+                "3512:486433"
+              ]
+            }
+          ]
+        ],
+        [
+          "Close dialog",
+          "3512:486383",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Close",
+          "3512:486403",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / End call",
+          "3512:486404",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:486595"
+              ]
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "3512:486406",
+      "name": "Support / Overlay / Light / call_rider_ringing",
+      "controls": [
+        [
+          "Support / Overlay / Light / call_rider_ringing",
+          "3512:486406",
+          [
+            {
+              "trigger": "AFTER_TIMEOUT",
+              "delay": 3,
+              "to": [
+                "3512:486568",
+                "3512:486514",
+                "3512:486460"
+              ]
+            }
+          ]
+        ],
+        [
+          "Close dialog",
+          "3512:486410",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Close",
+          "3512:486430",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / End call",
+          "3512:486431",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:486622"
+              ]
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "3512:486433",
+      "name": "Support / Overlay / Dark / call_rider_connected",
+      "controls": [
+        [
+          "Close dialog",
+          "3512:486437",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Close",
+          "3512:486457",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / End call",
+          "3512:486458",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:486649"
+              ]
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "3512:486460",
+      "name": "Support / Overlay / Light / call_rider_connected",
+      "controls": [
+        [
+          "Close dialog",
+          "3512:486464",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Close",
+          "3512:486484",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / End call",
+          "3512:486485",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:486676"
+              ]
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "3512:486487",
+      "name": "Support / Overlay / Dark / call_rider_no_answer",
+      "controls": [
+        [
+          "Close dialog",
+          "3512:486491",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Message",
+          "3512:486511",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:486051"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Call again",
+          "3512:486512",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:486379"
+              ]
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "3512:486514",
+      "name": "Support / Overlay / Light / call_rider_no_answer",
+      "controls": [
+        [
+          "Close dialog",
+          "3512:486518",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Message",
+          "3512:486538",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:486079"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Call again",
+          "3512:486539",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:486406"
+              ]
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "3512:486541",
+      "name": "Support / Overlay / Dark / call_rider_failed",
+      "controls": [
+        [
+          "Close dialog",
+          "3512:486545",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Message",
+          "3512:486565",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:486051"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Try again",
+          "3512:486566",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:486379"
+              ]
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "3512:486568",
+      "name": "Support / Overlay / Light / call_rider_failed",
+      "controls": [
+        [
+          "Close dialog",
+          "3512:486572",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Message",
+          "3512:486592",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:486079"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Try again",
+          "3512:486593",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:486406"
+              ]
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "3512:486595",
+      "name": "Support / Overlay / Dark / call_rider_cancelled",
+      "controls": [
+        [
+          "Close dialog",
+          "3512:486599",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Message",
+          "3512:486619",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:486051"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Call again",
+          "3512:486620",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:486379"
+              ]
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "3512:486622",
+      "name": "Support / Overlay / Light / call_rider_cancelled",
+      "controls": [
+        [
+          "Close dialog",
+          "3512:486626",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Message",
+          "3512:486646",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:486079"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Call again",
+          "3512:486647",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:486406"
+              ]
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "3512:486649",
+      "name": "Support / Overlay / Dark / call_rider_ended",
+      "controls": [
+        [
+          "Close dialog",
+          "3512:486653",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Message",
+          "3512:486673",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:486051"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Call again",
+          "3512:486674",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:486379"
+              ]
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "3512:486676",
+      "name": "Support / Overlay / Light / call_rider_ended",
+      "controls": [
+        [
+          "Close dialog",
+          "3512:486680",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "CLOSE"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Message",
+          "3512:486700",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:486079"
+              ]
+            }
+          ]
+        ],
+        [
+          "Action / Call again",
+          "3512:486701",
+          [
+            {
+              "trigger": "ON_CLICK",
+              "delay": null,
+              "to": [
+                "3512:486406"
+              ]
+            }
+          ]
+        ]
+      ]
+    }
+  ],
+  "sourceMeasurements": [
+    {
+      "id": "2761:2080",
+      "name": "Support / Overlay / Light / assign_owner",
+      "w": 1440,
+      "h": 1024,
+      "fields": [
+        [
+          "2761:2082",
+          "Assign case owner",
+          24,
+          "SemiBold",
+          408,
+          263,
+          572,
+          36
+        ],
+        [
+          "2761:2083",
+          "INC-2048 · Abena Owusu",
+          12,
+          "Regular",
+          408,
+          307,
+          588,
+          18
+        ],
+        [
+          "2761:2103",
+          "Current owner",
+          14,
+          "SemiBold",
+          425,
+          366,
+          578,
+          21
+        ],
+        [
+          "2761:2104",
+          "Ama Mensah",
+          13,
+          "Regular",
+          425,
+          396,
+          578,
+          20
+        ],
+        [
+          "2761:2106",
+          "Assign to",
+          12,
+          "Medium",
+          423,
+          462,
+          582,
+          18
+        ],
+        [
+          "2761:2107",
+          "Esi Tetteh · Support specialist",
+          14,
+          "Regular",
+          423,
+          486,
+          582,
+          21
+        ],
+        [
+          "2761:2109",
+          "Reason",
+          12,
+          "Medium",
+          423,
+          551,
+          582,
+          18
+        ],
+        [
+          "2761:2110",
+          "Shift handover; continue the rider follow-up.",
+          14,
+          "Regular",
+          423,
+          575,
+          582,
+          21
+        ],
+        [
+          "2761:2111",
+          "The current owner remains responsible until the new owner accepts.",
+          13,
+          "Regular",
+          408,
+          625,
+          610,
+          20
+        ]
+      ],
+      "ch": [
+        [
+          "2761:2081",
+          "Dialog / assign_owner",
+          380,
+          239,
+          680,
+          546,
+          [
+            [
+              245,
+              235,
+              219
+            ]
+          ],
+          28
+        ]
+      ]
+    },
+    {
+      "id": "2761:2048",
+      "name": "Support / Overlay / Dark / assign_owner",
+      "w": 1440,
+      "h": 1024,
+      "fields": [
+        [
+          "2761:2050",
+          "Assign case owner",
+          24,
+          "SemiBold",
+          408,
+          263,
+          572,
+          36
+        ],
+        [
+          "2761:2051",
+          "INC-2048 · Abena Owusu",
+          12,
+          "Regular",
+          408,
+          307,
+          588,
+          18
+        ],
+        [
+          "2761:2071",
+          "Current owner",
+          14,
+          "SemiBold",
+          425,
+          366,
+          578,
+          21
+        ],
+        [
+          "2761:2072",
+          "Ama Mensah",
+          13,
+          "Regular",
+          425,
+          396,
+          578,
+          20
+        ],
+        [
+          "2761:2074",
+          "Assign to",
+          12,
+          "Medium",
+          423,
+          462,
+          582,
+          18
+        ],
+        [
+          "2761:2075",
+          "Esi Tetteh · Support specialist",
+          14,
+          "Regular",
+          423,
+          486,
+          582,
+          21
+        ],
+        [
+          "2761:2077",
+          "Reason",
+          12,
+          "Medium",
+          423,
+          551,
+          582,
+          18
+        ],
+        [
+          "2761:2078",
+          "Shift handover; continue the rider follow-up.",
+          14,
+          "Regular",
+          423,
+          575,
+          582,
+          21
+        ],
+        [
+          "2761:2079",
+          "The current owner remains responsible until the new owner accepts.",
+          13,
+          "Regular",
+          408,
+          625,
+          610,
+          20
+        ]
+      ],
+      "ch": [
+        [
+          "2761:2049",
+          "Dialog / assign_owner",
+          380,
+          239,
+          680,
+          546,
+          [
+            [
+              31,
+              26,
+              38
+            ]
+          ],
+          28
+        ]
+      ]
+    },
+    {
+      "id": "2761:2142",
+      "name": "Support / Overlay / Light / owner_review",
+      "w": 1440,
+      "h": 1024,
+      "fields": [
+        [
+          "2761:2144",
+          "Review owner change",
+          24,
+          "SemiBold",
+          408,
+          289,
+          572,
+          36
+        ],
+        [
+          "2761:2145",
+          "INC-2048 · Abena Owusu",
+          12,
+          "Regular",
+          408,
+          333,
+          588,
+          18
+        ],
+        [
+          "2761:2165",
+          "Proposed owner",
+          14,
+          "SemiBold",
+          425,
+          392,
+          578,
+          21
+        ],
+        [
+          "2761:2166",
+          "Esi Tetteh · Support specialist",
+          13,
+          "Regular",
+          425,
+          422,
+          578,
+          20
+        ],
+        [
+          "2761:2167",
+          "Previous owner: Ama Mensah",
+          13,
+          "Regular",
+          425,
+          451,
+          578,
+          20
+        ],
+        [
+          "2761:2169",
+          "Reason",
+          14,
+          "SemiBold",
+          425,
+          519,
+          578,
+          21
+        ],
+        [
+          "2761:2170",
+          "Shift handover; continue the rider follow-up.",
+          13,
+          "Regular",
+          425,
+          549,
+          578,
+          20
+        ],
+        [
+          "2761:2171",
+          "This creates a pending handoff. It does not immediately transfer ownership.",
+          13,
+          "Regular",
+          408,
+          600,
+          610,
+          20
+        ]
+      ],
+      "ch": [
+        [
+          "2761:2143",
+          "Dialog / owner_review",
+          380,
+          264.5,
+          680,
+          495,
+          [
+            [
+              245,
+              235,
+              219
+            ]
+          ],
+          28
+        ]
+      ]
+    },
+    {
+      "id": "2761:2112",
+      "name": "Support / Overlay / Dark / owner_review",
+      "w": 1440,
+      "h": 1024,
+      "fields": [
+        [
+          "2761:2114",
+          "Review owner change",
+          24,
+          "SemiBold",
+          408,
+          289,
+          572,
+          36
+        ],
+        [
+          "2761:2115",
+          "INC-2048 · Abena Owusu",
+          12,
+          "Regular",
+          408,
+          333,
+          588,
+          18
+        ],
+        [
+          "2761:2135",
+          "Proposed owner",
+          14,
+          "SemiBold",
+          425,
+          392,
+          578,
+          21
+        ],
+        [
+          "2761:2136",
+          "Esi Tetteh · Support specialist",
+          13,
+          "Regular",
+          425,
+          422,
+          578,
+          20
+        ],
+        [
+          "2761:2137",
+          "Previous owner: Ama Mensah",
+          13,
+          "Regular",
+          425,
+          451,
+          578,
+          20
+        ],
+        [
+          "2761:2139",
+          "Reason",
+          14,
+          "SemiBold",
+          425,
+          519,
+          578,
+          21
+        ],
+        [
+          "2761:2140",
+          "Shift handover; continue the rider follow-up.",
+          13,
+          "Regular",
+          425,
+          549,
+          578,
+          20
+        ],
+        [
+          "2761:2141",
+          "This creates a pending handoff. It does not immediately transfer ownership.",
+          13,
+          "Regular",
+          408,
+          600,
+          610,
+          20
+        ]
+      ],
+      "ch": [
+        [
+          "2761:2113",
+          "Dialog / owner_review",
+          380,
+          264.5,
+          680,
+          495,
+          [
+            [
+              31,
+              26,
+              38
+            ]
+          ],
+          28
+        ]
+      ]
+    },
+    {
+      "id": "2761:2201",
+      "name": "Support / Overlay / Light / handoff_pending",
+      "w": 1440,
+      "h": 1024,
+      "fields": [
+        [
+          "2761:2203",
+          "Handoff awaiting acceptance",
+          24,
+          "SemiBold",
+          408,
+          306,
+          572,
+          36
+        ],
+        [
+          "2761:2204",
+          "INC-2048 · Abena Owusu",
+          12,
+          "Regular",
+          408,
+          350,
+          588,
+          18
+        ],
+        [
+          "2761:2224",
+          "Request sent to Esi Tetteh",
+          14,
+          "SemiBold",
+          425,
+          409,
+          578,
+          21
+        ],
+        [
+          "2761:2225",
+          "Ama Mensah remains accountable while acceptance is pending.",
+          13,
+          "Regular",
+          425,
+          439,
+          578,
+          20
+        ],
+        [
+          "2761:2227",
+          "Recorded handoff",
+          14,
+          "SemiBold",
+          425,
+          507,
+          578,
+          21
+        ],
+        [
+          "2761:2228",
+          "Reason: shift handover; continue the rider follow-up.",
+          13,
+          "Regular",
+          425,
+          537,
+          578,
+          20
+        ],
+        [
+          "2761:2229",
+          "Requested 08:53 · Ama Mensah",
+          13,
+          "Regular",
+          425,
+          566,
+          578,
+          20
+        ]
+      ],
+      "ch": [
+        [
+          "2761:2202",
+          "Dialog / handoff_pending",
+          380,
+          281.5,
+          680,
+          461,
+          [
+            [
+              245,
+              235,
+              219
+            ]
+          ],
+          28
+        ]
+      ]
+    },
+    {
+      "id": "2761:2172",
+      "name": "Support / Overlay / Dark / handoff_pending",
+      "w": 1440,
+      "h": 1024,
+      "fields": [
+        [
+          "2761:2174",
+          "Handoff awaiting acceptance",
+          24,
+          "SemiBold",
+          408,
+          306,
+          572,
+          36
+        ],
+        [
+          "2761:2175",
+          "INC-2048 · Abena Owusu",
+          12,
+          "Regular",
+          408,
+          350,
+          588,
+          18
+        ],
+        [
+          "2761:2195",
+          "Request sent to Esi Tetteh",
+          14,
+          "SemiBold",
+          425,
+          409,
+          578,
+          21
+        ],
+        [
+          "2761:2196",
+          "Ama Mensah remains accountable while acceptance is pending.",
+          13,
+          "Regular",
+          425,
+          439,
+          578,
+          20
+        ],
+        [
+          "2761:2198",
+          "Recorded handoff",
+          14,
+          "SemiBold",
+          425,
+          507,
+          578,
+          21
+        ],
+        [
+          "2761:2199",
+          "Reason: shift handover; continue the rider follow-up.",
+          13,
+          "Regular",
+          425,
+          537,
+          578,
+          20
+        ],
+        [
+          "2761:2200",
+          "Requested 08:53 · Ama Mensah",
+          13,
+          "Regular",
+          425,
+          566,
+          578,
+          20
+        ]
+      ],
+      "ch": [
+        [
+          "2761:2173",
+          "Dialog / handoff_pending",
+          380,
+          281.5,
+          680,
+          461,
+          [
+            [
+              31,
+              26,
+              38
+            ]
+          ],
+          28
+        ]
+      ]
+    },
+    {
+      "id": "2761:2259",
+      "name": "Support / Overlay / Light / handoff_accepted",
+      "w": 1440,
+      "h": 1024,
+      "fields": [
+        [
+          "2761:2261",
+          "Handoff accepted",
+          24,
+          "SemiBold",
+          408,
+          306,
+          572,
+          36
+        ],
+        [
+          "2761:2262",
+          "INC-2048 · Abena Owusu",
+          12,
+          "Regular",
+          408,
+          350,
+          588,
+          18
+        ],
+        [
+          "2761:2282",
+          "Esi Tetteh accepted ownership",
+          14,
+          "SemiBold",
+          425,
+          409,
+          578,
+          21
+        ],
+        [
+          "2761:2283",
+          "Accepted 08:54 · The owner change is recorded in the case history.",
+          13,
+          "Regular",
+          425,
+          439,
+          578,
+          20
+        ],
+        [
+          "2761:2285",
+          "Responsibility transferred",
+          14,
+          "SemiBold",
+          425,
+          507,
+          578,
+          21
+        ],
+        [
+          "2761:2286",
+          "New owner: Esi Tetteh",
+          13,
+          "Regular",
+          425,
+          537,
+          578,
+          20
+        ],
+        [
+          "2761:2287",
+          "Previous owner: Ama Mensah",
+          13,
+          "Regular",
+          425,
+          566,
+          578,
+          20
+        ]
+      ],
+      "ch": [
+        [
+          "2761:2260",
+          "Dialog / handoff_accepted",
+          380,
+          281.5,
+          680,
+          461,
+          [
+            [
+              245,
+              235,
+              219
+            ]
+          ],
+          28
+        ]
+      ]
+    },
+    {
+      "id": "2761:2230",
+      "name": "Support / Overlay / Dark / handoff_accepted",
+      "w": 1440,
+      "h": 1024,
+      "fields": [
+        [
+          "2761:2232",
+          "Handoff accepted",
+          24,
+          "SemiBold",
+          408,
+          306,
+          572,
+          36
+        ],
+        [
+          "2761:2233",
+          "INC-2048 · Abena Owusu",
+          12,
+          "Regular",
+          408,
+          350,
+          588,
+          18
+        ],
+        [
+          "2761:2253",
+          "Esi Tetteh accepted ownership",
+          14,
+          "SemiBold",
+          425,
+          409,
+          578,
+          21
+        ],
+        [
+          "2761:2254",
+          "Accepted 08:54 · The owner change is recorded in the case history.",
+          13,
+          "Regular",
+          425,
+          439,
+          578,
+          20
+        ],
+        [
+          "2761:2256",
+          "Responsibility transferred",
+          14,
+          "SemiBold",
+          425,
+          507,
+          578,
+          21
+        ],
+        [
+          "2761:2257",
+          "New owner: Esi Tetteh",
+          13,
+          "Regular",
+          425,
+          537,
+          578,
+          20
+        ],
+        [
+          "2761:2258",
+          "Previous owner: Ama Mensah",
+          13,
+          "Regular",
+          425,
+          566,
+          578,
+          20
+        ]
+      ],
+      "ch": [
+        [
+          "2761:2231",
+          "Dialog / handoff_accepted",
+          380,
+          281.5,
+          680,
+          461,
+          [
+            [
+              31,
+              26,
+              38
+            ]
+          ],
+          28
+        ]
+      ]
+    },
+    {
+      "id": "2761:2317",
+      "name": "Support / Overlay / Light / handoff_declined",
+      "w": 1440,
+      "h": 1024,
+      "fields": [
+        [
+          "2761:2319",
+          "Handoff declined",
+          24,
+          "SemiBold",
+          408,
+          306,
+          572,
+          36
+        ],
+        [
+          "2761:2320",
+          "INC-2048 · Abena Owusu",
+          12,
+          "Regular",
+          408,
+          350,
+          588,
+          18
+        ],
+        [
+          "2761:2340",
+          "Esi Tetteh could not accept",
+          14,
+          "SemiBold",
+          425,
+          409,
+          578,
+          21
+        ],
+        [
+          "2761:2341",
+          "Reason: unavailable for the remainder of this shift.",
+          13,
+          "Regular",
+          425,
+          439,
+          578,
+          20
+        ],
+        [
+          "2761:2343",
+          "Ownership unchanged",
+          14,
+          "SemiBold",
+          425,
+          507,
+          578,
+          21
+        ],
+        [
+          "2761:2344",
+          "Ama Mensah remains the case owner.",
+          13,
+          "Regular",
+          425,
+          537,
+          578,
+          20
+        ],
+        [
+          "2761:2345",
+          "Choose another available owner or keep the current assignment.",
+          13,
+          "Regular",
+          425,
+          566,
+          578,
+          20
+        ]
+      ],
+      "ch": [
+        [
+          "2761:2318",
+          "Dialog / handoff_declined",
+          380,
+          281.5,
+          680,
+          461,
+          [
+            [
+              245,
+              235,
+              219
+            ]
+          ],
+          28
+        ]
+      ]
+    },
+    {
+      "id": "2761:2288",
+      "name": "Support / Overlay / Dark / handoff_declined",
+      "w": 1440,
+      "h": 1024,
+      "fields": [
+        [
+          "2761:2290",
+          "Handoff declined",
+          24,
+          "SemiBold",
+          408,
+          306,
+          572,
+          36
+        ],
+        [
+          "2761:2291",
+          "INC-2048 · Abena Owusu",
+          12,
+          "Regular",
+          408,
+          350,
+          588,
+          18
+        ],
+        [
+          "2761:2311",
+          "Esi Tetteh could not accept",
+          14,
+          "SemiBold",
+          425,
+          409,
+          578,
+          21
+        ],
+        [
+          "2761:2312",
+          "Reason: unavailable for the remainder of this shift.",
+          13,
+          "Regular",
+          425,
+          439,
+          578,
+          20
+        ],
+        [
+          "2761:2314",
+          "Ownership unchanged",
+          14,
+          "SemiBold",
+          425,
+          507,
+          578,
+          21
+        ],
+        [
+          "2761:2315",
+          "Ama Mensah remains the case owner.",
+          13,
+          "Regular",
+          425,
+          537,
+          578,
+          20
+        ],
+        [
+          "2761:2316",
+          "Choose another available owner or keep the current assignment.",
+          13,
+          "Regular",
+          425,
+          566,
+          578,
+          20
+        ]
+      ],
+      "ch": [
+        [
+          "2761:2289",
+          "Dialog / handoff_declined",
+          380,
+          281.5,
+          680,
+          461,
+          [
+            [
+              31,
+              26,
+              38
+            ]
+          ],
+          28
+        ]
+      ]
+    },
+    {
+      "id": "2761:66919",
+      "name": "Support / Overlay / Light / action_failed",
+      "w": 1440,
+      "h": 1024,
+      "fields": [
+        [
+          "2761:66921",
+          "Change could not be saved",
+          24,
+          "SemiBold",
+          408,
+          306,
+          572,
+          36
+        ],
+        [
+          "2761:66922",
+          "INC-2048 · Abena Owusu",
+          12,
+          "Regular",
+          408,
+          350,
+          588,
+          18
+        ],
+        [
+          "2761:66942",
+          "No change was confirmed",
+          14,
+          "SemiBold",
+          425,
+          409,
+          578,
+          21
+        ],
+        [
+          "2761:66943",
+          "Your selections and reason are retained.",
+          13,
+          "Regular",
+          425,
+          439,
+          578,
+          20
+        ],
+        [
+          "2761:66945",
+          "Recover this action",
+          14,
+          "SemiBold",
+          425,
+          507,
+          578,
+          21
+        ],
+        [
+          "2761:66946",
+          "Check the connection and try again.",
+          13,
+          "Regular",
+          425,
+          537,
+          578,
+          20
+        ],
+        [
+          "2761:66947",
+          "The previously confirmed case state remains in effect.",
+          13,
+          "Regular",
+          425,
+          566,
+          578,
+          20
+        ]
+      ],
+      "ch": [
+        [
+          "2761:66920",
+          "Dialog / action_failed",
+          380,
+          281.5,
+          680,
+          461,
+          [
+            [
+              245,
+              235,
+              219
+            ]
+          ],
+          28
+        ]
+      ]
+    },
+    {
+      "id": "2761:66890",
+      "name": "Support / Overlay / Dark / action_failed",
+      "w": 1440,
+      "h": 1024,
+      "fields": [
+        [
+          "2761:66892",
+          "Change could not be saved",
+          24,
+          "SemiBold",
+          408,
+          306,
+          572,
+          36
+        ],
+        [
+          "2761:66893",
+          "INC-2048 · Abena Owusu",
+          12,
+          "Regular",
+          408,
+          350,
+          588,
+          18
+        ],
+        [
+          "2761:66913",
+          "No change was confirmed",
+          14,
+          "SemiBold",
+          425,
+          409,
+          578,
+          21
+        ],
+        [
+          "2761:66914",
+          "Your selections and reason are retained.",
+          13,
+          "Regular",
+          425,
+          439,
+          578,
+          20
+        ],
+        [
+          "2761:66916",
+          "Recover this action",
+          14,
+          "SemiBold",
+          425,
+          507,
+          578,
+          21
+        ],
+        [
+          "2761:66917",
+          "Check the connection and try again.",
+          13,
+          "Regular",
+          425,
+          537,
+          578,
+          20
+        ],
+        [
+          "2761:66918",
+          "The previously confirmed case state remains in effect.",
+          13,
+          "Regular",
+          425,
+          566,
+          578,
+          20
+        ]
+      ],
+      "ch": [
+        [
+          "2761:66891",
+          "Dialog / action_failed",
+          380,
+          281.5,
+          680,
+          461,
+          [
+            [
+              31,
+              26,
+              38
+            ]
+          ],
+          28
+        ]
+      ]
+    },
+    {
+      "id": "4:19",
+      "name": "20 — Tablet & Phone Companion",
+      "children": []
+    }
+  ],
+  "settingsReference": [
+    {
+      "id": "825:573",
+      "exists": true,
+      "ancestors": [
+        {
+          "id": "825:573",
+          "name": "Settings & Platform Controls — Web / Light / Platform Configuration Overview",
+          "type": "FRAME"
+        },
+        {
+          "id": "847:822",
+          "name": "15 / Settings & Platform Controls / Configuration, Policy & Access",
+          "type": "SECTION"
+        },
+        {
+          "id": "4:16",
+          "name": "15 — Settings & Platform Controls",
+          "type": "PAGE"
+        }
+      ],
+      "width": 1440,
+      "height": 1024,
+      "childCount": 14,
+      "react": [
+        {
+          "trigger": "AFTER_TIMEOUT",
+          "actions": []
+        }
+      ]
+    },
+    {
+      "id": "770:660",
+      "exists": true,
+      "ancestors": [
+        {
+          "id": "770:660",
+          "name": "Settings category navigation",
+          "type": "FRAME"
+        },
+        {
+          "id": "770:613",
+          "name": "Workspace",
+          "type": "FRAME"
+        },
+        {
+          "id": "770:564",
+          "name": "Settings & Platform Controls — Web / Dark / Platform Configuration Overview",
+          "type": "FRAME"
+        },
+        {
+          "id": "847:822",
+          "name": "15 / Settings & Platform Controls / Configuration, Policy & Access",
+          "type": "SECTION"
+        },
+        {
+          "id": "4:16",
+          "name": "15 — Settings & Platform Controls",
+          "type": "PAGE"
+        }
+      ],
+      "width": 379,
+      "height": 764,
+      "childCount": 15,
+      "react": []
+    },
+    {
+      "id": "770:564",
+      "exists": true,
+      "ancestors": [
+        {
+          "id": "770:564",
+          "name": "Settings & Platform Controls — Web / Dark / Platform Configuration Overview",
+          "type": "FRAME"
+        },
+        {
+          "id": "847:822",
+          "name": "15 / Settings & Platform Controls / Configuration, Policy & Access",
+          "type": "SECTION"
+        },
+        {
+          "id": "4:16",
+          "name": "15 — Settings & Platform Controls",
+          "type": "PAGE"
+        }
+      ],
+      "width": 1440,
+      "height": 1024,
+      "childCount": 17,
+      "react": [
+        {
+          "trigger": "AFTER_TIMEOUT",
+          "actions": []
+        }
+      ]
+    }
+  ],
+  "callSourceInventory": {
+    "topFrames": 7,
+    "inspectedLabels": 22021,
+    "callbackLabels": {},
+    "callbackFrames": [],
+    "checkedNames": 26585,
+    "matches": [],
+    "sourcePage": "4:15",
+    "scope": "Direct editable text and named frame and instance controls on the Support source page. Prototype interactions on instances are detailed in the paired source and presentation control files."
+  },
+  "productPatchSha256": "eceb78ddb56298a670bf24b2437ef7c6c801745af32b9341cdeba6ab27afb8a9",
+  "captureSha256": {
+    "accepted-1440-dark.jpg": "6b4e6f682ce9bd17d115ce7c56d97cf86202a97f41be65799f7ed87b8f4bf888",
+    "accepted-1440-light.jpg": "ee72fb982daf97fdc08df47ca526b8c421c9f869660fa03e9b0bdc183c3295b9",
+    "accepted-390-dark.jpg": "2157263611a0aab956a0bf018753bb1515e962cccf32cca5fd4b99d91f210158",
+    "accepted-390-light.jpg": "8bab61274fc3d582175d55183b1dc52853a64975b4f6209926e79673a8c8d13f",
+    "accepted-834-dark.jpg": "cdead06a490ca5fa1a063fd10a29789a1972e7455617281aecc5067fd71279f1",
+    "accepted-834-light.jpg": "12a050537d8580979b020cd8201f1e52a3cfb94bd8964ee1c76434d39eea7604",
+    "assign-1440-dark.jpg": "d0e942e660a5219cf405161a7058ac86d72b5393279e8dc42d66a498b42f5d30",
+    "assign-1440-light.jpg": "1d57c7d32bfa11c529a62e0a5ba9a8a212d364e38d3a6aea976484300eb7b96d",
+    "assign-390-dark.jpg": "854383cbfaa04fee12695a9c15e6375642e4e6ffdb3d1d143b08a6b3979eddfa",
+    "assign-390-light.jpg": "5fe17a8b9b7134021dc5fb7937090d209b960c335961aa4f59d0539566856074",
+    "assign-834-dark.jpg": "652be11c88686d2c80ecf09518c3f06ca9d5f3e215f820f26f5c33e96d0d837c",
+    "assign-834-light.jpg": "6db11eac42d2d0f6ff29aa603ba39020a10d8a1641049159f820ac7b60dbb897",
+    "declined-1440-dark.jpg": "d92e9e5ddea840ba06c949d7e9d1ac4f4dc5ef408d60f9c401212772f9b74439",
+    "declined-1440-light.jpg": "cdab6eda0d4cb4cde56a6a934b433f26796c6795da9ba59537481d9349acb590",
+    "declined-390-dark.jpg": "6f507c2fa938264b890c677ff34898de6b827a203a93a4340f2416737a1f3010",
+    "declined-390-light.jpg": "60383636a5c83d4f67ec35459ad4c8743362ffbdfc329b0ad3f8afcc2eb1cc2d",
+    "declined-834-dark.jpg": "9c41f06882d54a72be199054bcf1f3d09aa5f6cf5766e23295273fe2b7434857",
+    "declined-834-light.jpg": "307d722a4f4cbb91b79a2978924510d282d7b57392736c5c6f640f0e661832b5",
+    "failure-1440-dark.jpg": "df569647f2eee812eaf64965a51f77dbfb05b3c935ef2563b453e472419634cc",
+    "failure-1440-light.jpg": "4ef355a2f7e913be1dc58b6212043078db7a1d8b35d22d0522058400906e2c3a",
+    "failure-390-dark.jpg": "0076939a304661d09287c089de491215fb0b7cdcc4350d453a7be8ff9dfbde1b",
+    "failure-390-light.jpg": "2f463b8d4e0967a8c49071bb75b0661fce093f3c2ac4a6ddd65e919a999904c7",
+    "failure-834-dark.jpg": "d363ce710d22e88f30dc792675fb0005ae45dfd2d679a524e5a2524e06e0dab0",
+    "failure-834-light.jpg": "d777d3d2fe5c51e7e57e20071dffae4470aab7ca50a2df23aa0fbff3c2d670ce",
+    "history-1440-dark.jpg": "fde2ffc1ccc225c494cc7dcb9f524619b905d3196d5e9f3fda9b5e840c27648a",
+    "history-1440-light.jpg": "e1fc9e329b75d05e36520756e392b4cd037e9ddc6b369dd69937115ff9f20f3f",
+    "history-390-dark.jpg": "673c3a6a60214a504c2389ffdec0d05f6dc2df65accfe76b500a44e1bf03b239",
+    "history-390-light.jpg": "10e51252edabdf34eced6c73f3009684ec501cf94fff8ff6fa3d903e948f6bd6",
+    "history-834-dark.jpg": "23c9e7f8a505d5ef74d63983a6b14bc9b5b4de04195796d3238d86522246e7b4",
+    "history-834-light.jpg": "63fcbfd7766f344fe90f2ef5c99e93dbb90c0531289c1d8ae127409eba290cf9",
+    "pending-1440-dark.jpg": "7ae04c277e7a8dfdbad7bb735ea29e2c6b8184486b850c59a1e156b4054641de",
+    "pending-1440-light.jpg": "cdda45bad7aea7ee2d5b4fd82ea4ef277d79e1b5bc323295d22c60af8027eaa2",
+    "pending-390-dark.jpg": "e15cfdfe6be7a1047e9c1f0e557d7697d8b35e98791b9af6fa6330ffe0aec2fe",
+    "pending-390-light.jpg": "87941e8852c19192ad1d632490f93f70d5f2621585dd0f6fc3f1afd7414d84d9",
+    "pending-834-dark.jpg": "858811c0e11bd8a89378383cd7b3af13a3cf8724d0c70c8554109cccd08a0c87",
+    "pending-834-light.jpg": "38599e1312d65eb86cef1fcff07397f5ce63ef68bba7fbbd335d9602b26fdd16",
+    "review-1440-dark.jpg": "e960abdaa2f024acd55bc96c0d2cf30abec1e11140e060a4fd3d22f201f392be",
+    "review-1440-light.jpg": "f07bacbffd97c33131e73567fd53435bf95dbe59594ff70786d9ec9aa98d0f3c",
+    "review-390-dark.jpg": "70dd99c8141d0d2fb771370b9133f7eb5a687246e9511fc789cd7dd0eef48b6f",
+    "review-390-light.jpg": "72c4b852c2f1f5f6fdc9e428c45f7ddcaa97c765e204a352683d6b36acb054d1",
+    "review-834-dark.jpg": "d642a1033418a6a48ef8490711ada5cb5ce34b1f13e8022b173842ce0fdea15c",
+    "review-834-light.jpg": "d4111cba888d7bd009aeb7a686b6f2d71706c5e4a06011531a4bbb78a61d9c69",
+    "accepted-dark.png": "cfb246e417609b38f904ffbd78135542b084ce6a960cd1e4c545250d37ce8662",
+    "accepted-light.png": "11e558b26d6579f9b8c500334d203fb53d8e0c46aec78ad344366e8663963b5e",
+    "call-log-dark.png": "8d6b3c7245eb9ef694586062fd4b931775ba9bf81d0c3dbc78fd5c8e73791346",
+    "call-log-light.png": "4fc307fd284c2fc02570d77acac305f08c8038da8bcd652edcaea8beafc5b6a5",
+    "call-picker-dark.png": "2d58fb86f44e2a57c9d2259dec588e2420d3cc2dd2faf390d5f2118b5dac2680",
+    "call-picker-light.png": "16d4bd3e9538569e6456a135e111c27fc2ab365d510ec6f19c12992c29823770",
+    "declined-dark.png": "8afc1ef4e7df97033456fff1fc16c09c5fe28edb8a7a75981b4b3a17dc36a44e",
+    "declined-light.png": "b19ba1b72a074b2310de2630f9275df9a176b084e30554609d74944ced7e64c3",
+    "edit-dark.png": "140a266969e9dd00b787ec6611727be0b4211ee8bb027eed7696528fe6a065aa",
+    "edit-light.png": "891aebd87ad1220a55c9f4002f741e8822df9a05b9161aeeca9576794741c3ee",
+    "failed-dark.png": "39ccfdcce3d2890646a20cfece27821af73a4ef59f6a916e86ff037af752eddc",
+    "failed-light.png": "c3ceff05ec82c10c6779fd01cc68bb64d1329e4852c205761332344adfb4ad38",
+    "pending-dark.png": "6c80ad6f7cd0833fdcfdb077cd33c2736328200d3eb2f62883cc98bd6cc92d2b",
+    "pending-light.png": "5b5fb4dc3731905c5278d48ddd9544d28cbd62ec62e6ef8b666ceecfa0c724ac",
+    "review-dark.png": "e3fed6e22736eceb0ca17c580c5c351650b08cccef26ffaa831591aa1143fbda",
+    "review-light.png": "98716a600b3bf6540e5eb37f66cc00a38b8fca87e8b39f2a7af75b6f1f0cc582"
+  },
+  "privatePreview": {
+    "version": 21,
+    "source": "b79b4333901ddc6f5844166f7a8ab540a9bebffe",
+    "archiveContentHash": "sha256:9bde9af977677a7f7b059f394d729de814debf12f3721e408254c77d51d2c539",
+    "productPatchSha256": "eceb78ddb56298a670bf24b2437ef7c6c801745af32b9341cdeba6ab27afb8a9",
+    "interactiveUrl": "https://trotxi-ops-visual-review.baccahmike.chatgpt.site/support-handoff/index.html"
+  },
+  "served": {
+    "renders": [
+      {
+        "width": 1440,
+        "height": 1024,
+        "theme": "light",
+        "pendingOwner": "Case owner",
+        "declinedOwner": "Case owner",
+        "acceptedOwner": "Case colleague",
+        "dialogs": {
+          "assignmentForm": {
+            "x": 380,
+            "y": 239,
+            "width": 680,
+            "height": 546,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "review": {
+            "x": 380,
+            "y": 264.5,
+            "width": 680,
+            "height": 495,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "failedSave": {
+            "x": 380,
+            "y": 281.5,
+            "width": 680,
+            "height": 461,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "pending": {
+            "x": 380,
+            "y": 281.5,
+            "width": 680,
+            "height": 461,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "declined": {
+            "x": 380,
+            "y": 281.5,
+            "width": 680,
+            "height": 461,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "accepted": {
+            "x": 380,
+            "y": 281.5,
+            "width": 680,
+            "height": 461,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          }
+        },
+        "initialLoadingBackground": "rgb(244, 239, 227)",
+        "historyAfterReload": 6,
+        "failedSaveDraftRetained": true,
+        "ownerAccountObservedDecision": true,
+        "horizontalOverflow": 0
+      },
+      {
+        "width": 1440,
+        "height": 1024,
+        "theme": "dark",
+        "pendingOwner": "Case owner",
+        "declinedOwner": "Case owner",
+        "acceptedOwner": "Case colleague",
+        "dialogs": {
+          "assignmentForm": {
+            "x": 380,
+            "y": 239,
+            "width": 680,
+            "height": 546,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "review": {
+            "x": 380,
+            "y": 264.5,
+            "width": 680,
+            "height": 495,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "failedSave": {
+            "x": 380,
+            "y": 281.5,
+            "width": 680,
+            "height": 461,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "pending": {
+            "x": 380,
+            "y": 281.5,
+            "width": 680,
+            "height": 461,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "declined": {
+            "x": 380,
+            "y": 281.5,
+            "width": 680,
+            "height": 461,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "accepted": {
+            "x": 380,
+            "y": 281.5,
+            "width": 680,
+            "height": 461,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          }
+        },
+        "initialLoadingBackground": "rgb(45, 40, 57)",
+        "historyAfterReload": 6,
+        "failedSaveDraftRetained": true,
+        "ownerAccountObservedDecision": true,
+        "horizontalOverflow": 0
+      },
+      {
+        "width": 834,
+        "height": 1194,
+        "theme": "light",
+        "pendingOwner": "Case owner",
+        "declinedOwner": "Case owner",
+        "acceptedOwner": "Case colleague",
+        "dialogs": {
+          "assignmentForm": {
+            "x": 77,
+            "y": 324,
+            "width": 680,
+            "height": 546,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "review": {
+            "x": 77,
+            "y": 349.5,
+            "width": 680,
+            "height": 495,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "failedSave": {
+            "x": 77,
+            "y": 366.5,
+            "width": 680,
+            "height": 461,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "pending": {
+            "x": 77,
+            "y": 366.5,
+            "width": 680,
+            "height": 461,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "declined": {
+            "x": 77,
+            "y": 366.5,
+            "width": 680,
+            "height": 461,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "accepted": {
+            "x": 77,
+            "y": 366.5,
+            "width": 680,
+            "height": 461,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          }
+        },
+        "initialLoadingBackground": "rgb(244, 239, 227)",
+        "historyAfterReload": 6,
+        "failedSaveDraftRetained": true,
+        "ownerAccountObservedDecision": true,
+        "horizontalOverflow": 0
+      },
+      {
+        "width": 834,
+        "height": 1194,
+        "theme": "dark",
+        "pendingOwner": "Case owner",
+        "declinedOwner": "Case owner",
+        "acceptedOwner": "Case colleague",
+        "dialogs": {
+          "assignmentForm": {
+            "x": 77,
+            "y": 324,
+            "width": 680,
+            "height": 546,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "review": {
+            "x": 77,
+            "y": 349.5,
+            "width": 680,
+            "height": 495,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "failedSave": {
+            "x": 77,
+            "y": 366.5,
+            "width": 680,
+            "height": 461,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "pending": {
+            "x": 77,
+            "y": 366.5,
+            "width": 680,
+            "height": 461,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "declined": {
+            "x": 77,
+            "y": 366.5,
+            "width": 680,
+            "height": 461,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "accepted": {
+            "x": 77,
+            "y": 366.5,
+            "width": 680,
+            "height": 461,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          }
+        },
+        "initialLoadingBackground": "rgb(45, 40, 57)",
+        "historyAfterReload": 6,
+        "failedSaveDraftRetained": true,
+        "ownerAccountObservedDecision": true,
+        "horizontalOverflow": 0
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "theme": "light",
+        "pendingOwner": "Case owner",
+        "declinedOwner": "Case owner",
+        "acceptedOwner": "Case colleague",
+        "dialogs": {
+          "assignmentForm": {
+            "x": 16,
+            "y": 149,
+            "width": 358,
+            "height": 546,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "review": {
+            "x": 16,
+            "y": 174.5,
+            "width": 358,
+            "height": 495,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "failedSave": {
+            "x": 16,
+            "y": 191.5,
+            "width": 358,
+            "height": 461,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "pending": {
+            "x": 16,
+            "y": 191.5,
+            "width": 358,
+            "height": 461,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "declined": {
+            "x": 16,
+            "y": 191.5,
+            "width": 358,
+            "height": 461,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "accepted": {
+            "x": 16,
+            "y": 191.5,
+            "width": 358,
+            "height": 461,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          }
+        },
+        "initialLoadingBackground": "rgb(244, 239, 227)",
+        "historyAfterReload": 6,
+        "failedSaveDraftRetained": true,
+        "ownerAccountObservedDecision": true,
+        "horizontalOverflow": 0
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "theme": "dark",
+        "pendingOwner": "Case owner",
+        "declinedOwner": "Case owner",
+        "acceptedOwner": "Case colleague",
+        "dialogs": {
+          "assignmentForm": {
+            "x": 16,
+            "y": 149,
+            "width": 358,
+            "height": 546,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "review": {
+            "x": 16,
+            "y": 174.5,
+            "width": 358,
+            "height": 495,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "failedSave": {
+            "x": 16,
+            "y": 191.5,
+            "width": 358,
+            "height": 461,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "pending": {
+            "x": 16,
+            "y": 191.5,
+            "width": 358,
+            "height": 461,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "declined": {
+            "x": 16,
+            "y": 191.5,
+            "width": 358,
+            "height": 461,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "accepted": {
+            "x": 16,
+            "y": 191.5,
+            "width": 358,
+            "height": 461,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          }
+        },
+        "initialLoadingBackground": "rgb(45, 40, 57)",
+        "historyAfterReload": 6,
+        "failedSaveDraftRetained": true,
+        "ownerAccountObservedDecision": true,
+        "horizontalOverflow": 0
+      }
+    ],
+    "servedAssets": {
+      "/support-handoff/assets/maplibre-gl-worker-DddZ4Wha.js": "d18b45e7e28611c15c639e9fbcab7d53663dd1966cd3ff65f474a3fd1e96f1ad",
+      "/support-handoff/assets/style-CdnNwb7z.css": "9b66ae8899dc76849c497f1c057539ec413105de871954fa2ccb4ea18aaf765d",
+      "/support-handoff/assets/_virtual_accra-reference-6NqtWIiW.js": "3fa00c7038e71f7890ff6fd01aaad312f2a06309a2cd7ba0ef02eef7955543be",
+      "/support-handoff/assets/7-DlfbXCWL.js": "1b1b4ed26a2303a02b558b71099a56f7627d91a3b0cd41f356790062590673ac",
+      "/support-handoff/assets/glyphs-Dpq9API8.js": "01a3c7635ee3df64049010fc2b98a8fe0c254da7a8ba8d106ab545c7ede8170d",
+      "/support-handoff/assets/LiveMap-h8GLNiUV.js": "388ef81508e9c97528769766fc87d3daa7a40cfebfaac5c139cf43c3b8f84ef4",
+      "/support-handoff/assets/61-baCJ0Zfg.js": "fc6050298b4efec6822daee40cabde2e7045737f8b38f52afd8ed8b71863de92",
+      "/support-handoff/assets/62-xbEQEz8F.js": "72de7c883243b1006533185ca8c1d4f0815c0358471d554c0227f1ea1b37d9f6",
+      "/support-handoff/assets/62-C0iaMLvP.js": "b9ea532843ddebc7809ba7728c32d700403dc886630662e05f074d6900efc5ee",
+      "/support-handoff/assets/496-CsQhwJLv.js": "d6ae75a873f6ac030e7c48f7dac1cfed815855a5f9cc0c9850461890ef123eaf",
+      "/support-handoff/assets/61-HGhbJ2mf.js": "a35b2bcb468988cc21ce2162da47321c6bbab5df99cffcf6aeaea702e46a8e22",
+      "/support-handoff/assets/7-CaEk6Z1h.js": "47a7f34d8e9015296df594a67048aad646a3eea8712974fe3d47cf562bdf4350",
+      "/support-handoff/assets/495-cef46UMn.js": "88ec74d912550b6a946e907afad0fff0da5c3ceb184bfa2b69ce8fcd54f88664",
+      "/support-handoff/assets/496-BDnpBSVA.js": "83d32f9079f243b636bb55c738cc57d6210b915cf227c013714f41711310775f",
+      "/support-handoff/assets/495-ChMuk3ac.js": "b4870c5ec55168ee659a4a0758ea43c6c4e22921f1007702084887fe2b54b4ee",
+      "/support-handoff/assets/496-8j7Yd4DK.js": "03db9e21dbb2e769adcc8ef56f0bdff5f23c5898a42ab718840254bba2455803",
+      "/support-handoff/assets/494-pHtV_z3B.js": "03acb5e0d4c1da63652eba3ebf91bd1ade007d6f4e2f3f66610e563bc8eb264a",
+      "/support-handoff/assets/495-Dz8INWig.js": "a1556ff8bd7208a8e90df0c946186bf46b82c823af3b24cb0e576a8fb286097a",
+      "/support-handoff/assets/31-heIqoiy6.js": "bcaa2d8cb5786c782f6ae83d181f3c0073acd701941511cf0834afffbede322d",
+      "/support-handoff/assets/494-B5TXiRm1.js": "7ac8102c8a73cdabed8a12d1788c4aee45023d26ff4ff2dffb5f37a6e80ce4d7",
+      "/support-handoff/assets/30-tQyXab4F.js": "188526ce81e6ae9b686849fd55b58a3b3bce1d0c2724d03e931a136e589d1596",
+      "/support-handoff/assets/31-CHJWUYCY.js": "ecd39b47a33ce151730827d5d8ffe610a05f8d8e1951df1a2eaad5c81ad83890",
+      "/support-handoff/assets/494-DyfdkZcS.js": "10c1f2af56fec41b2183d6b42eb8a754689685aa184c0b3c419b31c7472fda0d",
+      "/support-handoff/assets/30-OKi-3nU0.js": "792238772e832551f81d4e9962ba3ab323e161f07f1dff0ddcf202a645f8ca15",
+      "/support-handoff/assets/248-B15RaMJf.js": "62cfb4db03624938d75ebacf776e1b28de93d3ad6fa5e5520ffd093af2e59025",
+      "/support-handoff/assets/3-CsWV_nT1.js": "b67b7f619c9968d47c02ac68e3ef598dd80b0ce283c8a0d9069b955d088b8e0b",
+      "/support-handoff/assets/3-DmznPu6J.js": "a947427e76784cba6b9c5425f96f306efa201ea8a2af3230cb8f2665e3df67da",
+      "/support-handoff/assets/247-CIGvC2Fu.js": "4485e547bfaddc1da2720e8cb5ce7d7ff22e412ef9493f7ef42b4492788d4bac",
+      "/support-handoff/assets/247-U_FzhA-e.js": "68340dfe87219d090a155759e1ae08ab9ac6541378074ddadbf6e4adbc8a8115",
+      "/support-handoff/assets/248-2DSSYgN9.js": "74963896fced0893c5e3515ce46bb3946c0adc01de6e17860bf1c94d14601636",
+      "/support-handoff/assets/124-CwXZzBUi.js": "a64b336b034c66205cff186e1a618d33a5169c5f0ee4939eed59e46d71c5e37a",
+      "/support-handoff/assets/123-CAlPnj2b.js": "45bb45ae36a1574d41982a271fe898a21c708c212b1e571065bb8d9d3def5fd1",
+      "/support-handoff/assets/15-DGmoY6Ev.js": "88d6ec7396d9f350dffe9d9046c99f6c39edbdf9ea46b3605ddef1e7a28784ee",
+      "/support-handoff/assets/124-65ITNb1v.js": "8359fd0363d03e3dec92ac4ffea1b0eee4318c8308df5abe17d3ad371d59a8b9",
+      "/support-handoff/assets/15-BstQMpmu.js": "83cf0f5e602ea4408f88b964939683dd62d1308f09302a7afbcd396d6dbdfe92",
+      "/support-handoff/assets/123-DU5F0mLV.js": "1a6c90a91cff4fc3530cb8c9fa403fc5ca715cd561d7fcfc6d5c2fe70d3b3a09",
+      "/support-handoff/assets/0-DoHe-KjK.js": "a8ec0178402550ef58b04be71ad1f44a84cf69a4b006d2257140bd332c5d124e",
+      "/support-handoff/assets/1-bMkVZFZp.js": "413bd6261ba4822b016b8c9e1cd6cc36454534b5a481b294497421d5afc0651b",
+      "/support-handoff/assets/0-Com9IGr_.js": "3710a30afa72ca14536c199649c853a30f1bfff077b6070d49369bdda55d660b",
+      "/support-handoff/assets/0-dOLakPfD.js": "81d81b0a36ba99e0f5a39e35a00ae39c01dad5a8c6f4d7c61ad5933423d14c81",
+      "/support-handoff/assets/1-Ccb9kGfh.js": "3fb9c8218186c85ace9ad1eb646e38ae8986ffce0e53f74a096e1af13dbaf2f7",
+      "/support-handoff/assets/0-BrU2qit2.js": "c1529fb5e88d03f77f0b3ef19d0767172dacc9595cf05a672acc86a63b756c6c",
+      "/support-handoff/assets/index-D2UuCzvQ.js": "c8aaebd6834b6dc2b6b6a8c46f6376b77dd3acfff13566feb8072dad2afc3d54",
+      "/support-handoff/assets/0-BbFR3hRY.js": "5fee630bee2f9feb80203938813b37adbc7e464c9c604326aeb1ed877b1e2790"
+    }
+  },
+  "priorRegressionCounts": {
+    "escalation": 6,
+    "queue": 6
+  },
+  "regularEntrySha256": "5b01ae23259a089097d47b9cc966018813d3a7c82d6191f2c2358510e94a8c1e",
+  "regressionLogSha256": "697f6cc6b31332f5e200aa03d6af6b179166f0bcd7b5549b4b2e221c09a4ab1b",
+  "verifiedPrivateEntries": [
+    {
+      "path": "/",
+      "sha256": "edbef37618a222d015fe8c729532288ac026bbb03070a909a22f621599f94f3d"
+    },
+    {
+      "path": "fleet",
+      "sha256": "37a9868f009844fb5f043cd5cdffcc2f26cc591b7a0be2f4450f28a4417bac46"
+    },
+    {
+      "path": "rider-offer",
+      "sha256": "a3ca02c95d2bbc3ca2d4f1fa10a2205e30c1d0ffdadcbc69fd36faa8ab30d374"
+    },
+    {
+      "path": "support",
+      "sha256": "406d6f25049e2a66de8640cbbd32b09d6c0187d73cb17aa3cac26c7917b256a6"
+    },
+    {
+      "path": "dispatch-relief",
+      "sha256": "8a65468fc9c582e63710688d2bc92a186ba95dc82260fcbe873ab183427354ac"
+    },
+    {
+      "path": "finance",
+      "sha256": "49984ca61b5c543576f189ba576a92b8f85ba83dcb5e07637ca95078e489cb25"
+    },
+    {
+      "path": "dispatch-conflicts",
+      "sha256": "891adb19b1e8945a7dc7a3da472e2114b44587db2137762202b6a2de4bce2eb8"
+    },
+    {
+      "path": "support-queue",
+      "sha256": "5c299860c0c6ac344d8cb61f028d6c9e5a5628c2cf1d395695a5fc41ce46fc6e"
+    },
+    {
+      "path": "support-handoff",
+      "sha256": "c8aaebd6834b6dc2b6b6a8c46f6376b77dd3acfff13566feb8072dad2afc3d54"
+    }
+  ],
+  "servedReplay": "At each account change the published example was reopened under the selected browser-local role before reading history. The regular app used independently authenticated sessions."
+}

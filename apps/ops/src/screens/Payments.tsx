@@ -1,6 +1,11 @@
+import { PaymentComparisons, PaymentEvidence } from './PaymentComparisons';
+import { Pills } from '../components/WorkspaceDirectory';
+import { FinanceAccounts } from './FinanceAccounts';
+import { FinancePlanRecord } from './FinancePlanRecord';
+import { readPages } from '../api/read-pages';
 import { Button, Tab, TabList } from '@fluentui/react-components';
 import { ArrowClockwiseRegular } from '@fluentui/react-icons';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import type { components } from '../generated/api';
 import { useAuth } from '../auth/AuthContext';
@@ -26,46 +31,110 @@ type Refund = components['schemas']['RefundInitiation'];
 type Renewal = components['schemas']['OpsAutoRenewal'];
 type RenewalFilter = 'attention' | 'open' | 'all';
 
+const financeViews: Record<string, string> = {
+  payments: 'Payments',
+  'provider-comparison': 'Reconciliation',
+  reconciliation: 'Reconciliation',
+  'card-renewals': 'Payments',
+  'ride-credit': 'Ride credit',
+  'failed-payments': 'Failed payments',
+};
+
 export function Payments() {
   const { session } = useAuth();
-  const [tab, setTab] = useState<'purchases' | 'reviews' | 'renewals'>('purchases');
   const [renewalFilter, setRenewalFilter] = useState<RenewalFilter>('attention');
   const [purchase, setPurchase] = useState<PurchaseRow | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
+  const accountId = searchParams.get('account') ?? '';
+  const view = searchParams.get('finance') ?? '';
+  const context = Object.hasOwn(financeViews, view) ? financeViews[view] : 'Accounts';
+  const tab =
+    view === 'provider-comparison'
+      ? 'comparisons'
+      : view === 'reconciliation'
+        ? 'reviews'
+        : view === 'card-renewals'
+          ? 'renewals'
+          : 'purchases';
+  const ledgerChoices = ['All', 'Settled', 'Pending', 'Refunded'] as const;
+  const ledger =
+    ledgerChoices.find((item) => item.toLowerCase() === searchParams.get('ledger')) ?? 'All';
+  const endings = view === 'cancelled-plans';
+  const reviewCursor = searchParams.get('afterReview') || undefined;
+  const priorReviewPages = useRef(new Map<string, string>());
   const detailPurchaseId = searchParams.get('purchase');
-  const setDetailPurchase = (row: PurchaseRow | null) => {
-    const next = new URLSearchParams(searchParams);
-    if (row) next.set('purchase', row.id);
-    else next.delete('purchase');
-    setSearchParams(next);
+  const planAccount = searchParams.get('plan') === 'record' && accountId ? accountId : null;
+  const expectedRider = planAccount ?? searchParams.get('rider');
+  const expectedPeriod = searchParams.get('period');
+  const changeRecord = (changes: Record<string, string | null>) => {
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current);
+      for (const [name, value] of Object.entries(changes)) {
+        if (value) next.set(name, value);
+        else next.delete(name);
+      }
+      return next;
+    });
   };
+  const goToView = (choice: string, allAccounts = false) => {
+    const viewKey = Object.keys(financeViews).find((key) => financeViews[key] === choice);
+    priorReviewPages.current.clear();
+    changeRecord({
+      finance: viewKey ?? null,
+      afterReview: null,
+      comparison: null,
+      kind: null,
+      comparisonStatus: null,
+      comparisonSort: null,
+      afterComparison: null,
+      ledger: null,
+      plan: null,
+      purchase: null,
+      rider: null,
+      period: null,
+      ...(allAccounts ? { account: null } : {}),
+    });
+  };
+  const reviewAttempt = useRef<{ signature: string; key: string } | null>(null);
   const [review, setReview] = useState<Review | null>(null);
   const [amount, setAmount] = useState('');
   const [reason, setReason] = useState('');
   const [decision, setDecision] = useState<'resolved' | 'waived'>('resolved');
   const purchasesQuery = useQuery<PurchaseRow[]>(
     async (signal) => {
-      const response = await session.client.GET('/v1/ops/purchases', {
-        params: { query: { limit: 200 }, header: opsHeaders },
-        signal,
-      });
-      if (response.error) throw new Error(response.error.error.message);
-      return response.data.data;
+      const items: PurchaseRow[] = [];
+      for await (const page of readPages<PurchaseRow>(async (cursor) => {
+        const r = await session.client.GET('/v1/ops/purchases', {
+          params: { header: opsHeaders, query: { limit: 200, cursor } },
+          signal,
+        });
+        if (r.error) throw Error(r.error.error.message);
+        return r.data;
+      }))
+        items.push(...page);
+      return items;
     },
     [session],
-    tab === 'purchases',
+    tab === 'purchases' && !endings,
   );
-  const reviewsQuery = useQuery<Review[]>(
+  const reviewsQuery = useQuery(
     async (signal) => {
       const response = await session.client.GET('/v1/ops/payments/reviews', {
-        params: { query: { limit: 200 }, header: opsHeaders },
+        params: {
+          query: { limit: 50, ...(reviewCursor ? { cursor: reviewCursor } : {}) },
+          header: opsHeaders,
+        },
         signal,
       });
       if (response.error) throw new Error(response.error.error.message);
-      return response.data.data;
+      return {
+        rows: response.data.data,
+        next: response.data.page?.nextCursor,
+        cursor: reviewCursor,
+      };
     },
-    [session],
-    tab === 'reviews',
+    [session, reviewCursor],
+    tab === 'reviews' && !endings,
   );
   const renewalsQuery = useQuery<Renewal[]>(
     async (signal) => {
@@ -77,76 +146,204 @@ export function Payments() {
       return response.data.data;
     },
     [session, renewalFilter],
-    tab === 'renewals',
+    tab === 'renewals' && !endings,
   );
   const activeQuery =
     tab === 'purchases' ? purchasesQuery : tab === 'reviews' ? reviewsQuery : renewalsQuery;
   return (
-    <Page
-      title="Payments & credits"
-      description="Check purchases, resolve payment reviews and monitor card renewals."
-      actions={
-        <Button icon={<ArrowClockwiseRegular />} onClick={activeQuery.retry}>
-          Refresh
-        </Button>
-      }
-    >
-      <TabList
-        selectedValue={tab}
-        onTabSelect={(_, data) => setTab(data.value as typeof tab)}
-        style={{ marginBottom: 18 }}
+    <>
+      <FinanceAccounts
+        id={accountId}
+        select={(account, open) =>
+          changeRecord({
+            account,
+            ...(!account
+              ? { search: null, comparison: null, kind: null, afterComparison: null }
+              : {}),
+            plan: null,
+            ...(open ? { finance: null, afterReview: null } : {}),
+          })
+        }
+        openPlan={(account) => changeRecord({ account, plan: 'record' })}
+        endings={endings}
+        showEndings={(open) =>
+          changeRecord({ finance: open ? 'cancelled-plans' : null, plan: null })
+        }
+        context={context}
+        onContext={goToView}
       >
-        <Tab value="purchases">Purchases</Tab>
-        <Tab value="reviews">Manual reviews</Tab>
-        <Tab value="renewals">Card renewals</Tab>
-      </TabList>
-      {activeQuery.error ? (
-        <ErrorState message={activeQuery.error} retry={activeQuery.retry} />
-      ) : (
-        <Panel
-          title={
-            tab === 'purchases'
-              ? 'Purchase ledger'
-              : tab === 'reviews'
-                ? 'Review queue'
-                : 'Automatic card renewals'
-          }
-          action={
-            tab === 'renewals' ? (
-              <label className="filter-bar">
-                Show
-                <select
-                  value={renewalFilter}
-                  onChange={(event) => setRenewalFilter(event.target.value as RenewalFilter)}
-                >
-                  <option value="attention">Needs attention</option>
-                  <option value="open">Open</option>
-                  <option value="all">All</option>
-                </select>
-              </label>
-            ) : undefined
-          }
+        <TabList
+          selectedValue={tab}
+          onTabSelect={(_, data) => {
+            if (data.value === 'renewals') {
+              changeRecord({ finance: 'card-renewals', afterReview: null });
+            } else {
+              if (data.value === 'reviews')
+                changeRecord({
+                  finance: 'reconciliation',
+                  afterReview: null,
+                  comparison: null,
+                  kind: null,
+                });
+              else goToView(data.value === 'comparisons' ? 'Reconciliation' : 'Payments');
+            }
+          }}
+          className="rk-queue-tabs"
         >
-          {activeQuery.loading ? (
-            <LoadingRows />
-          ) : tab === 'renewals' ? (
-            <RenewalRows rows={renewalsQuery.data ?? []} filter={renewalFilter} />
-          ) : tab === 'purchases' ? (
-            <PurchaseRows
-              rows={purchasesQuery.data ?? []}
-              onDetail={setDetailPurchase}
-              onRefund={(row) => {
-                setPurchase(row);
-                setAmount(String(row.cashDue.amountMinor / 100));
-              }}
-            />
-          ) : (
-            <ReviewRows rows={reviewsQuery.data ?? []} onResolve={setReview} />
-          )}
-        </Panel>
+          <Tab value="purchases">Purchases</Tab>
+          <Tab value="comparisons">Provider comparison</Tab>
+          <Tab value="reviews">Manual reviews</Tab>
+          <Tab value="renewals">Card renewals</Tab>
+        </TabList>
+        {tab === 'comparisons' ? (
+          <PaymentComparisons
+            account={accountId}
+            change={changeRecord}
+            fullRecord={(row) =>
+              changeRecord({
+                purchase: row.purchaseId,
+                rider: row.riderId,
+                period: null,
+                comparison: row.id,
+                kind: row.kind,
+              })
+            }
+          />
+        ) : activeQuery.error ? (
+          <>
+            <ErrorState message={activeQuery.error} retry={activeQuery.retry} />
+            {tab === 'reviews' && reviewCursor && (
+              <Button onClick={() => changeRecord({ afterReview: null })}>First reviews</Button>
+            )}
+          </>
+        ) : (
+          <Panel
+            title={
+              tab === 'purchases'
+                ? 'Purchase ledger'
+                : tab === 'reviews'
+                  ? 'Review queue'
+                  : 'Automatic card renewals'
+            }
+            action={
+              tab === 'renewals' ? (
+                <label className="filter-bar">
+                  Show
+                  <select
+                    value={renewalFilter}
+                    onChange={(event) => setRenewalFilter(event.target.value as RenewalFilter)}
+                  >
+                    <option value="attention">Needs attention</option>
+                    <option value="open">Open</option>
+                    <option value="all">All</option>
+                  </select>
+                </label>
+              ) : undefined
+            }
+          >
+            {activeQuery.loading ||
+            (tab === 'reviews' && reviewsQuery.data?.cursor !== reviewCursor) ? (
+              <LoadingRows />
+            ) : tab === 'renewals' ? (
+              <RenewalRows rows={renewalsQuery.data ?? []} filter={renewalFilter} />
+            ) : tab === 'purchases' ? (
+              <>
+                {context === 'Payments' && (
+                  <Pills
+                    label="Ledger status"
+                    items={ledgerChoices}
+                    selected={ledger}
+                    onSelect={(value) => changeRecord({ ledger: value.toLowerCase() })}
+                  />
+                )}
+                <PurchaseRows
+                  rows={(purchasesQuery.data ?? []).filter(
+                    (row) =>
+                      (!accountId || row.riderId === accountId) &&
+                      (context !== 'Payments' ||
+                        ledger === 'All' ||
+                        row.ledgerStatus === ledger.toLowerCase()) &&
+                      (context !== 'Failed payments' ||
+                        row.state === 'failed' ||
+                        row.collectionState === 'failed'),
+                  )}
+                  onDetail={(row) =>
+                    changeRecord({ purchase: row.id, rider: row.riderId, period: null })
+                  }
+                  onRefund={(row) => {
+                    setPurchase(row);
+                    setAmount(String(row.cashDue.amountMinor / 100));
+                  }}
+                />
+              </>
+            ) : (
+              <>
+                <ReviewRows
+                  rows={reviewsQuery.data?.rows ?? []}
+                  laterPage={Boolean(reviewCursor)}
+                  onPayment={(id) =>
+                    changeRecord({ purchase: id, rider: null, period: null, plan: null })
+                  }
+                  onResolve={(row) => {
+                    reviewAttempt.current = null;
+                    setDecision('resolved');
+                    setReason('');
+                    setReview(row);
+                  }}
+                />
+                {(reviewCursor || reviewsQuery.data?.next) && (
+                  <nav aria-label="Review pages" className="rk-actions">
+                    {reviewCursor && (
+                      <Button
+                        onClick={() => {
+                          const previous = priorReviewPages.current.get(reviewCursor);
+                          changeRecord({ afterReview: previous || null });
+                        }}
+                      >
+                        {priorReviewPages.current.has(reviewCursor)
+                          ? 'Previous reviews'
+                          : 'First reviews'}
+                      </Button>
+                    )}
+                    {reviewsQuery.data?.next && (
+                      <Button
+                        onClick={() => {
+                          const next = reviewsQuery.data?.next;
+                          if (!next) return;
+                          priorReviewPages.current.set(next, reviewCursor ?? '');
+                          changeRecord({ afterReview: next });
+                        }}
+                      >
+                        Next reviews
+                      </Button>
+                    )}
+                  </nav>
+                )}
+              </>
+            )}
+          </Panel>
+        )}
+      </FinanceAccounts>
+      {accountId && searchParams.get('plan') === 'record' && !detailPurchaseId && (
+        <FinancePlanRecord
+          key={accountId}
+          accountId={accountId}
+          returnLabel={endings ? 'Done' : 'Back to accounts'}
+          close={() => changeRecord({ plan: null })}
+          openPayment={(purchase, period) => changeRecord({ purchase, period, rider: accountId })}
+        />
       )}
       {detailPurchaseId && (
-        <PurchaseDetail purchaseId={detailPurchaseId} onClose={() => setDetailPurchase(null)} />
+        <PurchaseDetail
+          key={JSON.stringify([detailPurchaseId, expectedRider, expectedPeriod, planAccount])}
+          purchaseId={detailPurchaseId}
+          comparisonId={view === 'provider-comparison' ? searchParams.get('comparison') : null}
+          comparisonKind={searchParams.get('kind') === 'refund' ? 'refund' : 'charge'}
+          expectedRider={expectedRider}
+          expectedPeriod={expectedPeriod}
+          planAccount={planAccount}
+          onClose={() => changeRecord({ purchase: null, rider: null, period: null })}
+        />
       )}
       <ActionDialog
         open={Boolean(purchase)}
@@ -198,6 +395,11 @@ export function Payments() {
       <ActionDialog
         open={Boolean(review)}
         title="Resolve payment review"
+        description={
+          review
+            ? `Review ${review.id} · ${money(review.amount)} · ${review.reason?.replaceAll('_', ' ') ?? 'Reason unavailable'}`
+            : undefined
+        }
         confirmLabel="Record decision"
         onClose={() => {
           setReview(null);
@@ -205,12 +407,15 @@ export function Payments() {
         }}
         onConfirm={async () => {
           if (!review) return;
+          const signature = JSON.stringify([review.id, review.editToken, decision, reason]);
+          if (reviewAttempt.current?.signature !== signature)
+            reviewAttempt.current = { signature, key: crypto.randomUUID() };
           const response = await session.client.POST('/v1/ops/payments/reviews/{id}/decisions', {
             params: {
               path: { id: review.id },
               header: {
                 ...opsHeaders,
-                'Idempotency-Key': crypto.randomUUID(),
+                'Idempotency-Key': reviewAttempt.current.key,
                 'If-Match': review.editToken,
               },
             },
@@ -240,7 +445,7 @@ export function Payments() {
           />
         </label>
       </ActionDialog>
-    </Page>
+    </>
   );
 }
 // What stopped a renewal, in the words an operator acts on.
@@ -316,7 +521,7 @@ function PurchaseRows({
 }) {
   if (!rows.length) return <Empty>No purchases match this view.</Empty>;
   return (
-    <div style={{ overflowX: 'auto' }}>
+    <div className="rk-finance-record-table">
       <table className="data-table">
         <thead>
           <tr>
@@ -332,17 +537,17 @@ function PurchaseRows({
         <tbody>
           {rows.map((row) => (
             <tr key={row.id}>
-              <td>{when(row.createdAt)}</td>
-              <td>{row.riderName ?? 'Erased rider'}</td>
-              <td>{row.plan}</td>
-              <td>{money(row.cashDue)}</td>
-              <td>
+              <td data-label="Created">{when(row.createdAt)}</td>
+              <td data-label="Rider">{row.riderName ?? 'Erased rider'}</td>
+              <td data-label="Plan">{row.plan}</td>
+              <td data-label="Cash due">{money(row.cashDue)}</td>
+              <td data-label="Collection">
                 <StatusBadge value={row.collectionState} />
               </td>
-              <td>
+              <td data-label="State">
                 <StatusBadge value={row.state} />
               </td>
-              <td>
+              <td className="rk-finance-row-actions">
                 <Button appearance="subtle" onClick={() => onDetail(row)}>
                   Details
                 </Button>
@@ -362,11 +567,31 @@ function PurchaseRows({
   );
 }
 
-function PurchaseDetail({ purchaseId, onClose }: { purchaseId: string; onClose: () => void }) {
+function PurchaseDetail({
+  purchaseId,
+  comparisonId,
+  comparisonKind,
+  expectedRider,
+  expectedPeriod,
+  planAccount,
+  onClose,
+}: {
+  purchaseId: string;
+  comparisonId: string | null;
+  comparisonKind: 'charge' | 'refund';
+  expectedRider: string | null;
+  expectedPeriod: string | null;
+  planAccount: string | null;
+  onClose: () => void;
+}) {
   const { session } = useAuth();
-  const query = useQuery<{ purchase: Purchase; refunds: Refund[] }>(
+  const query = useQuery<{
+    purchase: Purchase;
+    refunds: Refund[];
+    comparison: components['schemas']['PaymentComparison'] | null;
+  }>(
     async (signal) => {
-      const [detail, refunds] = await Promise.all([
+      const [detail, refunds, account, comparison] = await Promise.all([
         session.client.GET('/v1/ops/purchases/{id}', {
           params: { path: { id: purchaseId }, header: opsHeaders },
           signal,
@@ -375,12 +600,60 @@ function PurchaseDetail({ purchaseId, onClose }: { purchaseId: string; onClose: 
           params: { path: { id: purchaseId }, header: opsHeaders },
           signal,
         }),
+        planAccount
+          ? session.client.GET('/v1/ops/riders/{id}', {
+              params: { path: { id: planAccount }, header: opsHeaders },
+              signal,
+            })
+          : null,
+        comparisonId
+          ? session.client.GET('/v1/ops/payments/comparisons/{id}', {
+              params: {
+                path: { id: comparisonId },
+                query: { kind: comparisonKind },
+                header: opsHeaders,
+              },
+              signal,
+            })
+          : null,
       ]);
       if (detail.error) throw new Error(detail.error.error.message);
+      if (account?.error) throw new Error(account.error.error.message);
+      if (account) {
+        const { rider, membership } = account.data.data;
+        if (
+          rider.id !== planAccount ||
+          !['active', 'paused'].includes(rider.status) ||
+          membership?.lifecycle !== 'open' ||
+          !expectedPeriod ||
+          membership.periodId !== expectedPeriod ||
+          membership.periodPurchaseId !== purchaseId
+        )
+          throw new Error('The selected plan has no verified link to this payment.');
+      }
+      const record = detail.data.data;
+      if (
+        record.id !== purchaseId ||
+        (expectedRider !== null && record.riderId !== expectedRider) ||
+        (expectedPeriod !== null && record.billingPeriodId !== expectedPeriod)
+      ) {
+        throw new Error('This payment does not match the selected record.');
+      }
       if (refunds.error) throw new Error(refunds.error.error.message);
-      return { purchase: detail.data.data, refunds: refunds.data.data.items };
+      if (comparison?.error) throw Error(comparison.error.error.message);
+      const evidence = comparison?.data?.data ?? null;
+      if (
+        comparisonId &&
+        (!evidence ||
+          evidence.id !== comparisonId ||
+          evidence.kind !== comparisonKind ||
+          evidence.purchaseId !== record.id ||
+          evidence.riderId !== record.riderId)
+      )
+        throw Error('This payment does not belong to the selected comparison.');
+      return { purchase: record, refunds: refunds.data.data.items, comparison: evidence };
     },
-    [session, purchaseId],
+    [session, purchaseId, expectedRider, expectedPeriod, planAccount, comparisonId, comparisonKind],
   );
   const detail = query.data?.purchase;
   return (
@@ -394,12 +667,23 @@ function PurchaseDetail({ purchaseId, onClose }: { purchaseId: string; onClose: 
           Close
         </Button>
       </div>
-      {query.error && <ErrorState message={query.error} retry={query.retry} />}
-      {query.loading ? (
+      {query.error ? (
+        <ErrorState message={query.error} retry={query.retry} />
+      ) : query.loading ? (
         <LoadingRows rows={5} />
       ) : (
         detail && (
           <>
+            {query.data?.comparison && (
+              <section aria-label="Provider evidence">
+                <h3>
+                  {query.data.comparison.kind === 'refund'
+                    ? 'Refund comparison'
+                    : 'Charge comparison'}
+                </h3>
+                <PaymentEvidence row={query.data.comparison} />
+              </section>
+            )}
             <dl className="detail-grid">
               <div>
                 <dt>Rider</dt>
@@ -466,10 +750,25 @@ function PurchaseDetail({ purchaseId, onClose }: { purchaseId: string; onClose: 
     </aside>
   );
 }
-function ReviewRows({ rows, onResolve }: { rows: Review[]; onResolve: (row: Review) => void }) {
-  if (!rows.length) return <Empty>No payment reviews need a decision.</Empty>;
+function ReviewRows({
+  rows,
+  laterPage,
+  onPayment,
+  onResolve,
+}: {
+  rows: Review[];
+  laterPage: boolean;
+  onPayment: (id: string) => void;
+  onResolve: (row: Review) => void;
+}) {
+  if (!rows.length)
+    return (
+      <Empty>
+        {laterPage ? 'No open reviews remain on this page.' : 'No payment reviews need a decision.'}
+      </Empty>
+    );
   return (
-    <div style={{ overflowX: 'auto' }}>
+    <div className="rk-finance-record-table">
       <table className="data-table">
         <thead>
           <tr>
@@ -483,15 +782,23 @@ function ReviewRows({ rows, onResolve }: { rows: Review[]; onResolve: (row: Revi
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.id}>
-              <td>{when(row.updatedAt)}</td>
-              <td>{row.kind.replaceAll('_', ' ')}</td>
-              <td className="mono">{row.purchaseId.slice(0, 8)}</td>
-              <td>{money(row.amount)}</td>
-              <td>
+            <tr key={row.id} data-review-id={row.id}>
+              <td data-label="Updated">{when(row.updatedAt)}</td>
+              <td data-label="Kind">{row.kind.replaceAll('_', ' ')}</td>
+              <td data-label="Purchase">
+                <Button
+                  appearance="subtle"
+                  onClick={() => onPayment(row.purchaseId)}
+                  aria-label={`View payment ${row.purchaseId}`}
+                >
+                  {row.purchaseId.slice(0, 8)}
+                </Button>
+              </td>
+              <td data-label="Amount">{money(row.amount)}</td>
+              <td data-label="Status">
                 <StatusBadge value={row.status} />
               </td>
-              <td>
+              <td className="rk-finance-row-actions">
                 <Button
                   appearance="subtle"
                   disabled={row.status !== 'open'}

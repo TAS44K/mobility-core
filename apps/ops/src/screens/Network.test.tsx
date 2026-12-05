@@ -33,7 +33,7 @@ function show(url = '/network') {
 beforeEach(() => get.mockReset().mockResolvedValue({ data: { data: [] } }));
 describe('Route setup', () => {
   it('keeps shared tools available and defers legacy pricing and the map', async () => {
-    show();
+    show('/network?step=routes');
     expect(screen.getByText('Build the route')).toBeInTheDocument();
     expect(screen.getByText('Set the offer')).toBeInTheDocument();
     expect(screen.queryByText('Map mounted')).not.toBeInTheDocument();

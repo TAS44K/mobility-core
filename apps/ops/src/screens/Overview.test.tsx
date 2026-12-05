@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { FluentProvider } from '@fluentui/react-components';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -12,7 +12,12 @@ const api = vi.hoisted(() => ({ GET: vi.fn() }));
 const session = vi.hoisted(() => ({ client: api }));
 
 vi.mock('../auth/AuthContext', () => ({ useAuth: () => ({ session }) }));
-vi.mock('../hooks/useQuery', () => ({ useQuery: () => query.current }));
+vi.mock('../hooks/useQuery', () => ({
+  useQuery: (_: unknown, dependencies: unknown[]) =>
+    ['morning', 'evening'].includes(String(dependencies[1]))
+      ? query.current
+      : { data: null, retry: vi.fn(), loading: false, error: '' },
+}));
 vi.mock('../components/LiveMap', () => ({
   LiveMap: ({ line }: { line: unknown[] }) => (
     <div>
@@ -67,7 +72,7 @@ function data(status: 'scheduled' | 'active', positioned: boolean): OverviewData
   };
 }
 
-function show(overview: OverviewData, error = '') {
+function show(overview: OverviewData | null, error = '') {
   query.current = { data: overview, loading: false, error, retry: vi.fn() };
   return render(
     <FluentProvider theme={trotxiLight} data-theme="light">
@@ -93,28 +98,26 @@ describe('live operations density', () => {
       },
     });
   });
-  it('moves healthy scheduled departures to Dispatch and hides an empty map', () => {
+  it('keeps the network map visible and routes healthy scheduled departures to Dispatch', () => {
     show(data('scheduled', false));
     expect(screen.getByText(/No buses are running or need attention/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /View scheduled departures/ })).toHaveAttribute(
       'href',
       '/trips?date=2026-09-25',
     );
-    expect(screen.queryByText('Map mounted')).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('textbox', { name: 'Find a trip or driver' }),
-    ).not.toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Accra network live map' })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Find a trip or driver' })).toBeInTheDocument();
   });
 
   it('shows the map and Ghana time once a driver reports on an active run', async () => {
     show(data('active', true));
     expect(await screen.findByText('Map mounted')).toBeInTheDocument();
-    expect(screen.getByText('Boarded / confirmed')).toBeInTheDocument();
+    expect(screen.getByText('Seats occupied')).toBeInTheDocument();
     expect(screen.queryByText('Seats confirmed')).not.toBeInTheDocument();
     expect(screen.getByText(/06:30 am GMT/)).toBeInTheDocument();
     expect(screen.getAllByText('Circle - Madina')).toHaveLength(2);
     expect(screen.getByLabelText('Service date')).toHaveValue('2026-09-25');
-    expect(screen.getByRole('link', { name: 'Open dispatch' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Open trip console' })).toHaveAttribute(
       'href',
       '/trips?date=2026-09-25&search=test-trip&trip=test-trip',
     );
@@ -203,8 +206,8 @@ it('previews an unassigned route before a driver starts sending GPS', async () =
   expect(await screen.findByText('Map mounted')).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Route preview' })).toBeInTheDocument();
   await waitFor(() => expect(screen.getByText('Line points 2')).toBeInTheDocument());
-  expect(screen.getByText(/not a live bus location/)).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: 'Open dispatch' })).toHaveAttribute(
+  expect(screen.getByText(/no live bus location/)).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Open trip console' })).toHaveAttribute(
     'href',
     '/trips?date=2026-09-25&search=test-trip&trip=test-trip',
   );
@@ -212,10 +215,11 @@ it('previews an unassigned route before a driver starts sending GPS', async () =
 
 it('lets Ops open the basemap even when no trips need monitoring', async () => {
   show(data('scheduled', false));
-  fireEvent.click(screen.getByRole('button', { name: 'Show map' }));
   expect(await screen.findByText('Map mounted')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Hide map' }));
   expect(screen.queryByText('Map mounted')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Show map' }));
+  expect(await screen.findByText('Map mounted')).toBeInTheDocument();
 });
 
 it('keeps the same map mounted during a background refresh', async () => {
@@ -250,4 +254,15 @@ it('does not poll a historical service day and keeps manual refresh available', 
   } finally {
     vi.useRealTimers();
   }
+});
+
+it('shows the reviewable workspace and distinguishes unavailable measurements from zero', async () => {
+  show(null, 'Records unavailable');
+  for (const name of ['Active trips', 'On-time', 'Seats occupied', 'Needs attention']) {
+    expect(within(screen.getByRole('group', { name })).getByText('—')).toBeInTheDocument();
+  }
+  expect(await screen.findByText('Map mounted')).toBeInTheDocument();
+  expect(screen.queryByText(/0 active/)).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Timeline' }));
+  expect(screen.getByText(/view its timeline/)).toBeInTheDocument();
 });

@@ -30,23 +30,25 @@ beforeEach(() => {
   get.mockImplementation(async (path: string) => ({
     data: {
       data:
-        path === '/v1/ops/routes'
-          ? [
-              {
-                id: 'a',
-                name: 'Route A',
-                archived: false,
-                patternIds: ['pa', 'pr'],
-                editToken: 'route-a',
-              },
-              { id: 'b', name: 'Route B', archived: false, patternIds: [], editToken: 'route-b' },
-            ]
-          : path === '/v1/ops/route-patterns'
+        path === '/v1/ops/audit/access-options'
+          ? { routePermissions: [{ scope: 'publish_routes', currentAccess: 'granted' }] }
+          : path === '/v1/ops/routes'
             ? [
-                { id: 'pa', routeId: 'a', direction: 'outbound', publishedVersionId: 'va' },
-                { id: 'pr', routeId: 'a', direction: 'return', publishedVersionId: 'vr' },
+                {
+                  id: 'a',
+                  name: 'Route A',
+                  archived: false,
+                  patternIds: ['pa', 'pr'],
+                  editToken: 'route-a',
+                },
+                { id: 'b', name: 'Route B', archived: false, patternIds: [], editToken: 'route-b' },
               ]
-            : [],
+            : path === '/v1/ops/route-patterns'
+              ? [
+                  { id: 'pa', routeId: 'a', direction: 'outbound', publishedVersionId: 'va' },
+                  { id: 'pr', routeId: 'a', direction: 'return', publishedVersionId: 'vr' },
+                ]
+              : [],
       page: { nextCursor: null },
     },
   }));

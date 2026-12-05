@@ -16,6 +16,8 @@ type Summary = { full: boolean; progress: number };
 export function batchProgress(result: JobResult): Summary {
   const body = result.body as Record<string, any>;
   const data = (body.data ?? body) as Record<string, any>;
+  if (result.job === 'report-schedules')
+    return { full: data.considered >= BATCH_LIMIT, progress: data.considered };
   if (result.job === 'payments') {
     const parts = ['inbox', 'reconciliation', 'periods'].map((key) => data[key]);
     return {

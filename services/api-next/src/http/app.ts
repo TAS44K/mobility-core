@@ -1,3 +1,4 @@
+import type { ReportMailReceipts } from '../notifications/report-mail-receipts.js';
 import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import rateLimit from '@fastify/rate-limit';
@@ -9,6 +10,7 @@ import { openApiDocument } from './openapi.js';
 import { TransportService } from '../transport/service.js';
 import type { Actor, Body, Command, Read, Dependencies } from '../transport/service.js';
 import { TransportError, fail, mapDatabaseError } from '../transport/errors.js';
+import { isOperatorAssetRead } from '../transport/fleet-access.js';
 import { catalogReads, publicCatalogReads } from '../transport/catalog.js';
 import type { CatalogRead } from '../transport/catalog.js';
 import {
@@ -51,6 +53,9 @@ import type { RiderInbox } from '../notifications/inbox.js';
 const paymentOperations = [
   'receivePaystackWebhook',
   'listPaymentReviews',
+  'listPaymentComparisons',
+  'getPaymentComparison',
+  'recordPaymentComparison',
   'resolvePaymentReview',
   'runPayments',
   'runPaymentInbox',
@@ -131,6 +136,7 @@ export interface AppOptions extends Dependencies {
   // Only expose the group when evidence keys and transactional reversal /
   // fulfilment coordinators have been explicitly supplied. No silent no-ops.
   payments?: PaymentRecovery;
+  reportReceipts?: ReportMailReceipts;
   membership?: MembershipService;
   standby?: StandbyService;
   inbox?: RiderInbox;
@@ -382,7 +388,8 @@ export async function createTransportApp(options: AppOptions) {
       if (paymentEndpoint && !options.payments) continue;
       const autoRenewalEndpoint = (autoRenewalOperations as readonly string[]).includes(name);
       if (autoRenewalEndpoint && !options.autoRenewals) continue;
-      if (name === 'receivePaystackWebhook') {
+      if (name === 'receiveResendWebhook' && !options.reportReceipts) continue;
+      if (name === 'receivePaystackWebhook' || name === 'receiveResendWebhook') {
         documentedOperations.add(name);
         // Encapsulated parser preserves the exact bytes for HMAC. It must not
         // replace normal JSON validation on any rider or ops route.
@@ -405,6 +412,7 @@ export async function createTransportApp(options: AppOptions) {
             },
             async (request, reply) => {
               reply.header('Cache-Control', 'no-store');
+              if (name === 'receiveResendWebhook') return options.reportReceipts!.accept(request.body as Buffer,request.headers);
               return options.payments!.acceptWebhook(
                 request.body as Buffer,
                 request.headers['x-paystack-signature'],
@@ -452,7 +460,9 @@ export async function createTransportApp(options: AppOptions) {
         // Render probes liveness every few seconds. Keep readiness and normal
         // requests visible, but do not ship successful liveness noise to Loki.
         ...(name === 'getHealth' ? { logLevel: 'silent' as const } : {}),
-        ...(name === 'createPatternVersion' ? { bodyLimit: 1048576 } : {}),
+        ...(['createPatternVersion', 'saveRouteDraftCheckpoint'].includes(name)
+          ? { bodyLimit: 1048576 }
+          : {}),
         ...(authLimited ? { config: { rateLimit: { max: authBudget, timeWindow: 60000 } } } : {}),
         schema: { ...(input ? { body: rootRef(input) } : {}), response },
         // Every scheduled job reports its outcome here, whichever service ran
@@ -491,6 +501,8 @@ export async function createTransportApp(options: AppOptions) {
             fail(401, 'unauthenticated', 'Sign in to continue.');
           const actor = anonymous ? null : await options.verifyAccess(authorization!);
           if (!anonymous && !actor) fail(401, 'unauthenticated', 'Sign in to continue.');
+          if (actor?.fleetOnly && !isOperatorAssetRead(name))
+            fail(403, 'fleet_scope_required', 'This session can only monitor its assigned fleet.');
           // A liveness probe or a start-up fetch carries no application
           // metadata, and the contract declares none for them.
           if (publicConfig) return;
@@ -698,7 +710,35 @@ export async function createTransportApp(options: AppOptions) {
             )
               fail(400, 'invalid_query', 'Unsupported query parameters.');
             let data;
-            if (name === 'listPaymentReviews') {
+            if (name === 'listPaymentComparisons') {
+              const page = await options.payments!.comparisons(
+                actor,
+                Number(query.limit ?? 50),
+                query.status,
+                query.sort,
+                query.cursor,
+                query.riderId,
+              );
+              return reply.send({ data: page.items, page: { nextCursor: page.nextCursor } });
+            } else if (name === 'getPaymentComparison') {
+              data = await options.payments!.comparison(
+                actor,
+                (request.params as { id: string }).id,
+                query.kind ?? 'charge',
+              );
+            } else if (name === 'recordPaymentComparison') {
+              const key = request.headers['idempotency-key'],
+                match = request.headers['if-match'];
+              if (typeof key !== 'string' || (match !== undefined && typeof match !== 'string'))
+                fail(400, 'invalid_request', 'Invalid command headers.');
+              data = await options.payments!.classify(
+                actor,
+                (request.params as { id: string }).id,
+                request.body as import('../payments/comparisons.js').ComparisonDecision,
+                key,
+                match,
+              );
+            } else if (name === 'listPaymentReviews') {
               const page = await options.payments!.reviews(
                 actor,
                 query.limit === undefined ? 50 : Number(query.limit),
@@ -903,6 +943,12 @@ export async function createTransportApp(options: AppOptions) {
               result = await options.standby!.join(actor, request.body as Body);
             else if (name === 'withdrawStandby')
               result = await options.standby!.withdraw(actor, target!);
+            else if (name === 'withdrawStandbyOffer')
+              result = await options.standby!.withdrawOffer(
+                actor,
+                target!,
+                (request.body as Body).offerId,
+              );
             else if (name === 'offerStandby') {
               const key = request.headers['idempotency-key'];
               if (typeof key !== 'string' || !key || key.length > 128)
@@ -912,7 +958,12 @@ export async function createTransportApp(options: AppOptions) {
               const key = request.headers['idempotency-key'];
               if (typeof key !== 'string' || !key || key.length > 128)
                 fail(400, 'idempotency_key_required', 'Supply an Idempotency-Key.');
-              result = await options.standby!.accept(actor, target!, key);
+              result = await options.standby!.accept(
+                actor,
+                target!,
+                key,
+                request.headers['if-match'],
+              );
             }
           } else if (autoRenewalEndpoint) {
             const query = request.query as Record<string, string | undefined>;

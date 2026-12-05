@@ -1,0 +1,71 @@
+name: Route publication
+on:
+  pull_request:
+    paths:
+      - 'apps/ops/**'
+      - 'services/api-next/**'
+      - 'infra/**'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/route-publication.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  route-publication:
+    name: Staff and partner route publication
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: harness
+          POSTGRES_PASSWORD: harness-ci-only
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U harness -d postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 15
+    env:
+      HARNESS_ADMIN_DATABASE_URL: postgres://harness:harness-ci-only@127.0.0.1:5432/postgres
+      VITE_API_BASE_URL: http://127.0.0.1:4186
+      HARNESS_ALLOW_CREATE_DATABASES: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Install reviewed dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Build API and Routekeeper HQ
+        run: |
+          pnpm --filter @trotxi/api-next run build
+          pnpm --filter @trotxi/ops run build
+      - name: Check published stops in three separate browser sessions
+        env:
+          OPS_EVIDENCE_DIR: ${{ runner.temp }}/route-publication-evidence
+        working-directory: services/api-next
+        run: |
+          export OPS_TEST_CHROME="$(command -v google-chrome || command -v chromium || true)"
+          if [ -z "$OPS_TEST_CHROME" ]; then
+            pnpm --dir ../../apps/ops exec playwright-core install chromium
+            unset OPS_TEST_CHROME
+          fi
+          node --import tsx --test ../../apps/ops/review/tests/partner-stop-publication.mjs
+          test -s "$OPS_EVIDENCE_DIR/http-checks.json"
+          test -s "$OPS_EVIDENCE_DIR/results.json"
+          echo "Three separate browser sessions verified all five stop visibility stages." >> "$GITHUB_STEP_SUMMARY"
+      - name: Save observed stops and screenshots
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: route-publication-evidence
+          path: ${{ runner.temp }}/route-publication-evidence
+          if-no-files-found: warn
+          retention-days: 3

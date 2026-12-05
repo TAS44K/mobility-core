@@ -5,6 +5,7 @@ import { scheduledGroups } from '../runtime/job-schedule.js';
 export const SCHEDULER_GROUPS = {
   push: { intervalSeconds: 60, graceSeconds: 240 },
   messages: { intervalSeconds: 60, graceSeconds: 240 },
+  'report-schedules': { intervalSeconds: 60, graceSeconds: 240 },
   payments: { intervalSeconds: 900, graceSeconds: 900 },
   privacy: { intervalSeconds: 300, graceSeconds: 600 },
   timetable: { intervalSeconds: 3600, graceSeconds: 1800 },

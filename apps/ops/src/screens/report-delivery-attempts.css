@@ -1,0 +1,35 @@
+.rk-report-attempts {
+  margin-block: 16px;
+}
+.rk-report-attempts h3 {
+  margin: 0 0 8px;
+}
+.rk-report-attempts details {
+  margin-block: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--board-border);
+  border-radius: 14px;
+  background: var(--board-row);
+  overflow-wrap: anywhere;
+}
+.rk-report-attempts summary {
+  min-height: 44px;
+  padding-block: 11px;
+  cursor: pointer;
+}
+.rk-report-attempts summary span {
+  display: inline-block;
+  margin-inline-start: 8px;
+  color: var(--board-muted);
+  font-size: .84rem;
+}
+.rk-report-attempts ol {
+  padding-inline-start: 1.5rem;
+}
+.rk-report-attempts li {
+  padding-block: 6px;
+}
+.rk-report-attempts p {
+  margin-block: 4px 8px;
+  font-size: .85rem;
+}

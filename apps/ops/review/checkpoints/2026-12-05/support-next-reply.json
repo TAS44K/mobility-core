@@ -1,0 +1,463 @@
+{
+  "privateVersion": {
+    "version": 42,
+    "source": "17c936387c70f10f120d2fd5bd0cdf522f7ebf8f",
+    "archiveSha256": "d5818ed25bfc76d34ac584e98d56624120ea3c5495cbb6231b78e31a8a1cb6d3"
+  },
+  "product": {
+    "officialTree": "5ae37ec156754e593e3a1f60c728defa0c453a64",
+    "officialCommit": "14815aef08731a4e1267d702cbab995fbe431d16",
+    "v41WithEvidence": "eb74c4cbb2b7b66b2ff8fd47c68a52d40c64db68",
+    "candidateTree": "6eee53f30d35af0213b41c6015f1f61d76e693a9",
+    "cumulativeSha256": "b6cae44e91b1ef3e8b1ea9c347849ff9ff08b26b7e9411028ee287e1ec615940",
+    "incrementSha256": "1c66cdfa1386a5893aca2738eadb986add7c13647ad749c7b6b2114890e4fdc1"
+  },
+  "normal": [
+    {
+      "width": 1440,
+      "height": 1024,
+      "theme": "light",
+      "values": [
+        "0",
+        "—",
+        "1",
+        "1",
+        "1",
+        "0",
+        "—",
+        "1",
+        "0",
+        "—"
+      ],
+      "cardWidth": 315.75,
+      "summaryWidth": 904,
+      "summaryHeight": 764,
+      "pageOverflow": 0,
+      "historyCountAfterRetry": 1,
+      "concurrentStatuses": [
+        200,
+        412
+      ],
+      "reopenedReply": "unknown",
+      "readBeyondFirstPage": true
+    },
+    {
+      "width": 1440,
+      "height": 1024,
+      "theme": "dark",
+      "values": [
+        "0",
+        "—",
+        "1",
+        "1",
+        "1",
+        "0",
+        "—",
+        "1",
+        "0",
+        "—"
+      ],
+      "cardWidth": 315.75,
+      "summaryWidth": 904,
+      "summaryHeight": 764,
+      "pageOverflow": 0,
+      "historyCountAfterRetry": 1,
+      "concurrentStatuses": [
+        200,
+        412
+      ],
+      "reopenedReply": "unknown",
+      "readBeyondFirstPage": true
+    },
+    {
+      "width": 834,
+      "height": 1194,
+      "theme": "light",
+      "values": [
+        "0",
+        "—",
+        "1",
+        "1",
+        "1",
+        "0",
+        "—",
+        "1",
+        "0",
+        "—"
+      ],
+      "cardWidth": 394,
+      "summaryWidth": 800,
+      "summaryHeight": 303.921875,
+      "pageOverflow": 0,
+      "historyCountAfterRetry": 1,
+      "concurrentStatuses": [
+        200,
+        412
+      ],
+      "reopenedReply": "unknown",
+      "readBeyondFirstPage": true
+    },
+    {
+      "width": 834,
+      "height": 1194,
+      "theme": "dark",
+      "values": [
+        "0",
+        "—",
+        "1",
+        "1",
+        "1",
+        "0",
+        "—",
+        "1",
+        "0",
+        "—"
+      ],
+      "cardWidth": 394,
+      "summaryWidth": 800,
+      "summaryHeight": 303.921875,
+      "pageOverflow": 0,
+      "historyCountAfterRetry": 1,
+      "concurrentStatuses": [
+        200,
+        412
+      ],
+      "reopenedReply": "unknown",
+      "readBeyondFirstPage": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "values": [
+        "0",
+        "—",
+        "1",
+        "1",
+        "1",
+        "0",
+        "—",
+        "1",
+        "0",
+        "—"
+      ],
+      "cardWidth": 180,
+      "summaryWidth": 368,
+      "summaryHeight": 344.203125,
+      "pageOverflow": 0,
+      "historyCountAfterRetry": 1,
+      "concurrentStatuses": [
+        200,
+        412
+      ],
+      "reopenedReply": "unknown",
+      "readBeyondFirstPage": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "values": [
+        "0",
+        "—",
+        "1",
+        "1",
+        "1",
+        "0",
+        "—",
+        "1",
+        "0",
+        "—"
+      ],
+      "cardWidth": 180,
+      "summaryWidth": 368,
+      "summaryHeight": 344.203125,
+      "pageOverflow": 0,
+      "historyCountAfterRetry": 1,
+      "concurrentStatuses": [
+        200,
+        412
+      ],
+      "reopenedReply": "unknown",
+      "readBeyondFirstPage": true
+    }
+  ],
+  "mixed": [
+    {
+      "width": 360,
+      "height": 780,
+      "theme": "light",
+      "filteredCasesOpened": 2,
+      "mixed": "2 recorded · 1 unknown",
+      "measured": 2,
+      "riders": 1,
+      "drivers": 1,
+      "unmatched": 0,
+      "summaryWidth": 338,
+      "pageOverflow": 0
+    },
+    {
+      "width": 360,
+      "height": 780,
+      "theme": "dark",
+      "filteredCasesOpened": 2,
+      "mixed": "2 recorded · 1 unknown",
+      "measured": 2,
+      "riders": 1,
+      "drivers": 1,
+      "unmatched": 0,
+      "summaryWidth": 338,
+      "pageOverflow": 0
+    },
+    {
+      "width": 430,
+      "height": 932,
+      "theme": "light",
+      "filteredCasesOpened": 2,
+      "mixed": "2 recorded · 1 unknown",
+      "measured": 2,
+      "riders": 1,
+      "drivers": 1,
+      "unmatched": 0,
+      "summaryWidth": 408,
+      "pageOverflow": 0
+    },
+    {
+      "width": 430,
+      "height": 932,
+      "theme": "dark",
+      "filteredCasesOpened": 2,
+      "mixed": "2 recorded · 1 unknown",
+      "measured": 2,
+      "riders": 1,
+      "drivers": 1,
+      "unmatched": 0,
+      "summaryWidth": 408,
+      "pageOverflow": 0
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "theme": "light",
+      "filteredCasesOpened": 2,
+      "mixed": "2 recorded · 1 unknown",
+      "measured": 2,
+      "riders": 1,
+      "drivers": 1,
+      "unmatched": 0,
+      "summaryWidth": 734,
+      "pageOverflow": 0
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "theme": "dark",
+      "filteredCasesOpened": 2,
+      "mixed": "2 recorded · 1 unknown",
+      "measured": 2,
+      "riders": 1,
+      "drivers": 1,
+      "unmatched": 0,
+      "summaryWidth": 734,
+      "pageOverflow": 0
+    },
+    {
+      "width": 1024,
+      "height": 1366,
+      "theme": "light",
+      "filteredCasesOpened": 2,
+      "mixed": "2 recorded · 1 unknown",
+      "measured": 2,
+      "riders": 1,
+      "drivers": 1,
+      "unmatched": 0,
+      "summaryWidth": 610.890625,
+      "pageOverflow": 0
+    },
+    {
+      "width": 1024,
+      "height": 1366,
+      "theme": "dark",
+      "filteredCasesOpened": 2,
+      "mixed": "2 recorded · 1 unknown",
+      "measured": 2,
+      "riders": 1,
+      "drivers": 1,
+      "unmatched": 0,
+      "summaryWidth": 610.890625,
+      "pageOverflow": 0
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "theme": "light",
+      "filteredCasesOpened": 2,
+      "mixed": "2 recorded · 1 unknown",
+      "measured": 2,
+      "riders": 1,
+      "drivers": 1,
+      "unmatched": 0,
+      "summaryWidth": 791.265625,
+      "pageOverflow": 0
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "theme": "dark",
+      "filteredCasesOpened": 2,
+      "mixed": "2 recorded · 1 unknown",
+      "measured": 2,
+      "riders": 1,
+      "drivers": 1,
+      "unmatched": 0,
+      "summaryWidth": 791.265625,
+      "pageOverflow": 0
+    },
+    {
+      "width": 1600,
+      "height": 1000,
+      "theme": "light",
+      "filteredCasesOpened": 2,
+      "mixed": "2 recorded · 1 unknown",
+      "measured": 2,
+      "riders": 1,
+      "drivers": 1,
+      "unmatched": 0,
+      "summaryWidth": 1016.75,
+      "pageOverflow": 0
+    },
+    {
+      "width": 1600,
+      "height": 1000,
+      "theme": "dark",
+      "filteredCasesOpened": 2,
+      "mixed": "2 recorded · 1 unknown",
+      "measured": 2,
+      "riders": 1,
+      "drivers": 1,
+      "unmatched": 0,
+      "summaryWidth": 1016.75,
+      "pageOverflow": 0
+    }
+  ],
+  "served": [
+    {
+      "width": 1440,
+      "height": 1024,
+      "theme": "light",
+      "summaryWidth": 962.78125,
+      "summaryHeight": 764,
+      "fieldHeight": 40,
+      "saveHeight": 32,
+      "pageOverflow": 0,
+      "queueStates": [
+        "empty",
+        "unavailable",
+        "unknown",
+        "participant",
+        "none"
+      ],
+      "retainedSelection": true
+    },
+    {
+      "width": 1440,
+      "height": 1024,
+      "theme": "dark",
+      "summaryWidth": 962.78125,
+      "summaryHeight": 764,
+      "fieldHeight": 40,
+      "saveHeight": 32,
+      "pageOverflow": 0,
+      "queueStates": [
+        "empty",
+        "unavailable",
+        "unknown",
+        "participant",
+        "none"
+      ],
+      "retainedSelection": true
+    },
+    {
+      "width": 834,
+      "height": 1194,
+      "theme": "light",
+      "summaryWidth": 800.65625,
+      "summaryHeight": 252.921875,
+      "fieldHeight": 44,
+      "saveHeight": 44,
+      "pageOverflow": 0,
+      "queueStates": [
+        "empty",
+        "unavailable",
+        "unknown",
+        "participant",
+        "none"
+      ],
+      "retainedSelection": true
+    },
+    {
+      "width": 834,
+      "height": 1194,
+      "theme": "dark",
+      "summaryWidth": 800.65625,
+      "summaryHeight": 252.921875,
+      "fieldHeight": 44,
+      "saveHeight": 44,
+      "pageOverflow": 0,
+      "queueStates": [
+        "empty",
+        "unavailable",
+        "unknown",
+        "participant",
+        "none"
+      ],
+      "retainedSelection": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "summaryWidth": 366,
+      "summaryHeight": 293.203125,
+      "fieldHeight": 44,
+      "saveHeight": 44,
+      "pageOverflow": 0,
+      "queueStates": [
+        "empty",
+        "unavailable",
+        "unknown",
+        "participant",
+        "none"
+      ],
+      "retainedSelection": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "summaryWidth": 366,
+      "summaryHeight": 293.203125,
+      "fieldHeight": 44,
+      "saveHeight": 44,
+      "pageOverflow": 0,
+      "queueStates": [
+        "empty",
+        "unavailable",
+        "unknown",
+        "participant",
+        "none"
+      ],
+      "retainedSelection": true
+    }
+  ],
+  "servedFiles": 28,
+  "measuredDesktopSource": [
+    904,
+    764
+  ],
+  "sessionsSha256": {
+    "sessions.json": "96a1d2b2355a1467a94d958c4014103b4184bd99d3a548bf71bcc71b818d3d2c",
+    "mixed.json": "c1ce8084764cc5da0b341a393f0d1b6e411807e852d8dc9d2027f2671e14ae83",
+    "reply-hosted.json": "e0913134208a9ad1208177c61ced01175c2270936fad2e9e03d8471bf71c8f5f"
+  }
+}

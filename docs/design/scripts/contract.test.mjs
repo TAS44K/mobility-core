@@ -58,6 +58,204 @@ test('schedule and trip contracts carry the exact pattern owner, including drive
     );
   }
 });
+test('report schedules accept only a supported report, cadence, format and designated recipients', () => {
+  const draft = {
+    name: 'Weekly network',
+    report: 'network_performance',
+    frequency: 'weekly',
+    localTime: '06:00',
+    timezone: 'Africa/Accra',
+    format: 'csv',
+    recipientIds: ['46c8fac4-96a8-4c04-ab73-65dc6d59d953'],
+  };
+  for (const [input, expected] of [
+    [draft, true],
+    [{ ...draft, format: 'pdf' }, false],
+    [{ ...draft, timezone: 'Europe/London' }, false],
+    [{ ...draft, localTime: '24:20' }, false],
+    [{ ...draft, recipientIds: [] }, false],
+    [{ ...draft, ownerId: draft.recipientIds[0] }, false],
+  ]) {
+    assert.equal(schemas.OpsReportScheduleInput.safeParse(input).success, expected);
+    assert.equal(validate('OpsReportScheduleInput')(input), expected);
+  }
+  const queued = {
+    id: draft.recipientIds[0],
+    status: 'queued',
+    dueAt: '2026-12-07T06:00:00.000Z',
+    recipientCount: 1,
+    deliveredCount: null,
+  };
+  assert.equal(schemas.OpsReportRun.safeParse(queued).success, true);
+  assert.equal(validate('OpsReportRun')(queued), true);
+});
+test('a privilege request delegates one export operation and the requester cannot submit a signed decision identity', () => {
+  const request = {
+    scope: 'export_payment_summaries',
+    kind: 'request',
+    reviewerId: '8ec0570c-51be-41b4-9e63-2e653efaf18b',
+    expiresAt: null,
+    priorGrantId: null,
+    reason: 'Reconciliation cover',
+  };
+  const decision = { decision: 'approve', reason: 'temporary_cover' };
+  for (const [schema, input, expected] of [
+    ['OpsAccessReviewInput', request, true],
+    ['OpsAccessReviewInput', { ...request, scope: 'superadmin' }, false],
+    ['OpsAccessReviewInput', { ...request, expiresAt: 'quarterly' }, false],
+    ['OpsAccessReviewInput', { ...request, requesterId: request.reviewerId }, false],
+    ['OpsAccessDecisionInput', decision, true],
+    ['OpsAccessDecisionInput', { ...decision, reviewerId: request.reviewerId }, false],
+    ['OpsAccessDecisionInput', { ...decision, reason: 'access_granted' }, false],
+  ]) {
+    assert.equal(schemas[schema].safeParse(input).success, expected);
+    assert.equal(validate(schema)(input), expected);
+  }
+});
+test('selected report run keeps the recorded roster separate from evidence of delivery', () => {
+  const recipient = {
+    id: '1d991350-48e0-4cd8-a797-4c7bb4266394',
+    name: null,
+    currentEligibility: 'ineligible',
+    deliveryStatus: 'unavailable',
+    attempts: [],
+    retryAvailable: false,
+  };
+  const run = {
+    id: '1a2b286d-7a66-44c7-8e2b-e316293c50da',
+    scheduleId: '3f5aa253-cbd2-4497-b8a0-3b984cbf8830',
+    scheduleName: 'Network report',
+    deliverySummary: {
+      recordedRecipientCount: 0,
+      unavailableRecipientCount: 1,
+      queuedCount: 0,
+      retryingCount: 0,
+      acceptedCount: 0,
+      failedCount: 0,
+      cancelledCount: 0,
+      unknownCount: 0,
+    },
+    status: 'queued',
+    dueAt: '2026-12-07T06:00:00.000Z',
+    recipientCount: 1,
+    deliveredCount: null,
+    fileAvailable: false,
+    filePeriod: null,
+    generatedAt: null,
+    recipients: [recipient],
+  };
+  for (const [input, expected] of [
+    [run, true],
+    [{ ...run, recipients: [{ ...recipient, deliveryStatus: 'delivered' }] }, false],
+    [{ ...run, recipients: [{ ...recipient, id: null }] }, false],
+    [{ ...run, scheduleId: undefined }, false],
+    [{ ...run, generatedAt: 'unknown' }, false],
+    [{ ...run, recipients: null }, false],
+  ]) {
+    assert.equal(schemas.OpsReportRunDetail.safeParse(input).success, expected);
+    assert.equal(validate('OpsReportRunDetail')(input), expected);
+  }
+});
+test('reopening requires a nonblank reason and takes its owner from the stored case', () => {
+  for (const [input, expected] of [
+    [{}, false],
+    [{ reason: ' ' }, false],
+    [{ reason: 'Details received.' }, true],
+    [{ reason: 'a'.repeat(2000) }, true],
+    [{ reason: 'New information', details: 'Callback requested' }, true],
+    [{ reason: 'New information', details: ' ' }, false],
+    [{ reason: 'a'.repeat(2001) }, false],
+    [{ reason: 'Details received.', ownerId: 'replacement' }, false],
+  ]) {
+    assert.equal(schemas.SupportReopenInput.safeParse(input).success, expected);
+    assert.equal(validate('SupportReopenInput')(input), expected);
+  }
+});
+test('a closed-case review needs an addressed supervisor and a separate reason to decline', () => {
+  const proposal = {
+    reason: 'New information',
+    supervisorId: 'supervisor',
+    reviewReason: 'Please review the earlier closure',
+  };
+  for (const [name, input, expected] of [
+    ['SupportReopenReviewInput', proposal, true],
+    ['SupportReopenReviewInput', { ...proposal, reviewReason: ' ' }, false],
+    [
+      'SupportReopenReviewInput',
+      { reason: proposal.reason, reviewReason: proposal.reviewReason },
+      false,
+    ],
+    ['SupportReopenDecision', { reviewId: 'review', decision: 'approve' }, true],
+    ['SupportReopenDecision', { reviewId: 'review', decision: 'approve', reason: 'unused' }, false],
+    ['SupportReopenDecision', { reviewId: 'review', decision: 'decline' }, false],
+    [
+      'SupportReopenDecision',
+      { reviewId: 'review', decision: 'decline', reason: 'Already resolved' },
+      true,
+    ],
+  ]) {
+    assert.equal(schemas[name].safeParse(input).success, expected);
+    assert.equal(validate(name)(input), expected);
+  }
+  for (const [suffix, operation] of [
+    ['reopen-reviews', 'requestOpsSupportReopenReview'],
+    ['reopen-review-decisions', 'decideOpsSupportReopenReview'],
+  ]) {
+    assert.equal(spec.paths['/v1/ops/support-cases/{id}/' + suffix].post.operationId, operation);
+  }
+});
+test('staff call reports preserve unknown duration and gate a measured duration on a completed call', () => {
+  const base = {
+    participantKind: 'driver',
+    personId: 'person',
+    contactToken: 'b'.repeat(64),
+    occurredAt: null,
+  };
+  for (const [outcome, durationSeconds, ok] of [
+    ['ended', undefined, false],
+    ['failed', undefined, true],
+    ['ended', null, true],
+    ['ended', 0, true],
+    ['ended', -1, false],
+    ['failed', 0, false],
+    ['no_answer', null, true],
+    ['ringing', null, false],
+  ]) {
+    const input = {
+      ...base,
+      outcome,
+      ...(durationSeconds === undefined ? {} : { durationSeconds }),
+    };
+    assert.equal(schemas.SupportCallInput.safeParse(input).success, ok);
+    assert.equal(validate('SupportCallInput')(input), ok);
+  }
+});
+test('case handoff decisions identify a request and require a reason only on decline', () => {
+  for (const [input, expected] of [
+    [{ handoffId: 'h1', decision: 'accept' }, true],
+    [{ handoffId: 'h1', decision: 'decline', reason: 'I am off shift.' }, true],
+    [{ decision: 'accept' }, false],
+    [{ handoffId: 'h1', decision: 'decline' }, false],
+    [{ handoffId: 'h1', decision: 'decline', reason: '  ' }, false],
+    [{ handoffId: 'h1', decision: 'accept', reason: 'Unrelated text' }, false],
+  ]) {
+    assert.equal(schemas.SupportHandoffDecision.safeParse(input).success, expected);
+    assert.equal(validate('SupportHandoffDecision')(input), expected);
+  }
+});
+test('privileged account evidence contains only the measured superadmin count', () => {
+  for (const [result, ok] of [
+    [{ activeSuperadmins: 0 }, true],
+    [{ activeSuperadmins: 2 }, true],
+    [{ activeSuperadmins: -1 }, false],
+    [{ activeSuperadmins: null }, false],
+    [{ pendingAccessReviews: 0 }, false],
+    [{ activeSuperadmins: 2, names: ['Example'] }, false],
+  ]) {
+    assert.equal(schemas.OpsAccessSummary.safeParse(result).success, ok);
+    assert.equal(validate('OpsAccessSummary')(result), ok);
+  }
+});
 test('both apps use the canonical replacement client and codegen cannot pull legacy staging', async () => {
   const root = new URL('../../../', import.meta.url);
   const pkg = JSON.parse(await readFile(new URL('package.json', root), 'utf8'));
@@ -249,13 +447,13 @@ test('every retained current operation maps to an explicitly defined replacement
     assert.ok(spec.paths[path]?.[method.toLowerCase()], row.current);
   }
 });
-test('all 115 predecessor-free operations have a requirement, scope decision and existing-endpoint assessment', () => {
+test('all 176 predecessor-free operations have a requirement, scope decision and existing-endpoint assessment', () => {
   const predecessors = new Set(inventory.map((r) => r.target));
   const additions = operations.filter(
     (o) => !predecessors.has(`${o.method.toUpperCase()} ${o.path}`),
   );
-  assert.equal(additions.length, 115);
-  assert.equal(operationScope.length, 115);
+  assert.equal(additions.length, 176);
+  assert.equal(operationScope.length, 176);
   for (const o of additions) {
     const api = spec.paths[o.path][o.method];
     // post-cutover is work added after the replacement shipped, and is kept
@@ -545,7 +743,51 @@ test('runtime subset implements only selected cutover operations and contains no
       assert.deepEqual(withoutCapturedExamples, spec.paths[path][method]);
       assert.notEqual(operation['x-delivery-stage'], 'deferred');
     }
-  assert.equal(count, 201);
+  assert.equal(count, 262);
+  assert.equal(runtime.paths['/v1/ops/audit/access-summary'].get.operationId, 'getOpsAccessSummary');
+  assert.equal(
+    runtime.paths['/v1/ops/reports/schedules'].post.operationId,
+    'createOpsReportSchedule',
+  );
+  assert.equal(
+    runtime.paths['/v1/ops/reports/schedules/{id}/runs'].get.operationId,
+    'listOpsReportRuns',
+  );
+  assert.equal(runtime.paths['/v1/ops/reports/runs'].get.operationId, 'listOpsReportHistory');
+  assert.equal(runtime.paths['/v1/ops/reports/runs/{id}'].get.operationId, 'getOpsReportRun');
+  assert.equal(
+    runtime.paths['/v1/ops/support-cases/{id}/reopen'].post.operationId,
+    'reopenOpsSupportCase',
+  );
+  assert.equal(
+    runtime.paths['/v1/ops/support-cases/{id}/calls'].post.operationId,
+    'recordOpsSupportCall',
+  );
+  assert.equal(
+    runtime.paths['/v1/ops/support-cases/{id}/calls'].get.operationId,
+    'listOpsSupportCalls',
+  );
+  assert.equal(
+    runtime.paths['/v1/ops/support-cases/{id}/call-contacts'].get.operationId,
+    'getOpsSupportCallContacts',
+  );
+  assert.equal(
+    runtime.paths['/v1/ops/payments/comparisons/{id}/decisions'].post.operationId,
+    'recordPaymentComparison',
+  );
+  assert.equal(runtime.paths['/v1/ops/fleet-companies'].get.operationId, 'listOpsFleetCompanies');
+  assert.equal(
+    runtime.paths['/v1/ops/fleet-companies/{id}/vehicles'].get.operationId,
+    'listCompanyOwnedVehicles',
+  );
+  assert.equal(
+    runtime.paths['/v1/ops/fleet-companies/{id}'].patch.operationId,
+    'updateOpsFleetCompany',
+  );
+  assert.equal(
+    runtime.paths['/v1/ops/network/service-day'].get.operationId,
+    'getOpsRouteServiceDay',
+  );
   assert.equal(runtime.paths['/v1/me/reservations/{id}'].get.operationId, 'getReservation');
   assert.equal(runtime.paths['/v1/ops/routes/{id}'].get, undefined);
   assert.equal(runtime.paths['/v1/ops/stops/{id}'].get, undefined);

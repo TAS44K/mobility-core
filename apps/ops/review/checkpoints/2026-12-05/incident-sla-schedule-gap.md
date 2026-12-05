@@ -1,0 +1,7 @@
+# Incident SLA schedule scope
+
+OPS-REPORT-SLA-BASELINE compared source 2906:4059 / 2906:2789 with both desktop appearances of the regular Reports app. Figma shows a selected paused Incident SLA schedule, its recipients and delivery settings. These frames describe a schedule. They do not define an initial response deadline.
+
+In two signed 1440 × 1024 sessions backed by disposable PostgreSQL the report summary returned 200. Reports → Scheduled reports opened the confirmed empty register. Create schedule opened a form fixed to Network performance. The number of available Incident SLA scope options was zero. The writer also restricts the report kind to network_performance. The report library had four groups and a search for Incident SLA returned no match. A network performance export remained available in its own detail panel. No schedule or CSV was created by this baseline.
+
+Support needs an evidenced inbound episode, a deadline with provenance and a qualifying first response. Its owner-recorded next-reply state supplies none of these timestamps. A resolution deadline and an internal acknowledgement belong to different events. A measured zero SLA rate requires an eligible denominator with recorded misses. If the denominator is empty there is no percentage. Historical coverage, scheduling an SLA report, the scoped file, recipient eligibility and delivery remain open. [Measured reads and source controls](incident-sla-schedule-gap.json)

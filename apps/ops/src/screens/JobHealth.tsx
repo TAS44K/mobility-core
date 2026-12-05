@@ -11,6 +11,10 @@ const descriptions: Record<string, { label: string; detail: string }> = {
     label: 'Email and SMS',
     detail: 'Prepare reminders and deliver queued account messages.',
   },
+  'report-schedules': {
+    label: 'Scheduled reports',
+    detail: 'Queue reports that have reached their scheduled delivery time.',
+  },
   payments: {
     label: 'Payments and renewals',
     detail:

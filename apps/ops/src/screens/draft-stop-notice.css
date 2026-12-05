@@ -1,0 +1,268 @@
+dialog.rk-draft-stop-notice {
+  --notice-bg: #f5ebdb;
+  --notice-glass: 246 238 224;
+  --notice-card: #fff;
+  --notice-line: #c0b39f;
+  --notice-frame: 201 184 163;
+  --notice-chip-ink: #2e2938;
+  --notice-close-ink: #121113;
+  --notice-chip: #eae5ea;
+  --notice-action: #6b636e;
+  --notice-close: #d1c8b2;
+  --notice-ink: #17141f;
+  --notice-muted: #756a82;
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(680px, calc(100vw - 32px));
+  height: min(537px, calc(100dvh - 32px));
+  max-height: none;
+  max-width: none;
+  border: 1px solid rgb(var(--notice-frame) / 72%);
+  border-radius: 28px;
+  padding: 23px 27px 27px;
+  background: var(--notice-bg);
+  color: var(--notice-ink);
+  font-family: Poppins, sans-serif;
+  text-align: left;
+}
+/* Fluent's scroll lock can reserve a desktop scrollbar while the nested dialog is open. */
+dialog.rk-route-draft-feedback {
+  inset-inline: max(16px, calc(50vw - 340px)) auto;
+  margin-inline: 0;
+}
+dialog.rk-draft-stop-notice[data-theme='dark'] {
+  --notice-bg: #1f1a26;
+  --notice-glass: 33 27 39;
+  --notice-card: #17141d;
+  --notice-line: #574a61;
+  --notice-frame: 87 74 99;
+  --notice-chip-ink: #f6eee0;
+  --notice-close-ink: #f8f3ec;
+  --notice-chip: #2f2538;
+  --notice-action: #6c4387;
+  --notice-close: #6b636e;
+  --notice-ink: #faf9fc;
+  --notice-muted: #c7b9d2;
+}
+.rk-draft-stop-notice[open] {
+  display: grid;
+  grid-template-rows: 36px 50px minmax(0, 1fr) 42px;
+}
+.rk-draft-stop-notice::backdrop {
+  background: rgb(25 21 29 / 53%);
+}
+.rk-draft-stop-notice h2 {
+  margin: 0;
+  padding-right: 42px;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 36px;
+}
+.rk-draft-stop-notice p {
+  margin: 8px 0 0;
+  color: var(--notice-muted);
+  font-size: 12px;
+  line-height: 18px;
+}
+.rk-draft-stop-notice section {
+  overflow: auto;
+  padding-right: 14px;
+}
+.rk-draft-stop-notice dl,
+.rk-draft-stop-notice dd {
+  margin: 0;
+}
+.rk-draft-stop-notice dl {
+  display: grid;
+  gap: 14px;
+}
+.rk-draft-stop-notice dl div {
+  box-sizing: border-box;
+  min-height: 75px;
+  border-radius: 14px;
+  padding: 14px;
+  border: 1px solid var(--notice-line);
+  background: var(--notice-card);
+}
+.rk-draft-stop-notice dt {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--notice-muted);
+}
+.rk-draft-stop-notice dd {
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 21px;
+}
+.rk-draft-stop-notice section p {
+  margin: 14px 0;
+  font-size: 13px;
+  line-height: 20px;
+}
+.rk-draft-stop-notice button {
+  border: 1px solid var(--notice-line);
+  border-radius: 21px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--notice-chip-ink);
+  cursor: pointer;
+  background: var(--notice-chip);
+}
+.rk-draft-stop-notice > button {
+  position: absolute;
+  right: 27px;
+  top: 23px;
+  width: 32px;
+  height: 36px;
+  padding: 0;
+  border-color: rgb(var(--notice-frame) / 50%);
+  border-radius: 16px;
+  font-size: 18px;
+  line-height: 20px;
+  color: var(--notice-close-ink);
+  background: var(--notice-close);
+}
+.rk-draft-stop-notice footer {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  gap: 12px;
+}
+.rk-draft-stop-notice footer::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -20px -18px -28px;
+  border-radius: 38px 38px 28px 28px;
+  pointer-events: none;
+  backdrop-filter: blur(16px);
+  background: linear-gradient(
+    180deg,
+    rgb(var(--notice-glass) / 4%),
+    rgb(var(--notice-glass) / 18%) 18%,
+    rgb(var(--notice-glass) / 38%) 46%,
+    rgb(var(--notice-glass) / 50%)
+  );
+}
+.rk-draft-stop-notice footer button {
+  width: 33.333%;
+  font-size: 12px;
+  line-height: 20px;
+}
+.rk-draft-stop-notice footer button:last-child {
+  flex: 1;
+  border-color: transparent;
+  background: var(--notice-action);
+  color: white;
+}
+
+.rk-draft-stop-notice footer a[download] {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  border-radius: 21px;
+  background: var(--notice-action);
+  color: white;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+}
+.rk-draft-stop-notice dd input[type='file'] {
+  display: block;
+  box-sizing: border-box;
+  height: 22px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  max-width: 100%;
+  color: inherit;
+}
+.rk-draft-stop-notice dd summary {
+  cursor: pointer;
+}
+.rk-draft-stop-notice dd ol {
+  padding-left: 22px;
+}
+.rk-draft-stop-notice footer button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.rk-draft-stop-notice dd select.rk-route-source-select {
+  display: block;
+  width: 100%;
+  min-height: 21px;
+  height: 21px;
+  padding: 0 4px;
+  color: var(--notice-ink);
+  background: var(--notice-card);
+  font: inherit;
+}
+
+@media (max-width: 1024px), (pointer: coarse) {
+  .rk-route-draft-feedback[open] {
+    grid-template:
+      'heading dismiss' auto
+      'context context' auto
+      'fields fields' minmax(0, 1fr)
+      'actions actions' auto / minmax(0, 1fr) 44px;
+    column-gap: 8px;
+  }
+  .rk-route-draft-feedback > h2 {
+    grid-area: heading;
+    align-self: center;
+    padding: 0;
+    overflow-wrap: anywhere;
+  }
+  .rk-route-draft-feedback > button {
+    position: static;
+    grid-area: dismiss;
+    align-self: center;
+    width: 44px;
+    height: 44px;
+  }
+  .rk-route-draft-feedback > p {
+    grid-area: context;
+    margin: 6px 0 16px;
+    overflow-wrap: anywhere;
+  }
+  .rk-route-draft-feedback > section {
+    grid-area: fields;
+    min-width: 0;
+    padding-inline-end: 4px;
+    overflow-wrap: anywhere;
+  }
+  .rk-route-draft-feedback dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rk-route-draft-feedback > footer {
+    grid-area: actions;
+    margin-top: 12px;
+  }
+  .rk-route-draft-feedback footer > * {
+    min-width: 0;
+    min-height: 44px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .rk-route-draft-feedback dd select.rk-route-source-select {
+    height: 44px;
+    max-width: 100%;
+  }
+}
+@media (max-width: 600px) {
+  dialog.rk-route-draft-feedback {
+    padding: 18px;
+  }
+  .rk-route-draft-feedback > h2 {
+    font-size: 21px;
+    line-height: 1.35;
+  }
+  .rk-route-draft-feedback footer::before {
+    inset: -10px -9px -18px;
+  }
+}

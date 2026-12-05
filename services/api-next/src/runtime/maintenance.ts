@@ -1,3 +1,4 @@
+import { enqueueDueReportRuns } from '../transport/report-schedules.js';
 import { randomUUID } from 'node:crypto';
 import { purgeExpiredDriverSecrets } from '../auth/driver-service.js';
 import type { Backend } from './compose.js';
@@ -9,6 +10,7 @@ import { purgeExpiredEmailAccess } from '../auth/email-auth.js';
 import { redactExpiredPaymentEvidence } from '../payments/evidence-retention.js';
 
 export const JOBS = [
+  'report-schedules',
   'personal-pause-resumes',
   'payments',
   'ask-dispatch',
@@ -215,6 +217,12 @@ async function runJobCore(backend: Backend, request: JobRequest): Promise<JobRes
         job: request.job,
         status: 200,
         body: await redactExpiredIncidents(backend.pool, backend.maintenanceUserId!, limit),
+      };
+    if (request.job === 'report-schedules')
+      return {
+        job: request.job,
+        status: 200,
+        body: await enqueueDueReportRuns(backend.pool, limit, backend.email),
       };
     if (request.job === 'payment-evidence-retention')
       return {

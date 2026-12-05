@@ -30,6 +30,7 @@ export function scheduledGroups(now: Date): ScheduledGroup[] {
   });
   return [
     periodic('push', 1, [{ job: 'push' }]),
+    periodic('report-schedules', 1, [{ job: 'report-schedules' }]),
     periodic('messages', 1, [{ job: 'emails' }]),
     periodic('payments', 15, [{ job: 'payments' }, { job: 'auto-renewals' }]),
     periodic('privacy', 5, [

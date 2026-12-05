@@ -1,0 +1,554 @@
+{
+  "date": "2026-12-03",
+  "scenarios": [
+    "OPS-DISPATCH-CONFLICT-01",
+    "OPS-DISPATCH-CONFLICT-02",
+    "OPS-DISPATCH-CONFLICT-03"
+  ],
+  "sourceFrames": [
+    {
+      "id": "1874:24261",
+      "name": "Dispatch & Trips — Web / Light / Schedule Conflicts Expanded",
+      "width": 1440,
+      "height": 1024
+    },
+    {
+      "id": "1874:23633",
+      "name": "Dispatch & Trips — Web / Dark / Schedule Conflicts Expanded",
+      "width": 1440,
+      "height": 1024
+    },
+    {
+      "id": "1893:1298",
+      "name": "Dispatch & Trips — Web / Light / Manual Reassignment",
+      "width": 1440,
+      "height": 1024
+    },
+    {
+      "id": "1893:670",
+      "name": "Dispatch & Trips — Web / Dark / Manual Reassignment",
+      "width": 1440,
+      "height": 1024
+    },
+    {
+      "id": "3512:24445",
+      "name": "Dispatch & Trips — Web / Light / Schedule Conflicts Expanded",
+      "width": 1440,
+      "height": 1024
+    },
+    {
+      "id": "3512:23813",
+      "name": "Dispatch & Trips — Web / Dark / Schedule Conflicts Expanded",
+      "width": 1440,
+      "height": 1024
+    },
+    {
+      "id": "3512:25710",
+      "name": "Dispatch & Trips — Web / Light / Manual Reassignment",
+      "width": 1440,
+      "height": 1024
+    },
+    {
+      "id": "3512:25077",
+      "name": "Dispatch & Trips — Web / Dark / Manual Reassignment",
+      "width": 1440,
+      "height": 1024
+    }
+  ],
+  "companion": {
+    "id": "4:19",
+    "name": "20 — Tablet & Phone Companion",
+    "directChildren": 0
+  },
+  "presentationConfirmation": {
+    "light": "3716:25",
+    "dark": "3716:2"
+  },
+  "initialMeasuredDefect": "dispatch-interval-measurements.json",
+  "database": "Disposable PostgreSQL 16.4 with PostGIS 3.4.3",
+  "databaseRegressionCases": 8,
+  "componentTests": 190,
+  "contractTests": 27,
+  "privateSource": {
+    "version": 19,
+    "source": "325d139ca7e906784a8211d9dbf55ac13662483d",
+    "archiveContentHash": "sha256:db308dd025f89e9b21b1a60802a7331fd14eec07f5ccf0ad18defb48917ba53e",
+    "productPatchSha256": "1b9bf90e07e6077320bd41ee4d1cfa0da5fb909f38bc05a17853dd7ae62d1335",
+    "interactiveUrl": "https://trotxi-ops-visual-review.baccahmike.chatgpt.site/dispatch-conflicts/index.html"
+  },
+  "regularApp": [
+    {
+      "width": 1440,
+      "height": 1024,
+      "appearance": "light",
+      "overlapMinutes": 25,
+      "affectedDepartures": 2,
+      "adjacentAffected": 0,
+      "unknownDepartures": 2,
+      "unknownKpi": "—",
+      "failedReadKpi": "—",
+      "clearedSelection": true,
+      "reloadedSelectedDeparture": true,
+      "successfulAssignments": 1,
+      "reloadedAssignedCrew": true,
+      "resolvedAffected": 0,
+      "conflictGeometry": {
+        "width": 336.8,
+        "height": 707,
+        "pageOverflow": 0,
+        "horizontalOverflow": 0
+      },
+      "manualGeometry": {
+        "width": 336.8,
+        "height": 707,
+        "pageOverflow": 0,
+        "horizontalOverflow": 0
+      },
+      "optionGeometry": {
+        "width": 302.8,
+        "height": 72.5,
+        "pageOverflow": 0,
+        "horizontalOverflow": 0
+      },
+      "buttonStyle": {
+        "fill": "rgb(107, 99, 110)",
+        "height": 38
+      },
+      "dialogGeometry": {
+        "width": 680,
+        "height": 537,
+        "pageOverflow": 0,
+        "horizontalOverflow": 0
+      },
+      "unknownGeometry": {
+        "width": 336.8,
+        "height": 707,
+        "pageOverflow": 0,
+        "horizontalOverflow": 0
+      }
+    },
+    {
+      "width": 1440,
+      "height": 1024,
+      "appearance": "dark",
+      "overlapMinutes": 25,
+      "affectedDepartures": 2,
+      "adjacentAffected": 0,
+      "unknownDepartures": 2,
+      "unknownKpi": "—",
+      "failedReadKpi": "—",
+      "clearedSelection": true,
+      "reloadedSelectedDeparture": true,
+      "successfulAssignments": 1,
+      "reloadedAssignedCrew": true,
+      "resolvedAffected": 0,
+      "conflictGeometry": {
+        "width": 336.8,
+        "height": 707,
+        "pageOverflow": 0,
+        "horizontalOverflow": 0
+      },
+      "manualGeometry": {
+        "width": 336.8,
+        "height": 707,
+        "pageOverflow": 0,
+        "horizontalOverflow": 0
+      },
+      "optionGeometry": {
+        "width": 302.8,
+        "height": 72.5,
+        "pageOverflow": 0,
+        "horizontalOverflow": 0
+      },
+      "buttonStyle": {
+        "fill": "rgb(87, 68, 109)",
+        "height": 38
+      },
+      "dialogGeometry": {
+        "width": 680,
+        "height": 537,
+        "pageOverflow": 0,
+        "horizontalOverflow": 0
+      },
+      "unknownGeometry": {
+        "width": 336.8,
+        "height": 707,
+        "pageOverflow": 0,
+        "horizontalOverflow": 0
+      }
+    },
+    {
+      "width": 834,
+      "height": 1194,
+      "appearance": "light",
+      "overlapMinutes": 25,
+      "affectedDepartures": 2,
+      "adjacentAffected": 0,
+      "unknownDepartures": 2,
+      "unknownKpi": "—",
+      "failedReadKpi": "—",
+      "clearedSelection": true,
+      "reloadedSelectedDeparture": true,
+      "successfulAssignments": 1,
+      "reloadedAssignedCrew": true,
+      "resolvedAffected": 0,
+      "conflictGeometry": {
+        "width": 776,
+        "height": 408.4,
+        "pageOverflow": 0,
+        "horizontalOverflow": 0
+      },
+      "manualGeometry": {
+        "width": 776,
+        "height": 562.9,
+        "pageOverflow": 0,
+        "horizontalOverflow": 0
+      },
+      "optionGeometry": {
+        "width": 742,
+        "height": 64,
+        "pageOverflow": 0,
+        "horizontalOverflow": 0
+      },
+      "buttonStyle": {
+        "fill": "rgb(107, 99, 110)",
+        "height": 44
+      },
+      "dialogGeometry": {
+        "width": 680,
+        "height": 537,
+        "pageOverflow": 0,
+        "horizontalOverflow": 0
+      },
+      "unknownGeometry": {
+        "width": 776,
+        "height": 326.4,
+        "pageOverflow": 0,
+        "horizontalOverflow": 0
+      }
+    },
+    {
+      "width": 834,
+      "height": 1194,
+      "appearance": "dark",
+      "overlapMinutes": 25,
+      "affectedDepartures": 2,
+      "adjacentAffected": 0,
+      "unknownDepartures": 2,
+      "unknownKpi": "—",
+      "failedReadKpi": "—",
+      "clearedSelection": true,
+      "reloadedSelectedDeparture": true,
+      "successfulAssignments": 1,
+      "reloadedAssignedCrew": true,
+      "resolvedAffected": 0,
+      "conflictGeometry": {
+        "width": 776,
+        "height": 408.4,
+        "pageOverflow": 0,
+        "horizontalOverflow": 0
+      },
+      "manualGeometry": {
+        "width": 776,
+        "height": 562.9,
+        "pageOverflow": 0,
+        "horizontalOverflow": 0
+      },
+      "optionGeometry": {
+        "width": 742,
+        "height": 64,
+        "pageOverflow": 0,
+        "horizontalOverflow": 0
+      },
+      "buttonStyle": {
+        "fill": "rgb(87, 68, 109)",
+        "height": 44
+      },
+      "dialogGeometry": {
+        "width": 680,
+        "height": 537,
+        "pageOverflow": 0,
+        "horizontalOverflow": 0
+      },
+      "unknownGeometry": {
+        "width": 776,
+        "height": 326.4,
+        "pageOverflow": 0,
+        "horizontalOverflow": 0
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "appearance": "light",
+      "overlapMinutes": 25,
+      "affectedDepartures": 2,
+      "adjacentAffected": 0,
+      "unknownDepartures": 2,
+      "unknownKpi": "—",
+      "failedReadKpi": "—",
+      "clearedSelection": true,
+      "reloadedSelectedDeparture": true,
+      "successfulAssignments": 1,
+      "reloadedAssignedCrew": true,
+      "resolvedAffected": 0,
+      "conflictGeometry": {
+        "width": 344,
+        "height": 400.4,
+        "pageOverflow": 0,
+        "horizontalOverflow": 0
+      },
+      "manualGeometry": {
+        "width": 344,
+        "height": 575.9,
+        "pageOverflow": 0,
+        "horizontalOverflow": 0
+      },
+      "optionGeometry": {
+        "width": 318,
+        "height": 64,
+        "pageOverflow": 0,
+        "horizontalOverflow": 0
+      },
+      "buttonStyle": {
+        "fill": "rgb(107, 99, 110)",
+        "height": 44
+      },
+      "dialogGeometry": {
+        "width": 358,
+        "height": 600,
+        "pageOverflow": 0,
+        "horizontalOverflow": 0
+      },
+      "unknownGeometry": {
+        "width": 344,
+        "height": 357.4,
+        "pageOverflow": 0,
+        "horizontalOverflow": 0
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "appearance": "dark",
+      "overlapMinutes": 25,
+      "affectedDepartures": 2,
+      "adjacentAffected": 0,
+      "unknownDepartures": 2,
+      "unknownKpi": "—",
+      "failedReadKpi": "—",
+      "clearedSelection": true,
+      "reloadedSelectedDeparture": true,
+      "successfulAssignments": 1,
+      "reloadedAssignedCrew": true,
+      "resolvedAffected": 0,
+      "conflictGeometry": {
+        "width": 344,
+        "height": 400.4,
+        "pageOverflow": 0,
+        "horizontalOverflow": 0
+      },
+      "manualGeometry": {
+        "width": 344,
+        "height": 575.9,
+        "pageOverflow": 0,
+        "horizontalOverflow": 0
+      },
+      "optionGeometry": {
+        "width": 318,
+        "height": 64,
+        "pageOverflow": 0,
+        "horizontalOverflow": 0
+      },
+      "buttonStyle": {
+        "fill": "rgb(87, 68, 109)",
+        "height": 44
+      },
+      "dialogGeometry": {
+        "width": 358,
+        "height": 600,
+        "pageOverflow": 0,
+        "horizontalOverflow": 0
+      },
+      "unknownGeometry": {
+        "width": 344,
+        "height": 357.4,
+        "pageOverflow": 0,
+        "horizontalOverflow": 0
+      }
+    }
+  ],
+  "privateServedExample": {
+    "renders": [
+      {
+        "width": 1440,
+        "height": 1024,
+        "theme": "light",
+        "affected": 2,
+        "afterReassignment": 0,
+        "adjacent": 0,
+        "unknown": "—",
+        "failedRead": "—",
+        "reset": 2,
+        "retained": true,
+        "horizontalOverflow": 0
+      },
+      {
+        "width": 1440,
+        "height": 1024,
+        "theme": "dark",
+        "affected": 2,
+        "afterReassignment": 0,
+        "adjacent": 0,
+        "unknown": "—",
+        "failedRead": "—",
+        "reset": 2,
+        "retained": true,
+        "horizontalOverflow": 0
+      },
+      {
+        "width": 834,
+        "height": 1194,
+        "theme": "light",
+        "affected": 2,
+        "afterReassignment": 0,
+        "adjacent": 0,
+        "unknown": "—",
+        "failedRead": "—",
+        "reset": 2,
+        "retained": true,
+        "horizontalOverflow": 0
+      },
+      {
+        "width": 834,
+        "height": 1194,
+        "theme": "dark",
+        "affected": 2,
+        "afterReassignment": 0,
+        "adjacent": 0,
+        "unknown": "—",
+        "failedRead": "—",
+        "reset": 2,
+        "retained": true,
+        "horizontalOverflow": 0
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "theme": "light",
+        "affected": 2,
+        "afterReassignment": 0,
+        "adjacent": 0,
+        "unknown": "—",
+        "failedRead": "—",
+        "reset": 2,
+        "retained": true,
+        "horizontalOverflow": 0
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "theme": "dark",
+        "affected": 2,
+        "afterReassignment": 0,
+        "adjacent": 0,
+        "unknown": "—",
+        "failedRead": "—",
+        "reset": 2,
+        "retained": true,
+        "horizontalOverflow": 0
+      }
+    ],
+    "servedAssets": {
+      "/dispatch-conflicts/assets/0-BrU2qit2.js": "c1529fb5e88d03f77f0b3ef19d0767172dacc9595cf05a672acc86a63b756c6c",
+      "/dispatch-conflicts/assets/15-BstQMpmu.js": "83cf0f5e602ea4408f88b964939683dd62d1308f09302a7afbcd396d6dbdfe92",
+      "/dispatch-conflicts/assets/123-DU5F0mLV.js": "1a6c90a91cff4fc3530cb8c9fa403fc5ca715cd561d7fcfc6d5c2fe70d3b3a09",
+      "/dispatch-conflicts/assets/3-DmznPu6J.js": "a947427e76784cba6b9c5425f96f306efa201ea8a2af3230cb8f2665e3df67da",
+      "/dispatch-conflicts/assets/glyphs-Dpq9API8.js": "01a3c7635ee3df64049010fc2b98a8fe0c254da7a8ba8d106ab545c7ede8170d",
+      "/dispatch-conflicts/assets/248-B15RaMJf.js": "62cfb4db03624938d75ebacf776e1b28de93d3ad6fa5e5520ffd093af2e59025",
+      "/dispatch-conflicts/assets/496-CsQhwJLv.js": "d6ae75a873f6ac030e7c48f7dac1cfed815855a5f9cc0c9850461890ef123eaf",
+      "/dispatch-conflicts/assets/494-pHtV_z3B.js": "03acb5e0d4c1da63652eba3ebf91bd1ade007d6f4e2f3f66610e563bc8eb264a",
+      "/dispatch-conflicts/assets/7-CaEk6Z1h.js": "47a7f34d8e9015296df594a67048aad646a3eea8712974fe3d47cf562bdf4350",
+      "/dispatch-conflicts/assets/61-HGhbJ2mf.js": "a35b2bcb468988cc21ce2162da47321c6bbab5df99cffcf6aeaea702e46a8e22",
+      "/dispatch-conflicts/assets/3-CsWV_nT1.js": "b67b7f619c9968d47c02ac68e3ef598dd80b0ce283c8a0d9069b955d088b8e0b",
+      "/dispatch-conflicts/assets/494-DyfdkZcS.js": "10c1f2af56fec41b2183d6b42eb8a754689685aa184c0b3c419b31c7472fda0d",
+      "/dispatch-conflicts/assets/0-dOLakPfD.js": "81d81b0a36ba99e0f5a39e35a00ae39c01dad5a8c6f4d7c61ad5933423d14c81",
+      "/dispatch-conflicts/assets/124-65ITNb1v.js": "8359fd0363d03e3dec92ac4ffea1b0eee4318c8308df5abe17d3ad371d59a8b9",
+      "/dispatch-conflicts/assets/247-U_FzhA-e.js": "68340dfe87219d090a155759e1ae08ab9ac6541378074ddadbf6e4adbc8a8115",
+      "/dispatch-conflicts/assets/_virtual_accra-reference-Ct1sEl8O.js": "a65c10a626ec14d02f381052dae46dabf5511f959c6599ef72b63954ccd13a93",
+      "/dispatch-conflicts/assets/0-Com9IGr_.js": "3710a30afa72ca14536c199649c853a30f1bfff077b6070d49369bdda55d660b",
+      "/dispatch-conflicts/assets/124-CwXZzBUi.js": "a64b336b034c66205cff186e1a618d33a5169c5f0ee4939eed59e46d71c5e37a",
+      "/dispatch-conflicts/assets/495-cef46UMn.js": "88ec74d912550b6a946e907afad0fff0da5c3ceb184bfa2b69ce8fcd54f88664",
+      "/dispatch-conflicts/assets/style-BH9YNy4A.css": "5a16808c4ca8b748fb9b0976dd9d10a38f9bfc48774c37511e9a8c5e37b8e7e6",
+      "/dispatch-conflicts/assets/31-heIqoiy6.js": "bcaa2d8cb5786c782f6ae83d181f3c0073acd701941511cf0834afffbede322d",
+      "/dispatch-conflicts/assets/123-CAlPnj2b.js": "45bb45ae36a1574d41982a271fe898a21c708c212b1e571065bb8d9d3def5fd1",
+      "/dispatch-conflicts/assets/30-tQyXab4F.js": "188526ce81e6ae9b686849fd55b58a3b3bce1d0c2724d03e931a136e589d1596",
+      "/dispatch-conflicts/assets/61-baCJ0Zfg.js": "fc6050298b4efec6822daee40cabde2e7045737f8b38f52afd8ed8b71863de92",
+      "/dispatch-conflicts/assets/496-8j7Yd4DK.js": "03db9e21dbb2e769adcc8ef56f0bdff5f23c5898a42ab718840254bba2455803",
+      "/dispatch-conflicts/assets/496-BDnpBSVA.js": "83d32f9079f243b636bb55c738cc57d6210b915cf227c013714f41711310775f",
+      "/dispatch-conflicts/assets/0-DoHe-KjK.js": "a8ec0178402550ef58b04be71ad1f44a84cf69a4b006d2257140bd332c5d124e",
+      "/dispatch-conflicts/assets/0-BbFR3hRY.js": "5fee630bee2f9feb80203938813b37adbc7e464c9c604326aeb1ed877b1e2790",
+      "/dispatch-conflicts/assets/247-CIGvC2Fu.js": "4485e547bfaddc1da2720e8cb5ce7d7ff22e412ef9493f7ef42b4492788d4bac",
+      "/dispatch-conflicts/assets/15-DGmoY6Ev.js": "88d6ec7396d9f350dffe9d9046c99f6c39edbdf9ea46b3605ddef1e7a28784ee",
+      "/dispatch-conflicts/assets/30-OKi-3nU0.js": "792238772e832551f81d4e9962ba3ab323e161f07f1dff0ddcf202a645f8ca15",
+      "/dispatch-conflicts/assets/maplibre-gl-worker-DddZ4Wha.js": "d18b45e7e28611c15c639e9fbcab7d53663dd1966cd3ff65f474a3fd1e96f1ad",
+      "/dispatch-conflicts/assets/62-xbEQEz8F.js": "72de7c883243b1006533185ca8c1d4f0815c0358471d554c0227f1ea1b37d9f6",
+      "/dispatch-conflicts/assets/index-2z6pmfLl.js": "891adb19b1e8945a7dc7a3da472e2114b44587db2137762202b6a2de4bce2eb8",
+      "/dispatch-conflicts/assets/7-DlfbXCWL.js": "1b1b4ed26a2303a02b558b71099a56f7627d91a3b0cd41f356790062590673ac",
+      "/dispatch-conflicts/assets/LiveMap-S-iqyLIT.js": "ffd6eb3fdcc0571c48d273267f6d9e128c5f571acadeba9baea19dfc2c0a71db",
+      "/dispatch-conflicts/assets/495-Dz8INWig.js": "a1556ff8bd7208a8e90df0c946186bf46b82c823af3b24cb0e576a8fb286097a",
+      "/dispatch-conflicts/assets/1-bMkVZFZp.js": "413bd6261ba4822b016b8c9e1cd6cc36454534b5a481b294497421d5afc0651b",
+      "/dispatch-conflicts/assets/1-Ccb9kGfh.js": "3fb9c8218186c85ace9ad1eb646e38ae8986ffce0e53f74a096e1af13dbaf2f7",
+      "/dispatch-conflicts/assets/495-ChMuk3ac.js": "b4870c5ec55168ee659a4a0758ea43c6c4e22921f1007702084887fe2b54b4ee",
+      "/dispatch-conflicts/assets/248-2DSSYgN9.js": "74963896fced0893c5e3515ce46bb3946c0adc01de6e17860bf1c94d14601636",
+      "/dispatch-conflicts/assets/62-C0iaMLvP.js": "b9ea532843ddebc7809ba7728c32d700403dc886630662e05f074d6900efc5ee",
+      "/dispatch-conflicts/assets/494-B5TXiRm1.js": "7ac8102c8a73cdabed8a12d1788c4aee45023d26ff4ff2dffb5f37a6e80ce4d7",
+      "/dispatch-conflicts/assets/31-CHJWUYCY.js": "ecd39b47a33ce151730827d5d8ffe610a05f8d8e1951df1a2eaad5c81ad83890"
+    }
+  },
+  "standalonePhone": {
+    "renders": [
+      {
+        "width": 390,
+        "height": 844,
+        "theme": "light",
+        "affected": 2,
+        "afterReassignment": 0,
+        "adjacent": 0,
+        "unknown": "—",
+        "failedRead": "—",
+        "reset": 2,
+        "retained": true,
+        "horizontalOverflow": 0
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "theme": "dark",
+        "affected": 2,
+        "afterReassignment": 0,
+        "adjacent": 0,
+        "unknown": "—",
+        "failedRead": "—",
+        "reset": 2,
+        "retained": true,
+        "horizontalOverflow": 0
+      }
+    ],
+    "servedAssets": {}
+  },
+  "regularDesktopScreenshotDigests": {
+    "light": {
+      "conflicts": "508c4a550b18f654fc4ced9d64da882830573c88a7eb160a8c78a7dca8e92d2c",
+      "manual": "99ed58b50c6af0158f8658be5f13422e91e6379839f61bdedfd0c53c71be33eb",
+      "confirm": "64b8154648b373c1fbb225a681f9324404d824e1ae096af0e4b92181f08e759f",
+      "unknown": "939cbcf6b97a10ea83409f58da87ba5a49c5dadb304ece84f29b977dc256cedd"
+    },
+    "dark": {
+      "conflicts": "35309f5e400f721530e7cbcd3ea60daaef760e444d525b75d8d54c896939adaf",
+      "manual": "f7df72a3479003051b8c93d0894a3d685077062077e085094adbc38f8bbfd284",
+      "confirm": "ba186c4bfc1d2523dc4ba9a381ac68ce5353cc03b9848e1c3815ff743a53c732",
+      "unknown": "6d4935ac59499cc0fe617fdc6169582351970a1a8420ad35dc7d4b9e700b61fe"
+    }
+  }
+}

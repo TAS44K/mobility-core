@@ -1,0 +1,74 @@
+.rk-route-layer-options {
+  display: grid;
+  gap: 14px;
+}
+.rk-draft-stop-notice .rk-route-layer-options button {
+  display: grid;
+  grid-template: 'name state' auto 'description state' auto / minmax(0, 1fr) 60px;
+  gap: 6px 12px;
+  align-content: center;
+  width: 100%;
+  min-height: 75px;
+  padding: 14px 15px 14px 14px;
+  border-radius: 14px;
+  background: var(--notice-card);
+  color: var(--notice-ink);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.rk-route-layer-name {
+  grid-area: name;
+  color: var(--notice-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+.rk-route-layer-description {
+  grid-area: description;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+}
+.rk-route-layer-badge {
+  grid-area: state;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  height: 36px;
+  background: var(--notice-action);
+  color: white;
+  border-radius: 21px;
+  font-size: 12px;
+  font-weight: 600;
+}
+[aria-checked='false'] > .rk-route-layer-badge {
+  background: var(--notice-chip);
+  color: var(--notice-chip-ink);
+}
+.rk-route-map-summary {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (min-width: 1025px) and (pointer: fine) {
+  .rk-route-layer-badge {
+    transform: translateY(3px);
+  }
+}
+@media (max-width: 1024px), (pointer: coarse) {
+  .rk-route-layer-control button {
+    width: 44px;
+    height: 44px;
+  }
+}
+@media (max-width: 600px) {
+  .rk-draft-stop-notice .rk-route-layer-options button {
+    grid-template-columns: minmax(0, 1fr) 46px;
+    column-gap: 8px;
+  }
+}

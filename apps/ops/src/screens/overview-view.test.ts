@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { components } from '../generated/api';
 import {
+  boardingShare,
   fixDescription,
   homeTrips,
   homeTripStatus,
@@ -55,7 +56,7 @@ describe('home monitoring priorities', () => {
       'running',
     ]);
     expect(homeTripStatus(rows[0])).toBe('scheduled');
-    expect(homeTripStatus(rows[1])).toBe('on_time');
+    expect(homeTripStatus(rows[1])).toBe('active');
     expect(homeTripStatus(rows[3])).toBe('awaiting resolution');
     expect(needsOperatorAttention(rows[1])).toBe(false);
     expect(needsOperatorAttention(rows[2])).toBe(true);
@@ -93,4 +94,12 @@ describe('home monitoring priorities', () => {
     expect(fixDescription(aged)).toBe('GPS stale · 5 min old');
     expect(withObservedAge(trip('scheduled', 'scheduled'), 999, 300).status).toBe('scheduled');
   });
+});
+
+it('uses only active vehicles with known positive seating for the boarding share', () => {
+  const active = { ...trip('a', 'active'), capacity: 20, boarded: 5 };
+  const completed = { ...trip('b', 'completed'), capacity: 50, boarded: 50 };
+  expect(boardingShare([active, completed])).toEqual({ boarded: 5, seats: 20, percent: 25 });
+  expect(boardingShare([active, { ...trip('c', 'active'), capacity: null }])).toBeNull();
+  expect(boardingShare([completed])).toBeNull();
 });

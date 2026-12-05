@@ -1,3 +1,4 @@
+import { seedRouteGrant } from './helpers/route-grants.js';
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -20,6 +21,7 @@ async function fixture(t: TestContext, options: { liveCacheMs?: number } = {}) {
   const f = await setup(t);
   await f.owner.query('INSERT INTO app.test_fin_sessions VALUES ($1,true)', [f.adminId]);
   const admin = { userId: f.adminId, sessionId: f.adminId };
+  const publisherId = randomUUID();
   // Entitlement asks whether coverage is current, so the fixture lives on the
   // database's clock rather than a frozen one a year in the past.
   const day = (offset = 0) => new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10);
@@ -211,6 +213,7 @@ async function fixture(t: TestContext, options: { liveCacheMs?: number } = {}) {
         'Bearer rider': f.actor,
         'Bearer other': f.other,
         'Bearer ops': admin,
+        'Bearer publisher': { userId: publisherId, sessionId: publisherId },
         'Bearer driver': { userId: driverUser, sessionId: driverUser },
       })[header as string] ?? null,
     minimumBuilds: { ops: 1, driver: { ios: 1, android: 1 }, commuter: { ios: 1, android: 1 } },
@@ -230,6 +233,7 @@ async function fixture(t: TestContext, options: { liveCacheMs?: number } = {}) {
     }) as Promise<Response>;
   return {
     ...f,
+    publisherId,
     admin,
     membership,
     financial,
@@ -563,13 +567,17 @@ test("TRP-07 publishing a future revision leaves today's departures visible", as
       [version.id],
     )
   ).rows;
+  await f.owner.query("INSERT INTO app.users(id,role) VALUES ($1,'admin')", [f.publisherId]);
+  await f.owner.query('INSERT INTO app.test_fin_sessions VALUES ($1,true)', [f.publisherId]);
+  await seedRouteGrant(f.owner, f.adminId, 'edit_route_drafts');
+  await seedRouteGrant(f.owner, f.publisherId, 'publish_routes');
   const post = (url: string, payload: unknown, token?: string) =>
     f.app.inject({
       method: 'POST',
       url,
       payload: payload as never,
       headers: {
-        authorization: 'Bearer ops',
+        authorization: url.endsWith('/publish') ? 'Bearer publisher' : 'Bearer ops',
         'x-trotxi-client': 'ops',
         'x-trotxi-build': '1',
         'idempotency-key': randomUUID(),

@@ -1,0 +1,84 @@
+{
+  "rootPackage": "edbef37618a222d015fe8c729532288ac026bbb03070a909a22f621599f94f3d",
+  "assetDigests": {
+    "assets/index-uSJPLJ2T.js": "8a65468fc9c582e63710688d2bc92a186ba95dc82260fcbe873ab183427354ac",
+    "assets/style-QGdVKGpP.css": "6f23d5121f2312041e9ddaf475ed9b6aa16b774d62ef00f4d64f9b05ffbd1e62"
+  },
+  "observations": [
+    {
+      "width": 1440,
+      "height": 1024,
+      "theme": "light",
+      "reopenedAssignedVehicle": "TEST-S20",
+      "conflictingVehicleBlocked": true,
+      "confirmActionHeights": [
+        42,
+        42
+      ],
+      "horizontalOverflow": 0
+    },
+    {
+      "width": 1440,
+      "height": 1024,
+      "theme": "dark",
+      "reopenedAssignedVehicle": "TEST-S20",
+      "conflictingVehicleBlocked": true,
+      "confirmActionHeights": [
+        42,
+        42
+      ],
+      "horizontalOverflow": 0
+    },
+    {
+      "width": 834,
+      "height": 1194,
+      "theme": "light",
+      "reopenedAssignedVehicle": "TEST-S20",
+      "conflictingVehicleBlocked": true,
+      "confirmActionHeights": [
+        44,
+        44
+      ],
+      "horizontalOverflow": 0
+    },
+    {
+      "width": 834,
+      "height": 1194,
+      "theme": "dark",
+      "reopenedAssignedVehicle": "TEST-S20",
+      "conflictingVehicleBlocked": true,
+      "confirmActionHeights": [
+        44,
+        44
+      ],
+      "horizontalOverflow": 0
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "reopenedAssignedVehicle": "TEST-S20",
+      "conflictingVehicleBlocked": true,
+      "confirmActionHeights": [
+        44,
+        44
+      ],
+      "horizontalOverflow": 0
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "reopenedAssignedVehicle": "TEST-S20",
+      "conflictingVehicleBlocked": true,
+      "confirmActionHeights": [
+        44,
+        44
+      ],
+      "horizontalOverflow": 0
+    }
+  ],
+  "privatePreviewVersion": 15,
+  "privatePreviewSource": "126aa62039c7b78212e1a4aa3f81919889fde3ee",
+  "offlineReloadVerified": true
+}

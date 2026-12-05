@@ -1,0 +1,135 @@
+.relief-comparison {
+  display: grid;
+  gap: 14px;
+  margin: 1px 0 0;
+}
+.relief-comparison > div {
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  min-height: 75px;
+  box-sizing: border-box;
+  padding: 14px;
+  background: var(--case-field);
+  border: 1px solid var(--case-line);
+  border-radius: 14px;
+}
+.relief-comparison dt {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--case-muted);
+}
+.relief-comparison dd {
+  margin: 0;
+  font-size: 14px;
+  line-height: 21px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .support-case-dialog:has(.relief-comparison) {
+    --case-height: 600px;
+  }
+}
+
+.rk-manual-queue {
+  min-width: 0;
+}
+.rk-manual-queue h2 {
+  scroll-margin-top: 6rem;
+}
+.rk-manual-options {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+.rk-manual-options legend {
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.rk-manual-options .rk-manual-option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  min-height: 64px;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid var(--colorNeutralStroke2);
+  border-radius: 14px;
+  cursor: pointer;
+}
+.rk-manual-option[data-selected='true'] {
+  border-color: var(--colorBrandStroke1);
+}
+.rk-manual-option input {
+  width: 16px;
+  height: 16px;
+  min-width: 0;
+  margin: 0;
+}
+.rk-manual-option strong,
+.rk-manual-option small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.rk-manual-queue {
+  --manual-primary: #6b636e;
+  --manual-secondary: #d1c8b2;
+}
+[data-theme='dark'] .rk-manual-queue {
+  --manual-primary: #57446d;
+  --manual-secondary: #6b636e;
+}
+.rk-manual-queue .rk-manual-submit,
+.rk-manual-queue .rk-manual-secondary {
+  border: 1px solid var(--board-border);
+  border-radius: 24px;
+  min-height: 38px;
+}
+.rk-manual-queue .rk-manual-submit:not(:disabled) {
+  background: var(--manual-primary);
+  color: #fff;
+}
+.rk-manual-queue .rk-manual-secondary:not(:disabled) {
+  background: var(--manual-secondary);
+  color: var(--board-ink);
+}
+.rk-manual-checks summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+@media (min-width: 1101px) {
+  .rk-manual-options .rk-manual-option {
+    min-height: 72.5px;
+  }
+}
+@media (max-width: 1100px) {
+  .rk-manual-queue .rk-relief-review :is(button, select) {
+    min-height: 44px;
+  }
+}
+
+.rk-relief-inspector {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rk-relief-inspector .rk-panel-heading {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rk-relief-inspector :is(select, .rk-trip-picker, .rk-relief-review) {
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+@media (min-width: 851px) {
+  .rk-relief-inspector {
+    min-height: 0;
+    overflow-y: auto;
+  }
+}

@@ -1,7 +1,10 @@
-import { Badge, Button, Spinner } from '@fluentui/react-components';
+import { OpeningScreen } from './OpeningScreen';
+import { Badge, Button } from '@fluentui/react-components';
 import { ArrowClockwiseRegular } from '@fluentui/react-icons';
-import type { ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
 import { formatAccraTime } from '../api/accra-time';
+
+import { ReviewContext } from './ReviewContext';
 
 export function Page({
   title,
@@ -65,14 +68,14 @@ export function LoadingRows({ rows = 5 }: { rows?: number }) {
 }
 
 export function LoadingPage() {
-  return (
-    <main className="auth-page">
-      <Spinner size="large" label="Opening Trotxi Operations" />
-    </main>
-  );
+  return <OpeningScreen />;
 }
 
 export function ErrorState({ message, retry }: { message: string; retry?: () => void }) {
+  const review = useContext(ReviewContext);
+  if (review && message === 'Operational records are disconnected in this preview.') {
+    return <div className="review-data-unavailable">{message}</div>;
+  }
   return (
     <div className="error-box" role="alert">
       {message}

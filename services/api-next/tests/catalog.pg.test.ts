@@ -1,3 +1,4 @@
+import { seedRouteGrant } from './helpers/route-grants.js';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
@@ -94,6 +95,9 @@ async function setup() {
       ]);
       await owner.query('INSERT INTO app.test_catalog_sessions(user_id) VALUES ($1)', [id]);
     }
+    await seedRouteGrant(owner, users.admin, 'edit_route_drafts');
+    await seedRouteGrant(owner, users.admin, 'publish_routes');
+    await seedRouteGrant(owner, users.other, 'publish_routes');
     await admin.query(`CREATE ROLE "${role}" LOGIN PASSWORD 'runtime-test-only'`);
     roles.push(role);
     await grantRuntime(owner, role);
@@ -212,7 +216,7 @@ async function setup() {
         'POST',
         `/v1/ops/route-patterns/${c.pattern.id}/versions/${version.id}/publish`,
         { reason: 'Test publication', effectiveFrom: from },
-        { token: version.editToken, key },
+        { who: 'other', token: version.editToken, key },
       );
     }
     async function schedule(version: string) {
@@ -507,6 +511,45 @@ test('CAT-15 identical concurrent draft retries serialize and commit one geometr
       lock.release();
       await Promise.allSettled(jobs);
     }
+  }));
+
+test('CAT-17 creating a separate route from catalog settings replays once and preserves the source publication', () =>
+  withCase(async (c) => {
+    const source = await c.catalog();
+    expectStatus(await c.publish(source), 200);
+    const opsRoutes = async () => expectStatus(await c.request('GET', '/v1/ops/routes'), 200);
+    const [original] = await opsRoutes();
+    const before = await accounting(c);
+    const body = {
+      name: 'Second corridor',
+      description: original.description ?? '',
+      acceptsDriverRequests: original.acceptsDriverRequests,
+    };
+    const key = randomUUID();
+    const create = () => c.request('POST', '/v1/ops/routes', body, { key });
+    const created = expectStatus(await create(), 201);
+    assert.notEqual(created.id, original.id);
+    assert.deepEqual(expectStatus(await create(), 201), created);
+    assert.deepEqual(created.patternIds, []);
+    const routes = await opsRoutes();
+    assert.equal(routes.length, 2);
+    assert.deepEqual(
+      routes.find((r: { id: string }) => r.id === original.id),
+      original,
+    );
+    const active = expectStatus(
+      await c.request('GET', '/v1/routes', undefined, { public: true }),
+      200,
+    );
+    assert.deepEqual(
+      active.map((r: { id: string }) => r.id),
+      [source.route.id],
+    );
+    assert.deepEqual(await accounting(c), {
+      ...before,
+      events: before.events + 1,
+      receipts: before.receipts + 1,
+    });
   }));
 
 test('CAT-02 edit tokens come from lists; missing/stale tokens and missing targets cause zero writes', () =>
@@ -946,7 +989,7 @@ test('CAT-11 nested publication replay scope includes the version, and retries p
       'POST',
       `/v1/ops/route-patterns/${f.pattern.id.toUpperCase()}/versions/${f.version.id.toUpperCase()}/publish`,
       { reason: 'Test publication', effectiveFrom: day(-2) },
-      { token: f.version.editToken, key },
+      { who: 'other', token: f.version.editToken, key },
     );
     assert.equal(replay.body, first.body);
     const other = expectStatus(
@@ -1068,4 +1111,84 @@ test('CAT-13 catalog history is append-only, runtime cannot assume owner, and re
       await connection.query('ROLLBACK');
       connection.release();
     }
+  }));
+
+test('CAT-18 editable route checkpoints survive partial saves, isolate operators, reject stale saves and clear only after a version commits', () =>
+  withCase(async (c) => {
+    const { pattern, physical, input } = await c.catalog();
+    const base = '/v1/ops/route-patterns/' + pattern.id;
+    const path = base + '/working-draft';
+    const before = await accounting(c);
+    const initial = expectStatus(await c.request('GET', path), 200);
+    assert.deepEqual(initial, { patternId: pattern.id, revision: 0, draft: null, savedAt: null });
+    const draft = {
+      stopIds: [physical.id],
+      legs: [],
+      activeLeg: 0,
+      selectedStopId: null,
+      waypointLatitude: '5.',
+      waypointLongitude: '-',
+      camera: {
+        center: { latitude: 5.6037, longitude: -0.187 },
+        zoom: 12.25,
+        bearing: 15,
+        pitch: 20,
+      },
+    };
+    const key = randomUUID();
+    const call = () => c.request('POST', path, { expectedRevision: 0, draft }, { key });
+    const [first, again] = await Promise.all([call(), call()]);
+    const saved = expectStatus(first, 200);
+    assert.deepEqual(expectStatus(again, 200), saved);
+    assert.equal(saved.revision, 1);
+    assert.deepEqual(saved.draft, draft);
+    assert.ok(Number.isFinite(Date.parse(saved.savedAt)));
+    assert.deepEqual(expectStatus(await c.request('GET', path), 200), saved);
+    assert.deepEqual(
+      expectStatus(await c.request('GET', path, undefined, { who: 'other' }), 200),
+      initial,
+    );
+    assert.equal((await c.request('GET', path, undefined, { who: 'rider' })).statusCode, 403);
+    assert.equal((await c.request('POST', path, { expectedRevision: 0, draft })).statusCode, 409);
+    assert.equal(
+      (await c.request('POST', path, { expectedRevision: 1, draft: { ...draft, activeLeg: 1 } }))
+        .statusCode,
+      400,
+    );
+    const edited = {
+      ...draft,
+      stopIds: [physical.id, physical.id],
+      selectedStopId: physical.id,
+      legs: [{ reviewed: false, waypoints: [{ latitude: 5.605, longitude: -0.205 }] }],
+    };
+    const next = expectStatus(
+      await c.request('POST', path, {
+        expectedRevision: 1,
+        draft: edited,
+      }),
+      200,
+    );
+    assert.equal(next.revision, 2);
+    assert.deepEqual(next.draft, edited);
+    assert.equal(
+      (await c.request('POST', base + '/versions', { ...input, workingDraftRevision: 1 }))
+        .statusCode,
+      409,
+    );
+    const malformed = {
+      ...input,
+      workingDraftRevision: 2,
+      geometry: { ...input.geometry, stopDistancesMeters: [0, 999999] },
+    };
+    assert.equal((await c.request('POST', base + '/versions', malformed)).statusCode, 400);
+    assert.deepEqual(expectStatus(await c.request('GET', path), 200), next);
+    const totals = await accounting(c);
+    assert.equal(totals.versions, before.versions);
+    assert.equal(totals.geometries, before.geometries);
+    expectStatus(
+      await c.request('POST', base + '/versions', { ...input, workingDraftRevision: 2 }),
+      201,
+    );
+    assert.deepEqual(expectStatus(await c.request('GET', path), 200), { ...initial, revision: 3 });
+    assert.equal((await c.request('POST', path, { expectedRevision: 0, draft })).statusCode, 409);
   }));

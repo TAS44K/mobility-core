@@ -3313,3 +3313,279 @@ test('TERMS-01: drivers accept their own terms and everyone re-accepts a newly p
     /terms_acceptances_channel_audience/,
   );
 });
+
+test('OPS-REPORT-DELIVERY-AUTH binds the verified Ops Google address and invalidates it on change', async (t) => {
+  const f = await setup(t);
+  const staff = await operator(f, 'report-login');
+  const stamp = async () =>
+    (await f.owner.query('SELECT report_email_verified_at FROM app.users WHERE id=$1', [staff.id]))
+      .rows[0].report_email_verified_at;
+  const sign = async (email: string, verified = true) =>
+    ops(f, 'POST', '/v1/auth/ops/google', '', {
+      idToken: await identityToken('report-login', 'google', { email, email_verified: verified }),
+    });
+  assert.equal(await stamp(), null);
+  assert.equal((await sign('different@example.invalid')).statusCode, 200);
+  assert.equal(await stamp(), null);
+  assert.equal((await sign('same-email@example.invalid', false)).statusCode, 401);
+  assert.equal(await stamp(), null);
+  assert.equal((await sign('same-email@example.invalid')).statusCode, 200);
+  assert.ok(await stamp());
+  await f.owner.query('UPDATE app.users SET email=$2 WHERE id=$1', [
+    staff.id,
+    'changed@example.invalid',
+  ]);
+  assert.equal(await stamp(), null);
+});
+
+test('OPS-ACCESS-REVIEW-01/02 signed review grants only payment-summary export and retains renewal decisions', async (t) => {
+  const f = await setup(t);
+  const subject = await operator(f, 'review-requester'),
+    supervisor = await operator(f, 'assigned-reviewer'),
+    unrelated = await operator(f, 'extra-reviewer');
+  const established = await register(f, supervisor.token);
+  await register(f, subject.token);
+  await register(f, unrelated.token);
+  await f.owner.query('UPDATE app.users SET is_superadmin=true WHERE id=ANY($1::uuid[])', [
+    [supervisor.id, unrelated.id],
+  ]);
+  const reviews = '/v1/ops/audit/access-reviews',
+    options = '/v1/ops/audit/access-options',
+    file = '/v1/ops/payments/summary-export';
+  const as = (actor: typeof subject, path: string) => ops(f, 'GET', path, actor.token);
+  const send = (
+    actor: typeof subject,
+    path: string,
+    body: Record<string, unknown>,
+    k = randomUUID(),
+  ) => ops(f, 'POST', path, actor.token, body, k);
+  const first = await as(subject, options);
+  assert.equal(first.statusCode, 200, first.body);
+  const opts = first.json().data;
+  assert.equal(opts.visiblePendingCount, 0);
+  assert.equal(opts.currentAccess, 'none');
+  assert.equal(opts.grantId, null);
+  assert.deepEqual(
+    new Set(opts.reviewers.map((u: { id: string }) => u.id)),
+    new Set([supervisor.id, unrelated.id]),
+  );
+  const firstFile = await as(subject, file);
+  assert.equal(firstFile.statusCode, 403, firstFile.body);
+  assert.equal((await as(supervisor, file)).statusCode, 200);
+  const tomorrow = new Date(Date.now() + 86400000).toISOString(),
+    later = new Date(Date.now() + 86400000 * 2).toISOString();
+  const input = {
+    scope: 'export_payment_summaries',
+    kind: 'request',
+    reviewerId: supervisor.id,
+    priorGrantId: null,
+    expiresAt: tomorrow,
+    reason: 'Review finance summaries',
+  };
+  assert.equal(
+    (await send(subject, reviews, { ...input, reviewerId: subject.id })).statusCode,
+    409,
+  );
+  const createKey = randomUUID();
+  const create = await send(subject, reviews, input, createKey);
+  assert.equal(create.statusCode, 201, create.body);
+  const id = create.json().data.id;
+  assert.equal((await send(subject, reviews, input, createKey)).json().data.id, id);
+  assert.equal((await send(subject, reviews, input)).statusCode, 409);
+  assert.equal((await as(supervisor, options)).json().data.visiblePendingCount, 1);
+  assert.equal((await as(unrelated, reviews)).json().data.length, 0);
+  assert.equal((await as(unrelated, reviews + '/' + id)).statusCode, 404);
+  const decisionPath = reviews + '/' + id + '/decision';
+  const approve = {
+    decision: 'approve',
+    reason: 'temporary_cover',
+    note: 'Payment summaries only',
+  };
+  assert.equal((await send(unrelated, decisionPath, approve)).statusCode, 404);
+  assert.equal((await send(subject, decisionPath, approve)).statusCode, 404);
+  await f.owner.query(
+    "UPDATE app.auth_sessions SET admin_passkey_authenticated_at=clock_timestamp()-interval '10 minutes' WHERE user_id=$1",
+    [supervisor.id],
+  );
+  assert.equal((await send(supervisor, decisionPath, approve)).statusCode, 403);
+  const challenge = (
+    await ops(f, 'POST', '/v1/auth/passkeys/authentication/options', supervisor.token)
+  ).json().data;
+  const elevate = await ops(
+    f,
+    'POST',
+    '/v1/auth/passkeys/authentication/verification',
+    supervisor.token,
+    authenticationResponse(challenge.challenge, established),
+  );
+  assert.equal(elevate.statusCode, 204, elevate.body);
+  const decisionKey = randomUUID();
+  const commands = await Promise.all([
+    send(supervisor, decisionPath, approve, decisionKey),
+    send(supervisor, decisionPath, approve, decisionKey),
+  ]);
+  assert.deepEqual(
+    commands.map((r) => r.statusCode),
+    [200, 200],
+    commands.map((r) => r.body).join('\n'),
+  );
+  const granted = commands[0]!.json().data;
+  assert.equal(granted.state, 'approved');
+  assert.equal(granted.decision.by.id, supervisor.id);
+  assert.equal(granted.decision.note, approve.note);
+  const grantId = granted.decision.grantId;
+  const current = (await as(subject, options)).json().data;
+  assert.equal(current.grantId, grantId);
+  assert.equal(current.expiresAt, tomorrow);
+  assert.equal(current.visiblePendingCount, 0);
+  assert.equal((await send(subject, reviews, input, createKey)).json().data.state, 'approved');
+  const output = await as(subject, file + '?fromDate=2026-01-01&toDate=2026-01-01');
+  assert.equal(output.statusCode, 200, output.body);
+  assert.match(output.json().data.csv, /2026-01-01,2026-01-01,GHS,0,0,0\r\n$/);
+  assert.equal((await as(subject, '/v1/ops/team')).statusCode, 403);
+  const audit = await as(subject, '/v1/ops/audit-events?targetId=' + id);
+  assert.equal(audit.statusCode, 200, audit.body);
+  assert.deepEqual(
+    new Set(audit.json().data.map((e: { action: string }) => e.action)),
+    new Set(['requestAccess:request', 'decideAccess:approve']),
+  );
+  assert.equal((await as(unrelated, '/v1/ops/audit-events?targetId=' + id)).json().data.length, 0);
+  const renewal = { ...input, kind: 'renewal', priorGrantId: grantId, expiresAt: later };
+  const decline = {
+    decision: 'decline',
+    reason: 'insufficient_justification',
+    note: 'Renewal not justified yet',
+  };
+  const pending = await send(subject, reviews, renewal);
+  assert.equal(pending.statusCode, 201, pending.body);
+  const renewable = pending.json().data;
+  assert.equal(renewable.priorExpiresAt, tomorrow);
+  const denial = await send(supervisor, reviews + '/' + renewable.id + '/decision', decline);
+  assert.equal(denial.statusCode, 200, denial.body);
+  assert.equal(denial.json().data.state, 'declined');
+  assert.equal((await as(subject, options)).json().data.expiresAt, tomorrow);
+  assert.equal((await as(subject, file)).statusCode, 200);
+  const retry = await send(subject, reviews, renewal);
+  assert.equal(retry.statusCode, 201, retry.body);
+  const renewed = await send(supervisor, reviews + '/' + retry.json().data.id + '/decision', {
+    decision: 'approve',
+    reason: 'scheduled_renewal',
+  });
+  assert.equal(renewed.statusCode, 200, renewed.body);
+  assert.equal(renewed.json().data.decision.grantId, grantId);
+  assert.equal((await as(subject, options)).json().data.expiresAt, later);
+  // Move the fixture's stored expiry to the past. Its actual export entry must honor that interval.
+  await f.owner.query(
+    "UPDATE app.ops_access_grants SET expires_at=clock_timestamp()-interval '1 second' WHERE id=$1",
+    [grantId],
+  );
+  assert.equal((await as(subject, file)).statusCode, 403);
+  assert.equal((await as(subject, options)).json().data.currentAccess, 'none');
+  assert.equal((await send(subject, reviews, renewal)).statusCode, 409);
+});
+
+test('OPS-ACCESS-REVIEW-03/04 competing decisions retain one outcome and role changes revoke a scoped grant', async (t) => {
+  const f = await setup(t);
+  const requester = await operator(f, 'scope-requests'),
+    reviewer = await operator(f, 'scope-decisions'),
+    alternate = await operator(f, 'scope-other');
+  await register(f, requester.token);
+  const credentialId = await register(f, reviewer.token);
+  await register(f, alternate.token);
+  await f.owner.query('UPDATE app.users SET is_superadmin=true WHERE id=ANY($1::uuid[])', [
+    [reviewer.id, alternate.id],
+  ]);
+  const auth = data(
+    await ops(f, 'POST', '/v1/auth/passkeys/authentication/options', reviewer.token),
+  );
+  data(
+    await ops(
+      f,
+      'POST',
+      '/v1/auth/passkeys/authentication/verification',
+      reviewer.token,
+      authenticationResponse(auth.challenge, credentialId),
+    ),
+    204,
+  );
+  const path = '/v1/ops/audit/access-reviews',
+    options = '/v1/ops/audit/access-options',
+    file = '/v1/ops/payments/summary-export';
+  const draft = {
+    scope: 'export_payment_summaries',
+    kind: 'request',
+    reviewerId: reviewer.id,
+    reason: 'Export monthly summaries',
+    expiresAt: null,
+    priorGrantId: null,
+  };
+  const submit = (body: unknown) => ops(f, 'POST', path, requester.token, body);
+  const read = (url: string) => ops(f, 'GET', url, requester.token);
+  assert.equal((await submit({ ...draft, scope: 'all_finance_permissions' })).statusCode, 400);
+  const initial = data(await submit(draft), 201);
+  const confirm = (id: string, decision: 'approve' | 'decline', key = randomUUID()) =>
+    ops(
+      f,
+      'POST',
+      path + '/' + id + '/decision',
+      reviewer.token,
+      { decision, reason: decision === 'approve' ? 'job_responsibility' : 'unnecessary_access' },
+      key,
+    );
+  const initialDecision = await confirm(initial.id, 'approve');
+  assert.equal(initialDecision.statusCode, 200, initialDecision.body);
+  const grantId = initialDecision.json().data.decision.grantId;
+  assert.equal(initialDecision.json().data.effectiveAccess, 'granted');
+  assert.equal(initialDecision.json().data.effectiveExpiresAt, null);
+  const renewal = { ...draft, kind: 'renewal', priorGrantId: grantId };
+  const shorter = await submit({
+    ...renewal,
+    expiresAt: new Date(Date.now() + 86400000).toISOString(),
+  });
+  assert.equal(shorter.statusCode, 409, shorter.body);
+  const request = data(await submit(renewal), 201);
+  await f.owner.query('UPDATE app.users SET is_superadmin=false WHERE id=$1', [reviewer.id]);
+  assert.equal((await confirm(request.id, 'approve')).statusCode, 403);
+  assert.equal((await read(path + '/' + request.id)).json().data.state, 'pending');
+  await f.owner.query('UPDATE app.users SET is_superadmin=true WHERE id=$1', [reviewer.id]);
+  const decisions = await Promise.all([
+    confirm(request.id, 'approve'),
+    confirm(request.id, 'decline'),
+  ]);
+  assert.deepEqual(
+    decisions.map((r) => r.statusCode).sort(),
+    [200, 409],
+    decisions.map((r) => r.body).join('\n'),
+  );
+  assert.equal(
+    (
+      await f.owner.query(
+        'SELECT count(*)::int AS n FROM app.ops_access_decisions WHERE review_id=$1',
+        [request.id],
+      )
+    ).rows[0].n,
+    1,
+  );
+  const retained = (await read(options)).json().data;
+  assert.equal(retained.grantId, grantId);
+  assert.equal(retained.expiresAt, null);
+  await assert.rejects(
+    f.owner.query("UPDATE app.ops_access_reviews SET request_reason='overwritten' WHERE id=$1", [
+      request.id,
+    ]),
+    /access_request_immutable/,
+  );
+  await assert.rejects(
+    f.owner.query("UPDATE app.ops_access_decisions SET note='overwritten' WHERE review_id=$1", [
+      request.id,
+    ]),
+    /append.only|immutable/i,
+  );
+  await f.owner.query("UPDATE app.users SET role='commuter' WHERE id=$1", [requester.id]);
+  await f.owner.query("UPDATE app.users SET role='admin' WHERE id=$1", [requester.id]);
+  assert.equal((await read(file)).statusCode, 403);
+  const current = (await read(path + '/' + initial.id)).json().data;
+  assert.equal(current.effectiveAccess, 'none');
+  assert.equal(current.decision.grantId, grantId);
+  assert.equal((await read(options)).json().data.currentAccess, 'none');
+});

@@ -70,13 +70,13 @@ const show = () =>
 it('only offers commuter erasure to a superadmin and requires exact account confirmation', async () => {
   account.isSuperadmin = false;
   const page = show();
-  fireEvent.click(await screen.findByRole('button', { name: 'Manage' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Open rider profile' }));
   expect(screen.queryByRole('button', { name: 'Delete account' })).not.toBeInTheDocument();
   page.unmount();
 
   account.isSuperadmin = true;
   show();
-  fireEvent.click(await screen.findByRole('button', { name: 'Manage' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Open rider profile' }));
   await screen.findByText('Account access actions');
   fireEvent.click(screen.getByText('Account access actions'));
   fireEvent.click(await screen.findByRole('button', { name: 'Delete account' }));
@@ -136,10 +136,10 @@ it('links related work and keeps destructive controls secondary', async () => {
       : original(path, options),
   );
   show();
-  fireEvent.click(await screen.findByRole('button', { name: 'Manage' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Open rider profile' }));
   expect(await screen.findByRole('link', { name: 'View payment' })).toHaveAttribute(
     'href',
-    '/payments?purchase=purchase-42',
+    `/payments?purchase=purchase-42&rider=${riderId}`,
   );
   expect(screen.getByRole('link', { name: 'View departures' })).toHaveAttribute(
     'href',
@@ -150,7 +150,7 @@ it('links related work and keeps destructive controls secondary', async () => {
 
 it('debounces rider search without refetching summary counts', async () => {
   show();
-  await screen.findByRole('button', { name: 'Manage' });
+  await screen.findByRole('button', { name: 'Open rider profile' });
   const search = screen.getByRole('textbox', { name: 'Search riders' });
   fireEvent.change(search, { target: { value: 'Ri' } });
   fireEvent.change(search, { target: { value: 'Rider' } });
@@ -158,7 +158,7 @@ it('debounces rider search without refetching summary counts', async () => {
     expect(client.GET).toHaveBeenCalledWith(
       '/v1/ops/riders',
       expect.objectContaining({
-        params: expect.objectContaining({ query: { limit: 200, q: 'Rider' } }),
+        params: expect.objectContaining({ query: { limit: 200, q: 'Rider', order: 'oldest' } }),
       }),
     ),
   );

@@ -1,0 +1,131 @@
+.operator-fleet {
+  max-width: 1080px;
+  margin: auto;
+  padding: clamp(16px, 4vw, 48px);
+  font:
+    400 14px/1.5 Poppins,
+    sans-serif;
+  color: var(--colorNeutralForeground1);
+}
+.operator-fleet header,
+.operator-fleet header > div:last-child,
+.operator-fleet nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.operator-fleet h1,
+.operator-fleet h2,
+.operator-fleet dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.operator-fleet h1 {
+  font-size: clamp(24px, 4vw, 36px);
+}
+.operator-fleet h2 {
+  font-size: 18px;
+}
+.operator-fleet header small,
+.operator-fleet li span {
+  color: var(--colorNeutralForeground2);
+}
+.operator-fleet button,
+.fleet-access button {
+  border: 1px solid var(--colorNeutralStroke1);
+  border-radius: 24px;
+  background: var(--colorNeutralBackground2);
+  color: inherit;
+  font: inherit;
+  padding: 8px 15px;
+  min-height: 42px;
+  cursor: pointer;
+}
+.operator-fleet nav {
+  justify-content: flex-start;
+}
+.operator-fleet button[aria-pressed='true'] {
+  background: var(--colorBrandBackground);
+  color: var(--colorNeutralForegroundOnBrand);
+}
+.operator-fleet dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+  gap: 12px;
+  margin: 24px 0;
+}
+.operator-fleet dl > div,
+.operator-fleet section,
+.fleet-access {
+  background: var(--colorNeutralBackground2);
+  border: 1px solid var(--colorNeutralStroke2);
+  border-radius: 20px;
+  padding: 16px;
+}
+.operator-fleet dd {
+  font-size: 26px;
+  font-weight: 700;
+}
+.operator-fleet section {
+  margin-top: 14px;
+}
+.operator-fleet ul,
+.fleet-access ul {
+  padding: 0;
+  list-style: none;
+}
+.operator-fleet section > ul > li {
+  padding: 12px 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--colorNeutralStroke2);
+  overflow-wrap: anywhere;
+}
+.operator-fleet li span,
+.operator-fleet li strong {
+  display: block;
+}
+.operator-fleet section > ul > li > div:last-child {
+  text-align: end;
+}
+.fleet-access {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+.fleet-access h3,
+.fleet-access p {
+  margin: 0;
+}
+.fleet-access label {
+  display: grid;
+  gap: 4px;
+}
+.fleet-access input {
+  box-sizing: border-box;
+  width: 100%;
+  border: 1px solid var(--colorNeutralStroke1);
+  border-radius: 12px;
+  background: var(--colorNeutralBackground1);
+  color: inherit;
+  padding: 10px;
+  font: inherit;
+}
+.fleet-access li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+.fleet-access button:disabled {
+  opacity: 0.5;
+}
+
+.fleet-access li small {
+  display: block;
+  color: var(--colorNeutralForeground2);
+}

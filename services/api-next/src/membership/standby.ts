@@ -17,6 +17,7 @@ export const standbyOperations = [
   'acceptStandbyOffer',
   'listOpsStandby',
   'offerStandby',
+  'withdrawStandbyOffer',
 ] as const;
 export type StandbyOperation = (typeof standbyOperations)[number];
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -25,6 +26,11 @@ const identifier = (value: unknown) => {
   return value.toLowerCase();
 };
 type Row = Record<string, any>;
+// The latest offer remains displayable after withdrawal. Historical rows must never duplicate a waitlist application.
+const latestOffer = `LEFT JOIN LATERAL (
+  SELECT candidate.* FROM app.standby_offers candidate WHERE candidate.application_id=a.id
+  ORDER BY (candidate.state <> 'cancelled') DESC, candidate.created_at DESC, candidate.id DESC LIMIT 1
+) o ON true`;
 const view = (row: Row) => ({
   id: row.id as string,
   riderId: row.user_id as string,
@@ -108,10 +114,10 @@ export class StandbyService {
       await c.query(
         `SELECT a.*,u.display_name AS rider_name,r.name AS route_name,
               o.id AS offer_id,o.state AS offer_state,o.expires_at,o.purchase_id,
-              o.acceptance_key_hash,o.offer_key_hash,o.offer_receipt,o.terms,o.input_hash
+              o.acceptance_key_hash,o.terms
        FROM app.standby_applications a
        JOIN app.users u ON u.id=a.user_id JOIN app.routes r ON r.id=a.route_id
-       LEFT JOIN app.standby_offers o ON o.application_id=a.id
+       ${latestOffer}
        WHERE a.id=$1 AND ($2::uuid IS NULL OR a.user_id=$2)`,
         [identifier(id), userId ?? null],
       )
@@ -159,7 +165,7 @@ export class StandbyService {
          FROM app.standby_applications a
          JOIN app.users u ON u.id=a.user_id AND u.deleted_at IS NULL
          JOIN app.routes r ON r.id=a.route_id
-         LEFT JOIN app.standby_offers o ON o.application_id=a.id
+         ${latestOffer}
          WHERE ($1::uuid IS NULL OR a.user_id=$1)
            AND ($2::timestamptz IS NULL OR (a.created_at,a.id)<($2::timestamptz,$3::uuid))
            AND ($5::uuid IS NULL OR a.route_id=$5)
@@ -326,6 +332,40 @@ export class StandbyService {
       };
     });
   }
+  async withdrawOffer(actor: Actor, id: string, targetOffer: unknown): Promise<Outcome> {
+    return this.tx(async (c) => {
+      await this.authorize(c, actor, true);
+      const row = await this.row(c, id, undefined, true);
+      const offerId = identifier(targetOffer);
+      if (!row) fail(404, 'not_found', 'Application not found.');
+      const offer = (
+        await c.query(
+          'SELECT id, state FROM app.standby_offers WHERE application_id=$1 AND id=$2 FOR UPDATE',
+          [id, offerId],
+        )
+      ).rows[0];
+      if (!offer) fail(404, 'not_found', 'Offer not found for this application.');
+      if (offer.state === 'cancelled') {
+        const previous = await c.query(
+          "SELECT 1 FROM app.standby_events WHERE offer_id=$1 AND action='withdraw_offer'",
+          [offerId],
+        );
+        if (previous.rowCount) return { status: 204, headers: {}, body: null };
+      }
+      if (row.offer_id !== offerId || row.state !== 'offered' || offer.state !== 'offered')
+        fail(409, 'offer_unavailable', 'This offer can no longer be withdrawn. Reload its status.');
+      await c.query("UPDATE app.standby_offers SET state='cancelled' WHERE id=$1", [offerId]);
+      await c.query(
+        "UPDATE app.standby_applications SET state='submitted',updated_at=clock_timestamp() WHERE id=$1",
+        [id],
+      );
+      await c.query(
+        "INSERT INTO app.standby_events(application_id,offer_id,actor_user_id,action) VALUES($1,$2,$3,'withdraw_offer')",
+        [id, offerId, actor.userId],
+      );
+      return { status: 204, headers: {}, body: null };
+    });
+  }
   async offer(actor: Actor, id: string, input: Body, key: string): Promise<Outcome> {
     const keyHash = createHash('sha256').update(key).digest('hex');
     const inputHash = createHash('sha256').update(canonical(input)).digest('hex');
@@ -334,11 +374,17 @@ export class StandbyService {
       const row = await this.row(c, id, undefined, true);
       if (!row) fail(404, 'not_found', 'Resource not found.');
       const expiry = new Date(String(input.expiresAt));
-      if (row.offer_id && row.offer_key_hash === keyHash) {
-        if (row.input_hash !== inputHash)
+      const previous = (
+        await c.query(
+          'SELECT input_hash,offer_receipt FROM app.standby_offers WHERE application_id=$1 AND offer_key_hash=$2',
+          [id, keyHash],
+        )
+      ).rows[0];
+      if (previous) {
+        if (previous.input_hash !== inputHash)
           fail(409, 'idempotency_conflict', 'This key was used for a different offer.');
-        if (!row.offer_receipt) fail(409, 'offer_unavailable', 'This offer is unavailable.');
-        return { status: 201, headers: {}, body: { data: row.offer_receipt } };
+        if (!previous.offer_receipt) fail(409, 'offer_unavailable', 'This offer is unavailable.');
+        return { status: 201, headers: {}, body: { data: previous.offer_receipt } };
       }
       if (row.state !== 'submitted')
         fail(409, 'standby_not_pending', 'This application is not pending.');
@@ -395,12 +441,30 @@ export class StandbyService {
       return { status: 201, headers: {}, body: { data: receipt } };
     });
   }
-  async accept(actor: Actor, id: string, key: string): Promise<Outcome> {
+  async accept(actor: Actor, id: string, key: string, offerTag?: string): Promise<Outcome> {
     const keyHash = createHash('sha256').update(key).digest('hex');
     const accepted = await this.tx(async (c) => {
       await this.eligible(c, actor);
       const row = await this.row(c, id, actor.userId, true);
       if (!row) fail(404, 'not_found', 'Resource not found.');
+      if (offerTag !== undefined && offerTag !== '"' + row.offer_id + '"')
+        fail(
+          412,
+          'offer_changed',
+          'The offer changed. Open the current offer to review its terms.',
+        );
+      if (offerTag === undefined && row.offer_id) {
+        const older = await c.query(
+          'SELECT 1 FROM app.standby_offers WHERE application_id=$1 AND id<>$2 LIMIT 1',
+          [id, row.offer_id],
+        );
+        if (older.rowCount)
+          fail(
+            428,
+            'offer_confirmation_required',
+            'Review the replacement offer in an updated app before accepting.',
+          );
+      }
       if (!row.terms && !row.purchase_id)
         fail(
           409,

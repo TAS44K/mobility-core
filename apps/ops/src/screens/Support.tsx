@@ -1,3 +1,5 @@
+import { SupportBoard } from './SupportBoard';
+import { readPages } from '../api/read-pages';
 import { Button, Tab, TabList } from '@fluentui/react-components';
 import { useState } from 'react';
 import type { components } from '../generated/api';
@@ -38,12 +40,17 @@ export function Support() {
   }>(
     async (signal) => {
       if (tab === 'incidents') {
-        const response = await session.client.GET('/v1/ops/incidents', {
-          params: { query: { limit: 200 }, header: opsHeaders },
-          signal,
-        });
-        if (response.error) throw new Error(response.error.error.message);
-        return { incidents: response.data.data, driver: [], commute: [], slots: [] };
+        const incidents: Incident[] = [];
+        for await (const page of readPages<Incident>(async (cursor) => {
+          const response = await session.client.GET('/v1/ops/incidents', {
+            params: { query: { limit: 200, cursor }, header: opsHeaders },
+            signal,
+          });
+          if (response.error) throw Error(response.error.error.message);
+          return response.data;
+        }))
+          incidents.push(...page);
+        return { incidents, driver: [], commute: [], slots: [] };
       }
       if (tab === 'driver') {
         const response = await session.client.GET('/v1/ops/driver-requests', {
@@ -113,104 +120,111 @@ export function Support() {
           (slot) => slot.state === 'available' && slot.routeId === selected.row.requested.routeId,
         )
       : [];
-  return (
-    <Page
-      title="Support & requests"
-      description="Review incidents, driver requests, commute changes and account deletion progress."
+  const navigation = (
+    <TabList
+      selectedValue={tab}
+      onTabSelect={(_, data) => setTab(data.value as typeof tab)}
+      className="rk-queue-tabs"
     >
-      <TabList
-        selectedValue={tab}
-        onTabSelect={(_, data) => setTab(data.value as typeof tab)}
-        style={{ marginBottom: 18 }}
-      >
-        <Tab value="incidents">Incidents</Tab>
-        <Tab value="driver">Driver requests</Tab>
-        <Tab value="commute">Commute changes</Tab>
-        <Tab value="deletions">Account deletions</Tab>
-      </TabList>
-      {tab !== 'deletions' && query.error && (
-        <ErrorState message={query.error} retry={query.retry} />
-      )}
-      {tab === 'deletions' && deletions.error && (
-        <ErrorState message={deletions.error} retry={deletions.retry} />
-      )}
-      <Panel
-        title={
-          tab === 'incidents'
-            ? 'Incident queue'
-            : tab === 'driver'
-              ? 'Driver request queue'
-              : tab === 'commute'
-                ? 'Commute request queue'
-                : 'Local deletion status'
-        }
-      >
-        {tab === 'deletions' ? (
-          <>
-            <p className="muted" style={{ padding: '0 20px' }}>
-              This shows local account closure and tracked avatar or sign-in grant cleanup only. It
-              does not certify deletion from payment, messaging or analytics providers or backups.
-            </p>
-            {deletions.error && !deletions.data ? (
-              <Empty>Deletion evidence is unavailable. Retry to load this queue.</Empty>
-            ) : deletions.loading && !deletions.data ? (
+      <Tab value="incidents">Incidents</Tab>
+      <Tab value="driver">Driver requests</Tab>
+      <Tab value="commute">Commute changes</Tab>
+      <Tab value="deletions">Account deletions</Tab>
+    </TabList>
+  );
+  return (
+    <>
+      {tab === 'incidents' ? (
+        <SupportBoard
+          query={query}
+          navigation={navigation}
+          review={(row) => {
+            setSelected({ kind: 'incident', row });
+            setDecision('resolved');
+          }}
+        />
+      ) : (
+        <Page
+          title="Support & requests"
+          description="Review incidents, driver requests, commute changes and account deletion progress."
+        >
+          {navigation}
+          {tab !== 'deletions' && query.error && (
+            <ErrorState message={query.error} retry={query.retry} />
+          )}
+          {tab === 'deletions' && deletions.error && (
+            <ErrorState message={deletions.error} retry={deletions.retry} />
+          )}
+          <Panel
+            title={
+              tab === 'driver'
+                ? 'Driver request queue'
+                : tab === 'commute'
+                  ? 'Commute request queue'
+                  : 'Local deletion status'
+            }
+          >
+            {tab === 'deletions' ? (
+              <>
+                <p className="muted" style={{ padding: '0 20px' }}>
+                  This shows local account closure and tracked avatar or sign-in grant cleanup only.
+                  It does not certify deletion from payment, messaging or analytics providers or
+                  backups.
+                </p>
+                {deletions.error && !deletions.data ? (
+                  <Empty>Deletion evidence is unavailable. Retry to load this queue.</Empty>
+                ) : deletions.loading && !deletions.data ? (
+                  <LoadingRows />
+                ) : (
+                  <AccountErasureRows rows={deletions.data?.items ?? []} />
+                )}
+                {(deletionHistory.length > 0 || deletions.data?.nextCursor) && (
+                  <div className="toolbar" style={{ padding: 20 }}>
+                    <Button
+                      disabled={!deletionHistory.length || deletions.loading}
+                      onClick={() => {
+                        setDeletionCursor(deletionHistory.at(-1));
+                        setDeletionHistory(deletionHistory.slice(0, -1));
+                      }}
+                    >
+                      Previous
+                    </Button>
+                    <Button
+                      disabled={!deletions.data?.nextCursor || deletions.loading}
+                      onClick={() => {
+                        setDeletionHistory([...deletionHistory, deletionCursor]);
+                        setDeletionCursor(deletions.data!.nextCursor!);
+                      }}
+                    >
+                      Next
+                    </Button>
+                  </div>
+                )}
+              </>
+            ) : query.error && !query.data ? (
+              <Empty>This queue is unavailable. Retry to load its records.</Empty>
+            ) : query.loading && !query.data ? (
               <LoadingRows />
+            ) : tab === 'driver' ? (
+              <RequestRows
+                rows={query.data?.driver ?? []}
+                onSelect={(row) => {
+                  setSelected({ kind: 'driver', row });
+                  setDecision('approved');
+                }}
+              />
             ) : (
-              <AccountErasureRows rows={deletions.data?.items ?? []} />
+              <CommuteRows
+                rows={query.data?.commute ?? []}
+                onSelect={(row) => {
+                  setSelected({ kind: 'commute', row });
+                  setDecision('waitlist');
+                }}
+              />
             )}
-            {(deletionHistory.length > 0 || deletions.data?.nextCursor) && (
-              <div className="toolbar" style={{ padding: 20 }}>
-                <Button
-                  disabled={!deletionHistory.length || deletions.loading}
-                  onClick={() => {
-                    setDeletionCursor(deletionHistory.at(-1));
-                    setDeletionHistory(deletionHistory.slice(0, -1));
-                  }}
-                >
-                  Previous
-                </Button>
-                <Button
-                  disabled={!deletions.data?.nextCursor || deletions.loading}
-                  onClick={() => {
-                    setDeletionHistory([...deletionHistory, deletionCursor]);
-                    setDeletionCursor(deletions.data!.nextCursor!);
-                  }}
-                >
-                  Next
-                </Button>
-              </div>
-            )}
-          </>
-        ) : query.error && !query.data ? (
-          <Empty>This queue is unavailable. Retry to load its records.</Empty>
-        ) : query.loading && !query.data ? (
-          <LoadingRows />
-        ) : tab === 'incidents' ? (
-          <IncidentRows
-            rows={query.data?.incidents ?? []}
-            onSelect={(row) => {
-              setSelected({ kind: 'incident', row });
-              setDecision('resolved');
-            }}
-          />
-        ) : tab === 'driver' ? (
-          <RequestRows
-            rows={query.data?.driver ?? []}
-            onSelect={(row) => {
-              setSelected({ kind: 'driver', row });
-              setDecision('approved');
-            }}
-          />
-        ) : (
-          <CommuteRows
-            rows={query.data?.commute ?? []}
-            onSelect={(row) => {
-              setSelected({ kind: 'commute', row });
-              setDecision('waitlist');
-            }}
-          />
-        )}
-      </Panel>
+          </Panel>
+        </Page>
+      )}
       <ActionDialog
         open={Boolean(selected)}
         title="Record a decision"
@@ -338,7 +352,7 @@ export function Support() {
           </div>
         )}
       </ActionDialog>
-    </Page>
+    </>
   );
 }
 function AccountErasureRows({ rows }: { rows: AccountErasure[] }) {

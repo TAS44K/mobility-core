@@ -1,3 +1,4 @@
+import { ReportMailReceipts } from '../notifications/report-mail-receipts.js';
 import pg from 'pg';
 import { createHmac, hkdfSync } from 'node:crypto';
 import type { Pool } from 'pg';
@@ -143,6 +144,7 @@ export async function composeBackend(config: RuntimeConfig): Promise<Backend> {
           encryptionKey: config.keys.device,
           sender: new ResendSender(config.email.apiKey),
           staging: config.email.staging,
+          reportReceipts: !!config.email.webhookSecret,
           assetOrigin: config.opsOrigin,
         })
       : undefined;
@@ -189,7 +191,8 @@ export async function composeBackend(config: RuntimeConfig): Promise<Backend> {
       cursorSecret: config.keys.cursorSecret,
       credentialReplayKey: config.keys.credentialReplay,
       apiDocumentation: config.apiDocumentation,
-      ...(email ? { driverEmail: email } : {}),
+      ...(email ? { driverEmail: email, reportMail: email } : {}),
+      ...(config.email?.webhookSecret ? { reportReceipts: new ReportMailReceipts(pool,config.email.webhookSecret,config.keys.device) } : {}),
       ...(sms ? { driverSms: sms } : {}),
       authProviders: config.providers,
       admit: (subject) => admission.spend(subject),

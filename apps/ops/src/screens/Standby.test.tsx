@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { FluentProvider } from '@fluentui/react-components';
 import { expect, it, vi } from 'vitest';
 import { trotxiLight } from '../theme';
@@ -58,12 +59,18 @@ function serve(priced: string[] = ['outbound', 'return']) {
     },
   }));
 }
-async function openOffer() {
+function renderStandby() {
   render(
     <FluentProvider theme={trotxiLight}>
-      <Standby />
+      <MemoryRouter>
+        <Standby />
+      </MemoryRouter>
     </FluentProvider>,
   );
+}
+
+async function openOffer() {
+  renderStandby();
   // Generous waits for loaded data: CI runs every Ops test file at once.
   fireEvent.click(await screen.findByRole('button', { name: 'Send offer' }, { timeout: 10_000 }));
   const dialog = within(screen.getByRole('dialog'));
@@ -171,3 +178,18 @@ it(
     expect(session.client.POST).not.toHaveBeenCalled();
   },
 );
+
+it('opens a listed request and shows only its recorded offer status', async () => {
+  serve();
+  renderStandby();
+  const directory = await screen.findByRole('region', { name: 'Rider directory' });
+  fireEvent.click(await within(directory).findByRole('button', { name: /Ama/ }));
+  const demand = screen.getByRole('region', { name: 'Waitlist & service demand' });
+  expect(within(demand).getByRole('button', { name: 'Prepare service offer' })).toBeEnabled();
+  fireEvent.click(within(demand).getByRole('button', { name: 'Offer status' }));
+  expect(within(demand).getByText('This request has no recorded offer.')).toBeVisible();
+  expect(within(directory).getByRole('link', { name: 'Rider directory' })).toHaveAttribute(
+    'href',
+    '/riders',
+  );
+});

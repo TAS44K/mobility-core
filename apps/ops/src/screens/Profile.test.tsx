@@ -33,7 +33,8 @@ describe('operator profile', () => {
     );
 
     expect(screen.getByRole('heading', { name: 'My profile' })).toBeInTheDocument();
-    expect(screen.getByText('Test Operator')).toBeInTheDocument();
+    expect(screen.getAllByText('Test Operator').length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Security' }));
     expect(screen.getByRole('heading', { name: 'My passkeys' })).toBeInTheDocument();
     expect(screen.getByText('0 passkeys registered')).toBeInTheDocument();
     const details = screen.getByText('Account details').closest('details');
@@ -53,6 +54,7 @@ describe('operator profile', () => {
       </FluentProvider>,
     );
 
+    fireEvent.click(screen.getByRole('button', { name: 'Sessions' }));
     expect(screen.getAllByRole('alert')[0]).toHaveTextContent('Sessions unavailable');
     expect(screen.queryByText('No active sessions.')).not.toBeInTheDocument();
   });

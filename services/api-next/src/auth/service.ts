@@ -1,6 +1,7 @@
 import { beginTransaction } from '../db/transaction.js';
 import { checkOpsPermission } from './ops-permissions.js';
 import { createHmac } from 'node:crypto';
+import { activeCompany, isOperatorAssetRead } from '../transport/fleet-access.js';
 import type { Pool, PoolClient } from 'pg';
 import { errors as joseErrors } from 'jose';
 import { ZodError } from 'zod';
@@ -316,6 +317,16 @@ export class AuthService {
       fail(403, 'pin_change_required', 'Set your own PIN before you continue.');
     if (user.role === 'admin' && !session.elevated && !options.allowUnelevated)
       fail(403, 'passkey_required', 'Use your passkey to continue.');
+    if (session.issued_for === 'fleet_operator') {
+      if (
+        user.role !== 'commuter' ||
+        !isOperatorAssetRead(options.operation) ||
+        !(await activeCompany(client, user.id))
+      )
+        fail(403, 'fleet_scope_required', 'This session can only monitor its assigned fleet.');
+    } else if (isOperatorAssetRead(options.operation)) {
+      fail(403, 'fleet_scope_required', 'Sign in with your approved company account.');
+    }
     checkOpsPermission(user, session.issued_for, options.operation);
     return { role: user.role, driverId: driver?.id ?? null };
   };
@@ -326,6 +337,7 @@ export class AuthService {
     sessionId: string,
     expiresAt: Date,
     now: Date,
+    fleetOnly = false,
   ) {
     const refreshToken = newRefresh();
     await client.query(
@@ -337,7 +349,7 @@ export class AuthService {
     );
     // Sign before COMMIT: signing/storage failures leave the old refresh usable.
     const accessToken = await this.tokens.sign(
-      { userId: user.id, sessionId },
+      { userId: user.id, sessionId, ...(fleetOnly ? { fleetOnly: true } : {}) },
       user.role,
       now,
       accessExpires,
@@ -347,19 +359,25 @@ export class AuthService {
       refreshToken,
       accessExpiresAt: new Date(Math.floor(accessExpires.getTime() / 1000) * 1000).toISOString(),
       refreshExpiresAt: expiresAt.toISOString(),
-      account: this.account(user),
+      account: {...this.account(user), ...(fleetOnly ? {fleetMonitoring:true} : {})},
     };
   }
-  private async newSession(client: PoolClient, user: User, ttlMs: number, rolling = true) {
+  private async newSession(
+    client: PoolClient,
+    user: User,
+    ttlMs: number,
+    rolling = true,
+    issuedFor: 'interactive' | 'fleet_operator' = 'interactive',
+  ) {
     const now = await this.now(client),
       expires = new Date(now.getTime() + ttlMs);
     const row = (
       await client.query(
-        `INSERT INTO app.auth_sessions(user_id,created_at,expires_at,refresh_ttl_seconds) VALUES ($1,$2,$3,$4) RETURNING id`,
-        [user.id, now, expires, rolling ? Math.ceil(ttlMs / 1000) : null],
+        `INSERT INTO app.auth_sessions(user_id,created_at,expires_at,refresh_ttl_seconds,issued_for) VALUES ($1,$2,$3,$4,$5) RETURNING id`,
+        [user.id, now, expires, rolling ? Math.ceil(ttlMs / 1000) : null, issuedFor],
       )
     ).rows[0];
-    return this.issue(client, user, row.id, expires, now);
+    return this.issue(client, user, row.id, expires, now, issuedFor === 'fleet_operator');
   }
 
   async social(
@@ -489,8 +507,29 @@ export class AuthService {
           [user.id, provider, identity.providerId, encrypted],
         );
       }
-      if (opsOnly && user.role !== 'admin')
-        fail(403, 'ops_access_required', 'This account has not been invited to Trotxi Operations.');
+      if (opsOnly && user.role !== 'admin') {
+        if (user.role !== 'commuter' || !existing || !(await activeCompany(client, user.id)))
+          fail(
+            403,
+            'ops_access_required',
+            'This account has not been invited to Trotxi Operations.',
+          );
+        return this.newSession(
+          client,
+          user,
+          this.options.refreshTtlDays * 86400000,
+          true,
+          'fleet_operator',
+        );
+      }
+      if (opsOnly && provider === 'google' && identity.email && user.role === 'admin') {
+        // The verifier requires a signed, verified email claim. Bind it only to the current address.
+        await client.query(
+          `UPDATE app.users SET report_email_verified_at=clock_timestamp()
+           WHERE id=$1 AND deleted_at IS NULL AND lower(email)=lower($2) AND report_email_verified_at IS NULL`,
+          [user.id, identity.email],
+        );
+      }
       await this.driverAllowed(client, user);
       return this.newSession(client, user, this.options.refreshTtlDays * 86400000);
     });
@@ -596,6 +635,11 @@ export class AuthService {
         return denied();
       }
       if (row.revoked_at) return denied();
+      if (
+        row.issued_for === 'fleet_operator' &&
+        (user.role !== 'commuter' || !(await activeCompany(client, user.id)))
+      )
+        return denied();
       await this.driverAllowed(client, user);
       await client.query('UPDATE app.refresh_credentials SET consumed_at=$2 WHERE token_hash=$1', [
         hashToken(token),
@@ -609,7 +653,7 @@ export class AuthService {
         row.id,
         expires,
       ]);
-      return this.issue(client, user, row.id, expires, now);
+      return this.issue(client, user, row.id, expires, now, row.issued_for === 'fleet_operator');
     });
     if (output instanceof TransportError) throw output;
     return output;

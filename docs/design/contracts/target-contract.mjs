@@ -101,6 +101,7 @@ named(
     role,
     createdAt: instant,
     isSuperadmin: z.boolean().optional(),
+    fleetMonitoring: z.boolean().optional(),
     phoneRegistrationPending: z.boolean().optional(),
   }),
 );
@@ -284,6 +285,7 @@ named(
   obj({ action: z.enum(['delete', 'make_superadmin', 'make_admin']), reason: note }),
 );
 named('OperatorCommandResult', obj({ id }));
+named('OpsAccessSummary', obj({ activeSuperadmins: count }));
 named(
   'OpsTeamEntry',
   obj({
@@ -470,6 +472,7 @@ named(
 named(
   'PatternVersionInput',
   obj({
+    workingDraftRevision: z.int().positive().optional(),
     stops: z
       .array(obj({ stopId: id, name: text(), location: point }))
       .min(2)
@@ -481,6 +484,34 @@ named(
       points: z.array(point).min(2).max(10000),
       stopDistancesMeters: z.array(z.number().nonnegative()).min(2).max(500),
     }),
+  }),
+);
+const routeDraftState = named(
+  'RouteDraftState',
+  obj({
+    stopIds: z.array(id).max(500),
+    stopNames: z.array(text().nullable()).max(500).optional(),
+    legs: z.array(obj({ waypoints: z.array(point).max(10000), reviewed: z.boolean() })).max(499),
+    activeLeg: count.max(498),
+    selectedStopId: id.nullable(),
+    waypointLatitude: z.string().max(32),
+    waypointLongitude: z.string().max(32),
+    camera: obj({
+      center: point,
+      zoom: z.number().min(0).max(24),
+      bearing: z.number().min(-180).max(180),
+      pitch: z.number().min(0).max(85),
+    }).nullable(),
+  }),
+);
+named('SaveRouteDraftInput', obj({ expectedRevision: count, draft: routeDraftState }));
+named(
+  'RouteDraftCheckpoint',
+  obj({
+    patternId: id,
+    revision: count,
+    savedAt: instant.nullable(),
+    draft: routeDraftState.nullable(),
   }),
 );
 named('PublishVersionInput', obj({ reason: note, effectiveFrom: instant }));
@@ -503,6 +534,12 @@ named(
     patternVersionId: id,
     serviceWindow: z.enum(['morning', 'evening']),
     localDeparture: time,
+    plannedDurationMinutes: z
+      .int()
+      .min(1)
+      .max(1440)
+      .optional()
+      .describe('Planned minutes from scheduled departure to the terminal stop.'),
     timeZone: z.literal('Africa/Accra'),
     weekdays: z.array(z.int().min(1).max(7)),
     effectiveFrom: date,
@@ -520,6 +557,12 @@ named(
     patternVersionId: id,
     serviceWindow: z.enum(['morning', 'evening']),
     localDeparture: time,
+    plannedDurationMinutes: z
+      .int()
+      .min(1)
+      .max(1440)
+      .optional()
+      .describe('Planned minutes from scheduled departure to the terminal stop.'),
     timeZone: z.literal('Africa/Accra'),
     weekdays: z.array(z.int().min(1).max(7)).min(1).max(7),
     effectiveFrom: date,
@@ -731,6 +774,7 @@ named(
     createdAt: instant,
   }),
 );
+named('StandbyWithdrawalInput', obj({ offerId: id }));
 named(
   'StandbyOfferInput',
   obj({
@@ -1031,6 +1075,10 @@ named(
     scheduleId: id,
     assignedDriverId: id.nullable(),
     vehicleId: id.nullable(),
+    scheduleConflict: obj({
+      driver: z.boolean().nullable(),
+      vehicle: z.boolean().nullable(),
+    }).optional(),
   }),
 );
 named(
@@ -1046,7 +1094,15 @@ named(
 );
 named('TripEdit', obj({ scheduledAt: instant }));
 named('ReservationAllocationInput', obj({ tripId: id }));
-named('TripAssignment', obj({ driverId: id.nullable(), vehicleId: id.nullable() }));
+named(
+  'TripAssignment',
+  obj({
+    driverId: id.nullable(),
+    vehicleId: id.nullable(),
+    routePartner: obj({ routeId: id, companyId: id, routeVersion: z.int().positive() }).optional(),
+    confirmRelief: z.literal(true).optional(),
+  }),
+);
 named('ReasonInput', obj({ reason: note }));
 named('RiderErasureInput', obj({ reason: text(2000), confirmAccountId: id }));
 named('ArrivalInput', obj({ stopOccurrenceId: id, correction: z.boolean().default(false) }));
@@ -1257,6 +1313,217 @@ named(
     createdAt: instant,
   }),
 );
+const supportPriority = z.enum(['normal', 'high', 'urgent']);
+const supportCategory = z.enum(['account_booking', 'journey', 'payment', 'access', 'other']);
+named(
+  'SupportCaseInput',
+  obj({
+    personId: id,
+    routeId: id.nullable().optional(),
+    relatedCaseId: id.nullable().optional(),
+    subject: text(160),
+    category: supportCategory,
+    priority: supportPriority,
+    description: text(2000),
+  }),
+);
+named(
+  'SupportCaseEscalationInput',
+  obj({ supervisorId: id, priority: supportPriority, reason: text(2000) }),
+);
+const handoffReason = text(2000).regex(/\S/);
+named('SupportHandoffRequest', obj({ recipientId: id, reason: handoffReason }));
+named(
+  'SupportHandoffDecision',
+  z.discriminatedUnion('decision', [
+    obj({ handoffId: id, decision: z.literal('accept') }),
+    obj({ handoffId: id, decision: z.literal('decline'), reason: handoffReason }),
+  ]),
+);
+const callParticipant = z.enum(['rider', 'driver']);
+const callOutcome = z.enum(['ended', 'no_answer', 'failed', 'cancelled']);
+const callToken = z.string().regex(/^[a-f0-9]{64}$/);
+const callSeconds = z.int().min(0).max(2147483647);
+named(
+  'SupportCallContact',
+  obj({
+    kind: z.enum(['rider', 'driver', 'liaison']),
+    personId: id.nullable(),
+    name: text().nullable(),
+    phone: text(64).nullable(),
+    source: z.enum(['verified_rider_phone', 'driver_directory']).nullable(),
+    unavailableReason: z.enum(['not_linked', 'phone_unavailable']).nullable(),
+    contactToken: callToken.nullable(),
+  }),
+);
+named('SupportCallContacts', obj({ contacts: z.array(schemas.SupportCallContact).length(3) }));
+const callInputFields = {
+  participantKind: callParticipant,
+  personId: id,
+  contactToken: callToken,
+  occurredAt: instant.nullable(),
+};
+named(
+  'SupportCallInput',
+  z.discriminatedUnion('outcome', [
+    obj({
+      ...callInputFields,
+      outcome: z.literal('ended'),
+      durationSeconds: callSeconds.nullable(),
+    }),
+    obj({
+      ...callInputFields,
+      outcome: z.enum(['no_answer', 'failed', 'cancelled']),
+      durationSeconds: z.null().optional(),
+    }),
+  ]),
+);
+named(
+  'SupportCall',
+  obj({
+    id,
+    participantKind: callParticipant,
+    personId: id,
+    personName: text().nullable(),
+    recordedById: id,
+    recordedByName: text().nullable(),
+    recordedAt: instant,
+    occurredAt: instant.nullable(),
+    durationSeconds: callSeconds.nullable(),
+    outcome: callOutcome,
+    source: z.literal('staff_report'),
+  }),
+);
+const nextReply = z.enum(['participant', 'staff', 'none']);
+named('SupportReplyInput', obj({ nextReply }));
+named('SupportReviewInput', obj({ escalationId: id }));
+const reopenReason = text(2000).regex(/\S/);
+const reopenProposal = { reason: reopenReason, details: reopenReason.optional() };
+named('SupportReopenInput', obj(reopenProposal));
+named(
+  'SupportReopenReviewInput',
+  obj({ ...reopenProposal, reviewReason: reopenReason, supervisorId: id }),
+);
+named(
+  'SupportReopenDecision',
+  z.discriminatedUnion('decision', [
+    obj({ reviewId: id, decision: z.literal('approve') }),
+    obj({ reviewId: id, decision: z.literal('decline'), reason: reopenReason }),
+  ]),
+);
+named(
+  'SupportReopenReview',
+  obj({
+    id,
+    status: z.enum(['pending', 'approved', 'declined']),
+    requesterId: id,
+    requesterName: text().nullable(),
+    supervisorId: id,
+    supervisorName: text().nullable(),
+    recipientActive: z.boolean(),
+    reason: reopenReason,
+    details: reopenReason.nullable(),
+    reviewReason: reopenReason,
+    requestedAt: instant,
+    decidedAt: instant.nullable(),
+    decisionReason: reopenReason.nullable(),
+  }),
+);
+named('SupportClosureInput', obj({ reason: text(2000) }));
+named('SupportActionReceipt', obj({ id, editToken: text(128) }));
+named('SupportSupervisor', obj({ id, name: text(200).nullable() }));
+named(
+  'SupportCase',
+  obj({
+    id,
+    reference: text(40),
+    subject: text(160),
+    description: text(2000),
+    category: supportCategory,
+    priority: supportPriority,
+    personId: id,
+    personName: text(200).nullable(),
+    personRole: z.enum(['commuter', 'driver']),
+    routeId: id.nullable(),
+    routeName: text().nullable(),
+    ownerId: id.nullable(),
+    ownerName: text().nullable(),
+    ownerActive: z.boolean(),
+    handoff: obj({
+      id,
+      requesterId: id,
+      requesterName: text().nullable(),
+      recipientId: id,
+      recipientName: text().nullable(),
+      recipientActive: z.boolean(),
+      reason: text(2000),
+      requestedAt: instant,
+      status: z.enum(['pending', 'accepted', 'declined']),
+      decidedAt: instant.nullable(),
+      decisionReason: text(2000).nullable(),
+    }).nullable(),
+    createdAt: instant,
+    closedAt: instant.nullable(),
+    closureNote: text(2000).nullable(),
+    reopenedAt: instant.nullable(),
+    nextReply: nextReply.nullable().optional(),
+    reopenRequiresReview: z.boolean().nullable(),
+    reopenReview: schemas.SupportReopenReview.nullable(),
+    editToken: text(128),
+    escalation: obj({
+      id,
+      priority: supportPriority,
+      supervisorId: id,
+      supervisorName: text().nullable(),
+      recipientActive: z.boolean(),
+    }).nullable(),
+  }),
+);
+named(
+  'SupportCaseEvent',
+  obj({
+    id,
+    action: z.enum([
+      'created',
+      'claimed',
+      'escalated',
+      'reviewed',
+      'closed',
+      'handoff_requested',
+      'handoff_accepted',
+      'handoff_declined',
+      'call_recorded',
+      'reply_participant',
+      'reply_staff',
+      'reply_none',
+      'reopened',
+      'reopen_review_requested',
+      'reopen_review_declined',
+    ]),
+    reopenReviewId: id.nullable().optional(),
+    reopenReviewReason: reopenReason.nullable().optional(),
+    reopenDetails: reopenReason.nullable().optional(),
+    previousClosure: obj({
+      closedAt: instant,
+      closureNote: text(2000).nullable(),
+      ownerId: id.nullable(),
+      ownerName: text().nullable(),
+    })
+      .nullable()
+      .optional(),
+    handoffId: id.nullable(),
+    recipientId: id.nullable(),
+    recipientName: text().nullable(),
+    actorId: id,
+    actorName: text().nullable(),
+    occurredAt: instant,
+    supervisorId: id.nullable(),
+    supervisorName: text().nullable(),
+    priority: supportPriority.nullable(),
+    reason: text(2000).nullable(),
+    superseded: z.boolean(),
+  }),
+);
 named('IncidentDecision', obj({ status: z.enum(['acknowledged', 'resolved']), resolution: note }));
 named(
   'WorkRequestInput',
@@ -1284,6 +1551,7 @@ named('WorkDecision', obj({ status: z.enum(['approved', 'declined']), decisionNo
 // Where operations emails sign-in instructions. Not a verified identity and
 // never used to sign in or recover an account.
 const driverEmail = z.email().max(320);
+const availabilityWindow = obj({ from: instant, until: instant });
 named(
   'DriverInput',
   obj({
@@ -1291,6 +1559,8 @@ named(
     phone: text().optional(),
     email: driverEmail.optional(),
     licenseNumber: text().optional(),
+    fleetOperatorId: z.uuid().optional(),
+    availability: availabilityWindow.optional(),
     userId: id.optional(),
   }),
 );
@@ -1302,6 +1572,9 @@ named(
     phone: text().nullable(),
     email: driverEmail.nullable(),
     licenseNumber: text().nullable(),
+    fleetOperator: obj({ id, name: text() }).nullable().optional(),
+    availability: availabilityWindow.nullable().optional(),
+    availableNow: z.boolean().nullable().optional(),
     userId: id.nullable(),
     archived: z.boolean(),
     credential: obj({
@@ -1338,6 +1611,8 @@ named(
     phone: text().nullable().optional(),
     email: driverEmail.nullable().optional(),
     licenseNumber: text().nullable().optional(),
+    fleetOperatorId: z.uuid().nullable().optional(),
+    availability: availabilityWindow.nullable().optional(),
     userId: id.nullable().optional(),
     archived: z.boolean().optional(),
   }),
@@ -1601,6 +1876,34 @@ named(
   }),
 );
 
+const comparisonKind = z.enum(['charge', 'refund']);
+const comparisonDecision = z.enum(['matched', 'flagged']);
+named(
+  'PaymentComparison',
+  obj({
+    id,
+    kind: comparisonKind,
+    purchaseId: id,
+    riderId: id,
+    riderName: text().nullable(),
+    recordedAmount: money.nullable(),
+    providerAmount: money.nullable(),
+    differenceMinor: z.int().nullable(),
+    paymentReference: text(),
+    providerReference: text().nullable(),
+    paymentStatus: text(),
+    environment: z.enum(['test', 'live']),
+    status: z.enum(['open', 'matched', 'flagged']),
+    reason: text(500).nullable(),
+    createdAt: instant,
+    editToken: text(128),
+  }),
+);
+named(
+  'ComparisonDecision',
+  obj({ kind: comparisonKind, decision: comparisonDecision, reason: text(500) }),
+);
+named('ComparisonReceipt', schemas.ComparisonDecision.extend({ id }));
 // One row of the ops purchase list: what the table shows and nothing it does
 // not. Attempt history, offer terms and checkout links are per purchase, so
 // they stay on getOpsPurchase instead of riding along with up to 200 rows.
@@ -1609,6 +1912,7 @@ named(
   schemas.Purchase.omit({ offerTerms: true, checkout: true, billingPeriodId: true }).extend({
     riderId: id,
     riderName: text().nullable(),
+    ledgerStatus: z.enum(['settled', 'pending', 'refunded']).nullable().optional(),
   }),
 );
 
@@ -1642,6 +1946,8 @@ named(
     // is different from a period with none left.
     ridesLeft: count.nullable(),
     availableCredit: money,
+    membershipId: id.optional(),
+    membershipEndedAt: instant.optional(),
     joinedAt: instant,
     // Role changes require If-Match; the list is the screen's only source of
     // the per-user token, so do not make the client reconstruct it.
@@ -1655,7 +1961,9 @@ named(
     membership: obj({
       id,
       lifecycle: z.enum(['open', 'ended']),
+      endedAt: instant.nullable().optional(),
       periodId: id.nullable(),
+      periodPurchaseId: id.nullable().optional(),
       startsAt: instant.nullable(),
       endsAt: instant.nullable(),
     }).nullable(),
@@ -1673,6 +1981,26 @@ named(
     purchases: z.array(obj({ id, plan, state: text(50), cashDue: money, createdAt: instant })),
   }),
 );
+const conversationPerson = obj({ id, displayName: text() });
+named(
+  'OpsConversation',
+  obj({
+    id,
+    subject: text().nullable(),
+    members: z.array(conversationPerson),
+    lastText: text(4000),
+    updatedAt: instant,
+    unread: z.number().int().nonnegative(),
+  }),
+);
+named('OpsMessage', obj({ id, author: conversationPerson, text: text(4000), createdAt: instant }));
+named(
+  'StartOpsConversation',
+  obj({ recipients: z.array(id).min(1).max(20), subject: text(120).optional(), text: text(4000) }),
+);
+named('SendOpsMessage', obj({ text: text(4000) }));
+named('ReadOpsMessages', obj({ throughMessageId: id }));
+named('OpsConversationReceipt', obj({ conversationId: id, messageId: id }));
 named(
   'OpsOperator',
   obj({
@@ -1725,8 +2053,11 @@ named(
       'trip',
       'schedule',
       'fleet',
+      'support',
       'driver',
       'membership',
+      'standby',
+      'communications',
       'boarding',
       'pricing',
       'configuration',
@@ -1753,6 +2084,7 @@ named(
         name: z.enum([
           'push',
           'messages',
+          'report-schedules',
           'payments',
           'privacy',
           'timetable',
@@ -1781,6 +2113,339 @@ named(
   }),
 );
 named(
+  'OpsReliefReview',
+  obj({
+    tripId: id,
+    vehicleId: id.nullable(),
+    checkedAt: instant,
+    currentVehicleOwner: text().nullable().optional(),
+    proposedVehicleOwner: text().nullable().optional(),
+    total: count,
+    candidates: z.array(
+      obj({
+        driverId: id,
+        name: text(),
+        passed: count,
+        total: count,
+        percent: z.int().min(0).max(100),
+        status: z.enum(['matched', 'needs_confirmation', 'unavailable']),
+        checks: z.array(
+          obj({
+            key: z.enum([
+              'driverCredentials',
+              'confirmedWindow',
+              'leaveClear',
+              'driverSchedule',
+              'vehicleSeats',
+              'vehicleSchedule',
+            ]),
+            state: z.enum(['met', 'failed', 'unknown']),
+          }),
+        ),
+      }),
+    ),
+  }),
+);
+const fleetContact = named(
+  'OpsFleetContact',
+  obj({
+    id,
+    name: text(),
+    fleetDesk: text().nullable(),
+    phone: text(64).nullable(),
+    email: text(254).nullable(),
+  }),
+);
+named('FleetMember', obj({ accountId: id, displayName: text().nullable(), grantedAt: instant }));
+named('FleetMemberDecision', obj({ accountId: id, decision: z.enum(['grant', 'revoke']) }));
+named('FleetMemberStatus', obj({ accountId: id, companyId: id, granted: z.boolean() }));
+named(
+  'OperatorFleetSummary',
+  obj({ id, name: text(), ownedVehicles: count, operatedRoutes: count, activeTrips: count }),
+);
+named(
+  'OperatorFleetAsset',
+  obj({
+    id,
+    name: text(),
+    label: text().nullable(),
+    seats: count.nullable(),
+    publishedDirections: z
+      .array(
+        obj({
+          direction,
+          stops: z.array(obj({ name: text(), location: point })),
+        }),
+      )
+      .optional(),
+    running: z.boolean(),
+    nextDeparture: instant.nullable(),
+  }),
+);
+named(
+  'OpsPartnerWindow',
+  obj({
+    routeId: id,
+    routeVersion: z.int().positive(),
+    companyId: id.nullable(),
+    companyName: text().nullable(),
+    trip: obj({
+      id,
+      driverId: id.nullable(),
+      vehicleId: id.nullable(),
+      plate: text().nullable(),
+      startsAt: instant,
+      endsAt: instant.nullable(),
+      editToken: text(128),
+    }).nullable(),
+  }),
+);
+named(
+  'OpsPartnerVehicle',
+  obj({
+    id,
+    plate: text(),
+    label: text().nullable(),
+    capacity: count,
+    companyId: id,
+    companyName: text(),
+    readiness: z.enum(['ready', 'capacity', 'conflict', 'unknown', 'closed']),
+  }),
+);
+named('OpsRoutePartner', obj({ routeId: id, operator: fleetContact.nullable() }));
+named(
+  'OpsFleetCompany',
+  obj({
+    operator: fleetContact,
+    region: text().nullable(),
+    recordedVehicles: count,
+    operatingPool: text().nullable(),
+    depot: text().nullable(),
+    recordResponsibility: text(500).nullable(),
+    editToken: text(128),
+  }),
+);
+
+named(
+  'FleetCompanyEdit',
+  obj({
+    name: text().optional(),
+    region: text().nullable().optional(),
+    operatingPool: text().nullable().optional(),
+    depot: text().nullable().optional(),
+    recordResponsibility: text(500).nullable().optional(),
+    fleetDesk: text().nullable().optional(),
+    phone: text(64).nullable().optional(),
+    email: z.email().max(254).nullable().optional(),
+  }),
+);
+named(
+  'FleetCompanyListing',
+  obj({ id, name: text(), region: text().nullable(), recordedVehicles: count }),
+);
+named('CompanyOwnedVehicle', obj({ id, plate: text(), label: text().nullable(), capacity: count }));
+
+named(
+  'OpsRouteServiceDay',
+  obj({
+    date,
+    toleranceMinutes: count,
+    routes: z.array(
+      obj({
+        routeId: id,
+        stopIds: z.array(id),
+        completed: count,
+        measuredArrivals: count,
+        onTimeArrivals: count,
+      }),
+    ),
+  }),
+);
+const accessPerson = obj({ id: z.uuid(), name: z.string().nullable() });
+const accessScope = z.enum(['export_payment_summaries', 'edit_route_drafts', 'publish_routes']);
+const accessRequestKind = z.enum(['request', 'renewal']);
+const accessReasons = z.enum([
+  'job_responsibility',
+  'temporary_cover',
+  'scheduled_renewal',
+  'unnecessary_access',
+  'insufficient_justification',
+  'duplicate_request',
+]);
+named(
+  'OpsAccessOptions',
+  obj({
+    scope: accessScope,
+    routePermissions: z.array(
+      obj({
+        scope: z.enum(['edit_route_drafts', 'publish_routes']),
+        currentAccess: z.enum(['none', 'granted']),
+        grantId: z.uuid().nullable(),
+        expiresAt: instant.nullable(),
+      }),
+    ),
+    visiblePendingCount: count,
+    reviewers: z.array(accessPerson),
+    currentAccess: z.enum(['none', 'granted', 'superadmin']),
+    grantId: z.uuid().nullable(),
+    expiresAt: instant.nullable(),
+  }),
+);
+named(
+  'OpsAccessReviewInput',
+  obj({
+    kind: accessRequestKind,
+    scope: accessScope,
+    reviewerId: z.uuid(),
+    reason: text(2000),
+    expiresAt: instant.nullable(),
+    priorGrantId: z.uuid().nullable(),
+  }),
+);
+named(
+  'OpsAccessDecisionInput',
+  obj({
+    decision: z.enum(['approve', 'decline']),
+    reason: accessReasons,
+    note: text(2000).optional(),
+  }),
+);
+named(
+  'OpsAccessReview',
+  obj({
+    id: z.uuid(),
+    kind: accessRequestKind,
+    scope: accessScope,
+    requester: accessPerson,
+    reviewer: accessPerson,
+    effectiveAccess: z.enum(['superadmin', 'granted', 'none']),
+    effectiveExpiresAt: instant.nullable(),
+    requestReason: text(2000),
+    createdAt: instant,
+    requestedExpiresAt: instant.nullable(),
+    priorGrantId: z.uuid().nullable(),
+    priorExpiresAt: instant.nullable(),
+    state: z.enum(['pending', 'approved', 'declined']),
+    canDecide: z.boolean(),
+    decision: obj({
+      by: accessPerson,
+      at: instant,
+      reason: accessReasons,
+      note: text(2000).nullable(),
+      grantId: z.uuid().nullable(),
+    }).nullable(),
+  }),
+);
+named('OpsPaymentSummaryExport', obj({ fromDate: date, toDate: date, csv: text(4096) }));
+const scheduledReportFields = {
+  name: text(100),
+  report: z.literal('network_performance'),
+  format: z.literal('csv'),
+  frequency: z.enum(['daily', 'weekly', 'monthly']),
+  localTime: time,
+  timezone: z.literal('Africa/Accra'),
+};
+const reportRecipient = named(
+  'OpsReportRecipient',
+  obj({ id: z.uuid(), name: z.string().nullable() }),
+);
+named(
+  'OpsReportScheduleInput',
+  obj({ ...scheduledReportFields, recipientIds: z.array(z.uuid()).min(1).max(100) }),
+);
+named(
+  'OpsReportSchedule',
+  obj({
+    id: z.uuid(),
+    ...scheduledReportFields,
+    createdAt: instant,
+    nextRunAt: instant,
+    recipients: z.array(reportRecipient),
+  }),
+);
+named(
+  'OpsReportRunFile',
+  obj({
+    runId: z.uuid(),
+    fromDate: date,
+    toDate: date,
+    csv: text(2048),
+    sha256: z.string().regex(/^[a-f0-9]{64}$/),
+  }),
+);
+const reportRun = named(
+  'OpsReportRun',
+  obj({
+    id: z.uuid(),
+    dueAt: instant,
+    status: z.enum(['queued', 'no_eligible_recipients', 'owner_ineligible']),
+    recipientCount: count,
+    deliveredCount: count.nullable(),
+    mailServerConfirmedCount: count.nullable().optional(),
+    fileAvailable: z.boolean().optional(),
+    filePeriod: obj({ fromDate: date, toDate: date }).nullable().optional(),
+  }),
+);
+const historyRun = named(
+  'OpsReportHistoryRun',
+  reportRun.extend({
+    scheduleId: z.uuid(),
+    scheduleName: text(100),
+    deliverySummary: obj({
+      recordedRecipientCount: count,
+      unavailableRecipientCount: count,
+      queuedCount: count,
+      retryingCount: count,
+      acceptedCount: count,
+      failedCount: count,
+      cancelledCount: count,
+      unknownCount: count,
+    }),
+    generatedAt: instant.nullable(),
+  }),
+);
+const reportAttemptStatus = z.enum([
+  'queued',
+  'retrying',
+  'accepted',
+  'failed',
+  'cancelled',
+  'unknown',
+]);
+const reportRetryInput = named(
+  'OpsReportRetryInput',
+  obj({ recipientId: z.uuid(), previousAttemptId: z.uuid() }),
+);
+named('OpsReportRetryBatchInput', obj({ recipients: z.array(reportRetryInput).min(1).max(100) }));
+named(
+  'OpsReportRunDetail',
+  historyRun.extend({
+    recipients: z.array(
+      obj({
+        id: z.uuid(),
+        name: z.string().nullable(),
+        currentEligibility: z.enum(['eligible', 'ineligible', 'unavailable']),
+        deliveryStatus: z.union([z.literal('unavailable'), reportAttemptStatus]),
+        mailServerAcceptedAt: instant.nullable().optional(),
+        attempts: z.array(
+          obj({
+            id: z.uuid(),
+            status: reportAttemptStatus,
+            queuedAt: instant,
+            firstAttemptAt: instant.nullable(),
+            transportAttempts: count,
+            reason: z.string().nullable(),
+            providerAcceptanceId: z.string().nullable(),
+            mailServerAcceptedAt: instant.nullable().optional(),
+          }),
+        ),
+        retryAvailable: z.boolean(),
+      }),
+    ),
+  }),
+);
+
+named(
   'OpsReportSummary',
   obj({
     generatedAt: instant,
@@ -1788,6 +2453,12 @@ named(
     toDate: date,
     riders: obj({ total: count, active: count, paused: count, restricted: count }),
     trips: obj({
+      occupiedSeats: count.optional(),
+      availableSeats: count.optional(),
+      measuredDepartures: count.optional(),
+      measuredArrivals: count.optional(),
+      onTimeArrivals: count.optional(),
+      arrivalToleranceMinutes: count.optional(),
       total: count,
       completed: count,
       cancelled: count,
@@ -1802,6 +2473,8 @@ named(
   'OpsRiderSummary',
   obj({
     generatedAt: instant,
+    enabledAccounts: count.optional(),
+    waitingRiders: count.optional(),
     active: count,
     paused: count,
     lapsed: count,
@@ -2157,6 +2830,16 @@ list('/v1/ops/standby', 'listOpsStandby', 'StandbyApplication');
 post('/v1/ops/standby/{id}/offers', 'offerStandby', 'StandbyOfferInput', 'StandbyApplication', {
   status: 201,
 });
+post(
+  '/v1/ops/standby/{id}/offers/withdraw',
+  'withdrawStandbyOffer',
+  'StandbyWithdrawalInput',
+  null,
+  {
+    status: 204,
+    retry: 'idempotent_state',
+  },
+);
 edit('patch', '/v1/me', 'updateAccount', 'ProfileUpdate', 'Account', {
   access: 'self',
   etag: false,
@@ -2383,6 +3066,7 @@ for (const [path, type, input] of [
   post(`/v1/ops/${path}`, `create${type}`, input, type, { status: 201 });
   edit('patch', `/v1/ops/${path}/{id}`, `update${type}`, `${type}Edit`, type);
 }
+get('/v1/ops/trips/{id}/relief-candidates', 'getOpsReliefCandidates', 'OpsReliefReview');
 list('/v1/ops/trips', 'listOpsTrips', 'OpsTrip');
 get('/v1/ops/trips/{id}/manifest', 'getOpsManifest', 'Manifest', { sensitive: true });
 post(
@@ -2403,10 +3087,134 @@ post('/v1/ops/riders/{id}/erase', 'eraseCommuter', 'RiderErasureInput', 'Operato
   status: 200,
   sensitive: true,
 });
+list('/v1/ops/conversations', 'listOpsConversations', 'OpsConversation', { sensitive: true });
+list('/v1/ops/conversations/{id}/messages', 'listOpsMessages', 'OpsMessage', { sensitive: true });
+post(
+  '/v1/ops/conversations',
+  'startOpsConversation',
+  'StartOpsConversation',
+  'OpsConversationReceipt',
+  { status: 201, sensitive: true },
+);
+post(
+  '/v1/ops/conversations/{id}/messages',
+  'sendOpsMessage',
+  'SendOpsMessage',
+  'OpsConversationReceipt',
+  { status: 201, sensitive: true },
+);
+post(
+  '/v1/ops/conversations/{id}/read',
+  'readOpsMessages',
+  'ReadOpsMessages',
+  'OpsConversationReceipt',
+  { status: 200, sensitive: true },
+);
+get('/v1/ops/audit/access-options', 'getOpsAccessOptions', 'OpsAccessOptions', { sensitive: true });
+list('/v1/ops/audit/access-reviews', 'listOpsAccessReviews', 'OpsAccessReview', {
+  sensitive: true,
+});
+get('/v1/ops/audit/access-reviews/{id}', 'getOpsAccessReview', 'OpsAccessReview', {
+  sensitive: true,
+});
+post(
+  '/v1/ops/audit/access-reviews',
+  'createOpsAccessReview',
+  'OpsAccessReviewInput',
+  'OpsAccessReview',
+  { sensitive: true, status: 201 },
+);
+post(
+  '/v1/ops/audit/access-reviews/{id}/decision',
+  'decideOpsAccessReview',
+  'OpsAccessDecisionInput',
+  'OpsAccessReview',
+  { sensitive: true },
+);
+get('/v1/ops/payments/summary-export', 'exportOpsPaymentSummaries', 'OpsPaymentSummaryExport', {
+  sensitive: true,
+});
+get('/v1/ops/audit/access-summary', 'getOpsAccessSummary', 'OpsAccessSummary');
 list('/v1/ops/operators', 'listOpsOperators', 'OpsOperator');
 list('/v1/ops/deliveries', 'listOpsDeliveries', 'OpsDelivery');
 list('/v1/ops/account-erasures', 'listOpsAccountErasures', 'OpsAccountErasure');
 list('/v1/ops/audit-events', 'listOpsAuditEvents', 'OpsAuditEvent');
+get('/v1/ops/my-fleet', 'getMyFleetSummary', 'OperatorFleetSummary', { sensitive: true });
+list('/v1/ops/my-fleet/vehicles', 'listMyFleetVehicles', 'OperatorFleetAsset', { sensitive: true });
+list('/v1/ops/my-fleet/routes', 'listMyFleetRoutes', 'OperatorFleetAsset', { sensitive: true });
+list('/v1/ops/fleet-companies/{id}/members', 'listOpsFleetMembers', 'FleetMember', {
+  sensitive: true,
+});
+edit(
+  'put',
+  '/v1/ops/fleet-companies/{id}/access',
+  'setOpsFleetAccess',
+  'FleetMemberDecision',
+  'FleetMemberStatus',
+  { sensitive: true },
+);
+get('/v1/ops/routes/{id}/partner-window', 'getOpsPartnerWindow', 'OpsPartnerWindow', {
+  sensitive: true,
+});
+list('/v1/ops/trips/{id}/partner-vehicles', 'listOpsPartnerVehicles', 'OpsPartnerVehicle', {
+  sensitive: true,
+});
+get('/v1/ops/routes/{id}/partner', 'getOpsRoutePartner', 'OpsRoutePartner', { sensitive: true });
+get('/v1/ops/fleet-companies/{id}', 'getOpsFleetCompany', 'OpsFleetCompany', { sensitive: true });
+edit(
+  'patch',
+  '/v1/ops/fleet-companies/{id}',
+  'updateOpsFleetCompany',
+  'FleetCompanyEdit',
+  'OpsFleetCompany',
+  { sensitive: true },
+);
+list('/v1/ops/fleet-companies', 'listOpsFleetCompanies', 'FleetCompanyListing', {
+  sensitive: true,
+});
+list('/v1/ops/fleet-companies/{id}/vehicles', 'listCompanyOwnedVehicles', 'CompanyOwnedVehicle', {
+  sensitive: true,
+});
+get('/v1/ops/network/service-day', 'getOpsRouteServiceDay', 'OpsRouteServiceDay');
+list('/v1/ops/reports/schedules', 'listOpsReportSchedules', 'OpsReportSchedule', {
+  sensitive: true,
+});
+list('/v1/ops/reports/schedule-recipients', 'listOpsReportRecipients', 'OpsReportRecipient', {
+  sensitive: true,
+});
+list('/v1/ops/reports/runs', 'listOpsReportHistory', 'OpsReportHistoryRun', { sensitive: true });
+get('/v1/ops/reports/runs/{id}', 'getOpsReportRun', 'OpsReportRunDetail', { sensitive: true });
+post(
+  '/v1/ops/reports/runs/{id}/retry-deliveries',
+  'retryOpsReportDeliveries',
+  'OpsReportRetryBatchInput',
+  'OpsReportRunDetail',
+  { sensitive: true },
+);
+post(
+  '/v1/ops/reports/runs/{id}/retry',
+  'retryOpsReportRecipient',
+  'OpsReportRetryInput',
+  'OpsReportRunDetail',
+  { sensitive: true },
+);
+get('/v1/ops/reports/runs/{id}/file', 'getOpsReportRunFile', 'OpsReportRunFile', {
+  sensitive: true,
+});
+get('/v1/ops/reports/schedules/{id}', 'getOpsReportSchedule', 'OpsReportSchedule', {
+  sensitive: true,
+});
+list('/v1/ops/reports/schedules/{id}/runs', 'listOpsReportRuns', 'OpsReportRun', {
+  sensitive: true,
+});
+post(
+  '/v1/ops/reports/schedules',
+  'createOpsReportSchedule',
+  'OpsReportScheduleInput',
+  'OpsReportSchedule',
+  { sensitive: true, status: 201 },
+);
+
 get('/v1/ops/reports/summary', 'getOpsReportSummary', 'OpsReportSummary');
 get('/v1/ops/system-health', 'getOpsSystemHealth', 'OpsSystemHealth');
 for (const [path, name, type, input] of [
@@ -2423,6 +3231,19 @@ post(
   'PatternVersionInput',
   'PatternVersion',
   { status: 201 },
+);
+get(
+  '/v1/ops/route-patterns/{id}/working-draft',
+  'getRouteDraftCheckpoint',
+  'RouteDraftCheckpoint',
+  { sensitive: true },
+);
+post(
+  '/v1/ops/route-patterns/{id}/working-draft',
+  'saveRouteDraftCheckpoint',
+  'SaveRouteDraftInput',
+  'RouteDraftCheckpoint',
+  { status: 200, sensitive: true },
 );
 list('/v1/ops/route-patterns/{id}/versions', 'listPatternVersions', 'PatternVersion');
 get('/v1/ops/route-patterns/{id}/versions/{versionId}', 'getOpsPatternVersion', 'PatternVersion');
@@ -2445,6 +3266,101 @@ post(
   { etag: true },
 );
 list('/v1/ops/commute-requests/{id}/events', 'listCommuteEvents', 'DecisionEvent');
+list('/v1/ops/support-cases', 'listOpsSupportCases', 'SupportCase', { sensitive: true });
+list('/v1/ops/support-supervisors', 'listOpsSupportSupervisors', 'SupportSupervisor', {
+  sensitive: true,
+});
+list('/v1/ops/support-handoff-recipients', 'listOpsSupportHandoffRecipients', 'SupportSupervisor', {
+  sensitive: true,
+});
+get(
+  '/v1/ops/support-cases/{id}/call-contacts',
+  'getOpsSupportCallContacts',
+  'SupportCallContacts',
+  { sensitive: true },
+);
+list('/v1/ops/support-cases/{id}/calls', 'listOpsSupportCalls', 'SupportCall', { sensitive: true });
+post(
+  '/v1/ops/support-cases/{id}/calls',
+  'recordOpsSupportCall',
+  'SupportCallInput',
+  'SupportActionReceipt',
+  { etag: true, sensitive: true },
+);
+list('/v1/ops/support-cases/{id}/events', 'listOpsSupportHistory', 'SupportCaseEvent', {
+  sensitive: true,
+});
+post('/v1/ops/support-cases', 'createOpsSupportCase', 'SupportCaseInput', 'SupportActionReceipt', {
+  status: 201,
+  sensitive: true,
+});
+post(
+  '/v1/ops/support-cases/{id}/next-reply',
+  'recordOpsSupportReplyTurn',
+  'SupportReplyInput',
+  'SupportActionReceipt',
+  { etag: true, sensitive: true },
+);
+post('/v1/ops/support-cases/{id}/claim', 'claimOpsSupportCase', null, 'SupportActionReceipt', {
+  etag: true,
+  sensitive: true,
+});
+post(
+  '/v1/ops/support-cases/{id}/reopen',
+  'reopenOpsSupportCase',
+  'SupportReopenInput',
+  'SupportActionReceipt',
+  { etag: true, sensitive: true },
+);
+post(
+  '/v1/ops/support-cases/{id}/reopen-reviews',
+  'requestOpsSupportReopenReview',
+  'SupportReopenReviewInput',
+  'SupportActionReceipt',
+  { etag: true, sensitive: true },
+);
+post(
+  '/v1/ops/support-cases/{id}/reopen-review-decisions',
+  'decideOpsSupportReopenReview',
+  'SupportReopenDecision',
+  'SupportActionReceipt',
+  { etag: true, sensitive: true },
+);
+post(
+  '/v1/ops/support-cases/{id}/handoffs',
+  'requestOpsSupportHandoff',
+  'SupportHandoffRequest',
+  'SupportActionReceipt',
+  { etag: true, sensitive: true },
+);
+post(
+  '/v1/ops/support-cases/{id}/handoff-decisions',
+  'decideOpsSupportHandoff',
+  'SupportHandoffDecision',
+  'SupportActionReceipt',
+  { etag: true, sensitive: true },
+);
+post(
+  '/v1/ops/support-cases/{id}/escalations',
+  'escalateOpsSupportCase',
+  'SupportCaseEscalationInput',
+  'SupportActionReceipt',
+  { etag: true, sensitive: true },
+);
+post(
+  '/v1/ops/support-cases/{id}/reviews',
+  'reviewOpsSupportEscalation',
+  'SupportReviewInput',
+  'SupportActionReceipt',
+  { etag: true, sensitive: true },
+);
+post(
+  '/v1/ops/support-cases/{id}/closure',
+  'closeOpsSupportCase',
+  'SupportClosureInput',
+  'SupportActionReceipt',
+  { etag: true, sensitive: true },
+);
 list('/v1/ops/incidents', 'listOpsIncidents', 'OpsIncident');
 post('/v1/ops/incidents/{id}/decisions', 'decideIncident', 'IncidentDecision', 'OpsIncident', {
   etag: true,
@@ -2490,6 +3406,15 @@ edit(
   'setMinimumVersion',
   'MinimumVersionEdit',
   'MinimumVersion',
+);
+list('/v1/ops/payments/comparisons', 'listPaymentComparisons', 'PaymentComparison');
+get('/v1/ops/payments/comparisons/{id}', 'getPaymentComparison', 'PaymentComparison');
+post(
+  '/v1/ops/payments/comparisons/{id}/decisions',
+  'recordPaymentComparison',
+  'ComparisonDecision',
+  'ComparisonReceipt',
+  { etag: true },
 );
 list('/v1/ops/payments/reviews', 'listPaymentReviews', 'PaymentReview');
 list('/v1/ops/purchases', 'listOpsPurchases', 'OpsPurchaseRow');
@@ -2561,6 +3486,11 @@ post(
     retry: 'safe_batch',
   },
 );
+post('/webhooks/resend', 'receiveResendWebhook', null, 'WebhookAck', {
+  access: 'provider_signature',
+  stable: true,
+  retry: 'provider_event',
+});
 post('/webhooks/paystack', 'receivePaystackWebhook', null, 'WebhookAck', {
   access: 'provider_signature',
   stable: true,
@@ -2584,6 +3514,14 @@ for (const operation of operations) {
         ? obj({
             data: z.array(model),
             page: obj({ nextCursor: id.nullable() }),
+            ...(operation.response === 'OpsRider'
+              ? {
+                  membershipEndMonth: z
+                    .string()
+                    .regex(/^\d{4}-\d{2}$/)
+                    .optional(),
+                }
+              : {}),
             ...(operation.response === 'StandbyApplication'
               ? {
                   routeDemand: z

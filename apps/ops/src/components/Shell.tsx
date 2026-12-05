@@ -1,3 +1,4 @@
+import { isReliefView } from '../screens/dispatch-context';
 import {
   Avatar,
   Dialog,
@@ -20,11 +21,15 @@ import {
   WeatherMoonRegular,
   WeatherSunnyRegular,
 } from '@fluentui/react-icons';
-import { useEffect, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useContext, useEffect, useState } from 'react';
+import { Link, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { settingsSections, settingsUrl } from '../screens/platform-sections';
+import { workspaces } from './WorkspaceDefinition';
+import { ReviewContext } from './ReviewContext';
+import { PhoneHeaderSearch } from './PhoneHeaderSearch';
 import { OpsArtwork } from './OpsArtwork';
+import { useDirectorySearch } from './WorkspaceDirectory';
 
 const destinations = [
   { path: '/', title: 'Live operations', label: 'Home', art: 'home' },
@@ -33,11 +38,12 @@ const destinations = [
   { path: '/drivers', title: 'Drivers', label: 'Drivers', art: 'drivers' },
   { path: '/riders', title: 'Riders', label: 'Riders', art: 'riders' },
   { path: '/support', title: 'Support', label: 'Support', art: 'support' },
-  { path: '/delivery', title: 'Message delivery', label: 'Messages', art: 'message-bubble' },
+  { path: '/people', title: 'People & messages', label: 'Messages', art: 'message-bubble' },
   { path: '/reports', title: 'Reports', label: 'Reports', art: 'reports' },
   { path: '/platform', title: 'Platform settings', label: 'Settings', art: 'settings' },
 ];
 const otherDestinations = [
+  { path: '/delivery', title: 'Message delivery' },
   { path: '/network', title: 'Routes & schedules' },
   { path: '/standby', title: 'Standby & offers' },
   { path: '/payments', title: 'Payments' },
@@ -55,14 +61,33 @@ export function Shell({
 }) {
   const location = useLocation();
   const navigate = useNavigate();
+  const review = useContext(ReviewContext);
+  const build = import.meta.env.VITE_OPS_REVIEW_REVISION as string | undefined;
   const { account, session } = useAuth();
   const [directoryOpen, setDirectoryOpen] = useState(false);
   const [search, setSearch] = useState('');
   const platform = location.pathname.replace(/\/$/, '') === '/platform';
+  const home = location.pathname === '/';
+  const dispatch = location.pathname.replace(/\/$/, '') === '/trips';
+  const path = location.pathname.replace(/\/$/, '') || '/';
+  const definition = workspaces[path];
+  const [params] = useSearchParams();
+  const [workspaceQuery, setWorkspaceQuery] = useDirectorySearch();
+  const screen = platform ? 'platform' : home ? 'home' : dispatch ? 'dispatch' : definition?.canvas;
+  const manualReassignment =
+    dispatch && !!params.get('trip') && params.get('manual') === params.get('trip');
+  const tripConsole =
+    dispatch &&
+    !manualReassignment &&
+    !isReliefView(params) &&
+    (params.has('trip') || params.get('view') === 'console');
+  const contextualSearch = !tripConsole && definition?.search;
+  const activePath = definition?.rail ?? path;
   const sectionId = new URLSearchParams(location.search).get('section');
   const currentSection = settingsSections.find((s) => s.id === sectionId);
   const directory = [
     ...destinations.map((d) => ({ path: d.path, title: d.title, terms: d.label })),
+    ...(review ? [{ path: '/access', title: 'Sign-in screen', terms: 'Authentication' }] : []),
     ...otherDestinations.map((d) => ({ ...d, terms: '' })),
     ...(account?.isSuperadmin ? [{ ...team, terms: 'Operators invitations access' }] : []),
     ...settingsSections.map((s) => ({
@@ -83,7 +108,7 @@ export function Shell({
   useEffect(() => {
     setDirectoryOpen(false);
     if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
-  }, [location.pathname]);
+  }, [location.pathname, tripConsole]);
   useEffect(() => {
     const keydown = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
@@ -101,47 +126,111 @@ export function Shell({
       size={size}
     />
   );
+  const reviewStatus = (phone = false) =>
+    review && (
+      <a
+        className="rk-review-status"
+        title={'Branch preview · Operational data disconnected' + (build ? ' · ' + build : '')}
+        aria-label={
+          'Branch preview, operational data disconnected' +
+          (build ? ', build ' + build.slice(0, 7) : '')
+        }
+        href={
+          build
+            ? 'https://github.com/TAS44K/mobility-core/commit/' + build
+            : 'https://github.com/TAS44K/mobility-core/tree/preview/ops-ui'
+        }
+        target="_blank"
+        rel="noreferrer"
+      >
+        Preview <small>{phone ? 'No live data' : 'Data disconnected'}</small>
+      </a>
+    );
   return (
-    <div className={'rk-shell' + (platform ? ' rk-platform-shell' : '')}>
+    <div className={'rk-shell' + (screen ? ' rk-organic-shell rk-' + screen + '-shell' : '')}>
       <aside className="rk-sidebar" aria-label="Operations navigation">
         <div className="rk-rail">
           <Link className="rk-brand" to="/" aria-label="Trotxi operations home">
             <OpsArtwork name="brand" />
           </Link>
           <nav aria-label="Operations" className="rk-rail-links">
-            {destinations.map((d) => (
-              <Tooltip key={d.path} content={d.title} relationship="description">
-                <NavLink
-                  to={d.path}
-                  end={d.path === '/'}
-                  aria-label={d.label === d.title ? d.label : d.label + ', ' + d.title}
-                  className={({ isActive }) => 'rk-rail-link' + (isActive ? ' is-active' : '')}
-                >
-                  {({ isActive }) => {
-                    // The exported rail has Settings selected. Its other icons use the rail ink.
-                    const inverse = isActive !== (d.path === '/platform');
-                    return (
-                      <>
-                        <span className={'rk-nav-art rk-nav-' + d.art}>
-                          <OpsArtwork name={d.art} inverse={inverse} />
-                          {d.path === '/delivery' && (
-                            <OpsArtwork
-                              className="rk-message-people"
-                              name="message-people"
-                              inverse={inverse}
-                            />
-                          )}
-                        </span>
-                        <span>{d.label}</span>
-                      </>
-                    );
-                  }}
-                </NavLink>
-              </Tooltip>
-            ))}
+            {destinations.map((d) => {
+              const isActive = activePath === d.path;
+              return (
+                <Tooltip key={d.path} content={d.title} relationship="description">
+                  <Link
+                    to={d.path}
+                    aria-current={isActive ? 'page' : undefined}
+                    aria-label={d.label === d.title ? d.label : d.label + ', ' + d.title}
+                    className={'rk-rail-link' + (isActive ? ' is-active' : '')}
+                  >
+                    {(() => {
+                      // The exported rail has Settings selected. Its other icons use the rail ink.
+                      const inverse = isActive !== (d.path === '/platform');
+                      return (
+                        <>
+                          <span className={'rk-nav-art rk-nav-' + d.art}>
+                            {isActive &&
+                            [
+                              '/drivers',
+                              '/fleet',
+                              '/riders',
+                              '/reports',
+                              '/support',
+                              '/people',
+                            ].includes(d.path) ? (
+                              <OpsArtwork
+                                workspace={
+                                  d.path.slice(1) as
+                                    | 'drivers'
+                                    | 'fleet'
+                                    | 'riders'
+                                    | 'reports'
+                                    | 'support'
+                                    | 'people'
+                                }
+                                name={
+                                  d.path === '/people'
+                                    ? 'messages-selected-bubble'
+                                    : d.path.slice(1) + '-selected'
+                                }
+                              />
+                            ) : home && d.path === '/' ? (
+                              <OpsArtwork workspace="home" name="nav-home" />
+                            ) : activePath !== '/platform' && d.path === '/platform' ? (
+                              <OpsArtwork workspace="home" name="nav-settings" />
+                            ) : activePath === '/trips' &&
+                              d.path === '/trips' &&
+                              appearance === 'light' ? (
+                              <OpsArtwork workspace="dispatch" name="dispatch-selected" />
+                            ) : (
+                              <OpsArtwork name={d.art} inverse={inverse} />
+                            )}
+                            {d.path === '/people' && (
+                              <OpsArtwork
+                                className="rk-message-people"
+                                name={isActive ? 'messages-selected-people' : 'message-people'}
+                                workspace={isActive ? 'people' : 'platform'}
+                                inverse={!isActive && inverse}
+                              />
+                            )}
+                          </span>
+                          <span>{d.label}</span>
+                        </>
+                      );
+                    })()}
+                  </Link>
+                </Tooltip>
+              );
+            })}
           </nav>
         </div>
-        <Link className="rk-profile-link" to="/profile" aria-label="My operator profile">
+        <Link
+          className="rk-profile-link"
+          aria-current={path === '/profile' ? 'page' : undefined}
+          to="/profile"
+          aria-label="My operator profile"
+        >
           {avatar(48)}
         </Link>
       </aside>
@@ -157,24 +246,65 @@ export function Shell({
             <NavigationRegular />
           </button>
           <div className="rk-identity">
-            {platform ? <h1>Platform settings</h1> : <strong>{currentTitle}</strong>}
-            {platform && (
-              <span>
-                Configuration, policy and access · {currentSection?.name ?? 'Settings overview'}
-              </span>
-            )}
+            <h1>{tripConsole ? 'Trip console' : (definition?.title ?? currentTitle)}</h1>
+            <span>
+              {platform
+                ? definition.subtitle + ' · ' + (currentSection?.name ?? 'Settings overview')
+                : tripConsole
+                  ? 'Accra network · Dispatch operations · Trip console'
+                  : manualReassignment
+                    ? 'Accra network · Dispatch operations · Reassign trip'
+                    : definition?.subtitle}
+            </span>
+            {reviewStatus(true)}
           </div>
-          <button
-            className="rk-command-search"
-            aria-label="Search settings and workspaces"
-            type="button"
-            onClick={openDirectory}
-            aria-haspopup="dialog"
-          >
-            <OpsArtwork name="search" inverse={appearance === 'dark'} />
-            <span>Search settings and workspaces</span>
-          </button>
+          <PhoneHeaderSearch
+            key={path + (tripConsole ? '-console' : '')}
+            label={contextualSearch || undefined}
+            value={workspaceQuery}
+            onChange={setWorkspaceQuery}
+            openDirectory={openDirectory}
+            icon={<OpsArtwork name="search" inverse={appearance === 'dark'} />}
+          />
+          {contextualSearch ? (
+            <div className="rk-command-search">
+              <button
+                type="button"
+                className="rk-directory-trigger"
+                onClick={openDirectory}
+                aria-label="Search settings and workspaces"
+                title="All workspaces (Ctrl+K)"
+              >
+                <OpsArtwork name="search" inverse={appearance === 'dark'} />
+              </button>
+              <label className="rk-workspace-query">
+                <OpsArtwork name="search" inverse={appearance === 'dark'} />
+                <span aria-hidden="true" className="rk-compact-query-hint">
+                  Search
+                </span>
+                <input
+                  type="search"
+                  aria-label={contextualSearch}
+                  placeholder={contextualSearch}
+                  value={workspaceQuery}
+                  onChange={(e) => setWorkspaceQuery(e.target.value)}
+                />
+              </label>
+            </div>
+          ) : (
+            <button
+              className="rk-command-search"
+              aria-label="Search settings and workspaces"
+              type="button"
+              onClick={openDirectory}
+              aria-haspopup="dialog"
+            >
+              <OpsArtwork name="search" inverse={appearance === 'dark'} />
+              <span>Search settings and workspaces</span>
+            </button>
+          )}
           <div className="rk-command-actions">
+            {reviewStatus()}
             {account && (
               <span className="rk-session">
                 <OpsArtwork name="connection-dot" />
@@ -222,9 +352,11 @@ export function Shell({
                   >
                     {appearance === 'dark' ? 'Light appearance' : 'Dark appearance'}
                   </MenuItem>
-                  <MenuItem icon={<SignOutRegular />} onClick={() => void session.logout()}>
-                    Sign out
-                  </MenuItem>
+                  {account && (
+                    <MenuItem icon={<SignOutRegular />} onClick={() => void session.logout()}>
+                      Sign out
+                    </MenuItem>
+                  )}
                 </MenuList>
               </MenuPopover>
             </Menu>

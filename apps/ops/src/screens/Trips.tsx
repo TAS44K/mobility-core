@@ -1,16 +1,30 @@
+import { ReliefReview } from './ReliefReview';
 import { Button, Input, Tab, TabList } from '@fluentui/react-components';
 import { AddRegular, ArrowClockwiseRegular } from '@fluentui/react-icons';
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { components } from '../generated/api';
 import { useAuth } from '../auth/AuthContext';
-import { Empty, ErrorState, LoadingRows, Page, Panel, StatusBadge, when } from '../components/Page';
+import { Empty, ErrorState, LoadingRows, Panel, StatusBadge, when } from '../components/Page';
 import { useQuery } from '../hooks/useQuery';
+import { useSearchText } from '../hooks/useSearchText';
 import { useAutoRefresh } from '../hooks/useAutoRefresh';
 import { opsHeaders } from '../api/session';
-import { accraLocalToIso } from '../api/accra-time';
+import { formatAccraClock, accraLocalToIso } from '../api/accra-time';
 import { ActionDialog } from '../components/ActionDialog';
-import { dispatchDate } from './dispatch-context';
+import { OpsArtwork } from '../components/OpsArtwork';
+import { fixDescription } from './overview-view';
+import { WorkspaceMetric } from '../components/WorkspaceMetric';
+import { readPages, collectPages } from '../api/read-pages';
+import { assignmentConflict, simultaneousAssignments } from './dispatch-conflicts';
+import {
+  DispatchQueue,
+  confirmedDriverCount,
+  useDispatchPanel,
+  useManifestHeading,
+} from './DispatchQueue';
+import { useTripRouteLine } from './useTripRouteLine';
+import { dispatchDate, isReliefView } from './dispatch-context';
 
 type Trip = components['schemas']['OpsTrip'];
 type Driver = components['schemas']['Driver'];
@@ -38,6 +52,7 @@ export function Trips() {
   const { session } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTripId = searchParams.get('trip');
+  const reliefView = isReliefView(searchParams);
   const assignmentOnly = searchParams.get('assignment') === 'needed';
   const defaults = useMemo(initialRange, []);
   const dateFromUrl = dispatchDate(searchParams.get('date'));
@@ -49,7 +64,9 @@ export function Trips() {
       : searchParams.get('direction') === 'return'
         ? 'return'
         : 'all';
-  const search = searchParams.get('search') ?? '';
+  const shiftValue = searchParams.get('window');
+  const shift = shiftValue === 'morning' || shiftValue === 'evening' ? shiftValue : 'all';
+  const timeline = searchParams.get('view') === 'timeline';
   const rangeKey = `${fromDate}/${toDate}`;
   const [pagination, setPagination] = useState<{ key: string; cursors: string[] }>({
     key: rangeKey,
@@ -61,12 +78,20 @@ export function Trips() {
     const next = new URLSearchParams(searchParams);
     if (next.get('trip') && next.get('search') === next.get('trip')) next.delete('search');
     next.delete('trip');
+    next.delete('manual');
+    if (reliefView) {
+      next.delete('view');
+      next.delete('action');
+    }
     for (const [key, value] of Object.entries(values)) {
       if (value) next.set(key, value);
       else next.delete(key);
     }
     setSearchParams(next, { replace });
   };
+  const [search, setSearch] = useSearchText(searchParams.get('search') ?? '', (value) =>
+    changeFilters({ search: value }, true),
+  );
   const [mode, setMode] = useState<
     'create' | 'assign' | 'reschedule' | 'cancel' | 'allocate' | null
   >(null);
@@ -78,8 +103,19 @@ export function Trips() {
   const [scheduledAt, setScheduledAt] = useState('');
   const [driverId, setDriverId] = useState('');
   const [vehicleId, setVehicleId] = useState('');
+  const [reliefReceipt, setReliefReceipt] = useState<{
+    id: string;
+    version: number;
+    previous: string;
+    driver: string;
+  } | null>(null);
+  const receiptFocus = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (reliefReceipt) receiptFocus.current?.focus({ preventScroll: true });
+  }, [reliefReceipt]);
   const [reason, setReason] = useState('');
-  const [showEmptyMap, setShowEmptyMap] = useState(false);
+  const panel = useDispatchPanel(searchParams, changeFilters);
+  const queueView = panel.view;
 
   // The trips are per date range; the catalogue they are assigned from is not.
   // Split so changing the dates refetches one list instead of six.
@@ -113,18 +149,37 @@ export function Trips() {
   }>(
     async (signal) => {
       const [drivers, vehicles, schedules, routes, patterns] = await Promise.all([
-        session.client.GET('/v1/ops/drivers', {
-          params: { query: { limit: 200 }, header: opsHeaders },
-          signal,
+        collectPages<Driver>(async (cursor) => {
+          const r = await session.client.GET('/v1/ops/drivers', {
+            params: { query: { limit: 200, cursor }, header: opsHeaders },
+            signal,
+          });
+          if (r.error) throw Error(r.error.error.message);
+          if (!r.data) throw Error('The driver roster is unavailable.');
+          return r.data;
         }),
-        session.client.GET('/v1/ops/vehicles', {
-          params: { query: { limit: 200 }, header: opsHeaders },
-          signal,
+        collectPages<Vehicle>(async (cursor) => {
+          const r = await session.client.GET('/v1/ops/vehicles', {
+            params: { query: { limit: 200, cursor }, header: opsHeaders },
+            signal,
+          });
+          if (r.error) throw Error(r.error.error.message);
+          if (!r.data) throw Error('The vehicle roster is unavailable.');
+          return r.data;
         }),
-        session.client.GET('/v1/ops/service-schedules', {
-          params: { query: { limit: 200 }, header: opsHeaders },
-          signal,
-        }),
+        (async () => {
+          const rows: Schedule[] = [];
+          const pages = readPages<Schedule>(async (cursor) => {
+            const response = await session.client.GET('/v1/ops/service-schedules', {
+              params: { query: { limit: 200, ...(cursor ? { cursor } : {}) }, header: opsHeaders },
+              signal,
+            });
+            if (response.error) throw new Error(response.error.error.message);
+            return response.data;
+          });
+          for await (const page of pages) rows.push(...page);
+          return rows;
+        })(),
         session.client.GET('/v1/ops/routes', {
           params: { query: { limit: 200 }, header: opsHeaders },
           signal,
@@ -134,15 +189,10 @@ export function Trips() {
           signal,
         }),
       ]);
-      const failure = drivers.error ?? vehicles.error ?? schedules.error;
-      if (failure) throw new Error(failure.error.message);
-      if (!drivers.data || !vehicles.data || !schedules.data) {
-        throw new Error('The dispatch board returned an incomplete response.');
-      }
       return {
-        drivers: drivers.data.data,
-        vehicles: vehicles.data.data,
-        schedules: schedules.data.data,
+        drivers,
+        vehicles,
+        schedules,
         // Route names only label schedules; a failed read leaves them plain.
         routes: routes.data?.data ?? [],
         patterns: patterns.data?.data ?? [],
@@ -167,27 +217,30 @@ export function Trips() {
 
   const liveQuery = useQuery<OverviewData['trips']>(
     async (signal) => {
-      const [morning, evening] = await Promise.all(
-        (['morning', 'evening'] as const).map((windowName) =>
+      const windows = shift === 'all' ? (['morning', 'evening'] as const) : ([shift] as const);
+      const results = await Promise.all(
+        windows.map((window) =>
           session.client.GET('/v1/ops/overview', {
-            params: { query: { window: windowName }, header: opsHeaders },
+            params: { query: { window, date: fromDate }, header: opsHeaders },
             signal,
           }),
         ),
       );
-      if (morning.error || evening.error) {
-        throw new Error(
-          morning.error?.error.message ?? evening.error?.error.message ?? 'Live map unavailable.',
-        );
-      }
-      return [...(morning.data?.data.trips ?? []), ...(evening.data?.data.trips ?? [])];
+      return results.flatMap((result) => {
+        if (result.error) throw new Error(result.error.error.message);
+        return result.data.data.trips;
+      });
     },
-    [session],
+    [session, fromDate, shift],
   );
 
   useAutoRefresh(
     liveQuery.retry,
-    liveQuery.data?.some((trip) => trip.status === 'active') ? 15_000 : 60_000,
+    fromDate === defaults.fromDate
+      ? liveQuery.data?.some((t) => t.status === 'active')
+        ? 15_000
+        : 60_000
+      : null,
   );
 
   const pageTrip = tripsQuery.data?.data.find((trip) => trip.id === requestedTripId);
@@ -231,6 +284,18 @@ export function Trips() {
   );
   const selected =
     pageTrip ?? (linkedTripQuery.data?.id === requestedTripId ? linkedTripQuery.data : null);
+  useEffect(() => {
+    const action = searchParams.get('action');
+    if (!selected || action !== 'assign') return;
+    if (selected.status === 'scheduled') {
+      setActionTrip(selected);
+      setReason('');
+      setMode('assign');
+    }
+    const next = new URLSearchParams(searchParams);
+    next.delete('action');
+    setSearchParams(next, { replace: true });
+  }, [selected, searchParams, setSearchParams]);
   const manifestQuery = useQuery<Manifest | null>(
     async (signal) => {
       if (!selected) return null;
@@ -246,16 +311,37 @@ export function Trips() {
 
   useAutoRefresh(manifestQuery.retry, selected?.status === 'active' ? 60_000 : null);
 
-  const selectTrip = (trip: Trip) => {
+  const manifestHeading = useManifestHeading(
+    searchParams.get('panel') === 'manifest' ? (selected?.id ?? null) : null,
+  );
+  const selectTrip = (trip: Trip, manifest = false, relief = false) => {
     const next = new URLSearchParams(searchParams);
     next.set('from', fromDate);
     next.set('to', toDate);
     next.set('trip', trip.id);
+    next.delete('manual');
+    if (relief) {
+      next.set('view', 'relief');
+      next.set('action', 'relief');
+    } else if (reliefView) {
+      next.delete('action');
+      next.delete('view');
+    }
+    if (manifest) next.set('panel', 'manifest');
+    else next.delete('panel');
     setSearchParams(next);
   };
   const closeDetail = () => {
+    if (searchParams.get('panel') === 'manifest') {
+      panel.open('ready', true, true);
+      return;
+    }
     const next = new URLSearchParams(searchParams);
+    if (next.get('trip') === next.get('search')) next.delete('search');
     next.delete('trip');
+    if (next.get('view') === 'console' || reliefView) next.delete('view');
+    next.delete('action');
+    next.delete('manual');
     setSearchParams(next, { replace: true });
   };
   const openAction = (kind: 'assign' | 'reschedule' | 'cancel' | 'allocate') => {
@@ -270,7 +356,13 @@ export function Trips() {
       ? `${trip.stops[0].name} → ${trip.stops[trip.stops.length - 1].name}`
       : 'Route unavailable');
   const driverById = new Map(query.data?.drivers.map((driver) => [driver.id, driver]));
+  const schedulesById = new Map(
+    (query.data?.schedules ?? []).map((schedule) => [schedule.id, schedule]),
+  );
+  const sameStart = simultaneousAssignments(query.data?.trips ?? []);
   const filtered = (query.data?.trips ?? []).filter((trip) => {
+    if (shift !== 'all' && schedulesById.get(trip.scheduleId)?.serviceWindow !== shift)
+      return false;
     if (direction !== 'all' && trip.direction !== direction) return false;
     const needle = search.trim().toLowerCase();
     if (!needle) return true;
@@ -288,7 +380,28 @@ export function Trips() {
   const needsAssignment = filtered.filter(
     (trip) => trip.status === 'scheduled' && (!trip.assignedDriverId || !trip.vehicleId),
   );
-  const boardTrips = assignmentOnly ? needsAssignment : filtered;
+  const ready = filtered.filter(
+    (trip) => trip.status === 'scheduled' && trip.assignedDriverId && trip.vehicleId,
+  );
+  const conflictsHere = filtered.filter(
+    (trip) => assignmentConflict(trip, sameStart) === 'confirmed',
+  );
+  const unknownConflicts = filtered.filter(
+    (trip) => assignmentConflict(trip, sameStart) === 'unknown',
+  ).length;
+  const conflictValue =
+    !query.data || query.error
+      ? undefined
+      : !unknownConflicts
+        ? conflictsHere.length
+        : conflictsHere.length
+          ? '≥' + conflictsHere.length
+          : undefined;
+  const boardTrips = [...(assignmentOnly ? needsAssignment : filtered)].sort(
+    (a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt),
+  );
+  const queue =
+    queueView === 'assignment' ? needsAssignment : queueView === 'ready' ? ready : conflictsHere;
   const liveMarkers = (liveQuery.data ?? []).flatMap((trip) =>
     trip.status === 'active' && trip.lastPosition
       ? [
@@ -301,428 +414,820 @@ export function Trips() {
         ]
       : [],
   );
-  const showMap = liveMarkers.length > 0 || showEmptyMap;
 
+  const choosingRelief = searchParams.get('action') === 'relief';
+  const reliefDepartures = boardTrips.filter((trip) => trip.status === 'scheduled');
+  const manual = !!requestedTripId && searchParams.get('manual') === requestedTripId;
+  const mapTrip = manual || reliefView ? selected : null;
+  const [mapRefresh, setMapRefresh] = useState(0);
+  const stopMarkers = useMemo(() => {
+    const stops = new Map(mapTrip?.stops.map((stop) => [stop.stopId, stop]));
+    return [...stops.values()].map((stop) => ({
+      id: 'stop-' + stop.stopId,
+      ...stop.location,
+      label: 'Stop · ' + stop.name,
+      state: 'stop',
+    }));
+  }, [mapTrip?.stops]);
+  const selectedLine = useTripRouteLine(
+    mapTrip?.patternId,
+    mapTrip?.patternVersionId,
+    mapTrip?.stops,
+    mapRefresh,
+  );
+  const consoleOpen =
+    !manual && !reliefView && (!!selected || searchParams.get('view') === 'console');
+  function openManual(id: string) {
+    const next = new URLSearchParams(searchParams);
+    next.set('trip', id);
+    next.set('manual', id);
+    next.set('queue', 'conflicts');
+    next.delete('action');
+    next.delete('view');
+    setSearchParams(next);
+  }
+  function recordRelief(updated: Trip, previous: string, driver: string) {
+    tripsQuery.setData(
+      (page) =>
+        page && { ...page, data: page.data.map((row) => (row.id === updated.id ? updated : row)) },
+    );
+    linkedTripQuery.setData((trip) => (trip?.id === updated.id ? updated : trip));
+    setReliefReceipt({ id: updated.id, version: updated.version, previous, driver });
+    const next = new URLSearchParams(searchParams);
+    next.delete('manual');
+    next.delete('action');
+    next.set('view', 'relief');
+    setSearchParams(next, { replace: true });
+    query.retry();
+  }
+  const roster = catalogQuery.data?.drivers.filter((d) => !d.archived);
+  const confirmedAvailable = confirmedDriverCount(roster);
+  const selectedRun = liveQuery.data?.find((t) => t.tripId === selected?.id);
+  const loadPercent = selectedRun?.capacity
+    ? Math.round((100 * selectedRun.boarded) / selectedRun.capacity) + '%'
+    : undefined;
+  let serviceHealth: string | undefined;
+  if (selectedRun && !liveQuery.error) {
+    if (selectedRun.status === 'active') {
+      serviceHealth = fixDescription(selectedRun) ?? undefined;
+    } else if (selectedRun.status === 'scheduled') {
+      serviceHealth = selectedRun.badge === 'unassigned' ? 'Unassigned' : 'Not started';
+    } else {
+      serviceHealth = selectedRun.status === 'completed' ? 'Ended' : 'Cancelled';
+    }
+  }
   const openCreate = () => {
     setActionTrip(null);
     setRunNumber(1);
     setScheduleId('');
-    setServiceDate(defaults.fromDate);
+    setServiceDate(fromDate);
     setScheduledAt('');
     setMode('create');
   };
 
-  return (
-    <Page
-      title="Dispatch & trips"
-      description="Assign buses and drivers, monitor departures and resolve exceptions."
-      actions={
-        <>
-          <Button icon={<ArrowClockwiseRegular />} onClick={query.retry}>
-            Refresh
-          </Button>
-          <Button appearance="primary" icon={<AddRegular />} onClick={openCreate}>
-            New trip
-          </Button>
-        </>
-      }
+  const departurePicker = (
+    <div className="rk-trip-picker">
+      <label>
+        Departure{' '}
+        <select
+          aria-label={choosingRelief ? 'Choose a departure for relief' : 'Choose a departure'}
+          value=""
+          onChange={(e) => {
+            const trip = query.data?.trips.find((t) => t.id === e.target.value);
+            if (trip) selectTrip(trip, false, choosingRelief);
+          }}
+        >
+          <option value="">Choose a departure</option>
+          {(choosingRelief ? reliefDepartures : query.data?.trips)?.map((t) => (
+            <option value={t.id} key={t.id}>
+              {routeName(t)} · {formatAccraClock(t.scheduledAt)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <Button onClick={closeDetail}>Back to dispatch</Button>
+    </div>
+  );
+  const assignmentPanel = selected && (
+    <section
+      className={reliefView ? 'rk-dispatch-queue rk-relief-inspector' : 'trip-detail-card'}
+      aria-label="Current assignment"
     >
-      <div className="stat-grid dispatch-stat-grid">
-        <Stat label="Departures on page" value={query.data ? filtered.length : undefined} />
-        <Stat
-          label="Crew & bus assigned"
-          value={
-            query.data
-              ? filtered.filter(
-                  (trip) => trip.status === 'scheduled' && trip.assignedDriverId && trip.vehicleId,
-                ).length
-              : undefined
+      {reliefView && (
+        <div className="rk-panel-heading">
+          <strong>
+            {routeName(selected)} · {formatAccraClock(selected.scheduledAt)}
+          </strong>
+          <Button size="small" onClick={closeDetail}>
+            Back to dispatch
+          </Button>
+        </div>
+      )}
+      {choosingRelief && selected.status === 'scheduled' ? (
+        <ReliefReview
+          key={selected.id}
+          trip={selected}
+          routeName={routeName(selected)}
+          currentDriver={
+            selected.assignedDriverId
+              ? (driverById.get(selected.assignedDriverId)?.name ?? 'Driver name unavailable')
+              : 'Unassigned'
           }
+          vehicles={query.data?.vehicles ?? []}
+          cancel={() => {
+            const next = new URLSearchParams(searchParams);
+            next.delete('action');
+            next.set('view', 'relief');
+            setSearchParams(next);
+          }}
+          refreshTrip={query.retry}
+          assigned={recordRelief}
         />
-        <Stat
-          label="Unassigned"
-          value={query.data ? needsAssignment.length : undefined}
-          attention={needsAssignment.length > 0}
-        />
-        <Stat
-          label="Cancelled"
-          value={
-            query.data ? filtered.filter((trip) => trip.status === 'cancelled').length : undefined
-          }
-        />
-      </div>
-
-      <div className="filter-bar dispatch-filters">
-        <div className="dispatch-date-shortcuts" aria-label="Departure dates">
-          {(['Today', 'Tomorrow', 'Next 7 days'] as const).map((label) => (
+      ) : (
+        <>
+          <h3>Current assignment</h3>
+          {reliefReceipt?.id === selected.id && reliefReceipt.version === selected.version && (
+            <p role="status" tabIndex={-1} ref={receiptFocus}>
+              <strong>Relief assigned</strong> · {reliefReceipt.previous} → {reliefReceipt.driver}
+            </p>
+          )}
+          <dl className="trip-assignment-list">
+            <div>
+              <dt>Driver</dt>
+              <dd>
+                {selected.assignedDriverId
+                  ? (driverById.get(selected.assignedDriverId)?.name ?? selected.assignedDriverId)
+                  : 'Unassigned'}
+              </dd>
+            </div>
+            <div>
+              <dt>Vehicle</dt>
+              <dd>{selected.vehiclePlate ?? selected.vehicleLabel ?? 'Unassigned'}</dd>
+            </div>
+            <div>
+              <dt>Departure time</dt>
+              <dd>{when(selected.scheduledAt)}</dd>
+            </div>
+          </dl>
+          <div className="drawer-actions">
+            {selected.status === 'scheduled' &&
+              queueView === 'conflicts' &&
+              assignmentConflict(selected, sameStart) === 'confirmed' && (
+                <Button appearance="primary" onClick={() => openManual(selected.id)}>
+                  Reassign
+                </Button>
+              )}
+            {selected.status === 'scheduled' && (
+              <Button onClick={() => selectTrip(selected, false, true)}>
+                Suggest relief match
+              </Button>
+            )}
             <Button
-              key={label}
+              appearance="primary"
               onClick={() => {
-                const start = new Date();
-                if (label === 'Tomorrow') start.setUTCDate(start.getUTCDate() + 1);
-                const end = new Date(start);
-                if (label === 'Next 7 days') end.setUTCDate(end.getUTCDate() + 6);
-                setCursors([]);
-                changeFilters({ date: null, from: isoDay(start), to: isoDay(end) });
+                setDriverId(selected.assignedDriverId ?? '');
+                setVehicleId(selected.vehicleId ?? '');
+                openAction('assign');
               }}
             >
-              {label}
+              Edit assignment
             </Button>
-          ))}
-        </div>
-        <label>
-          From
-          <input
-            type="date"
-            value={fromDate}
-            onChange={(event) => {
-              setCursors([]);
-              changeFilters({ date: null, from: event.target.value, to: toDate }, true);
-            }}
-          />
-        </label>
-        <label>
-          To
-          <input
-            type="date"
-            value={toDate}
-            onChange={(event) => {
-              setCursors([]);
-              changeFilters({ date: null, from: fromDate, to: event.target.value }, true);
-            }}
-          />
-        </label>
-        <Input
-          aria-label="Search trips"
-          placeholder="Search route, trip, driver or vehicle"
-          value={search}
-          onChange={(_, data) => changeFilters({ search: data.value }, true)}
-        />
-        <TabList
-          selectedValue={direction}
-          onTabSelect={(_, data) => changeFilters({ direction: String(data.value) })}
-        >
-          <Tab value="all">All</Tab>
-          <Tab value="outbound">Outbound</Tab>
-          <Tab value="return">Return</Tab>
-        </TabList>
-      </div>
-
-      {query.error && <ErrorState message={query.error} retry={query.retry} />}
-      {catalogQuery.data?.routeNamesUnavailable && (
-        <div role="status" className="dispatch-live-summary">
-          <span>
-            Route names could not be loaded. Showing stop names where available; route-name search
-            may be incomplete.
-          </span>
-          <Button size="small" onClick={catalogQuery.retry}>
-            Retry route names
-          </Button>
-        </div>
-      )}
-      <div className="dispatch-live-summary">
-        <span>
-          {liveQuery.error
-            ? 'Live positions could not be loaded.'
-            : liveQuery.loading
-              ? 'Checking live positions…'
-              : liveMarkers.length
-                ? `${liveMarkers.length} buses reporting`
-                : 'No buses reporting live positions'}
-          {' · '}
-          {query.error && !query.data
-            ? 'Assignment status unavailable'
-            : query.loading
-              ? 'Checking assignments…'
-              : needsAssignment.length
-                ? `${needsAssignment.length} departures need assignment`
-                : 'All scheduled departures assigned'}
-        </span>
-        {!liveMarkers.length && (
-          <Button appearance="subtle" size="small" onClick={() => setShowEmptyMap(!showEmptyMap)}>
-            {showEmptyMap ? 'Hide map' : 'Show map'}
-          </Button>
-        )}
-      </div>
-      {showMap && (
-        <div className="dispatch-stage dispatch-stage--single">
-          {showMap && (
-            <section className="dispatch-map-panel" aria-label="Current driver positions">
-              <div className="overview-section-heading">
-                <div>
-                  <h2>Dispatch map</h2>
-                  <span>Driver positions in the current service day</span>
-                </div>
-                <Button appearance="subtle" size="small" onClick={liveQuery.retry}>
-                  Refresh map
-                </Button>
-              </div>
-              {liveQuery.error && <p className="muted">Live positions could not be loaded.</p>}
-              <Suspense fallback={<div className="map-loading">Opening dispatch map…</div>}>
-                <LiveMap markers={liveMarkers} />
-              </Suspense>
-              <p className="dispatch-map-note">
-                Showing the latest reported driver positions. Planned routes are listed in the
-                departure board.
-              </p>
-            </section>
-          )}
-        </div>
-      )}
-      <Panel
-        title="Departure board"
-        action={
-          <Button
-            appearance={assignmentOnly ? 'primary' : 'secondary'}
-            aria-pressed={assignmentOnly}
-            onClick={() => changeFilters({ assignment: assignmentOnly ? null : 'needed' })}
-          >
-            Needs assignment
-          </Button>
-        }
-      >
-        <p className="muted">
-          Showing {boardTrips.length} departures on page {cursors.length + 1}. Counts and filters
-          apply to this page.
-        </p>
-        {requestedTripId && !selected && linkedTripQuery.error && (
-          <ErrorState message={linkedTripQuery.error} retry={linkedTripQuery.retry} />
-        )}
-        {requestedTripId && !selected && !linkedTripQuery.error && linkedTripQuery.loading && (
-          <p role="status">Finding linked departure…</p>
-        )}
-        {query.error && !query.data ? (
-          <Empty>Departure data is unavailable. Retry to load the board.</Empty>
-        ) : query.loading && !query.data ? (
-          <LoadingRows />
-        ) : !boardTrips.length ? (
-          <Empty>No departures match this view.</Empty>
-        ) : (
-          <div style={{ overflowX: 'auto' }}>
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Route & departure</th>
-                  <th>Direction</th>
-                  <th>Driver</th>
-                  <th>Vehicle</th>
-
-                  <th>Status</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {boardTrips.map((trip) => {
-                  const driver = trip.assignedDriverId
-                    ? driverById.get(trip.assignedDriverId)
-                    : undefined;
-                  return (
-                    <tr key={trip.id} className={selected?.id === trip.id ? 'selected-row' : ''}>
-                      <td>
-                        <strong>{routeName(trip)}</strong>
-                        <div className="muted">
-                          {when(trip.scheduledAt)} · Bus run {trip.runNumber ?? 1}
-                        </div>
-                      </td>
-                      <td>{trip.direction}</td>
-                      <td>{driver?.name ?? 'Assign driver'}</td>
-                      <td>{trip.vehiclePlate ?? trip.vehicleLabel ?? 'Assign bus'}</td>
-                      <td>
-                        <StatusBadge value={trip.status} />
-                      </td>
-                      <td>
-                        <Button appearance="subtle" onClick={() => selectTrip(trip)}>
-                          Open
-                        </Button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+            <Button
+              onClick={() => {
+                setScheduledAt(new Date(selected.scheduledAt).toISOString().slice(0, 16));
+                openAction('reschedule');
+              }}
+            >
+              Reschedule
+            </Button>
+            <Button
+              appearance="subtle"
+              disabled={selected.status === 'cancelled' || selected.status === 'completed'}
+              onClick={() => openAction('cancel')}
+            >
+              Cancel trip
+            </Button>
           </div>
-        )}
-        <div className="pagination">
-          <Button
-            disabled={!cursors.length || tripsQuery.loading}
-            onClick={() => setCursors(cursors.slice(0, -1))}
-          >
-            Previous page
-          </Button>
-          <Button
-            disabled={!tripsQuery.data?.page?.nextCursor || tripsQuery.loading}
-            onClick={() => {
-              const cursor = tripsQuery.data?.page?.nextCursor;
-              if (cursor) setCursors([...cursors, cursor]);
-            }}
-          >
-            Next page
-          </Button>
-        </div>
-      </Panel>
+        </>
+      )}
+    </section>
+  );
 
-      {selected && (
-        <aside className="detail-drawer trip-detail-drawer" aria-label="Trip detail">
-          <div className="detail-drawer-heading">
-            <div>
-              <span className="eyebrow">Trip detail</span>
-              <h2>
-                {routeName(selected)} · {selected.direction} · {when(selected.scheduledAt)} · Bus
-                run {selected.runNumber ?? 1}
-              </h2>
+  return (
+    <main
+      className={consoleOpen ? 'rk-console-page' : 'rk-dispatch'}
+      aria-label={consoleOpen ? 'Trip console' : 'Dispatch'}
+    >
+      {!consoleOpen && (
+        <>
+          <div className="rk-metrics" aria-label="Dispatch indicators">
+            {(
+              [
+                {
+                  label: 'Unassigned trips',
+                  value: query.data ? needsAssignment.length : undefined,
+                  note: 'This page · Needs crew or vehicle',
+                  artwork: 'unassigned-trips',
+                  view: 'assignment',
+                },
+                {
+                  label: 'Ready to depart',
+                  value: query.data ? ready.length : undefined,
+                  note: 'This page · Driver and vehicle matched',
+                  artwork: 'ready-to-depart',
+                  view: 'ready',
+                },
+                {
+                  label: 'Available drivers',
+                  value: confirmedAvailable,
+                  note:
+                    roster && confirmedAvailable == null
+                      ? 'Availability partially reported'
+                      : 'Confirmed availability now',
+                  artwork: 'available-drivers',
+                  view: 'drivers',
+                },
+                {
+                  label: 'Schedule conflicts',
+                  value: conflictValue,
+                  note: unknownConflicts
+                    ? 'Some intervals unverified'
+                    : 'Overlapping assignments · this page',
+                  artwork: 'schedule-conflicts',
+                  view: 'conflicts',
+                },
+              ] as const
+            ).map((item) => {
+              const metric = (
+                <WorkspaceMetric
+                  label={item.label}
+                  value={item.value}
+                  note={item.note}
+                  detail={
+                    item.view !== 'drivers'
+                      ? 'Counts apply to the filtered departures on this page.'
+                      : undefined
+                  }
+                  artwork={<OpsArtwork workspace="dispatch" name={item.artwork} format="png" />}
+                />
+              );
+              return (
+                <button
+                  type="button"
+                  className="rk-metric-action"
+                  key={item.label}
+                  aria-label={'Show ' + item.label.toLowerCase()}
+                  aria-description={String(item.value ?? 'Count unavailable') + '. ' + item.note}
+                  aria-pressed={!timeline && queueView === item.view}
+                  aria-controls={timeline ? undefined : 'dispatch-queue'}
+                  onClick={() => panel.open(item.view)}
+                >
+                  {metric}
+                </button>
+              );
+            })}
+          </div>
+          <div className="rk-planning-bar">
+            <input
+              aria-label="Planning date"
+              type="date"
+              value={fromDate}
+              onChange={(e) => {
+                if (e.target.value) {
+                  setCursors([]);
+                  changeFilters({ date: e.target.value, from: null, to: null });
+                }
+              }}
+            />
+            <div className="rk-pills" role="group" aria-label="Service window">
+              {(['all', 'morning', 'evening'] as const).map((w) => (
+                <button
+                  type="button"
+                  key={w}
+                  aria-pressed={shift === w}
+                  onClick={() => {
+                    setCursors([]);
+                    changeFilters({ window: w === 'all' ? null : w });
+                  }}
+                >
+                  {w === 'all' ? 'Both shifts' : w === 'morning' ? 'Morning' : 'Evening'}
+                </button>
+              ))}
             </div>
-            <Button appearance="subtle" onClick={closeDetail}>
-              Close
+            <div className="rk-pills rk-view-switch" role="group" aria-label="Board view">
+              <button
+                type="button"
+                aria-pressed={!timeline}
+                onClick={() => changeFilters({ view: null })}
+              >
+                Map
+              </button>
+              <button
+                type="button"
+                aria-pressed={timeline}
+                onClick={() => changeFilters({ view: 'timeline' })}
+              >
+                Timeline
+              </button>
+              <button
+                type="button"
+                onClick={() => changeFilters({ view: 'relief', action: 'relief' })}
+              >
+                Auto-match
+              </button>
+            </div>
+          </div>
+          {timeline && query.error && <ErrorState message={query.error} retry={query.retry} />}
+          {catalogQuery.data?.routeNamesUnavailable && (
+            <div role="status" className="dispatch-live-summary">
+              <span>
+                Route names could not be loaded. Showing stop names where available; route-name
+                search may be incomplete.
+              </span>
+              <Button size="small" onClick={catalogQuery.retry}>
+                Retry route names
+              </Button>
+            </div>
+          )}
+          {!timeline && (
+            <div className="rk-planning-workspace">
+              <section
+                className="rk-planning-map"
+                aria-label={mapTrip ? 'Selected departure map' : 'Current driver positions'}
+              >
+                <div className="rk-panel-heading">
+                  <div>
+                    <h2>{mapTrip ? routeName(mapTrip) : 'Dispatch planning · Accra'}</h2>
+                    <span>
+                      {fromDate} ·{' '}
+                      {liveQuery.error
+                        ? 'Vehicle positions unavailable'
+                        : liveQuery.loading && !liveQuery.data
+                          ? 'Checking positions…'
+                          : liveMarkers.length + ' reported positions'}
+                    </span>
+                  </div>
+                  <Button
+                    size="small"
+                    appearance="subtle"
+                    onClick={() => {
+                      liveQuery.retry();
+                      if (mapTrip) setMapRefresh((value) => value + 1);
+                    }}
+                  >
+                    Refresh map
+                  </Button>
+                </div>
+                <Suspense fallback={<div className="map-loading">Opening dispatch map…</div>}>
+                  <LiveMap
+                    markers={[...liveMarkers, ...stopMarkers]}
+                    line={selectedLine?.points}
+                    positionsAvailable={Boolean(liveQuery.data)}
+                  />
+                </Suspense>
+                {mapTrip && (
+                  <small>
+                    {!selectedLine
+                      ? 'Loading route…'
+                      : selectedLine.source === 'geometry'
+                        ? 'Published route'
+                        : selectedLine.source === 'stops'
+                          ? 'Ordered stops · route geometry unavailable'
+                          : 'Route geometry unavailable'}
+                  </small>
+                )}
+              </section>
+              {manual ? (
+                <section
+                  className="rk-dispatch-queue rk-manual-queue"
+                  aria-label="Manual reassignment"
+                >
+                  {selected?.status === 'scheduled' ? (
+                    <ReliefReview
+                      key={selected.id}
+                      manual
+                      trip={selected}
+                      routeName={routeName(selected)}
+                      currentDriver={
+                        driverById.get(selected.assignedDriverId ?? '')?.name ??
+                        (selected.assignedDriverId ? 'Driver name unavailable' : 'Unassigned')
+                      }
+                      vehicles={query.data?.vehicles ?? []}
+                      assigned={recordRelief}
+                      refreshTrip={query.retry}
+                      cancel={() => panel.open('assignment')}
+                    />
+                  ) : (
+                    <>
+                      <h2>Manual reassignment</h2>
+                      {(query.loading || linkedTripQuery.loading) && !selected ? (
+                        <LoadingRows rows={3} />
+                      ) : (
+                        <p>
+                          {query.error ||
+                            linkedTripQuery.error ||
+                            'This departure is unavailable for reassignment.'}
+                        </p>
+                      )}
+                      <Button onClick={() => panel.open('conflicts')}>
+                        Back to schedule conflicts
+                      </Button>
+                    </>
+                  )}
+                </section>
+              ) : reliefView ? (
+                (assignmentPanel ?? (
+                  <section
+                    className="rk-dispatch-queue rk-relief-inspector"
+                    aria-label="Relief departure"
+                  >
+                    <h2>Choose a departure</h2>
+                    {departurePicker}
+                    {query.error || linkedTripQuery.error ? (
+                      <ErrorState
+                        message={query.error || linkedTripQuery.error}
+                        retry={query.retry}
+                      />
+                    ) : query.loading || (requestedTripId && linkedTripQuery.loading) ? (
+                      <LoadingRows rows={2} />
+                    ) : (
+                      !reliefDepartures.length && <p>No scheduled departures on this page.</p>
+                    )}
+                  </section>
+                ))
+              ) : (
+                <DispatchQueue
+                  panel={panel}
+                  trips={
+                    query.data && !(queueView === 'conflicts' && query.error) ? queue : undefined
+                  }
+                  unknownConflicts={unknownConflicts}
+                  roster={roster}
+                  loading={queueView === 'drivers' ? catalogQuery.loading : query.loading}
+                  error={queueView === 'drivers' ? catalogQuery.error : query.error}
+                  retry={queueView === 'drivers' ? catalogQuery.retry : query.retry}
+                  page={cursors.length + 1}
+                  routeName={routeName}
+                  driverForTrip={(trip) =>
+                    trip.assignedDriverId ? driverById.get(trip.assignedDriverId) : undefined
+                  }
+                  selectTrip={selectTrip}
+                  openBoard={() => changeFilters({ view: 'timeline', panel: null })}
+                />
+              )}
+            </div>
+          )}
+          <div className="rk-departure-tools">
+            <h2>{timeline ? 'Departure timeline' : 'Departure tools'}</h2>
+            <Button size="small" icon={<ArrowClockwiseRegular />} onClick={query.retry}>
+              Refresh
+            </Button>
+            <Button size="small" onClick={() => changeFilters({ view: 'console' })}>
+              Open trip console
+            </Button>
+            <Button size="small" appearance="primary" icon={<AddRegular />} onClick={openCreate}>
+              New trip
             </Button>
           </div>
-          <div className="trip-detail-layout">
-            <section className="trip-detail-card" aria-label="Trip overview">
-              <h3>Trip overview</h3>
-              <dl className="detail-grid">
-                <div>
-                  <dt>Service date</dt>
-                  <dd>{selected.serviceDate}</dd>
-                </div>
-                <div>
-                  <dt>Status</dt>
-                  <dd>
-                    <StatusBadge value={selected.status} />
-                  </dd>
-                </div>
-                <div>
-                  <dt>Direction</dt>
-                  <dd>{selected.direction}</dd>
-                </div>
-                <div>
-                  <dt>Stops</dt>
-                  <dd>{selected.stops.length}</dd>
-                </div>
-              </dl>
-              <h4>Route progress</h4>
-              <div className="stop-list">
-                {selected.stops.map((stop, index) => (
-                  <div className="stop-item" key={stop.id}>
-                    <span>{index + 1}</span>
-                    <div>
-                      <strong>{stop.name}</strong>
-                      {selected.currentStopOccurrenceId === stop.id && (
-                        <div className="muted">Current stop</div>
-                      )}
-                    </div>
+          <div className="filter-bar dispatch-filters">
+            <div className="dispatch-date-shortcuts" aria-label="Departure dates">
+              {(['Today', 'Tomorrow', 'Next 7 days'] as const).map((label) => (
+                <Button
+                  key={label}
+                  onClick={() => {
+                    const start = new Date();
+                    if (label === 'Tomorrow') start.setUTCDate(start.getUTCDate() + 1);
+                    const end = new Date(start);
+                    if (label === 'Next 7 days') end.setUTCDate(end.getUTCDate() + 6);
+                    setCursors([]);
+                    changeFilters({ date: null, from: isoDay(start), to: isoDay(end) });
+                  }}
+                >
+                  {label}
+                </Button>
+              ))}
+            </div>
+            <label>
+              From
+              <input
+                type="date"
+                value={fromDate}
+                onChange={(event) => {
+                  setCursors([]);
+                  changeFilters({ date: null, from: event.target.value, to: toDate }, true);
+                }}
+              />
+            </label>
+            <label>
+              To
+              <input
+                type="date"
+                value={toDate}
+                onChange={(event) => {
+                  setCursors([]);
+                  changeFilters({ date: null, from: fromDate, to: event.target.value }, true);
+                }}
+              />
+            </label>
+            <Input
+              aria-label="Search trips"
+              placeholder="Search route, trip, driver or vehicle"
+              value={search}
+              onChange={(_, data) => setSearch(data.value)}
+            />
+            <TabList
+              selectedValue={direction}
+              onTabSelect={(_, data) => changeFilters({ direction: String(data.value) })}
+            >
+              <Tab value="all">All</Tab>
+              <Tab value="outbound">Outbound</Tab>
+              <Tab value="return">Return</Tab>
+            </TabList>
+          </div>
+
+          <Panel
+            title="Departure board"
+            action={
+              <Button
+                appearance={assignmentOnly ? 'primary' : 'secondary'}
+                aria-pressed={assignmentOnly}
+                onClick={() => changeFilters({ assignment: assignmentOnly ? null : 'needed' })}
+              >
+                Needs assignment
+              </Button>
+            }
+          >
+            {query.data && (
+              <p className="muted">
+                Showing {boardTrips.length} departures on page {cursors.length + 1}. Counts and
+                filters apply to this page.
+              </p>
+            )}
+            {requestedTripId && !selected && linkedTripQuery.error && (
+              <ErrorState message={linkedTripQuery.error} retry={linkedTripQuery.retry} />
+            )}
+            {requestedTripId && !selected && !linkedTripQuery.error && linkedTripQuery.loading && (
+              <p role="status">Finding linked departure…</p>
+            )}
+            {query.error && !query.data ? (
+              <Empty>Departure data is unavailable. Retry to load the board.</Empty>
+            ) : query.loading && !query.data ? (
+              <LoadingRows />
+            ) : !boardTrips.length ? (
+              <Empty>No departures match this view.</Empty>
+            ) : (
+              <div style={{ overflowX: 'auto' }}>
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>Route & departure</th>
+                      <th>Direction</th>
+                      <th>Driver</th>
+                      <th>Vehicle</th>
+
+                      <th>Status</th>
+                      <th />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {boardTrips.map((trip) => {
+                      const driver = trip.assignedDriverId
+                        ? driverById.get(trip.assignedDriverId)
+                        : undefined;
+                      return (
+                        <tr key={trip.id}>
+                          <td>
+                            <strong>{routeName(trip)}</strong>
+                            <div className="muted">
+                              {when(trip.scheduledAt)} · Bus run {trip.runNumber ?? 1}
+                            </div>
+                          </td>
+                          <td>{trip.direction}</td>
+                          <td>{driver?.name ?? 'Assign driver'}</td>
+                          <td>{trip.vehiclePlate ?? trip.vehicleLabel ?? 'Assign bus'}</td>
+                          <td>
+                            <StatusBadge value={trip.status} />
+                          </td>
+                          <td>
+                            <Button appearance="subtle" onClick={() => selectTrip(trip)}>
+                              Open
+                            </Button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            <div className="pagination">
+              <Button
+                disabled={!cursors.length || tripsQuery.loading}
+                onClick={() => setCursors(cursors.slice(0, -1))}
+              >
+                Previous page
+              </Button>
+              <Button
+                disabled={!tripsQuery.data?.page?.nextCursor || tripsQuery.loading}
+                onClick={() => {
+                  const cursor = tripsQuery.data?.page?.nextCursor;
+                  if (cursor) setCursors([...cursors, cursor]);
+                }}
+              >
+                Next page
+              </Button>
+            </div>
+          </Panel>
+        </>
+      )}
+      {consoleOpen && (
+        <section className="rk-trip-console" aria-label="Trip detail">
+          <div className="rk-metrics" aria-label="Trip indicators">
+            <WorkspaceMetric
+              label="Status"
+              value={selected?.status}
+              note={selected?.direction ?? 'Current service state'}
+              artwork={<OpsArtwork workspace="trip" name="assignment-status" />}
+            />
+            <WorkspaceMetric
+              label="Departure"
+              value={selected ? formatAccraClock(selected.scheduledAt) : undefined}
+              note={selected?.serviceDate ?? 'Scheduled service time'}
+              artwork={<OpsArtwork workspace="trip" name="departure-van" />}
+            />
+            <WorkspaceMetric
+              label="Occupancy"
+              value={loadPercent}
+              note="Recorded boardings / seats"
+              artwork={<OpsArtwork workspace="home" name="seat-unit" />}
+            />
+            <WorkspaceMetric
+              label="Service health"
+              value={serviceHealth}
+              note={liveQuery.error ? 'Tracking unavailable' : 'At last refresh'}
+              artwork={<OpsArtwork workspace="trip" name="service-health" />}
+            />
+          </div>
+          {selected ? (
+            <>
+              <div className="rk-trip-panels">
+                <section className="trip-detail-card" aria-label="Trip overview">
+                  <div className="rk-trip-heading">
+                    <h3>Trip overview</h3>
+                    <Button appearance="subtle" onClick={closeDetail}>
+                      Back to dispatch
+                    </Button>
                   </div>
+                  <h2 className="rk-trip-description">
+                    {routeName(selected)} · {selected.direction} · {when(selected.scheduledAt)} ·
+                    Bus run {selected.runNumber ?? 1}
+                  </h2>
+                  <dl className="detail-grid">
+                    <div>
+                      <dt>Service date</dt>
+                      <dd>{selected.serviceDate}</dd>
+                    </div>
+                    <div>
+                      <dt>Status</dt>
+                      <dd>
+                        <StatusBadge value={selected.status} />
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Direction</dt>
+                      <dd>{selected.direction}</dd>
+                    </div>
+                    <div>
+                      <dt>Stops</dt>
+                      <dd>{selected.stops.length}</dd>
+                    </div>
+                  </dl>
+                  <h4>Route progress</h4>
+                  <div className="stop-list">
+                    {selected.stops.map((stop, index) => (
+                      <div className="stop-item" key={stop.id}>
+                        <OpsArtwork
+                          workspace="trip"
+                          name={
+                            selected.status === 'completed' ||
+                            index <
+                              selected.stops.findIndex(
+                                (item) => item.id === selected.currentStopOccurrenceId,
+                              )
+                              ? 'completed-stop'
+                              : 'upcoming-stop'
+                          }
+                        />
+                        <div>
+                          <strong>{stop.name}</strong>
+                          {selected.currentStopOccurrenceId === stop.id && (
+                            <div className="muted">Current stop</div>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+                <section className="trip-detail-card" aria-label="Rider manifest">
+                  <div className="trip-detail-card-heading">
+                    <h3 ref={manifestHeading} tabIndex={-1}>
+                      Rider manifest
+                    </h3>
+                    <Button
+                      size="small"
+                      appearance="subtle"
+                      onClick={() => {
+                        query.retry();
+                        manifestQuery.retry();
+                        liveQuery.retry();
+                      }}
+                    >
+                      Refresh
+                    </Button>
+                  </div>
+                  {manifestQuery.loading ? (
+                    <LoadingRows rows={4} />
+                  ) : manifestQuery.error ? (
+                    <ErrorState message={manifestQuery.error} retry={manifestQuery.retry} />
+                  ) : !manifestQuery.data?.riders.length ? (
+                    <Empty>No confirmed riders on this run.</Empty>
+                  ) : (
+                    <div className="trip-manifest-list">
+                      {manifestQuery.data.riders.map((rider) => (
+                        <div className="trip-manifest-rider" key={rider.reservationId}>
+                          {rider.avatarUrl ? (
+                            <img src={rider.avatarUrl} alt="" referrerPolicy="no-referrer" />
+                          ) : (
+                            <span className="trip-manifest-avatar" aria-hidden="true">
+                              {rider.displayName.slice(0, 1).toUpperCase()}
+                            </span>
+                          )}
+                          <div>
+                            <strong>{rider.displayName}</strong>
+                            <small>
+                              Pickup:{' '}
+                              {selected.stops.find((stop) => stop.id === rider.pickupOccurrenceId)
+                                ?.name ?? 'Stop unavailable'}
+                            </small>
+                          </div>
+                          <StatusBadge
+                            value={
+                              rider.status === 'pending' && rider.journeyConfirmed
+                                ? 'Journey confirmed'
+                                : rider.status
+                            }
+                          />
+                          {rider.status === 'pending' && rider.journeyConfirmed && (
+                            <Button
+                              size="small"
+                              disabled={!selected.vehicleId || selected.status !== 'scheduled'}
+                              onClick={() => {
+                                setAllocationId(rider.reservationId);
+                                openAction('allocate');
+                              }}
+                            >
+                              Allocate to this bus
+                            </Button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {manifestQuery.data && (
+                    <p className="muted">Updated {when(manifestQuery.data.generatedAt)}</p>
+                  )}
+                </section>
+                {assignmentPanel}
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="rk-trip-panels">
+                {[
+                  ['Trip overview', 'Select a departure to see route progress.'],
+                  ['Rider manifest', 'Confirmed riders appear for a selected departure.'],
+                  ['Current assignment', 'Driver and vehicle assignments appear here.'],
+                ].map(([title, copy]) => (
+                  <section key={title} aria-label={title}>
+                    <h3>{title}</h3>
+                    {title === 'Trip overview' && departurePicker}
+                    <p className="rk-directory-empty">
+                      {choosingRelief && title === 'Trip overview'
+                        ? query.error
+                          ? 'Departure list unavailable.'
+                          : query.loading
+                            ? 'Loading departures…'
+                            : !reliefDepartures.length
+                              ? 'No scheduled departures on this page.'
+                              : 'Choose a scheduled departure to compare relief crews.'
+                        : copy}
+                    </p>
+                  </section>
                 ))}
               </div>
-            </section>
-            <section className="trip-detail-card" aria-label="Rider manifest">
-              <div className="trip-detail-card-heading">
-                <h3>Rider manifest</h3>
-                <Button size="small" appearance="subtle" onClick={manifestQuery.retry}>
-                  Refresh
-                </Button>
-              </div>
-              {manifestQuery.loading ? (
-                <LoadingRows rows={4} />
-              ) : manifestQuery.error ? (
-                <ErrorState message={manifestQuery.error} retry={manifestQuery.retry} />
-              ) : !manifestQuery.data?.riders.length ? (
-                <Empty>No confirmed riders on this run.</Empty>
-              ) : (
-                <div className="trip-manifest-list">
-                  {manifestQuery.data.riders.map((rider) => (
-                    <div className="trip-manifest-rider" key={rider.reservationId}>
-                      {rider.avatarUrl ? (
-                        <img src={rider.avatarUrl} alt="" referrerPolicy="no-referrer" />
-                      ) : (
-                        <span className="trip-manifest-avatar" aria-hidden="true">
-                          {rider.displayName.slice(0, 1).toUpperCase()}
-                        </span>
-                      )}
-                      <div>
-                        <strong>{rider.displayName}</strong>
-                        <small>
-                          Pickup:{' '}
-                          {selected.stops.find((stop) => stop.id === rider.pickupOccurrenceId)
-                            ?.name ?? 'Stop unavailable'}
-                        </small>
-                      </div>
-                      <StatusBadge
-                        value={
-                          rider.status === 'pending' && rider.journeyConfirmed
-                            ? 'Journey confirmed'
-                            : rider.status
-                        }
-                      />
-                      {rider.status === 'pending' && rider.journeyConfirmed && (
-                        <Button
-                          size="small"
-                          disabled={!selected.vehicleId || selected.status !== 'scheduled'}
-                          onClick={() => {
-                            setAllocationId(rider.reservationId);
-                            openAction('allocate');
-                          }}
-                        >
-                          Allocate to this bus
-                        </Button>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-              {manifestQuery.data && (
-                <p className="muted">Updated {when(manifestQuery.data.generatedAt)}</p>
-              )}
-            </section>
-            <section className="trip-detail-card" aria-label="Current assignment">
-              <h3>Current assignment</h3>
-              <dl className="trip-assignment-list">
-                <div>
-                  <dt>Driver</dt>
-                  <dd>
-                    {selected.assignedDriverId
-                      ? (driverById.get(selected.assignedDriverId)?.name ??
-                        selected.assignedDriverId)
-                      : 'Unassigned'}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Vehicle</dt>
-                  <dd>{selected.vehiclePlate ?? selected.vehicleLabel ?? 'Unassigned'}</dd>
-                </div>
-                <div>
-                  <dt>Departure time</dt>
-                  <dd>{when(selected.scheduledAt)}</dd>
-                </div>
-              </dl>
-              <div className="drawer-actions">
-                <Button
-                  appearance="primary"
-                  onClick={() => {
-                    setDriverId(selected.assignedDriverId ?? '');
-                    setVehicleId(selected.vehicleId ?? '');
-                    openAction('assign');
-                  }}
-                >
-                  Assign crew
-                </Button>
-                <Button
-                  onClick={() => {
-                    setScheduledAt(new Date(selected.scheduledAt).toISOString().slice(0, 16));
-                    openAction('reschedule');
-                  }}
-                >
-                  Reschedule
-                </Button>
-                <Button
-                  appearance="subtle"
-                  disabled={selected.status === 'cancelled' || selected.status === 'completed'}
-                  onClick={() => openAction('cancel')}
-                >
-                  Cancel trip
-                </Button>
-              </div>
-            </section>
-          </div>
-        </aside>
+            </>
+          )}
+        </section>
       )}
 
       <ActionDialog
@@ -924,24 +1429,7 @@ export function Trips() {
           </>
         )}
       </ActionDialog>
-    </Page>
-  );
-}
-
-function Stat({
-  label,
-  value,
-  attention = false,
-}: {
-  label: string;
-  value?: number;
-  attention?: boolean;
-}) {
-  return (
-    <div className={`stat-card${attention ? ' attention' : ''}`}>
-      <div className="stat-label">{label}</div>
-      <div className="stat-value">{value ?? 'Unavailable'}</div>
-    </div>
+    </main>
   );
 }
 

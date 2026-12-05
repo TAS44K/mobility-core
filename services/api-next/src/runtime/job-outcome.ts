@@ -22,6 +22,7 @@ const schemas = {
   'route-learning': envelope(batch),
   'gps-retention': envelope(batch),
   'auto-renewals': envelope(batch),
+  'report-schedules': z.object({ considered: count }).strict(),
   'incident-retention': z
     .object({
       considered: count,

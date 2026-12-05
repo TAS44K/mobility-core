@@ -1,0 +1,365 @@
+.rk-history-panel {
+  padding: 20px;
+  gap: 12px;
+}
+.rk-history-panel > .rk-panel-heading {
+  min-height: 58px;
+}
+.rk-history-panel button,
+.rk-history-actions a {
+  background: var(--board-control);
+  color: var(--board-ink);
+  border: 1px solid var(--board-border);
+  border-radius: 14px;
+  min-height: 40px;
+  padding: 7px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+.rk-history-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 200fr) minmax(0, 200fr) minmax(0, 424fr);
+  gap: 12px;
+}
+.rk-history-filters > * {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+}
+.rk-history-content {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  min-height: 0;
+}
+.rk-history-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 14px;
+}
+.rk-history-metrics > div,
+.rk-history-result {
+  border: 1px solid var(--board-border);
+  background: var(--board-row);
+  border-radius: 16px;
+  padding: 16px;
+  min-width: 0;
+}
+.rk-history-metrics > div {
+  min-height: 104px;
+  display: grid;
+  align-content: center;
+  gap: 4px;
+}
+.rk-history-metrics dt {
+  color: var(--board-muted);
+  font-size: 0.85rem;
+}
+.rk-history-metrics dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 1.03rem;
+  font-weight: 700;
+}
+.rk-history-panel table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.rk-history-panel th,
+.rk-history-panel td {
+  text-align: left;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  height: 42px;
+  overflow-wrap: anywhere;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--board-border);
+}
+.rk-history-panel thead {
+  background: var(--board-control);
+  color: var(--board-ink);
+}
+.rk-history-list th:first-child {
+  width: 36%;
+}
+.rk-history-list th:nth-child(2) {
+  width: 23%;
+}
+.rk-history-list th:nth-child(3) {
+  width: 22%;
+}
+.rk-history-list a {
+  color: var(--board-ink);
+  text-underline-offset: 3px;
+  display: inline-flex;
+  align-items: center;
+}
+.rk-history-actions {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 6px;
+}
+.rk-history-actions a {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.rk-history-actions > * {
+  flex: 0 1 220px;
+}
+.rk-history-actions > button {
+  flex-basis: 250px;
+}
+.rk-history-result h3,
+.rk-history-roster h3 {
+  margin: 0 0 8px;
+}
+.rk-history-result .rk-directory-facts {
+  margin: 0 0 12px;
+}
+.rk-history-roster {
+  margin: 16px 0;
+}
+.rk-history-roster p {
+  color: var(--board-muted);
+}
+.rk-history-dates {
+  box-sizing: border-box;
+  width: min(680px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 20px;
+  color: var(--board-ink);
+  background: var(--board-panel);
+  border: 1px solid var(--board-border);
+  border-radius: 20px;
+  overflow: auto;
+}
+.rk-history-dates::backdrop {
+  background: rgb(20 17 24 / 55%);
+}
+.rk-history-dates form {
+  display: grid;
+  gap: 14px;
+}
+.rk-history-dates h2,
+.rk-history-dates p {
+  margin: 0;
+}
+.rk-history-dates label {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  background: var(--board-control);
+  border-radius: 12px;
+}
+.rk-history-dates footer {
+  display: flex;
+  gap: 12px;
+}
+.rk-history-dates footer button {
+  flex: 1;
+}
+@media (max-width: 1000px), (pointer: coarse) {
+  .rk-history-panel button,
+  .rk-history-panel select,
+  .rk-history-actions a,
+  .rk-history-list a,
+  .rk-history-dates input {
+    min-height: 44px;
+  }
+}
+@media (max-width: 700px) {
+  .rk-history-panel {
+    padding: 14px;
+  }
+  .rk-history-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .rk-history-filters > :last-child {
+    grid-column: 1/-1;
+  }
+  .rk-history-metrics {
+    gap: 6px;
+  }
+  .rk-history-metrics > div {
+    padding: 8px;
+    min-height: 80px;
+    border-radius: 12px;
+  }
+  .rk-history-metrics dt {
+    font-size: 0.77rem;
+  }
+  .rk-history-metrics dd {
+    font-size: 0.88rem;
+  }
+  .rk-history-content {
+    overflow: visible;
+  }
+  .rk-history-panel table,
+  .rk-history-panel tbody {
+    display: block;
+  }
+  .rk-history-panel thead {
+    position: absolute;
+    height: 1px;
+    width: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .rk-history-panel tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 12px;
+    padding: 12px;
+    background: var(--board-row);
+    border: 1px solid var(--board-border);
+    border-radius: 14px;
+    margin-bottom: 8px;
+  }
+  .rk-history-panel td {
+    min-width: 0;
+    height: auto;
+    border: 0;
+    padding: 0;
+  }
+  .rk-history-panel td:first-child {
+    grid-column: 1/-1;
+    font-weight: 650;
+  }
+  .rk-history-panel td:before {
+    content: attr(data-label);
+    display: block;
+    color: var(--board-muted);
+    font-size: 0.74rem;
+    font-weight: 400;
+  }
+  .rk-history-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr));
+    gap: 8px;
+  }
+}
+
+.rk-report-navigation,
+.rk-schedules-page > nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+@media (max-width: 850px) {
+  .rk-history-page .rk-two-panels {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+  }
+  .rk-history-page .rk-history-panel {
+    order: -1;
+  }
+}
+
+.rk-report-navigation a,
+.rk-schedules-page > nav a {
+  color: var(--board-ink);
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  text-underline-offset: 3px;
+}
+.rk-history-queue-count {
+  color: var(--board-muted);
+  font-size: 0.82rem;
+}
+.rk-history-queue-footer {
+  margin-top: auto;
+}
+.rk-history-queue-footer button,
+.rk-history-actions > button {
+  border: 1px solid var(--board-border);
+  border-radius: 18px;
+  background: var(--board-action);
+  color: var(--board-ink);
+  font: inherit;
+  cursor: pointer;
+}
+.rk-history-queue-footer button {
+  width: 100%;
+  min-height: 40px;
+}
+@media (max-width: 1000px), (pointer: coarse) {
+  .rk-schedules-page > nav a,
+  .rk-report-navigation a,
+  .rk-history-queue-footer button {
+    min-height: 44px;
+  }
+}
+@media (max-width: 480px) {
+  .rk-history-metrics {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    border: 1px solid var(--board-border);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--board-row);
+  }
+  .rk-history-metrics > div {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    align-items: center;
+    min-height: 44px;
+    border: none;
+    border-radius: 0;
+    padding: 6px 12px;
+  }
+  .rk-history-metrics > div + div {
+    border-top: 1px solid var(--board-border);
+  }
+  .rk-history-metrics dd {
+    text-align: right;
+  }
+}
+
+.rk-history-list tr {
+  position: relative;
+}
+.rk-history-list td:first-child a::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+.rk-history-list tbody tr:focus-within {
+  outline: 1px solid var(--board-muted);
+  outline-offset: -1px;
+}
+.rk-history-page > .rk-directory-metrics {
+  margin-block: 0 14px;
+}
+.rk-history-page .rk-two-panels {
+  grid-template-columns: minmax(245px, 379fr) minmax(0, 888fr);
+}
+.rk-history-page .rk-two-panels > :first-child .rk-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rk-history-page .rk-two-panels > :first-child .rk-record {
+  min-height: 90px;
+  align-content: center;
+}
+
+.rk-schedules-page .rk-roster-search:not(:focus-within) input[type='search'] {
+  border-radius: 24px;
+}
+@media (max-width: 1024px), (pointer: coarse) and (max-width: 1366px) {
+  .rk-schedules-page .rk-roster-search :is(img, input) {
+    height: 44px;
+  }
+  .rk-schedules-page .rk-roster-search img {
+    width: 44px;
+  }
+}

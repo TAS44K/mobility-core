@@ -1,3 +1,9 @@
+import {
+  comparisonPage,
+  getComparison,
+  recordComparison,
+  type ComparisonDecision,
+} from './comparisons.js';
 import { createHash } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
 import type { Actor } from '../transport/service.js';
@@ -268,6 +274,21 @@ export class PaymentRecovery {
           (['success', 'failure', 'unresolved'].includes(fact.kind) &&
             fact.amountPesewas !== a.amount_pesewas)
         ) {
+          if (fact.kind === 'success' && fact.currency === a.currency)
+            await c.query(
+              `INSERT INTO app.payment_charge_discrepancies
+               (event_id,attempt_id,purchase_id,user_id,environment,provider_transaction_id,amount_pesewas)
+               VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+              [
+                e.id,
+                a.id,
+                a.purchase_id,
+                a.user_id,
+                a.environment,
+                fact.transactionId,
+                fact.amountPesewas,
+              ],
+            );
           await this.eventReview(c, a, e, 'provider_conflict');
           await this.finish(c, id, 'quarantined', 'provider_conflict', a.purchase_id);
           return { outcome: 'failed', reason: 'provider_conflict' };
@@ -811,6 +832,54 @@ export class PaymentRecovery {
       updatedAt: row.updated_at.toISOString(),
       editToken: `"payment-review:${row.id}:${row.version}"`,
     };
+  }
+  async comparisons(
+    actor: Actor,
+    limit: number,
+    status = 'open',
+    sort = 'newest',
+    cursor?: string,
+    riderId?: string,
+  ) {
+    if (
+      !Number.isInteger(limit) ||
+      limit < 1 ||
+      limit > 200 ||
+      !['open', 'matched', 'flagged'].includes(status) ||
+      !['newest', 'oldest'].includes(sort)
+    )
+      fail(400, 'invalid_query', 'Invalid comparison filter, order or page size.');
+    return this.tx(async (c) => {
+      await this.admin(c, actor);
+      const now = new Date(),
+        ctx = JSON.stringify(['payment-comparisons', actor.userId, status, sort, riderId ?? null]);
+      const page = await comparisonPage(
+        c,
+        status,
+        sort === 'oldest',
+        limit,
+        cursor ? this.cursors.decode(cursor, ctx, now) : null,
+        riderId,
+      );
+      return {
+        items: page.items,
+        nextCursor: page.last
+          ? this.cursors.encode(page.last.cursor_time, page.last.id, ctx, now)
+          : null,
+      };
+    });
+  }
+  async comparison(actor: Actor, id: string, kind: string) {
+    return this.tx(async (c) => {
+      await this.admin(c, actor);
+      return getComparison(c, id, kind);
+    });
+  }
+  async classify(actor: Actor, id: string, body: ComparisonDecision, key: string, token?: string) {
+    return this.tx(async (c) => {
+      await this.admin(c, actor, 'recordPaymentComparison');
+      return recordComparison(c, actor.userId, id, body, key, token);
+    });
   }
   async reviews(actor: Actor, limit = 50, cursor?: string) {
     // The reviewed list contract permits 200; maintenance batches still cap

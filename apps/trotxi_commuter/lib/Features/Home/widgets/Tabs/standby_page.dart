@@ -279,7 +279,10 @@ class _StandbyPageState extends State<StandbyPage> {
       _error = null;
     });
     try {
-      final purchase = await widget.client.acceptStandbyOffer(application.id);
+      final purchase = await widget.client.acceptStandbyOffer(
+        application.id,
+        offerId: application.offer!.id,
+      );
       if (!mounted || generation != widget.client.sessionGeneration) return;
       final uri = paystackCheckoutUri(purchase, DateTime.now());
       await showModalBottomSheet<void>(
@@ -985,8 +988,12 @@ class _StandbyPageState extends State<StandbyPage> {
   Widget _applicationCard(wire.StandbyApplication application) {
     final colors = context.appColors;
     final offer = application.offer;
-    final offerCurrent =
-        offer != null && offer.expiresAt.isAfter(DateTime.now());
+    final withdrawnOffer =
+        application.state == wire.StandbyApplicationStateEnum.submitted &&
+        offer?.state == wire.StandbyApplicationOfferStateEnum.cancelled;
+    final offerCurrent = offer != null &&
+        offer.state != wire.StandbyApplicationOfferStateEnum.cancelled &&
+        offer.expiresAt.isAfter(DateTime.now());
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -1044,6 +1051,11 @@ class _StandbyPageState extends State<StandbyPage> {
               ),
             ],
           ),
+          if (withdrawnOffer)
+            const Padding(
+              padding: EdgeInsets.only(top: 12),
+              child: Text('This offer was withdrawn. Your request is still on the waitlist.'),
+            ),
           if (offer?.terms != null && offerCurrent) ...[
             const SizedBox(height: 16),
             Text(
@@ -1098,7 +1110,7 @@ class _StandbyPageState extends State<StandbyPage> {
             TextButton(
               onPressed: _busy ? null : () => _withdraw(application),
               child: Text(
-                offer != null && !offerCurrent
+                application.state == wire.StandbyApplicationStateEnum.offered && !offerCurrent
                     ? 'Start a new request'
                     : 'Withdraw request',
               ),

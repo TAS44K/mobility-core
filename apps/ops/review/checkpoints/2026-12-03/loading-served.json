@@ -1,0 +1,35 @@
+{
+  "version": 12,
+  "source": "7e5b8a45216d2ca13984e051dc1abe38532e4a61",
+  "package": "edbef37618a222d015fe8c729532288ac026bbb03070a909a22f621599f94f3d",
+  "renders": [
+    {
+      "theme": "light",
+      "stage": "first load",
+      "text": "Loading Routekeeper HQ\u2026",
+      "background": "rgb(244, 239, 227)",
+      "marks": 12
+    },
+    {
+      "theme": "light",
+      "stage": "refresh",
+      "text": "Loading Routekeeper HQ\u2026",
+      "background": "rgb(244, 239, 227)",
+      "marks": 12
+    },
+    {
+      "theme": "dark",
+      "stage": "first load",
+      "text": "Loading Routekeeper HQ\u2026",
+      "background": "rgb(45, 40, 57)",
+      "marks": 12
+    },
+    {
+      "theme": "dark",
+      "stage": "refresh",
+      "text": "Loading Routekeeper HQ\u2026",
+      "background": "rgb(45, 40, 57)",
+      "marks": 12
+    }
+  ]
+}

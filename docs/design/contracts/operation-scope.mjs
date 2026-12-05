@@ -1,6 +1,135 @@
 // Stage-1 review follow-up: predecessor absence is not proof of feature expansion.
 // Deferred operations remain documented proposals, not stage-3 commitments.
 export const operationScope = [
+  ...[
+    'getOpsAccessOptions',
+    'listOpsAccessReviews',
+    'getOpsAccessReview',
+    'createOpsAccessReview',
+    'decideOpsAccessReview',
+    'exportOpsPaymentSummaries',
+  ].map((name) => [
+    name,
+    'post-cutover',
+    'A signed staff member requests access to export payment summaries. An assigned reviewer decides or renews only that capability.',
+    'A workspace superadmin count cannot establish a named decision, a grant, or authority to export.',
+  ]),
+  [
+    'receiveResendWebhook',
+    'post-cutover',
+    'Record an authenticated mail-server acceptance for an exact scheduled report attempt and recipient.',
+    'Outbound acceptance alone cannot establish receipt by the recipient mail server.',
+  ],
+  [
+    'retryOpsReportDeliveries',
+    'post-cutover',
+    'Retry all eligible unsuccessful recipients in the selected occurrence together.',
+    'A single-person action cannot validate the selected failed set or retain unaffected deliveries as one action.',
+  ],
+  [
+    'retryOpsReportRecipient',
+    'post-cutover',
+    'A schedule owner can retry a definitive provider rejection for one selected recipient.',
+    'Creating another run would resend the file to recipients who already have a provider acceptance.',
+  ],
+  ...['listOpsReportHistory', 'getOpsReportRun'].map((name) => [
+    name,
+    'post-cutover',
+    'The schedule owner follows a selected occurrence from delivery history to its recorded roster and file.',
+    'A single-schedule run list cannot show cross-schedule history or the selected run’s recipient identities.',
+  ]),
+  ...[
+    'listOpsReportSchedules',
+    'listOpsReportRecipients',
+    'getOpsReportRunFile',
+    'getOpsReportSchedule',
+    'listOpsReportRuns',
+    'createOpsReportSchedule',
+  ].map((name) => [
+    name,
+    'post-cutover',
+    'An operator creates a report schedule, checks eligible staff and inspects the selected schedule and its due occurrences.',
+    'The date-bounded operations summary does not identify future schedules, recipients or past runs.',
+  ]),
+  [
+    'recordOpsSupportReplyTurn',
+    'post-cutover',
+    'The case owner records who owes the next reply on the selected open case.',
+    'A staff handoff, a call outcome and a provider receipt do not identify the next participant.',
+  ],
+  ...['requestOpsSupportReopenReview', 'decideOpsSupportReopenReview'].map((name) => [
+    name,
+    'post-cutover',
+    'After seven elapsed days the accountable staff member addresses a supervisor. The case stays closed until that supervisor approves.',
+    'An ordinary reopening within the first seven days or an escalation on an open case cannot record this review.',
+  ]),
+  [
+    'reopenOpsSupportCase',
+    'post-cutover',
+    'A reason reopens the selected support case with its previous closure retained in history.',
+    'Existing ownership, escalation and resolution actions cannot return a closed case to the open queue.',
+  ],
+  ...['getOpsSupportCallContacts', 'listOpsSupportCalls', 'recordOpsSupportCall'].map((name) => [
+    name,
+    'post-cutover',
+    'The case owner records the outcome of a call to the case participant. Staff can reopen the recorded history.',
+    'A telephone link provides no provider connection status, confirmed duration or call outcome.',
+  ]),
+  ...['listOpsSupportHandoffRecipients', 'requestOpsSupportHandoff', 'decideOpsSupportHandoff'].map(
+    (name) => [
+      name,
+      'post-cutover',
+      'The current case owner proposes an active colleague. Ownership transfers when that colleague accepts.',
+      'Claiming an unowned case and addressing a supervisor escalation do not transfer ownership between staff.',
+    ],
+  ),
+  ...[
+    'listOpsSupportCases',
+    'listOpsSupportSupervisors',
+    'listOpsSupportHistory',
+    'createOpsSupportCase',
+    'claimOpsSupportCase',
+    'escalateOpsSupportCase',
+    'reviewOpsSupportEscalation',
+    'closeOpsSupportCase',
+  ].map((name) => [
+    name,
+    'post-cutover',
+    'Staff record a rider case with accountable ownership and an addressed supervisor review.',
+    'Roadside driver reports and journey ratings have separate sources and histories.',
+  ]),
+  ...[
+    'setOpsFleetAccess',
+    'listOpsFleetMembers',
+    'getMyFleetSummary',
+    'listMyFleetVehicles',
+    'listMyFleetRoutes',
+  ].map((operation) => [
+    operation,
+    'post-cutover',
+    'Superadmins authorize an existing Google-linked account to monitor its own fleet and operated routes.',
+    'General staff access and driver employer records cannot confer limited fleet access.',
+  ]),
+  ...['getOpsPartnerWindow', 'listOpsPartnerVehicles'].map((operation) => [
+    operation,
+    'post-cutover',
+    'Select an owned vehicle for the next recorded route departure and check its seats and schedule.',
+    'A route contact does not establish vehicle availability.',
+  ]),
+  ...['updateOpsFleetCompany', 'listOpsFleetCompanies', 'listCompanyOwnedVehicles'].map(
+    (operation) => [
+      operation,
+      'post-cutover',
+      'Ops locates a fleet company, inspects vehicles with recorded ownership and edits its operating details with an audited revision.',
+      'Vehicle and driver registries do not edit company records or identify an operator from its own asset list.',
+    ],
+  ),
+  ...['getOpsRoutePartner', 'getOpsFleetCompany'].map((operation) => [
+    operation,
+    'post-cutover',
+    'Routes contact dialog opens the explicitly linked fleet company and its recorded fleet desk.',
+    'The driver roster and service assignments identify neither the route partner nor the owner of a vehicle.',
+  ]),
   [
     'getOpsSystemHealth',
     'post-cutover',
@@ -123,6 +252,7 @@ export const operationScope = [
     'acceptStandbyOffer',
     'listOpsStandby',
     'offerStandby',
+    'withdrawStandbyOffer',
   ].map((name) => [
     name,
     'post-cutover',
@@ -304,6 +434,18 @@ export const operationScope = [
     'Creating a single trip cannot define the schedule selected by a commute leg.',
   ],
   [
+    'getRouteDraftCheckpoint',
+    'cutover',
+    'VER-01: resume an incomplete route edit',
+    'An operator needs the unfinished stop sequence and map position for the selected direction.',
+  ],
+  [
+    'saveRouteDraftCheckpoint',
+    'cutover',
+    'VER-01: save unpublished work in progress',
+    'The editor must keep an incomplete or unreviewed draft before it qualifies for an immutable version.',
+  ],
+  [
     'listPatternVersions',
     'cutover',
     'VER-01: preserve operated history',
@@ -332,6 +474,24 @@ export const operationScope = [
     'cutover',
     'PAY-10/14: inspect an exact purchase and provider attempts',
     'A rider status read omits provider evidence; scanning an unbounded queue is not a targeted investigation contract.',
+  ],
+  [
+    'listPaymentComparisons',
+    'cutover',
+    'PAY-14: recorded and provider evidence by status',
+    'Manual review rows omit the independently reported amount and ordinary collections.',
+  ],
+  [
+    'getPaymentComparison',
+    'cutover',
+    'PAY-14: reopen one comparison',
+    'A payment can have multiple provider events and refunds.',
+  ],
+  [
+    'recordPaymentComparison',
+    'cutover',
+    'PAY-14: attributable reconciliation decision',
+    'Closing a manual exception cannot establish that two independently sourced amounts match.',
   ],
   [
     'resolvePaymentReview',
@@ -439,6 +599,42 @@ export const operationScope = [
     'The directory row omits restrictions, recent reservations and purchases; acting from that row alone would hide the facts that justify an ops decision.',
   ],
   [
+    'listOpsConversations',
+    'post-cutover',
+    'Figma People & messages: internal operator conversations.',
+    'Notification delivery receipts do not store conversations between members of the operations team.',
+  ],
+  [
+    'listOpsMessages',
+    'post-cutover',
+    'Figma People & messages: internal operator conversations.',
+    'Notification delivery receipts do not store conversations between members of the operations team.',
+  ],
+  [
+    'startOpsConversation',
+    'post-cutover',
+    'Figma People & messages: internal operator conversations.',
+    'Notification delivery receipts do not store conversations between members of the operations team.',
+  ],
+  [
+    'sendOpsMessage',
+    'post-cutover',
+    'Figma People & messages: internal operator conversations.',
+    'Notification delivery receipts do not store conversations between members of the operations team.',
+  ],
+  [
+    'readOpsMessages',
+    'post-cutover',
+    'Figma People & messages: internal operator conversations.',
+    'Notification delivery receipts do not store conversations between members of the operations team.',
+  ],
+  [
+    'getOpsAccessSummary',
+    'post-cutover',
+    'Figma 17: Audit needs current evidence about users with elevated access.',
+    'The current account grant establishes this subset. The broader privileged-role and access-review registers are unavailable.',
+  ],
+  [
     'listOpsOperators',
     'post-cutover',
     'Figma 17: administrator roles and passkey readiness must be visible',
@@ -461,6 +657,18 @@ export const operationScope = [
     'post-cutover',
     'ops-console.md: every mutating action must be attributable and reviewable',
     'The append-only domain event tables retain evidence but no endpoint presents their shared actor, action, target and time to administrators.',
+  ],
+  [
+    'getOpsReliefCandidates',
+    'post-cutover',
+    'Figma Dispatch: review relief crew for a scheduled trip',
+    'The existing assignment command writes a chosen crew. Dispatch needs an evidence-backed comparison before selecting the replacement driver.',
+  ],
+  [
+    'getOpsRouteServiceDay',
+    'post-cutover',
+    'Figma Routes and Stops shows daily service coverage and route punctuality.',
+    'Dispatchers need physical stops and measured terminal arrivals grouped by route for a service date.',
   ],
   [
     'getOpsReportSummary',

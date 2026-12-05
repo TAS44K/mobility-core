@@ -78,12 +78,12 @@ afterEach(() => vi.restoreAllMocks());
 it('keeps a manually opened trip selected after visibility refresh', async () => {
   show();
   fireEvent.click((await screen.findAllByRole('button', { name: 'Open' }))[0]);
-  await screen.findByRole('complementary', { name: 'Trip detail' });
+  await screen.findByRole('region', { name: 'Trip detail' });
   await act(async () => {
     document.dispatchEvent(new Event('visibilitychange'));
   });
   await waitFor(() =>
-    expect(screen.queryByRole('complementary', { name: 'Trip detail' })).toBeInTheDocument(),
+    expect(screen.queryByRole('region', { name: 'Trip detail' })).toBeInTheDocument(),
   );
 });
 it('keeps cancellation accessible after the modal focus manager updates', async () => {
@@ -100,13 +100,11 @@ it('keeps cancellation accessible after the modal focus manager updates', async 
 });
 it('keeps cancellation targeting B after visibility refresh', async () => {
   show('/trips?date=2026-09-25&search=A&trip=A');
-  await screen.findByRole('complementary', { name: 'Trip detail' });
-  fireEvent.change(screen.getByRole('textbox', { name: 'Search trips' }), {
-    target: { value: '' },
-  });
+  await screen.findByRole('region', { name: 'Trip detail' });
+  fireEvent.click(screen.getByRole('button', { name: 'Back to dispatch' }));
   const bRow = screen.getByRole('table').querySelectorAll('tbody tr')[1];
   fireEvent.click(within(bRow as HTMLElement).getByRole('button', { name: 'Open' }));
-  const drawer = screen.getByRole('complementary', { name: 'Trip detail' });
+  const drawer = screen.getByRole('region', { name: 'Trip detail' });
   expect(
     within(drawer).getByRole('heading', {
       level: 2,
@@ -150,7 +148,7 @@ it('opens a linked trip on a later page automatically', async () => {
       : original(path, options),
   );
   show('/trips?date=2026-09-25&search=B&trip=B');
-  await screen.findByRole('complementary', { name: 'Trip detail' });
+  await screen.findByRole('region', { name: 'Trip detail' });
   expect(get.mock.calls.filter(([p]) => p === '/v1/ops/trips')).toHaveLength(2);
 });
 it('page request failure shows error and recovers via Previous', async () => {
@@ -209,7 +207,7 @@ it('fetches a changed date range once without repeated aborts or retries', async
 it('keeps an open cancellation bound to its original trip after browser Back', async () => {
   show();
   fireEvent.click((await screen.findAllByRole('button', { name: 'Open' }))[1]);
-  const drawer = screen.getByRole('complementary', { name: 'Trip detail' });
+  const drawer = screen.getByRole('region', { name: 'Trip detail' });
   fireEvent.click(screen.getByRole('button', { name: 'Cancel trip' }));
   const dialog = await screen.findByRole('dialog', { name: 'Cancel trip' });
   const reason = within(dialog).getByRole('textbox');
@@ -252,12 +250,12 @@ it('refreshes details found by later-page lookup when Refresh is clicked', async
     };
   });
   show('/trips?date=2026-09-25&search=B&trip=B');
-  const drawer = await screen.findByRole('complementary', { name: 'Trip detail' });
+  const drawer = await screen.findByRole('region', { name: 'Trip detail' });
   expect(within(drawer).getByRole('button', { name: 'Cancel trip' })).toBeEnabled();
   fireEvent.click(screen.getAllByRole('button', { name: 'Refresh' })[0]);
   await waitFor(() =>
     expect(
-      within(screen.getByRole('complementary', { name: 'Trip detail' })).getByRole('button', {
+      within(screen.getByRole('region', { name: 'Trip detail' })).getByRole('button', {
         name: 'Cancel trip',
       }),
     ).toBeDisabled(),

@@ -1,0 +1,129 @@
+.rk-support-state {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  padding: 23px 23px 17px;
+  background: #fffdf7;
+  gap: 24px;
+}
+.rk-support-state h2 {
+  color: #17141f;
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.rk-support-state p {
+  margin: 22px 0 0;
+  color: var(--board-muted);
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.rk-support-hint {
+  margin-top: 42px;
+  border: 1px solid var(--board-border);
+  border-radius: 16px;
+  padding: 15px;
+  background: var(--board-control);
+  font-size: 13px;
+}
+.rk-support-loading {
+  display: grid;
+  gap: 18px;
+  margin-top: 42px;
+}
+.rk-support-loading span {
+  height: 80px;
+  border: 1px solid var(--board-border);
+  border-radius: 16px;
+  background: var(--board-control);
+  opacity: 0.65;
+}
+.rk-support-hint p {
+  margin-top: 6px;
+}
+.rk-support-state footer {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.rk-support-state footer button {
+  min-height: 42px;
+  max-width: 100%;
+  width: min(168px, 46%);
+  border: 1px solid var(--board-border);
+  border-radius: 24px;
+  padding: 8px 14px;
+  color: var(--board-ink);
+  background: var(--board-control);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.rk-support-state footer .rk-support-primary {
+  width: min(240px, 50%);
+  border-color: transparent;
+  background: #6b636e;
+  color: #fff;
+}
+[data-theme='dark'] .rk-support-state footer .rk-support-primary {
+  background: #6c4387;
+}
+[data-theme='dark'] .rk-support-state {
+  background: #1b181e;
+}
+[data-theme='dark'] .rk-support-state h2 {
+  color: #faf9fc;
+}
+@media (min-width: 851px) {
+  .rk-support-state footer {
+    margin-inline: -4px;
+  }
+}
+@media (max-width: 850px) {
+  .rk-support-state {
+    grid-column: auto;
+    grid-row: auto;
+    min-height: 270px;
+    overflow: visible;
+  }
+  .rk-support-loading {
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .rk-support-loading span {
+    height: 36px;
+  }
+  .rk-support-state h2 {
+    font-size: 20px;
+  }
+  .rk-support-hint {
+    margin-top: 18px;
+  }
+  .rk-support-state footer button {
+    min-height: 44px;
+  }
+}
+
+.rk-support-board .rk-roster-search:not(:focus-within) input[type='search'] {
+  border-radius: 24px;
+}
+@media (max-width: 1024px), (pointer: coarse) and (max-width: 1366px) {
+  .rk-support-board .rk-roster-search :is(img, input) {
+    height: 44px;
+  }
+  .rk-support-board .rk-roster-search img {
+    width: 44px;
+  }
+}
+
+@media (min-width: 1100px) {
+  .rk-support-state[data-state='awaiting'] .rk-support-hint {
+    box-sizing: border-box;
+    max-width: 840px;
+    min-height: 113px;
+  }
+}

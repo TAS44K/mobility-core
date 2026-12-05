@@ -1,0 +1,198 @@
+.rk-stops-drawer {
+  --drawer-bg: #f5ebdb;
+  --drawer-row: #fffdf7;
+  --drawer-chip: #eae5ea;
+  --drawer-line: #c7b8cb;
+  --drawer-text: #2e2938;
+  --drawer-muted: #62576b;
+  --drawer-primary: #6b636e;
+  --drawer-close: #d1c8b2;
+  position: fixed;
+  inset: auto clamp(16px, 4.1667vw, 60px) min(7.2266dvh, 74px) auto;
+  margin: 0;
+  width: min(500px, calc(100vw - 32px));
+  height: min(800px, 85dvh);
+  max-height: none;
+  max-width: none;
+  box-sizing: border-box;
+  border: 1px solid var(--drawer-line);
+  border-radius: 24px;
+  padding: 23px;
+  overflow: hidden;
+  background: var(--drawer-bg);
+  color: var(--drawer-text);
+  font: inherit;
+}
+[data-theme='dark'] .rk-stops-drawer {
+  --drawer-bg: #1f1a26;
+  --drawer-row: #2a2430;
+  --drawer-chip: #2f2538;
+  --drawer-line: #574a61;
+  --drawer-text: #f6eee0;
+  --drawer-muted: #c2b5c9;
+  --drawer-primary: #6c4387;
+  --drawer-close: #6b636e;
+}
+.rk-stops-drawer[open] {
+  display: grid;
+  grid-template-rows: 62px 44px 40px minmax(0, 1fr) 40px;
+  gap: 14px;
+}
+.rk-stops-drawer::backdrop {
+  background: rgb(20 16 24 / 52%);
+}
+.rk-stops-drawer header,
+.rk-stops-meta,
+.rk-stops-drawer footer,
+.rk-stops-drawer li {
+  display: flex;
+  align-items: center;
+}
+.rk-stops-drawer header {
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.rk-stops-drawer h2,
+.rk-stops-drawer p,
+.rk-stops-drawer ol {
+  margin: 0;
+}
+.rk-stops-drawer h2 {
+  font-size: 24px;
+  line-height: 36px;
+}
+.rk-stops-drawer header div {
+  min-width: 0;
+}
+.rk-stops-drawer header p,
+.rk-stops-drawer small,
+.rk-stops-meta span {
+  color: var(--drawer-muted);
+}
+.rk-stops-drawer header p {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 18px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rk-stops-drawer button,
+.rk-stops-drawer footer a,
+.rk-stops-meta b,
+.rk-stops-drawer li > span {
+  border: 1px solid var(--drawer-line);
+  border-radius: 24px;
+  background: var(--drawer-chip);
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+}
+.rk-stops-drawer button,
+.rk-stops-drawer footer a {
+  cursor: pointer;
+}
+.rk-stops-drawer header button {
+  margin-top: -2px;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  background: var(--drawer-close);
+  font-size: 22px;
+}
+.rk-stops-search {
+  position: relative;
+}
+.rk-stops-search span {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.rk-stops-drawer input[type='search'] {
+  box-sizing: border-box;
+  width: 100%;
+  height: 44px;
+  padding: 0 16px 0 35px;
+  border: 1px solid var(--drawer-line);
+  border-radius: 22px;
+  background: var(--drawer-row);
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+}
+.rk-stops-meta {
+  gap: 10px;
+  font-size: 12px;
+}
+.rk-stops-meta b {
+  min-width: 112px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  text-align: center;
+  line-height: 38px;
+  text-transform: capitalize;
+}
+.rk-stops-list {
+  overflow-y: auto;
+  scrollbar-color: var(--drawer-line) transparent;
+  scrollbar-width: thin;
+}
+.rk-stops-drawer ol {
+  list-style: none;
+  padding: 0 16px 0 0;
+}
+.rk-stops-drawer li {
+  box-sizing: border-box;
+  min-height: 80px;
+  padding: 12px 14px;
+  gap: 12px;
+  border: 1px solid var(--drawer-line);
+  border-radius: 40px;
+  background: var(--drawer-row);
+}
+.rk-stops-drawer li + li {
+  margin-top: 14px;
+}
+.rk-stops-drawer li > span {
+  box-sizing: border-box;
+  min-width: 42px;
+  text-align: center;
+  line-height: 32px;
+}
+.rk-stops-drawer li strong,
+.rk-stops-drawer li small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.rk-stops-drawer li strong {
+  font-size: 14px;
+  line-height: 20px;
+}
+.rk-stops-drawer li small {
+  font-size: 11px;
+  line-height: 15px;
+  margin-top: 3px;
+}
+.rk-stops-drawer footer {
+  gap: 12px;
+}
+.rk-stops-drawer footer > * {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  height: 40px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.rk-stops-drawer footer button {
+  width: 33.1858%;
+}
+.rk-stops-drawer footer a {
+  flex: 1;
+  background: var(--drawer-primary);
+  color: white;
+  text-decoration: none;
+}

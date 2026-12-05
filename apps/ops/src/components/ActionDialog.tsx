@@ -9,7 +9,9 @@ import {
   MessageBar,
   MessageBarBody,
 } from '@fluentui/react-components';
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+
+import { ReviewContext } from './ReviewContext';
 
 export function ActionDialog({
   open,
@@ -19,8 +21,10 @@ export function ActionDialog({
   danger = false,
   wide = false,
   confirmDisabled = false,
+  closeAfterConfirm = true,
   onClose,
   onConfirm,
+  renderReview,
   children,
 }: {
   open: boolean;
@@ -31,10 +35,14 @@ export function ActionDialog({
   wide?: boolean;
   /** The form cannot be sent yet; the dialog's content says why. */
   confirmDisabled?: boolean;
+  closeAfterConfirm?: boolean;
   onClose: () => void;
   onConfirm: () => Promise<void>;
+  renderReview?: (save: () => void, back: () => void) => ReactNode;
   children: ReactNode;
 }) {
+  const readOnly = useContext(ReviewContext);
+  const [reviewing, setReviewing] = useState(false);
   const [working, setWorking] = useState(false);
   const submitting = useRef(false);
   const formId = useId();
@@ -79,6 +87,7 @@ export function ActionDialog({
     return errors;
   };
   useEffect(() => {
+    setReviewing(false);
     setInvalid([]);
     setError('');
   }, [open, title]);
@@ -105,19 +114,24 @@ export function ActionDialog({
       });
   }, [invalid, formId]);
   const [error, setError] = useState('');
-  const confirm = async () => {
-    if (submitting.current || confirmDisabled) return;
+  const confirm = async (reviewed = false) => {
+    if (submitting.current || confirmDisabled || readOnly) return;
     const errors = validate();
     if (errors.length) {
       errors[0].field.focus();
       return;
     }
+    if (renderReview && !reviewed) {
+      setReviewing(true);
+      return;
+    }
+    setReviewing(false);
     submitting.current = true;
     setWorking(true);
     setError('');
     try {
       await onConfirm();
-      onClose();
+      if (closeAfterConfirm) onClose();
     } catch (value) {
       setError(value instanceof Error ? value.message : 'The operation could not be completed.');
     } finally {
@@ -137,6 +151,7 @@ export function ActionDialog({
           <DialogTitle>{title}</DialogTitle>
           <DialogContent>
             {description && <p className="muted">{description}</p>}
+            {readOnly && <p className="muted">Changes are disabled in the branch preview.</p>}
             {error && (
               <MessageBar intent="error">
                 <MessageBarBody>{error}</MessageBarBody>
@@ -190,13 +205,18 @@ export function ActionDialog({
               )}
             </form>
           </DialogContent>
+          {reviewing &&
+            renderReview?.(
+              () => void confirm(true),
+              () => setReviewing(false),
+            )}
           <DialogActions>
             <Button appearance="secondary" disabled={working} onClick={onClose}>
               Cancel
             </Button>
             <Button
               appearance="primary"
-              disabled={working || confirmDisabled}
+              disabled={working || confirmDisabled || readOnly}
               style={danger ? { background: '#a12a2a' } : undefined}
               type="submit"
               form={formId}
