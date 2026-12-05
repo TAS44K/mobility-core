@@ -13,15 +13,15 @@ export function openingScreen(): Plugin {
         `<rect x="44" y="2" width="12" height="25" rx="6" transform="rotate(${s.rotation} 50 50)" opacity="${s.opacity}" style="animation-delay:${s.delay}"/>`,
     )
     .join('');
-  const splash = renderToStaticMarkup(createElement(RoutekeeperSplash));
-  const splashStyles = readFileSync(
-    new URL('./src/components/routekeeper-splash.css', import.meta.url),
-    'utf8',
-  );
-  const firstPaint = `${splash}<main role="status" class="ops-opening ops-shared-start"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">${marks}</svg><span class="ops-opening-name">${openingLabel}</span><span class="shared-opening-name">${sharedTripLabel}</span></main>`;
   return {
     name: 'routekeeper-first-paint',
     transformIndexHtml(html) {
+      const splash = renderToStaticMarkup(createElement(RoutekeeperSplash));
+      const splashStyles = readFileSync(
+        new URL('./src/components/routekeeper-splash.css', import.meta.url),
+        'utf8',
+      );
+      const firstPaint = `${splash}<main role="status" class="ops-opening ops-shared-start"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">${marks}</svg><span class="ops-opening-name">${openingLabel}</span><span class="shared-opening-name">${sharedTripLabel}</span></main>`;
       return {
         html: html.replace('<div id="root"></div>', '<div id="root">' + firstPaint + '</div>'),
         tags: [
