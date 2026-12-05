@@ -11,6 +11,12 @@ on:
       - 'tool/**'
       - '.github/workflows/mobile-*.yml'
   workflow_dispatch:
+    inputs:
+      ios_runner:
+        description: Runner for the unsigned iOS builds
+        type: choice
+        default: default
+        options: [default, github, self-hosted]
 
 permissions:
   contents: read
@@ -37,7 +43,12 @@ jobs:
     name: Unsigned ${{ matrix.app }} (${{ matrix.platform }})
     needs: [scope, guards]
     if: github.event_name != 'pull_request' || needs.scope.outputs.mobile != 'false'
-    runs-on: ${{ matrix.runner }}
+    runs-on: >-
+      ${{ matrix.platform == 'ios' &&
+          (inputs.ios_runner == 'self-hosted' ||
+           (inputs.ios_runner != 'github' && vars.UNSIGNED_IOS_MAC_RUNNER == 'true')) &&
+          fromJSON('["self-hosted","macOS","ARM64","trotxi-unsigned-ios"]') ||
+          matrix.runner }}
     timeout-minutes: 60
     strategy:
       fail-fast: false

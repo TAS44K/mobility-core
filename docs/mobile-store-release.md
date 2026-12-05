@@ -66,7 +66,7 @@ The builds use:
 
 - Flutter 3.44.1, Java 21 (required by MapLibre), Android compile/target API at least 36.
 - Unsigned staging Android AABs. No debug-key substitution.
-- Unsigned device `.xcarchive` bundles on `macos-26`, with Xcode >= 26 checked.
+- Unsigned device `.xcarchive` bundles on macOS, with Xcode >= 26 checked.
 - Artifact checks for package/bundle IDs, names, version/build, Android target
   API, permissions, diagnostics defaults, iOS purpose strings, background modes,
   required SDK privacy manifests and declared required-reason entries.
@@ -87,6 +87,17 @@ locked dependency resolution, compilation and artifact inspection on a cache hit
 The first fill can remain cold. Main builds warm caches for subsequent PRs under
 [GitHub's branch-scoped cache rules](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#restrictions-for-accessing-a-cache).
 Warm-cache wall-time savings must be measured from actual Actions runs.
+
+Unsigned iOS builds use GitHub's `macos-26` runner by default. To test an isolated
+Apple Silicon runner with the `trotxi-unsigned-ios` label, run `Mobile artifacts`
+manually with `ios_runner=self-hosted`. After both iOS archives pass, set the
+repository variable `UNSIGNED_IOS_MAC_RUNNER=true` to route selected unsigned iOS
+builds there automatically. Signed releases and Android keep their existing
+runners. Keep production credentials and signing identities outside the guest.
+
+If the Mac is unavailable, remove `UNSIGNED_IOS_MAC_RUNNER` and cancel and rerun
+any queued workflow run. A manually started run can select `ios_runner=github`
+to use hosted macOS while the variable is enabled.
 
 No PR job has signing secrets, a production environment or write permissions.
 There is no `pull_request_target` or privileged artifact-consumption workflow.
