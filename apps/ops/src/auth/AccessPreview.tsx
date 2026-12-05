@@ -1,15 +1,17 @@
 import { Link } from 'react-router-dom';
-import { AuthFrame } from './PasskeyGate';
+import { SignIn } from './SignIn';
+
 export default function AccessPreview() {
   return (
-    <AuthFrame
-      title="Sign in to Routekeeper HQ"
-      copy="Use your invited Google account. Operating partner staff have read-only Observer access to their company’s fleet."
+    <SignIn
+      action={
+        <a className="rk-access-continue" href="https://trotxi-ops-staging.onrender.com/platform">
+          Continue with Google
+        </a>
+      }
     >
-      <a className="rk-access-continue" href="https://trotxi-ops-staging.onrender.com/platform">
-        Continue to Routekeeper HQ sign-in
-      </a>
-      <Link to="/">Return to branch preview</Link>
-    </AuthFrame>
+      <small className="rk-access-preview-note">This preview opens the team sign-in page.</small>
+      <Link to="/">Return to dashboard preview</Link>
+    </SignIn>
   );
 }

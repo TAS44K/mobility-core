@@ -230,3 +230,7 @@
     margin: 20px 0 12px;
   }
 }
+.rk-access-form .rk-access-preview-note {
+  font: inherit;
+  font-size: 12px;
+}
