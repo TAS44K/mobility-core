@@ -1,3 +1,4 @@
+import { MapLoading } from './MapLoading';
 import { lazy, Suspense, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { ComponentProps } from 'react';
@@ -131,7 +132,7 @@ export function DirectoryMap({
           </button>
         )}
       </div>
-      <Suspense fallback={<div className="map-loading">Opening map…</div>}>
+      <Suspense fallback={<MapLoading />}>
         {children ?? <MapPanel markers={markers} positionsAvailable={available} line={line} />}
       </Suspense>
       {expand?.active && (

@@ -3,7 +3,7 @@ import { accraReference } from '../accra-reference-plugin';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
-import { cpSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
@@ -14,6 +14,20 @@ if (revision && !/^[\da-f]{40}$/.test(revision))
 const reviewResources: Plugin = {
   name: 'ops-review-resources',
   writeBundle() {
+    const gallery = resolve(output, 'review/access');
+    cpSync(resolve(root, 'access'), gallery, { recursive: true });
+    const entry = readFileSync(resolve(output, 'index.html'), 'utf8').replaceAll(
+      /((?:src|href)=")\.\/assets\//g,
+      '$1/assets/',
+    );
+    mkdirSync(resolve(gallery, 'live'), { recursive: true });
+    for (const screen of ['sign-in', 'splash']) {
+      writeFileSync(resolve(gallery, 'live', screen + '.html'), entry);
+      for (const device of ['phone', 'desktop']) {
+        mkdirSync(resolve(gallery, device), { recursive: true });
+        cpSync(resolve(gallery, 'index.html'), resolve(gallery, device, screen + '.html'));
+      }
+    }
     for (const dir of ['figma', 'licenses'])
       cpSync(resolve(root, '../public', dir), resolve(output, dir), { recursive: true });
   },

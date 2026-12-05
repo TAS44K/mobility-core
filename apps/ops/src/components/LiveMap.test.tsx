@@ -77,6 +77,30 @@ describe('live map degradation', () => {
     expect(maps.events).toEqual(['worker', 'map']);
   });
 
+  it('covers the map through bootstrap and tile loading, then keeps it visible during later updates', async () => {
+    let release!: () => void;
+    vi.stubGlobal(
+      'fetch',
+      () =>
+        new Promise((resolve) => {
+          release = () => resolve({ ok: true, json: async () => ({}) });
+        }),
+    );
+    const { container } = render(<LiveMap markers={[]} />);
+    const canvas = screen.getByLabelText('Live vehicle map');
+    expect(screen.getByRole('status')).toHaveTextContent('Loading map');
+    expect(container.querySelector('.map-placeholder')).toBeNull();
+    expect(canvas).toHaveAttribute('inert');
+    await act(async () => release());
+    const map = maps.instances[0];
+    act(() => map.emit('style.load'));
+    expect(canvas).toHaveAttribute('inert');
+    act(() => map.emit('idle'));
+    expect(canvas).not.toHaveAttribute('inert');
+    act(() => map.emit('sourcedataloading'));
+    expect(screen.queryByText('Loading map…')).toBeNull();
+  });
+
   it('keeps position and route overlays when a tile fails after load', async () => {
     render(<LiveMap markers={[{ id: 'bus', latitude: 5.6, longitude: -0.2 }]} />);
     await waitFor(() => expect(maps.instances).toHaveLength(1));
@@ -85,6 +109,11 @@ describe('live map degradation', () => {
     expect(map.sources.has('trotxi-live-vehicles')).toBe(true);
     expect(map.sources.has('trotxi-route-draft')).toBe(true);
     act(() => map.emit('error'));
+    expect(screen.getByRole('status')).toHaveTextContent('Loading map');
+    act(() => map.emit('idle'));
+    expect(screen.getByRole('status')).toHaveTextContent('Loading map');
+    act(() => map.emit('style.load'));
+    act(() => map.emit('idle'));
     expect(screen.getByRole('status')).toHaveTextContent('Greater Accra');
     expect(screen.getByLabelText('Live vehicle map')).toBeInTheDocument();
     expect(map.remove).not.toHaveBeenCalled();
@@ -100,6 +129,7 @@ describe('live map degradation', () => {
     });
     act(() => maps.instances[0].emit('style.load'));
     expect(maps.instances[0].sources.has('trotxi-live-vehicles')).toBe(true);
+    act(() => maps.instances[0].emit('idle'));
     expect(screen.getByRole('status')).toHaveTextContent('Greater Accra');
   });
 
@@ -118,6 +148,7 @@ describe('live map degradation', () => {
     // failing. Its replacement still emits `style.load`.
     act(() => map.emit('style.load'));
     expect(map.sources.has('trotxi-live-vehicles')).toBe(true);
+    act(() => map.emit('idle'));
     expect(screen.getByRole('status')).toHaveTextContent('Greater Accra');
   });
 });

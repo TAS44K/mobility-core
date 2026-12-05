@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { setMapCreditDefault } from './map-credits';
 import { routePlaceLabels } from './route-place-labels';
+import { MapLoading } from './MapLoading';
 import { OpsArtwork } from './OpsArtwork';
 import { mapStyleFromBootstrap } from '../api/map-config';
 const apiBaseUrl = String(import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
@@ -102,8 +103,12 @@ export function LiveMap({
       ? 'dark'
       : 'light',
   );
-  const [failed, setFailed] = useState(false);
   const styleUrl = mapStyleFromBootstrap(bootstrap, appearance);
+  const styleKey = appearance + ':' + (styleUrl ?? 'reference');
+  const [readyStyle, setReadyStyle] = useState<string | null>(null);
+  const [failedStyle, setFailedStyle] = useState<string | null>(null);
+  const ready = readyStyle === styleKey;
+  const failed = failedStyle === styleKey;
 
   useEffect(() => {
     const root = document.querySelector('[data-theme]');
@@ -117,7 +122,9 @@ export function LiveMap({
 
   useEffect(() => {
     const controller = new AbortController();
-    void fetch(`${apiBaseUrl}/bootstrap`, { signal: controller.signal })
+    void fetch(`${apiBaseUrl}/bootstrap`, {
+      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]),
+    })
       .then((response) =>
         response.ok ? response.json() : Promise.reject(new Error('map_config_unavailable')),
       )
@@ -137,7 +144,9 @@ export function LiveMap({
   }, []);
 
   useEffect(() => {
-    if (!container.current || !configReady) return;
+    if (!container.current || !configReady || failed) return;
+    setReadyStyle(null);
+    setFailedStyle(null);
     setUsingReference(!styleUrl);
     setReferenceFailed(false);
     if (!workerReady) {
@@ -166,7 +175,7 @@ export function LiveMap({
         attributionControl: false,
       });
     } catch {
-      setFailed(true);
+      setFailedStyle(styleKey);
       return;
     }
     if (lastCamera.current) framedLine.current = currentLine.current;
@@ -191,8 +200,14 @@ export function LiveMap({
       container.current.querySelector('details.maplibregl-ctrl-attrib'),
     );
     let recovered = !styleUrl;
+    let styleLoaded = false;
+    const reveal = () => {
+      if (styleLoaded) setReadyStyle(styleKey);
+    };
+    instance.on('idle', reveal);
     // setStyle removes all earlier overlays. Restore current geometry on each style.
     instance.on('style.load', () => {
+      styleLoaded = true;
       applyPlaces.current(instance, currentPlaces.current);
       if (instance.getSource(routeSourceId)) return;
       instance.addSource(routeSourceId, {
@@ -265,15 +280,18 @@ export function LiveMap({
       )
         return;
       if (recovered) {
+        if (!styleLoaded) setFailedStyle(styleKey);
         setReferenceFailed(true);
         return;
       }
       recovered = true;
+      styleLoaded = false;
+      setReadyStyle(null);
       setUsingReference(true);
       try {
         instance.setStyle(accraReferenceStyle(appearance), { diff: false });
       } catch {
-        setFailed(true);
+        setFailedStyle(styleKey);
       }
     });
     const resize =
@@ -286,7 +304,7 @@ export function LiveMap({
       instance.remove();
       map.current = null;
     };
-  }, [configReady, styleUrl, appearance]);
+  }, [configReady, styleUrl, appearance, styleKey, failed]);
 
   useEffect(() => {
     const source = map.current?.getSource(sourceId) as GeoJSONSource | undefined;
@@ -302,65 +320,59 @@ export function LiveMap({
     }
   }, [visibleLine]);
 
-  if (!configReady || failed) {
-    const fallback = (
+  if (failed) {
+    return (
       <MapFallback
         markers={markers}
-        failed={failed}
         available={positionsAvailable}
         routePlanning={!!layerControl}
       />
     );
-    return layerControl ? (
-      <div className="live-map-shell">
-        {layerControl}
-        {fallback}
-      </div>
-    ) : (
-      fallback
-    );
   }
   return (
     <div className="live-map-shell">
-      {layerControl ?? (
-        <div className="rk-map-layer-controls">
-          <button
-            type="button"
-            aria-label="Map layers"
-            aria-expanded={layerMenu}
-            onClick={() => setLayerMenu(!layerMenu)}
-          >
-            <OpsArtwork name="map-layers" workspace="home" />
-          </button>
-          {layerMenu && (
-            <fieldset>
-              <legend>Map layers</legend>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={showMarkers}
-                  onChange={(e) => setShowMarkers(e.target.checked)}
-                />{' '}
-                Locations
-              </label>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={showLine}
-                  onChange={(e) => setShowLine(e.target.checked)}
-                />{' '}
-                Route
-              </label>
-            </fieldset>
-          )}
-        </div>
-      )}
+      {ready &&
+        (layerControl ?? (
+          <div className="rk-map-layer-controls">
+            <button
+              type="button"
+              aria-label="Map layers"
+              aria-expanded={layerMenu}
+              onClick={() => setLayerMenu(!layerMenu)}
+            >
+              <OpsArtwork name="map-layers" workspace="home" />
+            </button>
+            {layerMenu && (
+              <fieldset>
+                <legend>Map layers</legend>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={showMarkers}
+                    onChange={(e) => setShowMarkers(e.target.checked)}
+                  />{' '}
+                  Locations
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={showLine}
+                    onChange={(e) => setShowLine(e.target.checked)}
+                  />{' '}
+                  Route
+                </label>
+              </fieldset>
+            )}
+          </div>
+        ))}
       <div
         className="live-map"
+        inert={!ready}
         ref={container}
         aria-label={onMapClick ? 'Route drawing map' : 'Live vehicle map'}
       />
-      {usingReference && (
+      {!ready && <MapLoading />}
+      {ready && usingReference && (
         <div className="map-meta" role="status">
           {referenceFailed ? 'Some map details are unavailable.' : 'Greater Accra · reference map'}
         </div>
@@ -371,13 +383,11 @@ export function LiveMap({
 
 function MapFallback({
   markers,
-  failed,
   available,
   routePlanning,
 }: {
   routePlanning?: boolean;
   markers: Marker[];
-  failed: boolean;
   available: boolean;
 }) {
   return (
@@ -390,11 +400,7 @@ function MapFallback({
               ? markers.filter((marker) => marker.state !== 'stop').length + ' buses reporting'
               : 'Accra network'}
         </strong>
-        <div className="muted">
-          {failed
-            ? 'The map style could not be loaded. Live trip data remains available in the table.'
-            : 'Loading the Ghana basemap…'}
-        </div>
+        <div className="muted">The map could not be loaded.</div>
       </div>
     </div>
   );

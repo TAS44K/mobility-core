@@ -145,10 +145,11 @@ html[data-ops-opening='dark'] .rk-launch:not([data-theme='light'] *),
 }
 @media (max-width: 650px) {
   .rk-launch-brand {
-    top: 18%;
+    top: 34%;
+    transform: translateY(-50%);
   }
   .rk-launch-wordmark {
-    width: min(70vw, 42vh);
+    width: min(61vw, 37vh);
   }
   .rk-launch-skyline {
     background-size: auto 65%;
@@ -158,7 +159,7 @@ html[data-ops-opening='dark'] .rk-launch:not([data-theme='light'] *),
     padding-inline: 8px;
   }
   .rk-launch-footer strong {
-    max-width: 28ch;
+    display: none;
   }
   .rk-launch-van {
     width: min(29vw, 17vh);

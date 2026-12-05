@@ -60,6 +60,9 @@
   padding: 0.55em 0.85em;
   align-self: end;
 }
+.rk-access-mobile-brand {
+  display: none;
+}
 .rk-access-hq {
   width: clamp(45px, 5.62vw, 81px);
   aspect-ratio: 1;
@@ -182,52 +185,94 @@
   }
 }
 @media (max-width: 850px) {
+  .rk-access {
+    padding: 0;
+  }
   .rk-access .rk-access-canvas {
     display: flex;
     flex-direction: column;
-    padding: 14px;
-    gap: 12px;
+    min-height: 100dvh;
+    padding: 0 clamp(20px, 6vw, 48px) max(32px, env(safe-area-inset-bottom));
+    border: 0;
+    border-radius: 0;
   }
   .rk-access .rk-access-header {
     position: static;
     display: flex;
+    align-items: center;
+    width: 100%;
+    padding: max(16px, env(safe-area-inset-top)) 0 16px;
+    border-bottom: 1px solid var(--access-rim);
+    border-radius: 0;
+  }
+  .rk-access .rk-access-identity,
+  .rk-access .rk-access-bar {
+    display: flex;
+    align-items: center;
     gap: 8px;
   }
-  .rk-access-clock {
-    display: none;
+  .rk-access .rk-access-mobile-brand {
+    display: block;
+    width: 75px;
   }
-  .rk-access-bar {
-    flex: 1;
+  .rk-access .rk-access-hq {
+    width: 29px;
+    font-size: 12px;
+    border-width: 3px;
   }
-  .rk-access .rk-access-story {
-    align-self: stretch;
-    margin: 0;
+  .rk-access .rk-access-bar,
+  .rk-access .rk-access-bar span {
+    padding: 0;
     min-height: 0;
-    padding: clamp(12px, 3vh, 24px) 14px;
-    border-radius: 48px;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
   }
-  .rk-access .rk-access-wordmark {
-    width: min(32%, 160px);
+  .rk-access .rk-access-bar span {
+    font-size: 12px;
   }
-  .rk-access .rk-access-story h2 {
-    margin: 4px 0 0;
-    font-size: 20px;
-  }
-  .rk-access .rk-access-trust {
-    position: static;
-    margin: 6px auto 0;
-  }
-  .rk-access .rk-access-story p,
-  .rk-access .rk-access-van {
+  .rk-access .rk-access-story,
+  .rk-access .rk-access-clock,
+  .rk-access .rk-access-form > div:first-child > small {
     display: none;
   }
   .rk-access .rk-access-form {
-    padding: 8px 4px;
     width: 100%;
-    max-width: 560px;
+    max-width: 440px;
+    align-self: center;
+    text-align: left;
+    padding: clamp(28px, 8svh, 80px) 0 32px;
+  }
+  .rk-access .rk-access-form h1 {
+    max-width: 16ch;
+    margin: 0 0 12px;
+    font-size: clamp(27px, 7vw, 34px);
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .rk-access .rk-access-form p {
+    margin: 0;
+    line-height: 1.6;
   }
   .rk-access .rk-access-form .auth-actions {
-    margin: 20px 0 12px;
+    margin: 24px 0 20px;
+    gap: 12px;
+  }
+  .rk-access .rk-access-form .auth-actions .auth-actions {
+    margin: 0;
+  }
+  .rk-access .rk-access-form .auth-note {
+    color: var(--access-ink);
+    font-size: 13px;
+  }
+  .rk-access .rk-access-help {
+    border-top: 1px solid var(--access-rim);
+    padding-top: 14px;
+    font-size: 12px;
+  }
+  .rk-access .rk-access-atmosphere {
+    height: 22%;
+    opacity: 0.22;
   }
 }
 .rk-access-form .rk-access-preview-note {

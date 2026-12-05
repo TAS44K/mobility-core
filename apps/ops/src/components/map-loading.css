@@ -1,0 +1,43 @@
+.map-loading {
+  display: grid;
+  min-height: 320px;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  border-radius: inherit;
+  background: var(--ops-map, var(--share-card, #eeeaef));
+  color: var(--ops-text, var(--share-text, #413946));
+  font-size: 14px;
+}
+.map-loading-spinner {
+  width: 32px;
+  height: 32px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 3px solid currentColor;
+  border-color: color-mix(in srgb, currentColor 22%, transparent);
+  border-top-color: currentColor;
+  animation: rk-map-spin 850ms linear infinite;
+}
+.live-map-shell {
+  position: relative;
+}
+.live-map-shell > .map-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  min-height: 0;
+}
+.live-map[inert] {
+  visibility: hidden;
+}
+@keyframes rk-map-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-loading-spinner {
+    animation: none;
+  }
+}

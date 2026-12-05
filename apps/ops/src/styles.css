@@ -735,18 +735,6 @@ select {
   overflow: hidden;
   background: #e8e6ea;
 }
-.map-placeholder::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  opacity: 0.65;
-  background-image:
-    linear-gradient(30deg, transparent 49%, #cbc6cf 50%, transparent 52%),
-    linear-gradient(120deg, transparent 49%, #d6d1da 50%, transparent 52%);
-  background-size:
-    90px 90px,
-    130px 130px;
-}
 .map-copy {
   position: absolute;
   left: 18px;
@@ -2040,14 +2028,6 @@ select {
   margin: 9px 2px 20px;
   color: var(--ops-muted);
   font-size: 12px;
-}
-.map-loading {
-  display: grid;
-  min-height: 320px;
-  place-items: center;
-  border-radius: 12px;
-  color: var(--ops-muted);
-  background: var(--ops-map);
 }
 .maintenance-workspace > p,
 .maintenance-heading + p {

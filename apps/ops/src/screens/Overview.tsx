@@ -1,3 +1,4 @@
+import { MapLoading } from '../components/MapLoading';
 import { Button } from '@fluentui/react-components';
 import { ArrowClockwiseRegular } from '@fluentui/react-icons';
 import { lazy, Suspense, useEffect, useState } from 'react';
@@ -315,7 +316,7 @@ export function Overview() {
                   : 'Vehicle positions unavailable'}
               </span>
             </div>
-            <Suspense fallback={<div className="map-loading">Opening live map…</div>}>
+            <Suspense fallback={<MapLoading />}>
               <LiveMap
                 markers={liveMarkers}
                 line={selectedLine?.points ?? emptyLine}

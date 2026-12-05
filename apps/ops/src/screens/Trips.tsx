@@ -1,3 +1,4 @@
+import { MapLoading } from '../components/MapLoading';
 import { ReliefReview } from './ReliefReview';
 import { Button, Input, Tab, TabList } from '@fluentui/react-components';
 import { AddRegular, ArrowClockwiseRegular } from '@fluentui/react-icons';
@@ -778,7 +779,7 @@ export function Trips() {
                     Refresh map
                   </Button>
                 </div>
-                <Suspense fallback={<div className="map-loading">Opening dispatch map…</div>}>
+                <Suspense fallback={<MapLoading />}>
                   <LiveMap
                     markers={[...liveMarkers, ...stopMarkers]}
                     line={selectedLine?.points}

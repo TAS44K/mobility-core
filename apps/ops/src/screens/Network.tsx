@@ -1,3 +1,4 @@
+import { MapLoading } from '../components/MapLoading';
 import { NewRouteSetup } from './NewRouteSetup';
 import { RouteStopImport } from './RouteStopImport';
 import { RoutePublicationNotice } from './RoutePublicationNotice';
@@ -2394,7 +2395,7 @@ function NetworkMap({
       }
     >
       {open && (
-        <Suspense fallback={<div className="map-loading">Opening network map…</div>}>
+        <Suspense fallback={<MapLoading />}>
           <SetupRouteMap
             stops={
               loading

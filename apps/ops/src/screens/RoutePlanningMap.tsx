@@ -1,3 +1,4 @@
+import { MapLoading } from '../components/MapLoading';
 import { lazy, Suspense, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { LiveMapProps, MapMarker } from '../components/map-types';
@@ -63,14 +64,7 @@ export function RoutePlanningMap({
   );
   return (
     <>
-      <Suspense
-        fallback={
-          <div className="live-map-shell">
-            {control}
-            <div className="map-loading">Opening network map…</div>
-          </div>
-        }
-      >
+      <Suspense fallback={<MapLoading />}>
         <LiveMap
           {...mapProps}
           markers={markers}

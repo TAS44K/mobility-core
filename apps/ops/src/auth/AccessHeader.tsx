@@ -37,9 +37,10 @@ export function AccessHeader() {
         <small>{part('dayPeriod')}</small>
         <small>{accraDate.format(now)}</small>
       </time>
-      <strong className="rk-access-hq" aria-label="Routekeeper HQ">
-        HQ
-      </strong>
+      <div className="rk-access-identity" aria-label="Trotxi Routekeeper HQ">
+        <OpsArtwork className="rk-access-mobile-brand" workspace="access" name="trotxi-wordmark" />
+        <strong className="rk-access-hq">HQ</strong>
+      </div>
       <div className="rk-access-bar">
         <span>Secure access</span>
         {controls && (
