@@ -11,6 +11,11 @@ on:
       - 'tool/**'
       - '.github/workflows/mobile-*.yml'
   workflow_dispatch:
+    inputs:
+      trackstar_commuter:
+        description: Run the one-off unsigned Commuter Android Trackstar pilot
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -21,9 +26,11 @@ concurrency:
 
 jobs:
   scope:
+    if: ${{ github.event_name != 'workflow_dispatch' || !inputs.trackstar_commuter }}
     uses: ./.github/workflows/ci-scope.yml
 
   guards:
+    if: ${{ github.event_name != 'workflow_dispatch' || !inputs.trackstar_commuter }}
     name: Release guard tests
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -104,6 +111,28 @@ jobs:
           path: release-artifacts/
           if-no-files-found: error
           retention-days: 7
+
+  trackstar-commuter:
+    name: Trackstar unsigned Commuter Android pilot
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.trackstar_commuter &&
+      github.ref == 'refs/heads/codex/trackstar-commuter-android-pilot'
+    runs-on: [self-hosted, linux, arm64, trotxi-trackstar-pilot-2dc22f1]
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Package and validate the unsigned Android bundle
+        run: bash .github/scripts/trackstar-commuter-pilot.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: trackstar-unsigned-commuter-android
+          path: |
+            release-artifacts/app-release.aab
+            release-artifacts/validation.json
+          if-no-files-found: error
+          retention-days: 1
 
   required:
     name: Required mobile CI
