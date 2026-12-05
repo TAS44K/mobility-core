@@ -454,6 +454,17 @@ if delivery_doc + '.md' in docs:
     add('2909:83575', '2909:83549', delivery_doc, None, 1, 'Provider acceptance is observed separately from recipient confirmation.',
         gap='Confirmed inbox delivery and matching outcome overlay.')
 
+tracking_doc = 'checkpoints/2026-12-05/dispatch-service-health'
+if tracking_doc + '.md' in docs:
+    tracking = json.loads(read(tracking_doc + '.json'))
+    layouts = {(width, theme) for width in (390, 834, 1440) for theme in ('light', 'dark')}
+    for suite in ('normal', 'ownerServed'):
+        assert {(r['width'], r['theme']) for r in tracking[suite]} == layouts
+    assert all(r['retry'] == 'restored' for r in tracking['normal'])
+    add('3712:257548', '3712:257186', tracking_doc, None, 3,
+        'Selected trip tracking before departure, missing or stale position, failed read and recovery.',
+        tracking['scenario'], 'Vehicle diagnostics, fuel, ETA and full-frame parity remain open.')
+
 # Audit potentially missed exact pair references, including reports of gaps. Never promote
 # a pair simply because its IDs co-occur, or substitute one appearance's ID for the other.
 referenced = set()

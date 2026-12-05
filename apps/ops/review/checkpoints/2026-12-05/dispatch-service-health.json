@@ -1,0 +1,301 @@
+{
+  "scenario": "OPS-DISPATCH-GPS-01",
+  "privateSiteVersion": 41,
+  "privateSource": "2d725826f0b16786a6618b0ee55a514cfa8ad46f",
+  "revision": {
+    "official": "219dfe34ed92cb1cb278ddebcec2d42ab9ce09b5",
+    "previousCandidateTree": "8545bdde8c06c7a09fefa669ee0ee8a81077f48b",
+    "candidateTree": "8f542ce9d32b859f7ed0210919a811fe7657d634",
+    "cumulativeSha256": "8522e1e54ff96ee76d01d0e47c1ebb4d8a4367005ef68924c0d1a144f3f29b67",
+    "incrementSha256": "7afff0cc13dc80b02e4864e06a16ea9ec088c173c3d7fb1eb96ad0cbf3b77781"
+  },
+  "normal": [
+    {
+      "width": 1440,
+      "height": 1024,
+      "theme": "light",
+      "observations": [
+        {
+          "value": "Not started",
+          "width": 314,
+          "overflow": 0,
+          "pageOverflow": 0
+        },
+        {
+          "value": "No GPS fix",
+          "width": 314,
+          "overflow": 0,
+          "pageOverflow": 0
+        },
+        {
+          "value": "GPS stale · 7 min old",
+          "width": 314,
+          "overflow": 0,
+          "pageOverflow": 0
+        },
+        {
+          "value": "GPS stale · 7 min old",
+          "width": 314,
+          "overflow": 0,
+          "pageOverflow": 0
+        }
+      ],
+      "failedRead": "—",
+      "retry": "restored"
+    },
+    {
+      "width": 1440,
+      "height": 1024,
+      "theme": "dark",
+      "observations": [
+        {
+          "value": "Not started",
+          "width": 314,
+          "overflow": 0,
+          "pageOverflow": 0
+        },
+        {
+          "value": "No GPS fix",
+          "width": 314,
+          "overflow": 0,
+          "pageOverflow": 0
+        },
+        {
+          "value": "GPS stale · 7 min old",
+          "width": 314,
+          "overflow": 0,
+          "pageOverflow": 0
+        },
+        {
+          "value": "GPS stale · 7 min old",
+          "width": 314,
+          "overflow": 0,
+          "pageOverflow": 0
+        }
+      ],
+      "failedRead": "—",
+      "retry": "restored"
+    },
+    {
+      "width": 834,
+      "height": 1194,
+      "theme": "light",
+      "observations": [
+        {
+          "value": "Not started",
+          "width": 392,
+          "overflow": 0,
+          "pageOverflow": 0
+        },
+        {
+          "value": "No GPS fix",
+          "width": 392,
+          "overflow": 0,
+          "pageOverflow": 0
+        },
+        {
+          "value": "GPS stale · 7 min old",
+          "width": 392,
+          "overflow": 0,
+          "pageOverflow": 0
+        },
+        {
+          "value": "GPS stale · 7 min old",
+          "width": 392,
+          "overflow": 0,
+          "pageOverflow": 0
+        }
+      ],
+      "failedRead": "—",
+      "retry": "restored"
+    },
+    {
+      "width": 834,
+      "height": 1194,
+      "theme": "dark",
+      "observations": [
+        {
+          "value": "Not started",
+          "width": 392,
+          "overflow": 0,
+          "pageOverflow": 0
+        },
+        {
+          "value": "No GPS fix",
+          "width": 392,
+          "overflow": 0,
+          "pageOverflow": 0
+        },
+        {
+          "value": "GPS stale · 7 min old",
+          "width": 392,
+          "overflow": 0,
+          "pageOverflow": 0
+        },
+        {
+          "value": "GPS stale · 7 min old",
+          "width": 392,
+          "overflow": 0,
+          "pageOverflow": 0
+        }
+      ],
+      "failedRead": "—",
+      "retry": "restored"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "observations": [
+        {
+          "value": "Not started",
+          "width": 178,
+          "overflow": 0,
+          "pageOverflow": 0
+        },
+        {
+          "value": "No GPS fix",
+          "width": 178,
+          "overflow": 0,
+          "pageOverflow": 0
+        },
+        {
+          "value": "GPS stale · 7 min old",
+          "width": 178,
+          "overflow": 0,
+          "pageOverflow": 0
+        },
+        {
+          "value": "GPS stale · 7 min old",
+          "width": 178,
+          "overflow": 0,
+          "pageOverflow": 0
+        }
+      ],
+      "failedRead": "—",
+      "retry": "restored"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "observations": [
+        {
+          "value": "Not started",
+          "width": 178,
+          "overflow": 0,
+          "pageOverflow": 0
+        },
+        {
+          "value": "No GPS fix",
+          "width": 178,
+          "overflow": 0,
+          "pageOverflow": 0
+        },
+        {
+          "value": "GPS stale · 7 min old",
+          "width": 178,
+          "overflow": 0,
+          "pageOverflow": 0
+        },
+        {
+          "value": "GPS stale · 7 min old",
+          "width": 178,
+          "overflow": 0,
+          "pageOverflow": 0
+        }
+      ],
+      "failedRead": "—",
+      "retry": "restored"
+    }
+  ],
+  "ownerServed": [
+    {
+      "width": 1440,
+      "height": 1024,
+      "theme": "light",
+      "values": [
+        "Not started",
+        "No GPS fix",
+        "GPS stale · 7 min old",
+        "—",
+        "GPS stale · 7 min old"
+      ],
+      "pageOverflow": 0
+    },
+    {
+      "width": 1440,
+      "height": 1024,
+      "theme": "dark",
+      "values": [
+        "Not started",
+        "No GPS fix",
+        "GPS stale · 7 min old",
+        "—",
+        "GPS stale · 7 min old"
+      ],
+      "pageOverflow": 0
+    },
+    {
+      "width": 834,
+      "height": 1194,
+      "theme": "light",
+      "values": [
+        "Not started",
+        "No GPS fix",
+        "GPS stale · 7 min old",
+        "—",
+        "GPS stale · 7 min old"
+      ],
+      "pageOverflow": 0
+    },
+    {
+      "width": 834,
+      "height": 1194,
+      "theme": "dark",
+      "values": [
+        "Not started",
+        "No GPS fix",
+        "GPS stale · 7 min old",
+        "—",
+        "GPS stale · 7 min old"
+      ],
+      "pageOverflow": 0
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "values": [
+        "Not started",
+        "No GPS fix",
+        "GPS stale · 7 min old",
+        "—",
+        "GPS stale · 7 min old"
+      ],
+      "pageOverflow": 0
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "values": [
+        "Not started",
+        "No GPS fix",
+        "GPS stale · 7 min old",
+        "—",
+        "GPS stale · 7 min old"
+      ],
+      "pageOverflow": 0
+    }
+  ],
+  "servedFiles": 29,
+  "hostedSessionDigest": "dc68219e62d4231078217f579d5f1edcc808a5ab787a4760324e24e182bb8b69",
+  "componentTests": 215,
+  "remaining": [
+    "Vehicle diagnostics",
+    "Fuel level",
+    "Reliable ETA",
+    "Full overview and companion frame parity"
+  ]
+}
