@@ -17,7 +17,6 @@ export const standbyOperations = [
   'acceptStandbyOffer',
   'listOpsStandby',
   'offerStandby',
-  'withdrawStandbyOffer',
 ] as const;
 export type StandbyOperation = (typeof standbyOperations)[number];
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -332,40 +331,6 @@ export class StandbyService {
       };
     });
   }
-  async withdrawOffer(actor: Actor, id: string, targetOffer: unknown): Promise<Outcome> {
-    return this.tx(async (c) => {
-      await this.authorize(c, actor, true);
-      const row = await this.row(c, id, undefined, true);
-      const offerId = identifier(targetOffer);
-      if (!row) fail(404, 'not_found', 'Application not found.');
-      const offer = (
-        await c.query(
-          'SELECT id, state FROM app.standby_offers WHERE application_id=$1 AND id=$2 FOR UPDATE',
-          [id, offerId],
-        )
-      ).rows[0];
-      if (!offer) fail(404, 'not_found', 'Offer not found for this application.');
-      if (offer.state === 'cancelled') {
-        const previous = await c.query(
-          "SELECT 1 FROM app.standby_events WHERE offer_id=$1 AND action='withdraw_offer'",
-          [offerId],
-        );
-        if (previous.rowCount) return { status: 204, headers: {}, body: null };
-      }
-      if (row.offer_id !== offerId || row.state !== 'offered' || offer.state !== 'offered')
-        fail(409, 'offer_unavailable', 'This offer can no longer be withdrawn. Reload its status.');
-      await c.query("UPDATE app.standby_offers SET state='cancelled' WHERE id=$1", [offerId]);
-      await c.query(
-        "UPDATE app.standby_applications SET state='submitted',updated_at=clock_timestamp() WHERE id=$1",
-        [id],
-      );
-      await c.query(
-        "INSERT INTO app.standby_events(application_id,offer_id,actor_user_id,action) VALUES($1,$2,$3,'withdraw_offer')",
-        [id, offerId, actor.userId],
-      );
-      return { status: 204, headers: {}, body: null };
-    });
-  }
   async offer(actor: Actor, id: string, input: Body, key: string): Promise<Outcome> {
     const keyHash = createHash('sha256').update(key).digest('hex');
     const inputHash = createHash('sha256').update(canonical(input)).digest('hex');
@@ -386,7 +351,8 @@ export class StandbyService {
         if (!previous.offer_receipt) fail(409, 'offer_unavailable', 'This offer is unavailable.');
         return { status: 201, headers: {}, body: { data: previous.offer_receipt } };
       }
-      if (row.state !== 'submitted')
+      // The existing rider app accepts an offer by application ID. Issue at most one per application.
+      if (row.state !== 'submitted' || row.offer_id)
         fail(409, 'standby_not_pending', 'This application is not pending.');
       const reason = requireReason(input);
       const ms = expiry.getTime() - Date.now();
@@ -441,30 +407,12 @@ export class StandbyService {
       return { status: 201, headers: {}, body: { data: receipt } };
     });
   }
-  async accept(actor: Actor, id: string, key: string, offerTag?: string): Promise<Outcome> {
+  async accept(actor: Actor, id: string, key: string): Promise<Outcome> {
     const keyHash = createHash('sha256').update(key).digest('hex');
     const accepted = await this.tx(async (c) => {
       await this.eligible(c, actor);
       const row = await this.row(c, id, actor.userId, true);
       if (!row) fail(404, 'not_found', 'Resource not found.');
-      if (offerTag !== undefined && offerTag !== '"' + row.offer_id + '"')
-        fail(
-          412,
-          'offer_changed',
-          'The offer changed. Open the current offer to review its terms.',
-        );
-      if (offerTag === undefined && row.offer_id) {
-        const older = await c.query(
-          'SELECT 1 FROM app.standby_offers WHERE application_id=$1 AND id<>$2 LIMIT 1',
-          [id, row.offer_id],
-        );
-        if (older.rowCount)
-          fail(
-            428,
-            'offer_confirmation_required',
-            'Review the replacement offer in an updated app before accepting.',
-          );
-      }
       if (!row.terms && !row.purchase_id)
         fail(
           409,
@@ -472,6 +420,14 @@ export class StandbyService {
           'This older offer needs to be replaced with a priced offer.',
         );
       if (row.state === 'offered' && row.offer_state === 'offered') {
+        // An older review database may contain multiple offers for one application ID.
+        // An unversioned request cannot identify which of those terms the rider saw.
+        const historical = await c.query(
+          'SELECT 1 FROM app.standby_offers WHERE application_id=$1 AND id<>$2 LIMIT 1',
+          [id, row.offer_id],
+        );
+        if (historical.rowCount)
+          fail(409, 'offer_unavailable', 'This offer was replaced. Contact the Trotxi team.');
         if (row.expires_at <= new Date()) fail(409, 'offer_expired', 'This offer has expired.');
         const claimed = await c.query(
           `UPDATE app.standby_offers SET state='accepting',acceptance_key_hash=$2

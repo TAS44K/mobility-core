@@ -4638,17 +4638,6 @@
             }
           },
           {
-            "name": "If-Match",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            },
-            "description": "The quoted offer ID reviewed by the rider. Required for replacement offers. An earlier offer returns 412."
-          },
-          {
             "name": "Idempotency-Key",
             "in": "header",
             "required": true,
@@ -4728,14 +4717,8 @@
           "409": {
             "$ref": "#/components/responses/Error409"
           },
-          "412": {
-            "$ref": "#/components/responses/Error412"
-          },
           "426": {
             "$ref": "#/components/responses/Error426"
-          },
-          "428": {
-            "$ref": "#/components/responses/Error428"
           },
           "429": {
             "$ref": "#/components/responses/Error429"
@@ -5055,112 +5038,6 @@
         },
         "x-authorization": "ops",
         "x-retry": "idempotency_key",
-        "x-sensitive": false,
-        "x-implementation-status": "design_only",
-        "x-delivery-stage": "post-cutover",
-        "x-requirement": "Approved new-rider standby pool with verified phone and fresh customer-authorized checkout",
-        "x-existing-endpoint-assessment": "Paid-member commute-request waitlisting is a different workflow and cannot enroll new riders."
-      }
-    },
-    "/v1/ops/standby/{id}/offers/withdraw": {
-      "post": {
-        "operationId": "withdrawStandbyOffer",
-        "summary": "withdraw Standby Offer",
-        "tags": ["ops"],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "X-Trotxi-Client",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": ["commuter", "driver", "ops", "worker"]
-            },
-            "description": "Compatibility metadata only, never grants a role.",
-            "example": "ops"
-          },
-          {
-            "name": "X-Trotxi-Build",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "default": 1
-            },
-            "description": "Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.",
-            "example": 1
-          },
-          {
-            "name": "X-Trotxi-Platform",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "enum": ["ios", "android", "web"]
-            },
-            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in."
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/StandbyWithdrawalInput"
-              }
-            }
-          }
-        },
-        "responses": {
-          "204": {
-            "description": "Success"
-          },
-          "400": {
-            "$ref": "#/components/responses/Error400"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error401"
-          },
-          "403": {
-            "$ref": "#/components/responses/Error403"
-          },
-          "404": {
-            "$ref": "#/components/responses/Error404"
-          },
-          "409": {
-            "$ref": "#/components/responses/Error409"
-          },
-          "426": {
-            "$ref": "#/components/responses/Error426"
-          },
-          "429": {
-            "$ref": "#/components/responses/Error429"
-          },
-          "500": {
-            "$ref": "#/components/responses/Error500"
-          },
-          "503": {
-            "$ref": "#/components/responses/Error503"
-          }
-        },
-        "x-authorization": "ops",
-        "x-retry": "idempotent_state",
         "x-sensitive": false,
         "x-implementation-status": "design_only",
         "x-delivery-stage": "post-cutover",
@@ -32067,26 +31944,6 @@
           }
         }
       },
-      "Error412": {
-        "description": "Error 412; bounded code, no internal error text. See docs/api/README.md for error handling.",
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "#/components/schemas/ErrorResponse"
-            }
-          }
-        }
-      },
-      "Error428": {
-        "description": "Error 428; bounded code, no internal error text. See docs/api/README.md for error handling.",
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "#/components/schemas/ErrorResponse"
-            }
-          }
-        }
-      },
       "Error413": {
         "description": "Error 413; bounded code, no internal error text. See docs/api/README.md for error handling.",
         "content": {
@@ -32099,6 +31956,26 @@
       },
       "Error415": {
         "description": "Error 415; bounded code, no internal error text. See docs/api/README.md for error handling.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "Error412": {
+        "description": "Error 412; bounded code, no internal error text. See docs/api/README.md for error handling.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "Error428": {
+        "description": "Error 428; bounded code, no internal error text. See docs/api/README.md for error handling.",
         "content": {
           "application/json": {
             "schema": {
@@ -35665,18 +35542,6 @@
           "offer",
           "createdAt"
         ],
-        "additionalProperties": false
-      },
-      "StandbyWithdrawalInput": {
-        "type": "object",
-        "properties": {
-          "offerId": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 128
-          }
-        },
-        "required": ["offerId"],
         "additionalProperties": false
       },
       "StandbyOfferInput": {

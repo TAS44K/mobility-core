@@ -35,7 +35,6 @@ const selected = new Set([
   'acceptStandbyOffer',
   'listOpsStandby',
   'offerStandby',
-  'withdrawStandbyOffer',
   'previewPurchase',
   'getPersonalPause',
   'previewPersonalPause',

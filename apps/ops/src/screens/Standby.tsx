@@ -3,7 +3,7 @@ import { DirectoryPanel, Facts, Pills } from '../components/WorkspaceDirectory';
 import { useDirectoryActivity } from './directory-activity';
 import { RiderMetrics } from './RiderDirectory';
 import { Button } from '@fluentui/react-components';
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { components } from '../generated/api';
 import { useAuth } from '../auth/AuthContext';
 import { opsHeaders } from '../api/session';
@@ -17,8 +17,6 @@ import {
   Panel,
   StatusBadge,
 } from '../components/Page';
-import { WithdrawRiderOffer } from './WithdrawRiderOffer';
-import { ReviewContext } from '../components/ReviewContext';
 import { ActionDialog } from '../components/ActionDialog';
 import { ReasonField } from '../components/ReasonField';
 import { BulkStandbyOffers } from './BulkStandbyOffers';
@@ -54,13 +52,6 @@ export function Standby() {
     'All requests',
   );
   const [focusedId, setFocusedId] = useState('');
-  const readOnly = useContext(ReviewContext);
-  const [withdrawal, setWithdrawal] = useState<Application | null>(null);
-  const [withdrawn, setWithdrawn] = useState<Application | null>(null);
-  const resultHeading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    if (withdrawn) resultHeading.current?.focus({ preventScroll: true });
-  }, [withdrawn]);
   const services = useDirectoryActivity();
   const filters = JSON.stringify([account?.id, routeId, state, plan, day, name]);
   const filterVersion = useRef(filters);
@@ -77,8 +68,6 @@ export function Standby() {
     setBatch(null);
     setBulkOpen(false);
     setSelected(null);
-    setWithdrawal(null);
-    setWithdrawn(null);
     setFocusedId('');
     setView('All requests');
   }, [session, account?.id]);
@@ -254,7 +243,6 @@ export function Standby() {
                 key={row.id}
                 aria-pressed={focused?.id === row.id}
                 onClick={() => {
-                  setWithdrawn(null);
                   setFocusedId(row.id);
                   setView('Selected request');
                 }}
@@ -279,7 +267,6 @@ export function Standby() {
             items={['All requests', 'Selected request', 'Offer status'] as const}
             selected={view}
             onSelect={(next) => {
-              setWithdrawn(null);
               setView(next);
             }}
           />
@@ -513,28 +500,6 @@ export function Standby() {
                 {offer && <Button onClick={() => setView('Offer status')}>View offer</Button>}
               </div>
             </>
-          ) : withdrawn && view === 'Offer status' ? (
-            <section className="rk-offer-withdrawn">
-              <h3 tabIndex={-1} ref={resultHeading}>
-                Offer withdrawn
-              </h3>
-              <p>{withdrawn.riderName}’s request remains on the waitlist.</p>
-              <Facts
-                rows={[
-                  ['Route', withdrawn.routeName],
-                  ['Offer ID', withdrawn.offer?.id ?? null],
-                  ['Waitlist request', withdrawn.id],
-                ]}
-              />
-              <Button
-                onClick={() => {
-                  setWithdrawn(null);
-                  setView('All requests');
-                }}
-              >
-                Back to waitlist
-              </Button>
-            </section>
           ) : offer ? (
             <>
               <Facts
@@ -553,11 +518,6 @@ export function Standby() {
                   ['Coverage ends', offer.terms?.coverageEnd ?? null],
                 ]}
               />
-              {focused?.state === 'offered' && offer.state === 'offered' && (
-                <Button disabled={readOnly} onClick={() => setWithdrawal(focused)}>
-                  Withdraw offer
-                </Button>
-              )}
             </>
           ) : (
             <p className="rk-directory-empty">This request has no recorded offer.</p>
@@ -569,26 +529,6 @@ export function Standby() {
           )}
         </DirectoryPanel>
       </div>
-      {withdrawal && (
-        <WithdrawRiderOffer
-          application={withdrawal}
-          close={() => setWithdrawal(null)}
-          refresh={() => {
-            setWithdrawal(null);
-            query.retry();
-          }}
-          withdrawn={() => {
-            setWithdrawn(withdrawal);
-            setWithdrawal(null);
-            setState('submitted');
-            setFocusedId(withdrawal.id);
-            setView('Offer status');
-            setChecked([]);
-            query.retry();
-            summary.retry();
-          }}
-        />
-      )}
       {batch && (
         <BulkStandbyOffers
           applications={batch}

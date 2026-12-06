@@ -944,12 +944,6 @@ export async function createTransportApp(options: AppOptions) {
               result = await options.standby!.join(actor, request.body as Body);
             else if (name === 'withdrawStandby')
               result = await options.standby!.withdraw(actor, target!);
-            else if (name === 'withdrawStandbyOffer')
-              result = await options.standby!.withdrawOffer(
-                actor,
-                target!,
-                (request.body as Body).offerId,
-              );
             else if (name === 'offerStandby') {
               const key = request.headers['idempotency-key'];
               if (typeof key !== 'string' || !key || key.length > 128)
@@ -959,12 +953,7 @@ export async function createTransportApp(options: AppOptions) {
               const key = request.headers['idempotency-key'];
               if (typeof key !== 'string' || !key || key.length > 128)
                 fail(400, 'idempotency_key_required', 'Supply an Idempotency-Key.');
-              result = await options.standby!.accept(
-                actor,
-                target!,
-                key,
-                request.headers['if-match'],
-              );
+              result = await options.standby!.accept(actor, target!, key);
             }
           } else if (autoRenewalEndpoint) {
             const query = request.query as Record<string, string | undefined>;

@@ -13,9 +13,6 @@ const OpsSystemHealthGroupsInnerNameEnum
     _$opsSystemHealthGroupsInnerNameEnum_messages =
     const OpsSystemHealthGroupsInnerNameEnum._('messages');
 const OpsSystemHealthGroupsInnerNameEnum
-    _$opsSystemHealthGroupsInnerNameEnum_reportSchedules =
-    const OpsSystemHealthGroupsInnerNameEnum._('reportSchedules');
-const OpsSystemHealthGroupsInnerNameEnum
     _$opsSystemHealthGroupsInnerNameEnum_payments =
     const OpsSystemHealthGroupsInnerNameEnum._('payments');
 const OpsSystemHealthGroupsInnerNameEnum
@@ -47,8 +44,6 @@ OpsSystemHealthGroupsInnerNameEnum _$opsSystemHealthGroupsInnerNameEnumValueOf(
       return _$opsSystemHealthGroupsInnerNameEnum_push;
     case 'messages':
       return _$opsSystemHealthGroupsInnerNameEnum_messages;
-    case 'reportSchedules':
-      return _$opsSystemHealthGroupsInnerNameEnum_reportSchedules;
     case 'payments':
       return _$opsSystemHealthGroupsInnerNameEnum_payments;
     case 'privacy':
@@ -75,7 +70,6 @@ final BuiltSet<OpsSystemHealthGroupsInnerNameEnum>
         OpsSystemHealthGroupsInnerNameEnum>(const <OpsSystemHealthGroupsInnerNameEnum>[
   _$opsSystemHealthGroupsInnerNameEnum_push,
   _$opsSystemHealthGroupsInnerNameEnum_messages,
-  _$opsSystemHealthGroupsInnerNameEnum_reportSchedules,
   _$opsSystemHealthGroupsInnerNameEnum_payments,
   _$opsSystemHealthGroupsInnerNameEnum_privacy,
   _$opsSystemHealthGroupsInnerNameEnum_timetable,
@@ -148,7 +142,6 @@ class _$OpsSystemHealthGroupsInnerNameEnumSerializer
   static const Map<String, Object> _toWire = const <String, Object>{
     'push': 'push',
     'messages': 'messages',
-    'reportSchedules': 'report-schedules',
     'payments': 'payments',
     'privacy': 'privacy',
     'timetable': 'timetable',
@@ -161,7 +154,6 @@ class _$OpsSystemHealthGroupsInnerNameEnumSerializer
   static const Map<Object, String> _fromWire = const <Object, String>{
     'push': 'push',
     'messages': 'messages',
-    'report-schedules': 'reportSchedules',
     'payments': 'payments',
     'privacy': 'privacy',
     'timetable': 'timetable',

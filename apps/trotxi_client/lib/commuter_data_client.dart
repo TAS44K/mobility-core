@@ -783,16 +783,15 @@ class CommuterDataClient {
                   )))
           .data;
 
-  Future<Purchase> acceptStandbyOffer(String id, {String? offerId}) async => (await _command(
+  Future<Purchase> acceptStandbyOffer(String id) async => (await _command(
           'acceptStandbyOffer',
-          offerId == null ? id : <String, String>{'application': id, 'offer': offerId},
+          id,
           (key, extra) => client.getRiderOwnApi().acceptStandbyOffer(
                 id: id,
                 idempotencyKey: key,
                 xTrotxiClient: metadata.app,
                 xTrotxiBuild: metadata.build,
                 xTrotxiPlatform: metadata.platform,
-                headers: offerId == null ? null : {'If-Match': '"$offerId"'},
                 extra: extra,
               )))
       .data;

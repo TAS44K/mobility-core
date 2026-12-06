@@ -96,7 +96,7 @@ for (const o of operations) {
   if (o.path.includes('{')) failures.push(404);
   if (!['public', 'provider_signature'].includes(o.access)) failures.push(401, 403, 404);
   if (mutation && !o.stable) failures.push(409);
-  if (o.etag || o.operationId === 'acceptStandbyOffer') failures.push(412, 428);
+  if (o.etag) failures.push(412, 428);
   if (['signInDriver', 'changeDriverPin'].includes(o.operationId)) failures.push(401, 403, 423);
   if (/signIn|refreshSession/.test(o.operationId)) failures.push(401);
   if (['requestPhoneSignIn', 'verifyPhoneSignIn'].includes(o.operationId)) failures.push(403);
@@ -348,15 +348,6 @@ for (const o of operations) {
         retry === 'conditional_state'
           ? 'Missing = 428; stale = 412. Reload the current preferences and retry with its ETag.'
           : 'Missing = 428; stale = 412. Completed idempotent replay is checked first after authorization.',
-      ),
-    );
-  if (o.operationId === 'acceptStandbyOffer')
-    parameters.push(
-      header(
-        'If-Match',
-        str,
-        false,
-        'The quoted offer ID reviewed by the rider. Required for replacement offers. An earlier offer returns 412.',
       ),
     );
   if (['idempotency_key', 'short_lived', 'erasure'].includes(retry))

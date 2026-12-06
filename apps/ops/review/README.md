@@ -14,6 +14,8 @@ The Reports arrival metric measures completed trips with a schedule running time
 
 Dispatch awards one point for each of six recorded assignment checks. It verifies driver credentials and a licence on file, a confirmed availability window covering the service, approved leave, driver schedule overlap, allocated-seat capacity and vehicle schedule overlap. Each check is met, failed or unknown. A suggested driver goes forward for operator review only with all six checks met. The score measures verified checks. The existing assignment command validates the operator’s final selection and trip version.
 
+The standalone preview at `/#/standby-withdrawal` uses a sample offer to show the withdrawal dialog and its result. The live waitlist supports the existing offer and acceptance workflow.
+
 ## Desktop design coverage
 
 [The Figma comparison index](desktop-states.json) records 665 desktop scenario pairs across 15 workspaces. Each pair identifies one dark frame and one light frame. The index includes 65 distinct prototype handoffs and counts duplicate handoff copies once. It is an inventory of design targets. Browser comparisons and workflow checks establish implementation status separately.

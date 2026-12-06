@@ -11,7 +11,7 @@ void main() {
         'schedulerEnabled': false,
         'groups': [
           {
-            'name': 'report-schedules',
+            'name': 'push',
             'state': 'disabled',
             'lastStartedAt': null,
             'lastSucceededAt': null,

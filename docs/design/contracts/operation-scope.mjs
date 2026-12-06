@@ -252,7 +252,6 @@ export const operationScope = [
     'acceptStandbyOffer',
     'listOpsStandby',
     'offerStandby',
-    'withdrawStandbyOffer',
   ].map((name) => [
     name,
     'post-cutover',

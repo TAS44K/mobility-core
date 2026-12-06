@@ -824,23 +824,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/v1/ops/standby/{id}/offers/withdraw': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** withdraw Standby Offer */
-    post: operations['withdrawStandbyOffer'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/v1/me/avatar': {
     parameters: {
       query?: never;
@@ -7098,9 +7081,6 @@ export interface components {
       }[];
       reason: string;
     };
-    StandbyWithdrawalInput: {
-      offerId: string;
-    };
     StartOpsConversation: {
       recipients: string[];
       subject?: string;
@@ -7825,24 +7805,6 @@ export interface components {
         'application/json': components['schemas']['ErrorResponse'];
       };
     };
-    /** @description Error 412; bounded code, no internal error text. See docs/api/README.md for error handling. */
-    Error412: {
-      headers: {
-        [name: string]: unknown;
-      };
-      content: {
-        'application/json': components['schemas']['ErrorResponse'];
-      };
-    };
-    /** @description Error 428; bounded code, no internal error text. See docs/api/README.md for error handling. */
-    Error428: {
-      headers: {
-        [name: string]: unknown;
-      };
-      content: {
-        'application/json': components['schemas']['ErrorResponse'];
-      };
-    };
     /** @description Error 413; bounded code, no internal error text. See docs/api/README.md for error handling. */
     Error413: {
       headers: {
@@ -7854,6 +7816,24 @@ export interface components {
     };
     /** @description Error 415; bounded code, no internal error text. See docs/api/README.md for error handling. */
     Error415: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        'application/json': components['schemas']['ErrorResponse'];
+      };
+    };
+    /** @description Error 412; bounded code, no internal error text. See docs/api/README.md for error handling. */
+    Error412: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        'application/json': components['schemas']['ErrorResponse'];
+      };
+    };
+    /** @description Error 428; bounded code, no internal error text. See docs/api/README.md for error handling. */
+    Error428: {
       headers: {
         [name: string]: unknown;
       };
@@ -10074,8 +10054,6 @@ export interface operations {
     parameters: {
       query?: never;
       header: {
-        /** @description The quoted offer ID reviewed by the rider. Required for replacement offers. An earlier offer returns 412. */
-        'If-Match'?: string;
         /** @description Caller + operation + target scoped; payload mismatch = 409. Never log secrets. */
         'Idempotency-Key': string;
         /**
@@ -10117,9 +10095,7 @@ export interface operations {
       403: components['responses']['Error403'];
       404: components['responses']['Error404'];
       409: components['responses']['Error409'];
-      412: components['responses']['Error412'];
       426: components['responses']['Error426'];
-      428: components['responses']['Error428'];
       429: components['responses']['Error429'];
       500: components['responses']['Error500'];
       503: components['responses']['Error503'];
@@ -10223,52 +10199,6 @@ export interface operations {
         content: {
           'application/json': components['schemas']['StandbyApplicationResponse'];
         };
-      };
-      400: components['responses']['Error400'];
-      401: components['responses']['Error401'];
-      403: components['responses']['Error403'];
-      404: components['responses']['Error404'];
-      409: components['responses']['Error409'];
-      426: components['responses']['Error426'];
-      429: components['responses']['Error429'];
-      500: components['responses']['Error500'];
-      503: components['responses']['Error503'];
-    };
-  };
-  withdrawStandbyOffer: {
-    parameters: {
-      query?: never;
-      header: {
-        /**
-         * @description Compatibility metadata only, never grants a role.
-         * @example ops
-         */
-        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
-        /**
-         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
-         * @example 1
-         */
-        'X-Trotxi-Build': number;
-        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
-        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
-      };
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['StandbyWithdrawalInput'];
-      };
-    };
-    responses: {
-      /** @description Success */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
       };
       400: components['responses']['Error400'];
       401: components['responses']['Error401'];

@@ -774,7 +774,6 @@ named(
     createdAt: instant,
   }),
 );
-named('StandbyWithdrawalInput', obj({ offerId: id }));
 named(
   'StandbyOfferInput',
   obj({
@@ -2830,16 +2829,6 @@ list('/v1/ops/standby', 'listOpsStandby', 'StandbyApplication');
 post('/v1/ops/standby/{id}/offers', 'offerStandby', 'StandbyOfferInput', 'StandbyApplication', {
   status: 201,
 });
-post(
-  '/v1/ops/standby/{id}/offers/withdraw',
-  'withdrawStandbyOffer',
-  'StandbyWithdrawalInput',
-  null,
-  {
-    status: 204,
-    retry: 'idempotent_state',
-  },
-);
 edit('patch', '/v1/me', 'updateAccount', 'ProfileUpdate', 'Account', {
   access: 'self',
   etag: false,

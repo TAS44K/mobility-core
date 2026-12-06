@@ -63,7 +63,7 @@
       "tests/personal-pauses.pg.test.ts",
       "tests/refund-initiation.pg.test.ts",
       "tests/riders.pg.test.ts",
-      "tests/standby-offer-withdrawal.pg.test.ts",
+      "tests/standby-offer-compatibility.pg.test.ts",
       "tests/support-reopen-reviews.pg.test.ts",
       "tests/trip-generation.pg.test.ts"
     ]

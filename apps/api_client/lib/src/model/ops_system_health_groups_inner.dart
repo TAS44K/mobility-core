@@ -24,7 +24,7 @@ abstract class OpsSystemHealthGroupsInner
         Built<OpsSystemHealthGroupsInner, OpsSystemHealthGroupsInnerBuilder> {
   @BuiltValueField(wireName: r'name')
   OpsSystemHealthGroupsInnerNameEnum get name;
-  // enum nameEnum {  push,  messages,  report-schedules,  payments,  privacy,  timetable,  no-shows-catch-up,  defaults,  nightly,  asks,  no-shows,  };
+  // enum nameEnum {  push,  messages,  payments,  privacy,  timetable,  no-shows-catch-up,  defaults,  nightly,  asks,  no-shows,  };
 
   @BuiltValueField(wireName: r'state')
   OpsSystemHealthGroupsInnerStateEnum get state;
@@ -217,9 +217,6 @@ class OpsSystemHealthGroupsInnerNameEnum extends EnumClass {
   @BuiltValueEnumConst(wireName: r'messages')
   static const OpsSystemHealthGroupsInnerNameEnum messages =
       _$opsSystemHealthGroupsInnerNameEnum_messages;
-  @BuiltValueEnumConst(wireName: r'report-schedules')
-  static const OpsSystemHealthGroupsInnerNameEnum reportSchedules =
-      _$opsSystemHealthGroupsInnerNameEnum_reportSchedules;
   @BuiltValueEnumConst(wireName: r'payments')
   static const OpsSystemHealthGroupsInnerNameEnum payments =
       _$opsSystemHealthGroupsInnerNameEnum_payments;

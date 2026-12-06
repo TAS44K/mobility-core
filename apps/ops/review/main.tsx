@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client';
-import { HashRouter } from 'react-router-dom';
+import { HashRouter, Route, Routes } from 'react-router-dom';
+import { StandbyWithdrawalPreview } from './StandbyWithdrawalPreview';
 import { OpsTheme } from '../src/components/OpsTheme';
 import { ReviewContext } from '../src/components/ReviewContext';
 import { WorkspaceRoutes } from '../src/WorkspaceRoutes';
@@ -22,7 +23,10 @@ function showWorkspace() {
       <OpsTheme>
         {(controls) => (
           <HashRouter>
-            <WorkspaceRoutes {...controls} />
+            <Routes>
+              <Route path="/standby-withdrawal" element={<StandbyWithdrawalPreview />} />
+              <Route path="*" element={<WorkspaceRoutes {...controls} />} />
+            </Routes>
           </HashRouter>
         )}
       </OpsTheme>
