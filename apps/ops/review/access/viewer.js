@@ -1,8 +1,12 @@
 const base = '/review/access';
 const match = location.pathname.match(/\/(desktop|phone)\/(sign-in|splash)\.html$/);
 const device = match?.[1] || (matchMedia('(max-width: 650px)').matches ? 'phone' : 'desktop');
-const screen = match?.[2] || 'sign-in';
-const address = (size, page) => base + '/' + size + '/' + page + '.html';
+const screen = match?.[2] === 'splash' ? 'splash' : 'sign-in';
+function address(size, page) {
+  const directory = size === 'phone' ? '/phone/' : '/desktop/';
+  const filename = page === 'splash' ? 'splash.html' : 'sign-in.html';
+  return base + directory + filename;
+}
 const deviceSelect = document.querySelector('#device');
 const appearanceSelect = document.querySelector('#appearance');
 const frame = document.querySelector('#frame');

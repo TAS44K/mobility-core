@@ -50,4 +50,36 @@ describe('GoogleButton', () => {
     expect(await screen.findByRole('button', { name: 'Continue with Google' })).toBeInTheDocument();
     expect(initialize).toHaveBeenCalledTimes(2);
   });
+
+  it('fits the button to a narrower form without restarting Google sign-in', async () => {
+    let resize: () => void;
+    const disconnect = vi.fn();
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          resize = callback;
+        }
+        observe = vi.fn();
+        disconnect = disconnect;
+      },
+    );
+    try {
+      const { unmount } = render(<GoogleButton />);
+      await screen.findByRole('button', { name: 'Continue with Google' });
+      const host = renderButton.mock.lastCall![0];
+      Object.defineProperty(host, 'clientWidth', { value: 272 });
+      act(() => {
+        resize();
+        resize();
+      });
+      expect(initialize).toHaveBeenCalledTimes(1);
+      expect(renderButton).toHaveBeenCalledTimes(2);
+      expect(renderButton).toHaveBeenLastCalledWith(host, expect.objectContaining({ width: 272 }));
+      unmount();
+      expect(disconnect).toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });

@@ -1,3 +1,4 @@
+import { CalendarLtr20Regular } from '@fluentui/react-icons';
 import { useContext, useEffect, useState } from 'react';
 import { OpsArtwork } from '../components/OpsArtwork';
 import { OpsAppearanceControls } from '../components/OpsTheme';
@@ -35,7 +36,10 @@ export function AccessHeader() {
         <span>:</span>
         <b>{part('minute')}</b>
         <small>{part('dayPeriod')}</small>
-        <small>{accraDate.format(now)}</small>
+        <small className="rk-access-date">
+          {accraDate.format(now)}
+          <CalendarLtr20Regular aria-hidden="true" />
+        </small>
       </time>
       <div className="rk-access-identity" aria-label="Trotxi Routekeeper HQ">
         <OpsArtwork className="rk-access-mobile-brand" workspace="access" name="trotxi-wordmark" />

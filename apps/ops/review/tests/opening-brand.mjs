@@ -25,38 +25,147 @@ const actual = await serve(ops);
 const visual = await serve(resolve(ops, 'review'));
 const browser = await chromium.launch({ executablePath: process.env.OPS_TEST_CHROME });
 const measurements = [];
+const landmarkPaint = {
+  light: { ink: 'rgb(213, 182, 148)', opacity: 0.8, backdropOpacity: 0.8 },
+  dark: { ink: 'rgb(92, 68, 95)', opacity: 0.45, backdropOpacity: 0.35 },
+};
 
 async function checkSplash(page, theme) {
   const splash = page.getByRole('status', { name: 'Preparing Routekeeper HQ' });
   await splash.waitFor();
   await page.evaluate(() => document.fonts.ready);
-  const result = await splash.evaluate((root) => {
+  const result = await splash.evaluate(async (root) => {
     const box = (s) => root.querySelector(s).getBoundingClientRect();
     const logo = box('.rk-launch-wordmark');
     const brand = box('.rk-launch-brand');
     const footer = box('.rk-launch-footer');
-    const assets = ['.rk-launch-wordmark', '.rk-launch-skyline', '.rk-launch-van'].map(
-      (s) => getComputedStyle(root.querySelector(s)).backgroundImage,
+    const badges = box('.rk-launch-badges');
+    const headline = box('h1');
+    const skyline = getComputedStyle(root.querySelector('.rk-launch-skyline'));
+    const skylineBox = box('.rk-launch-skyline');
+    const vanBox = box('.rk-launch-van');
+    const assets = [
+      getComputedStyle(root.querySelector('.rk-launch-wordmark')).backgroundImage,
+      skyline.maskImage,
+      getComputedStyle(root.querySelector('.rk-launch-van')).backgroundImage,
+    ];
+    const [, skylineRatio] = await Promise.all(
+      assets.map(async (asset) => {
+        const image = new Image();
+        image.src = asset.match(/^url\("(.+)"\)$/)[1];
+        await image.decode();
+        return image.naturalWidth / image.naturalHeight;
+      }),
     );
+    const [, maskHeight] = skyline.maskSize.split(' ');
+    const skylineHeight =
+      skyline.maskSize === 'contain'
+        ? Math.min(skylineBox.height, skylineBox.width / skylineRatio)
+        : parseFloat(maskHeight) * (maskHeight.endsWith('%') ? skylineBox.height / 100 : 1);
     return {
       background: getComputedStyle(root).backgroundColor,
+      skylineInk: skyline.backgroundColor,
+      skylineOpacity: Number(skyline.opacity),
+      artworkSize: [skylineHeight * skylineRatio, skylineHeight, vanBox.width, vanBox.height],
       width: logo.width,
+      top: logo.top,
       overlap: brand.bottom > footer.top,
+      gaps: [
+        badges.top - logo.bottom,
+        headline.top - badges.bottom,
+        box('p').top - headline.bottom,
+      ],
       assets,
     };
   });
   assert.ok(result.width > 100);
+  assert.ok(result.top >= 0);
   assert.equal(result.overlap, false);
+  const { width, height } = page.viewportSize();
+  if (width <= 650 || (width <= 950 && height <= 480 && width > height)) {
+    assert.ok(result.gaps.every((gap, i) => gap >= [12, 16, 8][i] - 0.1));
+  }
   assert.equal(result.background, theme === 'dark' ? 'rgb(23, 21, 27)' : 'rgb(246, 241, 229)');
+  assert.equal(result.skylineInk, landmarkPaint[theme].ink);
+  assert.equal(result.skylineOpacity, landmarkPaint[theme].opacity);
   for (const asset of result.assets) assert.ok(asset.includes('/access/' + theme + '/'));
   return result;
 }
+
+async function checkSignInAlignment(formLocator, device) {
+  const result = await formLocator.evaluate((form, device) => {
+    const lines = (element) => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      return Array.from(range.getClientRects());
+    };
+    const action = form.querySelector('.rk-access-continue') ?? form.querySelector('.auth-actions');
+    const button = action.getBoundingClientRect();
+    const intro = form.querySelector('.rk-access-intro');
+    const leftOffsets = [...intro.children].flatMap((node) =>
+      lines(node).map((line) => line.left - button.left),
+    );
+    const supportingOffsets = [...form.querySelectorAll('.auth-note, .rk-access-help')].flatMap(
+      (node) =>
+        lines(node).map((line) =>
+          device === 'tablet'
+            ? line.left - button.left
+            : (line.left + line.right - button.left - button.right) / 2,
+        ),
+    );
+    const scene = form.parentElement.querySelector('.rk-access-story');
+    const road = scene.querySelector('.rk-access-vehicle');
+    const roadRect = road.getBoundingClientRect();
+    const roadStart = roadRect.left + parseFloat(getComputedStyle(road, '::before').left);
+    const endCapRight = roadRect.right - parseFloat(getComputedStyle(road, '::after').right);
+    const caption = lines(scene.querySelector('.rk-access-trust')).at(-1);
+    const startOverhang = caption.left - roadStart;
+    const { left, width } = scene.getBoundingClientRect();
+    const van = scene.querySelector('.rk-access-van').getBoundingClientRect();
+    const expectedRight = {
+      phone: caption.right,
+      tablet: left + 0.19 * width + Math.min(188, Math.max(120, 0.38 * width)),
+      desktop: caption.right + startOverhang,
+    }[device];
+    return {
+      leftOffsets,
+      supportingOffsets,
+      startOverhang,
+      endOverhang: endCapRight - caption.right,
+      vanOffset:
+        device === 'desktop'
+          ? (van.left + van.right - roadStart - endCapRight) / 2
+          : van.left - left - 0.19 * width,
+      endCapOffset: endCapRight - expectedRight,
+    };
+  }, device);
+  if (device === 'desktop') assert.ok(result.startOverhang >= -1, JSON.stringify(result));
+  const offsets = [
+    ...result.leftOffsets,
+    ...result.supportingOffsets,
+    result.endCapOffset,
+    result.vanOffset,
+  ];
+  assert.ok(
+    offsets.every((offset) => Math.abs(offset) <= 1),
+    JSON.stringify({ device, result }),
+  );
+  return result;
+}
+
 try {
-  for (const [width, height] of [
-    [320, 568],
-    [394, 896],
-    [768, 1024],
-    [1440, 1024],
+  for (const [width, height, device] of [
+    [320, 568, 'phone'],
+    [394, 896, 'phone'],
+    [568, 320, 'phone'],
+    [896, 414, 'phone'],
+    [650, 844, 'phone'],
+    [651, 844, 'tablet'],
+    [768, 1024, 'tablet'],
+    [850, 900, 'tablet'],
+    [851, 900, 'desktop'],
+    [1366, 768, 'desktop'],
+    [1440, 1024, 'desktop'],
   ]) {
     for (const theme of ['light', 'dark']) {
       for (const [name, host] of [
@@ -83,18 +192,74 @@ try {
           await page.getByRole('heading', { name: 'Sign in to Routekeeper HQ' }).waitFor();
           await page.evaluate(() => document.fonts.ready);
           const signedOut = await page.locator('.rk-access').evaluate((el) => {
+            const rect = (s) => el.querySelector(s).getBoundingClientRect();
+            const story = rect('.rk-access-story');
+            const form = rect('.rk-access-form');
+            const van = rect('.rk-access-van');
+            const storyCopy = rect('.rk-access-story-copy');
+            const compact = matchMedia(
+              '(max-width: 850px), (max-width: 950px) and (max-height: 480px) and (orientation: landscape)',
+            ).matches;
             const visibleImages = [...el.querySelectorAll('img')].filter(
               (i) => i.getClientRects().length,
+            );
+            const landmarks = getComputedStyle(
+              el.querySelector('.rk-access-landmarks'),
+              '::before',
+            );
+            const atmosphere = getComputedStyle(
+              el.querySelector('.rk-access-atmosphere'),
+              '::before',
             );
             return {
               overflow: document.documentElement.scrollWidth > window.innerWidth,
               assets: visibleImages.every((i) => i.complete && i.naturalWidth > 0),
               theme: el.closest('[data-theme]').getAttribute('data-theme'),
+              landmarks: landmarks.maskImage,
+              landmarkInks: [landmarks.backgroundColor, atmosphere.backgroundColor],
+              landmarkOpacities: [Number(landmarks.opacity), Number(atmosphere.opacity)],
+              backdropMask: getComputedStyle(el.querySelector('.rk-access-atmosphere')).maskImage,
+              artworkSize: [
+                parseFloat(landmarks.width),
+                parseFloat(landmarks.height),
+                van.width,
+                van.height,
+              ],
+              artClearOfForm: compact ? story.top >= form.bottom - 1 : story.right <= form.left,
+              vanInScene:
+                van.width > 0 &&
+                van.left >= story.left &&
+                van.right <= story.right &&
+                van.top >= Math.max(story.top, storyCopy.bottom) &&
+                van.bottom <= story.bottom,
             };
           });
           assert.equal(signedOut.overflow, false);
           assert.equal(signedOut.assets, true);
           assert.equal(signedOut.theme, theme);
+          assert.ok(signedOut.landmarks.includes('/access/' + theme + '/'));
+          assert.ok(signedOut.landmarkInks.every((ink) => ink === splash.skylineInk));
+          assert.deepEqual(signedOut.landmarkOpacities, [
+            splash.skylineOpacity,
+            landmarkPaint[theme].backdropOpacity,
+          ]);
+          if (theme === 'light') assert.equal(signedOut.backdropMask, 'none');
+          if (device === 'phone') {
+            assert.ok(
+              signedOut.artworkSize.every(
+                (size, i) => Math.abs(size - splash.artworkSize[i]) < 0.1,
+              ),
+              JSON.stringify({
+                width,
+                height,
+                theme,
+                splash: splash.artworkSize,
+                signIn: signedOut.artworkSize,
+              }),
+            );
+          }
+          assert.ok(signedOut.artClearOfForm && signedOut.vanInScene);
+          const alignment = await checkSignInAlignment(page.locator('.rk-access-sign-in'), device);
           if (out && name === 'visual')
             await page.screenshot({ path: resolve(out, `sign-in-${width}-${theme}.png`) });
           await page
@@ -108,7 +273,7 @@ try {
             })
             .waitFor();
 
-          measurements.push({ name, width, height, theme, splash, signedOut });
+          measurements.push({ name, width, height, device, theme, splash, signedOut, alignment });
         } finally {
           resume();
           await context.close();
@@ -116,6 +281,39 @@ try {
       }
     }
   }
+  // The gallery scales an iframe. Its selected device controls the design even on a different host screen.
+  const gallery = await browser.newPage({ viewport: { width: 1440, height: 1024 } });
+  await gallery.goto(visual.url + '/review/access/phone/sign-in.html');
+  for (const device of ['phone', 'desktop']) {
+    if (device === 'desktop') {
+      await gallery.setViewportSize({ width: 394, height: 896 });
+      await gallery.getByLabel('Device').selectOption('desktop');
+      await gallery.waitForURL('**/desktop/sign-in.html');
+    }
+    const form = gallery.frameLocator('iframe').locator('.rk-access-sign-in');
+    await form.waitFor();
+    await form.evaluate(() => document.fonts.ready);
+    await checkSignInAlignment(form, device);
+  }
+  await gallery.getByRole('link', { name: 'Splash', exact: true }).click();
+  await gallery.waitForURL('**/desktop/splash.html');
+  await gallery.getByLabel('Device').selectOption('phone');
+  await gallery.waitForURL('**/phone/splash.html');
+  assert.equal(
+    await gallery.getByRole('link', { name: 'Open full screen' }).getAttribute('href'),
+    '/review/access/live/splash.html',
+  );
+  // A stale or unsupported device option can only select a supported preview.
+  await gallery
+    .getByLabel('Device')
+    .evaluate((select) => select.add(new Option('Tablet', 'tablet')));
+  await gallery.getByLabel('Device').selectOption('tablet');
+  await gallery.waitForURL('**/desktop/splash.html');
+  await gallery
+    .frameLocator('iframe')
+    .getByRole('status', { name: 'Preparing Routekeeper HQ' })
+    .waitFor();
+  await gallery.close();
   if (out)
     await writeFile(
       resolve(out, 'opening-measurements.json'),

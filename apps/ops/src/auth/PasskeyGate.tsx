@@ -123,10 +123,12 @@ export function PasskeyGate({ children }: { children: ReactNode }) {
 }
 
 export function AuthFrame({
+  signIn = false,
   title,
   copy,
   children,
 }: {
+  signIn?: boolean;
   title: string;
   copy: string;
   children: ReactNode;
@@ -134,21 +136,20 @@ export function AuthFrame({
   return (
     <main className="rk-access">
       <div className="rk-access-canvas">
-        <OpsArtwork
-          className="rk-access-atmosphere"
-          workspace="access"
-          name="accra-landmarks"
-          format="webp"
-        />
+        <div className="rk-access-atmosphere" aria-hidden="true" />
         <AccessHeader />
-        <section className="rk-access-story" aria-label="Trotxi Routekeeper HQ">
-          <OpsArtwork
-            className="rk-access-landmarks"
-            workspace="access"
-            name="accra-landmarks"
-            format="webp"
-          />
-          <div>
+        <section className={signIn ? 'rk-access-form rk-access-sign-in' : 'rk-access-form'}>
+          <div className="rk-access-intro">
+            <small>Welcome back, Routekeeper</small>
+            <h1>{title}</h1>
+            <p>{copy}</p>
+          </div>
+          <div className="auth-actions">{children}</div>
+          <p className="rk-access-help">Need access? Contact the Trotxi team.</p>
+        </section>
+        <div className="rk-access-story">
+          <div className="rk-access-landmarks" aria-hidden="true" />
+          <div className="rk-access-story-copy">
             <span role="img" aria-label="Trotxi">
               <OpsArtwork
                 className="rk-access-wordmark"
@@ -159,23 +160,16 @@ export function AuthFrame({
             <h2>Secure access. Clear control.</h2>
             <p>Enter Routekeeper HQ with the role, region and safeguards assigned to you.</p>
           </div>
-          <div className="rk-access-trust">Secure workspace · Role-based access</div>
-          <OpsArtwork
-            className="rk-access-van"
-            workspace="access"
-            name="trotxi-van"
-            format="webp"
-          />
-        </section>
-        <section className="rk-access-form">
-          <div>
-            <small>Welcome back, Routekeeper</small>
-            <h1>{title}</h1>
-            <p>{copy}</p>
+          <div className="rk-access-vehicle" aria-hidden="true">
+            <OpsArtwork
+              className="rk-access-van"
+              workspace="access"
+              name="trotxi-van"
+              format="webp"
+            />
           </div>
-          <div className="auth-actions">{children}</div>
-          <p className="rk-access-help">Need access? Contact the Trotxi team.</p>
-        </section>
+          <div className="rk-access-trust">Secure workspace · Role-based access</div>
+        </div>
       </div>
     </main>
   );

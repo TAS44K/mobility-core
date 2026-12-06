@@ -597,125 +597,6 @@ button.rk-metric:focus-visible {
 [data-theme='dark'] .rk-profile-shell {
   --rk-art-canvas: url('/figma/profile/dark/profile-canvas.svg');
 }
-.rk-access {
-  padding: 15px;
-  min-height: 100dvh;
-  font:
-    400 14px/1.5 Poppins,
-    sans-serif;
-  background: #ece9ee;
-  color: #29252b;
-}
-.rk-access-canvas {
-  position: relative;
-  min-height: calc(100dvh - 30px);
-  overflow: hidden;
-  isolation: isolate;
-  border: 1px solid #c5b9cb;
-  border-radius: 32px;
-  background: #f4efe3;
-  display: grid;
-  grid-template-columns: 48% 1fr;
-  gap: 7%;
-  padding: 9% 3% 3%;
-}
-.rk-access-atmosphere,
-.rk-access-landmarks {
-  pointer-events: none;
-  position: absolute;
-  inset: auto 0 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: bottom;
-  opacity: 0.45;
-  z-index: -1;
-}
-.rk-access-story {
-  position: relative;
-  align-self: end;
-  margin-bottom: -7vw;
-  isolation: isolate;
-  overflow: hidden;
-  text-align: center;
-  min-height: min(670px, 71vh);
-  border-radius: 50% 50% 48% 48%;
-  border: 1px solid #c4b8c9;
-  background: #f8f4eb;
-  padding: 15% 7%;
-}
-.rk-access-landmarks {
-  opacity: 0.5;
-}
-.rk-access-wordmark {
-  width: 58%;
-  height: auto;
-}
-.rk-access-story h2 {
-  font:
-    700 clamp(20px, 2.2vw, 34px)/1.24 Poppins,
-    sans-serif;
-  margin: 16px 0 8px;
-}
-.rk-access-story p {
-  margin: 0 auto;
-  max-width: 360px;
-}
-.rk-access-van {
-  position: absolute;
-  bottom: 24%;
-  left: 18%;
-  width: 22%;
-}
-.rk-access-header {
-  position: absolute;
-  right: 3%;
-  top: 3%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 44%;
-  padding: 15px 22px;
-  border-radius: 18px;
-  border: 1px solid #c4b8c9;
-  background: #f6eee0;
-}
-.rk-access-form {
-  align-self: center;
-  text-align: right;
-  padding: 24px 0;
-}
-.rk-access-form h1 {
-  font:
-    700 clamp(26px, 3vw, 46px)/1.18 Poppins,
-    sans-serif;
-  margin: 8px 0;
-}
-.rk-access-form .auth-actions {
-  display: grid;
-  gap: 12px;
-  text-align: left;
-  justify-items: stretch;
-  margin: 34px 0 18px;
-}
-.rk-access-help {
-  font-size: 11px;
-}
-[data-theme='dark'] .rk-access {
-  background: #060607;
-  color: #fff9ee;
-}
-[data-theme='dark'] .rk-access-canvas {
-  background: #171419;
-  border-color: #403945;
-}
-[data-theme='dark'] :is(.rk-access-story, .rk-access-header) {
-  background: #211d24;
-  border-color: #49414f;
-}
-[data-theme='dark'] :is(.rk-access-atmosphere, .rk-access-landmarks) {
-  opacity: 0.2;
-}
 .rk-directory-map .live-map-shell,
 .rk-directory-map .live-map {
   flex: 1;
@@ -734,37 +615,6 @@ button.rk-metric:focus-visible {
     margin-left: auto;
   }
 }
-@media (max-width: 850px) {
-  .rk-access-canvas {
-    display: flex;
-    flex-direction: column;
-    padding: 78px 20px 30px;
-    gap: 20px;
-  }
-  .rk-access-story {
-    align-self: stretch;
-    min-height: 140px;
-    padding: 20px;
-    border-radius: 24px;
-    margin-bottom: 0;
-  }
-  .rk-access-story p,
-  .rk-access-van {
-    display: none;
-  }
-  .rk-access-wordmark {
-    width: 128px;
-  }
-  .rk-access-form {
-    text-align: left;
-    width: 100%;
-  }
-  .rk-access-header {
-    width: calc(100% - 40px);
-    right: 20px;
-  }
-}
-
 @media (min-width: 851px) {
   .rk-profile-link[aria-current='page'] {
     background-image: var(--rk-profile-selection, var(--rk-art-ring));
@@ -838,16 +688,6 @@ button.rk-metric:focus-visible {
   height: 32px;
   object-fit: contain;
 }
-.rk-access-continue {
-  display: inline-block;
-  background: #077748;
-  padding: 12px 18px;
-  color: #fff;
-  border-radius: 16px;
-  text-align: center;
-  text-decoration: none;
-}
-
 .rk-trip-picker {
   display: flex;
   flex-wrap: wrap;
@@ -1098,18 +938,6 @@ button.rk-metric:focus-visible {
   .ps-columns :is(.ps-categories, .ps-config, .ps-attention) {
     min-height: 0;
     overflow: auto;
-  }
-  .rk-access {
-    padding: 15px 17px 17px 15px;
-  }
-  .rk-access-canvas {
-    min-height: calc(100dvh - 32px);
-  }
-  .rk-access-header {
-    top: 3.23%;
-    right: 1.7%;
-    width: 44.1%;
-    height: 63px;
   }
 }
 

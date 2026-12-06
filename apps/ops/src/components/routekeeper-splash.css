@@ -1,3 +1,16 @@
+.rk-launch,
+.rk-access {
+  --rk-landmark-mask: url('/figma/access/light/accra-landmarks.webp');
+  --rk-landmark-ink: #d5b694;
+  --rk-landmark-opacity: 0.8;
+  --rk-van-frame-ratio: 192 / 85;
+}
+html[data-ops-opening='dark'] .rk-launch:not([data-theme='light'] *),
+[data-theme='dark'] :is(.rk-launch, .rk-access) {
+  --rk-landmark-mask: url('/figma/access/dark/accra-landmarks.webp');
+  --rk-landmark-ink: #5c445f;
+  --rk-landmark-opacity: 0.45;
+}
 .rk-launch {
   --launch-bg: #f6f1e5;
   --launch-ink: #332b3b;
@@ -5,9 +18,7 @@
   --launch-line: #e0d6c2;
   --launch-hq-fill: #f6f1e5;
   --launch-hq-ink: #332b3b;
-  --launch-art-opacity: 0.55;
   --launch-logo: url('/figma/access/light/trotxi-wordmark.svg');
-  --launch-map: url('/figma/access/light/accra-landmarks.webp');
   --launch-vehicle: url('/figma/access/light/trotxi-van.webp');
   box-sizing: border-box;
   position: fixed;
@@ -34,17 +45,17 @@ html[data-ops-opening='dark'] .rk-launch:not([data-theme='light'] *),
   --launch-line: #51465d;
   --launch-hq-fill: #e8e0d4;
   --launch-hq-ink: #6b636e;
-  --launch-art-opacity: 0.2;
   --launch-logo: url('/figma/access/dark/trotxi-wordmark.svg');
-  --launch-map: url('/figma/access/dark/accra-landmarks.webp');
   --launch-vehicle: url('/figma/access/dark/trotxi-van.webp');
 }
 .rk-launch-skyline {
+  --skyline-size: contain;
   position: absolute;
   inset: 1.5%;
   z-index: -1;
-  background: var(--launch-map) bottom center / contain no-repeat;
-  opacity: var(--launch-art-opacity);
+  background: var(--rk-landmark-ink);
+  mask: var(--rk-landmark-mask) bottom center / var(--skyline-size) no-repeat;
+  opacity: var(--rk-landmark-opacity);
 }
 .rk-launch-brand,
 .rk-launch-footer {
@@ -103,8 +114,8 @@ html[data-ops-opening='dark'] .rk-launch:not([data-theme='light'] *),
   gap: 5px;
 }
 .rk-launch-van {
-  width: min(14vw, 22vh, 192px);
-  aspect-ratio: 192 / 85;
+  width: var(--rk-phone-van-width, min(14vw, 22vh, 192px));
+  aspect-ratio: var(--rk-van-frame-ratio);
   background: var(--launch-vehicle) center / contain no-repeat;
 }
 .rk-launch-track {
@@ -144,15 +155,16 @@ html[data-ops-opening='dark'] .rk-launch:not([data-theme='light'] *),
   }
 }
 @media (max-width: 650px) {
+  .rk-launch,
+  .rk-access {
+    --rk-phone-skyline-scale: 0.65;
+  }
   .rk-launch-brand {
     top: 34%;
     transform: translateY(-50%);
   }
   .rk-launch-wordmark {
     width: min(61vw, 37vh);
-  }
-  .rk-launch-skyline {
-    background-size: auto 65%;
   }
   .rk-launch-footer {
     bottom: max(4%, env(safe-area-inset-bottom));
@@ -161,17 +173,32 @@ html[data-ops-opening='dark'] .rk-launch:not([data-theme='light'] *),
   .rk-launch-footer strong {
     display: none;
   }
-  .rk-launch-van {
-    width: min(29vw, 17vh);
-  }
   .rk-launch-track {
     width: min(65vw, 320px);
     height: 6px;
   }
 }
+@media (max-width: 650px), (max-width: 950px) and (max-height: 480px) and (orientation: landscape) {
+  .rk-launch,
+  .rk-access {
+    /* The splash artwork sits inside a 1px border and a 1.5% inset on each side. */
+    --rk-phone-skyline-height: calc((100dvh - 2px) * 0.97 * var(--rk-phone-skyline-scale, 1));
+    --rk-phone-van-width: min(29vw, 17vh);
+  }
+  .rk-launch-skyline {
+    --skyline-size: auto var(--rk-phone-skyline-height);
+  }
+  .rk-launch-badges {
+    margin-top: clamp(12px, 2.4svh, 20px);
+  }
+  .rk-launch-brand h1 {
+    margin: clamp(16px, 3svh, 24px) 0 clamp(8px, 1.5svh, 12px);
+  }
+}
 @media (max-height: 480px) and (orientation: landscape) {
   .rk-launch-brand {
     top: 4%;
+    transform: none;
   }
   .rk-launch-wordmark {
     width: 37vh;
@@ -181,7 +208,7 @@ html[data-ops-opening='dark'] .rk-launch:not([data-theme='light'] *),
     gap: 1px;
   }
   .rk-launch-van {
-    width: 17vh;
+    width: var(--rk-phone-van-width, 17vh);
   }
   .rk-launch-badges b {
     width: 36px;

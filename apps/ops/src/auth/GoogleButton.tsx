@@ -35,9 +35,12 @@ export function GoogleButton() {
       setMessage('Google sign-in is not configured for this website.');
       return;
     }
+    let resizeObserver: ResizeObserver | undefined;
     const render = () => {
-      if (!window.google || !host.current) return;
-      window.google.accounts.id.initialize({
+      const target = host.current;
+      const provider = window.google?.accounts.id;
+      if (!provider || !target) return;
+      provider.initialize({
         client_id: clientId,
         callback: ({ credential }) => {
           setState('loading');
@@ -50,35 +53,52 @@ export function GoogleButton() {
             });
         },
       });
-      host.current.replaceChildren();
-      window.google.accounts.id.renderButton(host.current, {
-        type: 'standard',
-        theme: appearance === 'dark' ? 'filled_black' : 'outline',
-        size: 'large',
-        shape: 'pill',
-        text: 'continue_with',
-        width: Math.min(360, host.current.clientWidth || 360),
-      });
+      let drawnWidth = 0;
+      const fitButton = () => {
+        const width = Math.min(360, target.clientWidth || 360);
+        if (width === drawnWidth) return;
+        drawnWidth = width;
+        target.replaceChildren();
+        provider.renderButton(target, {
+          type: 'standard',
+          theme: appearance === 'dark' ? 'filled_black' : 'outline',
+          size: 'large',
+          shape: 'pill',
+          text: 'continue_with',
+          width,
+        });
+      };
+      fitButton();
+      if (typeof ResizeObserver !== 'undefined') {
+        resizeObserver = new ResizeObserver(fitButton);
+        resizeObserver.observe(target);
+      }
       setState('ready');
     };
     const existing = document.querySelector<HTMLScriptElement>('script[data-trotxi-google]');
-    if (existing) {
-      if (window.google) render();
-      else existing.addEventListener('load', render, { once: true });
-      return;
-    }
-    const script = document.createElement('script');
-    script.src = 'https://accounts.google.com/gsi/client';
-    script.async = true;
-    script.defer = true;
-    script.dataset.trotxiGoogle = 'true';
-    script.addEventListener('load', render, { once: true });
-    script.addEventListener('error', () => {
+    const script = existing ?? document.createElement('script');
+    const onError = () => {
       script.remove();
       setMessage('Google sign-in could not load. Check your connection and try again.');
       setState('error');
-    });
-    document.head.append(script);
+    };
+    if (existing && window.google) render();
+    else {
+      script.addEventListener('load', render, { once: true });
+      script.addEventListener('error', onError, { once: true });
+      if (!existing) {
+        script.src = 'https://accounts.google.com/gsi/client';
+        script.async = true;
+        script.defer = true;
+        script.dataset.trotxiGoogle = 'true';
+        document.head.append(script);
+      }
+    }
+    return () => {
+      resizeObserver?.disconnect();
+      script.removeEventListener('load', render);
+      script.removeEventListener('error', onError);
+    };
   }, [clientId, session, attempt, appearance]);
 
   if (state === 'error')

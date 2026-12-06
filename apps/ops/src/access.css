@@ -1,13 +1,22 @@
 .rk-access {
   --access-bg: #f5ebdd;
-  --access-surface: #f6f1e5;
+  --access-surface: #f5efe3;
   --access-story: #efe4d4;
   --access-rim: #d8cbb6;
   --access-bar: #cebfb0;
   --access-ink: #332b3b;
+  --access-muted: #655c54;
   --access-edge: #c5b4a3;
+  --access-hq-fill: var(--access-surface);
+  --access-hq-ink: var(--access-ink);
+  --access-inset: clamp(10px, 1.11vw, 16px);
+  --access-action-width: 360px;
+  padding: var(--access-inset);
   background: var(--access-bg);
   color: var(--access-ink);
+  font:
+    400 15px/1.55 Poppins,
+    sans-serif;
 }
 [data-theme='dark'] .rk-access {
   --access-bg: #17151b;
@@ -16,35 +25,71 @@
   --access-rim: #2d2839;
   --access-bar: #6b636e;
   --access-ink: #e8e0d4;
+  --access-muted: #cac1cd;
   --access-edge: #51465d;
-  background: var(--access-bg);
-  color: var(--access-ink);
+  --access-hq-fill: #e8e0d4;
+  --access-hq-ink: #6b636e;
 }
-.rk-access .rk-access-canvas {
-  background: var(--access-surface);
-  border-color: var(--access-edge);
+.rk-access-canvas {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: max(565px, calc(100dvh - 2 * var(--access-inset)));
+  border: 1px solid var(--access-edge);
   border-radius: clamp(20px, 2.92vw, 42px);
+  background: var(--access-surface);
 }
-.rk-access .rk-access-header {
-  inset: 3.2% 1.7% auto 3.4%;
-  width: auto;
-  height: auto;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: clamp(6px, 1vw, 16px);
-  background: transparent;
-  border: 0;
-  padding: 0;
+.rk-access-atmosphere,
+.rk-access-landmarks {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+}
+.rk-access-atmosphere {
+  inset: 0.4% 0 0 1.56%;
+}
+[data-theme='dark'] .rk-access-atmosphere {
+  --rk-landmark-opacity: 0.35;
+}
+.rk-access-atmosphere::before,
+.rk-access-landmarks::before {
+  content: '';
+  position: absolute;
+  aspect-ratio: 1450 / 1087;
+  mask: var(--rk-landmark-mask) center / contain no-repeat;
+  background: var(--rk-landmark-ink);
+  opacity: var(--rk-landmark-opacity);
+  /* The drawn street is 84.3% down the transparent source image. */
+  transform: translateY(15.7%);
+}
+/* Figma's outer crop places the monument at the far right of the shell. */
+.rk-access-atmosphere::before {
+  right: 0;
+  bottom: 0;
+  width: min(100%, 142svh);
+  transform: translate(40.18%, 15.7%);
+}
+.rk-access-header {
+  position: absolute;
+  inset: 2.42% 1.9% auto;
   z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
 }
 .rk-access-clock,
+.rk-access-date,
 .rk-access-bar {
   display: flex;
   align-items: center;
 }
 .rk-access-clock {
-  gap: 0.35em;
+  margin-left: clamp(8px, 1.5vw, 22px);
+  gap: clamp(3px, 0.52vw, 8px);
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .rk-access-clock b,
 .rk-access-clock small,
@@ -53,229 +98,407 @@
   background: var(--access-bar);
 }
 .rk-access-clock b {
-  padding: 0.38em 0.48em;
-  font-size: clamp(18px, 2.1vw, 30px);
+  display: grid;
+  place-items: center;
+  min-width: 1.8em;
+  height: 2.45em;
+  font-size: clamp(18px, 1.74vw, 25px);
+  line-height: 1;
+}
+.rk-access-clock b:first-child {
+  height: 2.8em;
 }
 .rk-access-clock small {
-  padding: 0.55em 0.85em;
   align-self: end;
+  margin-bottom: 0.3em;
+  padding: 0.5em 0.85em;
+  font-size: clamp(11px, 1vw, 14px);
+}
+.rk-access-date {
+  gap: 0.5em;
+}
+.rk-access-date svg {
+  width: 1.3em;
+  height: 1.3em;
 }
 .rk-access-mobile-brand {
   display: none;
 }
 .rk-access-hq {
-  width: clamp(45px, 5.62vw, 81px);
+  display: grid;
+  place-items: center;
+  width: clamp(48px, 5.62vw, 81px);
   aspect-ratio: 1;
   border: clamp(5px, 0.63vw, 9px) solid var(--access-bar);
   border-radius: 50%;
-  display: grid;
-  place-items: center;
+  background: var(--access-hq-fill);
+  color: var(--access-hq-ink);
   font-size: clamp(16px, 1.67vw, 24px);
+  line-height: 1;
 }
 .rk-access-bar {
-  padding: 6px 12px;
-  min-height: clamp(44px, 4.4vw, 63px);
-  justify-content: space-between;
-  gap: 8px;
-  box-shadow: 0 6px 16px #201c2829;
+  justify-self: end;
+  gap: 10px;
+  padding: 6px 8px 6px 10px;
+  box-shadow: 0 6px 16px #201c2820;
 }
 .rk-access-bar span,
 .rk-access-bar button {
-  background: var(--access-story);
-  color: var(--access-ink);
-  border-radius: 999px;
   border: 1px solid var(--access-edge);
+  border-radius: 999px;
 }
 .rk-access-bar span {
-  padding: 0.27em 0.9em;
+  padding: 0.3em 0.9em;
+  background: var(--access-story);
+  font-size: 14px;
   font-weight: 600;
+  white-space: nowrap;
 }
 .rk-access-bar span::before {
   content: '';
   display: inline-block;
-  width: 0.65em;
-  height: 0.65em;
+  width: 0.6em;
+  height: 0.6em;
   margin-right: 0.45em;
   border-radius: 50%;
   background: #259561;
 }
 .rk-access-bar button {
-  width: 44px;
-  height: 44px;
   display: grid;
   place-items: center;
-  cursor: pointer;
-}
-.rk-access-bar button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
   background: #e8e0d4;
+  cursor: pointer;
 }
 .rk-access-bar button img {
   width: 20px;
   height: 20px;
 }
-.rk-access .rk-access-story {
-  background: var(--access-story);
-  border: clamp(8px, 1.53vw, 22px) solid var(--access-rim);
+.rk-access-story {
+  --access-van-start: 19.94cqi;
+  --access-vehicle-scale: 37cqi;
+  --access-road-width: var(--access-vehicle-scale);
+  --access-bump-width: calc(var(--access-vehicle-scale) * 0.095);
+  --access-road-gap: calc(var(--access-vehicle-scale) * 0.009);
+  position: absolute;
+  top: 26.82%;
+  left: 2.98%;
+  width: 44.18%;
+  height: 83.87%;
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
+  grid-template-rows: 71.52% 12.13% 1fr;
+  overflow: hidden;
   border-radius: 999px;
+  background: var(--access-rim);
+  text-align: center;
+}
+.rk-access-landmarks {
+  inset: 2.76% 3.05% 2.04% 3.54%;
+  border-radius: inherit;
+  background: var(--access-story);
+}
+/* The welcome crop moves the same monument left of the van and the theatre to its right. */
+.rk-access-landmarks::before {
+  left: 15.45%;
+  bottom: 32.67%;
+  width: min(208.1%, 130svh);
+  transform: translate(-52.5%, 15.7%);
+}
+.rk-access-story-copy {
+  position: absolute;
+  inset: 13.94% 7% auto;
+  display: grid;
+  justify-items: center;
+}
+.rk-access-story-copy > span {
+  margin-inline-end: 6.4%;
+}
+.rk-access-wordmark {
+  display: block;
+  width: clamp(150px, min(21.6vw, 31svh), 430px);
+}
+.rk-access-story h2,
+.rk-access-form h1 {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.22;
+}
+.rk-access-story h2 {
+  margin-block: clamp(8px, 1svh, 12px) clamp(8px, 1.3svh, 16px);
+  font-size: clamp(20px, 2.08vw, 32px);
+  text-wrap: balance;
+}
+.rk-access-story p {
+  width: min(100%, 45ch);
+  margin: 0;
+  color: var(--access-muted);
+  text-wrap: pretty;
+}
+.rk-access-vehicle {
+  position: relative;
+  grid-column: 1 / 3;
+  grid-row: 1;
+  align-self: end;
+  width: var(--access-road-width);
+  margin-inline-start: var(--access-van-start);
+}
+.rk-access-van {
+  display: block;
+  width: calc(var(--access-vehicle-scale) * 0.587);
+  height: auto;
+  filter: drop-shadow(0 3px 3px #201c2826);
+}
+.rk-access-vehicle::before,
+.rk-access-vehicle::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  border-radius: 4px;
+  background: var(--access-edge);
+}
+.rk-access-vehicle::before {
+  inset-inline: 0 calc(var(--access-bump-width) + var(--access-road-gap));
+  height: 3px;
+}
+.rk-access-vehicle::after {
+  inset-inline-end: 0;
+  width: var(--access-bump-width);
+  height: 6px;
+  transform: translateY(-25%);
 }
 .rk-access-trust {
-  position: absolute;
-  left: 4%;
-  right: 4%;
-  bottom: 18%;
+  position: relative;
+  grid-column: 2;
+  grid-row: 3;
+  align-self: start;
+  color: var(--access-muted);
   font-size: 12px;
   font-weight: 600;
 }
-.rk-access .rk-access-story h2 {
-  font-size: clamp(21px, 2.1vw, 32px);
+.rk-access-form {
+  position: relative;
+  width: 39.77%;
+  margin-left: 58.31%;
+  padding-block: clamp(184px, 46.5svh, 600px) clamp(36px, 6svh, 80px);
+  text-align: right;
 }
-.rk-access .rk-access-form h1 {
-  font-size: clamp(24px, 2.1vw, 32px);
+.rk-access-sign-in {
+  text-align: left;
+}
+.rk-access-sign-in .rk-access-intro p {
+  max-width: 48ch;
 }
 .rk-access-form small {
   font-size: clamp(13px, 1.12vw, 16px);
   font-weight: 700;
 }
+.rk-access-form h1 {
+  margin-block: 8px 14px;
+  font-size: clamp(24px, 2vw, 32px);
+}
+.rk-access-form p {
+  margin: 0;
+  text-wrap: pretty;
+}
+.rk-access-form .auth-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: var(--access-action-width);
+  text-align: left;
+  gap: 14px;
+  margin-block: 28px 22px;
+}
 .rk-access-form .auth-actions .auth-actions {
   margin: 0;
 }
-.rk-access-form .rk-access-continue {
+.rk-access-form .auth-note,
+.rk-access-help {
+  margin: 0;
+  color: var(--access-muted);
+  font-size: 13px;
+}
+.rk-access-form .error-box,
+.rk-access-help {
+  text-align: left;
+}
+.rk-access-continue {
+  display: grid;
+  place-items: center;
+  min-height: 50px;
+  padding: 12px 18px;
   border: 1px solid var(--access-edge);
   border-radius: 999px;
   background: var(--access-bar);
   color: var(--access-ink);
   font-weight: 700;
+  text-align: center;
+  text-decoration: none;
 }
-.rk-access-form .auth-actions > a:not(.rk-access-continue) {
+.rk-access-preview-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 20px;
+  padding: 16px 24px;
+  background: var(--colorNeutralBackground2);
+  color: var(--colorNeutralForeground2);
+  font:
+    400 13px/1.5 Poppins,
+    sans-serif;
+}
+.rk-access-preview-tools a {
   color: inherit;
 }
-@media (min-width: 851px) {
-  .rk-access .rk-access-canvas {
-    padding: 0;
-    display: block;
-  }
-  .rk-access .rk-access-story {
-    position: absolute;
-    left: 3%;
-    top: 26.8%;
-    width: 44.2%;
-    height: 83.9%;
-    min-height: 0;
-    margin: 0;
-    padding: 0;
-  }
-  .rk-access-story > div:not(.rk-access-trust) {
-    position: absolute;
-    inset: 12% 4% auto;
-  }
-  .rk-access-story .rk-access-wordmark {
-    width: 54%;
-  }
-  .rk-access-story .rk-access-van {
-    bottom: 27%;
-    left: 18%;
-    width: 24%;
-  }
-  .rk-access .rk-access-form {
-    position: relative;
-    margin-left: 58.3%;
-    width: 39.8%;
-    padding: 0 0 5%;
-    padding-top: clamp(175px, 45vh, 460px);
+@media (min-width: 851px) and (max-height: 820px) {
+  [data-theme='dark'] .rk-access-atmosphere {
+    mask-image: linear-gradient(to bottom, transparent 61%, #000 76%);
   }
 }
-@media (max-width: 850px) {
+@media (max-width: 850px), (max-width: 950px) and (max-height: 480px) and (orientation: landscape) {
   .rk-access {
     padding: 0;
   }
-  .rk-access .rk-access-canvas {
+  .rk-access-canvas {
     display: flex;
     flex-direction: column;
+    align-items: center;
     min-height: 100dvh;
-    padding: 0 clamp(20px, 6vw, 48px) max(32px, env(safe-area-inset-bottom));
+    padding: max(16px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
+      max(clamp(20px, 5svh, 44px), env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
     border: 0;
     border-radius: 0;
   }
-  .rk-access .rk-access-header {
+  .rk-access-header {
     position: static;
     display: flex;
-    align-items: center;
-    width: 100%;
-    padding: max(16px, env(safe-area-inset-top)) 0 16px;
+    justify-content: space-between;
+    width: min(100%, 640px);
+    padding-bottom: 16px;
     border-bottom: 1px solid var(--access-rim);
-    border-radius: 0;
   }
-  .rk-access .rk-access-identity,
-  .rk-access .rk-access-bar {
+  .rk-access-identity {
     display: flex;
     align-items: center;
     gap: 8px;
   }
-  .rk-access .rk-access-mobile-brand {
+  .rk-access-mobile-brand {
     display: block;
-    width: 75px;
+    width: clamp(75px, 22vw, 92px);
   }
-  .rk-access .rk-access-hq {
-    width: 29px;
-    font-size: 12px;
+  .rk-access-hq {
+    width: 30px;
     border-width: 3px;
+    font-size: 12px;
   }
-  .rk-access .rk-access-bar,
-  .rk-access .rk-access-bar span {
+  .rk-access-bar,
+  .rk-access-bar span {
     padding: 0;
-    min-height: 0;
-    background: transparent;
     border: 0;
+    background: transparent;
     box-shadow: none;
   }
-  .rk-access .rk-access-bar span {
+  .rk-access-bar span {
     font-size: 12px;
   }
-  .rk-access .rk-access-story,
-  .rk-access .rk-access-clock,
-  .rk-access .rk-access-form > div:first-child > small {
+  .rk-access-clock,
+  .rk-access-atmosphere,
+  .rk-access-story-copy {
     display: none;
   }
-  .rk-access .rk-access-form {
-    width: 100%;
-    max-width: 440px;
-    align-self: center;
+  .rk-access-form {
+    width: min(100%, 440px);
+    margin: 0;
+    padding: clamp(32px, 6svh, 64px) 0 28px;
     text-align: left;
-    padding: clamp(28px, 8svh, 80px) 0 32px;
   }
-  .rk-access .rk-access-form h1 {
-    max-width: 16ch;
-    margin: 0 0 12px;
-    font-size: clamp(27px, 7vw, 34px);
-    line-height: 1.15;
-    text-wrap: balance;
-  }
-  .rk-access .rk-access-form p {
-    margin: 0;
-    line-height: 1.6;
-  }
-  .rk-access .rk-access-form .auth-actions {
-    margin: 24px 0 20px;
-    gap: 12px;
-  }
-  .rk-access .rk-access-form .auth-actions .auth-actions {
-    margin: 0;
-  }
-  .rk-access .rk-access-form .auth-note {
-    color: var(--access-ink);
+  .rk-access-form small {
     font-size: 13px;
   }
-  .rk-access .rk-access-help {
-    border-top: 1px solid var(--access-rim);
-    padding-top: 14px;
-    font-size: 12px;
+  .rk-access-form h1 {
+    max-width: 18ch;
+    margin-block: 10px 16px;
+    font-size: clamp(27px, 7.2vw, 34px);
+    line-height: 1.2;
+    text-wrap: balance;
   }
-  .rk-access .rk-access-atmosphere {
-    height: 22%;
-    opacity: 0.22;
+  .rk-access-form p {
+    line-height: 1.65;
+  }
+  .rk-access-form .auth-actions {
+    gap: 16px;
+    margin-block: 24px;
+  }
+  .rk-access-help {
+    padding-top: 16px;
+    border-top: 1px solid var(--access-rim);
+  }
+  .rk-access-story {
+    --access-van-start: 19cqi;
+    --access-vehicle-scale: clamp(120px, 38cqi, 188px);
+    position: relative;
+    inset: auto;
+    width: min(calc(100% + 48px), 620px);
+    height: clamp(150px, 26svh, 240px);
+    grid-template-rows: minmax(0, 1fr) 21px auto;
+    margin-top: auto;
+    flex-shrink: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .rk-access-landmarks {
+    inset: 0 0 32px;
+    background: transparent;
+  }
+  .rk-access-landmarks::before {
+    left: -22%;
+    bottom: 9px;
+    width: 144%;
+    transform: translateY(15.7%);
+  }
+  .rk-access-trust {
+    font-size: 11px;
   }
 }
-.rk-access-form .rk-access-preview-note {
-  font: inherit;
-  font-size: 12px;
+@media (width > 950px), (width > 850px) and (height > 480px) {
+  .rk-access-sign-in + .rk-access-story .rk-access-vehicle {
+    /* Extend the road equally beyond the caption at either end. */
+    grid-column: 2;
+    width: auto;
+    margin-inline: min(0px, calc(50% - 50cqi + var(--access-van-start)));
+  }
+  .rk-access-sign-in + .rk-access-story .rk-access-van {
+    margin-inline: auto;
+  }
+}
+@media (min-width: 851px), (max-width: 650px), (max-height: 480px) and (orientation: landscape) {
+  .rk-access-sign-in .auth-note,
+  .rk-access-sign-in .rk-access-help {
+    max-width: var(--access-action-width);
+    text-align: center;
+  }
+}
+@media (max-width: 650px), (max-width: 950px) and (max-height: 480px) and (orientation: landscape) {
+  .rk-access-sign-in + .rk-access-story {
+    /* The phone road stretches to the grid line at the end of the caption. */
+    --access-road-width: auto;
+    --access-road-gap: 2px;
+    /* The monument occupies 34% of the image height above the street. */
+    min-height: calc(41px + var(--rk-phone-skyline-height) * 0.34);
+  }
+  .rk-access-sign-in + .rk-access-story .rk-access-landmarks::before {
+    left: 50%;
+    width: auto;
+    height: var(--rk-phone-skyline-height);
+    transform: translate(-50%, 15.7%);
+  }
+  .rk-access-sign-in + .rk-access-story .rk-access-van {
+    width: var(--rk-phone-van-width);
+    aspect-ratio: var(--rk-van-frame-ratio);
+    object-fit: contain;
+    object-position: bottom;
+  }
 }
