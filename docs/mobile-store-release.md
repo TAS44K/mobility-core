@@ -66,7 +66,7 @@ The builds use:
 
 - Flutter 3.44.1, Java 21 (required by MapLibre), Android compile/target API at least 36.
 - Unsigned staging Android AABs. No debug-key substitution.
-- Unsigned device `.xcarchive` bundles on `macos-26`, with Xcode >= 26 checked.
+- Unsigned device `.xcarchive` bundles on macOS, with Xcode >= 26 checked.
 - Artifact checks for package/bundle IDs, names, version/build, Android target
   API, permissions, diagnostics defaults, iOS purpose strings, background modes,
   required SDK privacy manifests and declared required-reason entries.
@@ -87,6 +87,20 @@ locked dependency resolution, compilation and artifact inspection on a cache hit
 The first fill can remain cold. Main builds warm caches for subsequent PRs under
 [GitHub's branch-scoped cache rules](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#restrictions-for-accessing-a-cache).
 Warm-cache wall-time savings must be measured from actual Actions runs.
+
+Unsigned iOS builds use GitHub's `macos-26` runner by default. Register an isolated
+Apple Silicon runner with the `trotxi-unsigned-ios` label only while the repository
+is private. Use a fresh guest for each job and keep production credentials and
+signing identities outside it. While the repository is private, run
+`Mobile artifacts` manually from `main` with `ios_runner=self-hosted`. After
+both archives pass, set `UNSIGNED_IOS_MAC_RUNNER=true` to use the isolated runner
+for unsigned iOS builds on `main` and in the merge queue. Public runs, PR
+feedback, Android builds and signed releases use their usual runners. Unregister
+the runner before making the repository public.
+
+If the Mac is unavailable, remove `UNSIGNED_IOS_MAC_RUNNER` and cancel and rerun
+any queued workflow run. A manually started run can select `ios_runner=github`
+to use hosted macOS while the variable is enabled.
 
 No PR job has signing secrets, a production environment or write permissions.
 There is no `pull_request_target` or privileged artifact-consumption workflow.
