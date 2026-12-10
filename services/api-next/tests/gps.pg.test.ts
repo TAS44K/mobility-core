@@ -345,8 +345,10 @@ type Case = Awaited<ReturnType<typeof setup>>;
 async function contended(c: Case, count: number) {
   const deadline = Date.now() + 4000;
   for (;;) {
+    // The fixture already uses the admin pool. Observe the cluster without
+    // opening another connection to the test database while holding its lock.
     const rows = (
-      await c.owner.query(
+      await admin.query(
         `SELECT pid FROM pg_stat_activity
         WHERE application_name=$1 AND state='active'
           AND cardinality(pg_blocking_pids(pid))>0`,
@@ -741,6 +743,7 @@ test('GPS-08 a hold and the sweep cannot both win: evidence is kept or the hold 
     const at = new Date(Date.now() - 40 * day);
     for (const metres of [0, 100, 200]) await c.place(trip, metres, at, { receivedAt: at });
 
+    const incidentId = await c.incidentFor(trip);
     const blocker = await c.owner.connect();
     let sweep: Promise<unknown> | undefined;
     try {
@@ -756,7 +759,7 @@ test('GPS-08 a hold and the sweep cannot both win: evidence is kept or the hold 
           (incident_id,trip_id,received_from,received_to,reason,review_at,created_by)
         VALUES ($1,$2,$3,$4,'Collision under investigation',clock_timestamp()+interval '30 days',$5)`,
         [
-          await c.incidentFor(trip),
+          incidentId,
           trip,
           new Date(at.getTime() - 60_000),
           new Date(at.getTime() + 60_000),
@@ -770,7 +773,7 @@ test('GPS-08 a hold and the sweep cannot both win: evidence is kept or the hold 
         blocked: 1,
       });
       assert.equal(
-        (await c.owner.query('SELECT 1 FROM app.trip_positions WHERE trip_id=$1', [trip])).rowCount,
+        (await blocker.query('SELECT 1 FROM app.trip_positions WHERE trip_id=$1', [trip])).rowCount,
         3,
         'a hold committed while the sweep was choosing its batch still keeps its evidence',
       );
@@ -872,7 +875,7 @@ test('GPS-11 concurrent learners take turns rather than overwrite the aggregate'
       await blocker.query('COMMIT');
       expectStatus((await sweep) as never, 200);
       const published = (
-        await c.owner.query('SELECT * FROM app.segment_speeds WHERE pattern_version_id=$1', [
+        await blocker.query('SELECT * FROM app.segment_speeds WHERE pattern_version_id=$1', [
           version,
         ])
       ).rows[0];
