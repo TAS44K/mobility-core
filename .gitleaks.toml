@@ -93,3 +93,24 @@ condition = "AND"
 paths = ['''^tool/tests/test_mobile_production_launch\.py$''']
 regexTarget = "secret"
 regexes = ['''^srv-d8suhkn7f7vs73bigd40$''']
+
+[[rules.allowlists]]
+description = "Exact checksum of the rendered map glyph module"
+condition = "AND"
+paths = ['''^apps/ops/review/checkpoints/2026-12-03/(dispatch-interval-results|support-case-calls|support-owner-handoff|support-queue-recovery)\.json$''']
+regexTarget = "line"
+regexes = ['''^\s*"/(dispatch-conflicts|support-calls|support-handoff|support-queue)/assets/glyphs-Dpq9API8\.js":\s*"01a3c7635ee3df64049010fc2b98a8fe0c254da7a8ba8d106ab545c7ede8170d",?\s*$''']
+
+[[rules.allowlists]]
+description = "Exact SHA-256 of the empty typecheck log"
+condition = "AND"
+paths = ['''^apps/ops/review/checkpoints/2026-12-03/support-case-calls\.json$''']
+regexTarget = "line"
+regexes = ['''^\s*"api-type\.log":\s*"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",?\s*$''']
+
+[[rules.allowlists]]
+description = "Exact SHA-256 of the report-history database test log"
+condition = "AND"
+paths = ['''^apps/ops/review/checkpoints/2026-12-04/report-delivery-history\.json$''']
+regexTarget = "line"
+regexes = ['''^\s*"api-history-pg\.log":\s*"7698f09dcc8cb623bd8069bcdb5b11f1c8c0cab94f695fee67641b491375ae38",?\s*$''']
