@@ -5,6 +5,7 @@ import re
 import subprocess
 
 REPOSITORY = "TAS44K/mobility-core"
+REPOSITORY_URL = f"https://github.com/{REPOSITORY}"
 REPOSITORY_ID = 1266926403
 REQUIRED = {"CI", "Security", "Mobile artifacts"}
 

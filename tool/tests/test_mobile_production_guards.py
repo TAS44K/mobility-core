@@ -123,11 +123,13 @@ class GuardTests(unittest.TestCase):
 
     def test_render_config_checks_actual_settings_and_rejects_linked_groups(self):
         values = manifest()
-        api = {"type": "web_service", "branch": "main", "repo": "https://github.com/TROTXI/mobility-core",
+        api = {"type": "web_service", "branch": "main", "repo": ci.REPOSITORY_URL,
                "autoDeploy": "no", "suspended": "not_suspended", "serviceDetails": {"plan": "starter"}}
         runtime = {"SCHEDULER_ENABLED": "false", "RUNTIME_DATABASE_URL": "synthetic-runtime"}
         render.validate_services(values, runtime, api, runtime)
-        for change in [{"serviceDetails": {"plan": "free"}}, {"suspended": "suspended"}, {"autoDeploy": "yes"}, {"branch": "feature"}]:
+        render.validate_services(values, runtime, dict(api, repo=ci.REPOSITORY_URL + ".git"), runtime)
+        for change in [{"serviceDetails": {"plan": "free"}}, {"suspended": "suspended"}, {"autoDeploy": "yes"},
+                       {"branch": "feature"}, {"repo": "https://github.com/example/mobility-core"}]:
             with self.assertRaises(ValueError):
                 render.validate_services(values, runtime, dict(api, **change), runtime)
         for actual in [dict(runtime, MIGRATION_DATABASE_URL="owner"), dict(runtime, SCHEDULER_ENABLED="true"), {}]:

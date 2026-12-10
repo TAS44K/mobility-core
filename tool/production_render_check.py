@@ -4,13 +4,14 @@ import json
 import os
 import re
 import urllib.request
+from production_ci_gate import REPOSITORY_URL
 from production_launch import load, validate
 from production_smoke import NoRedirect, check_ops
 
 
 def validate_services(manifest, runtime, api, api_values):
     if api.get("type") != "web_service" or api.get("branch") != "main" or \
-       api.get("repo", "").removesuffix(".git").lower() != "https://github.com/trotxi/mobility-core" or \
+       api.get("repo", "").removesuffix(".git").lower() != REPOSITORY_URL.lower() or \
        api.get("autoDeploy") not in [False, "no"] or api.get("suspended") != "not_suspended":
         raise ValueError("Service identity, deployment policy or hosting status mismatch.")
     expected_plan = manifest["render"]["apiPlan"]

@@ -5,7 +5,7 @@ import os
 import re
 import subprocess
 from pathlib import Path
-from production_ci_gate import REPOSITORY, runs_path, validate
+from production_ci_gate import REPOSITORY, REPOSITORY_URL, runs_path, validate
 from reserve_mobile_build import reserve
 from mobile_artifacts import check_version
 
@@ -25,7 +25,7 @@ def check_owner_checkout():
     if owner.get("id") != 106110515:
         raise ValueError("Godfred must authorize the manual release using his own account.")
     remote = capture(["git", "remote", "get-url", "origin"])
-    if remote not in [f"https://github.com/{REPOSITORY}.git", f"https://github.com/{REPOSITORY}",
+    if remote not in [f"{REPOSITORY_URL}.git", REPOSITORY_URL,
                       f"git@github.com:{REPOSITORY}.git"]:
         raise ValueError("Unexpected repository checkout.")
     if capture(["git", "status", "--porcelain", "--untracked-files=normal"]):
