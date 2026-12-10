@@ -1,8 +1,9 @@
 """Refuse release credentials when GitHub cannot enforce the approved gate."""
 import argparse
 import json
-import os
 import subprocess
+
+from production_ci_gate import workflow_repository
 
 ENVIRONMENTS = {"production", "mobile-release", "mobile-production-commuter", "mobile-production-driver"}
 
@@ -27,9 +28,8 @@ if __name__ == "__main__":
     parser.add_argument("--environment", required=True, choices=sorted(ENVIRONMENTS))
     args = parser.parse_args()
     try:
-        if os.environ.get("GITHUB_REPOSITORY") != "TROTXI/mobility-core":
-            raise ValueError("Unexpected repository.")
-        base = f"repos/TROTXI/mobility-core/environments/{args.environment}"
+        repository = workflow_repository()
+        base = f"repos/{repository}/environments/{args.environment}"
         def get(path):
             return json.loads(subprocess.run(["gh", "api", path], check=True, capture_output=True,
                                               text=True, timeout=20).stdout)

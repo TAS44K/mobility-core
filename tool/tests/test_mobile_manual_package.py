@@ -24,11 +24,11 @@ class ManualAuthorizationTests(unittest.TestCase):
         self.environment.start()
         self.addCleanup(self.environment.stop)
         self.runs = [{"name": name, "head_sha": SHA, "event": "push", "head_branch": "main",
-                      "head_repository": {"full_name": manual.REPOSITORY}, "run_number": 10,
+                      "head_repository": {"full_name": manual.REPOSITORY, "id": ci.REPOSITORY_ID}, "run_number": 10,
                       "status": "completed", "conclusion": "success"} for name in ci.REQUIRED]
         self.commands = {
             ("gh", "api", "user"): json.dumps({"id": 106110515}),
-            ("git", "remote", "get-url", "origin"): "https://github.com/TROTXI/mobility-core.git",
+            ("git", "remote", "get-url", "origin"): f"https://github.com/{manual.REPOSITORY}.git",
             ("git", "status", "--porcelain", "--untracked-files=normal"): "",
             ("git", "rev-parse", "HEAD"): SHA,
             ("git", "ls-remote", "origin", "refs/heads/main"): SHA + "\trefs/heads/main",
