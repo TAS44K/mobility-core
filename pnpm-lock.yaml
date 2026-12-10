@@ -112,8 +112,8 @@ importers:
         specifier: 5.3.1
         version: 5.3.1
       '@maplibre/maplibre-gl-style-spec':
-        specifier: ^26.9.0
-        version: 26.9.0
+        specifier: ^27.1.0
+        version: 27.1.0
       fontnik:
         specifier: 0.7.7
         version: 0.7.7
@@ -1323,10 +1323,6 @@ packages:
 
   '@maplibre/geojson-vt@7.0.1':
     resolution: {integrity: sha512-xq3+TiG4hZtx9lHjq/oZginEBtJLJTJqRVmEIhPDSznlkl231z/p4foorEqASpD233EHO9+GVnnu6GNA4Pl+YQ==}
-
-  '@maplibre/maplibre-gl-style-spec@26.9.0':
-    resolution: {integrity: sha512-cQZK2lG3d6I5FjriPZCgJx/LiVMpWqoVibF+cgp2mkQ/P4BIGOsrA3WsvLw1wB28Q9JU9v2fapsQUJUbjjwa6g==}
-    hasBin: true
 
   '@maplibre/maplibre-gl-style-spec@27.1.0':
     resolution: {integrity: sha512-8EkIhwOdhjhX6HdugboL0JEGQejqln7Xuve7X2sFFU35IUaCgucHRuuO0+0yWSzYEmEa/z4knkpwOYZdrF/wFA==}
@@ -4958,15 +4954,6 @@ snapshots:
   '@maplibre/geojson-vt@7.0.1':
     dependencies:
       kdbush: 4.1.0
-
-  '@maplibre/maplibre-gl-style-spec@26.9.0':
-    dependencies:
-      '@mapbox/jsonlint-lines-primitives': 2.0.3
-      '@mapbox/unitbezier': 1.0.0
-      json-stringify-pretty-compact: 4.0.0
-      minimist: 1.2.8
-      quickselect: 3.0.0
-      tinyqueue: 3.0.0
 
   '@maplibre/maplibre-gl-style-spec@27.1.0':
     dependencies:
