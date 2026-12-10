@@ -33,12 +33,10 @@ test('mobile workflow keeps four queue builds and inspections regardless of cach
   const matrix = packaging.strategy.matrix;
   assert.deepEqual(matrix.platform, ['android', 'ios']);
   assert.equal(matrix.exclude, undefined, 'queue must never exclude an app/platform');
-  assert.equal(matrix.include.length, 2);
-  assert.deepEqual(matrix.include.map((row) => row.platform).sort(), ['android', 'ios']);
-  for (const row of matrix.include) {
-    assert.deepEqual(Object.keys(row).sort(), ['platform', 'runner']);
-    assert.ok(row.runner);
-  }
+  assert.deepEqual(matrix.include, [
+    { platform: 'android', runner: 'ubuntu-latest' },
+    { platform: 'ios', runner: 'macos-26-intel' },
+  ]);
   assert.match(
     matrix.app,
     /^\$\{\{ fromJSON\(github\.event_name == 'pull_request' && needs\.scope\.outputs\.mobile_apps \|\| '\["commuter","driver"\]'\) \}\}$/,
