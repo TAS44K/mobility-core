@@ -51,6 +51,7 @@ class LaunchTests(unittest.TestCase):
             self.assertEqual(runtime["PAYSTACK_SECRET_KEY"], "")
             blueprint = launch.load(output / "render.production.json")
             self.assertEqual(len(blueprint["services"]), 1)
+            self.assertEqual(blueprint["services"][0]["repo"], "https://github.com/TAS44K/mobility-core")
             self.assertFalse(blueprint["services"][0]["autoDeploy"])
             self.assertEqual(blueprint["services"][0]["healthCheckPath"], "/readyz")
             for item in blueprint["services"][0]["envVars"]:

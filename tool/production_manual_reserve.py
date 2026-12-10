@@ -5,12 +5,11 @@ import os
 import re
 import subprocess
 from pathlib import Path
-from production_ci_gate import validate, runs_path
+from production_ci_gate import REPOSITORY, REPOSITORY_URL, runs_path, validate
 from reserve_mobile_build import reserve
 from mobile_artifacts import check_version
 
 ROOT = Path(__file__).resolve().parents[1]
-REPOSITORY = "TROTXI/mobility-core"
 
 
 def capture(args):
@@ -26,7 +25,8 @@ def check_owner_checkout():
     if owner.get("id") != 106110515:
         raise ValueError("Godfred must authorize the manual release using his own account.")
     remote = capture(["git", "remote", "get-url", "origin"])
-    if remote not in ["https://github.com/TROTXI/mobility-core.git", "https://github.com/TROTXI/mobility-core", "git@github.com:TROTXI/mobility-core.git"]:
+    if remote not in [f"{REPOSITORY_URL}.git", REPOSITORY_URL,
+                      f"git@github.com:{REPOSITORY}.git"]:
         raise ValueError("Unexpected repository checkout.")
     if capture(["git", "status", "--porcelain", "--untracked-files=normal"]):
         raise ValueError("Use a clean release checkout without unreviewed source.")

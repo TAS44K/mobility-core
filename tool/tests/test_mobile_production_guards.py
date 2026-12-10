@@ -19,11 +19,11 @@ class GuardTests(unittest.TestCase):
     def test_manual_release_requires_owner_clean_checkout_current_main_and_complete_ci(self):
         sha = 'a' * 40
         runs = [{"name": name, "head_sha": sha, "event": "push", "head_branch": "main",
-                 "head_repository": {"full_name": manual.REPOSITORY}, "run_number": 10,
+                 "head_repository": {"full_name": manual.REPOSITORY, "id": ci.REPOSITORY_ID}, "run_number": 10,
                  "status": "completed", "conclusion": "success"} for name in ci.REQUIRED]
         commands = {
             ('gh', 'api', 'user'): json.dumps({"id": 106110515}),
-            ('git', 'remote', 'get-url', 'origin'): 'https://github.com/TROTXI/mobility-core.git',
+            ('git', 'remote', 'get-url', 'origin'): f"https://github.com/{manual.REPOSITORY}.git",
             ('git', 'status', '--porcelain', '--untracked-files=normal'): '',
             ('git', 'rev-parse', 'HEAD'): sha,
             ('git', 'ls-remote', 'origin', 'refs/heads/main'): sha + '\trefs/heads/main',
@@ -47,13 +47,14 @@ class GuardTests(unittest.TestCase):
                 commands[command] = previous
 
     def test_only_complete_main_workflows_from_this_repo_allow_release(self):
-        sha, repository = 'a' * 40, 'TROTXI/mobility-core'
+        sha, repository = 'a' * 40, ci.REPOSITORY
         runs = [{"name": name, "head_sha": sha, "event": "push", "head_branch": "main",
-                 "head_repository": {"full_name": repository}, "run_number": 10, "run_attempt": 1,
+                 "head_repository": {"full_name": repository, "id": ci.REPOSITORY_ID}, "run_number": 10, "run_attempt": 1,
                  "status": "completed", "conclusion": "success"} for name in ci.REQUIRED]
         ci.validate(runs, sha, repository)
         for field, value in [("event", "pull_request"), ("head_branch", "feature"), ("head_sha", 'b' * 40),
-                             ("head_repository", {"full_name": "someone/else"}), ("status", "in_progress"),
+                             ("head_repository", {"full_name": "someone/else", "id": ci.REPOSITORY_ID}),
+                             ("head_repository", {"full_name": repository, "id": 1}), ("status", "in_progress"),
                              ("conclusion", "failure"), ("conclusion", "cancelled")]:
             bad = deepcopy(runs)
             bad[0][field] = value
@@ -65,9 +66,9 @@ class GuardTests(unittest.TestCase):
             ci.validate(runs + [dict(runs[0], run_number=11, conclusion="failure")], sha, repository)
 
     def test_explicit_full_mobile_run_recovers_backend_only_main_release(self):
-        sha, repository = 'a' * 40, 'TROTXI/mobility-core'
+        sha, repository = 'a' * 40, ci.REPOSITORY
         runs = [{"name": name, "head_sha": sha, "event": "push", "head_branch": "main",
-                 "head_repository": {"full_name": repository}, "run_number": 10, "run_attempt": 1,
+                 "head_repository": {"full_name": repository, "id": ci.REPOSITORY_ID}, "run_number": 10, "run_attempt": 1,
                  "status": "completed", "conclusion": "success"} for name in ci.REQUIRED]
         mobile = next(run for run in runs if run["name"] == "Mobile artifacts")
         mobile["event"] = "workflow_dispatch"
@@ -93,6 +94,15 @@ class GuardTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             ci.validate(runs + [dict(mobile, event="push", run_number=11, conclusion="failure")], sha, repository)
 
+    def test_release_workflow_requires_current_repository_name_and_id(self):
+        identity = {"GITHUB_REPOSITORY": ci.REPOSITORY, "GITHUB_REPOSITORY_ID": str(ci.REPOSITORY_ID)}
+        with patch.dict(os.environ, identity, clear=True):
+            self.assertEqual(ci.workflow_repository(), ci.REPOSITORY)
+        for key in identity:
+            with self.subTest(key=key), patch.dict(os.environ, {**identity, key: "wrong"}, clear=True):
+                with self.assertRaises(ValueError):
+                    ci.workflow_repository()
+
     def test_missing_reviewers_or_weaker_deployment_policy_never_unlocks_credentials(self):
         policy = {"protection_rules": [{"type": "required_reviewers", "prevent_self_review": True,
                     "reviewers": [{"type": "User", "reviewer": {"id": 106110515}}]}],
@@ -113,11 +123,13 @@ class GuardTests(unittest.TestCase):
 
     def test_render_config_checks_actual_settings_and_rejects_linked_groups(self):
         values = manifest()
-        api = {"type": "web_service", "branch": "main", "repo": "https://github.com/TROTXI/mobility-core",
+        api = {"type": "web_service", "branch": "main", "repo": ci.REPOSITORY_URL,
                "autoDeploy": "no", "suspended": "not_suspended", "serviceDetails": {"plan": "starter"}}
         runtime = {"SCHEDULER_ENABLED": "false", "RUNTIME_DATABASE_URL": "synthetic-runtime"}
         render.validate_services(values, runtime, api, runtime)
-        for change in [{"serviceDetails": {"plan": "free"}}, {"suspended": "suspended"}, {"autoDeploy": "yes"}, {"branch": "feature"}]:
+        render.validate_services(values, runtime, dict(api, repo=ci.REPOSITORY_URL + ".git"), runtime)
+        for change in [{"serviceDetails": {"plan": "free"}}, {"suspended": "suspended"}, {"autoDeploy": "yes"},
+                       {"branch": "feature"}, {"repo": "https://github.com/example/mobility-core"}]:
             with self.assertRaises(ValueError):
                 render.validate_services(values, runtime, dict(api, **change), runtime)
         for actual in [dict(runtime, MIGRATION_DATABASE_URL="owner"), dict(runtime, SCHEDULER_ENABLED="true"), {}]:

@@ -5,6 +5,7 @@ import json
 import re
 from pathlib import Path
 from urllib.parse import urlsplit
+from production_ci_gate import REPOSITORY_URL
 
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE = ROOT / "ops/production/manifest.template.json"
@@ -182,7 +183,7 @@ def generate(manifest, destination):
     write("ops.pages.json", ops)
     write("render.production.json", {"services": [{
         "type": "web", "name": "trotxi-api-prod", "runtime": "docker", "branch": "main",
-        "repo": "https://github.com/TROTXI/mobility-core", "dockerfilePath": "services/api-next/Dockerfile",
+        "repo": REPOSITORY_URL, "dockerfilePath": "services/api-next/Dockerfile",
         "dockerContext": ".", "plan": manifest["render"]["apiPlan"], "region": manifest["render"]["region"],
         "healthCheckPath": "/readyz", "autoDeploy": False, "envVars": env_vars,
     }]})

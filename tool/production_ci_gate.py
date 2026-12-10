@@ -4,7 +4,17 @@ import os
 import re
 import subprocess
 
+REPOSITORY = "TAS44K/mobility-core"
+REPOSITORY_URL = f"https://github.com/{REPOSITORY}"
+REPOSITORY_ID = 1266926403
 REQUIRED = {"CI", "Security", "Mobile artifacts"}
+
+
+def workflow_repository():
+    if (os.environ.get("GITHUB_REPOSITORY") != REPOSITORY or
+            os.environ.get("GITHUB_REPOSITORY_ID") != str(REPOSITORY_ID)):
+        raise ValueError("Unexpected repository.")
+    return REPOSITORY
 
 
 def validate(runs, sha, repository):
@@ -13,7 +23,8 @@ def validate(runs, sha, repository):
                     and (run.get("event") == "push" or
                          (name == "Mobile artifacts" and run.get("event") == "workflow_dispatch"))
                     and run.get("head_branch") == "main"
-                    and (run.get("head_repository") or {}).get("full_name") == repository]
+                    and (run.get("head_repository") or {}).get("full_name") == repository
+                    and (run.get("head_repository") or {}).get("id") == REPOSITORY_ID]
         if not matching:
             raise ValueError("Required main workflows are missing.")
         latest = max(matching, key=lambda run: (run.get("run_number", 0), run.get("run_attempt", 0)))
@@ -30,8 +41,8 @@ def runs_path(sha, repository):
 if __name__ == "__main__":
     try:
         sha = os.environ["RELEASE_SHA"]
-        repository = os.environ["GITHUB_REPOSITORY"]
-        if not re.fullmatch(r"[0-9a-f]{40}", sha) or repository != "TROTXI/mobility-core":
+        repository = workflow_repository()
+        if not re.fullmatch(r"[0-9a-f]{40}", sha):
             raise ValueError("Invalid release target.")
         response = subprocess.run(["gh", "api", "--paginate", "--slurp",
             runs_path(sha, repository)],
