@@ -19,9 +19,16 @@ test('mobile workflow keeps four queue builds and inspections regardless of cach
   const iosRunner = workflow.on.workflow_dispatch.inputs.ios_runner;
   assert.equal(iosRunner.default, 'default');
   assert.deepEqual(iosRunner.options, ['default', 'github', 'self-hosted']);
-  assert.match(
+  assert.equal(
     packaging['runs-on'].replace(/\s+/g, ' '),
-    /matrix\.platform == 'ios' && \(inputs\.ios_runner == 'self-hosted' \|\| \(inputs\.ios_runner != 'github' && vars\.UNSIGNED_IOS_MAC_RUNNER == 'true'\)\) && fromJSON\('\["self-hosted","macOS","ARM64","trotxi-unsigned-ios"\]'\) \|\| matrix\.runner/,
+    [
+      "\${{ matrix.platform == 'ios' &&",
+      'github.event.repository.private == true &&',
+      "(github.event_name == 'merge_group' || github.ref == 'refs/heads/main') &&",
+      "(inputs.ios_runner == 'self-hosted' ||",
+      "(inputs.ios_runner != 'github' && vars.UNSIGNED_IOS_MAC_RUNNER == 'true')) &&",
+      `fromJSON('["self-hosted","macOS","ARM64","trotxi-unsigned-ios"]') || matrix.runner }}`,
+    ].join(' '),
   );
   const matrix = packaging.strategy.matrix;
   assert.deepEqual(matrix.platform, ['android', 'ios']);

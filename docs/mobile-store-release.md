@@ -88,12 +88,15 @@ The first fill can remain cold. Main builds warm caches for subsequent PRs under
 [GitHub's branch-scoped cache rules](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#restrictions-for-accessing-a-cache).
 Warm-cache wall-time savings must be measured from actual Actions runs.
 
-Unsigned iOS builds use GitHub's `macos-26` runner by default. To test an isolated
-Apple Silicon runner with the `trotxi-unsigned-ios` label, run `Mobile artifacts`
-manually with `ios_runner=self-hosted`. After both iOS archives pass, set the
-repository variable `UNSIGNED_IOS_MAC_RUNNER=true` to route selected unsigned iOS
-builds there automatically. Signed releases and Android keep their existing
-runners. Keep production credentials and signing identities outside the guest.
+Unsigned iOS builds use GitHub's `macos-26` runner by default. Register an isolated
+Apple Silicon runner with the `trotxi-unsigned-ios` label only while the repository
+is private. Use a fresh guest for each job and keep production credentials and
+signing identities outside it. While the repository is private, run
+`Mobile artifacts` manually from `main` with `ios_runner=self-hosted`. After
+both archives pass, set `UNSIGNED_IOS_MAC_RUNNER=true` to use the isolated runner
+for unsigned iOS builds on `main` and in the merge queue. Public runs, PR
+feedback, Android builds and signed releases use their usual runners. Unregister
+the runner before making the repository public.
 
 If the Mac is unavailable, remove `UNSIGNED_IOS_MAC_RUNNER` and cancel and rerun
 any queued workflow run. A manually started run can select `ios_runner=github`

@@ -45,6 +45,8 @@ jobs:
     if: github.event_name != 'pull_request' || needs.scope.outputs.mobile != 'false'
     runs-on: >-
       ${{ matrix.platform == 'ios' &&
+          github.event.repository.private == true &&
+          (github.event_name == 'merge_group' || github.ref == 'refs/heads/main') &&
           (inputs.ios_runner == 'self-hosted' ||
            (inputs.ios_runner != 'github' && vars.UNSIGNED_IOS_MAC_RUNNER == 'true')) &&
           fromJSON('["self-hosted","macOS","ARM64","trotxi-unsigned-ios"]') ||
