@@ -1977,6 +1977,23 @@ export interface paths {
     patch: operations['updateDriver'];
     trace?: never;
   };
+  '/v1/ops/trips/{id}/relief-candidates': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** get Ops Relief Candidates */
+    get: operations['getOpsReliefCandidates'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/v1/ops/trips': {
     parameters: {
       query?: never;
@@ -2165,6 +2182,162 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/ops/conversations': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** list Ops Conversations */
+    get: operations['listOpsConversations'];
+    put?: never;
+    /** start Ops Conversation */
+    post: operations['startOpsConversation'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/conversations/{id}/messages': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** list Ops Messages */
+    get: operations['listOpsMessages'];
+    put?: never;
+    /** send Ops Message */
+    post: operations['sendOpsMessage'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/conversations/{id}/read': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** read Ops Messages */
+    post: operations['readOpsMessages'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/audit/access-options': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** get Ops Access Options */
+    get: operations['getOpsAccessOptions'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/audit/access-reviews': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** list Ops Access Reviews */
+    get: operations['listOpsAccessReviews'];
+    put?: never;
+    /** create Ops Access Review */
+    post: operations['createOpsAccessReview'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/audit/access-reviews/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** get Ops Access Review */
+    get: operations['getOpsAccessReview'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/audit/access-reviews/{id}/decision': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** decide Ops Access Review */
+    post: operations['decideOpsAccessReview'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/payments/summary-export': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** export Ops Payment Summaries */
+    get: operations['exportOpsPaymentSummaries'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/audit/access-summary': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** get Ops Access Summary */
+    get: operations['getOpsAccessSummary'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/v1/ops/operators': {
     parameters: {
       query?: never;
@@ -2225,6 +2398,365 @@ export interface paths {
     };
     /** list Ops Audit Events */
     get: operations['listOpsAuditEvents'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/my-fleet': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** get My Fleet Summary */
+    get: operations['getMyFleetSummary'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/my-fleet/vehicles': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** list My Fleet Vehicles */
+    get: operations['listMyFleetVehicles'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/my-fleet/routes': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** list My Fleet Routes */
+    get: operations['listMyFleetRoutes'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/fleet-companies/{id}/members': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** list Ops Fleet Members */
+    get: operations['listOpsFleetMembers'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/fleet-companies/{id}/access': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** set Ops Fleet Access */
+    put: operations['setOpsFleetAccess'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/routes/{id}/partner-window': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** get Ops Partner Window */
+    get: operations['getOpsPartnerWindow'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/trips/{id}/partner-vehicles': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** list Ops Partner Vehicles */
+    get: operations['listOpsPartnerVehicles'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/routes/{id}/partner': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** get Ops Route Partner */
+    get: operations['getOpsRoutePartner'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/fleet-companies/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** get Ops Fleet Company */
+    get: operations['getOpsFleetCompany'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** update Ops Fleet Company */
+    patch: operations['updateOpsFleetCompany'];
+    trace?: never;
+  };
+  '/v1/ops/fleet-companies': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** list Ops Fleet Companies */
+    get: operations['listOpsFleetCompanies'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/fleet-companies/{id}/vehicles': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** list Company Owned Vehicles */
+    get: operations['listCompanyOwnedVehicles'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/network/service-day': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** get Ops Route Service Day */
+    get: operations['getOpsRouteServiceDay'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/reports/schedules': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** list Ops Report Schedules */
+    get: operations['listOpsReportSchedules'];
+    put?: never;
+    /** create Ops Report Schedule */
+    post: operations['createOpsReportSchedule'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/reports/schedule-recipients': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** list Ops Report Recipients */
+    get: operations['listOpsReportRecipients'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/reports/runs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** list Ops Report History */
+    get: operations['listOpsReportHistory'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/reports/runs/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** get Ops Report Run */
+    get: operations['getOpsReportRun'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/reports/runs/{id}/retry-deliveries': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** retry Ops Report Deliveries */
+    post: operations['retryOpsReportDeliveries'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/reports/runs/{id}/retry': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** retry Ops Report Recipient */
+    post: operations['retryOpsReportRecipient'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/reports/runs/{id}/file': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** get Ops Report Run File */
+    get: operations['getOpsReportRunFile'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/reports/schedules/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** get Ops Report Schedule */
+    get: operations['getOpsReportSchedule'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/reports/schedules/{id}/runs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** list Ops Report Runs */
+    get: operations['listOpsReportRuns'];
     put?: never;
     post?: never;
     delete?: never;
@@ -2339,6 +2871,24 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/ops/route-patterns/{id}/working-draft': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** get Route Draft Checkpoint */
+    get: operations['getRouteDraftCheckpoint'];
+    put?: never;
+    /** save Route Draft Checkpoint */
+    post: operations['saveRouteDraftCheckpoint'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/v1/ops/route-patterns/{id}/versions/{versionId}': {
     parameters: {
       query?: never;
@@ -2435,6 +2985,280 @@ export interface paths {
     get: operations['listCommuteEvents'];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/support-cases': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** list Ops Support Cases */
+    get: operations['listOpsSupportCases'];
+    put?: never;
+    /** create Ops Support Case */
+    post: operations['createOpsSupportCase'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/support-supervisors': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** list Ops Support Supervisors */
+    get: operations['listOpsSupportSupervisors'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/support-handoff-recipients': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** list Ops Support Handoff Recipients */
+    get: operations['listOpsSupportHandoffRecipients'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/support-cases/{id}/call-contacts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** get Ops Support Call Contacts */
+    get: operations['getOpsSupportCallContacts'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/support-cases/{id}/calls': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** list Ops Support Calls */
+    get: operations['listOpsSupportCalls'];
+    put?: never;
+    /** record Ops Support Call */
+    post: operations['recordOpsSupportCall'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/support-cases/{id}/events': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** list Ops Support History */
+    get: operations['listOpsSupportHistory'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/support-cases/{id}/next-reply': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** record Ops Support Reply Turn */
+    post: operations['recordOpsSupportReplyTurn'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/support-cases/{id}/claim': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** claim Ops Support Case */
+    post: operations['claimOpsSupportCase'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/support-cases/{id}/reopen': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** reopen Ops Support Case */
+    post: operations['reopenOpsSupportCase'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/support-cases/{id}/reopen-reviews': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** request Ops Support Reopen Review */
+    post: operations['requestOpsSupportReopenReview'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/support-cases/{id}/reopen-review-decisions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** decide Ops Support Reopen Review */
+    post: operations['decideOpsSupportReopenReview'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/support-cases/{id}/handoffs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** request Ops Support Handoff */
+    post: operations['requestOpsSupportHandoff'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/support-cases/{id}/handoff-decisions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** decide Ops Support Handoff */
+    post: operations['decideOpsSupportHandoff'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/support-cases/{id}/escalations': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** escalate Ops Support Case */
+    post: operations['escalateOpsSupportCase'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/support-cases/{id}/reviews': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** review Ops Support Escalation */
+    post: operations['reviewOpsSupportEscalation'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/support-cases/{id}/closure': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** close Ops Support Case */
+    post: operations['closeOpsSupportCase'];
     delete?: never;
     options?: never;
     head?: never;
@@ -2657,6 +3481,57 @@ export interface paths {
     /** set Minimum Version */
     put: operations['setMinimumVersion'];
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/payments/comparisons': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** list Payment Comparisons */
+    get: operations['listPaymentComparisons'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/payments/comparisons/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** get Payment Comparison */
+    get: operations['getPaymentComparison'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ops/payments/comparisons/{id}/decisions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** record Payment Comparison */
+    post: operations['recordPaymentComparison'];
     delete?: never;
     options?: never;
     head?: never;
@@ -3004,6 +3879,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/webhooks/resend': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** receive Resend Webhook */
+    post: operations['receiveResendWebhook'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/webhooks/paystack': {
     parameters: {
       query?: never;
@@ -3048,6 +3940,7 @@ export interface components {
       /** Format: date-time */
       createdAt: string;
       isSuperadmin?: boolean;
+      fleetMonitoring?: boolean;
       phoneRegistrationPending?: boolean;
     };
     AccountResponse: {
@@ -3305,6 +4198,36 @@ export interface components {
     CommuteSlotResponse: {
       data: components['schemas']['CommuteSlot'];
     };
+    CompanyOwnedVehicle: {
+      id: string;
+      plate: string;
+      label: string | null;
+      capacity: number;
+    };
+    CompanyOwnedVehiclePage: {
+      data: components['schemas']['CompanyOwnedVehicle'][];
+      page: {
+        nextCursor: string | null;
+      };
+    };
+    ComparisonDecision: {
+      /** @enum {string} */
+      kind: 'charge' | 'refund';
+      /** @enum {string} */
+      decision: 'matched' | 'flagged';
+      reason: string;
+    };
+    ComparisonReceipt: {
+      /** @enum {string} */
+      kind: 'charge' | 'refund';
+      /** @enum {string} */
+      decision: 'matched' | 'flagged';
+      reason: string;
+      id: string;
+    };
+    ComparisonReceiptResponse: {
+      data: components['schemas']['ComparisonReceipt'];
+    };
     ContactEmailVerify: {
       token: string;
     };
@@ -3397,6 +4320,17 @@ export interface components {
       /** Format: email */
       email: string | null;
       licenseNumber: string | null;
+      fleetOperator?: {
+        id: string;
+        name: string;
+      } | null;
+      availability?: {
+        /** Format: date-time */
+        from: string;
+        /** Format: date-time */
+        until: string;
+      } | null;
+      availableNow?: boolean | null;
       userId: string | null;
       archived: boolean;
       credential: {
@@ -3450,6 +4384,14 @@ export interface components {
       /** Format: email */
       email?: string | null;
       licenseNumber?: string | null;
+      /** Format: uuid */
+      fleetOperatorId?: string | null;
+      availability?: {
+        /** Format: date-time */
+        from: string;
+        /** Format: date-time */
+        until: string;
+      } | null;
       userId?: string | null;
       archived?: boolean;
     };
@@ -3459,6 +4401,14 @@ export interface components {
       /** Format: email */
       email?: string;
       licenseNumber?: string;
+      /** Format: uuid */
+      fleetOperatorId?: string;
+      availability?: {
+        /** Format: date-time */
+        from: string;
+        /** Format: date-time */
+        until: string;
+      };
       userId?: string;
     };
     DriverPage: {
@@ -3635,6 +4585,54 @@ export interface components {
     };
     FareResponse: {
       data: components['schemas']['Fare'];
+    };
+    FleetCompanyEdit: {
+      name?: string;
+      region?: string | null;
+      operatingPool?: string | null;
+      depot?: string | null;
+      recordResponsibility?: string | null;
+      fleetDesk?: string | null;
+      phone?: string | null;
+      /** Format: email */
+      email?: string | null;
+    };
+    FleetCompanyListing: {
+      id: string;
+      name: string;
+      region: string | null;
+      recordedVehicles: number;
+    };
+    FleetCompanyListingPage: {
+      data: components['schemas']['FleetCompanyListing'][];
+      page: {
+        nextCursor: string | null;
+      };
+    };
+    FleetMember: {
+      accountId: string;
+      displayName: string | null;
+      /** Format: date-time */
+      grantedAt: string;
+    };
+    FleetMemberDecision: {
+      accountId: string;
+      /** @enum {string} */
+      decision: 'grant' | 'revoke';
+    };
+    FleetMemberPage: {
+      data: components['schemas']['FleetMember'][];
+      page: {
+        nextCursor: string | null;
+      };
+    };
+    FleetMemberStatus: {
+      accountId: string;
+      companyId: string;
+      granted: boolean;
+    };
+    FleetMemberStatusResponse: {
+      data: components['schemas']['FleetMemberStatus'];
     };
     Geometry: {
       id: string;
@@ -3901,11 +4899,168 @@ export interface components {
     OperatorCommandResultResponse: {
       data: components['schemas']['OperatorCommandResult'];
     };
+    OperatorFleetAsset: {
+      id: string;
+      name: string;
+      label: string | null;
+      seats: number | null;
+      publishedDirections?: {
+        /** @enum {string} */
+        direction: 'outbound' | 'return';
+        stops: {
+          name: string;
+          location: components['schemas']['Point'];
+        }[];
+      }[];
+      running: boolean;
+      /** Format: date-time */
+      nextDeparture: string | null;
+    };
+    OperatorFleetAssetPage: {
+      data: components['schemas']['OperatorFleetAsset'][];
+      page: {
+        nextCursor: string | null;
+      };
+    };
+    OperatorFleetSummary: {
+      id: string;
+      name: string;
+      ownedVehicles: number;
+      operatedRoutes: number;
+      activeTrips: number;
+    };
+    OperatorFleetSummaryResponse: {
+      data: components['schemas']['OperatorFleetSummary'];
+    };
     OperatorInvitationInput: {
       /** Format: email */
       email: string;
       name: string;
       reason: string;
+    };
+    OpsAccessDecisionInput: {
+      /** @enum {string} */
+      decision: 'approve' | 'decline';
+      /** @enum {string} */
+      reason:
+        | 'job_responsibility'
+        | 'temporary_cover'
+        | 'scheduled_renewal'
+        | 'unnecessary_access'
+        | 'insufficient_justification'
+        | 'duplicate_request';
+      note?: string;
+    };
+    OpsAccessOptions: {
+      /** @enum {string} */
+      scope: 'export_payment_summaries' | 'edit_route_drafts' | 'publish_routes';
+      routePermissions: {
+        /** @enum {string} */
+        scope: 'edit_route_drafts' | 'publish_routes';
+        /** @enum {string} */
+        currentAccess: 'none' | 'granted';
+        /** Format: uuid */
+        grantId: string | null;
+        /** Format: date-time */
+        expiresAt: string | null;
+      }[];
+      visiblePendingCount: number;
+      reviewers: {
+        /** Format: uuid */
+        id: string;
+        name: string | null;
+      }[];
+      /** @enum {string} */
+      currentAccess: 'none' | 'granted' | 'superadmin';
+      /** Format: uuid */
+      grantId: string | null;
+      /** Format: date-time */
+      expiresAt: string | null;
+    };
+    OpsAccessOptionsResponse: {
+      data: components['schemas']['OpsAccessOptions'];
+    };
+    OpsAccessReview: {
+      /** Format: uuid */
+      id: string;
+      /** @enum {string} */
+      kind: 'request' | 'renewal';
+      /** @enum {string} */
+      scope: 'export_payment_summaries' | 'edit_route_drafts' | 'publish_routes';
+      requester: {
+        /** Format: uuid */
+        id: string;
+        name: string | null;
+      };
+      reviewer: {
+        /** Format: uuid */
+        id: string;
+        name: string | null;
+      };
+      /** @enum {string} */
+      effectiveAccess: 'superadmin' | 'granted' | 'none';
+      /** Format: date-time */
+      effectiveExpiresAt: string | null;
+      requestReason: string;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      requestedExpiresAt: string | null;
+      /** Format: uuid */
+      priorGrantId: string | null;
+      /** Format: date-time */
+      priorExpiresAt: string | null;
+      /** @enum {string} */
+      state: 'pending' | 'approved' | 'declined';
+      canDecide: boolean;
+      decision: {
+        by: {
+          /** Format: uuid */
+          id: string;
+          name: string | null;
+        };
+        /** Format: date-time */
+        at: string;
+        /** @enum {string} */
+        reason:
+          | 'job_responsibility'
+          | 'temporary_cover'
+          | 'scheduled_renewal'
+          | 'unnecessary_access'
+          | 'insufficient_justification'
+          | 'duplicate_request';
+        note: string | null;
+        /** Format: uuid */
+        grantId: string | null;
+      } | null;
+    };
+    OpsAccessReviewInput: {
+      /** @enum {string} */
+      kind: 'request' | 'renewal';
+      /** @enum {string} */
+      scope: 'export_payment_summaries' | 'edit_route_drafts' | 'publish_routes';
+      /** Format: uuid */
+      reviewerId: string;
+      reason: string;
+      /** Format: date-time */
+      expiresAt: string | null;
+      /** Format: uuid */
+      priorGrantId: string | null;
+    };
+    OpsAccessReviewPage: {
+      data: components['schemas']['OpsAccessReview'][];
+      page: {
+        nextCursor: string | null;
+      };
+    };
+    OpsAccessReviewResponse: {
+      data: components['schemas']['OpsAccessReview'];
+    };
+    OpsAccessSummary: {
+      activeSuperadmins: number;
+    };
+    OpsAccessSummaryResponse: {
+      data: components['schemas']['OpsAccessSummary'];
     };
     OpsAccountErasure: {
       userId: string;
@@ -3936,8 +5091,11 @@ export interface components {
         | 'trip'
         | 'schedule'
         | 'fleet'
+        | 'support'
         | 'driver'
         | 'membership'
+        | 'standby'
+        | 'communications'
         | 'boarding'
         | 'pricing'
         | 'configuration'
@@ -4024,6 +5182,31 @@ export interface components {
     OpsCommuteRequestResponse: {
       data: components['schemas']['OpsCommuteRequest'];
     };
+    OpsConversation: {
+      id: string;
+      subject: string | null;
+      members: {
+        id: string;
+        displayName: string;
+      }[];
+      lastText: string;
+      /** Format: date-time */
+      updatedAt: string;
+      unread: number;
+    };
+    OpsConversationPage: {
+      data: components['schemas']['OpsConversation'][];
+      page: {
+        nextCursor: string | null;
+      };
+    };
+    OpsConversationReceipt: {
+      conversationId: string;
+      messageId: string;
+    };
+    OpsConversationReceiptResponse: {
+      data: components['schemas']['OpsConversationReceipt'];
+    };
     OpsDelivery: {
       id: string;
       /** @enum {string} */
@@ -4042,6 +5225,25 @@ export interface components {
       page: {
         nextCursor: string | null;
       };
+    };
+    OpsFleetCompany: {
+      operator: components['schemas']['OpsFleetContact'];
+      region: string | null;
+      recordedVehicles: number;
+      operatingPool: string | null;
+      depot: string | null;
+      recordResponsibility: string | null;
+      editToken: string;
+    };
+    OpsFleetCompanyResponse: {
+      data: components['schemas']['OpsFleetCompany'];
+    };
+    OpsFleetContact: {
+      id: string;
+      name: string;
+      fleetDesk: string | null;
+      phone: string | null;
+      email: string | null;
     };
     OpsGoogleSignIn: {
       idToken: string;
@@ -4081,6 +5283,22 @@ export interface components {
     };
     OpsIncidentResponse: {
       data: components['schemas']['OpsIncident'];
+    };
+    OpsMessage: {
+      id: string;
+      author: {
+        id: string;
+        displayName: string;
+      };
+      text: string;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    OpsMessagePage: {
+      data: components['schemas']['OpsMessage'][];
+      page: {
+        nextCursor: string | null;
+      };
     };
     OpsOperator: {
       id: string;
@@ -4154,6 +5372,52 @@ export interface components {
     };
     OpsOverviewResponse: {
       data: components['schemas']['OpsOverview'];
+    };
+    OpsPartnerVehicle: {
+      id: string;
+      plate: string;
+      label: string | null;
+      capacity: number;
+      companyId: string;
+      companyName: string;
+      /** @enum {string} */
+      readiness: 'ready' | 'capacity' | 'conflict' | 'unknown' | 'closed';
+    };
+    OpsPartnerVehiclePage: {
+      data: components['schemas']['OpsPartnerVehicle'][];
+      page: {
+        nextCursor: string | null;
+      };
+    };
+    OpsPartnerWindow: {
+      routeId: string;
+      routeVersion: number;
+      companyId: string | null;
+      companyName: string | null;
+      trip: {
+        id: string;
+        driverId: string | null;
+        vehicleId: string | null;
+        plate: string | null;
+        /** Format: date-time */
+        startsAt: string;
+        /** Format: date-time */
+        endsAt: string | null;
+        editToken: string;
+      } | null;
+    };
+    OpsPartnerWindowResponse: {
+      data: components['schemas']['OpsPartnerWindow'];
+    };
+    OpsPaymentSummaryExport: {
+      /** Format: date */
+      fromDate: string;
+      /** Format: date */
+      toDate: string;
+      csv: string;
+    };
+    OpsPaymentSummaryExportResponse: {
+      data: components['schemas']['OpsPaymentSummaryExport'];
     };
     OpsPurchase: {
       id: string;
@@ -4232,12 +5496,247 @@ export interface components {
       createdAt: string;
       riderId: string;
       riderName: string | null;
+      /** @enum {string|null} */
+      ledgerStatus?: 'settled' | 'pending' | 'refunded' | null;
     };
     OpsPurchaseRowPage: {
       data: components['schemas']['OpsPurchaseRow'][];
       page: {
         nextCursor: string | null;
       };
+    };
+    OpsReliefReview: {
+      tripId: string;
+      vehicleId: string | null;
+      /** Format: date-time */
+      checkedAt: string;
+      currentVehicleOwner?: string | null;
+      proposedVehicleOwner?: string | null;
+      total: number;
+      candidates: {
+        driverId: string;
+        name: string;
+        passed: number;
+        total: number;
+        percent: number;
+        /** @enum {string} */
+        status: 'matched' | 'needs_confirmation' | 'unavailable';
+        checks: {
+          /** @enum {string} */
+          key:
+            | 'driverCredentials'
+            | 'confirmedWindow'
+            | 'leaveClear'
+            | 'driverSchedule'
+            | 'vehicleSeats'
+            | 'vehicleSchedule';
+          /** @enum {string} */
+          state: 'met' | 'failed' | 'unknown';
+        }[];
+      }[];
+    };
+    OpsReliefReviewResponse: {
+      data: components['schemas']['OpsReliefReview'];
+    };
+    OpsReportHistoryRun: {
+      /** Format: uuid */
+      id: string;
+      /** Format: date-time */
+      dueAt: string;
+      /** @enum {string} */
+      status: 'queued' | 'no_eligible_recipients' | 'owner_ineligible';
+      recipientCount: number;
+      deliveredCount: number | null;
+      mailServerConfirmedCount?: number | null;
+      fileAvailable?: boolean;
+      filePeriod?: {
+        /** Format: date */
+        fromDate: string;
+        /** Format: date */
+        toDate: string;
+      } | null;
+      /** Format: uuid */
+      scheduleId: string;
+      scheduleName: string;
+      deliverySummary: {
+        recordedRecipientCount: number;
+        unavailableRecipientCount: number;
+        queuedCount: number;
+        retryingCount: number;
+        acceptedCount: number;
+        failedCount: number;
+        cancelledCount: number;
+        unknownCount: number;
+      };
+      /** Format: date-time */
+      generatedAt: string | null;
+    };
+    OpsReportHistoryRunPage: {
+      data: components['schemas']['OpsReportHistoryRun'][];
+      page: {
+        nextCursor: string | null;
+      };
+    };
+    OpsReportRecipient: {
+      /** Format: uuid */
+      id: string;
+      name: string | null;
+    };
+    OpsReportRecipientPage: {
+      data: components['schemas']['OpsReportRecipient'][];
+      page: {
+        nextCursor: string | null;
+      };
+    };
+    OpsReportRetryBatchInput: {
+      recipients: components['schemas']['OpsReportRetryInput'][];
+    };
+    OpsReportRetryInput: {
+      /** Format: uuid */
+      recipientId: string;
+      /** Format: uuid */
+      previousAttemptId: string;
+    };
+    OpsReportRun: {
+      /** Format: uuid */
+      id: string;
+      /** Format: date-time */
+      dueAt: string;
+      /** @enum {string} */
+      status: 'queued' | 'no_eligible_recipients' | 'owner_ineligible';
+      recipientCount: number;
+      deliveredCount: number | null;
+      mailServerConfirmedCount?: number | null;
+      fileAvailable?: boolean;
+      filePeriod?: {
+        /** Format: date */
+        fromDate: string;
+        /** Format: date */
+        toDate: string;
+      } | null;
+    };
+    OpsReportRunDetail: {
+      /** Format: uuid */
+      id: string;
+      /** Format: date-time */
+      dueAt: string;
+      /** @enum {string} */
+      status: 'queued' | 'no_eligible_recipients' | 'owner_ineligible';
+      recipientCount: number;
+      deliveredCount: number | null;
+      mailServerConfirmedCount?: number | null;
+      fileAvailable?: boolean;
+      filePeriod?: {
+        /** Format: date */
+        fromDate: string;
+        /** Format: date */
+        toDate: string;
+      } | null;
+      /** Format: uuid */
+      scheduleId: string;
+      scheduleName: string;
+      deliverySummary: {
+        recordedRecipientCount: number;
+        unavailableRecipientCount: number;
+        queuedCount: number;
+        retryingCount: number;
+        acceptedCount: number;
+        failedCount: number;
+        cancelledCount: number;
+        unknownCount: number;
+      };
+      /** Format: date-time */
+      generatedAt: string | null;
+      recipients: {
+        /** Format: uuid */
+        id: string;
+        name: string | null;
+        /** @enum {string} */
+        currentEligibility: 'eligible' | 'ineligible' | 'unavailable';
+        deliveryStatus:
+          'unavailable' | ('queued' | 'retrying' | 'accepted' | 'failed' | 'cancelled' | 'unknown');
+        /** Format: date-time */
+        mailServerAcceptedAt?: string | null;
+        attempts: {
+          /** Format: uuid */
+          id: string;
+          /** @enum {string} */
+          status: 'queued' | 'retrying' | 'accepted' | 'failed' | 'cancelled' | 'unknown';
+          /** Format: date-time */
+          queuedAt: string;
+          /** Format: date-time */
+          firstAttemptAt: string | null;
+          transportAttempts: number;
+          reason: string | null;
+          providerAcceptanceId: string | null;
+          /** Format: date-time */
+          mailServerAcceptedAt?: string | null;
+        }[];
+        retryAvailable: boolean;
+      }[];
+    };
+    OpsReportRunDetailResponse: {
+      data: components['schemas']['OpsReportRunDetail'];
+    };
+    OpsReportRunFile: {
+      /** Format: uuid */
+      runId: string;
+      /** Format: date */
+      fromDate: string;
+      /** Format: date */
+      toDate: string;
+      csv: string;
+      sha256: string;
+    };
+    OpsReportRunFileResponse: {
+      data: components['schemas']['OpsReportRunFile'];
+    };
+    OpsReportRunPage: {
+      data: components['schemas']['OpsReportRun'][];
+      page: {
+        nextCursor: string | null;
+      };
+    };
+    OpsReportSchedule: {
+      /** Format: uuid */
+      id: string;
+      name: string;
+      /** @enum {string} */
+      report: 'network_performance';
+      /** @enum {string} */
+      format: 'csv';
+      /** @enum {string} */
+      frequency: 'daily' | 'weekly' | 'monthly';
+      localTime: string;
+      /** @enum {string} */
+      timezone: 'Africa/Accra';
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      nextRunAt: string;
+      recipients: components['schemas']['OpsReportRecipient'][];
+    };
+    OpsReportScheduleInput: {
+      name: string;
+      /** @enum {string} */
+      report: 'network_performance';
+      /** @enum {string} */
+      format: 'csv';
+      /** @enum {string} */
+      frequency: 'daily' | 'weekly' | 'monthly';
+      localTime: string;
+      /** @enum {string} */
+      timezone: 'Africa/Accra';
+      recipientIds: string[];
+    };
+    OpsReportSchedulePage: {
+      data: components['schemas']['OpsReportSchedule'][];
+      page: {
+        nextCursor: string | null;
+      };
+    };
+    OpsReportScheduleResponse: {
+      data: components['schemas']['OpsReportSchedule'];
     };
     OpsReportSummary: {
       /** Format: date-time */
@@ -4253,6 +5752,12 @@ export interface components {
         restricted: number;
       };
       trips: {
+        occupiedSeats?: number;
+        availableSeats?: number;
+        measuredDepartures?: number;
+        measuredArrivals?: number;
+        onTimeArrivals?: number;
+        arrivalToleranceMinutes?: number;
         total: number;
         completed: number;
         cancelled: number;
@@ -4287,6 +5792,9 @@ export interface components {
       routeName: string | null;
       ridesLeft: number | null;
       availableCredit: components['schemas']['Money'];
+      membershipId?: string;
+      /** Format: date-time */
+      membershipEndedAt?: string;
       /** Format: date-time */
       joinedAt: string;
       editToken: string;
@@ -4297,7 +5805,10 @@ export interface components {
         id: string;
         /** @enum {string} */
         lifecycle: 'open' | 'ended';
+        /** Format: date-time */
+        endedAt?: string | null;
         periodId: string | null;
+        periodPurchaseId?: string | null;
         /** Format: date-time */
         startsAt: string | null;
         /** Format: date-time */
@@ -4333,10 +5844,13 @@ export interface components {
       page: {
         nextCursor: string | null;
       };
+      membershipEndMonth?: string;
     };
     OpsRiderSummary: {
       /** Format: date-time */
       generatedAt: string;
+      enabledAccounts?: number;
+      waitingRiders?: number;
       active: number;
       paused: number;
       lapsed: number;
@@ -4350,6 +5864,34 @@ export interface components {
     OpsRiderSummaryResponse: {
       data: components['schemas']['OpsRiderSummary'];
     };
+    OpsRoutePartner: {
+      routeId: string;
+      operator: {
+        id: string;
+        name: string;
+        fleetDesk: string | null;
+        phone: string | null;
+        email: string | null;
+      } | null;
+    };
+    OpsRoutePartnerResponse: {
+      data: components['schemas']['OpsRoutePartner'];
+    };
+    OpsRouteServiceDay: {
+      /** Format: date */
+      date: string;
+      toleranceMinutes: number;
+      routes: {
+        routeId: string;
+        stopIds: string[];
+        completed: number;
+        measuredArrivals: number;
+        onTimeArrivals: number;
+      }[];
+    };
+    OpsRouteServiceDayResponse: {
+      data: components['schemas']['OpsRouteServiceDay'];
+    };
     OpsSystemHealth: {
       /** Format: date-time */
       generatedAt: string;
@@ -4359,6 +5901,7 @@ export interface components {
         name:
           | 'push'
           | 'messages'
+          | 'report-schedules'
           | 'payments'
           | 'privacy'
           | 'timetable'
@@ -4442,6 +5985,10 @@ export interface components {
       scheduleId: string;
       assignedDriverId: string | null;
       vehicleId: string | null;
+      scheduleConflict?: {
+        driver: boolean | null;
+        vehicle: boolean | null;
+      };
     };
     OpsTripPage: {
       data: components['schemas']['OpsTrip'][];
@@ -4685,6 +6232,7 @@ export interface components {
       version: number;
     };
     PatternVersionInput: {
+      workingDraftRevision?: number;
       stops: {
         stopId: string;
         name: string;
@@ -4703,6 +6251,45 @@ export interface components {
     };
     PatternVersionResponse: {
       data: components['schemas']['PatternVersion'];
+    };
+    PaymentComparison: {
+      id: string;
+      /** @enum {string} */
+      kind: 'charge' | 'refund';
+      purchaseId: string;
+      riderId: string;
+      riderName: string | null;
+      recordedAmount: {
+        amountMinor: number;
+        /** @enum {string} */
+        currency: 'GHS';
+      } | null;
+      providerAmount: {
+        amountMinor: number;
+        /** @enum {string} */
+        currency: 'GHS';
+      } | null;
+      differenceMinor: number | null;
+      paymentReference: string;
+      providerReference: string | null;
+      paymentStatus: string;
+      /** @enum {string} */
+      environment: 'test' | 'live';
+      /** @enum {string} */
+      status: 'open' | 'matched' | 'flagged';
+      reason: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      editToken: string;
+    };
+    PaymentComparisonPage: {
+      data: components['schemas']['PaymentComparison'][];
+      page: {
+        nextCursor: string | null;
+      };
+    };
+    PaymentComparisonResponse: {
+      data: components['schemas']['PaymentComparison'];
     };
     PaymentMaintenanceResult: {
       inbox: components['schemas']['MaintenanceResult'];
@@ -4978,6 +6565,9 @@ export interface components {
       legs: components['schemas']['CommuteLeg'][];
       useCredit: boolean;
     };
+    ReadOpsMessages: {
+      throughMessageId: string;
+    };
     ReasonInput: {
       reason: string;
     };
@@ -5238,6 +6828,51 @@ export interface components {
       updatedAt: string;
       version: number;
     };
+    RouteDraftCheckpoint: {
+      patternId: string;
+      revision: number;
+      /** Format: date-time */
+      savedAt: string | null;
+      draft: {
+        stopIds: string[];
+        stopNames?: (string | null)[];
+        legs: {
+          waypoints: components['schemas']['Point'][];
+          reviewed: boolean;
+        }[];
+        activeLeg: number;
+        selectedStopId: string | null;
+        waypointLatitude: string;
+        waypointLongitude: string;
+        camera: {
+          center: components['schemas']['Point'];
+          zoom: number;
+          bearing: number;
+          pitch: number;
+        } | null;
+      } | null;
+    };
+    RouteDraftCheckpointResponse: {
+      data: components['schemas']['RouteDraftCheckpoint'];
+    };
+    RouteDraftState: {
+      stopIds: string[];
+      stopNames?: (string | null)[];
+      legs: {
+        waypoints: components['schemas']['Point'][];
+        reviewed: boolean;
+      }[];
+      activeLeg: number;
+      selectedStopId: string | null;
+      waypointLatitude: string;
+      waypointLongitude: string;
+      camera: {
+        center: components['schemas']['Point'];
+        zoom: number;
+        bearing: number;
+        pitch: number;
+      } | null;
+    };
     RouteEdit: {
       name?: string;
       description?: string | null;
@@ -5259,6 +6894,10 @@ export interface components {
     RouteResponse: {
       data: components['schemas']['Route'];
     };
+    SaveRouteDraftInput: {
+      expectedRevision: number;
+      draft: components['schemas']['RouteDraftState'];
+    };
     Schedule: {
       id: string;
       departureId: string;
@@ -5267,6 +6906,8 @@ export interface components {
       /** @enum {string} */
       serviceWindow: 'morning' | 'evening';
       localDeparture: string;
+      /** @description Planned minutes from scheduled departure to the terminal stop. */
+      plannedDurationMinutes?: number;
       /** @enum {string} */
       timeZone: 'Africa/Accra';
       weekdays: number[];
@@ -5295,6 +6936,8 @@ export interface components {
       /** @enum {string} */
       serviceWindow: 'morning' | 'evening';
       localDeparture: string;
+      /** @description Planned minutes from scheduled departure to the terminal stop. */
+      plannedDurationMinutes?: number;
       /** @enum {string} */
       timeZone: 'Africa/Accra';
       weekdays: number[];
@@ -5311,6 +6954,9 @@ export interface components {
     };
     ScheduleResponse: {
       data: components['schemas']['Schedule'];
+    };
+    SendOpsMessage: {
+      text: string;
     };
     ServiceDayInput: {
       /** Format: date */
@@ -5435,6 +7081,11 @@ export interface components {
       }[];
       reason: string;
     };
+    StartOpsConversation: {
+      recipients: string[];
+      subject?: string;
+      text: string;
+    };
     Stop: {
       id: string;
       name: string;
@@ -5493,6 +7144,281 @@ export interface components {
       ridesGranted: number;
       travelDays: number[];
       creditPerUnusedRide: components['schemas']['Money'];
+    };
+    SupportActionReceipt: {
+      id: string;
+      editToken: string;
+    };
+    SupportActionReceiptResponse: {
+      data: components['schemas']['SupportActionReceipt'];
+    };
+    SupportCall: {
+      id: string;
+      /** @enum {string} */
+      participantKind: 'rider' | 'driver';
+      personId: string;
+      personName: string | null;
+      recordedById: string;
+      recordedByName: string | null;
+      /** Format: date-time */
+      recordedAt: string;
+      /** Format: date-time */
+      occurredAt: string | null;
+      durationSeconds: number | null;
+      /** @enum {string} */
+      outcome: 'ended' | 'no_answer' | 'failed' | 'cancelled';
+      /** @enum {string} */
+      source: 'staff_report';
+    };
+    SupportCallContact: {
+      /** @enum {string} */
+      kind: 'rider' | 'driver' | 'liaison';
+      personId: string | null;
+      name: string | null;
+      phone: string | null;
+      /** @enum {string|null} */
+      source: 'verified_rider_phone' | 'driver_directory' | null;
+      /** @enum {string|null} */
+      unavailableReason: 'not_linked' | 'phone_unavailable' | null;
+      contactToken: string | null;
+    };
+    SupportCallContacts: {
+      contacts: components['schemas']['SupportCallContact'][];
+    };
+    SupportCallContactsResponse: {
+      data: components['schemas']['SupportCallContacts'];
+    };
+    SupportCallInput:
+      | {
+          /** @enum {string} */
+          participantKind: 'rider' | 'driver';
+          personId: string;
+          contactToken: string;
+          /** Format: date-time */
+          occurredAt: string | null;
+          /** @enum {string} */
+          outcome: 'ended';
+          durationSeconds: number | null;
+        }
+      | {
+          /** @enum {string} */
+          participantKind: 'rider' | 'driver';
+          personId: string;
+          contactToken: string;
+          /** Format: date-time */
+          occurredAt: string | null;
+          /** @enum {string} */
+          outcome: 'no_answer' | 'failed' | 'cancelled';
+          /** @enum {string|null} */
+          durationSeconds?: null;
+        };
+    SupportCallPage: {
+      data: components['schemas']['SupportCall'][];
+      page: {
+        nextCursor: string | null;
+      };
+    };
+    SupportCase: {
+      id: string;
+      reference: string;
+      subject: string;
+      description: string;
+      /** @enum {string} */
+      category: 'account_booking' | 'journey' | 'payment' | 'access' | 'other';
+      /** @enum {string} */
+      priority: 'normal' | 'high' | 'urgent';
+      personId: string;
+      personName: string | null;
+      /** @enum {string} */
+      personRole: 'commuter' | 'driver';
+      routeId: string | null;
+      routeName: string | null;
+      ownerId: string | null;
+      ownerName: string | null;
+      ownerActive: boolean;
+      handoff: {
+        id: string;
+        requesterId: string;
+        requesterName: string | null;
+        recipientId: string;
+        recipientName: string | null;
+        recipientActive: boolean;
+        reason: string;
+        /** Format: date-time */
+        requestedAt: string;
+        /** @enum {string} */
+        status: 'pending' | 'accepted' | 'declined';
+        /** Format: date-time */
+        decidedAt: string | null;
+        decisionReason: string | null;
+      } | null;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      closedAt: string | null;
+      closureNote: string | null;
+      /** Format: date-time */
+      reopenedAt: string | null;
+      /** @enum {string|null} */
+      nextReply?: 'participant' | 'staff' | 'none' | null;
+      reopenRequiresReview: boolean | null;
+      reopenReview: {
+        id: string;
+        /** @enum {string} */
+        status: 'pending' | 'approved' | 'declined';
+        requesterId: string;
+        requesterName: string | null;
+        supervisorId: string;
+        supervisorName: string | null;
+        recipientActive: boolean;
+        reason: string;
+        details: string | null;
+        reviewReason: string;
+        /** Format: date-time */
+        requestedAt: string;
+        /** Format: date-time */
+        decidedAt: string | null;
+        decisionReason: string | null;
+      } | null;
+      editToken: string;
+      escalation: {
+        id: string;
+        /** @enum {string} */
+        priority: 'normal' | 'high' | 'urgent';
+        supervisorId: string;
+        supervisorName: string | null;
+        recipientActive: boolean;
+      } | null;
+    };
+    SupportCaseEscalationInput: {
+      supervisorId: string;
+      /** @enum {string} */
+      priority: 'normal' | 'high' | 'urgent';
+      reason: string;
+    };
+    SupportCaseEvent: {
+      id: string;
+      /** @enum {string} */
+      action:
+        | 'created'
+        | 'claimed'
+        | 'escalated'
+        | 'reviewed'
+        | 'closed'
+        | 'handoff_requested'
+        | 'handoff_accepted'
+        | 'handoff_declined'
+        | 'call_recorded'
+        | 'reply_participant'
+        | 'reply_staff'
+        | 'reply_none'
+        | 'reopened'
+        | 'reopen_review_requested'
+        | 'reopen_review_declined';
+      reopenReviewId?: string | null;
+      reopenReviewReason?: string | null;
+      reopenDetails?: string | null;
+      previousClosure?: {
+        /** Format: date-time */
+        closedAt: string;
+        closureNote: string | null;
+        ownerId: string | null;
+        ownerName: string | null;
+      } | null;
+      handoffId: string | null;
+      recipientId: string | null;
+      recipientName: string | null;
+      actorId: string;
+      actorName: string | null;
+      /** Format: date-time */
+      occurredAt: string;
+      supervisorId: string | null;
+      supervisorName: string | null;
+      /** @enum {string|null} */
+      priority: 'normal' | 'high' | 'urgent' | null;
+      reason: string | null;
+      superseded: boolean;
+    };
+    SupportCaseEventPage: {
+      data: components['schemas']['SupportCaseEvent'][];
+      page: {
+        nextCursor: string | null;
+      };
+    };
+    SupportCaseInput: {
+      personId: string;
+      routeId?: string | null;
+      relatedCaseId?: string | null;
+      subject: string;
+      /** @enum {string} */
+      category: 'account_booking' | 'journey' | 'payment' | 'access' | 'other';
+      /** @enum {string} */
+      priority: 'normal' | 'high' | 'urgent';
+      description: string;
+    };
+    SupportCasePage: {
+      data: components['schemas']['SupportCase'][];
+      page: {
+        nextCursor: string | null;
+      };
+    };
+    SupportClosureInput: {
+      reason: string;
+    };
+    SupportHandoffDecision:
+      | {
+          handoffId: string;
+          /** @enum {string} */
+          decision: 'accept';
+        }
+      | {
+          handoffId: string;
+          /** @enum {string} */
+          decision: 'decline';
+          reason: string;
+        };
+    SupportHandoffRequest: {
+      recipientId: string;
+      reason: string;
+    };
+    SupportReopenDecision:
+      | {
+          reviewId: string;
+          /** @enum {string} */
+          decision: 'approve';
+        }
+      | {
+          reviewId: string;
+          /** @enum {string} */
+          decision: 'decline';
+          reason: string;
+        };
+    SupportReopenInput: {
+      reason: string;
+      details?: string;
+    };
+    SupportReopenReviewInput: {
+      reason: string;
+      details?: string;
+      reviewReason: string;
+      supervisorId: string;
+    };
+    SupportReplyInput: {
+      /** @enum {string} */
+      nextReply: 'participant' | 'staff' | 'none';
+    };
+    SupportReviewInput: {
+      escalationId: string;
+    };
+    SupportSupervisor: {
+      id: string;
+      name: string | null;
+    };
+    SupportSupervisorPage: {
+      data: components['schemas']['SupportSupervisor'][];
+      page: {
+        nextCursor: string | null;
+      };
     };
     TermsAcceptance: {
       /** @enum {boolean} */
@@ -5584,6 +7510,13 @@ export interface components {
     TripAssignment: {
       driverId: string | null;
       vehicleId: string | null;
+      routePartner?: {
+        routeId: string;
+        companyId: string;
+        routeVersion: number;
+      };
+      /** @enum {boolean} */
+      confirmRelief?: true;
     };
     TripEdit: {
       /** Format: date-time */
@@ -12345,6 +14278,54 @@ export interface operations {
       503: components['responses']['Error503'];
     };
   };
+  getOpsReliefCandidates: {
+    parameters: {
+      query?: {
+        /** @description Proposed vehicle; defaults to the existing assignment. */
+        vehicleId?: string;
+      };
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OpsReliefReviewResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
   listOpsTrips: {
     parameters: {
       query?: {
@@ -12767,8 +14748,16 @@ export interface operations {
         cursor?: string;
         /** @description Page size. No silent truncation. */
         limit?: number;
-        /** @description Name, phone or email, partial. */
+        /** @description Memberships with a recorded effective end in the current Accra calendar month. Search also matches the membership reference. */
+        ending?: 'this_month';
+        /** @description Partial commuter name, phone, email or route. */
         q?: string;
+        /** @description Directory ordering, applied before pagination. */
+        order?: 'newest' | 'oldest' | 'name' | 'route';
+        /** @description Current membership state. */
+        status?: 'active' | 'paused' | 'lapsed' | 'none';
+        /** @description Exact current route. */
+        routeId?: string;
       };
       header: {
         /**
@@ -12942,6 +14931,585 @@ export interface operations {
       403: components['responses']['Error403'];
       404: components['responses']['Error404'];
       409: components['responses']['Error409'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  listOpsConversations: {
+    parameters: {
+      query?: {
+        /** @description Opaque cursor bound to caller, sort and filters. */
+        cursor?: string;
+        /** @description Page size. No silent truncation. */
+        limit?: number;
+      };
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OpsConversationPage'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  startOpsConversation: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Caller + operation + target scoped; payload mismatch = 409. Never log secrets. */
+        'Idempotency-Key': string;
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['StartOpsConversation'];
+      };
+    };
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          /** @description Canonical resource URL, even when payment remains pending. */
+          Location?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OpsConversationReceiptResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      409: components['responses']['Error409'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  listOpsMessages: {
+    parameters: {
+      query?: {
+        /** @description Opaque cursor bound to caller, sort and filters. */
+        cursor?: string;
+        /** @description Page size. No silent truncation. */
+        limit?: number;
+      };
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OpsMessagePage'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  sendOpsMessage: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Caller + operation + target scoped; payload mismatch = 409. Never log secrets. */
+        'Idempotency-Key': string;
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SendOpsMessage'];
+      };
+    };
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          /** @description Canonical resource URL, even when payment remains pending. */
+          Location?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OpsConversationReceiptResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      409: components['responses']['Error409'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  readOpsMessages: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Caller + operation + target scoped; payload mismatch = 409. Never log secrets. */
+        'Idempotency-Key': string;
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReadOpsMessages'];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OpsConversationReceiptResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      409: components['responses']['Error409'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  getOpsAccessOptions: {
+    parameters: {
+      query?: never;
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OpsAccessOptionsResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  listOpsAccessReviews: {
+    parameters: {
+      query?: {
+        /** @description Opaque cursor bound to caller, sort and filters. */
+        cursor?: string;
+        /** @description Page size. No silent truncation. */
+        limit?: number;
+        /** @description Must match the resource state enum; unknown values return 400. */
+        status?: string;
+      };
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OpsAccessReviewPage'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  createOpsAccessReview: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Caller + operation + target scoped; payload mismatch = 409. Never log secrets. */
+        'Idempotency-Key': string;
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['OpsAccessReviewInput'];
+      };
+    };
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          /** @description Canonical resource URL, even when payment remains pending. */
+          Location?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OpsAccessReviewResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      409: components['responses']['Error409'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  getOpsAccessReview: {
+    parameters: {
+      query?: never;
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OpsAccessReviewResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  decideOpsAccessReview: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Caller + operation + target scoped; payload mismatch = 409. Never log secrets. */
+        'Idempotency-Key': string;
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['OpsAccessDecisionInput'];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OpsAccessReviewResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      409: components['responses']['Error409'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  exportOpsPaymentSummaries: {
+    parameters: {
+      query?: {
+        /** @description Inclusive reporting day. */
+        fromDate?: string;
+        /** @description Inclusive reporting day. */
+        toDate?: string;
+      };
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OpsPaymentSummaryExportResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  getOpsAccessSummary: {
+    parameters: {
+      query?: never;
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OpsAccessSummaryResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
       426: components['responses']['Error426'];
       429: components['responses']['Error429'];
       500: components['responses']['Error500'];
@@ -13144,6 +15712,1127 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['OpsAuditEventPage'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  getMyFleetSummary: {
+    parameters: {
+      query?: never;
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OperatorFleetSummaryResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  listMyFleetVehicles: {
+    parameters: {
+      query?: {
+        /** @description Opaque cursor bound to caller, sort and filters. */
+        cursor?: string;
+        /** @description Page size. No silent truncation. */
+        limit?: number;
+      };
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OperatorFleetAssetPage'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  listMyFleetRoutes: {
+    parameters: {
+      query?: {
+        /** @description Opaque cursor bound to caller, sort and filters. */
+        cursor?: string;
+        /** @description Page size. No silent truncation. */
+        limit?: number;
+      };
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OperatorFleetAssetPage'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  listOpsFleetMembers: {
+    parameters: {
+      query?: {
+        /** @description Opaque cursor bound to caller, sort and filters. */
+        cursor?: string;
+        /** @description Page size. No silent truncation. */
+        limit?: number;
+      };
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['FleetMemberPage'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  setOpsFleetAccess: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Missing = 428; stale = 412. Completed idempotent replay is checked first after authorization. */
+        'If-Match': string;
+        /** @description Caller + operation + target scoped; payload mismatch = 409. Never log secrets. */
+        'Idempotency-Key': string;
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['FleetMemberDecision'];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['FleetMemberStatusResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      409: components['responses']['Error409'];
+      412: components['responses']['Error412'];
+      426: components['responses']['Error426'];
+      428: components['responses']['Error428'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  getOpsPartnerWindow: {
+    parameters: {
+      query?: never;
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OpsPartnerWindowResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  listOpsPartnerVehicles: {
+    parameters: {
+      query?: {
+        /** @description Opaque cursor bound to caller, sort and filters. */
+        cursor?: string;
+        /** @description Page size. No silent truncation. */
+        limit?: number;
+        /** @description Africa/Accra day; paired with toDate. Default last/current 7 days; maximum 31 days. */
+        fromDate?: string;
+        /** @description Inclusive; paired with fromDate. */
+        toDate?: string;
+        /** @description Filter within caller scope; never expands authorization. */
+        routeId?: string;
+      };
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OpsPartnerVehiclePage'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  getOpsRoutePartner: {
+    parameters: {
+      query?: never;
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OpsRoutePartnerResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  getOpsFleetCompany: {
+    parameters: {
+      query?: never;
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OpsFleetCompanyResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  updateOpsFleetCompany: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Missing = 428; stale = 412. Completed idempotent replay is checked first after authorization. */
+        'If-Match': string;
+        /** @description Caller + operation + target scoped; payload mismatch = 409. Never log secrets. */
+        'Idempotency-Key': string;
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['FleetCompanyEdit'];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OpsFleetCompanyResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      409: components['responses']['Error409'];
+      412: components['responses']['Error412'];
+      426: components['responses']['Error426'];
+      428: components['responses']['Error428'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  listOpsFleetCompanies: {
+    parameters: {
+      query?: {
+        /** @description Opaque cursor bound to caller, sort and filters. */
+        cursor?: string;
+        /** @description Page size. No silent truncation. */
+        limit?: number;
+        /** @description Literal company name or region search. */
+        q?: string;
+      };
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['FleetCompanyListingPage'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  listCompanyOwnedVehicles: {
+    parameters: {
+      query?: {
+        /** @description Opaque cursor bound to caller, sort and filters. */
+        cursor?: string;
+        /** @description Page size. No silent truncation. */
+        limit?: number;
+      };
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CompanyOwnedVehiclePage'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  getOpsRouteServiceDay: {
+    parameters: {
+      query?: {
+        /** @description Service day in Accra. Defaults to today. */
+        date?: string;
+      };
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OpsRouteServiceDayResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  listOpsReportSchedules: {
+    parameters: {
+      query?: {
+        /** @description Opaque cursor bound to caller, sort and filters. */
+        cursor?: string;
+        /** @description Page size. No silent truncation. */
+        limit?: number;
+        /** @description Filter within caller scope; never expands authorization. */
+        routeId?: string;
+      };
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OpsReportSchedulePage'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  createOpsReportSchedule: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Caller + operation + target scoped; payload mismatch = 409. Never log secrets. */
+        'Idempotency-Key': string;
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['OpsReportScheduleInput'];
+      };
+    };
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          /** @description Canonical resource URL, even when payment remains pending. */
+          Location?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OpsReportScheduleResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      409: components['responses']['Error409'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  listOpsReportRecipients: {
+    parameters: {
+      query?: {
+        /** @description Opaque cursor bound to caller, sort and filters. */
+        cursor?: string;
+        /** @description Page size. No silent truncation. */
+        limit?: number;
+      };
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OpsReportRecipientPage'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  listOpsReportHistory: {
+    parameters: {
+      query?: {
+        /** @description Opaque cursor bound to caller, sort and filters. */
+        cursor?: string;
+        /** @description Page size. No silent truncation. */
+        limit?: number;
+      };
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OpsReportHistoryRunPage'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  getOpsReportRun: {
+    parameters: {
+      query?: never;
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OpsReportRunDetailResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  retryOpsReportDeliveries: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Caller + operation + target scoped; payload mismatch = 409. Never log secrets. */
+        'Idempotency-Key': string;
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['OpsReportRetryBatchInput'];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OpsReportRunDetailResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      409: components['responses']['Error409'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  retryOpsReportRecipient: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Caller + operation + target scoped; payload mismatch = 409. Never log secrets. */
+        'Idempotency-Key': string;
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['OpsReportRetryInput'];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OpsReportRunDetailResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      409: components['responses']['Error409'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  getOpsReportRunFile: {
+    parameters: {
+      query?: never;
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OpsReportRunFileResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  getOpsReportSchedule: {
+    parameters: {
+      query?: never;
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OpsReportScheduleResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  listOpsReportRuns: {
+    parameters: {
+      query?: {
+        /** @description Opaque cursor bound to caller, sort and filters. */
+        cursor?: string;
+        /** @description Page size. No silent truncation. */
+        limit?: number;
+        /** @description Filter within caller scope; never expands authorization. */
+        routeId?: string;
+      };
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OpsReportRunPage'];
         };
       };
       400: components['responses']['Error400'];
@@ -13647,6 +17336,101 @@ export interface operations {
       503: components['responses']['Error503'];
     };
   };
+  getRouteDraftCheckpoint: {
+    parameters: {
+      query?: never;
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RouteDraftCheckpointResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  saveRouteDraftCheckpoint: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Caller + operation + target scoped; payload mismatch = 409. Never log secrets. */
+        'Idempotency-Key': string;
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SaveRouteDraftInput'];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RouteDraftCheckpointResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      409: components['responses']['Error409'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
   getOpsPatternVersion: {
     parameters: {
       query?: never;
@@ -13957,6 +17741,957 @@ export interface operations {
       403: components['responses']['Error403'];
       404: components['responses']['Error404'];
       426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  listOpsSupportCases: {
+    parameters: {
+      query?: {
+        /** @description Opaque cursor bound to caller, sort and filters. */
+        cursor?: string;
+        /** @description Page size. No silent truncation. */
+        limit?: number;
+      };
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SupportCasePage'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  createOpsSupportCase: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Caller + operation + target scoped; payload mismatch = 409. Never log secrets. */
+        'Idempotency-Key': string;
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SupportCaseInput'];
+      };
+    };
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          /** @description Canonical resource URL, even when payment remains pending. */
+          Location?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SupportActionReceiptResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      409: components['responses']['Error409'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  listOpsSupportSupervisors: {
+    parameters: {
+      query?: {
+        /** @description Opaque cursor bound to caller, sort and filters. */
+        cursor?: string;
+        /** @description Page size. No silent truncation. */
+        limit?: number;
+      };
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SupportSupervisorPage'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  listOpsSupportHandoffRecipients: {
+    parameters: {
+      query?: {
+        /** @description Opaque cursor bound to caller, sort and filters. */
+        cursor?: string;
+        /** @description Page size. No silent truncation. */
+        limit?: number;
+      };
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SupportSupervisorPage'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  getOpsSupportCallContacts: {
+    parameters: {
+      query?: never;
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SupportCallContactsResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  listOpsSupportCalls: {
+    parameters: {
+      query?: {
+        /** @description Opaque cursor bound to caller, sort and filters. */
+        cursor?: string;
+        /** @description Page size. No silent truncation. */
+        limit?: number;
+      };
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SupportCallPage'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  recordOpsSupportCall: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Missing = 428; stale = 412. Completed idempotent replay is checked first after authorization. */
+        'If-Match': string;
+        /** @description Caller + operation + target scoped; payload mismatch = 409. Never log secrets. */
+        'Idempotency-Key': string;
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SupportCallInput'];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SupportActionReceiptResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      409: components['responses']['Error409'];
+      412: components['responses']['Error412'];
+      426: components['responses']['Error426'];
+      428: components['responses']['Error428'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  listOpsSupportHistory: {
+    parameters: {
+      query?: {
+        /** @description Opaque cursor bound to caller, sort and filters. */
+        cursor?: string;
+        /** @description Page size. No silent truncation. */
+        limit?: number;
+      };
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SupportCaseEventPage'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  recordOpsSupportReplyTurn: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Missing = 428; stale = 412. Completed idempotent replay is checked first after authorization. */
+        'If-Match': string;
+        /** @description Caller + operation + target scoped; payload mismatch = 409. Never log secrets. */
+        'Idempotency-Key': string;
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SupportReplyInput'];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SupportActionReceiptResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      409: components['responses']['Error409'];
+      412: components['responses']['Error412'];
+      426: components['responses']['Error426'];
+      428: components['responses']['Error428'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  claimOpsSupportCase: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Missing = 428; stale = 412. Completed idempotent replay is checked first after authorization. */
+        'If-Match': string;
+        /** @description Caller + operation + target scoped; payload mismatch = 409. Never log secrets. */
+        'Idempotency-Key': string;
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SupportActionReceiptResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      409: components['responses']['Error409'];
+      412: components['responses']['Error412'];
+      426: components['responses']['Error426'];
+      428: components['responses']['Error428'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  reopenOpsSupportCase: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Missing = 428; stale = 412. Completed idempotent replay is checked first after authorization. */
+        'If-Match': string;
+        /** @description Caller + operation + target scoped; payload mismatch = 409. Never log secrets. */
+        'Idempotency-Key': string;
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SupportReopenInput'];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SupportActionReceiptResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      409: components['responses']['Error409'];
+      412: components['responses']['Error412'];
+      426: components['responses']['Error426'];
+      428: components['responses']['Error428'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  requestOpsSupportReopenReview: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Missing = 428; stale = 412. Completed idempotent replay is checked first after authorization. */
+        'If-Match': string;
+        /** @description Caller + operation + target scoped; payload mismatch = 409. Never log secrets. */
+        'Idempotency-Key': string;
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SupportReopenReviewInput'];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SupportActionReceiptResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      409: components['responses']['Error409'];
+      412: components['responses']['Error412'];
+      426: components['responses']['Error426'];
+      428: components['responses']['Error428'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  decideOpsSupportReopenReview: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Missing = 428; stale = 412. Completed idempotent replay is checked first after authorization. */
+        'If-Match': string;
+        /** @description Caller + operation + target scoped; payload mismatch = 409. Never log secrets. */
+        'Idempotency-Key': string;
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SupportReopenDecision'];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SupportActionReceiptResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      409: components['responses']['Error409'];
+      412: components['responses']['Error412'];
+      426: components['responses']['Error426'];
+      428: components['responses']['Error428'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  requestOpsSupportHandoff: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Missing = 428; stale = 412. Completed idempotent replay is checked first after authorization. */
+        'If-Match': string;
+        /** @description Caller + operation + target scoped; payload mismatch = 409. Never log secrets. */
+        'Idempotency-Key': string;
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SupportHandoffRequest'];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SupportActionReceiptResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      409: components['responses']['Error409'];
+      412: components['responses']['Error412'];
+      426: components['responses']['Error426'];
+      428: components['responses']['Error428'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  decideOpsSupportHandoff: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Missing = 428; stale = 412. Completed idempotent replay is checked first after authorization. */
+        'If-Match': string;
+        /** @description Caller + operation + target scoped; payload mismatch = 409. Never log secrets. */
+        'Idempotency-Key': string;
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SupportHandoffDecision'];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SupportActionReceiptResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      409: components['responses']['Error409'];
+      412: components['responses']['Error412'];
+      426: components['responses']['Error426'];
+      428: components['responses']['Error428'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  escalateOpsSupportCase: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Missing = 428; stale = 412. Completed idempotent replay is checked first after authorization. */
+        'If-Match': string;
+        /** @description Caller + operation + target scoped; payload mismatch = 409. Never log secrets. */
+        'Idempotency-Key': string;
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SupportCaseEscalationInput'];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SupportActionReceiptResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      409: components['responses']['Error409'];
+      412: components['responses']['Error412'];
+      426: components['responses']['Error426'];
+      428: components['responses']['Error428'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  reviewOpsSupportEscalation: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Missing = 428; stale = 412. Completed idempotent replay is checked first after authorization. */
+        'If-Match': string;
+        /** @description Caller + operation + target scoped; payload mismatch = 409. Never log secrets. */
+        'Idempotency-Key': string;
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SupportReviewInput'];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SupportActionReceiptResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      409: components['responses']['Error409'];
+      412: components['responses']['Error412'];
+      426: components['responses']['Error426'];
+      428: components['responses']['Error428'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  closeOpsSupportCase: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Missing = 428; stale = 412. Completed idempotent replay is checked first after authorization. */
+        'If-Match': string;
+        /** @description Caller + operation + target scoped; payload mismatch = 409. Never log secrets. */
+        'Idempotency-Key': string;
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SupportClosureInput'];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SupportActionReceiptResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      409: components['responses']['Error409'];
+      412: components['responses']['Error412'];
+      426: components['responses']['Error426'];
+      428: components['responses']['Error428'];
       429: components['responses']['Error429'];
       500: components['responses']['Error500'];
       503: components['responses']['Error503'];
@@ -14676,6 +19411,164 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['MinimumVersionResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      409: components['responses']['Error409'];
+      412: components['responses']['Error412'];
+      426: components['responses']['Error426'];
+      428: components['responses']['Error428'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  listPaymentComparisons: {
+    parameters: {
+      query?: {
+        /** @description Opaque cursor bound to caller, sort and filters. */
+        cursor?: string;
+        /** @description Page size. No silent truncation. */
+        limit?: number;
+        /** @description Current evidence decision. */
+        status?: 'open' | 'matched' | 'flagged';
+        /** @description Recorded time, then source ID. */
+        sort?: 'newest' | 'oldest';
+        /** @description Limit to the selected account. */
+        riderId?: string;
+      };
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PaymentComparisonPage'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  getPaymentComparison: {
+    parameters: {
+      query?: {
+        /** @description Source of the selected comparison. */
+        kind?: 'charge' | 'refund';
+      };
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PaymentComparisonResponse'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
+      404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  recordPaymentComparison: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Missing = 428; stale = 412. Completed idempotent replay is checked first after authorization. */
+        'If-Match': string;
+        /** @description Caller + operation + target scoped; payload mismatch = 409. Never log secrets. */
+        'Idempotency-Key': string;
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example ops
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /** @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ComparisonDecision'];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ComparisonReceiptResponse'];
         };
       };
       400: components['responses']['Error400'];
@@ -15708,6 +20601,42 @@ export interface operations {
       404: components['responses']['Error404'];
       409: components['responses']['Error409'];
       426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  receiveResendWebhook: {
+    parameters: {
+      query?: never;
+      header: {
+        'svix-id': string;
+        'svix-timestamp': string;
+        'svix-signature': string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Raw signed Resend webhook. Only verified, correlated mail-server receipts are retained. */
+    requestBody: {
+      content: {
+        'application/json': {
+          [key: string]: unknown;
+        };
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['WebhookAck'];
+        };
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
       429: components['responses']['Error429'];
       500: components['responses']['Error500'];
       503: components['responses']['Error503'];

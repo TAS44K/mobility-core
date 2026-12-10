@@ -1,0 +1,79 @@
+.support-case-dialog[data-stage='call-contacts'] {
+  --case-height: 586px;
+}
+.support-case-dialog[data-stage='call-history'] {
+  --case-height: 466px;
+}
+.support-call-history {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.support-dialog-body section.support-call-record {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-auto-flow: row;
+  padding: 11px 15px;
+  gap: 3px 10px;
+}
+.support-call-record > :is(h3, p) {
+  grid-column: 1;
+}
+.support-call-record > button {
+  grid-column: 2;
+  grid-row: 1 / 4;
+  align-self: center;
+}
+.support-call-timing {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+.support-call-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.support-case-dialog .support-call-actions button,
+.support-call-history button,
+.support-call-link {
+  width: fit-content;
+  border-radius: 24px;
+  padding: 5px 15px;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+}
+.support-call-link {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  color: var(--case-ink);
+  background: var(--case-second);
+  border: 1px solid var(--case-line);
+  text-decoration: none;
+}
+.support-call-link svg {
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.support-case-dialog footer .support-call-link {
+  width: auto;
+  border-color: transparent;
+  color: #fff;
+  background: var(--case-action);
+}
+.support-call-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+@media (max-width: 900px) {
+  .support-case-dialog .support-call-actions button,
+  .support-call-history button,
+  .support-call-link {
+    min-height: 44px;
+  }
+}

@@ -1,0 +1,117 @@
+dialog.rk-publication.rk-draft-stop-notice {
+  --pub-row: #fffdf7;
+  --pub-good: #e5f7ed;
+  --pub-accent: #14683f;
+  width: min(650px, calc(100vw - 32px));
+  height: min(550px, calc(100dvh - 32px));
+  padding: 27px;
+  margin-inline: 0;
+  right: auto;
+  left: clamp(16px, calc(50vw - 305px), calc(100vw - 666px));
+  overflow-y: auto;
+}
+dialog.rk-publication[data-theme='dark'] {
+  --pub-row: #2a2430;
+  --pub-good: #173127;
+  --pub-accent: #47d7c2;
+}
+dialog.rk-publication[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+dialog.rk-publication > * {
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+dialog.rk-publication header {
+  min-height: 66px;
+  padding: 2px 50px 0 0;
+}
+dialog.rk-publication h2 {
+  line-height: 38px;
+  font-size: 26px;
+}
+dialog.rk-publication header p {
+  margin-top: 4px;
+}
+dialog.rk-publication header button {
+  position: absolute;
+  right: 27px;
+  top: 28px;
+  height: 40px;
+  width: 40px;
+}
+.rk-pub-card {
+  min-height: 120px;
+  border: 1px solid var(--notice-line);
+  background: var(--pub-row);
+  border-radius: 18px;
+  padding: 15px;
+  overflow-wrap: anywhere;
+}
+.rk-pub-card strong {
+  font-size: 18px;
+}
+.rk-pub-card b {
+  font-size: 12px;
+  color: var(--pub-accent);
+}
+.rk-pub-card small {
+  display: block;
+  color: var(--notice-muted);
+  margin-top: 6px;
+}
+dialog.rk-publication .rk-pub-card p {
+  color: inherit;
+  margin: 6px 0;
+}
+.rk-pub-audit {
+  min-height: 82px;
+  background: var(--pub-good);
+  padding: 13px;
+}
+dialog.rk-publication footer {
+  min-height: 42px;
+}
+dialog.rk-publication footer button:first-child {
+  width: 33.67%;
+}
+dialog.rk-publication[data-published='true'] {
+  height: min(540px, calc(100dvh - 32px));
+  gap: 16px;
+}
+.rk-published-mark {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--pub-good);
+  color: var(--pub-accent);
+  font-size: 32px;
+}
+dialog.rk-publication[data-published='true'] h2 {
+  line-height: 41px;
+}
+dialog.rk-publication[data-published='true'] > p {
+  line-height: 18px;
+  margin: 0;
+}
+dialog.rk-publication[data-published='true'] .rk-pub-card {
+  min-height: 124px;
+}
+dialog.rk-publication[data-published='true'] .rk-pub-audit {
+  min-height: 110px;
+}
+dialog.rk-publication[data-published='true'] footer button:first-child {
+  width: 37.04%;
+}
+dialog.rk-publication header button {
+  background: var(--notice-close);
+  font-size: 22px;
+}
+.rk-publication .rk-pub-card:not(.rk-pub-audit) b,
+.rk-publication[data-published='true'] .rk-pub-audit b {
+  text-transform: uppercase;
+}

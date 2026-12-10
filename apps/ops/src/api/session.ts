@@ -60,6 +60,12 @@ export class OpsSession extends EventTarget {
     return this.accountValue;
   }
 
+  acceptProfileUpdate(updated: Account) {
+    if (!this.accountValue || this.accountValue.id !== updated.id) return;
+    this.accountValue = updated;
+    this.dispatchEvent(new Event('change'));
+  }
+
   get signedIn() {
     return Boolean(this.accessToken && this.accountValue);
   }

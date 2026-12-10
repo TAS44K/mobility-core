@@ -1,3 +1,25 @@
+import {
+  createAccessReview,
+  decideAccessReview,
+  getAccessReview,
+  lockAccessDecision,
+  isAccessScope,
+  requireRoutePermission,
+} from './access-reviews.js';
+import type { ReportMail } from '../notifications/report-mail.js';
+import { requireRecentPasskey, requireSuperadmin } from '../auth/ops-team.js';
+import { isOperatorAssetRead } from './fleet-access.js';
+import {
+  checkSupportVersion,
+  lockSupportCase,
+  normalizeSupport,
+  supportCommands,
+  writeSupportCase,
+  type SupportCommand,
+} from './support-cases.js';
+import { assignRoutePartner } from './route-partners.js';
+import { reliefCandidates, requireReliefMatch } from './relief.js';
+import { dispatchConflictJoin } from './schedule-conflicts.js';
 import { beginTransaction } from '../db/transaction.js';
 import type { AuthorizationContext } from '../auth/ops-permissions.js';
 import { createHash, randomUUID } from 'node:crypto';
@@ -21,11 +43,36 @@ import { overviewReads, readOverview } from './overview.js';
 import type { OverviewRead } from './overview.js';
 import { riderReads, readRiders } from './riders.js';
 import type { RiderRead } from './riders.js';
+import {
+  messageCommands,
+  messageReads,
+  normalizeMessage,
+  readMessages,
+  requireConversation,
+  writeMessage,
+  type MessageCommand,
+  type MessageRead,
+} from './messages.js';
 import { operationsReads, readOperations } from './operations.js';
 import type { OperationsRead } from './operations.js';
 import type { FleetCommand, FleetRead, FleetLocked } from './fleet.js';
 
+import {
+  createReportSchedule,
+  normalizeReportSchedule,
+  lockReportRetry,
+  retryReportDeliveries,
+  readReportRun,
+} from './report-schedules.js';
+
 export type Command =
+  | 'createOpsAccessReview'
+  | 'decideOpsAccessReview'
+  | 'retryOpsReportDeliveries'
+  | 'retryOpsReportRecipient'
+  | 'createOpsReportSchedule'
+  | SupportCommand
+  | MessageCommand
   | CatalogCommand
   | FleetCommand
   | GpsCommand
@@ -38,7 +85,9 @@ export type Command =
   | 'completeTrip'
   | 'recordArrival';
 export type Read =
+  | MessageRead
   | 'listSchedules'
+  | 'getOpsReliefCandidates'
   | 'listOpsTrips'
   | 'listDriverTrips'
   | FleetRead
@@ -54,6 +103,8 @@ export interface Outcome {
   headers: Record<string, string>;
 }
 export interface Actor {
+  /** Signed session restriction. Membership is always resolved from the database. */
+  fleetOnly?: true;
   userId: string;
   sessionId: string;
 }
@@ -87,6 +138,8 @@ export interface ReservationChange {
 export interface Dependencies {
   /** Server configuration only; never inferred from audit history or client claims. */
   schedulerEnabled?: boolean;
+  supportPhoneKey?: Buffer;
+  reportMail?: ReportMail;
   pool: Pool;
   cursorSecret: Buffer;
   // Must validate session/credential revocation using this transaction, not a
@@ -137,9 +190,16 @@ const driverOperation = (operation: string) =>
   (driverFleetOperations as readonly string[]).includes(operation) ||
   (driverGpsOperations as readonly string[]).includes(operation);
 const commands = new Set([
+  'createOpsAccessReview',
+  'decideOpsAccessReview',
+  'retryOpsReportDeliveries',
+  'retryOpsReportRecipient',
+  'createOpsReportSchedule',
+  ...supportCommands,
   ...catalogCommands,
   ...fleetCommands,
   ...gpsCommands,
+  ...messageCommands,
   'createSchedule',
   'createTrip',
   'assignTrip',
@@ -198,6 +258,11 @@ export class TransportService {
         )
       ).rows[0];
     if (!user) fail(401, 'unauthenticated', 'Sign in to continue.');
+    if (isOperatorAssetRead(operation) && user.role === 'commuter') return null;
+    if (operation === 'setOpsFleetAccess' || operation === 'listOpsFleetMembers')
+      await requireSuperadmin(client, actor);
+    if (operation === 'setOpsFleetAccess')
+      await requireRecentPasskey(client, actor, { existingCredential: true });
     const isDriver = driverOperation(operation);
     if (user.role !== (isDriver ? 'driver' : 'admin'))
       fail(403, 'forbidden', 'This operation is not available to your account.');
@@ -228,12 +293,66 @@ export class TransportService {
     return row as TripRow;
   }
   private normalize(operation: Command, input: Body): Body {
+    if (operation === 'createOpsAccessReview') {
+      if (
+        !isAccessScope(input.scope) ||
+        !['request', 'renewal'].includes(String(input.kind)) ||
+        typeof input.reason !== 'string'
+      )
+        fail(
+          400,
+          'invalid_access_request',
+          'Select a supported permission and specify the request.',
+        );
+      return {
+        ...input,
+        reason: input.reason.trim(),
+        reviewerId: resourceId(input.reviewerId),
+        priorGrantId: input.priorGrantId === null ? null : resourceId(input.priorGrantId),
+      };
+    }
+    if (operation === 'decideOpsAccessReview') {
+      if (input.decision !== 'approve' && input.decision !== 'decline')
+        fail(400, 'invalid_access_decision', 'Choose a decision.');
+      return input;
+    }
+    if (operation === 'retryOpsReportDeliveries') {
+      if (
+        !Array.isArray(input.recipients) ||
+        !input.recipients.length ||
+        input.recipients.length > 100
+      )
+        fail(400, 'invalid_report_retry', 'Select the unsuccessful recipients for this run.');
+      const recipients = input.recipients
+        .map((value) => {
+          if (!value || typeof value !== 'object' || Array.isArray(value))
+            fail(400, 'invalid_report_retry', 'Invalid recipient.');
+          return {
+            recipientId: resourceId(value.recipientId),
+            previousAttemptId: resourceId(value.previousAttemptId),
+          };
+        })
+        .sort((a, b) => a.recipientId.localeCompare(b.recipientId));
+      if (new Set(recipients.map((pair) => pair.recipientId)).size !== recipients.length)
+        fail(400, 'invalid_report_retry', 'Each recipient may appear only once.');
+      return { recipients };
+    }
+    if (operation === 'retryOpsReportRecipient')
+      return {
+        recipientId: resourceId(input.recipientId),
+        previousAttemptId: resourceId(input.previousAttemptId),
+      };
+    if (operation === 'createOpsReportSchedule') return normalizeReportSchedule(input);
+    if ((supportCommands as readonly string[]).includes(operation))
+      return normalizeSupport(operation as SupportCommand, input);
     if ((catalogCommands as readonly string[]).includes(operation))
       return this.catalog.normalize(operation as CatalogCommand, input);
     if ((fleetCommands as readonly string[]).includes(operation))
       return this.fleet.normalize(operation as FleetCommand, input);
     if ((gpsCommands as readonly string[]).includes(operation))
       return this.gps.normalize(operation as GpsCommand, input);
+    if ((messageCommands as readonly string[]).includes(operation))
+      return normalizeMessage(operation as MessageCommand, input, resourceId);
     const body = structuredClone(input);
     // PostgreSQL UUID identity is case-insensitive. Match it in comparisons,
     // input hashes and retry scopes rather than treating spelling as identity.
@@ -248,6 +367,11 @@ export class TransportService {
     if (operation === 'createSchedule' && (body.departure as Body).kind === 'existing') {
       const departure = body.departure as Body;
       departure.departureId = resourceId(departure.departureId);
+    }
+    if (operation === 'assignTrip' && body.routePartner) {
+      const partner = body.routePartner as Body;
+      partner.routeId = resourceId(partner.routeId);
+      partner.companyId = resourceId(partner.companyId);
     }
     if (operation === 'createTrip') body.runNumber ??= 1;
     if (operation === 'recordArrival') body.correction ??= false;
@@ -292,6 +416,8 @@ export class TransportService {
     const fleet = (fleetCommands as readonly string[]).includes(operation);
     const gps = (gpsCommands as readonly string[]).includes(operation);
     // Nested version identity is part of the receipt scope, not just its parent.
+    const support = (supportCommands as readonly string[]).includes(operation);
+    const messaging = (messageCommands as readonly string[]).includes(operation);
     const receiptTarget = childId === undefined ? target : `${target}/${childId}`;
     if (!key || key.length > 128)
       fail(400, 'idempotency_key_required', 'Supply an Idempotency-Key of 1 to 128 characters.');
@@ -306,6 +432,7 @@ export class TransportService {
       const driverId = await this.authorize(client, actor, operation);
       // ownedTrip throws 404 for a missing or foreign resource, before replay
       // lookup and before any 428/412 precondition result (for ops and drivers).
+      if (catalog) await requireRoutePermission(client, actor, operation as CatalogCommand);
       const locked = catalog
         ? await this.catalog.lock(client, operation as CatalogCommand, target, childId)
         : null;
@@ -315,8 +442,32 @@ export class TransportService {
       const gpsLocked: GpsLocked | null = gps
         ? await this.gps.lock(client, operation as GpsCommand, target)
         : null;
+      if (messaging && target !== 'collection')
+        await requireConversation(client, actor, target, true);
+      const supportCase =
+        support && target !== 'collection' ? await lockSupportCase(client, target) : null;
+      const accessDecision =
+        operation === 'decideOpsAccessReview'
+          ? await lockAccessDecision(client, actor, target)
+          : null;
+      const reportRetry =
+        operation === 'retryOpsReportRecipient' || operation === 'retryOpsReportDeliveries';
+      if (reportRetry)
+        await lockReportRetry(
+          client,
+          actor,
+          target,
+          operation === 'retryOpsReportRecipient' ? (body.recipientId as string) : undefined,
+        );
       const trip =
-        catalog || fleet || gps || target === 'collection'
+        accessDecision ||
+        reportRetry ||
+        catalog ||
+        fleet ||
+        gps ||
+        messaging ||
+        support ||
+        target === 'collection'
           ? null
           : await this.ownedTrip(client, target, driverId);
       const prior = (
@@ -326,6 +477,8 @@ export class TransportService {
           [actor.userId, operation, receiptTarget, keyHash],
         )
       ).rows[0];
+      const accessCommand =
+        operation === 'createOpsAccessReview' || operation === 'decideOpsAccessReview';
       if (prior) {
         if (prior.input_hash !== inputHash)
           fail(
@@ -341,10 +494,17 @@ export class TransportService {
           );
         return {
           status: prior.response_status,
-          body: prior.response_body,
+          // Do not replay stale mail outcomes or erased recipient names. The committed command
+          // receipt proves the retry was admitted; the selected run supplies its current evidence.
+          body: reportRetry
+            ? { data: await readReportRun(client, actor, target, !!this.deps.reportMail) }
+            : accessCommand
+              ? { data: await getAccessReview(client, actor, prior.response_body.data.id) }
+              : prior.response_body,
           headers: prior.response_headers,
         };
       }
+      if (supportCase) checkSupportVersion(supportCase, ifMatch);
       if (locked) this.catalog.precondition(operation as CatalogCommand, locked, ifMatch);
       if (fleetLocked) this.fleet.precondition(operation as FleetCommand, fleetLocked, ifMatch);
       if (gpsLocked) this.gps.precondition(operation as GpsCommand, gpsLocked, ifMatch);
@@ -356,7 +516,27 @@ export class TransportService {
       }
       const commandId = randomUUID();
       let result: Outcome;
-      if (gps)
+      if (operation === 'createOpsAccessReview')
+        result = await createAccessReview(client, actor, body);
+      else if (accessDecision)
+        result = await decideAccessReview(client, actor, accessDecision, body);
+      else if (operation === 'createOpsReportSchedule')
+        result = await createReportSchedule(client, actor, body);
+      else if (reportRetry)
+        result = await retryReportDeliveries(client, actor, target, body, this.deps.reportMail);
+      else if (support)
+        result = await writeSupportCase(
+          client,
+          actor,
+          operation as SupportCommand,
+          supportCase,
+          body,
+          commandId,
+          this.deps,
+        );
+      else if (messaging)
+        result = await writeMessage(client, actor, operation as MessageCommand, target, body);
+      else if (gps)
         result = await this.gps.execute(
           client,
           actor,
@@ -406,7 +586,11 @@ export class TransportService {
           keyHash,
           inputHash,
           result.status,
-          result.body,
+          reportRetry
+            ? { data: { id: target } }
+            : accessCommand
+              ? { data: { id: (result.body as { data: Body }).data.id } }
+              : result.body,
           result.headers,
         ],
       );
@@ -503,8 +687,8 @@ export class TransportService {
     const row = (
       await client.query(
         `INSERT INTO app.service_schedules
-      (pattern_version_id,pattern_id,departure_id,service_window,local_departure,time_zone,weekdays,effective_from,effective_to)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
+      (pattern_version_id,pattern_id,departure_id,service_window,local_departure,time_zone,weekdays,effective_from,effective_to,planned_duration_minutes)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id`,
         [
           versionId,
           version.pattern_id,
@@ -515,6 +699,7 @@ export class TransportService {
           input.weekdays,
           input.effectiveFrom,
           input.effectiveTo,
+          input.plannedDurationMinutes ?? null,
         ],
       )
     ).rows[0];
@@ -763,6 +948,21 @@ export class TransportService {
       if (operation === 'assignTrip') {
         for (const field of ['driverId', 'vehicleId'])
           if (input[field] !== null) resourceId(input[field]);
+        if (input.confirmRelief) {
+          if (!input.driverId || !input.vehicleId || input.routePartner)
+            fail(
+              400,
+              'invalid_relief_assignment',
+              'Choose a relief driver and vehicle for this trip.',
+            );
+          await requireReliefMatch(
+            client,
+            trip.id,
+            String(input.driverId),
+            String(input.vehicleId),
+          );
+        }
+        if (input.routePartner) await assignRoutePartner(client, actor, commandId, trip, input);
         sql = 'assigned_driver_id=$2,vehicle_id=$3';
         values = [input.driverId, input.vehicleId];
         event = 'assign';
@@ -818,6 +1018,9 @@ export class TransportService {
       patternId: s.pattern_id,
       serviceWindow: s.service_window,
       localDeparture: s.local_departure.slice(0, 5),
+      ...(s.planned_duration_minutes != null && {
+        plannedDurationMinutes: s.planned_duration_minutes,
+      }),
       timeZone: s.time_zone,
       weekdays: s.weekdays,
       effectiveFrom: s.effective_from,
@@ -838,10 +1041,12 @@ export class TransportService {
     const rows = (
       await client.query(
         `SELECT t.*,t.service_date::text,p.route_id,p.id AS pattern_id,p.direction,v.label AS vehicle_label,v.plate AS vehicle_plate,
+      ${ops ? 'conflict.driver AS driver_conflict, conflict.vehicle AS vehicle_conflict,' : ''}
       (SELECT max(e.created_at) FROM app.trip_events e WHERE e.trip_id=t.id AND e.operation IN ('assign','reschedule','cancel')) AS assignment_changed_at,
       to_char(t.scheduled_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS cursor_time
       FROM app.trips t JOIN app.route_pattern_versions pv ON pv.id=t.pattern_version_id
       JOIN app.route_patterns p ON p.id=pv.pattern_id LEFT JOIN app.vehicles v ON v.id=t.vehicle_id
+      ${ops ? dispatchConflictJoin : ''}
       WHERE ${where} ${order}`,
         values,
       )
@@ -890,6 +1095,7 @@ export class TransportService {
             scheduleId: t.schedule_id,
             assignedDriverId: t.assigned_driver_id,
             vehicleId: t.vehicle_id,
+            scheduleConflict: { driver: t.driver_conflict, vehicle: t.vehicle_conflict },
           }
         : {}),
       _cursor: t.cursor_time,
@@ -904,6 +1110,15 @@ export class TransportService {
     actor = { ...actor, userId: resourceId(actor.userId) };
     return this.transaction(async (client) => {
       const driverId = await this.authorize(client, actor, operation);
+      if (operation === 'getOpsReliefCandidates') {
+        if (Object.keys(query).some((k) => k !== 'vehicleId'))
+          fail(400, 'invalid_query', 'Unknown relief filter.');
+        return reliefCandidates(
+          client,
+          resourceId(params.id),
+          query.vehicleId ? resourceId(query.vehicleId) : null,
+        );
+      }
       if ((fleetReads as readonly string[]).includes(operation))
         return this.fleet.read(client, operation as FleetRead, actor, query, driverId);
       if ((gpsReads as readonly string[]).includes(operation))
@@ -914,6 +1129,15 @@ export class TransportService {
         return readOverview(client, query, this.deps.staleFixAfterSeconds);
       if ((riderReads as readonly string[]).includes(operation))
         return readRiders(client, operation as RiderRead, query, this.cursors, actor, params);
+      if ((messageReads as readonly string[]).includes(operation))
+        return readMessages(
+          client,
+          actor,
+          operation as MessageRead,
+          query,
+          this.cursors,
+          params.id ? resourceId(params.id) : undefined,
+        );
       if ((operationsReads as readonly string[]).includes(operation))
         return readOperations(
           client,
@@ -921,8 +1145,10 @@ export class TransportService {
           query,
           this.cursors,
           actor,
+          this.deps,
           this.deps.schedulerEnabled ?? false,
           this.healthStartedAt,
+          params.id ? resourceId(params.id) : undefined,
         );
       const now = new Date();
       const schedules = operation === 'listSchedules';

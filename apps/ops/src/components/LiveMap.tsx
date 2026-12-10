@@ -2,26 +2,24 @@ import * as maplibregl from 'maplibre-gl';
 import type { GeoJSONSource, Map as MapLibreMap, MapLayerMouseEvent } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { Protocol } from 'pmtiles';
+import { accraReferenceStyle, readAccraReference } from './accra-reference';
 import { useEffect, useRef, useState } from 'react';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import { setMapCreditDefault } from './map-credits';
+import { routePlaceLabels } from './route-place-labels';
+import { MapLoading } from './MapLoading';
+import { OpsArtwork } from './OpsArtwork';
 import { mapStyleFromBootstrap } from '../api/map-config';
 const apiBaseUrl = String(import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
 
-type Marker = {
-  id: string;
-  latitude: number;
-  longitude: number;
-  label?: string;
-  state?: string;
-};
-type Point = { latitude: number; longitude: number };
+import type { LiveMapProps, MapMarker as Marker, MapPoint as Point } from './map-types';
 
 const sourceId = 'trotxi-live-vehicles';
 const routeSourceId = 'trotxi-route-draft';
 const emptyLine: Point[] = [];
+const noMarkers: Marker[] = [];
 let protocolReady = false;
 let workerReady = false;
-const overlayOnlyStyle = { version: 8 as const, sources: {}, layers: [] };
 
 function asGeoJson(markers: Marker[]) {
   return {
@@ -68,29 +66,49 @@ export function LiveMap({
   markers,
   line = emptyLine,
   onMapClick,
-}: {
-  markers: Marker[];
-  line?: Point[];
-  onMapClick?: (point: Point) => void;
-}) {
+  positionsAvailable = true,
+  layerControl,
+  placeLabels,
+  mapView,
+}: LiveMapProps) {
+  const [layerMenu, setLayerMenu] = useState(false);
+  const [showMarkers, setShowMarkers] = useState(true),
+    [showLine, setShowLine] = useState(true);
+  const visibleMarkers = showMarkers ? markers : noMarkers,
+    visibleLine = showLine ? line : emptyLine;
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibreMap | null>(null);
+  const lastCamera = useRef(mapView?.initial);
+  const notifyCamera = useRef(mapView?.changed);
+  notifyCamera.current = mapView?.changed;
+  const framedLine = useRef<Point[] | null>(null);
+  const currentPlaces = useRef(placeLabels);
+  currentPlaces.current = placeLabels;
+  const applyPlaces = useRef(routePlaceLabels());
+  useEffect(() => {
+    if (map.current) applyPlaces.current(map.current, placeLabels);
+  }, [placeLabels]);
   const clickHandler = useRef(onMapClick);
   clickHandler.current = onMapClick;
-  const currentMarkers = useRef(markers);
-  currentMarkers.current = markers;
-  const currentLine = useRef(line);
-  currentLine.current = line;
+  const currentMarkers = useRef(visibleMarkers);
+  currentMarkers.current = visibleMarkers;
+  const currentLine = useRef(visibleLine);
+  currentLine.current = visibleLine;
   const [bootstrap, setBootstrap] = useState<unknown>(null);
   const [configReady, setConfigReady] = useState(false);
-  const [baseMapFailed, setBaseMapFailed] = useState(false);
+  const [usingReference, setUsingReference] = useState(false);
+  const [referenceFailed, setReferenceFailed] = useState(false);
   const [appearance, setAppearance] = useState<'dark' | 'light'>(() =>
     document.querySelector('[data-theme]')?.getAttribute('data-theme') === 'dark'
       ? 'dark'
       : 'light',
   );
-  const [failed, setFailed] = useState(false);
   const styleUrl = mapStyleFromBootstrap(bootstrap, appearance);
+  const styleKey = appearance + ':' + (styleUrl ?? 'reference');
+  const [readyStyle, setReadyStyle] = useState<string | null>(null);
+  const [failedStyle, setFailedStyle] = useState<string | null>(null);
+  const ready = readyStyle === styleKey;
+  const failed = failedStyle === styleKey;
 
   useEffect(() => {
     const root = document.querySelector('[data-theme]');
@@ -104,7 +122,9 @@ export function LiveMap({
 
   useEffect(() => {
     const controller = new AbortController();
-    void fetch(`${apiBaseUrl}/bootstrap`, { signal: controller.signal })
+    void fetch(`${apiBaseUrl}/bootstrap`, {
+      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]),
+    })
       .then((response) =>
         response.ok ? response.json() : Promise.reject(new Error('map_config_unavailable')),
       )
@@ -115,7 +135,7 @@ export function LiveMap({
         setBootstrap(body);
       })
       .catch((error: unknown) => {
-        if (!(error instanceof DOMException && error.name === 'AbortError')) setBaseMapFailed(true);
+        if (!(error instanceof DOMException && error.name === 'AbortError')) setBootstrap(null);
       })
       .finally(() => {
         if (!controller.signal.aborted) setConfigReady(true);
@@ -124,8 +144,11 @@ export function LiveMap({
   }, []);
 
   useEffect(() => {
-    if (!container.current || !configReady) return;
-    if (styleUrl) setBaseMapFailed(false);
+    if (!container.current || !configReady || failed) return;
+    setReadyStyle(null);
+    setFailedStyle(null);
+    setUsingReference(!styleUrl);
+    setReferenceFailed(false);
     if (!workerReady) {
       // Bundle MapLibre's ESM worker before the first map creates one. Vite's
       // hashed production chunks cannot resolve its default relative URL.
@@ -135,31 +158,58 @@ export function LiveMap({
     if (!protocolReady) {
       const protocol = new Protocol();
       maplibregl.addProtocol('pmtiles', protocol.tile);
+      maplibregl.addProtocol('trotxi-reference', readAccraReference);
       protocolReady = true;
     }
     let instance: MapLibreMap;
     try {
       instance = new maplibregl.Map({
         container: container.current,
-        style: styleUrl ?? overlayOnlyStyle,
-        center: [-0.187, 5.6037],
-        zoom: 11,
+        style: styleUrl ?? accraReferenceStyle(appearance),
+        center: lastCamera.current
+          ? [lastCamera.current.center.longitude, lastCamera.current.center.latitude]
+          : [-0.187, 5.6037],
+        zoom: lastCamera.current?.zoom ?? 11,
+        bearing: lastCamera.current?.bearing ?? 0,
+        pitch: lastCamera.current?.pitch ?? 0,
         attributionControl: false,
       });
     } catch {
-      setFailed(true);
+      setFailedStyle(styleKey);
       return;
+    }
+    if (lastCamera.current) framedLine.current = currentLine.current;
+    if (notifyCamera.current) {
+      const recordCamera = () => {
+        const center = instance.getCenter();
+        const view = {
+          center: { latitude: center.lat, longitude: center.wrap().lng },
+          zoom: instance.getZoom(),
+          bearing: instance.getBearing(),
+          pitch: instance.getPitch(),
+        };
+        lastCamera.current = view;
+        notifyCamera.current?.(view);
+      };
+      instance.on('moveend', recordCamera);
+      instance.on('idle', recordCamera);
     }
     instance.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
     instance.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
-    let loaded = false;
+    const releaseCredits = setMapCreditDefault(
+      container.current.querySelector('details.maplibregl-ctrl-attrib'),
+    );
     let recovered = !styleUrl;
-    // `load` is a map-lifetime event. A failed remote style may be replaced
-    // before it fires; `style.load` also fires for the overlay-only recovery
-    // style, so the vehicle and route sources are installed in either case.
+    let styleLoaded = false;
+    const reveal = () => {
+      if (styleLoaded) setReadyStyle(styleKey);
+    };
+    instance.on('idle', reveal);
+    // setStyle removes all earlier overlays. Restore current geometry on each style.
     instance.on('style.load', () => {
-      if (loaded) return;
-      loaded = true;
+      styleLoaded = true;
+      applyPlaces.current(instance, currentPlaces.current);
+      if (instance.getSource(routeSourceId)) return;
       instance.addSource(routeSourceId, {
         type: 'geojson',
         data: asLineGeoJson(currentLine.current),
@@ -186,6 +236,8 @@ export function LiveMap({
           'circle-color': [
             'match',
             ['get', 'state'],
+            'stop',
+            '#66527c',
             'stale_gps',
             '#c2513d',
             'unassigned',
@@ -196,84 +248,159 @@ export function LiveMap({
           'circle-stroke-color': '#17151b',
         },
       });
-      instance.on('click', sourceId, (event: MapLayerMouseEvent) => {
-        const feature = event.features?.[0];
-        if (!feature || feature.geometry.type !== 'Point') return;
-        new maplibregl.Popup({ offset: 12 })
-          .setLngLat(feature.geometry.coordinates as [number, number])
-          .setText(String(feature.properties?.label ?? 'Vehicle'))
-          .addTo(instance);
-      });
-      instance.on('mouseenter', sourceId, () => {
-        instance.getCanvas().style.cursor = 'pointer';
-      });
-      instance.on('mouseleave', sourceId, () => {
-        instance.getCanvas().style.cursor = '';
-      });
-      instance.on('click', (event) => {
-        if (instance.queryRenderedFeatures(event.point, { layers: [sourceId] }).length) return;
-        clickHandler.current?.({ latitude: event.lngLat.lat, longitude: event.lngLat.lng });
-      });
-      frameLine(instance, [...currentLine.current, ...currentMarkers.current]);
-    });
-    instance.on('error', () => {
-      // Tile failures must not remove the vehicle and route overlays. If the
-      // style itself fails before loading, recover with an overlay-only map.
-      setBaseMapFailed(true);
-      if (!loaded && !recovered) {
-        recovered = true;
-        try {
-          instance.setStyle(overlayOnlyStyle);
-        } catch {
-          setFailed(true);
-        }
+      if (!notifyCamera.current || framedLine.current !== currentLine.current) {
+        frameLine(instance, [...currentLine.current, ...currentMarkers.current]);
+        framedLine.current = currentLine.current;
       }
     });
+    instance.on('click', sourceId, (event: MapLayerMouseEvent) => {
+      const feature = event.features?.[0];
+      if (!feature || feature.geometry.type !== 'Point') return;
+      new maplibregl.Popup({ offset: 12 })
+        .setLngLat(feature.geometry.coordinates as [number, number])
+        .setText(String(feature.properties?.label ?? 'Vehicle'))
+        .addTo(instance);
+    });
+    instance.on('mouseenter', sourceId, () => {
+      instance.getCanvas().style.cursor = 'pointer';
+    });
+    instance.on('mouseleave', sourceId, () => {
+      instance.getCanvas().style.cursor = '';
+    });
+    instance.on('click', (event) => {
+      if (instance.queryRenderedFeatures(event.point, { layers: [sourceId] }).length) return;
+      clickHandler.current?.({ latitude: event.lngLat.lat, longitude: event.lngLat.lng });
+    });
+    instance.on('error', (event) => {
+      // A failing basemap must not erase the latest real positions or route.
+      if (
+        event &&
+        'sourceId' in event &&
+        (event.sourceId === sourceId || event.sourceId === routeSourceId)
+      )
+        return;
+      if (recovered) {
+        if (!styleLoaded) setFailedStyle(styleKey);
+        setReferenceFailed(true);
+        return;
+      }
+      recovered = true;
+      styleLoaded = false;
+      setReadyStyle(null);
+      setUsingReference(true);
+      try {
+        instance.setStyle(accraReferenceStyle(appearance), { diff: false });
+      } catch {
+        setFailedStyle(styleKey);
+      }
+    });
+    const resize =
+      typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => instance.resize());
+    if (container.current) resize?.observe(container.current);
     map.current = instance;
     return () => {
+      releaseCredits();
+      resize?.disconnect();
       instance.remove();
       map.current = null;
     };
-  }, [configReady, styleUrl]);
+  }, [configReady, styleUrl, appearance, styleKey, failed]);
 
   useEffect(() => {
     const source = map.current?.getSource(sourceId) as GeoJSONSource | undefined;
-    source?.setData(asGeoJson(markers));
-  }, [markers]);
+    source?.setData(asGeoJson(visibleMarkers));
+  }, [visibleMarkers]);
 
   useEffect(() => {
     const source = map.current?.getSource(routeSourceId) as GeoJSONSource | undefined;
-    source?.setData(asLineGeoJson(line));
-    if (source && map.current) frameLine(map.current, [...line, ...currentMarkers.current]);
-  }, [line]);
+    source?.setData(asLineGeoJson(visibleLine));
+    if (source && map.current && (!notifyCamera.current || framedLine.current !== visibleLine)) {
+      frameLine(map.current, [...visibleLine, ...currentMarkers.current]);
+      framedLine.current = visibleLine;
+    }
+  }, [visibleLine]);
 
-  if (!configReady || failed) return <MapFallback markers={markers} failed={failed} />;
+  if (failed) {
+    return (
+      <MapFallback
+        markers={markers}
+        available={positionsAvailable}
+        routePlanning={!!layerControl}
+      />
+    );
+  }
   return (
     <div className="live-map-shell">
+      {ready &&
+        (layerControl ?? (
+          <div className="rk-map-layer-controls">
+            <button
+              type="button"
+              aria-label="Map layers"
+              aria-expanded={layerMenu}
+              onClick={() => setLayerMenu(!layerMenu)}
+            >
+              <OpsArtwork name="map-layers" workspace="home" />
+            </button>
+            {layerMenu && (
+              <fieldset>
+                <legend>Map layers</legend>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={showMarkers}
+                    onChange={(e) => setShowMarkers(e.target.checked)}
+                  />{' '}
+                  Locations
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={showLine}
+                    onChange={(e) => setShowLine(e.target.checked)}
+                  />{' '}
+                  Route
+                </label>
+              </fieldset>
+            )}
+          </div>
+        ))}
       <div
         className="live-map"
+        inert={!ready}
         ref={container}
         aria-label={onMapClick ? 'Route drawing map' : 'Live vehicle map'}
       />
-      {baseMapFailed && (
+      {!ready && <MapLoading />}
+      {ready && usingReference && (
         <div className="map-meta" role="status">
-          Basemap unavailable. Vehicle positions and route are shown when available.
+          {referenceFailed ? 'Some map details are unavailable.' : 'Greater Accra · reference map'}
         </div>
       )}
     </div>
   );
 }
 
-function MapFallback({ markers, failed }: { markers: Marker[]; failed: boolean }) {
+function MapFallback({
+  markers,
+  available,
+  routePlanning,
+}: {
+  routePlanning?: boolean;
+  markers: Marker[];
+  available: boolean;
+}) {
   return (
     <div className="map-placeholder">
       <div className="map-copy">
-        <strong>{markers.length} buses reporting</strong>
-        <div className="muted">
-          {failed
-            ? 'The map style could not be loaded. Live trip data remains available in the table.'
-            : 'Loading the Ghana basemap…'}
-        </div>
+        <strong>
+          {routePlanning
+            ? 'Route planning map'
+            : available
+              ? markers.filter((marker) => marker.state !== 'stop').length + ' buses reporting'
+              : 'Accra network'}
+        </strong>
+        <div className="muted">The map could not be loaded.</div>
       </div>
     </div>
   );

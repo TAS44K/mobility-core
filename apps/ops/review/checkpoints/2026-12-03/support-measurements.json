@@ -1,0 +1,308 @@
+[
+  {
+    "width": 1440,
+    "height": 1024,
+    "theme": "light",
+    "form": {
+      "box": {
+        "x": 380,
+        "y": 243.5,
+        "width": 680,
+        "height": 537
+      },
+      "footerHeight": 42,
+      "secondaryWidth": 208,
+      "overflow": 0
+    },
+    "firstField": {
+      "x": 408,
+      "y": 352.5,
+      "width": 610,
+      "height": 75
+    },
+    "reasonOverflow": 0,
+    "supervisorNameOverflow": 0,
+    "confirmation": {
+      "box": {
+        "x": 380,
+        "y": 264.5,
+        "width": 680,
+        "height": 495
+      },
+      "footerHeight": 42,
+      "secondaryWidth": 208,
+      "overflow": 0
+    },
+    "success": {
+      "box": {
+        "x": 380,
+        "y": 264.5,
+        "width": 680,
+        "height": 495
+      },
+      "footerHeight": 42,
+      "secondaryWidth": 208,
+      "overflow": 0
+    },
+    "historyEntries": 4,
+    "addressedReviews": 1,
+    "pendingAfterReview": 0,
+    "unavailable": "—",
+    "transportRetries": 0
+  },
+  {
+    "width": 1440,
+    "height": 1024,
+    "theme": "dark",
+    "form": {
+      "box": {
+        "x": 380,
+        "y": 243.5,
+        "width": 680,
+        "height": 537
+      },
+      "footerHeight": 42,
+      "secondaryWidth": 208,
+      "overflow": 0
+    },
+    "firstField": {
+      "x": 408,
+      "y": 352.5,
+      "width": 610,
+      "height": 75
+    },
+    "reasonOverflow": 0,
+    "supervisorNameOverflow": 0,
+    "confirmation": {
+      "box": {
+        "x": 380,
+        "y": 264.5,
+        "width": 680,
+        "height": 495
+      },
+      "footerHeight": 42,
+      "secondaryWidth": 208,
+      "overflow": 0
+    },
+    "success": {
+      "box": {
+        "x": 380,
+        "y": 264.5,
+        "width": 680,
+        "height": 495
+      },
+      "footerHeight": 42,
+      "secondaryWidth": 208,
+      "overflow": 0
+    },
+    "historyEntries": 4,
+    "addressedReviews": 1,
+    "pendingAfterReview": 0,
+    "unavailable": "—",
+    "transportRetries": 1
+  },
+  {
+    "width": 834,
+    "height": 1194,
+    "theme": "light",
+    "form": {
+      "box": {
+        "x": 77,
+        "y": 328.5,
+        "width": 680,
+        "height": 537
+      },
+      "footerHeight": 44,
+      "secondaryWidth": 208,
+      "overflow": 0
+    },
+    "firstField": {
+      "x": 105,
+      "y": 437.5,
+      "width": 610,
+      "height": 75
+    },
+    "reasonOverflow": 0,
+    "supervisorNameOverflow": 0,
+    "confirmation": {
+      "box": {
+        "x": 77,
+        "y": 349.5,
+        "width": 680,
+        "height": 495
+      },
+      "footerHeight": 44,
+      "secondaryWidth": 208,
+      "overflow": 0
+    },
+    "success": {
+      "box": {
+        "x": 77,
+        "y": 349.5,
+        "width": 680,
+        "height": 495
+      },
+      "footerHeight": 44,
+      "secondaryWidth": 208,
+      "overflow": 0
+    },
+    "historyEntries": 4,
+    "addressedReviews": 1,
+    "pendingAfterReview": 0,
+    "unavailable": "—",
+    "transportRetries": 0
+  },
+  {
+    "width": 834,
+    "height": 1194,
+    "theme": "dark",
+    "form": {
+      "box": {
+        "x": 77,
+        "y": 328.5,
+        "width": 680,
+        "height": 537
+      },
+      "footerHeight": 44,
+      "secondaryWidth": 208,
+      "overflow": 0
+    },
+    "firstField": {
+      "x": 105,
+      "y": 437.5,
+      "width": 610,
+      "height": 75
+    },
+    "reasonOverflow": 0,
+    "supervisorNameOverflow": 0,
+    "confirmation": {
+      "box": {
+        "x": 77,
+        "y": 349.5,
+        "width": 680,
+        "height": 495
+      },
+      "footerHeight": 44,
+      "secondaryWidth": 208,
+      "overflow": 0
+    },
+    "success": {
+      "box": {
+        "x": 77,
+        "y": 349.5,
+        "width": 680,
+        "height": 495
+      },
+      "footerHeight": 44,
+      "secondaryWidth": 208,
+      "overflow": 0
+    },
+    "historyEntries": 4,
+    "addressedReviews": 1,
+    "pendingAfterReview": 0,
+    "unavailable": "—",
+    "transportRetries": 0
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "theme": "light",
+    "form": {
+      "box": {
+        "x": 16,
+        "y": 153.5,
+        "width": 358,
+        "height": 537
+      },
+      "footerHeight": 44,
+      "secondaryWidth": 122.390625,
+      "overflow": 0
+    },
+    "firstField": {
+      "x": 36,
+      "y": 242.5,
+      "width": 318,
+      "height": 72
+    },
+    "reasonOverflow": 0,
+    "supervisorNameOverflow": 0,
+    "confirmation": {
+      "box": {
+        "x": 16,
+        "y": 174.5,
+        "width": 358,
+        "height": 495
+      },
+      "footerHeight": 44,
+      "secondaryWidth": 122.390625,
+      "overflow": 0
+    },
+    "success": {
+      "box": {
+        "x": 16,
+        "y": 174.5,
+        "width": 358,
+        "height": 495
+      },
+      "footerHeight": 44,
+      "secondaryWidth": 122.390625,
+      "overflow": 0
+    },
+    "historyEntries": 4,
+    "addressedReviews": 1,
+    "pendingAfterReview": 0,
+    "unavailable": "—",
+    "transportRetries": 0
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "theme": "dark",
+    "form": {
+      "box": {
+        "x": 16,
+        "y": 153.5,
+        "width": 358,
+        "height": 537
+      },
+      "footerHeight": 44,
+      "secondaryWidth": 122.390625,
+      "overflow": 0
+    },
+    "firstField": {
+      "x": 36,
+      "y": 242.5,
+      "width": 318,
+      "height": 72
+    },
+    "reasonOverflow": 0,
+    "supervisorNameOverflow": 0,
+    "confirmation": {
+      "box": {
+        "x": 16,
+        "y": 174.5,
+        "width": 358,
+        "height": 495
+      },
+      "footerHeight": 44,
+      "secondaryWidth": 122.390625,
+      "overflow": 0
+    },
+    "success": {
+      "box": {
+        "x": 16,
+        "y": 174.5,
+        "width": 358,
+        "height": 495
+      },
+      "footerHeight": 44,
+      "secondaryWidth": 122.390625,
+      "overflow": 0
+    },
+    "historyEntries": 4,
+    "addressedReviews": 1,
+    "pendingAfterReview": 0,
+    "unavailable": "—",
+    "transportRetries": 0
+  }
+]

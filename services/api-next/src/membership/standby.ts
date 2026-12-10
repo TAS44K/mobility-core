@@ -25,6 +25,11 @@ const identifier = (value: unknown) => {
   return value.toLowerCase();
 };
 type Row = Record<string, any>;
+// The latest offer remains displayable after withdrawal. Historical rows must never duplicate a waitlist application.
+const latestOffer = `LEFT JOIN LATERAL (
+  SELECT candidate.* FROM app.standby_offers candidate WHERE candidate.application_id=a.id
+  ORDER BY (candidate.state <> 'cancelled') DESC, candidate.created_at DESC, candidate.id DESC LIMIT 1
+) o ON true`;
 const view = (row: Row) => ({
   id: row.id as string,
   riderId: row.user_id as string,
@@ -108,10 +113,10 @@ export class StandbyService {
       await c.query(
         `SELECT a.*,u.display_name AS rider_name,r.name AS route_name,
               o.id AS offer_id,o.state AS offer_state,o.expires_at,o.purchase_id,
-              o.acceptance_key_hash,o.offer_key_hash,o.offer_receipt,o.terms,o.input_hash
+              o.acceptance_key_hash,o.terms
        FROM app.standby_applications a
        JOIN app.users u ON u.id=a.user_id JOIN app.routes r ON r.id=a.route_id
-       LEFT JOIN app.standby_offers o ON o.application_id=a.id
+       ${latestOffer}
        WHERE a.id=$1 AND ($2::uuid IS NULL OR a.user_id=$2)`,
         [identifier(id), userId ?? null],
       )
@@ -159,7 +164,7 @@ export class StandbyService {
          FROM app.standby_applications a
          JOIN app.users u ON u.id=a.user_id AND u.deleted_at IS NULL
          JOIN app.routes r ON r.id=a.route_id
-         LEFT JOIN app.standby_offers o ON o.application_id=a.id
+         ${latestOffer}
          WHERE ($1::uuid IS NULL OR a.user_id=$1)
            AND ($2::timestamptz IS NULL OR (a.created_at,a.id)<($2::timestamptz,$3::uuid))
            AND ($5::uuid IS NULL OR a.route_id=$5)
@@ -334,13 +339,20 @@ export class StandbyService {
       const row = await this.row(c, id, undefined, true);
       if (!row) fail(404, 'not_found', 'Resource not found.');
       const expiry = new Date(String(input.expiresAt));
-      if (row.offer_id && row.offer_key_hash === keyHash) {
-        if (row.input_hash !== inputHash)
+      const previous = (
+        await c.query(
+          'SELECT input_hash,offer_receipt FROM app.standby_offers WHERE application_id=$1 AND offer_key_hash=$2',
+          [id, keyHash],
+        )
+      ).rows[0];
+      if (previous) {
+        if (previous.input_hash !== inputHash)
           fail(409, 'idempotency_conflict', 'This key was used for a different offer.');
-        if (!row.offer_receipt) fail(409, 'offer_unavailable', 'This offer is unavailable.');
-        return { status: 201, headers: {}, body: { data: row.offer_receipt } };
+        if (!previous.offer_receipt) fail(409, 'offer_unavailable', 'This offer is unavailable.');
+        return { status: 201, headers: {}, body: { data: previous.offer_receipt } };
       }
-      if (row.state !== 'submitted')
+      // The existing rider app accepts an offer by application ID. Issue at most one per application.
+      if (row.state !== 'submitted' || row.offer_id)
         fail(409, 'standby_not_pending', 'This application is not pending.');
       const reason = requireReason(input);
       const ms = expiry.getTime() - Date.now();
@@ -408,6 +420,14 @@ export class StandbyService {
           'This older offer needs to be replaced with a priced offer.',
         );
       if (row.state === 'offered' && row.offer_state === 'offered') {
+        // An older review database may contain multiple offers for one application ID.
+        // An unversioned request cannot identify which of those terms the rider saw.
+        const historical = await c.query(
+          'SELECT 1 FROM app.standby_offers WHERE application_id=$1 AND id<>$2 LIMIT 1',
+          [id, row.offer_id],
+        );
+        if (historical.rowCount)
+          fail(409, 'offer_unavailable', 'This offer was replaced. Contact the Trotxi team.');
         if (row.expires_at <= new Date()) fail(409, 'offer_expired', 'This offer has expired.');
         const claimed = await c.query(
           `UPDATE app.standby_offers SET state='accepting',acceptance_key_hash=$2

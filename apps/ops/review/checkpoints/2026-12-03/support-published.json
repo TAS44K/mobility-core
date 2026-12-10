@@ -1,0 +1,62 @@
+{
+  "rootPackage": "edbef37618a222d015fe8c729532288ac026bbb03070a909a22f621599f94f3d",
+  "assetDigests": {
+    "assets/index-20VJXWfR.js": "406d6f25049e2a66de8640cbbd32b09d6c0187d73cb17aa3cac26c7917b256a6",
+    "assets/style-zdGnlcY0.css": "4942c620daff91c9189fcc84715c82f89dd2568b5761057f972afea4b7a15d97"
+  },
+  "observations": [
+    {
+      "width": 1440,
+      "height": 1024,
+      "theme": "light",
+      "historyEntries": 4,
+      "remainingAssignedReviews": 0,
+      "horizontalOverflow": 0
+    },
+    {
+      "width": 1440,
+      "height": 1024,
+      "theme": "dark",
+      "historyEntries": 4,
+      "remainingAssignedReviews": 0,
+      "horizontalOverflow": 0
+    },
+    {
+      "width": 834,
+      "height": 1194,
+      "theme": "light",
+      "historyEntries": 4,
+      "remainingAssignedReviews": 0,
+      "horizontalOverflow": 0
+    },
+    {
+      "width": 834,
+      "height": 1194,
+      "theme": "dark",
+      "historyEntries": 4,
+      "remainingAssignedReviews": 0,
+      "horizontalOverflow": 0
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "historyEntries": 4,
+      "remainingAssignedReviews": 0,
+      "horizontalOverflow": 0
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "historyEntries": 4,
+      "remainingAssignedReviews": 0,
+      "horizontalOverflow": 0
+    }
+  ],
+  "privatePreviewVersion": 14,
+  "privateSource": "8bc914b870bd0a50c779f224421e2f7613a6cea9",
+  "productPatchSha256": "3f2f7412a3a8b8af86f8503121074c0e5f5473179719e61e57863dbe70ccd45c",
+  "sourceScenarios": ["OPS-SUPPORT-ESC-01", "OPS-SUPPORT-ESC-02", "OPS-SUPPORT-ESC-03"],
+  "offlinePhoneVerified": true
+}

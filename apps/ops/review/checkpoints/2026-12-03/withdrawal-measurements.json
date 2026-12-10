@@ -1,0 +1,122 @@
+[
+  {
+    "width": 1440,
+    "height": 1024,
+    "theme": "light",
+    "dialog": {
+      "x": 380,
+      "y": 276,
+      "width": 680,
+      "height": 472
+    },
+    "footerHeight": 42,
+    "readoutHeight": 96,
+    "keepButtonWidth": 210,
+    "withdrawButtonWidth": 402,
+    "pageOverflow": 0,
+    "dialogOverflow": 0,
+    "confirmations": 1,
+    "requestRetainedAfterReload": true,
+    "checkoutRequests": 0
+  },
+  {
+    "width": 1440,
+    "height": 1024,
+    "theme": "dark",
+    "dialog": {
+      "x": 380,
+      "y": 276,
+      "width": 680,
+      "height": 472
+    },
+    "footerHeight": 42,
+    "readoutHeight": 96,
+    "keepButtonWidth": 210,
+    "withdrawButtonWidth": 402,
+    "pageOverflow": 0,
+    "dialogOverflow": 0,
+    "confirmations": 1,
+    "requestRetainedAfterReload": true,
+    "checkoutRequests": 0
+  },
+  {
+    "width": 834,
+    "height": 1194,
+    "theme": "light",
+    "dialog": {
+      "x": 77,
+      "y": 361,
+      "width": 680,
+      "height": 472
+    },
+    "footerHeight": 42,
+    "readoutHeight": 96,
+    "keepButtonWidth": 210,
+    "withdrawButtonWidth": 402,
+    "pageOverflow": 0,
+    "dialogOverflow": 0,
+    "confirmations": 1,
+    "requestRetainedAfterReload": true,
+    "checkoutRequests": 0
+  },
+  {
+    "width": 834,
+    "height": 1194,
+    "theme": "dark",
+    "dialog": {
+      "x": 77,
+      "y": 361,
+      "width": 680,
+      "height": 472
+    },
+    "footerHeight": 42,
+    "readoutHeight": 96,
+    "keepButtonWidth": 210,
+    "withdrawButtonWidth": 402,
+    "pageOverflow": 0,
+    "dialogOverflow": 0,
+    "confirmations": 1,
+    "requestRetainedAfterReload": true,
+    "checkoutRequests": 0
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "theme": "light",
+    "dialog": {
+      "x": 16,
+      "y": 186,
+      "width": 358,
+      "height": 472
+    },
+    "footerHeight": 44,
+    "readoutHeight": 96,
+    "keepButtonWidth": 130.203125,
+    "withdrawButtonWidth": 175.796875,
+    "pageOverflow": 0,
+    "dialogOverflow": 0,
+    "confirmations": 1,
+    "requestRetainedAfterReload": true,
+    "checkoutRequests": 0
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "theme": "dark",
+    "dialog": {
+      "x": 16,
+      "y": 186,
+      "width": 358,
+      "height": 472
+    },
+    "footerHeight": 44,
+    "readoutHeight": 96,
+    "keepButtonWidth": 130.203125,
+    "withdrawButtonWidth": 175.796875,
+    "pageOverflow": 0,
+    "dialogOverflow": 0,
+    "confirmations": 1,
+    "requestRetainedAfterReload": true,
+    "checkoutRequests": 0
+  }
+]

@@ -122,6 +122,22 @@ test('RID-03 pages continue where they left off, and a cursor belongs to its sea
   assert.equal(second.data.length, 1);
   assert.notEqual(second.data[0].id, first.data[0].id, 'no rider twice');
 
+  const alphabetical = (await f.get('/v1/ops/riders?order=name&limit=1')).json();
+  assert.equal(alphabetical.data[0].displayName, 'Ama Boateng');
+  const next = await f.get(
+    '/v1/ops/riders?order=name&limit=1&cursor=' + encodeURIComponent(alphabetical.page.nextCursor),
+  );
+  assert.equal(next.json().data[0].displayName, 'Ama Serwaa');
+  assert.equal(
+    (
+      await f.get(
+        '/v1/ops/riders?order=route&limit=1&cursor=' +
+          encodeURIComponent(alphabetical.page.nextCursor),
+      )
+    ).statusCode,
+    400,
+  );
+  assert.deepEqual((await f.get('/v1/ops/riders?status=active')).json().data, []);
   // Replayed against a different search, the cursor would silently skip the
   // riders that search should have shown. It is refused instead.
   const replayed = await f.get(

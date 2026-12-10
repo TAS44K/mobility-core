@@ -118,10 +118,14 @@ function TeamDirectory() {
   return (
     <Page
       title="Team & access"
-      description="Invite administrators and control who can manage this workspace."
+      description="Invite Trotxi staff to administer Routekeeper HQ."
       actions={<Link to="/audit">View access history</Link>}
     >
       <Panel title="Invite an administrator">
+        <p>
+          For partner Observer access, open the company’s profile in the{' '}
+          <Link to="/fleet?group=operators">fleet directory</Link>.
+        </p>
         <form
           onSubmit={(event) => {
             event.preventDefault();

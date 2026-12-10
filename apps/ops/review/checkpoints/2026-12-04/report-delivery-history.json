@@ -1,0 +1,922 @@
+{
+  "ids": ["OPS-REPORT-HISTORY-01", "OPS-REPORT-HISTORY-02", "OPS-REPORT-HISTORY-03"],
+  "sourcePair": ["2912:91607", "2912:90849"],
+  "presentationPair": ["3512:865481", "3512:865072"],
+  "normal": [
+    {
+      "width": 1440,
+      "height": 1024,
+      "theme": "light",
+      "originalRecipients": 2,
+      "zeroRecipientRun": 0,
+      "confirmedDeliveries": null,
+      "emptySignedHistoryMetricValues": [0, 0, 0],
+      "rowsBeforeEarlier": 10,
+      "rowsAfterEarlier": 13,
+      "queueControls": ["next", "name", "issues", "unmatched", "search"],
+      "failedRevalidationAndPendingRetryHidPriorRosterAndDownload": true,
+      "listMeasure": {
+        "panel": {
+          "x": 513.78125,
+          "y": 266,
+          "width": 899.203125,
+          "height": 764
+        },
+        "documentOverflow": 0,
+        "panelOverflow": 0
+      },
+      "dateMeasure": {
+        "panel": {
+          "x": 380,
+          "y": 299.328125,
+          "width": 680,
+          "height": 425.34375
+        },
+        "documentOverflow": 0,
+        "panelOverflow": 0
+      },
+      "detailMeasure": {
+        "panel": {
+          "x": 513.78125,
+          "y": 266,
+          "width": 899.203125,
+          "height": 764
+        },
+        "documentOverflow": 0,
+        "panelOverflow": 0
+      },
+      "twoSameScheduleFiles": {
+        "distinctRunIds": 2,
+        "distinctPeriods": 2,
+        "verifiedFileDigests": [
+          "a090a8709fb07ca7b52e7e54e00b4feca2b60ad849d03217eeb3fd68bcd0a490",
+          "6cd7b6b84e0a8f56ca945f8da175e94f33b0397ab098859f3dcfaa0ee43cc4f3"
+        ]
+      },
+      "topMetrics": [
+        {
+          "name": "Scheduled reports",
+          "value": "3",
+          "card": {
+            "x": 114,
+            "y": 144,
+            "w": 315.75,
+            "h": 108
+          },
+          "art": {
+            "x": 293.78125,
+            "y": 163,
+            "w": 114.96875,
+            "h": 70
+          },
+          "artLoaded": true
+        },
+        {
+          "name": "Next delivery",
+          "value": "06:00",
+          "card": {
+            "x": 441.75,
+            "y": 144,
+            "w": 315.75,
+            "h": 108
+          },
+          "art": {
+            "x": 621.53125,
+            "y": 163,
+            "w": 114.96875,
+            "h": 70
+          },
+          "artLoaded": true
+        },
+        {
+          "name": "Recipients",
+          "value": "2",
+          "card": {
+            "x": 769.5,
+            "y": 144,
+            "w": 315.75,
+            "h": 108
+          },
+          "art": {
+            "x": 949.28125,
+            "y": 163,
+            "w": 114.96875,
+            "h": 70
+          },
+          "artLoaded": true
+        },
+        {
+          "name": "Delivery issues",
+          "value": "\u2265 1",
+          "card": {
+            "x": 1097.25,
+            "y": 144,
+            "w": 315.75,
+            "h": 108
+          },
+          "art": {
+            "x": 1277.03125,
+            "y": 163,
+            "w": 114.96875,
+            "h": 70
+          },
+          "artLoaded": true
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "height": 1024,
+      "theme": "dark",
+      "originalRecipients": 2,
+      "zeroRecipientRun": 0,
+      "confirmedDeliveries": null,
+      "emptySignedHistoryMetricValues": [0, 0, 0],
+      "rowsBeforeEarlier": 10,
+      "rowsAfterEarlier": 13,
+      "queueControls": ["next", "name", "issues", "unmatched", "search"],
+      "failedRevalidationAndPendingRetryHidPriorRosterAndDownload": true,
+      "listMeasure": {
+        "panel": {
+          "x": 513.78125,
+          "y": 266,
+          "width": 899.203125,
+          "height": 764
+        },
+        "documentOverflow": 0,
+        "panelOverflow": 0
+      },
+      "dateMeasure": {
+        "panel": {
+          "x": 380,
+          "y": 299.328125,
+          "width": 680,
+          "height": 425.34375
+        },
+        "documentOverflow": 0,
+        "panelOverflow": 0
+      },
+      "detailMeasure": {
+        "panel": {
+          "x": 513.78125,
+          "y": 266,
+          "width": 899.203125,
+          "height": 764
+        },
+        "documentOverflow": 0,
+        "panelOverflow": 0
+      },
+      "twoSameScheduleFiles": {
+        "distinctRunIds": 2,
+        "distinctPeriods": 2,
+        "verifiedFileDigests": [
+          "a090a8709fb07ca7b52e7e54e00b4feca2b60ad849d03217eeb3fd68bcd0a490",
+          "6cd7b6b84e0a8f56ca945f8da175e94f33b0397ab098859f3dcfaa0ee43cc4f3"
+        ]
+      },
+      "topMetrics": [
+        {
+          "name": "Scheduled reports",
+          "value": "3",
+          "card": {
+            "x": 114,
+            "y": 144,
+            "w": 315.75,
+            "h": 108
+          },
+          "art": {
+            "x": 293.78125,
+            "y": 163,
+            "w": 114.96875,
+            "h": 70
+          },
+          "artLoaded": true
+        },
+        {
+          "name": "Next delivery",
+          "value": "06:00",
+          "card": {
+            "x": 441.75,
+            "y": 144,
+            "w": 315.75,
+            "h": 108
+          },
+          "art": {
+            "x": 621.53125,
+            "y": 163,
+            "w": 114.96875,
+            "h": 70
+          },
+          "artLoaded": true
+        },
+        {
+          "name": "Recipients",
+          "value": "2",
+          "card": {
+            "x": 769.5,
+            "y": 144,
+            "w": 315.75,
+            "h": 108
+          },
+          "art": {
+            "x": 949.28125,
+            "y": 163,
+            "w": 114.96875,
+            "h": 70
+          },
+          "artLoaded": true
+        },
+        {
+          "name": "Delivery issues",
+          "value": "\u2265 1",
+          "card": {
+            "x": 1097.25,
+            "y": 144,
+            "w": 315.75,
+            "h": 108
+          },
+          "art": {
+            "x": 1277.03125,
+            "y": 163,
+            "w": 114.96875,
+            "h": 70
+          },
+          "artLoaded": true
+        }
+      ]
+    },
+    {
+      "width": 834,
+      "height": 1194,
+      "theme": "light",
+      "originalRecipients": 2,
+      "zeroRecipientRun": 0,
+      "confirmedDeliveries": null,
+      "emptySignedHistoryMetricValues": [0, 0, 0],
+      "rowsBeforeEarlier": 10,
+      "rowsAfterEarlier": 13,
+      "queueControls": ["next", "name", "issues", "unmatched", "search"],
+      "failedRevalidationAndPendingRetryHidPriorRosterAndDownload": true,
+      "listMeasure": {
+        "panel": {
+          "x": 17,
+          "y": 373,
+          "width": 800,
+          "height": 1004.5
+        },
+        "documentOverflow": 0,
+        "panelOverflow": 0
+      },
+      "dateMeasure": {
+        "panel": {
+          "x": 77,
+          "y": 377.328125,
+          "width": 680,
+          "height": 439.34375
+        },
+        "documentOverflow": 0,
+        "panelOverflow": 0
+      },
+      "detailMeasure": {
+        "panel": {
+          "x": 17,
+          "y": 373,
+          "width": 800,
+          "height": 774.625
+        },
+        "documentOverflow": 0,
+        "panelOverflow": 0
+      },
+      "twoSameScheduleFiles": {
+        "distinctRunIds": 2,
+        "distinctPeriods": 2,
+        "verifiedFileDigests": [
+          "a090a8709fb07ca7b52e7e54e00b4feca2b60ad849d03217eeb3fd68bcd0a490",
+          "6cd7b6b84e0a8f56ca945f8da175e94f33b0397ab098859f3dcfaa0ee43cc4f3"
+        ]
+      },
+      "topMetrics": [
+        {
+          "name": "Scheduled reports",
+          "value": "3",
+          "card": {
+            "x": 17,
+            "y": 131,
+            "w": 394,
+            "h": 108
+          },
+          "art": {
+            "x": 318,
+            "y": 162,
+            "w": 80,
+            "h": 46
+          },
+          "artLoaded": true
+        },
+        {
+          "name": "Next delivery",
+          "value": "06:00",
+          "card": {
+            "x": 423,
+            "y": 131,
+            "w": 394,
+            "h": 108
+          },
+          "art": {
+            "x": 724,
+            "y": 162,
+            "w": 80,
+            "h": 46
+          },
+          "artLoaded": true
+        },
+        {
+          "name": "Recipients",
+          "value": "2",
+          "card": {
+            "x": 17,
+            "y": 251,
+            "w": 394,
+            "h": 108
+          },
+          "art": {
+            "x": 318,
+            "y": 282,
+            "w": 80,
+            "h": 46
+          },
+          "artLoaded": true
+        },
+        {
+          "name": "Delivery issues",
+          "value": "\u2265 1",
+          "card": {
+            "x": 423,
+            "y": 251,
+            "w": 394,
+            "h": 108
+          },
+          "art": {
+            "x": 724,
+            "y": 282,
+            "w": 80,
+            "h": 46
+          },
+          "artLoaded": true
+        }
+      ]
+    },
+    {
+      "width": 834,
+      "height": 1194,
+      "theme": "dark",
+      "originalRecipients": 2,
+      "zeroRecipientRun": 0,
+      "confirmedDeliveries": null,
+      "emptySignedHistoryMetricValues": [0, 0, 0],
+      "rowsBeforeEarlier": 10,
+      "rowsAfterEarlier": 13,
+      "queueControls": ["next", "name", "issues", "unmatched", "search"],
+      "failedRevalidationAndPendingRetryHidPriorRosterAndDownload": true,
+      "listMeasure": {
+        "panel": {
+          "x": 17,
+          "y": 373,
+          "width": 800,
+          "height": 1004.5
+        },
+        "documentOverflow": 0,
+        "panelOverflow": 0
+      },
+      "dateMeasure": {
+        "panel": {
+          "x": 77,
+          "y": 377.328125,
+          "width": 680,
+          "height": 439.34375
+        },
+        "documentOverflow": 0,
+        "panelOverflow": 0
+      },
+      "detailMeasure": {
+        "panel": {
+          "x": 17,
+          "y": 339,
+          "width": 800,
+          "height": 774.625
+        },
+        "documentOverflow": 0,
+        "panelOverflow": 0
+      },
+      "twoSameScheduleFiles": {
+        "distinctRunIds": 2,
+        "distinctPeriods": 2,
+        "verifiedFileDigests": [
+          "a090a8709fb07ca7b52e7e54e00b4feca2b60ad849d03217eeb3fd68bcd0a490",
+          "6cd7b6b84e0a8f56ca945f8da175e94f33b0397ab098859f3dcfaa0ee43cc4f3"
+        ]
+      },
+      "topMetrics": [
+        {
+          "name": "Scheduled reports",
+          "value": "3",
+          "card": {
+            "x": 17,
+            "y": 131,
+            "w": 394,
+            "h": 108
+          },
+          "art": {
+            "x": 318,
+            "y": 162,
+            "w": 80,
+            "h": 46
+          },
+          "artLoaded": true
+        },
+        {
+          "name": "Next delivery",
+          "value": "06:00",
+          "card": {
+            "x": 423,
+            "y": 131,
+            "w": 394,
+            "h": 108
+          },
+          "art": {
+            "x": 724,
+            "y": 162,
+            "w": 80,
+            "h": 46
+          },
+          "artLoaded": true
+        },
+        {
+          "name": "Recipients",
+          "value": "2",
+          "card": {
+            "x": 17,
+            "y": 251,
+            "w": 394,
+            "h": 108
+          },
+          "art": {
+            "x": 318,
+            "y": 282,
+            "w": 80,
+            "h": 46
+          },
+          "artLoaded": true
+        },
+        {
+          "name": "Delivery issues",
+          "value": "\u2265 1",
+          "card": {
+            "x": 423,
+            "y": 251,
+            "w": 394,
+            "h": 108
+          },
+          "art": {
+            "x": 724,
+            "y": 282,
+            "w": 80,
+            "h": 46
+          },
+          "artLoaded": true
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "originalRecipients": 2,
+      "zeroRecipientRun": 0,
+      "confirmedDeliveries": null,
+      "emptySignedHistoryMetricValues": [0, 0, 0],
+      "rowsBeforeEarlier": 10,
+      "rowsAfterEarlier": 13,
+      "queueControls": ["next", "name", "issues", "unmatched", "search"],
+      "failedRevalidationAndPendingRetryHidPriorRosterAndDownload": true,
+      "listMeasure": {
+        "panel": {
+          "x": 11,
+          "y": 383.671875,
+          "width": 368,
+          "height": 2391.84375
+        },
+        "documentOverflow": 0,
+        "panelOverflow": 0
+      },
+      "dateMeasure": {
+        "panel": {
+          "x": 17,
+          "y": 202.328125,
+          "width": 356,
+          "height": 439.34375
+        },
+        "documentOverflow": 0,
+        "panelOverflow": 0
+      },
+      "detailMeasure": {
+        "panel": {
+          "x": 11,
+          "y": 314.671875,
+          "width": 368,
+          "height": 948.65625
+        },
+        "documentOverflow": 0,
+        "panelOverflow": 0
+      },
+      "twoSameScheduleFiles": {
+        "distinctRunIds": 2,
+        "distinctPeriods": 2,
+        "verifiedFileDigests": [
+          "a090a8709fb07ca7b52e7e54e00b4feca2b60ad849d03217eeb3fd68bcd0a490",
+          "6cd7b6b84e0a8f56ca945f8da175e94f33b0397ab098859f3dcfaa0ee43cc4f3"
+        ]
+      },
+      "topMetrics": [
+        {
+          "name": "Scheduled reports",
+          "value": "3",
+          "card": {
+            "x": 11,
+            "y": 173.171875,
+            "w": 180,
+            "h": 94.25
+          },
+          "art": {
+            "x": 117.609375,
+            "y": 203.765625,
+            "w": 62.390625,
+            "h": 36.0625
+          },
+          "artLoaded": true
+        },
+        {
+          "name": "Next delivery",
+          "value": "06:00",
+          "card": {
+            "x": 199,
+            "y": 173.171875,
+            "w": 180,
+            "h": 94.25
+          },
+          "art": {
+            "x": 305.609375,
+            "y": 203.765625,
+            "w": 62.390625,
+            "h": 36.0625
+          },
+          "artLoaded": true
+        },
+        {
+          "name": "Recipients",
+          "value": "2",
+          "card": {
+            "x": 11,
+            "y": 275.421875,
+            "w": 180,
+            "h": 94.25
+          },
+          "art": {
+            "x": 117.609375,
+            "y": 306.015625,
+            "w": 62.390625,
+            "h": 36.0625
+          },
+          "artLoaded": true
+        },
+        {
+          "name": "Delivery issues",
+          "value": "\u2265 1",
+          "card": {
+            "x": 199,
+            "y": 275.421875,
+            "w": 180,
+            "h": 94.25
+          },
+          "art": {
+            "x": 305.609375,
+            "y": 306.015625,
+            "w": 62.390625,
+            "h": 36.0625
+          },
+          "artLoaded": true
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "originalRecipients": 2,
+      "zeroRecipientRun": 0,
+      "confirmedDeliveries": null,
+      "emptySignedHistoryMetricValues": [0, 0, 0],
+      "rowsBeforeEarlier": 10,
+      "rowsAfterEarlier": 13,
+      "queueControls": ["next", "name", "issues", "unmatched", "search"],
+      "failedRevalidationAndPendingRetryHidPriorRosterAndDownload": true,
+      "listMeasure": {
+        "panel": {
+          "x": 11,
+          "y": 383.671875,
+          "width": 368,
+          "height": 2391.84375
+        },
+        "documentOverflow": 0,
+        "panelOverflow": 0
+      },
+      "dateMeasure": {
+        "panel": {
+          "x": 17,
+          "y": 202.328125,
+          "width": 356,
+          "height": 439.34375
+        },
+        "documentOverflow": 0,
+        "panelOverflow": 0
+      },
+      "detailMeasure": {
+        "panel": {
+          "x": 11,
+          "y": 314.671875,
+          "width": 368,
+          "height": 948.65625
+        },
+        "documentOverflow": 0,
+        "panelOverflow": 0
+      },
+      "twoSameScheduleFiles": {
+        "distinctRunIds": 2,
+        "distinctPeriods": 2,
+        "verifiedFileDigests": [
+          "a090a8709fb07ca7b52e7e54e00b4feca2b60ad849d03217eeb3fd68bcd0a490",
+          "6cd7b6b84e0a8f56ca945f8da175e94f33b0397ab098859f3dcfaa0ee43cc4f3"
+        ]
+      },
+      "topMetrics": [
+        {
+          "name": "Scheduled reports",
+          "value": "3",
+          "card": {
+            "x": 11,
+            "y": 173.171875,
+            "w": 180,
+            "h": 94.25
+          },
+          "art": {
+            "x": 117.609375,
+            "y": 203.765625,
+            "w": 62.390625,
+            "h": 36.0625
+          },
+          "artLoaded": true
+        },
+        {
+          "name": "Next delivery",
+          "value": "06:00",
+          "card": {
+            "x": 199,
+            "y": 173.171875,
+            "w": 180,
+            "h": 94.25
+          },
+          "art": {
+            "x": 305.609375,
+            "y": 203.765625,
+            "w": 62.390625,
+            "h": 36.0625
+          },
+          "artLoaded": true
+        },
+        {
+          "name": "Recipients",
+          "value": "2",
+          "card": {
+            "x": 11,
+            "y": 275.421875,
+            "w": 180,
+            "h": 94.25
+          },
+          "art": {
+            "x": 117.609375,
+            "y": 306.015625,
+            "w": 62.390625,
+            "h": 36.0625
+          },
+          "artLoaded": true
+        },
+        {
+          "name": "Delivery issues",
+          "value": "\u2265 1",
+          "card": {
+            "x": 199,
+            "y": 275.421875,
+            "w": 180,
+            "h": 94.25
+          },
+          "art": {
+            "x": 305.609375,
+            "y": 306.015625,
+            "w": 62.390625,
+            "h": 36.0625
+          },
+          "artLoaded": true
+        }
+      ]
+    }
+  ],
+  "privateExample": {
+    "version": 31,
+    "source": "281740e7f2500ddb9b8ec53792aca3e9646d7698",
+    "served": {
+      "fileHash": "e78f53177c2493b0b39228846adee18604b6a33fc82c7748f77d3ecf13e21a63",
+      "sessions": [
+        {
+          "width": 1440,
+          "height": 1024,
+          "theme": "light",
+          "overflow": 0,
+          "selectedFileHash": "8aeb928470bb55b089987a47c573eb733980ef8ff5a26b548ab188244de00c45"
+        },
+        {
+          "width": 1440,
+          "height": 1024,
+          "theme": "dark",
+          "overflow": 0,
+          "selectedFileHash": "8aeb928470bb55b089987a47c573eb733980ef8ff5a26b548ab188244de00c45"
+        },
+        {
+          "width": 834,
+          "height": 1194,
+          "theme": "light",
+          "overflow": 0,
+          "selectedFileHash": "8aeb928470bb55b089987a47c573eb733980ef8ff5a26b548ab188244de00c45"
+        },
+        {
+          "width": 834,
+          "height": 1194,
+          "theme": "dark",
+          "overflow": 0,
+          "selectedFileHash": "8aeb928470bb55b089987a47c573eb733980ef8ff5a26b548ab188244de00c45"
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "theme": "light",
+          "overflow": 0,
+          "selectedFileHash": "8aeb928470bb55b089987a47c573eb733980ef8ff5a26b548ab188244de00c45"
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "theme": "dark",
+          "overflow": 0,
+          "selectedFileHash": "8aeb928470bb55b089987a47c573eb733980ef8ff5a26b548ab188244de00c45"
+        }
+      ]
+    },
+    "offline": {
+      "fileHash": "bb628432287b69d3aa6c4c4cdff543b361d3fd87c44adacb22292d489c75a2da",
+      "sessions": [
+        {
+          "width": 390,
+          "height": 844,
+          "theme": "light",
+          "overflow": 0,
+          "selectedFileHash": "8aeb928470bb55b089987a47c573eb733980ef8ff5a26b548ab188244de00c45"
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "theme": "dark",
+          "overflow": 0,
+          "selectedFileHash": "8aeb928470bb55b089987a47c573eb733980ef8ff5a26b548ab188244de00c45"
+        }
+      ]
+    },
+    "nearby": {
+      "fileHash": "65a0307ef5131e67324a8ade157050adbabde21312633cedf31cccb90fca88f3",
+      "sessions": [
+        {
+          "width": 375,
+          "height": 812,
+          "theme": "light",
+          "overflow": 0,
+          "selectedFileHash": "8aeb928470bb55b089987a47c573eb733980ef8ff5a26b548ab188244de00c45"
+        },
+        {
+          "width": 375,
+          "height": 812,
+          "theme": "dark",
+          "overflow": 0,
+          "selectedFileHash": "8aeb928470bb55b089987a47c573eb733980ef8ff5a26b548ab188244de00c45"
+        },
+        {
+          "width": 430,
+          "height": 932,
+          "theme": "light",
+          "overflow": 0,
+          "selectedFileHash": "8aeb928470bb55b089987a47c573eb733980ef8ff5a26b548ab188244de00c45"
+        },
+        {
+          "width": 430,
+          "height": 932,
+          "theme": "dark",
+          "overflow": 0,
+          "selectedFileHash": "8aeb928470bb55b089987a47c573eb733980ef8ff5a26b548ab188244de00c45"
+        },
+        {
+          "width": 810,
+          "height": 1080,
+          "theme": "light",
+          "overflow": 0,
+          "selectedFileHash": "8aeb928470bb55b089987a47c573eb733980ef8ff5a26b548ab188244de00c45"
+        },
+        {
+          "width": 810,
+          "height": 1080,
+          "theme": "dark",
+          "overflow": 0,
+          "selectedFileHash": "8aeb928470bb55b089987a47c573eb733980ef8ff5a26b548ab188244de00c45"
+        },
+        {
+          "width": 860,
+          "height": 1180,
+          "theme": "light",
+          "overflow": 0,
+          "selectedFileHash": "8aeb928470bb55b089987a47c573eb733980ef8ff5a26b548ab188244de00c45"
+        },
+        {
+          "width": 860,
+          "height": 1180,
+          "theme": "dark",
+          "overflow": 0,
+          "selectedFileHash": "8aeb928470bb55b089987a47c573eb733980ef8ff5a26b548ab188244de00c45"
+        }
+      ]
+    },
+    "offlineFile": {
+      "name": "Trotxi_Ops_Delivery_History.html",
+      "sha256": "95b427446b292835be107dac7939be465613fff6d0c07ded70fb27dcb4c8e717",
+      "bytes": 1510634
+    },
+    "servedAssets": {
+      "assets/index-BQJjUGfm.js": "2a5721987c3b1bb4f324abc6b475d5aff65518c179b24993d88c3000ca96296a",
+      "assets/style-CWY6jLaE.css": "f7a28f458f74087aaa94f8a40d09753ef19d44e9215a39bccbe06c8d28595ce2",
+      "index.html": "d4b1ddc45a9542a984274246c1945b98d6aad74e14eaa3ecd8dd4a29b41a47c7"
+    }
+  },
+  "sourceIntegrity": {
+    "official": "0134735007c73e546987210072c75d96a3a0135a",
+    "candidateTree": "780159a110400162c179a9399ac48ccfaada1f24",
+    "previousCandidateTree": "df18410a72c42dcbfc85b2875b57926998e282da",
+    "cumulativeSha256": "3398b4e7874f404bba7c73ac089212dabe0e41954924d6cd7e3de25fe0432287",
+    "incrementSha256": "8a79db6cad8c29a3a1894b4601643e0127596c86cae45da66f1f3adf8cb9b6f4",
+    "paths": [
+      "apps/ops/public/figma/reports/dark/delivery-issues.png",
+      "apps/ops/public/figma/reports/dark/next-delivery.png",
+      "apps/ops/public/figma/reports/dark/recipients.png",
+      "apps/ops/public/figma/reports/dark/scheduled-reports.png",
+      "apps/ops/public/figma/reports/light/delivery-issues.png",
+      "apps/ops/public/figma/reports/light/next-delivery.png",
+      "apps/ops/public/figma/reports/light/recipients.png",
+      "apps/ops/public/figma/reports/light/scheduled-reports.png",
+      "apps/ops/review/tests/report-history.mjs",
+      "apps/ops/src/generated/api.ts",
+      "apps/ops/src/screens/ReportRunFile.tsx",
+      "apps/ops/src/screens/ReportRunHistory.test.tsx",
+      "apps/ops/src/screens/ReportRunHistory.tsx",
+      "apps/ops/src/screens/ReportScheduleMetrics.tsx",
+      "apps/ops/src/screens/ReportSchedules.tsx",
+      "apps/ops/src/screens/Reports.tsx",
+      "apps/ops/src/screens/report-run-history.css",
+      "docs/design/contracts/operation-scope.mjs",
+      "docs/design/contracts/replacement.openapi.json",
+      "docs/design/contracts/target-contract.mjs",
+      "docs/design/contracts/target.openapi.json",
+      "docs/design/scripts/build-transport-contract.mjs",
+      "docs/design/scripts/contract.test.mjs",
+      "docs/design/stage-1-endpoints.md",
+      "docs/design/stage-2-operation-scope.md",
+      "services/api-next/src/http/contract.json",
+      "services/api-next/src/transport/operations.ts",
+      "services/api-next/src/transport/report-schedules.ts",
+      "services/api-next/tests/report-history.pg.test.ts"
+    ]
+  },
+  "isolatedDatabase": "16.4 / PostGIS 3.4.3",
+  "regularAppBuild": "d0941e780b5e9125726c98828443dc6cffef709c75924df40fca31bf92263e4f",
+  "checks": {
+    "api-history-contract.log": "1639d4776233defc548428c52cba86603c7d8ca7c091d4bba525b552931d8045",
+    "api-history-pg.log": "7698f09dcc8cb623bd8069bcdb5b11f1c8c0cab94f695fee67641b491375ae38",
+    "ui-work/history-tests-final.log": "8a0a0d66b92190ac1d0becc2b00ec374163643e7fc7b5eabc291050ee5f241b8",
+    "infra/integrated-project-checks.json": "ce84b900067dd1f63b7cc32e88614a50ba9f1a197ce89216057f52d9409ebed6",
+    "browser/final/regular.log": "907e1e56e6548c955a5a3298365c3d1651411eb067780916ffa4b74e8e2fcf4c",
+    "design/history-native-controls.json": "318c8f77e32abb9e9474489f7f0fb9edf14e15e88a79b1d9bffd3d5b8d2947f5"
+  }
+}

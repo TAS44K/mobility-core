@@ -22,6 +22,7 @@ export function loggerOptions(
         'req.headers.cookie',
         'req.headers["idempotency-key"]',
         'req.headers["x-paystack-signature"]',
+        'req.headers["svix-signature"]',
         'res.headers["set-cookie"]',
       ],
       censor: '[redacted]',

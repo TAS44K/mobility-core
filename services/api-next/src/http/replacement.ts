@@ -106,6 +106,7 @@ export function createReplacementApp(
   return createTransportApp({
     ...options,
     ...composed,
+    supportPhoneKey: options.identity.phoneIdentityKey,
     auth,
     drivers,
     boarding,

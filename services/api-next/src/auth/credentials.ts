@@ -24,7 +24,11 @@ export function accessTokens(config: AccessConfig) {
     throw new Error('Explicit access signing key, issuer, audience and bounded TTL required');
   return {
     async sign(actor: Actor, role: string, now: Date, expires: Date) {
-      return new SignJWT({ sid: actor.sessionId, role })
+      return new SignJWT({
+        sid: actor.sessionId,
+        role,
+        ...(actor.fleetOnly ? { scope: 'fleet_operator' } : {}),
+      })
         .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
         .setSubject(actor.userId)
         .setIssuer(config.issuer)
@@ -50,7 +54,11 @@ export function accessTokens(config: AccessConfig) {
         )
           return null;
         // Roles in the JWT are informational; authorization reads the database.
-        return { userId: payload.sub.toLowerCase(), sessionId: payload.sid.toLowerCase() };
+        return {
+          userId: payload.sub.toLowerCase(),
+          sessionId: payload.sid.toLowerCase(),
+          ...(payload.scope === 'fleet_operator' ? { fleetOnly: true as const } : {}),
+        };
       } catch {
         return null;
       }

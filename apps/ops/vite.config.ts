@@ -1,3 +1,5 @@
+import { openingScreen } from './opening-plugin';
+import { accraReference } from './accra-reference-plugin';
 import { defineConfig } from 'vitest/config';
 import { loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -24,7 +26,7 @@ function requireApiBaseUrl(mode: string) {
 export default defineConfig(({ mode }) => {
   requireApiBaseUrl(mode);
   return {
-    plugins: [react()],
+    plugins: [openingScreen(), react(), accraReference()],
     server: { port: 4175 },
     preview: { port: 4175 },
     // dist is published directly. Do not ship original source in public maps.

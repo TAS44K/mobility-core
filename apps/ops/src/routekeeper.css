@@ -1,37 +1,14 @@
-@font-face {
-  font-family: Poppins;
-  src: url('../../trotxi_driver/assets/fonts/Poppins-Regular.ttf') format('truetype');
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: Poppins;
-  src: url('../../trotxi_driver/assets/fonts/Poppins-Medium.ttf') format('truetype');
-  font-weight: 500;
-  font-display: swap;
-}
-@font-face {
-  font-family: Poppins;
-  src: url('../../trotxi_driver/assets/fonts/Poppins-SemiBold.ttf') format('truetype');
-  font-weight: 600;
-  font-display: swap;
-}
-@font-face {
-  font-family: Poppins;
-  src: url('../../trotxi_driver/assets/fonts/Poppins-Bold.ttf') format('truetype');
-  font-weight: 700;
-  font-display: swap;
-}
+@import './routekeeper-fonts.css';
 
 .rk-shell {
-  --rk-base: #eee7da;
+  --rk-base: #ece9ee;
   --rk-canvas: #f4efe3;
   --rk-head: #f6eee0;
   --rk-rail: #6b636e;
   --rk-rail-ink: #fff9ee;
   --rk-panel: #fcf9f2;
   --rk-category-panel: #fffbf4;
-  --rk-tile: #fff;
+  --rk-tile: #fffcf7;
   --rk-kpi: #fefcf7;
   --rk-line: #cbc0d0;
   --rk-ink: #29242b;
@@ -68,14 +45,14 @@
   background: var(--rk-base);
 }
 [data-theme='dark'] .rk-shell {
-  --rk-base: #201c27;
+  --rk-base: #060607;
   --rk-canvas: #2d2839;
   --rk-head: #6b636e;
   --rk-rail: #d1c8b2;
   --rk-rail-ink: #29242b;
   --rk-panel: #19171c;
   --rk-category-panel: #1b191d;
-  --rk-tile: #211e25;
+  --rk-tile: #171419;
   --rk-kpi: #1b1a1d;
   --rk-line: #48414f;
   --rk-ink: #f3ebdd;
@@ -224,42 +201,43 @@
   border-radius: 31px;
   background: var(--rk-canvas);
 }
-/* The left edge of the settings canvas carries the original organic navigation selection. */
+/* Each workspace export carries its selection at a different height on the rail. */
 @media (min-width: 851px) and (min-height: 900px) {
-  .rk-platform-shell::before {
+  .rk-organic-shell::before {
     content: '';
     position: fixed;
     z-index: -1;
-    top: 14px;
+    top: calc(14px + var(--rk-review-offset, 0px));
     bottom: 16px;
     left: 24px;
     right: 10px;
     pointer-events: none;
     border: solid transparent;
-    border-width: 735px 32px 32px 80px;
-    border-image: var(--rk-art-canvas) 735 32 32 80 fill stretch;
+    border-width: var(--rk-canvas-cut, 735px) 32px 32px 80px;
+    border-image: var(--rk-art-canvas) var(--rk-canvas-slice, 735) 32 32 80 fill stretch;
   }
   /* Continue the same canvas edge across the rail while leaving its links above it. */
-  .rk-platform-shell .rk-rail {
+  .rk-organic-shell .rk-rail {
     position: relative;
   }
-  .rk-platform-shell .rk-rail::before {
+  .rk-organic-shell .rk-rail::before {
     content: '';
     position: absolute;
-    top: 658px;
+    top: calc(var(--rk-rail-art-y, 660px) - 2px);
     left: 2px;
     width: 76px;
     height: 84px;
     pointer-events: none;
-    background: var(--rk-art-canvas) 0 -660px / 1408px 994px no-repeat;
+    background: var(--rk-art-canvas) 0 calc(0px - var(--rk-rail-art-y, 660px)) / 1408px 994px
+      no-repeat;
   }
-  .rk-platform-shell .rk-rail-links {
+  .rk-organic-shell .rk-rail-links {
     position: relative;
   }
-  .rk-platform-shell .rk-rail-link.is-active {
+  .rk-organic-shell .rk-rail-link.is-active {
     background: transparent;
   }
-  .rk-platform-shell .rk-workspace {
+  .rk-organic-shell .rk-workspace {
     background: transparent;
     border-color: transparent;
   }

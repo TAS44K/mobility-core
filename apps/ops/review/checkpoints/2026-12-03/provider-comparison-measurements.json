@@ -1,0 +1,352 @@
+{
+  "reviewed": "2026-12-03",
+  "scope": "Provider-linked charge and refund comparisons and purchase status filters. Selected interactions within the 665 paired states.",
+  "scenarioIds": [
+    "OPS-FIN-COMPARE-01",
+    "OPS-FIN-COMPARE-02",
+    "OPS-FIN-COMPARE-03",
+    "OPS-FIN-COMPARE-04",
+    "OPS-FIN-LEDGER-02"
+  ],
+  "frames": {
+    "reconciliation": ["3462:4168", "3462:3500"],
+    "fullRecord": ["3468:265342", "3468:265333"],
+    "confirmation": ["3468:265366", "3468:265361"],
+    "feedback": ["3468:265376", "3468:265371"],
+    "ledger": ["3462:1496", "3462:807"]
+  },
+  "sourceFramePx": [1440, 1024],
+  "dedicatedCompanionWorkflowChildren": 0,
+  "database": "Isolated PostgreSQL 16.4 / PostGIS 3.4.3",
+  "regularApp": [
+    {
+      "width": 1440,
+      "height": 1024,
+      "theme": "light",
+      "selectedFill": "rgb(107, 99, 110)",
+      "valueToArtGapPx": {
+        "horizontalGap": 71.15625,
+        "verticalGap": -51.40625
+      },
+      "listWidth": 445.234375,
+      "detailWidth": 404.765625,
+      "dialogWidth": 680,
+      "pageOverflowPx": 0,
+      "dialogOverflowPx": 0,
+      "chargeDifferenceMinor": 2000,
+      "exactDifferenceMinor": 0,
+      "missingDifferenceMinor": null,
+      "decisionRequests": 3,
+      "storedDecisions": 2,
+      "ledgerRows": {
+        "Settled": 1,
+        "Pending": 1,
+        "Refunded": 1
+      }
+    },
+    {
+      "width": 1440,
+      "height": 1024,
+      "theme": "dark",
+      "selectedFill": "rgb(141, 90, 184)",
+      "valueToArtGapPx": {
+        "horizontalGap": 71.15625,
+        "verticalGap": -51.40625
+      },
+      "listWidth": 445.234375,
+      "detailWidth": 404.765625,
+      "dialogWidth": 680,
+      "pageOverflowPx": 0,
+      "dialogOverflowPx": 0,
+      "chargeDifferenceMinor": 2000,
+      "exactDifferenceMinor": 0,
+      "missingDifferenceMinor": null,
+      "decisionRequests": 3,
+      "storedDecisions": 2,
+      "ledgerRows": {
+        "Settled": 1,
+        "Pending": 1,
+        "Refunded": 1
+      }
+    },
+    {
+      "width": 834,
+      "height": 1194,
+      "theme": "light",
+      "selectedFill": "rgb(107, 99, 110)",
+      "valueToArtGapPx": {
+        "horizontalGap": 183,
+        "verticalGap": -35.125
+      },
+      "listWidth": 762,
+      "detailWidth": 762,
+      "dialogWidth": 680,
+      "pageOverflowPx": 0,
+      "dialogOverflowPx": 0,
+      "chargeDifferenceMinor": 2000,
+      "exactDifferenceMinor": 0,
+      "missingDifferenceMinor": null,
+      "decisionRequests": 3,
+      "storedDecisions": 2,
+      "ledgerRows": {
+        "Settled": 1,
+        "Pending": 1,
+        "Refunded": 1
+      }
+    },
+    {
+      "width": 834,
+      "height": 1194,
+      "theme": "dark",
+      "selectedFill": "rgb(141, 90, 184)",
+      "valueToArtGapPx": {
+        "horizontalGap": 183,
+        "verticalGap": -35.125
+      },
+      "listWidth": 762,
+      "detailWidth": 762,
+      "dialogWidth": 680,
+      "pageOverflowPx": 0,
+      "dialogOverflowPx": 0,
+      "chargeDifferenceMinor": 2000,
+      "exactDifferenceMinor": 0,
+      "missingDifferenceMinor": null,
+      "decisionRequests": 3,
+      "storedDecisions": 2,
+      "ledgerRows": {
+        "Settled": 1,
+        "Pending": 1,
+        "Refunded": 1
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "selectedFill": "rgb(107, 99, 110)",
+      "valueToArtGapPx": {
+        "horizontalGap": -26.875,
+        "verticalGap": 4
+      },
+      "listWidth": 330,
+      "detailWidth": 330,
+      "dialogWidth": 358,
+      "pageOverflowPx": 0,
+      "dialogOverflowPx": 0,
+      "chargeDifferenceMinor": 2000,
+      "exactDifferenceMinor": 0,
+      "missingDifferenceMinor": null,
+      "decisionRequests": 3,
+      "storedDecisions": 2,
+      "ledgerRows": {
+        "Settled": 1,
+        "Pending": 1,
+        "Refunded": 1
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "selectedFill": "rgb(141, 90, 184)",
+      "valueToArtGapPx": {
+        "horizontalGap": -26.875,
+        "verticalGap": 4
+      },
+      "listWidth": 330,
+      "detailWidth": 330,
+      "dialogWidth": 358,
+      "pageOverflowPx": 0,
+      "dialogOverflowPx": 0,
+      "chargeDifferenceMinor": 2000,
+      "exactDifferenceMinor": 0,
+      "missingDifferenceMinor": null,
+      "decisionRequests": 3,
+      "storedDecisions": 2,
+      "ledgerRows": {
+        "Settled": 1,
+        "Pending": 1,
+        "Refunded": 1
+      }
+    }
+  ],
+  "verification": {
+    "paymentRecoveryTests": 48,
+    "comparisonDatabaseTests": 1,
+    "contractTests": 27,
+    "opsComponentTests": 190,
+    "manualQueueRegression": "201 records in five pages, lost receipt and selected payment across six independent regular-app renders."
+  },
+  "privatePreview": {
+    "version": 18,
+    "source": "e5964380322afbbdfe317d6e05090f2d371e9f7c",
+    "siteArchiveSha256": "4ebdcf04ea39cc54d515fd121c02478a70c9700ac5c5ef59c457d88bd228a71b",
+    "cumulativeProductPatchSha256": "ea7bb81b8088fd0c615c66fc0dbd5a6e869da6fb2b283602022490715cb8d844",
+    "servedAssets": {
+      "assets/index-lDwGkWMG.js": "49984ca61b5c543576f189ba576a92b8f85ba83dcb5e07637ca95078e489cb25",
+      "assets/style-Bhbld5d9.css": "65f342e94db8f6b2f0a558aa8422126a0b744484b4ca590a252f67fea77bd0d7"
+    },
+    "served": [
+      {
+        "width": 1440,
+        "height": 1024,
+        "theme": "light",
+        "checks": {
+          "exactDifferenceMinor": 0,
+          "shortfallMinor": 2000,
+          "missingDifferenceMinor": null,
+          "flagReload": true,
+          "matched": true,
+          "refundIdentity": true,
+          "empty": true,
+          "unavailable": true,
+          "ledger": {
+            "Settled": 1,
+            "Pending": 1,
+            "Refunded": 1
+          }
+        }
+      },
+      {
+        "width": 1440,
+        "height": 1024,
+        "theme": "dark",
+        "checks": {
+          "exactDifferenceMinor": 0,
+          "shortfallMinor": 2000,
+          "missingDifferenceMinor": null,
+          "flagReload": true,
+          "matched": true,
+          "refundIdentity": true,
+          "empty": true,
+          "unavailable": true,
+          "ledger": {
+            "Settled": 1,
+            "Pending": 1,
+            "Refunded": 1
+          }
+        }
+      },
+      {
+        "width": 834,
+        "height": 1194,
+        "theme": "light",
+        "checks": {
+          "exactDifferenceMinor": 0,
+          "shortfallMinor": 2000,
+          "missingDifferenceMinor": null,
+          "flagReload": true,
+          "matched": true,
+          "refundIdentity": true,
+          "empty": true,
+          "unavailable": true,
+          "ledger": {
+            "Settled": 1,
+            "Pending": 1,
+            "Refunded": 1
+          }
+        }
+      },
+      {
+        "width": 834,
+        "height": 1194,
+        "theme": "dark",
+        "checks": {
+          "exactDifferenceMinor": 0,
+          "shortfallMinor": 2000,
+          "missingDifferenceMinor": null,
+          "flagReload": true,
+          "matched": true,
+          "refundIdentity": true,
+          "empty": true,
+          "unavailable": true,
+          "ledger": {
+            "Settled": 1,
+            "Pending": 1,
+            "Refunded": 1
+          }
+        }
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "theme": "light",
+        "checks": {
+          "exactDifferenceMinor": 0,
+          "shortfallMinor": 2000,
+          "missingDifferenceMinor": null,
+          "flagReload": true,
+          "matched": true,
+          "refundIdentity": true,
+          "empty": true,
+          "unavailable": true,
+          "ledger": {
+            "Settled": 1,
+            "Pending": 1,
+            "Refunded": 1
+          }
+        }
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "theme": "dark",
+        "checks": {
+          "exactDifferenceMinor": 0,
+          "shortfallMinor": 2000,
+          "missingDifferenceMinor": null,
+          "flagReload": true,
+          "matched": true,
+          "refundIdentity": true,
+          "empty": true,
+          "unavailable": true,
+          "ledger": {
+            "Settled": 1,
+            "Pending": 1,
+            "Refunded": 1
+          }
+        }
+      }
+    ],
+    "offline": [
+      {
+        "width": 390,
+        "theme": "light",
+        "checks": {
+          "exactDifferenceMinor": 0,
+          "shortfallMinor": 2000,
+          "missingDifferenceMinor": null,
+          "flagReload": true,
+          "matched": true,
+          "refundIdentity": true,
+          "empty": true,
+          "unavailable": true,
+          "ledger": {
+            "Settled": 1,
+            "Pending": 1,
+            "Refunded": 1
+          }
+        }
+      },
+      {
+        "width": 390,
+        "theme": "dark",
+        "checks": {
+          "exactDifferenceMinor": 0,
+          "shortfallMinor": 2000,
+          "missingDifferenceMinor": null,
+          "flagReload": true,
+          "matched": true,
+          "refundIdentity": true,
+          "empty": true,
+          "unavailable": true,
+          "ledger": {
+            "Settled": 1,
+            "Pending": 1,
+            "Refunded": 1
+          }
+        }
+      }
+    ]
+  }
+}

@@ -62,14 +62,14 @@ jobs:
         with:
           upload: never
           output: sarif-results
-      # Same bar as the dependency audit below: CVSS 7.0 and up blocks a merge,
-      # anything lower is reported in the job summary and kept in the artifact.
+      # Use the same CVSS 7.0 threshold as the dependency audit below.
       - name: Gate on high-severity findings
         run: python3 .github/scripts/codeql-gate.py sarif-results
-      # Always, so a red gate leaves the full report behind to look at rather
-      # than just the lines it printed.
+      # A labelled PR can deliver its report separately. The gate above still reads the SARIF.
       - name: Keep the report
-        if: always()
+        if: >-
+          always() && (github.event_name != 'pull_request' ||
+          !contains(github.event.pull_request.labels.*.name, 'ci:skip-report-uploads'))
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: codeql-sarif

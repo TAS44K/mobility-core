@@ -40,7 +40,7 @@ test('system health preserves exact UTC eligibility across midnight and fails cl
     now,
     new Date('2026-11-23T00:00:00Z'),
   );
-  assert.equal(health.groups.length, 10);
+  assert.deepEqual(health.groups.map((g) => g.name).sort(), Object.keys(SCHEDULER_GROUPS).sort());
   for (const group of health.groups) {
     assert.equal(group.state, 'healthy');
     assert.ok(group.nextWindowAt! > now.toISOString());
@@ -48,6 +48,7 @@ test('system health preserves exact UTC eligibility across midnight and fails cl
   for (const name of [
     'push',
     'messages',
+    'report-schedules',
     'payments',
     'privacy',
     'timetable',

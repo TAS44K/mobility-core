@@ -157,7 +157,10 @@ test('exported scheduler metrics do not report healthy zeros when the audit quer
       );
       if (scenario === 'healthy') {
         const failures = points.get('trotxi_scheduler_group_failed')!;
-        assert.equal(failures.length, 10);
+        assert.deepEqual(
+          failures.map((point) => point.attributes.group).sort(),
+          Object.keys(SCHEDULER_GROUPS).sort(),
+        );
         assert.equal(failures.find((point) => point.attributes.group === 'messages')?.value, 1);
         assert.ok(failures.every((point) => Object.keys(point.attributes).join() === 'group'));
         assert.equal(points.get('trotxi_scheduler_reporting')?.[0]?.value, 1);

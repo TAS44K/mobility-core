@@ -21,7 +21,7 @@ export function homeTripStatus(trip: Trip): string {
   if (trip.status === 'scheduled') return trip.badge === 'unassigned' ? 'unassigned' : 'scheduled';
   if (trip.status === 'completed') return trip.reserved > 0 ? 'awaiting resolution' : 'completed';
   if (trip.status === 'cancelled') return 'cancelled';
-  return trip.badge;
+  return trip.badge === 'on_time' ? 'active' : trip.badge;
 }
 
 export function fixDescription(trip: Trip): string | null {
@@ -50,4 +50,13 @@ export function withObservedAge(
     fixAgeSeconds: age,
     badge: age === null || age > staleAfterSeconds ? 'stale_gps' : trip.badge,
   };
+}
+
+export function boardingShare(trips: Trip[]) {
+  const active = trips.filter((trip) => trip.status === 'active');
+  if (!active.length || active.some((trip) => trip.capacity === null || trip.capacity <= 0))
+    return null;
+  const seats = active.reduce((n, trip) => n + (trip.capacity ?? 0), 0);
+  const boarded = active.reduce((n, trip) => n + trip.boarded, 0);
+  return { seats, boarded, percent: Math.round((boarded * 100) / seats) };
 }

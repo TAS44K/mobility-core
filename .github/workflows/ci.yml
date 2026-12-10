@@ -86,12 +86,15 @@ jobs:
           cd services/api-next
           read -r -a suites <<< "$SUITES"
           node --import tsx --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=../../.harness-artifacts/api/tests.xml "${suites[@]}"
+          test -s ../../.harness-artifacts/api/tests.xml
       - name: Production installer rehearsal
         if: matrix.slug == 'financial'
         working-directory: services/api-next
         run: node --import tsx --test ../../tool/production_rehearsal.pg.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: always()
+        if: >-
+          always() && (github.event_name != 'pull_request' ||
+          !contains(github.event.pull_request.labels.*.name, 'ci:skip-report-uploads'))
         with:
           name: ${{ matrix.slug == 'financial' && 'financial-foundation-evidence' || format('api-postgres-{0}', matrix.slug) }}
           path: .harness-artifacts/api/

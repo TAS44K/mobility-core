@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router-dom';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { FluentProvider } from '@fluentui/react-components';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -17,6 +18,67 @@ globalThis.ResizeObserver ??= class {
 
 describe('Ops audit', () => {
   beforeEach(() => vi.clearAllMocks());
+
+  it.each([0, 2])(
+    'reports %i superadmins separately from unavailable total privilege coverage',
+    async (total) => {
+      client.GET.mockImplementation(async (path: string) =>
+        path.endsWith('/access-summary')
+          ? { data: { data: { activeSuperadmins: total } } }
+          : { data: { data: [], page: { nextCursor: null } } },
+      );
+      render(
+        <FluentProvider theme={trotxiLight}>
+          <MemoryRouter>
+            <Audit />
+          </MemoryRouter>
+        </FluentProvider>,
+      );
+      const metric = screen.getByRole('button', {
+        name: 'Privileged users',
+        description: /superadmin/i,
+      });
+      await waitFor(() =>
+        expect(metric).toHaveAccessibleDescription(`${total} active superadmins`),
+      );
+      expect(metric.querySelector('strong')).toHaveTextContent('—');
+      fireEvent.click(metric);
+      expect(
+        screen.getByRole('heading', { name: 'Enabled workspace superadmins' }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(/total across all privileged roles is unavailable/),
+      ).toBeInTheDocument();
+    },
+  );
+
+  it('keeps the access count unavailable on a failed read and retries through the directory', async () => {
+    let failed = true;
+    client.GET.mockImplementation(async (path: string) => {
+      if (!path.endsWith('/access-summary'))
+        return { data: { data: [], page: { nextCursor: null } } };
+      return failed
+        ? { error: { error: { message: 'Roster unavailable' } } }
+        : { data: { data: { activeSuperadmins: 1 } } };
+    });
+    render(
+      <FluentProvider theme={trotxiLight}>
+        <MemoryRouter>
+          <Audit />
+        </MemoryRouter>
+      </FluentProvider>,
+    );
+    const metric = screen.getByRole('button', {
+      name: 'Privileged users',
+      description: /superadmin/i,
+    });
+    fireEvent.click(metric);
+    expect(await screen.findByText('Roster unavailable')).toBeInTheDocument();
+    expect(metric).toHaveAccessibleDescription('Superadmin count unavailable');
+    failed = false;
+    fireEvent.click(screen.getByRole('button', { name: /retry|try again/i }));
+    await waitFor(() => expect(metric).toHaveAccessibleDescription('1 active superadmin'));
+  });
 
   it('searches by domain and target, and keeps pagination bound to the search', async () => {
     client.GET.mockImplementation(
@@ -40,10 +102,12 @@ describe('Ops audit', () => {
     );
     render(
       <FluentProvider theme={trotxiLight} data-theme="light">
-        <Audit />
+        <MemoryRouter>
+          <Audit />
+        </MemoryRouter>
       </FluentProvider>,
     );
-    await screen.findByText('Pilot Operator');
+    await screen.findByRole('button', { name: 'Pilot Operator' });
     fireEvent.change(screen.getByLabelText('Area'), { target: { value: 'payments' } });
     fireEvent.click(screen.getByText('Find a specific event'));
     fireEvent.change(screen.getByLabelText('Target ID'), { target: { value: 'purchase-1' } });

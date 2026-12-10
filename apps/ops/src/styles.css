@@ -1,4 +1,9 @@
 @import './routekeeper.css';
+@import './operations-board.css';
+@import './workspace-directory.css';
+@import './phone-cards.css';
+@import './phone-header.css';
+@import './access.css';
 
 :root {
   font-family:
@@ -730,18 +735,6 @@ select {
   overflow: hidden;
   background: #e8e6ea;
 }
-.map-placeholder::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  opacity: 0.65;
-  background-image:
-    linear-gradient(30deg, transparent 49%, #cbc6cf 50%, transparent 52%),
-    linear-gradient(120deg, transparent 49%, #d6d1da 50%, transparent 52%);
-  background-size:
-    90px 90px,
-    130px 130px;
-}
 .map-copy {
   position: absolute;
   left: 18px;
@@ -834,19 +827,35 @@ select {
   gap: 8px;
 }
 .route-draft-map {
+  --draft-map-height: 420px;
   min-width: 0;
 }
-.route-draft-map .live-map,
-.route-draft-map .map-placeholder {
-  min-height: 420px;
+.route-draft-map .live-map-shell {
+  display: grid;
+  position: relative;
+  grid-template-rows: minmax(0, 1fr) auto;
+  /* Reserve the map and one status line as soon as the editor opens. */
+  height: calc(var(--draft-map-height) + 42px);
+}
+.route-draft-map :is(.live-map, .map-placeholder, .map-loading) {
+  grid-row: 1;
+  height: 100%;
+  min-height: 0;
+}
+.route-draft-map .map-meta {
+  grid-row: 2;
 }
 @media (max-width: 760px) {
   .route-draft-layout {
     grid-template-columns: 1fr;
   }
-  .route-draft-map .live-map,
-  .route-draft-map .map-placeholder {
-    min-height: 300px;
+  .route-draft-map {
+    --draft-map-height: 300px;
+  }
+}
+@media (max-width: 1024px), (pointer: coarse) {
+  .route-draft-controls :is(.fui-Button, select, input) {
+    min-height: 44px;
   }
 }
 .dialog-form label {
@@ -2019,14 +2028,6 @@ select {
   margin: 9px 2px 20px;
   color: var(--ops-muted);
   font-size: 12px;
-}
-.map-loading {
-  display: grid;
-  min-height: 320px;
-  place-items: center;
-  border-radius: 12px;
-  color: var(--ops-muted);
-  background: var(--ops-map);
 }
 .maintenance-workspace > p,
 .maintenance-heading + p {

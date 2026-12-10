@@ -1,3 +1,4 @@
+import { seedRouteGrant } from './helpers/route-grants.js';
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -44,25 +45,23 @@ test('SEC-OPS current permissions protect every maintenance and finance handler,
       .map(([method, op]) => ({ path, method, name: op.operationId })),
   );
   assert.equal(cases.length, maintenanceOperations.size + financeOperations.size);
+  const bodies: Record<string, object> = {
+    initiateRefund: { amount: { amountMinor: 1, currency: 'GHS' }, reason: 'Review fixture' },
+    resolvePaymentReview: { decision: 'resolved', reason: 'Review fixture' },
+    recordPaymentComparison: { kind: 'charge', decision: 'matched', reason: 'Review fixture' },
+    createFare: {
+      amount: { amountMinor: 1, currency: 'GHS' },
+      effectiveFrom: new Date(Date.now() + 86400000).toISOString(),
+      note: 'Review fixture',
+    },
+    updatePlanPricing: { reason: 'Review fixture', takeRateBp: 1000 },
+    runTripGeneration: { serviceDate: day, limit: 1 },
+    runAskDispatch: { travelDate: day, direction: 'outbound', limit: 1 },
+    runReservationDefaults: { travelDate: day, direction: 'outbound', limit: 1 },
+    runNoShows: { travelDate: day, direction: 'outbound', limit: 1 },
+  };
   for (const item of cases) {
-    const payload =
-      item.name === 'initiateRefund'
-        ? { amount: { amountMinor: 1, currency: 'GHS' }, reason: 'Review fixture' }
-        : item.name === 'resolvePaymentReview'
-          ? { decision: 'resolved', reason: 'Review fixture' }
-          : item.name === 'createFare'
-            ? {
-                amount: { amountMinor: 1, currency: 'GHS' },
-                effectiveFrom: new Date(Date.now() + 86400000).toISOString(),
-                note: 'Review fixture',
-              }
-            : item.name === 'updatePlanPricing'
-              ? { reason: 'Review fixture', takeRateBp: 1000 }
-              : item.name === 'runTripGeneration'
-                ? { serviceDate: day, limit: 1 }
-                : ['runAskDispatch', 'runReservationDefaults', 'runNoShows'].includes(item.name)
-                  ? { travelDate: day, direction: 'outbound', limit: 1 }
-                  : { limit: 1 };
+    const payload = bodies[item.name] ?? { limit: 1 };
     const url = item.path.replace('{id}', randomUUID()).replace('{plan}', 'monthly');
     const adminToken = await tokenFor(backend, f.adminId);
     const send = (token?: string, client = 'ops') =>
@@ -329,7 +328,10 @@ test('ASM-09 the backend refuses a database it could rewrite its own history on'
 });
 
 test('ASM-10 the assembled backend routes every reviewed operation', async (t) => {
-  const { backend } = await assembled(t);
+  const { backend } = await assembled(t, {
+    RESEND_API_KEY: 're_fixture_only',
+    RESEND_WEBHOOK_SECRET: 'whsec_' + key(9),
+  });
   const expected: string[] = [];
   for (const [path, methods] of Object.entries(contract.paths))
     for (const [method, operation] of Object.entries(methods)) {
@@ -345,8 +347,8 @@ test('ASM-10 the assembled backend routes every reviewed operation', async (t) =
     }
   // Every group's dependency is required, so none of them may be absent. A
   // route that is skipped for a missing service would fail the loop above.
-  assert.equal(expected.length, 201);
-  assert.equal(new Set(expected).size, 201);
+  assert.equal(expected.length, 261);
+  assert.equal(new Set(expected).size, expected.length);
   for (const operation of [
     'getOpsRiderDetail',
     'listOpsOperators',
@@ -354,6 +356,18 @@ test('ASM-10 the assembled backend routes every reviewed operation', async (t) =
     'listOpsAccountErasures',
     'listOpsAuditEvents',
     'getOpsReportSummary',
+    'getOpsRouteServiceDay',
+    'getOpsRoutePartner',
+    'getOpsPartnerWindow',
+    'listOpsPartnerVehicles',
+    'setOpsFleetAccess',
+    'getMyFleetSummary',
+    'listMyFleetVehicles',
+    'listMyFleetRoutes',
+    'getOpsFleetCompany',
+    'getRouteDraftCheckpoint',
+    'saveRouteDraftCheckpoint',
+    'receiveResendWebhook',
   ])
     assert.ok(expected.includes(operation), `${operation} is absent from the assembled contract`);
 });
@@ -727,6 +741,7 @@ test('ASM-16 a funded run blocks a future revision until ops explicitly clears i
       outbound.dropoffOccurrenceId,
     ],
   );
+  await seedRouteGrant(f.owner, f.adminId, 'publish_routes');
   // A complete next revision of the same corridor, waiting to go live.
   const pattern = (
     await f.owner.query('SELECT pattern_id FROM app.route_pattern_versions WHERE id=$1', [
@@ -1098,7 +1113,7 @@ test('ASM-21 a provider this deployment does not have has no route at all', asyn
   // reviewed operation is routed, which ASM-10 checks. Without one, the
   // difference has to be visible in the surface rather than in a 503 a rider
   // meets after choosing the button.
-  const { backend, call } = await assembled(t, { AUTH_PROVIDERS: 'google' });
+  const { backend } = await assembled(t, { AUTH_PROVIDERS: 'google' });
   assert.equal(backend.app.hasRoute({ method: 'POST', url: '/v1/auth/google' }), true);
   assert.equal(backend.app.hasRoute({ method: 'POST', url: '/v1/auth/apple' }), false);
   const gone = await backend.app.inject({
@@ -1109,28 +1124,25 @@ test('ASM-21 a provider this deployment does not have has no route at all', asyn
   });
   assert.equal(gone.statusCode, 404, gone.body);
   assert.equal(gone.json().error.code, 'not_found');
-  // Everything else is still there: dropping a provider drops one route.
-  let routed = 0;
-  for (const [path, methods] of Object.entries(contract.paths))
-    for (const [method, operation] of Object.entries(methods))
-      if (
+  const absent = new Set(['signInApple', 'receiveResendWebhook']);
+  const docs = (await backend.app.inject({ method: 'GET', url: '/docs/json' })).json();
+  for (const [path, methods] of Object.entries(contract.paths)) {
+    for (const [method, operation] of Object.entries(methods)) {
+      const enabled = !absent.has(operation.operationId);
+      assert.equal(
         backend.app.hasRoute({
           method: method.toUpperCase() as 'GET',
           url: path.replaceAll(/\{([^}]+)\}/g, ':$1'),
-        })
-      ) {
-        routed += 1;
-        assert.notEqual((operation as { operationId: string }).operationId, 'signInApple');
-      }
-  assert.equal(routed, 200);
-  const docs = (await backend.app.inject({ method: 'GET', url: '/docs/json' })).json();
-  assert.equal(docs.paths['/v1/auth/apple'], undefined);
-  assert.ok(docs.paths['/v1/auth/google']);
-  assert.equal(
-    Object.values(docs.paths).flatMap((methods) => Object.values(methods as object)).length,
-    routed,
-  );
-  void call;
+        }),
+        enabled,
+        operation.operationId,
+      );
+      assert.equal(
+        docs.paths[path]?.[method]?.operationId,
+        enabled ? operation.operationId : undefined,
+      );
+    }
+  }
 });
 
 test('ASM-22 two instances share one budget, and a closed window is the worker to clear', async (t) => {

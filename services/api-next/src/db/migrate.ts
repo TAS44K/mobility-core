@@ -183,6 +183,8 @@ export async function grantRuntime(pool: Pool, role: string): Promise<void> {
       'driver_commands',
       'driver_events',
       'fleet_events',
+      'support_case_events',
+      'support_case_calls',
       'incident_redactions',
       'purchase_legs',
       'credit_entries',
@@ -213,6 +215,7 @@ export async function grantRuntime(pool: Pool, role: string): Promise<void> {
       'maintenance_run_starts',
       'maintenance_run_outcomes',
       'terms_acceptances',
+      'report_mail_receipts',
     ];
     const tables = await client.query<{ name: string; append_only: boolean; deletable: boolean }>(
       `SELECT c.relname AS name, EXISTS (

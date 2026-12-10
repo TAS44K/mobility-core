@@ -1,3 +1,4 @@
+import { seedRouteGrant } from './helpers/route-grants.js';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
@@ -564,6 +565,7 @@ test('FLT-07 incident and request tables enforce their shape before any endpoint
           .join(',')})`,
         [driver, ...values],
       );
+    await seedRouteGrant(c.owner, c.users.admin, 'edit_route_drafts');
     const route = expectStatus(
       await c.request('POST', '/v1/ops/routes', { name: 'Adenta corridor' }),
       201,

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Routekeeper HQ · Screen preview</title>
+    <link rel="stylesheet" href="/review/access/viewer.css" />
+    <script type="module" src="/review/access/viewer.js"></script>
+  </head>
+  <body>
+    <header>
+      <strong>Routekeeper HQ</strong>
+      <nav aria-label="Screen">
+        <a data-screen="sign-in" href="/review/access/desktop/sign-in.html">Sign-in</a>
+        <a data-screen="splash" href="/review/access/desktop/splash.html">Splash</a>
+      </nav>
+      <div class="options">
+        <label
+          ><span>Device</span>
+          <select id="device">
+            <option value="desktop">Desktop</option>
+            <option value="phone">Phone</option>
+          </select>
+        </label>
+        <label
+          ><span>Appearance</span>
+          <select id="appearance">
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
+        <a id="full" href="/review/access/live/sign-in.html">Open full screen</a>
+      </div>
+    </header>
+    <main aria-label="Screen preview"><div id="frame"></div></main>
+  </body>
+</html>

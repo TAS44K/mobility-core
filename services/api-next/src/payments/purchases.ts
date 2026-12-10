@@ -125,6 +125,21 @@ export class Purchases {
         )
       ).rows.map((a) => [a.purchase_id, a.state]),
     );
+    // A purchase with a processed provider refund belongs to Refunded even when partial.
+    // Pending requires an actual pending attempt. Credit-only and unknown states stay unclassified.
+    const ledger = new Map(
+      (
+        await c.query(
+          `SELECT p.id,CASE
+        WHEN EXISTS (SELECT FROM app.payment_refunds r WHERE r.purchase_id=p.id AND r.state='processed') THEN 'refunded'
+        WHEN EXISTS (SELECT FROM app.payment_collections c WHERE c.purchase_id=p.id) THEN 'settled'
+        WHEN (SELECT a.state FROM app.payment_attempts a WHERE a.purchase_id=p.id ORDER BY a.created_at DESC,a.id DESC LIMIT 1)='pending'
+          AND p.state IN ('awaiting_payment','processing') AND NOT EXISTS (SELECT FROM app.payment_charge_discrepancies x WHERE x.purchase_id=p.id) THEN 'pending' END AS status
+       FROM app.purchases p WHERE p.id=ANY($1::uuid[])`,
+          [ids],
+        )
+      ).rows.map((row) => [row.id, row.status]),
+    );
     const riders = new Map<string, string | null>(
       (
         await c.query('SELECT id,display_name FROM app.users WHERE id=ANY($1::uuid[])', [
@@ -137,6 +152,7 @@ export class Purchases {
       plan: p.plan,
       state: p.state,
       collectionState: latest.get(p.id) ?? 'pending',
+      ledgerStatus: ledger.get(p.id) ?? null,
       price: money(p.price_pesewas),
       appliedCredit: money(p.applied_credit_pesewas),
       cashDue: money(p.cash_due_pesewas),

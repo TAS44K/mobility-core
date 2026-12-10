@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router-dom';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { FluentProvider } from '@fluentui/react-components';
 import { beforeEach, expect, it, vi } from 'vitest';
@@ -40,7 +41,9 @@ beforeEach(() => {
 it('labels deletion status as local only and does not present provider erasure as complete', async () => {
   render(
     <FluentProvider theme={trotxiLight}>
-      <Support />
+      <MemoryRouter>
+        <Support />
+      </MemoryRouter>
     </FluentProvider>,
   );
   fireEvent.click(screen.getByRole('tab', { name: 'Account deletions' }));
@@ -52,7 +55,9 @@ it('labels deletion status as local only and does not present provider erasure a
 it('loads only the selected support queue', async () => {
   render(
     <FluentProvider theme={trotxiLight}>
-      <Support />
+      <MemoryRouter>
+        <Support />
+      </MemoryRouter>
     </FluentProvider>,
   );
   expect(await screen.findByRole('tab', { name: 'Incidents' })).toHaveAttribute(

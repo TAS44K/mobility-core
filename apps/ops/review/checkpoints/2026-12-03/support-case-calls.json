@@ -1,0 +1,4120 @@
+{
+  "scenarios": {
+    "OPS-SUPPORT-CALL-01": "Look up an explicitly linked, eligible case contact. Reject unverified, revoked, reviewed, archived and unlinked contacts.",
+    "OPS-SUPPORT-CALL-02": "Record staff-reported outcomes for the selected case, retain history, and preserve unknown timing and an explicitly reported zero. Recover from a failed read or a lost command receipt.",
+    "OPS-SUPPORT-CALL-03": "Bind the contact selection to the case and current number. Reject a token from another case or a superseded phone, then reselect the eligible contact."
+  },
+  "figma": {
+    "figmaFile": "3QUXXUAFlm9fQl5gPnzZBC",
+    "sourcePage": "4:15",
+    "exactOfficialSourcePairs": [
+      {
+        "name": "Support & Incidents — Web / {theme} / Incident Detail, Timeline & Response",
+        "light": "1303:86",
+        "dark": "1302:59"
+      },
+      {
+        "name": "Support & Incidents — Web / {theme} / Conversation, Evidence & Communication Log",
+        "light": "1306:188",
+        "dark": "1305:161"
+      },
+      {
+        "name": "Support / Overlay / {theme} / case_reopen",
+        "light": "2775:71318",
+        "dark": "2775:71292"
+      },
+      {
+        "name": "Support / Overlay / {theme} / case_reopened_saved",
+        "light": "2775:71370",
+        "dark": "2775:71344"
+      },
+      {
+        "name": "Support / Overlay / {theme} / call_participant",
+        "light": "2763:2366",
+        "dark": "2763:2328"
+      },
+      {
+        "name": "Support / Overlay / {theme} / call_history",
+        "light": "2763:2491",
+        "dark": "2763:2462"
+      },
+      {
+        "name": "Support / Overlay / {theme} / call_rider_ringing",
+        "light": "2764:2206",
+        "dark": "2764:2178"
+      },
+      {
+        "name": "Support / Overlay / {theme} / call_rider_connected",
+        "light": "2764:2262",
+        "dark": "2764:2234"
+      },
+      {
+        "name": "Support / Overlay / {theme} / call_rider_no_answer",
+        "light": "2764:2318",
+        "dark": "2764:2290"
+      },
+      {
+        "name": "Support / Overlay / {theme} / call_rider_failed",
+        "light": "2764:2374",
+        "dark": "2764:2346"
+      },
+      {
+        "name": "Support / Overlay / {theme} / call_rider_cancelled",
+        "light": "2764:2430",
+        "dark": "2764:2402"
+      },
+      {
+        "name": "Support / Overlay / {theme} / call_rider_ended",
+        "light": "2764:2486",
+        "dark": "2764:2458"
+      },
+      {
+        "name": "Support / Overlay / {theme} / call_driver_ringing",
+        "light": "2764:66902",
+        "dark": "2764:66874"
+      },
+      {
+        "name": "Support / Overlay / {theme} / call_driver_connected",
+        "light": "2764:66958",
+        "dark": "2764:66930"
+      },
+      {
+        "name": "Support / Overlay / {theme} / call_driver_no_answer",
+        "light": "2764:67014",
+        "dark": "2764:66986"
+      },
+      {
+        "name": "Support / Overlay / {theme} / call_driver_failed",
+        "light": "2764:67070",
+        "dark": "2764:67042"
+      },
+      {
+        "name": "Support / Overlay / {theme} / call_driver_cancelled",
+        "light": "2764:67126",
+        "dark": "2764:67098"
+      },
+      {
+        "name": "Support / Overlay / {theme} / call_driver_ended",
+        "light": "2764:67182",
+        "dark": "2764:67154"
+      },
+      {
+        "name": "Support / Overlay / {theme} / call_liaison_ringing",
+        "light": "2764:67239",
+        "dark": "2764:67210"
+      },
+      {
+        "name": "Support / Overlay / {theme} / call_liaison_connected",
+        "light": "2764:67297",
+        "dark": "2764:67268"
+      },
+      {
+        "name": "Support / Overlay / {theme} / call_liaison_no_answer",
+        "light": "2764:67355",
+        "dark": "2764:67326"
+      },
+      {
+        "name": "Support / Overlay / {theme} / call_liaison_failed",
+        "light": "2764:67413",
+        "dark": "2764:67384"
+      },
+      {
+        "name": "Support / Overlay / {theme} / call_liaison_cancelled",
+        "light": "2764:67471",
+        "dark": "2764:67442"
+      },
+      {
+        "name": "Support / Overlay / {theme} / call_liaison_ended",
+        "light": "2764:67529",
+        "dark": "2764:67500"
+      }
+    ],
+    "designArtifactsSha256": {
+      "support-call-source.json": "7b6e8b1e45467269c6102923db569a811766052f47e25f48aff71b7a358c773d",
+      "support-call-outcomes.json": "6884e04ae7606cc6f098548da98e80756b2b16e418a9f5e8af792c0bc680baf1",
+      "support-call-driver-liaison.json": "00ca6e9e230a0c16bb60878f85b0b55d22759e6953b9d984ae6f35cd074a0586",
+      "closed-case-call-guards.json": "9bff1950a7f39f97312fc1acaa46f3012039eb02ff5bde0c83751915c01c9ab9",
+      "case-reopen-receipts.json": "9bd3350b111237594733c729e51d87c04cd3303a1fe04057149827c78692b7d1",
+      "call-picker-and-history.json": "cf5100b7bf194f69d012295655751059680115c1d5f6bed6b2955794b4361c00",
+      "presentation-controls.json": "9b0abd1198d083a4315b6241d847cc100109e06f2e0f1e93389dc10d09eca025",
+      "callback-inventory.json": "fb3dcff0c1fe8ec62429cd39f0dd34daa3a2bc4136ba77147070c913e6d92ee9"
+    },
+    "sourceActions": [
+      {
+        "frame": "1306:188",
+        "name": "Support & Incidents — Web / Light / Conversation, Evidence & Communication Log",
+        "controls": [
+          {
+            "label": "Action / New case",
+            "node": "2759:2313",
+            "destinations": ["2761:1814"]
+          },
+          {
+            "label": "Action / Internal notes",
+            "node": "2755:1572",
+            "destinations": ["2763:2433"]
+          },
+          {
+            "label": "Action / Call log",
+            "node": "2755:1575",
+            "destinations": ["2763:2491"]
+          },
+          {
+            "label": "Action / Attachments",
+            "node": "2755:1578",
+            "destinations": ["2765:67038"]
+          },
+          {
+            "label": "Action / View photo",
+            "node": "2755:1602",
+            "destinations": ["2765:67107"]
+          },
+          {
+            "label": "Action / View PDF",
+            "node": "2755:1605",
+            "destinations": ["2765:67164"]
+          },
+          {
+            "label": "Action / Play call note",
+            "node": "2755:1608",
+            "destinations": ["2765:67223"]
+          },
+          {
+            "label": "Action / Back to queue",
+            "node": "2755:1613",
+            "destinations": ["822:567"]
+          },
+          {
+            "label": "Action / Add evidence",
+            "node": "2755:1617",
+            "destinations": ["2765:2426"]
+          },
+          {
+            "label": "Action / Write message",
+            "node": "2755:1620",
+            "destinations": ["2763:2116"]
+          }
+        ]
+      },
+      {
+        "frame": "1305:161",
+        "name": "Support & Incidents — Web / Dark / Conversation, Evidence & Communication Log",
+        "controls": [
+          {
+            "label": "Action / New case",
+            "node": "2759:2076",
+            "destinations": ["2761:1774"]
+          },
+          {
+            "label": "Action / Internal notes",
+            "node": "2755:1488",
+            "destinations": ["2763:2404"]
+          },
+          {
+            "label": "Action / Call log",
+            "node": "2755:1491",
+            "destinations": ["2763:2462"]
+          },
+          {
+            "label": "Action / Attachments",
+            "node": "2755:1494",
+            "destinations": ["2765:66996"]
+          },
+          {
+            "label": "Action / View photo",
+            "node": "2755:1518",
+            "destinations": ["2765:67080"]
+          },
+          {
+            "label": "Action / View PDF",
+            "node": "2755:1521",
+            "destinations": ["2765:67134"]
+          },
+          {
+            "label": "Action / Play call note",
+            "node": "2755:1524",
+            "destinations": ["2765:67194"]
+          },
+          {
+            "label": "Action / Back to queue",
+            "node": "2755:1529",
+            "destinations": ["766:540"]
+          },
+          {
+            "label": "Action / Add evidence",
+            "node": "2755:1533",
+            "destinations": ["2765:2394"]
+          },
+          {
+            "label": "Action / Write message",
+            "node": "2755:1536",
+            "destinations": ["2763:2074"]
+          }
+        ]
+      },
+      {
+        "frame": "2763:2366",
+        "name": "Support / Overlay / Light / call_participant",
+        "controls": [
+          {
+            "label": "Action / Call driver",
+            "node": "2763:2398",
+            "destinations": ["2764:66902"]
+          },
+          {
+            "label": "Action / Call liaison",
+            "node": "2763:2401",
+            "destinations": ["2764:67239"]
+          },
+          {
+            "label": "Action / Cancel",
+            "node": "2763:2380",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / Call rider",
+            "node": "2763:2384",
+            "destinations": ["2764:2206"]
+          }
+        ]
+      },
+      {
+        "frame": "2763:2328",
+        "name": "Support / Overlay / Dark / call_participant",
+        "controls": [
+          {
+            "label": "Action / Call driver",
+            "node": "2763:2360",
+            "destinations": ["2764:66874"]
+          },
+          {
+            "label": "Action / Call liaison",
+            "node": "2763:2363",
+            "destinations": ["2764:67210"]
+          },
+          {
+            "label": "Action / Cancel",
+            "node": "2763:2342",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / Call rider",
+            "node": "2763:2346",
+            "destinations": ["2764:2178"]
+          }
+        ]
+      },
+      {
+        "frame": "2763:2491",
+        "name": "Support / Overlay / Light / call_history",
+        "controls": [
+          {
+            "label": "Action / Close",
+            "node": "2763:2505",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / Call rider",
+            "node": "2763:2509",
+            "destinations": ["2764:2206", "2775:71318"]
+          }
+        ]
+      },
+      {
+        "frame": "2763:2462",
+        "name": "Support / Overlay / Dark / call_history",
+        "controls": [
+          {
+            "label": "Action / Close",
+            "node": "2763:2476",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / Call rider",
+            "node": "2763:2480",
+            "destinations": ["2764:2178", "2775:71292"]
+          }
+        ]
+      },
+      {
+        "frame": "2764:2206",
+        "name": "Support / Overlay / Light / call_rider_ringing",
+        "controls": [
+          {
+            "label": "Action / Close",
+            "node": "2764:2220",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / End call",
+            "node": "2764:2224",
+            "destinations": ["2764:2430"]
+          }
+        ]
+      },
+      {
+        "frame": "2764:2178",
+        "name": "Support / Overlay / Dark / call_rider_ringing",
+        "controls": [
+          {
+            "label": "Action / Close",
+            "node": "2764:2192",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / End call",
+            "node": "2764:2196",
+            "destinations": ["2764:2402"]
+          }
+        ]
+      },
+      {
+        "frame": "2764:2262",
+        "name": "Support / Overlay / Light / call_rider_connected",
+        "controls": [
+          {
+            "label": "Action / Close",
+            "node": "2764:2276",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / End call",
+            "node": "2764:2280",
+            "destinations": ["2764:2486"]
+          }
+        ]
+      },
+      {
+        "frame": "2764:2234",
+        "name": "Support / Overlay / Dark / call_rider_connected",
+        "controls": [
+          {
+            "label": "Action / Close",
+            "node": "2764:2248",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / End call",
+            "node": "2764:2252",
+            "destinations": ["2764:2458"]
+          }
+        ]
+      },
+      {
+        "frame": "2764:2318",
+        "name": "Support / Overlay / Light / call_rider_no_answer",
+        "controls": [
+          {
+            "label": "Action / Message",
+            "node": "2764:2332",
+            "destinations": ["2763:2116"]
+          },
+          {
+            "label": "Action / Call again",
+            "node": "2764:2336",
+            "destinations": ["2764:2206"]
+          }
+        ]
+      },
+      {
+        "frame": "2764:2290",
+        "name": "Support / Overlay / Dark / call_rider_no_answer",
+        "controls": [
+          {
+            "label": "Action / Message",
+            "node": "2764:2304",
+            "destinations": ["2763:2074"]
+          },
+          {
+            "label": "Action / Call again",
+            "node": "2764:2308",
+            "destinations": ["2764:2178"]
+          }
+        ]
+      },
+      {
+        "frame": "2764:2374",
+        "name": "Support / Overlay / Light / call_rider_failed",
+        "controls": [
+          {
+            "label": "Action / Message",
+            "node": "2764:2388",
+            "destinations": ["2763:2116"]
+          },
+          {
+            "label": "Action / Try again",
+            "node": "2764:2392",
+            "destinations": ["2764:2206"]
+          }
+        ]
+      },
+      {
+        "frame": "2764:2346",
+        "name": "Support / Overlay / Dark / call_rider_failed",
+        "controls": [
+          {
+            "label": "Action / Message",
+            "node": "2764:2360",
+            "destinations": ["2763:2074"]
+          },
+          {
+            "label": "Action / Try again",
+            "node": "2764:2364",
+            "destinations": ["2764:2178"]
+          }
+        ]
+      },
+      {
+        "frame": "2764:2430",
+        "name": "Support / Overlay / Light / call_rider_cancelled",
+        "controls": [
+          {
+            "label": "Action / Message",
+            "node": "2764:2444",
+            "destinations": ["2763:2116"]
+          },
+          {
+            "label": "Action / Call again",
+            "node": "2764:2448",
+            "destinations": ["2764:2206"]
+          }
+        ]
+      },
+      {
+        "frame": "2764:2402",
+        "name": "Support / Overlay / Dark / call_rider_cancelled",
+        "controls": [
+          {
+            "label": "Action / Message",
+            "node": "2764:2416",
+            "destinations": ["2763:2074"]
+          },
+          {
+            "label": "Action / Call again",
+            "node": "2764:2420",
+            "destinations": ["2764:2178"]
+          }
+        ]
+      },
+      {
+        "frame": "2764:2486",
+        "name": "Support / Overlay / Light / call_rider_ended",
+        "controls": [
+          {
+            "label": "Action / Message",
+            "node": "2764:2500",
+            "destinations": ["2763:2116"]
+          },
+          {
+            "label": "Action / Call again",
+            "node": "2764:2504",
+            "destinations": ["2764:2206"]
+          }
+        ]
+      },
+      {
+        "frame": "2764:2458",
+        "name": "Support / Overlay / Dark / call_rider_ended",
+        "controls": [
+          {
+            "label": "Action / Message",
+            "node": "2764:2472",
+            "destinations": ["2763:2074"]
+          },
+          {
+            "label": "Action / Call again",
+            "node": "2764:2476",
+            "destinations": ["2764:2178"]
+          }
+        ]
+      },
+      {
+        "frame": "1303:86",
+        "name": "Support & Incidents — Web / Light / Incident Detail, Timeline & Response",
+        "controls": [
+          {
+            "label": "Action / Call rider",
+            "node": "2754:18451",
+            "destinations": ["2764:2206"]
+          }
+        ]
+      },
+      {
+        "frame": "1302:59",
+        "name": "Support & Incidents — Web / Dark / Incident Detail, Timeline & Response",
+        "controls": [
+          {
+            "label": "Action / Call rider",
+            "node": "2754:18358",
+            "destinations": ["2764:2178"]
+          }
+        ]
+      },
+      {
+        "frame": "2764:66874",
+        "name": "Support / Overlay / Dark / call_driver_ringing",
+        "controls": [
+          {
+            "label": "Support / Overlay / Dark / call_driver_ringing",
+            "node": "2764:66874",
+            "destinations": ["2764:66930", "2764:66986", "2764:67042"]
+          },
+          {
+            "label": "Action / Close",
+            "node": "2764:66888",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / End call",
+            "node": "2764:66892",
+            "destinations": ["2764:67098"]
+          }
+        ]
+      },
+      {
+        "frame": "2764:66902",
+        "name": "Support / Overlay / Light / call_driver_ringing",
+        "controls": [
+          {
+            "label": "Support / Overlay / Light / call_driver_ringing",
+            "node": "2764:66902",
+            "destinations": ["2764:66958", "2764:67014", "2764:67070"]
+          },
+          {
+            "label": "Action / Close",
+            "node": "2764:66916",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / End call",
+            "node": "2764:66920",
+            "destinations": ["2764:67126"]
+          }
+        ]
+      },
+      {
+        "frame": "2764:66930",
+        "name": "Support / Overlay / Dark / call_driver_connected",
+        "controls": [
+          {
+            "label": "Action / Close",
+            "node": "2764:66944",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / End call",
+            "node": "2764:66948",
+            "destinations": ["2764:67154"]
+          }
+        ]
+      },
+      {
+        "frame": "2764:66958",
+        "name": "Support / Overlay / Light / call_driver_connected",
+        "controls": [
+          {
+            "label": "Action / Close",
+            "node": "2764:66972",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / End call",
+            "node": "2764:66976",
+            "destinations": ["2764:67182"]
+          }
+        ]
+      },
+      {
+        "frame": "2764:66986",
+        "name": "Support / Overlay / Dark / call_driver_no_answer",
+        "controls": [
+          {
+            "label": "Action / Message",
+            "node": "2764:67000",
+            "destinations": ["2763:2074"]
+          },
+          {
+            "label": "Action / Call again",
+            "node": "2764:67004",
+            "destinations": ["2764:66874"]
+          }
+        ]
+      },
+      {
+        "frame": "2764:67014",
+        "name": "Support / Overlay / Light / call_driver_no_answer",
+        "controls": [
+          {
+            "label": "Action / Message",
+            "node": "2764:67028",
+            "destinations": ["2763:2116"]
+          },
+          {
+            "label": "Action / Call again",
+            "node": "2764:67032",
+            "destinations": ["2764:66902"]
+          }
+        ]
+      },
+      {
+        "frame": "2764:67042",
+        "name": "Support / Overlay / Dark / call_driver_failed",
+        "controls": [
+          {
+            "label": "Action / Message",
+            "node": "2764:67056",
+            "destinations": ["2763:2074"]
+          },
+          {
+            "label": "Action / Try again",
+            "node": "2764:67060",
+            "destinations": ["2764:66874"]
+          }
+        ]
+      },
+      {
+        "frame": "2764:67070",
+        "name": "Support / Overlay / Light / call_driver_failed",
+        "controls": [
+          {
+            "label": "Action / Message",
+            "node": "2764:67084",
+            "destinations": ["2763:2116"]
+          },
+          {
+            "label": "Action / Try again",
+            "node": "2764:67088",
+            "destinations": ["2764:66902"]
+          }
+        ]
+      },
+      {
+        "frame": "2764:67098",
+        "name": "Support / Overlay / Dark / call_driver_cancelled",
+        "controls": [
+          {
+            "label": "Action / Message",
+            "node": "2764:67112",
+            "destinations": ["2763:2074"]
+          },
+          {
+            "label": "Action / Call again",
+            "node": "2764:67116",
+            "destinations": ["2764:66874"]
+          }
+        ]
+      },
+      {
+        "frame": "2764:67126",
+        "name": "Support / Overlay / Light / call_driver_cancelled",
+        "controls": [
+          {
+            "label": "Action / Message",
+            "node": "2764:67140",
+            "destinations": ["2763:2116"]
+          },
+          {
+            "label": "Action / Call again",
+            "node": "2764:67144",
+            "destinations": ["2764:66902"]
+          }
+        ]
+      },
+      {
+        "frame": "2764:67154",
+        "name": "Support / Overlay / Dark / call_driver_ended",
+        "controls": [
+          {
+            "label": "Action / Message",
+            "node": "2764:67168",
+            "destinations": ["2763:2074"]
+          },
+          {
+            "label": "Action / Call again",
+            "node": "2764:67172",
+            "destinations": ["2764:66874"]
+          }
+        ]
+      },
+      {
+        "frame": "2764:67182",
+        "name": "Support / Overlay / Light / call_driver_ended",
+        "controls": [
+          {
+            "label": "Action / Message",
+            "node": "2764:67196",
+            "destinations": ["2763:2116"]
+          },
+          {
+            "label": "Action / Call again",
+            "node": "2764:67200",
+            "destinations": ["2764:66902"]
+          }
+        ]
+      },
+      {
+        "frame": "2764:67210",
+        "name": "Support / Overlay / Dark / call_liaison_ringing",
+        "controls": [
+          {
+            "label": "Support / Overlay / Dark / call_liaison_ringing",
+            "node": "2764:67210",
+            "destinations": ["2764:67268", "2764:67326", "2764:67384"]
+          },
+          {
+            "label": "Action / Close",
+            "node": "2764:67224",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / End call",
+            "node": "2764:67228",
+            "destinations": ["2764:67442"]
+          }
+        ]
+      },
+      {
+        "frame": "2764:67239",
+        "name": "Support / Overlay / Light / call_liaison_ringing",
+        "controls": [
+          {
+            "label": "Support / Overlay / Light / call_liaison_ringing",
+            "node": "2764:67239",
+            "destinations": ["2764:67297", "2764:67355", "2764:67413"]
+          },
+          {
+            "label": "Action / Close",
+            "node": "2764:67253",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / End call",
+            "node": "2764:67257",
+            "destinations": ["2764:67471"]
+          }
+        ]
+      },
+      {
+        "frame": "2764:67268",
+        "name": "Support / Overlay / Dark / call_liaison_connected",
+        "controls": [
+          {
+            "label": "Action / Close",
+            "node": "2764:67282",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / End call",
+            "node": "2764:67286",
+            "destinations": ["2764:67500"]
+          }
+        ]
+      },
+      {
+        "frame": "2764:67297",
+        "name": "Support / Overlay / Light / call_liaison_connected",
+        "controls": [
+          {
+            "label": "Action / Close",
+            "node": "2764:67311",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / End call",
+            "node": "2764:67315",
+            "destinations": ["2764:67529"]
+          }
+        ]
+      },
+      {
+        "frame": "2764:67326",
+        "name": "Support / Overlay / Dark / call_liaison_no_answer",
+        "controls": [
+          {
+            "label": "Action / Message",
+            "node": "2764:67340",
+            "destinations": ["2763:2074"]
+          },
+          {
+            "label": "Action / Call again",
+            "node": "2764:67344",
+            "destinations": ["2764:67210"]
+          }
+        ]
+      },
+      {
+        "frame": "2764:67355",
+        "name": "Support / Overlay / Light / call_liaison_no_answer",
+        "controls": [
+          {
+            "label": "Action / Message",
+            "node": "2764:67369",
+            "destinations": ["2763:2116"]
+          },
+          {
+            "label": "Action / Call again",
+            "node": "2764:67373",
+            "destinations": ["2764:67239"]
+          }
+        ]
+      },
+      {
+        "frame": "2764:67384",
+        "name": "Support / Overlay / Dark / call_liaison_failed",
+        "controls": [
+          {
+            "label": "Action / Message",
+            "node": "2764:67398",
+            "destinations": ["2763:2074"]
+          },
+          {
+            "label": "Action / Try again",
+            "node": "2764:67402",
+            "destinations": ["2764:67210"]
+          }
+        ]
+      },
+      {
+        "frame": "2764:67413",
+        "name": "Support / Overlay / Light / call_liaison_failed",
+        "controls": [
+          {
+            "label": "Action / Message",
+            "node": "2764:67427",
+            "destinations": ["2763:2116"]
+          },
+          {
+            "label": "Action / Try again",
+            "node": "2764:67431",
+            "destinations": ["2764:67239"]
+          }
+        ]
+      },
+      {
+        "frame": "2764:67442",
+        "name": "Support / Overlay / Dark / call_liaison_cancelled",
+        "controls": [
+          {
+            "label": "Action / Message",
+            "node": "2764:67456",
+            "destinations": ["2763:2074"]
+          },
+          {
+            "label": "Action / Call again",
+            "node": "2764:67460",
+            "destinations": ["2764:67210"]
+          }
+        ]
+      },
+      {
+        "frame": "2764:67471",
+        "name": "Support / Overlay / Light / call_liaison_cancelled",
+        "controls": [
+          {
+            "label": "Action / Message",
+            "node": "2764:67485",
+            "destinations": ["2763:2116"]
+          },
+          {
+            "label": "Action / Call again",
+            "node": "2764:67489",
+            "destinations": ["2764:67239"]
+          }
+        ]
+      },
+      {
+        "frame": "2764:67500",
+        "name": "Support / Overlay / Dark / call_liaison_ended",
+        "controls": [
+          {
+            "label": "Action / Message",
+            "node": "2764:67514",
+            "destinations": ["2763:2074"]
+          },
+          {
+            "label": "Action / Call again",
+            "node": "2764:67518",
+            "destinations": ["2764:67210"]
+          }
+        ]
+      },
+      {
+        "frame": "2764:67529",
+        "name": "Support / Overlay / Light / call_liaison_ended",
+        "controls": [
+          {
+            "label": "Action / Message",
+            "node": "2764:67543",
+            "destinations": ["2763:2116"]
+          },
+          {
+            "label": "Action / Call again",
+            "node": "2764:67547",
+            "destinations": ["2764:67239"]
+          }
+        ]
+      },
+      {
+        "frame": "2775:71318",
+        "name": "Support / Overlay / Light / case_reopen",
+        "controls": [
+          {
+            "label": "Action / Close",
+            "node": "2775:71332",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / Reopen selected case",
+            "node": "2775:71336",
+            "destinations": ["2775:71370"]
+          }
+        ]
+      },
+      {
+        "frame": "2775:71292",
+        "name": "Support / Overlay / Dark / case_reopen",
+        "controls": [
+          {
+            "label": "Action / Close",
+            "node": "2775:71306",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / Reopen selected case",
+            "node": "2775:71310",
+            "destinations": ["2775:71344"]
+          }
+        ]
+      },
+      {
+        "frame": "2775:71370",
+        "name": "Support / Overlay / Light / case_reopened_saved",
+        "controls": [
+          {
+            "label": "Action / Close",
+            "node": "2775:71384",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / Back to case",
+            "node": "2775:71388",
+            "destinations": [
+              "1303:86",
+              "2767:3281",
+              "2768:6463",
+              "2768:78282",
+              "2768:84124",
+              "2768:3542",
+              "2768:5003",
+              "2768:7923",
+              "2768:75361",
+              "2768:76822",
+              "2768:79742",
+              "2768:81203",
+              "2768:82664",
+              "2768:85584",
+              "2768:87045",
+              "2768:88506",
+              "2768:89967",
+              "2780:14340"
+            ]
+          }
+        ]
+      },
+      {
+        "frame": "2775:71344",
+        "name": "Support / Overlay / Dark / case_reopened_saved",
+        "controls": [
+          {
+            "label": "Action / Close",
+            "node": "2775:71358",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / Back to case",
+            "node": "2775:71362",
+            "destinations": [
+              "1302:59",
+              "2767:2550",
+              "2768:5732",
+              "2768:77551",
+              "2768:83393",
+              "2768:2810",
+              "2768:4271",
+              "2768:7191",
+              "2768:74629",
+              "2768:76090",
+              "2768:79010",
+              "2768:80471",
+              "2768:81932",
+              "2768:84852",
+              "2768:86313",
+              "2768:87774",
+              "2768:89235",
+              "2780:13370"
+            ]
+          }
+        ]
+      }
+    ],
+    "presentationActions": [
+      {
+        "frame": "3512:426099",
+        "name": "Support & Incidents — Web / Dark / Incident Detail, Timeline & Response",
+        "controls": [
+          {
+            "label": "Action / Call rider",
+            "node": "3512:426514",
+            "destinations": ["3512:486379"]
+          },
+          {
+            "label": "Action / Call driver",
+            "node": "3512:426515",
+            "destinations": ["3512:486703"]
+          }
+        ]
+      },
+      {
+        "frame": "3512:426687",
+        "name": "Support & Incidents — Web / Light / Incident Detail, Timeline & Response",
+        "controls": [
+          {
+            "label": "Action / Call rider",
+            "node": "3512:427102",
+            "destinations": ["3512:486406"]
+          },
+          {
+            "label": "Action / Call driver",
+            "node": "3512:427103",
+            "destinations": ["3512:486723"]
+          }
+        ]
+      },
+      {
+        "frame": "3512:428415",
+        "name": "Support & Incidents — Web / Dark / Conversation, Evidence & Communication Log",
+        "controls": [
+          {
+            "label": "Action / Call log",
+            "node": "3512:428810",
+            "destinations": ["3512:486323"]
+          }
+        ]
+      },
+      {
+        "frame": "3512:428990",
+        "name": "Support & Incidents — Web / Light / Conversation, Evidence & Communication Log",
+        "controls": [
+          {
+            "label": "Action / Call log",
+            "node": "3512:429385",
+            "destinations": ["3512:486351"]
+          }
+        ]
+      },
+      {
+        "frame": "3512:486229",
+        "name": "Support / Overlay / Dark / call_participant",
+        "controls": [
+          {
+            "label": "Close dialog",
+            "node": "3512:486233",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / Call driver",
+            "node": "3512:486246",
+            "destinations": ["3512:486703"]
+          },
+          {
+            "label": "Action / Call liaison",
+            "node": "3512:486247",
+            "destinations": ["3512:486943"]
+          },
+          {
+            "label": "Action / Cancel",
+            "node": "3512:486252",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / Call rider",
+            "node": "3512:486253",
+            "destinations": ["3512:486379"]
+          }
+        ]
+      },
+      {
+        "frame": "3512:486255",
+        "name": "Support / Overlay / Light / call_participant",
+        "controls": [
+          {
+            "label": "Close dialog",
+            "node": "3512:486259",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / Call driver",
+            "node": "3512:486272",
+            "destinations": ["3512:486723"]
+          },
+          {
+            "label": "Action / Call liaison",
+            "node": "3512:486273",
+            "destinations": ["3512:486964"]
+          },
+          {
+            "label": "Action / Cancel",
+            "node": "3512:486278",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / Call rider",
+            "node": "3512:486279",
+            "destinations": ["3512:486406"]
+          }
+        ]
+      },
+      {
+        "frame": "3512:486323",
+        "name": "Support / Overlay / Dark / call_history",
+        "controls": [
+          {
+            "label": "Close dialog",
+            "node": "3512:486327",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / Close",
+            "node": "3512:486348",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / Call rider",
+            "node": "3512:486349",
+            "destinations": ["3512:485550", "3512:486379"]
+          }
+        ]
+      },
+      {
+        "frame": "3512:486351",
+        "name": "Support / Overlay / Light / call_history",
+        "controls": [
+          {
+            "label": "Close dialog",
+            "node": "3512:486355",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / Close",
+            "node": "3512:486376",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / Call rider",
+            "node": "3512:486377",
+            "destinations": ["3512:485569", "3512:486406"]
+          }
+        ]
+      },
+      {
+        "frame": "3512:486379",
+        "name": "Support / Overlay / Dark / call_rider_ringing",
+        "controls": [
+          {
+            "label": "Support / Overlay / Dark / call_rider_ringing",
+            "node": "3512:486379",
+            "destinations": ["3512:486433", "3512:486487", "3512:486541"]
+          },
+          {
+            "label": "Close dialog",
+            "node": "3512:486383",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / Close",
+            "node": "3512:486403",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / End call",
+            "node": "3512:486404",
+            "destinations": ["3512:486595"]
+          }
+        ]
+      },
+      {
+        "frame": "3512:486406",
+        "name": "Support / Overlay / Light / call_rider_ringing",
+        "controls": [
+          {
+            "label": "Support / Overlay / Light / call_rider_ringing",
+            "node": "3512:486406",
+            "destinations": ["3512:486460", "3512:486514", "3512:486568"]
+          },
+          {
+            "label": "Close dialog",
+            "node": "3512:486410",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / Close",
+            "node": "3512:486430",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / End call",
+            "node": "3512:486431",
+            "destinations": ["3512:486622"]
+          }
+        ]
+      },
+      {
+        "frame": "3512:486433",
+        "name": "Support / Overlay / Dark / call_rider_connected",
+        "controls": [
+          {
+            "label": "Close dialog",
+            "node": "3512:486437",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / Close",
+            "node": "3512:486457",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / End call",
+            "node": "3512:486458",
+            "destinations": ["3512:486649"]
+          }
+        ]
+      },
+      {
+        "frame": "3512:486460",
+        "name": "Support / Overlay / Light / call_rider_connected",
+        "controls": [
+          {
+            "label": "Close dialog",
+            "node": "3512:486464",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / Close",
+            "node": "3512:486484",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / End call",
+            "node": "3512:486485",
+            "destinations": ["3512:486676"]
+          }
+        ]
+      },
+      {
+        "frame": "3512:486487",
+        "name": "Support / Overlay / Dark / call_rider_no_answer",
+        "controls": [
+          {
+            "label": "Close dialog",
+            "node": "3512:486491",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / Message",
+            "node": "3512:486511",
+            "destinations": ["3512:486051"]
+          },
+          {
+            "label": "Action / Call again",
+            "node": "3512:486512",
+            "destinations": ["3512:486379"]
+          }
+        ]
+      },
+      {
+        "frame": "3512:486514",
+        "name": "Support / Overlay / Light / call_rider_no_answer",
+        "controls": [
+          {
+            "label": "Close dialog",
+            "node": "3512:486518",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / Message",
+            "node": "3512:486538",
+            "destinations": ["3512:486079"]
+          },
+          {
+            "label": "Action / Call again",
+            "node": "3512:486539",
+            "destinations": ["3512:486406"]
+          }
+        ]
+      },
+      {
+        "frame": "3512:486541",
+        "name": "Support / Overlay / Dark / call_rider_failed",
+        "controls": [
+          {
+            "label": "Close dialog",
+            "node": "3512:486545",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / Message",
+            "node": "3512:486565",
+            "destinations": ["3512:486051"]
+          },
+          {
+            "label": "Action / Try again",
+            "node": "3512:486566",
+            "destinations": ["3512:486379"]
+          }
+        ]
+      },
+      {
+        "frame": "3512:486568",
+        "name": "Support / Overlay / Light / call_rider_failed",
+        "controls": [
+          {
+            "label": "Close dialog",
+            "node": "3512:486572",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / Message",
+            "node": "3512:486592",
+            "destinations": ["3512:486079"]
+          },
+          {
+            "label": "Action / Try again",
+            "node": "3512:486593",
+            "destinations": ["3512:486406"]
+          }
+        ]
+      },
+      {
+        "frame": "3512:486595",
+        "name": "Support / Overlay / Dark / call_rider_cancelled",
+        "controls": [
+          {
+            "label": "Close dialog",
+            "node": "3512:486599",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / Message",
+            "node": "3512:486619",
+            "destinations": ["3512:486051"]
+          },
+          {
+            "label": "Action / Call again",
+            "node": "3512:486620",
+            "destinations": ["3512:486379"]
+          }
+        ]
+      },
+      {
+        "frame": "3512:486622",
+        "name": "Support / Overlay / Light / call_rider_cancelled",
+        "controls": [
+          {
+            "label": "Close dialog",
+            "node": "3512:486626",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / Message",
+            "node": "3512:486646",
+            "destinations": ["3512:486079"]
+          },
+          {
+            "label": "Action / Call again",
+            "node": "3512:486647",
+            "destinations": ["3512:486406"]
+          }
+        ]
+      },
+      {
+        "frame": "3512:486649",
+        "name": "Support / Overlay / Dark / call_rider_ended",
+        "controls": [
+          {
+            "label": "Close dialog",
+            "node": "3512:486653",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / Message",
+            "node": "3512:486673",
+            "destinations": ["3512:486051"]
+          },
+          {
+            "label": "Action / Call again",
+            "node": "3512:486674",
+            "destinations": ["3512:486379"]
+          }
+        ]
+      },
+      {
+        "frame": "3512:486676",
+        "name": "Support / Overlay / Light / call_rider_ended",
+        "controls": [
+          {
+            "label": "Close dialog",
+            "node": "3512:486680",
+            "destinations": ["CLOSE"]
+          },
+          {
+            "label": "Action / Message",
+            "node": "3512:486700",
+            "destinations": ["3512:486079"]
+          },
+          {
+            "label": "Action / Call again",
+            "node": "3512:486701",
+            "destinations": ["3512:486406"]
+          }
+        ]
+      }
+    ],
+    "dialogDimensionsPx": {
+      "participant": [680, 586],
+      "history": [680, 466],
+      "riderNoAnswer": [520, 580]
+    },
+    "unreferencedCompanionLayouts": "Adaptations at 834 and 390 px. Independent companion workflow frame unavailable.",
+    "callbackSearch": {
+      "textLayers": 22021,
+      "frameOrInstanceNames": 26585,
+      "namedSchedulingControls": 0
+    }
+  },
+  "definitions": {
+    "connected": "Staff-reported outcome only. Provider confirmation unavailable.",
+    "duration": "Optional staff-reported whole seconds for a completed call. Unknown and an explicitly entered zero are distinct.",
+    "totals": "Counts of reports recorded for the selected case since this feature. Earlier provider call coverage unavailable.",
+    "contact": "Verified full rider number or active case-linked driver directory contact; the case record identifies a single person. A route association supplies no participant phone."
+  },
+  "sourceDeviations": [
+    "Overview opens case participant selection. The source Call rider action enters ringing.",
+    "The operating system handles the phone link. No provider state, automatic progression, elapsed timer or independently verified connection is available.",
+    "The staffed outcome form has no separate source frame. The 18 per-role telephony views remain open.",
+    "The liaison has no current case relationship. Closed-case log is read-only. Reopen reason and receipt remain open."
+  ],
+  "beforeFixRefresh": {
+    "build": "b5d791bbbb0b930857b1ac30612f4fc2e5aa1ba0f950367a787c663ddb651eaf",
+    "measurements": [
+      {
+        "width": 1440,
+        "appearance": "light",
+        "observedListRows": 0,
+        "previouslyVisibleRows": 3
+      },
+      {
+        "width": 834,
+        "appearance": "dark",
+        "observedListRows": 0,
+        "previouslyVisibleRows": 3
+      },
+      {
+        "width": 390,
+        "appearance": "light",
+        "observedListRows": 0,
+        "previouslyVisibleRows": 3
+      },
+      {
+        "width": 390,
+        "appearance": "dark",
+        "observedListRows": 0,
+        "previouslyVisibleRows": 1
+      }
+    ]
+  },
+  "regularApp": [
+    {
+      "width": 1440,
+      "height": 1024,
+      "theme": "light",
+      "dialogs": {
+        "history-unavailable": {
+          "width": 680,
+          "height": 466,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Close",
+              "width": 208,
+              "height": 42,
+              "visible": true
+            },
+            {
+              "name": "Call participant",
+              "width": 404,
+              "height": 42,
+              "visible": true
+            }
+          ]
+        },
+        "history-empty": {
+          "width": 680,
+          "height": 466,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Close",
+              "width": 208,
+              "height": 42,
+              "visible": true
+            },
+            {
+              "name": "Call participant",
+              "width": 404,
+              "height": 42,
+              "visible": true
+            }
+          ]
+        },
+        "contacts-unavailable": {
+          "width": 680,
+          "height": 586,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Back to call log",
+              "width": 208,
+              "height": 42,
+              "visible": true
+            },
+            {
+              "name": "Call rider",
+              "width": 404,
+              "height": 42,
+              "visible": true
+            }
+          ]
+        },
+        "participant-picker": {
+          "width": 680,
+          "height": 586,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Back to call log",
+              "width": 208,
+              "height": 42,
+              "visible": true
+            },
+            {
+              "name": " Call rider",
+              "width": 404,
+              "height": 42,
+              "visible": true
+            }
+          ]
+        },
+        "report": {
+          "width": 680,
+          "height": 537,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Back to call log",
+              "width": 208,
+              "height": 42,
+              "visible": true
+            },
+            {
+              "name": "Save outcome",
+              "width": 404,
+              "height": 42,
+              "visible": true
+            }
+          ]
+        },
+        "history-populated": {
+          "width": 680,
+          "height": 466,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Close",
+              "width": 208,
+              "height": 42,
+              "visible": true
+            },
+            {
+              "name": "Call participant",
+              "width": 404,
+              "height": 42,
+              "visible": true
+            }
+          ]
+        },
+        "driver-picker": {
+          "width": 680,
+          "height": 586,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Back to call log",
+              "width": 208,
+              "height": 42,
+              "visible": true
+            },
+            {
+              "name": "Call rider",
+              "width": 404,
+              "height": 42,
+              "visible": true
+            }
+          ]
+        }
+      },
+      "states": [
+        "failed read",
+        "confirmed zero",
+        "unverified contact",
+        "native dial target intercepted",
+        "no inferred outcome",
+        "ended with unknown time and duration",
+        "ended with measured zero",
+        "no answer",
+        "failed",
+        "cancelled",
+        "redial verified",
+        "revoked phone denied",
+        "staff read-only",
+        "driver case separate",
+        "unlinked liaison",
+        "closed history retained without redial"
+      ],
+      "blockedDialRequests": 3,
+      "recordedBy": "staff_report",
+      "recordsVisibleDuringRefresh": 5,
+      "eventsAfterReload": 5,
+      "riderCallCount": 5,
+      "driverCallCount": 0
+    },
+    {
+      "width": 1440,
+      "height": 1024,
+      "theme": "dark",
+      "dialogs": {
+        "history-unavailable": {
+          "width": 680,
+          "height": 466,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Close",
+              "width": 208,
+              "height": 42,
+              "visible": true
+            },
+            {
+              "name": "Call participant",
+              "width": 404,
+              "height": 42,
+              "visible": true
+            }
+          ]
+        },
+        "history-empty": {
+          "width": 680,
+          "height": 466,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Close",
+              "width": 208,
+              "height": 42,
+              "visible": true
+            },
+            {
+              "name": "Call participant",
+              "width": 404,
+              "height": 42,
+              "visible": true
+            }
+          ]
+        },
+        "contacts-unavailable": {
+          "width": 680,
+          "height": 586,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Back to call log",
+              "width": 208,
+              "height": 42,
+              "visible": true
+            },
+            {
+              "name": "Call rider",
+              "width": 404,
+              "height": 42,
+              "visible": true
+            }
+          ]
+        },
+        "participant-picker": {
+          "width": 680,
+          "height": 586,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Back to call log",
+              "width": 208,
+              "height": 42,
+              "visible": true
+            },
+            {
+              "name": " Call rider",
+              "width": 404,
+              "height": 42,
+              "visible": true
+            }
+          ]
+        },
+        "report": {
+          "width": 680,
+          "height": 537,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Back to call log",
+              "width": 208,
+              "height": 42,
+              "visible": true
+            },
+            {
+              "name": "Save outcome",
+              "width": 404,
+              "height": 42,
+              "visible": true
+            }
+          ]
+        },
+        "history-populated": {
+          "width": 680,
+          "height": 466,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Close",
+              "width": 208,
+              "height": 42,
+              "visible": true
+            },
+            {
+              "name": "Call participant",
+              "width": 404,
+              "height": 42,
+              "visible": true
+            }
+          ]
+        },
+        "driver-picker": {
+          "width": 680,
+          "height": 586,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Back to call log",
+              "width": 208,
+              "height": 42,
+              "visible": true
+            },
+            {
+              "name": "Call rider",
+              "width": 404,
+              "height": 42,
+              "visible": true
+            }
+          ]
+        }
+      },
+      "states": [
+        "failed read",
+        "confirmed zero",
+        "unverified contact",
+        "native dial target intercepted",
+        "no inferred outcome",
+        "ended with unknown time and duration",
+        "ended with measured zero",
+        "no answer",
+        "failed",
+        "cancelled",
+        "redial verified",
+        "revoked phone denied",
+        "staff read-only",
+        "driver case separate",
+        "unlinked liaison",
+        "closed history retained without redial"
+      ],
+      "blockedDialRequests": 3,
+      "recordedBy": "staff_report",
+      "lostReceiptRecovered": true,
+      "recordsVisibleDuringRefresh": 5,
+      "eventsAfterReload": 5,
+      "riderCallCount": 5,
+      "driverCallCount": 0
+    },
+    {
+      "width": 834,
+      "height": 1194,
+      "theme": "light",
+      "dialogs": {
+        "history-unavailable": {
+          "width": 680,
+          "height": 466,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Close",
+              "width": 208,
+              "height": 44,
+              "visible": true
+            },
+            {
+              "name": "Call participant",
+              "width": 404,
+              "height": 44,
+              "visible": true
+            }
+          ]
+        },
+        "history-empty": {
+          "width": 680,
+          "height": 466,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Close",
+              "width": 208,
+              "height": 44,
+              "visible": true
+            },
+            {
+              "name": "Call participant",
+              "width": 404,
+              "height": 44,
+              "visible": true
+            }
+          ]
+        },
+        "contacts-unavailable": {
+          "width": 680,
+          "height": 586,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Back to call log",
+              "width": 208,
+              "height": 44,
+              "visible": true
+            },
+            {
+              "name": "Call rider",
+              "width": 404,
+              "height": 44,
+              "visible": true
+            }
+          ]
+        },
+        "participant-picker": {
+          "width": 680,
+          "height": 586,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Back to call log",
+              "width": 208,
+              "height": 44,
+              "visible": true
+            },
+            {
+              "name": " Call rider",
+              "width": 404,
+              "height": 44,
+              "visible": true
+            }
+          ]
+        },
+        "report": {
+          "width": 680,
+          "height": 537,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Back to call log",
+              "width": 208,
+              "height": 44,
+              "visible": true
+            },
+            {
+              "name": "Save outcome",
+              "width": 404,
+              "height": 44,
+              "visible": true
+            }
+          ]
+        },
+        "history-populated": {
+          "width": 680,
+          "height": 466,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Close",
+              "width": 208,
+              "height": 44,
+              "visible": true
+            },
+            {
+              "name": "Call participant",
+              "width": 404,
+              "height": 44,
+              "visible": true
+            }
+          ]
+        },
+        "driver-picker": {
+          "width": 680,
+          "height": 586,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Back to call log",
+              "width": 208,
+              "height": 44,
+              "visible": true
+            },
+            {
+              "name": "Call rider",
+              "width": 404,
+              "height": 44,
+              "visible": true
+            }
+          ]
+        }
+      },
+      "states": [
+        "failed read",
+        "confirmed zero",
+        "unverified contact",
+        "native dial target intercepted",
+        "no inferred outcome",
+        "ended with unknown time and duration",
+        "ended with measured zero",
+        "no answer",
+        "failed",
+        "cancelled",
+        "redial verified",
+        "revoked phone denied",
+        "staff read-only",
+        "driver case separate",
+        "unlinked liaison",
+        "closed history retained without redial"
+      ],
+      "blockedDialRequests": 3,
+      "recordedBy": "staff_report",
+      "recordsVisibleDuringRefresh": 5,
+      "eventsAfterReload": 5,
+      "riderCallCount": 5,
+      "driverCallCount": 0
+    },
+    {
+      "width": 834,
+      "height": 1194,
+      "theme": "dark",
+      "dialogs": {
+        "history-unavailable": {
+          "width": 680,
+          "height": 466,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Close",
+              "width": 208,
+              "height": 44,
+              "visible": true
+            },
+            {
+              "name": "Call participant",
+              "width": 404,
+              "height": 44,
+              "visible": true
+            }
+          ]
+        },
+        "history-empty": {
+          "width": 680,
+          "height": 466,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Close",
+              "width": 208,
+              "height": 44,
+              "visible": true
+            },
+            {
+              "name": "Call participant",
+              "width": 404,
+              "height": 44,
+              "visible": true
+            }
+          ]
+        },
+        "contacts-unavailable": {
+          "width": 680,
+          "height": 586,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Back to call log",
+              "width": 208,
+              "height": 44,
+              "visible": true
+            },
+            {
+              "name": "Call rider",
+              "width": 404,
+              "height": 44,
+              "visible": true
+            }
+          ]
+        },
+        "participant-picker": {
+          "width": 680,
+          "height": 586,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Back to call log",
+              "width": 208,
+              "height": 44,
+              "visible": true
+            },
+            {
+              "name": " Call rider",
+              "width": 404,
+              "height": 44,
+              "visible": true
+            }
+          ]
+        },
+        "report": {
+          "width": 680,
+          "height": 537,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Back to call log",
+              "width": 208,
+              "height": 44,
+              "visible": true
+            },
+            {
+              "name": "Save outcome",
+              "width": 404,
+              "height": 44,
+              "visible": true
+            }
+          ]
+        },
+        "history-populated": {
+          "width": 680,
+          "height": 466,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Close",
+              "width": 208,
+              "height": 44,
+              "visible": true
+            },
+            {
+              "name": "Call participant",
+              "width": 404,
+              "height": 44,
+              "visible": true
+            }
+          ]
+        },
+        "driver-picker": {
+          "width": 680,
+          "height": 586,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Back to call log",
+              "width": 208,
+              "height": 44,
+              "visible": true
+            },
+            {
+              "name": "Call rider",
+              "width": 404,
+              "height": 44,
+              "visible": true
+            }
+          ]
+        }
+      },
+      "states": [
+        "failed read",
+        "confirmed zero",
+        "unverified contact",
+        "native dial target intercepted",
+        "no inferred outcome",
+        "ended with unknown time and duration",
+        "ended with measured zero",
+        "no answer",
+        "failed",
+        "cancelled",
+        "redial verified",
+        "revoked phone denied",
+        "staff read-only",
+        "driver case separate",
+        "unlinked liaison",
+        "closed history retained without redial"
+      ],
+      "blockedDialRequests": 3,
+      "recordedBy": "staff_report",
+      "lostReceiptRecovered": true,
+      "recordsVisibleDuringRefresh": 5,
+      "eventsAfterReload": 5,
+      "riderCallCount": 5,
+      "driverCallCount": 0
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "dialogs": {
+        "history-unavailable": {
+          "width": 358,
+          "height": 466,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Close",
+              "width": 122.390625,
+              "height": 44,
+              "visible": true
+            },
+            {
+              "name": "Call participant",
+              "width": 183.609375,
+              "height": 44,
+              "visible": true
+            }
+          ]
+        },
+        "history-empty": {
+          "width": 358,
+          "height": 466,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Close",
+              "width": 122.390625,
+              "height": 44,
+              "visible": true
+            },
+            {
+              "name": "Call participant",
+              "width": 183.609375,
+              "height": 44,
+              "visible": true
+            }
+          ]
+        },
+        "contacts-unavailable": {
+          "width": 358,
+          "height": 586,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Back to call log",
+              "width": 122.390625,
+              "height": 44,
+              "visible": true
+            },
+            {
+              "name": "Call rider",
+              "width": 183.609375,
+              "height": 44,
+              "visible": true
+            }
+          ]
+        },
+        "participant-picker": {
+          "width": 358,
+          "height": 586,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Back to call log",
+              "width": 122.390625,
+              "height": 44,
+              "visible": true
+            },
+            {
+              "name": " Call rider",
+              "width": 183.609375,
+              "height": 44,
+              "visible": true
+            }
+          ]
+        },
+        "report": {
+          "width": 358,
+          "height": 537,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Back to call log",
+              "width": 122.390625,
+              "height": 44,
+              "visible": true
+            },
+            {
+              "name": "Save outcome",
+              "width": 183.609375,
+              "height": 44,
+              "visible": true
+            }
+          ]
+        },
+        "history-populated": {
+          "width": 358,
+          "height": 466,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Close",
+              "width": 122.390625,
+              "height": 44,
+              "visible": true
+            },
+            {
+              "name": "Call participant",
+              "width": 183.609375,
+              "height": 44,
+              "visible": true
+            }
+          ]
+        },
+        "driver-picker": {
+          "width": 358,
+          "height": 586,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Back to call log",
+              "width": 122.390625,
+              "height": 44,
+              "visible": true
+            },
+            {
+              "name": "Call rider",
+              "width": 183.609375,
+              "height": 44,
+              "visible": true
+            }
+          ]
+        }
+      },
+      "states": [
+        "failed read",
+        "confirmed zero",
+        "unverified contact",
+        "native dial target intercepted",
+        "no inferred outcome",
+        "ended with unknown time and duration",
+        "ended with measured zero",
+        "no answer",
+        "failed",
+        "cancelled",
+        "redial verified",
+        "revoked phone denied",
+        "staff read-only",
+        "driver case separate",
+        "unlinked liaison",
+        "closed history retained without redial"
+      ],
+      "blockedDialRequests": 3,
+      "recordedBy": "staff_report",
+      "recordsVisibleDuringRefresh": 5,
+      "eventsAfterReload": 5,
+      "riderCallCount": 5,
+      "driverCallCount": 0
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "dialogs": {
+        "history-unavailable": {
+          "width": 358,
+          "height": 466,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Close",
+              "width": 122.390625,
+              "height": 44,
+              "visible": true
+            },
+            {
+              "name": "Call participant",
+              "width": 183.609375,
+              "height": 44,
+              "visible": true
+            }
+          ]
+        },
+        "history-empty": {
+          "width": 358,
+          "height": 466,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Close",
+              "width": 122.390625,
+              "height": 44,
+              "visible": true
+            },
+            {
+              "name": "Call participant",
+              "width": 183.609375,
+              "height": 44,
+              "visible": true
+            }
+          ]
+        },
+        "contacts-unavailable": {
+          "width": 358,
+          "height": 586,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Back to call log",
+              "width": 122.390625,
+              "height": 44,
+              "visible": true
+            },
+            {
+              "name": "Call rider",
+              "width": 183.609375,
+              "height": 44,
+              "visible": true
+            }
+          ]
+        },
+        "participant-picker": {
+          "width": 358,
+          "height": 586,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Back to call log",
+              "width": 122.390625,
+              "height": 44,
+              "visible": true
+            },
+            {
+              "name": " Call rider",
+              "width": 183.609375,
+              "height": 44,
+              "visible": true
+            }
+          ]
+        },
+        "report": {
+          "width": 358,
+          "height": 537,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Back to call log",
+              "width": 122.390625,
+              "height": 44,
+              "visible": true
+            },
+            {
+              "name": "Save outcome",
+              "width": 183.609375,
+              "height": 44,
+              "visible": true
+            }
+          ]
+        },
+        "history-populated": {
+          "width": 358,
+          "height": 466,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Close",
+              "width": 122.390625,
+              "height": 44,
+              "visible": true
+            },
+            {
+              "name": "Call participant",
+              "width": 183.609375,
+              "height": 44,
+              "visible": true
+            }
+          ]
+        },
+        "driver-picker": {
+          "width": 358,
+          "height": 586,
+          "pageOverflow": 0,
+          "dialogOverflow": 0,
+          "bodyOverflow": 0,
+          "controls": [
+            {
+              "name": "Back to call log",
+              "width": 122.390625,
+              "height": 44,
+              "visible": true
+            },
+            {
+              "name": "Call rider",
+              "width": 183.609375,
+              "height": 44,
+              "visible": true
+            }
+          ]
+        }
+      },
+      "states": [
+        "failed read",
+        "confirmed zero",
+        "unverified contact",
+        "native dial target intercepted",
+        "no inferred outcome",
+        "ended with unknown time and duration",
+        "ended with measured zero",
+        "no answer",
+        "failed",
+        "cancelled",
+        "redial verified",
+        "revoked phone denied",
+        "staff read-only",
+        "driver case separate",
+        "unlinked liaison",
+        "closed history retained without redial"
+      ],
+      "blockedDialRequests": 3,
+      "recordedBy": "staff_report",
+      "lostReceiptRecovered": true,
+      "recordsVisibleDuringRefresh": 5,
+      "eventsAfterReload": 5,
+      "riderCallCount": 5,
+      "driverCallCount": 0
+    }
+  ],
+  "regularProvenance": {
+    "initialMatrix": "browser.log",
+    "retry": "desktop-light-limited/browser.log",
+    "recovered": "1440 light. Initial Chromium renderer terminated. The complete scenario passed on a new isolated PostgreSQL instance with the same production artifact and unmodified test, WebGL enabled, CPU 3, one renderer, 144 MB JavaScript heap.",
+    "regularEntrySha256": "ee5173cc6bd0fd6981c16b09b7ec0f4621be492f6263c6237264428da9d85b88",
+    "testSha256": "7a3cec6cb67bd3d9543bcf5cfd9a82aadb1fa57420bf3be62327ecac896ba1d8",
+    "workflowResults": [
+      {
+        "width": 1440,
+        "theme": "light",
+        "status": "passed",
+        "from": "desktop-light-limited/browser.log"
+      },
+      {
+        "width": 1440,
+        "theme": "dark",
+        "status": "passed",
+        "from": "browser.log"
+      },
+      {
+        "width": 834,
+        "theme": "light",
+        "status": "passed",
+        "from": "browser.log"
+      },
+      {
+        "width": 834,
+        "theme": "dark",
+        "status": "passed",
+        "from": "browser.log"
+      },
+      {
+        "width": 390,
+        "theme": "light",
+        "status": "passed",
+        "from": "browser.log"
+      },
+      {
+        "width": 390,
+        "theme": "dark",
+        "status": "passed",
+        "from": "browser.log"
+      }
+    ],
+    "measurementsSha256": "679e0186f4ac8d473284a1b0beb669165076bd09330289f6130083714c195030",
+    "baselineMeasurementSha256": "1ccff321ffdbf48bb7b30325c06a536cecb5e678b5aeae4170651559e58b4190",
+    "externalDialLinksIntercepted": 18,
+    "riderStaffReports": 30,
+    "driverStaffReports": 0,
+    "retainedRowsAtRefresh": 5
+  },
+  "isolatedValidation": {
+    "database": "PostgreSQL 16.4 and PostGIS 3.4.3",
+    "postgresCasesPassed": 3,
+    "contractTestsPassed": 29,
+    "auditRegistrationsPassed": 2,
+    "supportComponentTestsPassed": 2,
+    "opsTypecheck": "passed",
+    "apiTypecheck": "passed",
+    "opsBuild": "passed",
+    "logSha256": {
+      "postgres-final.log": "d9128049902295242e0e37b15776e5d6bb88f2dc8192eafb23d2c4a04ae643ec",
+      "contract-test.log": "40d573e4f85063a9f7ed3f9928882e42bfda209c420f918c16f389deeacc1f95",
+      "audit-coverage.log": "9ed9f2e7ec3729f8b30d8e6b4ec3273dfc39c3df486fe6e49d8a2004dcd2b5a4",
+      "ui-support-regression.log": "fcf1c9d6392c42243f4e9aea40821791bf0c1307e4272fc376a543bb1d5fc725",
+      "ui-type-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "api-type.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ui-build-final.log": "1bb9e291ffc0111fe1ee63d1fb8cd061eb030bad91cb97b026927a270f10970b"
+    }
+  },
+  "comparisonsSha256": {
+    "comparison-light.webp": "d7a035823a76a47b2da4257ace0fd9db3c1d9652df05728cfd268133c918da5f",
+    "comparison-dark.webp": "86bd8ab4267b9cf80aff331c05dfa25cee1872a593b7e64331674e95a8de48a7",
+    "log-compact-review.webp": "e84c1cf3983aafd2eef3922115bf86ed2c58babfab050f8820cb489a5971d593"
+  },
+  "productPatch": {
+    "base": "6ce339bf0bde93f40bdf169106df0f606ec89d5d",
+    "sha256": "1c6a5e8b9ba084746681f0131a66946203971b34a1c667fd477bf5a4fd42f50a"
+  },
+  "privatePreview": {
+    "version": 22,
+    "source": "283a195474a55f2b77b3cd9185e9ec52075cdf3c",
+    "archiveContentHash": "sha256:a886fae9eae37125e088b908901f048e27cef358132652da6a9d60b8f7652c62",
+    "productPatchSha256": "1c6a5e8b9ba084746681f0131a66946203971b34a1c667fd477bf5a4fd42f50a",
+    "interactiveUrl": "https://trotxi-ops-visual-review.baccahmike.chatgpt.site/support-calls/index.html",
+    "exampleIndexSha256": "ac9e4ad47028ce61862d540ad6f6273472fd2ea10c15c55bfb5fbee950ead13a",
+    "hostedInteractions": "six passed",
+    "offline": {
+      "name": "Trotxi_Ops_Support_Calls.html",
+      "sha256": "a43bd67972a9e8c2c252b0972575d71a252ceb5e700b7f241237eea637d27f39"
+    }
+  },
+  "localPrivateBuild": [
+    {
+      "width": 1440,
+      "height": 1024,
+      "theme": "light",
+      "dialogs": {
+        "emptyHistory": {
+          "x": 380,
+          "y": 279,
+          "width": 680,
+          "height": 466,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "riderContacts": {
+          "x": 380,
+          "y": 219,
+          "width": 680,
+          "height": 586,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "outcome": {
+          "x": 380,
+          "y": 243.5,
+          "width": 680,
+          "height": 537,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "populatedHistory": {
+          "x": 380,
+          "y": 279,
+          "width": 680,
+          "height": 466,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "driverContacts": {
+          "x": 380,
+          "y": 219,
+          "width": 680,
+          "height": 586,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "unverified": {
+          "x": 380,
+          "y": 219,
+          "width": 680,
+          "height": 586,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        }
+      },
+      "initialLoadingBackground": "rgb(244, 239, 227)",
+      "confirmedEmpty": 0,
+      "failedReadDistinguished": true,
+      "receiptRetryWithoutDuplicate": true,
+      "riderReportsAfterReload": 2,
+      "riderObservedDurations": [null, 0],
+      "reportedAccraTime": "2026-12-02T07:15:00Z",
+      "driverReports": 1,
+      "historyRows": {
+        "heights": [91, 91],
+        "fullyVisible": 2,
+        "viewportHeight": 274,
+        "scrollHeight": 274,
+        "lastActionAfterScroll": {
+          "scrollTop": 0,
+          "actionVisible": true
+        }
+      },
+      "confirmedRowsWhileRefreshing": 2,
+      "dialIcons": {
+        "rider": {
+          "width": 16,
+          "height": 16
+        },
+        "driver": {
+          "width": 16,
+          "height": 16
+        }
+      },
+      "networkWriteRequests": 0,
+      "blockedDialActions": 2,
+      "unlinkedLiaison": true,
+      "unverifiedRiderLinkCount": 0
+    },
+    {
+      "width": 1440,
+      "height": 1024,
+      "theme": "dark",
+      "dialogs": {
+        "emptyHistory": {
+          "x": 380,
+          "y": 279,
+          "width": 680,
+          "height": 466,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "riderContacts": {
+          "x": 380,
+          "y": 219,
+          "width": 680,
+          "height": 586,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "outcome": {
+          "x": 380,
+          "y": 243.5,
+          "width": 680,
+          "height": 537,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "populatedHistory": {
+          "x": 380,
+          "y": 279,
+          "width": 680,
+          "height": 466,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "driverContacts": {
+          "x": 380,
+          "y": 219,
+          "width": 680,
+          "height": 586,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "unverified": {
+          "x": 380,
+          "y": 219,
+          "width": 680,
+          "height": 586,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        }
+      },
+      "initialLoadingBackground": "rgb(45, 40, 57)",
+      "confirmedEmpty": 0,
+      "failedReadDistinguished": true,
+      "receiptRetryWithoutDuplicate": true,
+      "riderReportsAfterReload": 2,
+      "riderObservedDurations": [null, 0],
+      "reportedAccraTime": "2026-12-02T07:15:00Z",
+      "driverReports": 1,
+      "historyRows": {
+        "heights": [91, 91],
+        "fullyVisible": 2,
+        "viewportHeight": 274,
+        "scrollHeight": 274,
+        "lastActionAfterScroll": {
+          "scrollTop": 0,
+          "actionVisible": true
+        }
+      },
+      "confirmedRowsWhileRefreshing": 2,
+      "dialIcons": {
+        "rider": {
+          "width": 16,
+          "height": 16
+        },
+        "driver": {
+          "width": 16,
+          "height": 16
+        }
+      },
+      "networkWriteRequests": 0,
+      "blockedDialActions": 2,
+      "unlinkedLiaison": true,
+      "unverifiedRiderLinkCount": 0
+    },
+    {
+      "width": 834,
+      "height": 1194,
+      "theme": "light",
+      "dialogs": {
+        "emptyHistory": {
+          "x": 77,
+          "y": 364,
+          "width": 680,
+          "height": 466,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "riderContacts": {
+          "x": 77,
+          "y": 304,
+          "width": 680,
+          "height": 586,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "outcome": {
+          "x": 77,
+          "y": 328.5,
+          "width": 680,
+          "height": 537,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "populatedHistory": {
+          "x": 77,
+          "y": 364,
+          "width": 680,
+          "height": 466,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "driverContacts": {
+          "x": 77,
+          "y": 304,
+          "width": 680,
+          "height": 586,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "unverified": {
+          "x": 77,
+          "y": 304,
+          "width": 680,
+          "height": 586,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        }
+      },
+      "initialLoadingBackground": "rgb(244, 239, 227)",
+      "confirmedEmpty": 0,
+      "failedReadDistinguished": true,
+      "receiptRetryWithoutDuplicate": true,
+      "riderReportsAfterReload": 2,
+      "riderObservedDurations": [null, 0],
+      "reportedAccraTime": "2026-12-02T07:15:00Z",
+      "driverReports": 1,
+      "historyRows": {
+        "heights": [91, 91],
+        "fullyVisible": 2,
+        "viewportHeight": 272,
+        "scrollHeight": 272,
+        "lastActionAfterScroll": {
+          "scrollTop": 0,
+          "actionVisible": true
+        }
+      },
+      "confirmedRowsWhileRefreshing": 2,
+      "dialIcons": {
+        "rider": {
+          "width": 16,
+          "height": 16
+        },
+        "driver": {
+          "width": 16,
+          "height": 16
+        }
+      },
+      "networkWriteRequests": 0,
+      "blockedDialActions": 2,
+      "unlinkedLiaison": true,
+      "unverifiedRiderLinkCount": 0
+    },
+    {
+      "width": 834,
+      "height": 1194,
+      "theme": "dark",
+      "dialogs": {
+        "emptyHistory": {
+          "x": 77,
+          "y": 364,
+          "width": 680,
+          "height": 466,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "riderContacts": {
+          "x": 77,
+          "y": 304,
+          "width": 680,
+          "height": 586,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "outcome": {
+          "x": 77,
+          "y": 328.5,
+          "width": 680,
+          "height": 537,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "populatedHistory": {
+          "x": 77,
+          "y": 364,
+          "width": 680,
+          "height": 466,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "driverContacts": {
+          "x": 77,
+          "y": 304,
+          "width": 680,
+          "height": 586,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "unverified": {
+          "x": 77,
+          "y": 304,
+          "width": 680,
+          "height": 586,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        }
+      },
+      "initialLoadingBackground": "rgb(45, 40, 57)",
+      "confirmedEmpty": 0,
+      "failedReadDistinguished": true,
+      "receiptRetryWithoutDuplicate": true,
+      "riderReportsAfterReload": 2,
+      "riderObservedDurations": [null, 0],
+      "reportedAccraTime": "2026-12-02T07:15:00Z",
+      "driverReports": 1,
+      "historyRows": {
+        "heights": [91, 91],
+        "fullyVisible": 2,
+        "viewportHeight": 272,
+        "scrollHeight": 272,
+        "lastActionAfterScroll": {
+          "scrollTop": 0,
+          "actionVisible": true
+        }
+      },
+      "confirmedRowsWhileRefreshing": 2,
+      "dialIcons": {
+        "rider": {
+          "width": 16,
+          "height": 16
+        },
+        "driver": {
+          "width": 16,
+          "height": 16
+        }
+      },
+      "networkWriteRequests": 0,
+      "blockedDialActions": 2,
+      "unlinkedLiaison": true,
+      "unverifiedRiderLinkCount": 0
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "dialogs": {
+        "emptyHistory": {
+          "x": 16,
+          "y": 189,
+          "width": 358,
+          "height": 466,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "riderContacts": {
+          "x": 16,
+          "y": 129,
+          "width": 358,
+          "height": 586,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "outcome": {
+          "x": 16,
+          "y": 153.5,
+          "width": 358,
+          "height": 537,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "populatedHistory": {
+          "x": 16,
+          "y": 189,
+          "width": 358,
+          "height": 466,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "driverContacts": {
+          "x": 16,
+          "y": 129,
+          "width": 358,
+          "height": 586,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "unverified": {
+          "x": 16,
+          "y": 129,
+          "width": 358,
+          "height": 586,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        }
+      },
+      "initialLoadingBackground": "rgb(244, 239, 227)",
+      "confirmedEmpty": 0,
+      "failedReadDistinguished": true,
+      "receiptRetryWithoutDuplicate": true,
+      "riderReportsAfterReload": 2,
+      "riderObservedDurations": [null, 0],
+      "reportedAccraTime": "2026-12-02T07:15:00Z",
+      "driverReports": 1,
+      "historyRows": {
+        "heights": [192, 172],
+        "fullyVisible": 1,
+        "viewportHeight": 301,
+        "scrollHeight": 410,
+        "lastActionAfterScroll": {
+          "scrollTop": 109,
+          "actionVisible": true
+        }
+      },
+      "confirmedRowsWhileRefreshing": 2,
+      "dialIcons": {
+        "rider": {
+          "width": 16,
+          "height": 16
+        },
+        "driver": {
+          "width": 16,
+          "height": 16
+        }
+      },
+      "networkWriteRequests": 0,
+      "blockedDialActions": 2,
+      "unlinkedLiaison": true,
+      "unverifiedRiderLinkCount": 0
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "dialogs": {
+        "emptyHistory": {
+          "x": 16,
+          "y": 189,
+          "width": 358,
+          "height": 466,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "riderContacts": {
+          "x": 16,
+          "y": 129,
+          "width": 358,
+          "height": 586,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "outcome": {
+          "x": 16,
+          "y": 153.5,
+          "width": 358,
+          "height": 537,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "populatedHistory": {
+          "x": 16,
+          "y": 189,
+          "width": 358,
+          "height": 466,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "driverContacts": {
+          "x": 16,
+          "y": 129,
+          "width": 358,
+          "height": 586,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "unverified": {
+          "x": 16,
+          "y": 129,
+          "width": 358,
+          "height": 586,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        }
+      },
+      "initialLoadingBackground": "rgb(45, 40, 57)",
+      "confirmedEmpty": 0,
+      "failedReadDistinguished": true,
+      "receiptRetryWithoutDuplicate": true,
+      "riderReportsAfterReload": 2,
+      "riderObservedDurations": [null, 0],
+      "reportedAccraTime": "2026-12-02T07:15:00Z",
+      "driverReports": 1,
+      "historyRows": {
+        "heights": [192, 172],
+        "fullyVisible": 1,
+        "viewportHeight": 301,
+        "scrollHeight": 410,
+        "lastActionAfterScroll": {
+          "scrollTop": 109,
+          "actionVisible": true
+        }
+      },
+      "confirmedRowsWhileRefreshing": 2,
+      "dialIcons": {
+        "rider": {
+          "width": 16,
+          "height": 16
+        },
+        "driver": {
+          "width": 16,
+          "height": 16
+        }
+      },
+      "networkWriteRequests": 0,
+      "blockedDialActions": 2,
+      "unlinkedLiaison": true,
+      "unverifiedRiderLinkCount": 0
+    }
+  ],
+  "offlinePhone": [
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "dialogs": {
+        "emptyHistory": {
+          "x": 16,
+          "y": 189,
+          "width": 358,
+          "height": 466,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "riderContacts": {
+          "x": 16,
+          "y": 129,
+          "width": 358,
+          "height": 586,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "outcome": {
+          "x": 16,
+          "y": 153.5,
+          "width": 358,
+          "height": 537,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "populatedHistory": {
+          "x": 16,
+          "y": 189,
+          "width": 358,
+          "height": 466,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "driverContacts": {
+          "x": 16,
+          "y": 129,
+          "width": 358,
+          "height": 586,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "unverified": {
+          "x": 16,
+          "y": 129,
+          "width": 358,
+          "height": 586,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        }
+      },
+      "initialLoadingBackground": null,
+      "confirmedEmpty": 0,
+      "failedReadDistinguished": true,
+      "receiptRetryWithoutDuplicate": true,
+      "riderReportsAfterReload": 2,
+      "riderObservedDurations": [null, 0],
+      "reportedAccraTime": "2026-12-02T07:15:00Z",
+      "driverReports": 1,
+      "historyRows": {
+        "heights": [192, 172],
+        "fullyVisible": 1,
+        "viewportHeight": 301,
+        "scrollHeight": 410
+      },
+      "confirmedRowsWhileRefreshing": 2,
+      "dialIcons": {
+        "rider": {
+          "width": 16,
+          "height": 16
+        },
+        "driver": {
+          "width": 16,
+          "height": 16
+        }
+      },
+      "networkWriteRequests": 0,
+      "blockedDialActions": 2,
+      "unlinkedLiaison": true,
+      "unverifiedRiderLinkCount": 0
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "dialogs": {
+        "emptyHistory": {
+          "x": 16,
+          "y": 189,
+          "width": 358,
+          "height": 466,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "riderContacts": {
+          "x": 16,
+          "y": 129,
+          "width": 358,
+          "height": 586,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "outcome": {
+          "x": 16,
+          "y": 153.5,
+          "width": 358,
+          "height": 537,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "populatedHistory": {
+          "x": 16,
+          "y": 189,
+          "width": 358,
+          "height": 466,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "driverContacts": {
+          "x": 16,
+          "y": 129,
+          "width": 358,
+          "height": 586,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        },
+        "unverified": {
+          "x": 16,
+          "y": 129,
+          "width": 358,
+          "height": 586,
+          "horizontalOverflow": 0,
+          "pageOverflow": 0
+        }
+      },
+      "initialLoadingBackground": null,
+      "confirmedEmpty": 0,
+      "failedReadDistinguished": true,
+      "receiptRetryWithoutDuplicate": true,
+      "riderReportsAfterReload": 2,
+      "riderObservedDurations": [null, 0],
+      "reportedAccraTime": "2026-12-02T07:15:00Z",
+      "driverReports": 1,
+      "historyRows": {
+        "heights": [192, 172],
+        "fullyVisible": 1,
+        "viewportHeight": 301,
+        "scrollHeight": 410
+      },
+      "confirmedRowsWhileRefreshing": 2,
+      "dialIcons": {
+        "rider": {
+          "width": 16,
+          "height": 16
+        },
+        "driver": {
+          "width": 16,
+          "height": 16
+        }
+      },
+      "networkWriteRequests": 0,
+      "blockedDialActions": 2,
+      "unlinkedLiaison": true,
+      "unverifiedRiderLinkCount": 0
+    }
+  ],
+  "reviewExampleScope": "Browser-local synthetic playback using UI response shapes. The normal app and database checks are recorded separately in regularApp and isolatedValidation.",
+  "served": {
+    "renders": [
+      {
+        "width": 1440,
+        "height": 1024,
+        "theme": "light",
+        "dialogs": {
+          "emptyHistory": {
+            "x": 380,
+            "y": 279,
+            "width": 680,
+            "height": 466,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "riderContacts": {
+            "x": 380,
+            "y": 219,
+            "width": 680,
+            "height": 586,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "outcome": {
+            "x": 380,
+            "y": 243.5,
+            "width": 680,
+            "height": 537,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "populatedHistory": {
+            "x": 380,
+            "y": 279,
+            "width": 680,
+            "height": 466,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "driverContacts": {
+            "x": 380,
+            "y": 219,
+            "width": 680,
+            "height": 586,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "unverified": {
+            "x": 380,
+            "y": 219,
+            "width": 680,
+            "height": 586,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          }
+        },
+        "initialLoadingBackground": "rgb(244, 239, 227)",
+        "confirmedEmpty": 0,
+        "failedReadDistinguished": true,
+        "receiptRetryWithoutDuplicate": true,
+        "riderReportsAfterReload": 2,
+        "riderObservedDurations": [null, 0],
+        "reportedAccraTime": "2026-12-02T07:15:00Z",
+        "driverReports": 1,
+        "historyRows": {
+          "heights": [91, 91],
+          "fullyVisible": 2,
+          "viewportHeight": 274,
+          "scrollHeight": 274,
+          "lastActionAfterScroll": {
+            "scrollTop": 0,
+            "actionVisible": true
+          }
+        },
+        "confirmedRowsWhileRefreshing": 2,
+        "dialIcons": {
+          "rider": {
+            "width": 16,
+            "height": 16
+          },
+          "driver": {
+            "width": 16,
+            "height": 16
+          }
+        },
+        "networkWriteRequests": 0,
+        "blockedDialActions": 2,
+        "unlinkedLiaison": true,
+        "unverifiedRiderLinkCount": 0
+      },
+      {
+        "width": 1440,
+        "height": 1024,
+        "theme": "dark",
+        "dialogs": {
+          "emptyHistory": {
+            "x": 380,
+            "y": 279,
+            "width": 680,
+            "height": 466,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "riderContacts": {
+            "x": 380,
+            "y": 219,
+            "width": 680,
+            "height": 586,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "outcome": {
+            "x": 380,
+            "y": 243.5,
+            "width": 680,
+            "height": 537,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "populatedHistory": {
+            "x": 380,
+            "y": 279,
+            "width": 680,
+            "height": 466,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "driverContacts": {
+            "x": 380,
+            "y": 219,
+            "width": 680,
+            "height": 586,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "unverified": {
+            "x": 380,
+            "y": 219,
+            "width": 680,
+            "height": 586,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          }
+        },
+        "initialLoadingBackground": "rgb(45, 40, 57)",
+        "confirmedEmpty": 0,
+        "failedReadDistinguished": true,
+        "receiptRetryWithoutDuplicate": true,
+        "riderReportsAfterReload": 2,
+        "riderObservedDurations": [null, 0],
+        "reportedAccraTime": "2026-12-02T07:15:00Z",
+        "driverReports": 1,
+        "historyRows": {
+          "heights": [91, 91],
+          "fullyVisible": 2,
+          "viewportHeight": 274,
+          "scrollHeight": 274,
+          "lastActionAfterScroll": {
+            "scrollTop": 0,
+            "actionVisible": true
+          }
+        },
+        "confirmedRowsWhileRefreshing": 2,
+        "dialIcons": {
+          "rider": {
+            "width": 16,
+            "height": 16
+          },
+          "driver": {
+            "width": 16,
+            "height": 16
+          }
+        },
+        "networkWriteRequests": 0,
+        "blockedDialActions": 2,
+        "unlinkedLiaison": true,
+        "unverifiedRiderLinkCount": 0
+      },
+      {
+        "width": 834,
+        "height": 1194,
+        "theme": "light",
+        "dialogs": {
+          "emptyHistory": {
+            "x": 77,
+            "y": 364,
+            "width": 680,
+            "height": 466,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "riderContacts": {
+            "x": 77,
+            "y": 304,
+            "width": 680,
+            "height": 586,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "outcome": {
+            "x": 77,
+            "y": 328.5,
+            "width": 680,
+            "height": 537,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "populatedHistory": {
+            "x": 77,
+            "y": 364,
+            "width": 680,
+            "height": 466,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "driverContacts": {
+            "x": 77,
+            "y": 304,
+            "width": 680,
+            "height": 586,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "unverified": {
+            "x": 77,
+            "y": 304,
+            "width": 680,
+            "height": 586,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          }
+        },
+        "initialLoadingBackground": "rgb(244, 239, 227)",
+        "confirmedEmpty": 0,
+        "failedReadDistinguished": true,
+        "receiptRetryWithoutDuplicate": true,
+        "riderReportsAfterReload": 2,
+        "riderObservedDurations": [null, 0],
+        "reportedAccraTime": "2026-12-02T07:15:00Z",
+        "driverReports": 1,
+        "historyRows": {
+          "heights": [91, 91],
+          "fullyVisible": 2,
+          "viewportHeight": 272,
+          "scrollHeight": 272,
+          "lastActionAfterScroll": {
+            "scrollTop": 0,
+            "actionVisible": true
+          }
+        },
+        "confirmedRowsWhileRefreshing": 2,
+        "dialIcons": {
+          "rider": {
+            "width": 16,
+            "height": 16
+          },
+          "driver": {
+            "width": 16,
+            "height": 16
+          }
+        },
+        "networkWriteRequests": 0,
+        "blockedDialActions": 2,
+        "unlinkedLiaison": true,
+        "unverifiedRiderLinkCount": 0
+      },
+      {
+        "width": 834,
+        "height": 1194,
+        "theme": "dark",
+        "dialogs": {
+          "emptyHistory": {
+            "x": 77,
+            "y": 364,
+            "width": 680,
+            "height": 466,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "riderContacts": {
+            "x": 77,
+            "y": 304,
+            "width": 680,
+            "height": 586,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "outcome": {
+            "x": 77,
+            "y": 328.5,
+            "width": 680,
+            "height": 537,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "populatedHistory": {
+            "x": 77,
+            "y": 364,
+            "width": 680,
+            "height": 466,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "driverContacts": {
+            "x": 77,
+            "y": 304,
+            "width": 680,
+            "height": 586,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "unverified": {
+            "x": 77,
+            "y": 304,
+            "width": 680,
+            "height": 586,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          }
+        },
+        "initialLoadingBackground": "rgb(45, 40, 57)",
+        "confirmedEmpty": 0,
+        "failedReadDistinguished": true,
+        "receiptRetryWithoutDuplicate": true,
+        "riderReportsAfterReload": 2,
+        "riderObservedDurations": [null, 0],
+        "reportedAccraTime": "2026-12-02T07:15:00Z",
+        "driverReports": 1,
+        "historyRows": {
+          "heights": [91, 91],
+          "fullyVisible": 2,
+          "viewportHeight": 272,
+          "scrollHeight": 272,
+          "lastActionAfterScroll": {
+            "scrollTop": 0,
+            "actionVisible": true
+          }
+        },
+        "confirmedRowsWhileRefreshing": 2,
+        "dialIcons": {
+          "rider": {
+            "width": 16,
+            "height": 16
+          },
+          "driver": {
+            "width": 16,
+            "height": 16
+          }
+        },
+        "networkWriteRequests": 0,
+        "blockedDialActions": 2,
+        "unlinkedLiaison": true,
+        "unverifiedRiderLinkCount": 0
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "theme": "light",
+        "dialogs": {
+          "emptyHistory": {
+            "x": 16,
+            "y": 189,
+            "width": 358,
+            "height": 466,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "riderContacts": {
+            "x": 16,
+            "y": 129,
+            "width": 358,
+            "height": 586,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "outcome": {
+            "x": 16,
+            "y": 153.5,
+            "width": 358,
+            "height": 537,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "populatedHistory": {
+            "x": 16,
+            "y": 189,
+            "width": 358,
+            "height": 466,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "driverContacts": {
+            "x": 16,
+            "y": 129,
+            "width": 358,
+            "height": 586,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "unverified": {
+            "x": 16,
+            "y": 129,
+            "width": 358,
+            "height": 586,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          }
+        },
+        "initialLoadingBackground": "rgb(244, 239, 227)",
+        "confirmedEmpty": 0,
+        "failedReadDistinguished": true,
+        "receiptRetryWithoutDuplicate": true,
+        "riderReportsAfterReload": 2,
+        "riderObservedDurations": [null, 0],
+        "reportedAccraTime": "2026-12-02T07:15:00Z",
+        "driverReports": 1,
+        "historyRows": {
+          "heights": [192, 172],
+          "fullyVisible": 1,
+          "viewportHeight": 301,
+          "scrollHeight": 410,
+          "lastActionAfterScroll": {
+            "scrollTop": 109,
+            "actionVisible": true
+          }
+        },
+        "confirmedRowsWhileRefreshing": 2,
+        "dialIcons": {
+          "rider": {
+            "width": 16,
+            "height": 16
+          },
+          "driver": {
+            "width": 16,
+            "height": 16
+          }
+        },
+        "networkWriteRequests": 0,
+        "blockedDialActions": 2,
+        "unlinkedLiaison": true,
+        "unverifiedRiderLinkCount": 0
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "theme": "dark",
+        "dialogs": {
+          "emptyHistory": {
+            "x": 16,
+            "y": 189,
+            "width": 358,
+            "height": 466,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "riderContacts": {
+            "x": 16,
+            "y": 129,
+            "width": 358,
+            "height": 586,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "outcome": {
+            "x": 16,
+            "y": 153.5,
+            "width": 358,
+            "height": 537,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "populatedHistory": {
+            "x": 16,
+            "y": 189,
+            "width": 358,
+            "height": 466,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "driverContacts": {
+            "x": 16,
+            "y": 129,
+            "width": 358,
+            "height": 586,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          },
+          "unverified": {
+            "x": 16,
+            "y": 129,
+            "width": 358,
+            "height": 586,
+            "horizontalOverflow": 0,
+            "pageOverflow": 0
+          }
+        },
+        "initialLoadingBackground": "rgb(45, 40, 57)",
+        "confirmedEmpty": 0,
+        "failedReadDistinguished": true,
+        "receiptRetryWithoutDuplicate": true,
+        "riderReportsAfterReload": 2,
+        "riderObservedDurations": [null, 0],
+        "reportedAccraTime": "2026-12-02T07:15:00Z",
+        "driverReports": 1,
+        "historyRows": {
+          "heights": [192, 172],
+          "fullyVisible": 1,
+          "viewportHeight": 301,
+          "scrollHeight": 410,
+          "lastActionAfterScroll": {
+            "scrollTop": 109,
+            "actionVisible": true
+          }
+        },
+        "confirmedRowsWhileRefreshing": 2,
+        "dialIcons": {
+          "rider": {
+            "width": 16,
+            "height": 16
+          },
+          "driver": {
+            "width": 16,
+            "height": 16
+          }
+        },
+        "networkWriteRequests": 0,
+        "blockedDialActions": 2,
+        "unlinkedLiaison": true,
+        "unverifiedRiderLinkCount": 0
+      }
+    ],
+    "servedAssets": {
+      "/support-calls/assets/0-BbFR3hRY.js": "5fee630bee2f9feb80203938813b37adbc7e464c9c604326aeb1ed877b1e2790",
+      "/support-calls/assets/0-BrU2qit2.js": "c1529fb5e88d03f77f0b3ef19d0767172dacc9595cf05a672acc86a63b756c6c",
+      "/support-calls/assets/0-Com9IGr_.js": "3710a30afa72ca14536c199649c853a30f1bfff077b6070d49369bdda55d660b",
+      "/support-calls/assets/0-DoHe-KjK.js": "a8ec0178402550ef58b04be71ad1f44a84cf69a4b006d2257140bd332c5d124e",
+      "/support-calls/assets/0-dOLakPfD.js": "81d81b0a36ba99e0f5a39e35a00ae39c01dad5a8c6f4d7c61ad5933423d14c81",
+      "/support-calls/assets/1-Ccb9kGfh.js": "3fb9c8218186c85ace9ad1eb646e38ae8986ffce0e53f74a096e1af13dbaf2f7",
+      "/support-calls/assets/1-bMkVZFZp.js": "413bd6261ba4822b016b8c9e1cd6cc36454534b5a481b294497421d5afc0651b",
+      "/support-calls/assets/123-CAlPnj2b.js": "45bb45ae36a1574d41982a271fe898a21c708c212b1e571065bb8d9d3def5fd1",
+      "/support-calls/assets/123-DU5F0mLV.js": "1a6c90a91cff4fc3530cb8c9fa403fc5ca715cd561d7fcfc6d5c2fe70d3b3a09",
+      "/support-calls/assets/124-65ITNb1v.js": "8359fd0363d03e3dec92ac4ffea1b0eee4318c8308df5abe17d3ad371d59a8b9",
+      "/support-calls/assets/124-CwXZzBUi.js": "a64b336b034c66205cff186e1a618d33a5169c5f0ee4939eed59e46d71c5e37a",
+      "/support-calls/assets/15-BstQMpmu.js": "83cf0f5e602ea4408f88b964939683dd62d1308f09302a7afbcd396d6dbdfe92",
+      "/support-calls/assets/15-DGmoY6Ev.js": "88d6ec7396d9f350dffe9d9046c99f6c39edbdf9ea46b3605ddef1e7a28784ee",
+      "/support-calls/assets/247-CIGvC2Fu.js": "4485e547bfaddc1da2720e8cb5ce7d7ff22e412ef9493f7ef42b4492788d4bac",
+      "/support-calls/assets/247-U_FzhA-e.js": "68340dfe87219d090a155759e1ae08ab9ac6541378074ddadbf6e4adbc8a8115",
+      "/support-calls/assets/248-2DSSYgN9.js": "74963896fced0893c5e3515ce46bb3946c0adc01de6e17860bf1c94d14601636",
+      "/support-calls/assets/248-B15RaMJf.js": "62cfb4db03624938d75ebacf776e1b28de93d3ad6fa5e5520ffd093af2e59025",
+      "/support-calls/assets/3-CsWV_nT1.js": "b67b7f619c9968d47c02ac68e3ef598dd80b0ce283c8a0d9069b955d088b8e0b",
+      "/support-calls/assets/3-DmznPu6J.js": "a947427e76784cba6b9c5425f96f306efa201ea8a2af3230cb8f2665e3df67da",
+      "/support-calls/assets/30-OKi-3nU0.js": "792238772e832551f81d4e9962ba3ab323e161f07f1dff0ddcf202a645f8ca15",
+      "/support-calls/assets/30-tQyXab4F.js": "188526ce81e6ae9b686849fd55b58a3b3bce1d0c2724d03e931a136e589d1596",
+      "/support-calls/assets/31-CHJWUYCY.js": "ecd39b47a33ce151730827d5d8ffe610a05f8d8e1951df1a2eaad5c81ad83890",
+      "/support-calls/assets/31-heIqoiy6.js": "bcaa2d8cb5786c782f6ae83d181f3c0073acd701941511cf0834afffbede322d",
+      "/support-calls/assets/494-B5TXiRm1.js": "7ac8102c8a73cdabed8a12d1788c4aee45023d26ff4ff2dffb5f37a6e80ce4d7",
+      "/support-calls/assets/494-DyfdkZcS.js": "10c1f2af56fec41b2183d6b42eb8a754689685aa184c0b3c419b31c7472fda0d",
+      "/support-calls/assets/494-pHtV_z3B.js": "03acb5e0d4c1da63652eba3ebf91bd1ade007d6f4e2f3f66610e563bc8eb264a",
+      "/support-calls/assets/495-ChMuk3ac.js": "b4870c5ec55168ee659a4a0758ea43c6c4e22921f1007702084887fe2b54b4ee",
+      "/support-calls/assets/495-Dz8INWig.js": "a1556ff8bd7208a8e90df0c946186bf46b82c823af3b24cb0e576a8fb286097a",
+      "/support-calls/assets/495-cef46UMn.js": "88ec74d912550b6a946e907afad0fff0da5c3ceb184bfa2b69ce8fcd54f88664",
+      "/support-calls/assets/496-8j7Yd4DK.js": "03db9e21dbb2e769adcc8ef56f0bdff5f23c5898a42ab718840254bba2455803",
+      "/support-calls/assets/496-BDnpBSVA.js": "83d32f9079f243b636bb55c738cc57d6210b915cf227c013714f41711310775f",
+      "/support-calls/assets/496-CsQhwJLv.js": "d6ae75a873f6ac030e7c48f7dac1cfed815855a5f9cc0c9850461890ef123eaf",
+      "/support-calls/assets/61-HGhbJ2mf.js": "a35b2bcb468988cc21ce2162da47321c6bbab5df99cffcf6aeaea702e46a8e22",
+      "/support-calls/assets/61-baCJ0Zfg.js": "fc6050298b4efec6822daee40cabde2e7045737f8b38f52afd8ed8b71863de92",
+      "/support-calls/assets/62-C0iaMLvP.js": "b9ea532843ddebc7809ba7728c32d700403dc886630662e05f074d6900efc5ee",
+      "/support-calls/assets/62-xbEQEz8F.js": "72de7c883243b1006533185ca8c1d4f0815c0358471d554c0227f1ea1b37d9f6",
+      "/support-calls/assets/7-CaEk6Z1h.js": "47a7f34d8e9015296df594a67048aad646a3eea8712974fe3d47cf562bdf4350",
+      "/support-calls/assets/7-DlfbXCWL.js": "1b1b4ed26a2303a02b558b71099a56f7627d91a3b0cd41f356790062590673ac",
+      "/support-calls/assets/LiveMap-DCRVlusW.js": "e1c5099226dda1bb538bea719cbe768eabba2ffd74e5d12e2840abaf02d9693c",
+      "/support-calls/assets/Poppins-Bold-CdT-0Mts.ttf": "983676516167748b74de6f4771fb384c664fd913acb8b471122ecacf5da5ea6c",
+      "/support-calls/assets/Poppins-Medium-1iPSBYoM.ttf": "90373e7d838d32468438fc3e152dca0bdb12edcab99ea639f158790b1ba1fd05",
+      "/support-calls/assets/Poppins-Regular-B2YTLo9r.ttf": "7e65201e9b79159e2300267cc885e16c8dcef2424cdfa09a29bfb0980a94a7ba",
+      "/support-calls/assets/Poppins-SemiBold-DVCj-rhG.ttf": "d3bf1bdaf0550e83da9ac0b1d1d9fe6db086835a83aa28578e609a394b9a0286",
+      "/support-calls/assets/_virtual_accra-reference-DvjuyHWp.js": "ca01b99e2fd72d80176b700d57358d99d91e12f15c788b6fa16967ab4af84cc4",
+      "/support-calls/assets/glyphs-Dpq9API8.js": "01a3c7635ee3df64049010fc2b98a8fe0c254da7a8ba8d106ab545c7ede8170d",
+      "/support-calls/assets/index-DFImg5Pb.js": "00e7785f5e0e4fabac688fe907815fc0f866e460a665707f50b813791bc6ffd2",
+      "/support-calls/assets/maplibre-gl-worker-DddZ4Wha.js": "d18b45e7e28611c15c639e9fbcab7d53663dd1966cd3ff65f474a3fd1e96f1ad",
+      "/support-calls/assets/style-D7_wkBvb.css": "1eac86b1ddaa6f75cd06198de2c27dd14c3f534663f779f82f1201ee11348737",
+      "/support-calls/figma/home/dark/active-van.svg": "a8c9ad0df4889c43c379229f5d4ebeeeeb08b287c029554ea153941ffa27a846",
+      "/support-calls/figma/home/dark/attention.svg": "479a6f1be640fdf108c111a8c285beb31a8df5e76fa482421da7878ffeb52066",
+      "/support-calls/figma/home/dark/comms-driver.svg": "49d5185014e7e03cda20f529db57b5f3c3f16a9b76a9383040fd1b716b2911ba",
+      "/support-calls/figma/home/dark/home-canvas.svg": "4ae0529813d3d617d7961fe5fd633a094437f6ff38deae58dd5b34fdd40d2487",
+      "/support-calls/figma/home/dark/map-layers.svg": "4a5e1f2595a58cb7931af557fad97b0f8e6fa704d5d3ffeed4733662d248ecef",
+      "/support-calls/figma/home/dark/nav-home.svg": "df336f69f54ae56664cab8f32bd8eb980764e6caeeb99e2062fb05ecaa4e724c",
+      "/support-calls/figma/home/dark/nav-settings.svg": "1c85b02cb3e3a3d592969f554da4b337feb23eecc18b8b9ddfc698a0de8ebe80",
+      "/support-calls/figma/home/dark/on-time.svg": "01601d16e69820574f88224ea93955aab040d873868aa11a39ec27c673405eda",
+      "/support-calls/figma/home/dark/rider-status.svg": "06ddae541088e9a77bbba6fb5dd25576c11792cba95d87fcddb8f27b003e2cb8",
+      "/support-calls/figma/home/dark/roster-search.svg": "9f8d2b7cb5252ee5532ef0fe18185cb9869ff31e80e2a756a4b7ed25f3253441",
+      "/support-calls/figma/home/dark/seat-unit.svg": "2956e721e6556ee00e3e6530513d4097d03333c79e5bc8eaf51d04e10e67b596",
+      "/support-calls/figma/home/dark/timeline-done.svg": "4b7018ba0ee6c21f07b758e20ca199045348079079341615da551124b684e77e",
+      "/support-calls/figma/home/dark/timeline-future.svg": "280eeb8ab401370715c9e8aa53249f2175d14682089a597a4b0b9a2d4d7858ca",
+      "/support-calls/figma/home/dark/vehicle-illustration.webp": "93ce4012b40a44cfc9269b4aeb636109e648cadbec47dfdb1b3f8725a1ebb88f",
+      "/support-calls/figma/home/light/active-van.svg": "ff68caa059b537ad7429b7d1465ef839d2202d48253699e767c7a96bcc5baa06",
+      "/support-calls/figma/home/light/attention.svg": "479a6f1be640fdf108c111a8c285beb31a8df5e76fa482421da7878ffeb52066",
+      "/support-calls/figma/home/light/comms-driver.svg": "7c69df5440f61ab5c0ffeb9995723193d623bf693e4ac45fd6872daae881a0c5",
+      "/support-calls/figma/home/light/home-canvas.svg": "1bb14e9a79b8a398da09496b9d95743ea02244020730c70386413791c7216d3b",
+      "/support-calls/figma/home/light/map-layers.svg": "b8cdd34035aa4c35bc55f6a3079814bbc3b39c968a84690bd57de6738155e5ea",
+      "/support-calls/figma/home/light/nav-home.svg": "3d55187461dbe418ad47a43c181a20ded6920a82d43ac2542aab57c75afca2ec",
+      "/support-calls/figma/home/light/nav-settings.svg": "b1d3dad351b319c33603910487e0a90ed2f4acabac574593c44c0b69fd8f1f7c",
+      "/support-calls/figma/home/light/on-time.svg": "ad3aae185f7d3fca5c000955ddcfdc94bf9bae5535d9c10b2dd2387eed658473",
+      "/support-calls/figma/home/light/rider-status.svg": "5f06f1f060a8e21e16ea37fc1dad6683ac7d2395568d8894bdfc562d44ff703b",
+      "/support-calls/figma/home/light/roster-search.svg": "e95e3660fefbad7f187717a3ba76a0d42019e9453493ff1df754f7fd4caefc61",
+      "/support-calls/figma/home/light/seat-unit.svg": "88812949ada734c58cc7eeef8bea1adb4dd8c9e33f50385ba752fd69d4e30e30",
+      "/support-calls/figma/home/light/timeline-done.svg": "2447d81475c71e82badeb553c795af47449927fc4b67adfa745ebf288e65d2d4",
+      "/support-calls/figma/home/light/timeline-future.svg": "fff91105db53b4250654d4aefed931a190ede04cfc3f49750818681ea9da456a",
+      "/support-calls/figma/home/light/vehicle-illustration.webp": "99eb0ae3098ac115b276ae768e58402405156094d12c07a29bc58b7fa06f5b0d",
+      "/support-calls/figma/support/dark/awaiting-reply.png": "2ac34d911ba744b56ddc33a3b2701a3df0fe509fd1203a5d2498174cfb88ea49",
+      "/support-calls/figma/support/dark/escalated.png": "274f53301f13a00fe8ee0f161a17216cbacccb64924f2c9b5908364e5ffb4771",
+      "/support-calls/figma/support/dark/open-cases.png": "3ed1a992d20fe8778b277ae2e9ecb99fd1a02cf095b86ace654a7b94dccc487b",
+      "/support-calls/figma/support/dark/sla-met.png": "07dc30af5ab02d23c8f5f4a85e4b961db6cb9a11faa4d38f50b2c90a27ee88f2",
+      "/support-calls/figma/support/dark/support-canvas.svg": "cda44d8f9529e24de6b64216ce4f4ff638076d4c8ebf082fbba0177298ca510a",
+      "/support-calls/figma/support/dark/support-selected.svg": "2ad64d461e17ad6a49db3633ea8fec14e7acef852a067140c8d9a239f9ef7348",
+      "/support-calls/figma/support/light/awaiting-reply.png": "7346176d928da7028e50e3afe55f86b71645d2a32fdd912c44367942b0adf76a",
+      "/support-calls/figma/support/light/escalated.png": "4edf23bed62c1a0377d3a137bceb41945c3181b8338e50f35ea13e69c9aa598e",
+      "/support-calls/figma/support/light/open-cases.png": "bb5a70b738343fe881bea67fd18a2d6cbd796cfe02d54684da3bc6c0c4c8c96f",
+      "/support-calls/figma/support/light/sla-met.png": "df97f90e1cb9baa43b6d93340ff92386e958e02cd4cd3ff005ff7e0eb7028273",
+      "/support-calls/figma/support/light/support-canvas.svg": "aaaec88bd6cabf4396a38f713e1f3b93682729b8c621cbf960dfa0554727fe79",
+      "/support-calls/figma/support/light/support-selected.svg": "609d4acc8c50d3bf6868c272cbec34ed1d961f80a3c8b4aca1e347251f96d5ad",
+      "/support-calls/index.html": "3c81239d16aa0a1430ed03b30c14378621fb97ea9df35d3a7b51df4540675363"
+    }
+  },
+  "retainedEntrypoints": [
+    {
+      "path": "/",
+      "http": 200,
+      "entry": "ops-package-edbef37618a222d0.json",
+      "sha256": "edbef37618a222d015fe8c729532288ac026bbb03070a909a22f621599f94f3d"
+    },
+    {
+      "path": "fleet",
+      "http": 200,
+      "entry": "fleet/assets/index-UsZ0UmEs.js",
+      "sha256": "37a9868f009844fb5f043cd5cdffcc2f26cc591b7a0be2f4450f28a4417bac46"
+    },
+    {
+      "path": "rider-offer",
+      "http": 200,
+      "entry": "rider-offer/assets/index-C84RkN_W.js",
+      "sha256": "a3ca02c95d2bbc3ca2d4f1fa10a2205e30c1d0ffdadcbc69fd36faa8ab30d374"
+    },
+    {
+      "path": "support",
+      "http": 200,
+      "entry": "support/assets/index-20VJXWfR.js",
+      "sha256": "406d6f25049e2a66de8640cbbd32b09d6c0187d73cb17aa3cac26c7917b256a6"
+    },
+    {
+      "path": "dispatch-relief",
+      "http": 200,
+      "entry": "dispatch-relief/assets/index-uSJPLJ2T.js",
+      "sha256": "8a65468fc9c582e63710688d2bc92a186ba95dc82260fcbe873ab183427354ac"
+    },
+    {
+      "path": "finance",
+      "http": 200,
+      "entry": "finance/assets/index-lDwGkWMG.js",
+      "sha256": "49984ca61b5c543576f189ba576a92b8f85ba83dcb5e07637ca95078e489cb25"
+    },
+    {
+      "path": "dispatch-conflicts",
+      "http": 200,
+      "entry": "dispatch-conflicts/assets/index-2z6pmfLl.js",
+      "sha256": "891adb19b1e8945a7dc7a3da472e2114b44587db2137762202b6a2de4bce2eb8"
+    },
+    {
+      "path": "support-queue",
+      "http": 200,
+      "entry": "support-queue/assets/index-B51ztBuH.js",
+      "sha256": "5c299860c0c6ac344d8cb61f028d6c9e5a5628c2cf1d395695a5fc41ce46fc6e"
+    },
+    {
+      "path": "support-handoff",
+      "http": 200,
+      "entry": "support-handoff/assets/index-D2UuCzvQ.js",
+      "sha256": "c8aaebd6834b6dc2b6b6a8c46f6376b77dd3acfff13566feb8072dad2afc3d54"
+    },
+    {
+      "path": "support-calls",
+      "http": 200,
+      "entry": "support-calls/assets/index-DFImg5Pb.js",
+      "sha256": "00e7785f5e0e4fabac688fe907815fc0f866e460a665707f50b813791bc6ffd2"
+    }
+  ],
+  "priorSupportRegressionReceipts": {
+    "handoff-1440-light": {
+      "entry": "ee5173cc6bd0fd6981c16b09b7ec0f4621be492f6263c6237264428da9d85b88",
+      "source": "11a26aa277dae4dd5675ac21b668d19e2b0b3fc51a3244c589352d4178988c9e"
+    },
+    "handoff-1440-dark": {
+      "entry": "ee5173cc6bd0fd6981c16b09b7ec0f4621be492f6263c6237264428da9d85b88",
+      "source": "11a26aa277dae4dd5675ac21b668d19e2b0b3fc51a3244c589352d4178988c9e"
+    },
+    "handoff-834-light": {
+      "entry": "ee5173cc6bd0fd6981c16b09b7ec0f4621be492f6263c6237264428da9d85b88",
+      "source": "11a26aa277dae4dd5675ac21b668d19e2b0b3fc51a3244c589352d4178988c9e"
+    },
+    "handoff-834-dark": {
+      "entry": "ee5173cc6bd0fd6981c16b09b7ec0f4621be492f6263c6237264428da9d85b88",
+      "source": "11a26aa277dae4dd5675ac21b668d19e2b0b3fc51a3244c589352d4178988c9e"
+    },
+    "handoff-390-light": {
+      "entry": "ee5173cc6bd0fd6981c16b09b7ec0f4621be492f6263c6237264428da9d85b88",
+      "source": "11a26aa277dae4dd5675ac21b668d19e2b0b3fc51a3244c589352d4178988c9e"
+    },
+    "handoff-390-dark": {
+      "entry": "ee5173cc6bd0fd6981c16b09b7ec0f4621be492f6263c6237264428da9d85b88",
+      "source": "11a26aa277dae4dd5675ac21b668d19e2b0b3fc51a3244c589352d4178988c9e"
+    },
+    "queue-1440-light": {
+      "entry": "ee5173cc6bd0fd6981c16b09b7ec0f4621be492f6263c6237264428da9d85b88",
+      "source": "fd6d1f07b463941931ae325c7c1d39539c5c559acaf0b0d3f610e621cfd113ef"
+    },
+    "queue-1440-dark": {
+      "entry": "ee5173cc6bd0fd6981c16b09b7ec0f4621be492f6263c6237264428da9d85b88",
+      "source": "fd6d1f07b463941931ae325c7c1d39539c5c559acaf0b0d3f610e621cfd113ef"
+    }
+  }
+}

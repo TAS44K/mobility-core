@@ -34,6 +34,7 @@ export const maintenanceOperations: ReadonlySet<string> = new Set([
 export const financeOperations: ReadonlySet<string> = new Set([
   'initiateRefund',
   'resolvePaymentReview',
+  'recordPaymentComparison',
   'createFare',
   'updatePlanPricing',
 ]);

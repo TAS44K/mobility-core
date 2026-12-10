@@ -1,3 +1,4 @@
+import { MetricCaption } from '../components/MetricCaption';
 import { useRef, useState } from 'react';
 import {
   Button,
@@ -274,6 +275,7 @@ export function PlatformSettings({
                 type="button"
                 key={s.id}
                 className="ps-category"
+                aria-description={s.description}
                 aria-pressed={section.id === s.id}
                 onClick={() => openSection(s.id)}
               >
@@ -285,7 +287,9 @@ export function PlatformSettings({
                 </span>
                 <span className="ps-category-name">
                   <strong>{s.name}</strong>
-                  <small>{s.description}</small>
+                  <small title={s.description}>
+                    <MetricCaption text={s.description} />
+                  </small>
                 </span>
                 <span className="ps-category-state">
                   {s.id === section.id ? 'Selected' : s.group}
@@ -432,7 +436,9 @@ export function PlatformSettings({
                   }}
                 >
                   {s.name}
-                  <small>{s.description}</small>
+                  <small title={s.description}>
+                    <MetricCaption text={s.description} />
+                  </small>
                 </button>
               ))}
             </DialogContent>

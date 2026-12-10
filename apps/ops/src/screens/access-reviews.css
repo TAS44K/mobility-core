@@ -1,0 +1,267 @@
+.rk-access-reviews,
+.rk-access-queue,
+.rk-access-record,
+.rk-access-self {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 12px;
+}
+.rk-access-toolbar,
+.rk-access-actions,
+.rk-access-self {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.rk-access-toolbar .rk-roster-search {
+  flex: 1 1 210px;
+  min-width: 0;
+}
+.rk-access-columns {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.72fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+  min-width: 0;
+}
+.rk-access-queue {
+  max-height: 530px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.rk-access-record,
+.rk-access-self {
+  border: 1px solid var(--board-border);
+  border-radius: 16px;
+  background: var(--board-row);
+  padding: 14px;
+}
+.rk-access-reviews h3,
+.rk-access-reviews p,
+.rk-access-record .rk-directory-facts {
+  margin: 0;
+}
+.rk-access-reviews button:not(.rk-record) {
+  border: 1px solid var(--board-border);
+  color: var(--board-ink);
+  background: var(--board-control);
+  font: inherit;
+  min-height: 38px;
+  border-radius: 18px;
+  padding: 7px 12px;
+  cursor: pointer;
+}
+.rk-access-actions p,
+.rk-access-self h3,
+.rk-access-self p {
+  flex-basis: 100%;
+}
+.rk-access-reviews .rk-record,
+.rk-access-record {
+  overflow-wrap: anywhere;
+}
+.rk-access-self a {
+  color: var(--board-ink);
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+}
+.support-case-dialog:is(
+  [data-stage='access-form'],
+  [data-stage='access-decision'],
+  [data-stage='access-receipt']
+) {
+  width: min(600px, calc(100vw - 32px));
+}
+.support-case-dialog[data-stage='access-decision'],
+.support-case-dialog[data-stage='access-form'] {
+  --case-height: 624px;
+}
+.support-case-dialog[data-stage='access-receipt'] {
+  --case-height: 300px;
+}
+.rk-review-reasons {
+  min-width: 0;
+  border: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.rk-review-reasons legend {
+  margin-bottom: 7px;
+}
+.support-dialog-body .rk-review-reasons label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.support-dialog-body .rk-review-reasons input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin: 0;
+}
+@media (max-width: 1000px), (pointer: coarse) {
+  .rk-access-reviews button:not(.rk-record),
+  .rk-access-self a {
+    min-height: 44px;
+  }
+}
+@media (max-width: 630px) {
+  .rk-access-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rk-access-queue {
+    max-height: 300px;
+  }
+  .rk-access-toolbar .rk-roster-search {
+    flex-basis: 100%;
+  }
+}
+.rk-manage-access {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0 16px;
+  border: 1px solid var(--board-border);
+  border-radius: 18px;
+  background: var(--board-control);
+  color: var(--board-ink);
+  text-decoration: none;
+}
+.rk-access-record .rk-directory-facts div {
+  padding: 4px 0;
+  background: transparent;
+}
+.rk-access-record .rk-directory-facts {
+  gap: 6px 12px;
+}
+.rk-access-actions {
+  border-top: 1px solid var(--board-border);
+  padding-top: 10px;
+}
+.rk-access-reviews .rk-access-actions button:last-child {
+  background: var(--board-action);
+}
+.support-case-dialog:is(
+  [data-stage='access-form'],
+  [data-stage='access-decision'],
+  [data-stage='access-receipt']
+) {
+  --case-bg: #fcf9f2;
+  --case-line: #cbc0d0;
+  --case-field: white;
+  --case-card: white;
+  --case-ink: #29242b;
+  --case-muted: #625967;
+  --case-second: white;
+  --case-action: #6b636e;
+  border-color: var(--case-line);
+  border-radius: 22px;
+}
+.support-case-dialog[data-appearance='dark']:is(
+    [data-stage='access-form'],
+    [data-stage='access-decision'],
+    [data-stage='access-receipt']
+  ) {
+  --case-bg: #19171c;
+  --case-line: #48414f;
+  --case-field: #211e25;
+  --case-card: #211e25;
+  --case-ink: #f3ebdd;
+  --case-muted: #bcb2c0;
+  --case-second: #211e25;
+  --case-action: #8d5ab8;
+}
+.support-case-dialog:is([data-stage='access-decision'], [data-stage='access-receipt'])
+  .support-dialog-layout {
+  grid-template-rows: 68px minmax(0, 1fr) 38px;
+  gap: 16px;
+  padding: 24px 27px 31px;
+}
+.support-case-dialog[data-stage='access-decision'] .support-dialog-body {
+  padding-right: 0;
+  gap: 10px;
+}
+.support-case-dialog[data-stage='access-decision'] .rk-decision-person {
+  min-height: 136px;
+  align-content: start;
+  gap: 7px;
+}
+.support-case-dialog .rk-review-reasons {
+  gap: 9px;
+}
+.support-case-dialog .rk-review-reasons label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  min-height: 38px;
+  padding: 6px 10px;
+  border-radius: 22px;
+  color: var(--case-ink);
+}
+.support-case-dialog .rk-review-reasons input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.support-case-dialog .rk-review-reasons label:has(input:checked) {
+  color: white;
+  border-color: var(--case-action);
+  background: var(--case-action);
+  font-weight: 600;
+}
+.support-case-dialog .rk-review-reasons label:has(input:focus-visible) {
+  outline: 2px solid var(--case-ink);
+  outline-offset: 1px;
+}
+.support-case-dialog .rk-decision-note {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  min-height: 40px;
+  padding: 5px 10px;
+  gap: 10px;
+}
+.support-case-dialog .rk-decision-note input {
+  border-left: 1px solid var(--case-line);
+  padding-inline: 8px;
+}
+.support-case-dialog[data-stage='access-decision'] footer {
+  grid-template-columns: minmax(0, 180fr) minmax(0, 352fr);
+}
+@media (min-width: 1001px) and (pointer: fine) {
+  .support-case-dialog[data-stage='access-receipt'] .support-dialog-layout {
+    padding-bottom: 27px;
+  }
+}
+.support-case-dialog[data-stage='access-receipt'] footer {
+  justify-content: end;
+  grid-template-columns: min(180px, 100%);
+}
+@media (max-width: 1000px), (pointer: coarse) {
+  .rk-manage-access,
+  .support-case-dialog .rk-review-reasons label {
+    min-height: 44px;
+  }
+  .support-case-dialog:is([data-stage='access-decision'], [data-stage='access-receipt'])
+    .support-dialog-layout {
+    grid-template-rows: auto minmax(0, 1fr) 44px;
+    padding: 18px;
+    gap: 12px;
+  }
+  .support-case-dialog[data-stage='access-decision'] .rk-decision-person {
+    min-height: 103px;
+  }
+}

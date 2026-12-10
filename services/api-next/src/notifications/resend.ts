@@ -4,6 +4,8 @@ export interface EmailMessage {
   subject: string;
   text: string;
   html?: string;
+  tags?: Array<{ name: string; value: string }>;
+  attachments?: Array<{ filename: string; content: string }>;
 }
 export interface EmailSender {
   send(message: EmailMessage, key: string): Promise<string>;
@@ -37,7 +39,11 @@ export class ResendSender implements EmailSender {
       if (!response.ok) {
         await response.body?.cancel();
         throw new EmailSendError(
-          response.status === 429 || response.status === 409 || response.status >= 500,
+          response.status === 408 ||
+            response.status === 409 ||
+            response.status === 425 ||
+            response.status === 429 ||
+            response.status >= 500,
         );
       }
       const body = (await response.json()) as { id?: unknown };

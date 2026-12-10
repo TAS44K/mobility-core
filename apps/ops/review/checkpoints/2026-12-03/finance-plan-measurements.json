@@ -1,0 +1,289 @@
+{
+  "scenarios": ["OPS-FIN-PLAN-01", "OPS-FIN-PLAN-02", "OPS-FIN-PLAN-03"],
+  "regularApp": [
+    {
+      "width": 1440,
+      "height": 1024,
+      "theme": "light",
+      "dialog": {
+        "x": 380,
+        "y": 264.5,
+        "width": 680,
+        "height": 495
+      },
+      "documentOverflow": 0,
+      "activePlans": 1,
+      "unclassifiedEnds": 1,
+      "cancelledPlans": null,
+      "ownedPayment": true,
+      "retainedOnReload": true,
+      "missingLink": true,
+      "noMembership": true,
+      "unavailableAndRetry": true,
+      "recordedEndingsBefore": 0,
+      "recordedEndingsAfter": 1,
+      "unmatchedSearch": true,
+      "missingSourceIdentified": true,
+      "blockedWrongRider": true,
+      "blockedWrongPeriod": true,
+      "endedPlanPaymentWithheldOnReload": true
+    },
+    {
+      "width": 1440,
+      "height": 1024,
+      "theme": "dark",
+      "dialog": {
+        "x": 380,
+        "y": 264.5,
+        "width": 680,
+        "height": 495
+      },
+      "documentOverflow": 0,
+      "activePlans": 1,
+      "unclassifiedEnds": 1,
+      "cancelledPlans": null,
+      "ownedPayment": true,
+      "retainedOnReload": true,
+      "missingLink": true,
+      "noMembership": true,
+      "unavailableAndRetry": true,
+      "recordedEndingsBefore": 0,
+      "recordedEndingsAfter": 1,
+      "unmatchedSearch": true,
+      "missingSourceIdentified": true,
+      "blockedWrongRider": true,
+      "blockedWrongPeriod": true,
+      "endedPlanPaymentWithheldOnReload": true
+    },
+    {
+      "width": 834,
+      "height": 1194,
+      "theme": "light",
+      "dialog": {
+        "x": 77,
+        "y": 349.5,
+        "width": 680,
+        "height": 495
+      },
+      "documentOverflow": 0,
+      "activePlans": 1,
+      "unclassifiedEnds": 1,
+      "cancelledPlans": null,
+      "ownedPayment": true,
+      "retainedOnReload": true,
+      "missingLink": true,
+      "noMembership": true,
+      "unavailableAndRetry": true,
+      "recordedEndingsBefore": 0,
+      "recordedEndingsAfter": 1,
+      "unmatchedSearch": true,
+      "missingSourceIdentified": true,
+      "blockedWrongRider": true,
+      "blockedWrongPeriod": true,
+      "endedPlanPaymentWithheldOnReload": true
+    },
+    {
+      "width": 834,
+      "height": 1194,
+      "theme": "dark",
+      "dialog": {
+        "x": 77,
+        "y": 349.5,
+        "width": 680,
+        "height": 495
+      },
+      "documentOverflow": 0,
+      "activePlans": 1,
+      "unclassifiedEnds": 1,
+      "cancelledPlans": null,
+      "ownedPayment": true,
+      "retainedOnReload": true,
+      "missingLink": true,
+      "noMembership": true,
+      "unavailableAndRetry": true,
+      "recordedEndingsBefore": 0,
+      "recordedEndingsAfter": 1,
+      "unmatchedSearch": true,
+      "missingSourceIdentified": true,
+      "blockedWrongRider": true,
+      "blockedWrongPeriod": true,
+      "endedPlanPaymentWithheldOnReload": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "dialog": {
+        "x": 16,
+        "y": 174.5,
+        "width": 358,
+        "height": 495
+      },
+      "documentOverflow": 0,
+      "activePlans": 1,
+      "unclassifiedEnds": 1,
+      "cancelledPlans": null,
+      "ownedPayment": true,
+      "retainedOnReload": true,
+      "missingLink": true,
+      "noMembership": true,
+      "unavailableAndRetry": true,
+      "recordedEndingsBefore": 0,
+      "recordedEndingsAfter": 1,
+      "unmatchedSearch": true,
+      "missingSourceIdentified": true,
+      "blockedWrongRider": true,
+      "blockedWrongPeriod": true,
+      "endedPlanPaymentWithheldOnReload": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "dialog": {
+        "x": 16,
+        "y": 174.5,
+        "width": 358,
+        "height": 495
+      },
+      "documentOverflow": 0,
+      "activePlans": 1,
+      "unclassifiedEnds": 1,
+      "cancelledPlans": null,
+      "ownedPayment": true,
+      "retainedOnReload": true,
+      "missingLink": true,
+      "noMembership": true,
+      "unavailableAndRetry": true,
+      "recordedEndingsBefore": 0,
+      "recordedEndingsAfter": 1,
+      "unmatchedSearch": true,
+      "missingSourceIdentified": true,
+      "blockedWrongRider": true,
+      "blockedWrongPeriod": true,
+      "endedPlanPaymentWithheldOnReload": true
+    }
+  ],
+  "published": {
+    "mode": "hosted",
+    "assets": {
+      "assets/index-BqETx9OL.js": "28ef2c1806e97ebb81fba006d3da4edc12fd49b6032c93e1a72446fd85a531a6",
+      "assets/style-CXhzbgot.css": "41faabcafccddcdd76c310ab67bdfc513609d08c170e9e06d1e5a7aca3684dcd"
+    },
+    "checks": [
+      {
+        "width": 1440,
+        "height": 1024,
+        "theme": "light",
+        "activePlans": 1,
+        "recordedEndings": [0, 1],
+        "cancelledPlans": null,
+        "unmatched": true,
+        "unavailable": true,
+        "missingPayment": true,
+        "linkedPaymentReload": true,
+        "dialog": {
+          "x": 380,
+          "y": 264.5,
+          "width": 680,
+          "height": 495
+        }
+      },
+      {
+        "width": 1440,
+        "height": 1024,
+        "theme": "dark",
+        "activePlans": 1,
+        "recordedEndings": [0, 1],
+        "cancelledPlans": null,
+        "unmatched": true,
+        "unavailable": true,
+        "missingPayment": true,
+        "linkedPaymentReload": true,
+        "dialog": {
+          "x": 380,
+          "y": 264.5,
+          "width": 680,
+          "height": 495
+        }
+      },
+      {
+        "width": 834,
+        "height": 1194,
+        "theme": "light",
+        "activePlans": 1,
+        "recordedEndings": [0, 1],
+        "cancelledPlans": null,
+        "unmatched": true,
+        "unavailable": true,
+        "missingPayment": true,
+        "linkedPaymentReload": true,
+        "dialog": {
+          "x": 77,
+          "y": 349.5,
+          "width": 680,
+          "height": 495
+        }
+      },
+      {
+        "width": 834,
+        "height": 1194,
+        "theme": "dark",
+        "activePlans": 1,
+        "recordedEndings": [0, 1],
+        "cancelledPlans": null,
+        "unmatched": true,
+        "unavailable": true,
+        "missingPayment": true,
+        "linkedPaymentReload": true,
+        "dialog": {
+          "x": 77,
+          "y": 349.5,
+          "width": 680,
+          "height": 495
+        }
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "theme": "light",
+        "activePlans": 1,
+        "recordedEndings": [0, 1],
+        "cancelledPlans": null,
+        "unmatched": true,
+        "unavailable": true,
+        "missingPayment": true,
+        "linkedPaymentReload": true,
+        "dialog": {
+          "x": 16,
+          "y": 174.5,
+          "width": 358,
+          "height": 495
+        }
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "theme": "dark",
+        "activePlans": 1,
+        "recordedEndings": [0, 1],
+        "cancelledPlans": null,
+        "unmatched": true,
+        "unavailable": true,
+        "missingPayment": true,
+        "linkedPaymentReload": true,
+        "dialog": {
+          "x": 16,
+          "y": 174.5,
+          "width": 358,
+          "height": 495
+        }
+      }
+    ]
+  },
+  "unverified": [
+    "Authoritative paid-plan cancellation events and causes",
+    "Confirmed zero and populated counts for classified cancellations",
+    "Exact full-frame parity"
+  ]
+}

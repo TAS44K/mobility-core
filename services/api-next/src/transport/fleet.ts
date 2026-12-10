@@ -3,7 +3,12 @@ import type { Actor, Body, Outcome } from './service.js';
 import { cursorCodec } from './cursor.js';
 import { fail, requireReason } from './errors.js';
 
+import { setFleetAccess } from './fleet-access.js';
+import { companyToken, normalizeCompanyEdit, updateFleetCompany } from './fleet-companies.js';
+
 export const fleetCommands = [
+  'setOpsFleetAccess',
+  'updateOpsFleetCompany',
   'createVehicle',
   'updateVehicle',
   'reportIncident',
@@ -94,7 +99,7 @@ export function incidentText(value: unknown, field: string): string | null {
     /\b(?:sk_(?:test|live)_|pk_(?:test|live)_|bearer\s+\S+|eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)/i.test(
       text,
     ) ||
-    /\b(?:otp|pin|password|passcode|cvv|cvc|api[ -]?key)\s*[:= -]\s*\S+/i.test(text) ||
+    /\b(?:otp|pin|password|passcode|cvv|cvc|api[ -]?key)(?:\s*[:=-]\s*|\s+)\S+/i.test(text) ||
     cardLike.some((candidate) => {
       const digits = candidate.replace(/\D/g, '');
       return digits.length >= 13 && digits.length <= 19 && luhn(digits);
@@ -120,6 +125,9 @@ export class Fleet {
    * mint a second bus.
    */
   normalize(operation: FleetCommand, input: Body): Body {
+    if (operation === 'setOpsFleetAccess')
+      return { accountId: fleetId(input.accountId), decision: input.decision! };
+    if (operation === 'updateOpsFleetCompany') return normalizeCompanyEdit(input);
     const body = structuredClone(input);
     if (operation === 'updateVehicle' && !Object.keys(body).length)
       fail(400, 'empty_edit', 'Supply at least one field to edit.');
@@ -145,6 +153,15 @@ export class Fleet {
     target: string,
     driverId: string | null,
   ): Promise<FleetLocked> {
+    if (operation === 'updateOpsFleetCompany' || operation === 'setOpsFleetAccess') {
+      const row = (
+        await client.query('SELECT id,version FROM app.fleet_operators WHERE id=$1 FOR UPDATE', [
+          fleetId(target),
+        ])
+      ).rows[0];
+      if (!row) return notFound();
+      return { row };
+    }
     if (['createVehicle', 'reportIncident', 'createDriverRequest'].includes(operation))
       return { row: null };
     const kind = kindOf(operation);
@@ -162,9 +179,22 @@ export class Fleet {
   }
 
   precondition(operation: FleetCommand, locked: FleetLocked, ifMatch?: string) {
-    if (!['updateVehicle', 'decideIncident', 'decideDriverRequest'].includes(operation)) return;
+    if (
+      ![
+        'updateVehicle',
+        'decideIncident',
+        'decideDriverRequest',
+        'updateOpsFleetCompany',
+        'setOpsFleetAccess',
+      ].includes(operation)
+    )
+      return;
     if (!ifMatch) fail(428, 'precondition_required', 'Supply the resource edit token in If-Match.');
-    if (ifMatch !== editToken(kindOf(operation), locked.row!))
+    const token =
+      operation === 'updateOpsFleetCompany' || operation === 'setOpsFleetAccess'
+        ? companyToken(locked.row!.id, locked.row!.version)
+        : editToken(kindOf(operation), locked.row!);
+    if (ifMatch !== token)
       fail(412, 'precondition_failed', 'The resource changed. Refresh it and try again.');
   }
 
@@ -177,6 +207,10 @@ export class Fleet {
     commandId: string,
     driverId: string | null,
   ): Promise<Outcome> {
+    if (operation === 'setOpsFleetAccess')
+      return setFleetAccess(client, actor, target, body, commandId);
+    if (operation === 'updateOpsFleetCompany')
+      return updateFleetCompany(client, actor, target, body, commandId);
     const kind = kindOf(operation);
     let id: string;
     let before: Body = {};

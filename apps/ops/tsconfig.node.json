@@ -1,9 +1,10 @@
 {
   "compilerOptions": {
     "skipLibCheck": true,
+    "jsx": "react-jsx",
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "noEmit": true
   },
-  "include": ["vite.config.ts"]
+  "include": ["vite.config.ts", "review/vite.config.ts"]
 }

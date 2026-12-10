@@ -47,6 +47,7 @@ const RIDER_STATE = `
   base AS (
     SELECT u.id, u.display_name, u.phone, u.email, u.role, u.version, u.created_at,
       (m.id IS NOT NULL) AS has_membership,
+      m.id AS membership_id, m.ended_at AS membership_ended_at,
       op.purchase_id,
       COALESCE(op.paused, false) AS paused,
       CASE WHEN op.id IS NOT NULL AND (op.effective_ends_at > $1 OR op.paused)
@@ -58,13 +59,13 @@ const RIDER_STATE = `
         EXISTS (SELECT 1 FROM app.membership_pauses mp
                 WHERE mp.period_id = b.id AND mp.ended_at IS NULL) AS paused
       FROM app.billing_periods b
-      WHERE b.membership_id = m.id AND b.state = 'open' AND b.starts_at <= $1
+      WHERE m.lifecycle = 'open' AND b.membership_id = m.id AND b.state = 'open' AND b.starts_at <= $1
       ORDER BY b.starts_at DESC LIMIT 1
     ) op ON true
     WHERE u.role = 'commuter' AND u.deleted_at IS NULL
   ),
   rider_state AS (
-    SELECT b.id, b.display_name, b.phone, b.email, b.role, b.version, b.created_at,
+    SELECT b.id, b.display_name, b.phone, b.email, b.role, b.version, b.created_at, b.membership_id, b.membership_ended_at,
       CASE
         WHEN b.period_id IS NULL THEN CASE WHEN b.has_membership THEN 'lapsed' ELSE 'none' END
         WHEN b.paused THEN 'paused'
@@ -72,6 +73,7 @@ const RIDER_STATE = `
       END AS status,
       CASE WHEN b.period_id IS NOT NULL THEN p.plan END AS plan,
       CASE WHEN b.period_id IS NOT NULL THEN ro.name END AS route_name,
+      CASE WHEN b.period_id IS NOT NULL THEN ro.id END AS route_id,
       CASE WHEN b.period_id IS NOT NULL THEN COALESCE(r.remaining, 0) END AS rides_left,
       CASE WHEN b.period_id IS NOT NULL THEN COALESCE(r.used, 0) END AS rides_used,
       (COALESCE(c.total, 0) - COALESCE(h.total, 0))::bigint AS available_credit
@@ -83,18 +85,44 @@ const RIDER_STATE = `
     LEFT JOIN held h ON h.user_id = b.id
   )`;
 
-const LIST = `${RIDER_STATE}
-  SELECT id, display_name, phone, email, role, version, status, plan, route_name, rides_left,
-    available_credit, created_at,
-    to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS cursor_time
-  FROM rider_state
-  WHERE ($2::text IS NULL OR display_name ILIKE $2 OR phone ILIKE $2 OR email ILIKE $2)
-    AND ($3::timestamptz IS NULL OR (created_at, id) < ($3::timestamptz, $4::uuid))
-  ORDER BY created_at DESC, id DESC
-  LIMIT $5`;
+const sortColumns = {
+  newest: 'created_at DESC, id DESC',
+  oldest: 'created_at, id',
+  name: "lower(coalesce(nullif(display_name,''),'Rider')), id",
+  route: "route_name IS NULL, lower(coalesce(route_name,'')), id",
+} as const;
+
+function riderPage(order: keyof typeof sortColumns, endings: boolean) {
+  const sort = sortColumns[order];
+  const timestamp = endings ? 'membership_ended_at' : 'created_at';
+  const ordering =
+    endings && (order === 'newest' || order === 'oldest')
+      ? order === 'newest'
+        ? 'membership_ended_at DESC, id DESC'
+        : 'membership_ended_at, id'
+      : sort;
+  const compare = order === 'oldest' ? '>' : '<';
+  const seek =
+    order === 'newest' || order === 'oldest'
+      ? `(r.${timestamp},r.id) ${compare} ($3::timestamptz,$4::uuid)`
+      : order === 'name'
+        ? "(lower(coalesce(nullif(r.display_name,''),'Rider')),r.id) > (SELECT lower(coalesce(nullif(a.display_name,''),'Rider')),a.id FROM rider_state a WHERE a.id=$4)"
+        : "(r.route_name IS NULL,lower(coalesce(r.route_name,'')),r.id) > (SELECT a.route_name IS NULL,lower(coalesce(a.route_name,'')),a.id FROM rider_state a WHERE a.id=$4)";
+  return `${RIDER_STATE}
+    SELECT id, display_name,phone,email,role,version,status,plan,route_name,rides_left,available_credit,created_at,membership_id,membership_ended_at,
+      to_char(${timestamp} AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS cursor_time
+    FROM rider_state r
+    WHERE ($2::text IS NULL OR display_name ILIKE $2 OR phone ILIKE $2 OR email ILIKE $2 OR route_name ILIKE $2
+      ${endings ? 'OR membership_id::text ILIKE $2' : ''})
+      ${endings ? "AND membership_ended_at >= (date_trunc('month', $1::timestamptz AT TIME ZONE 'Africa/Accra') AT TIME ZONE 'Africa/Accra') AND membership_ended_at <= $1" : ''}
+      AND ($6::text IS NULL OR status=$6) AND ($7::uuid IS NULL OR route_id=$7)
+      AND ($3::timestamptz IS NULL OR $4::uuid IS NULL OR ${seek}) ORDER BY ${ordering} LIMIT $5`;
+}
 
 const SUMMARY = `${RIDER_STATE}
   SELECT
+    count(*) FILTER (WHERE NOT EXISTS (SELECT 1 FROM app.account_restrictions ar WHERE ar.user_id=rider_state.id AND ar.released_at IS NULL))::int AS enabled_accounts,
+    (SELECT count(*)::int FROM (SELECT sa.user_id FROM app.standby_applications sa JOIN app.users u ON u.id=sa.user_id WHERE sa.state='submitted' AND u.deleted_at IS NULL UNION SELECT cr.user_id FROM app.commute_requests cr JOIN app.users u ON u.id=cr.user_id WHERE cr.status='waitlisted' AND u.deleted_at IS NULL) waiting) AS waiting_riders,
     count(*) FILTER (WHERE status = 'active')::int AS active,
     count(*) FILTER (WHERE status = 'paused')::int AS paused,
     count(*) FILTER (WHERE status = 'lapsed')::int AS lapsed,
@@ -140,10 +168,10 @@ export async function readRiders(
     ).rows[0];
     if (!rider) fail(404, 'not_found', 'Rider not found.');
     const membership = await client.query(
-      `SELECT m.id,m.lifecycle,b.id AS period_id,b.starts_at,b.effective_ends_at
+      `SELECT m.id,m.lifecycle,m.ended_at,b.id AS period_id,b.purchase_id,b.starts_at,b.effective_ends_at
         FROM app.memberships m LEFT JOIN LATERAL (
           SELECT b.* FROM app.billing_periods b
-          WHERE b.membership_id=m.id AND b.state='open' AND b.starts_at<=$2
+          WHERE m.lifecycle='open' AND b.membership_id=m.id AND b.state='open' AND b.starts_at<=$2
           ORDER BY b.starts_at DESC LIMIT 1
         ) b ON true
         WHERE m.user_id=$1`,
@@ -191,7 +219,9 @@ export async function readRiders(
             ? {
                 id: membershipRow.id,
                 lifecycle: membershipRow.lifecycle,
+                endedAt: membershipRow.ended_at?.toISOString() ?? null,
                 periodId: membershipRow.period_id ?? null,
+                periodPurchaseId: membershipRow.purchase_id ?? null,
                 startsAt: membershipRow.starts_at?.toISOString() ?? null,
                 endsAt: membershipRow.effective_ends_at?.toISOString() ?? null,
               }
@@ -237,6 +267,8 @@ export async function readRiders(
       body: {
         data: {
           generatedAt: now.toISOString(),
+          enabledAccounts: row.enabled_accounts,
+          waitingRiders: row.waiting_riders,
           active: row.active,
           paused: row.paused,
           lapsed: row.lapsed,
@@ -258,10 +290,33 @@ export async function readRiders(
   const q = pattern(query.q);
   // Bound to the caller and the search, so a cursor from one search cannot be
   // replayed against another and silently skip the riders it would have shown.
-  const context = `riders:${operation}:${actor.userId}:${q ?? ''}`;
+  const order = query.order ?? 'newest';
+  if (!Object.hasOwn(sortColumns, order)) fail(400, 'invalid_query', 'Invalid rider order.');
+  if (query.status && !['active', 'paused', 'lapsed', 'none'].includes(query.status))
+    fail(400, 'invalid_query', 'Invalid membership status.');
+  if (query.routeId && !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(query.routeId))
+    fail(400, 'invalid_query', 'Invalid route.');
+  if (query.ending !== undefined && query.ending !== 'this_month')
+    fail(400, 'invalid_query', 'Unsupported membership end period.');
+  const endings = query.ending === 'this_month';
+  let baseContext = `riders:${operation}:${actor.userId}:${q ?? ''}`;
+  if (endings)
+    baseContext = JSON.stringify([baseContext, 'recorded-end', now.toISOString().slice(0, 7)]);
+  const context =
+    !query.order && !query.status && !query.routeId
+      ? baseContext
+      : baseContext + JSON.stringify([order, query.status, query.routeId]);
   const cursor = query.cursor ? cursors.decode(query.cursor, context, now) : null;
   const rows = (
-    await client.query(LIST, [now, q, cursor?.time ?? null, cursor?.id ?? null, limit + 1])
+    await client.query(riderPage(order as keyof typeof sortColumns, endings), [
+      now,
+      q,
+      cursor?.time ?? null,
+      cursor?.id ?? null,
+      limit + 1,
+      query.status ?? null,
+      query.routeId ?? null,
+    ])
   ).rows;
   const page = rows.slice(0, limit);
   const last = page[page.length - 1];
@@ -279,9 +334,16 @@ export async function readRiders(
         routeName: r.route_name ?? null,
         ridesLeft: r.rides_left === null ? null : Number(r.rides_left),
         availableCredit: money(Number(r.available_credit)),
+        ...(endings
+          ? {
+              membershipId: r.membership_id,
+              membershipEndedAt: r.membership_ended_at.toISOString(),
+            }
+          : {}),
         joinedAt: new Date(r.created_at).toISOString(),
         editToken: `"user:${r.id}:${r.version}"`,
       })),
+      ...(endings ? { membershipEndMonth: now.toISOString().slice(0, 7) } : {}),
       page: {
         nextCursor:
           rows.length > limit && last

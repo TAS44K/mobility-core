@@ -1,0 +1,161 @@
+.rider-withdraw-dialog {
+  --withdraw-bg: #f5ebdb;
+  --withdraw-card: #f6eee0;
+  --withdraw-ink: #2d2839;
+  --withdraw-muted: #6e6478;
+  --withdraw-line: #c7b8cb;
+  --withdraw-primary: #6b636e;
+  --withdraw-secondary: #eae5ea;
+  --withdraw-close: #d1c8b2;
+  color-scheme: light;
+  box-sizing: border-box;
+  background: var(--withdraw-bg);
+  color: var(--withdraw-ink);
+  border: 1px solid var(--withdraw-line);
+  border-radius: 28px;
+  padding: 0;
+  width: min(680px, calc(100vw - 32px));
+  height: min(472px, calc(100dvh - 32px));
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
+  font-family: inherit;
+}
+.rider-withdraw-dialog[data-appearance='dark'] {
+  --withdraw-bg: #1f1a26;
+  --withdraw-card: #2f2538;
+  --withdraw-ink: #e8e0d4;
+  --withdraw-muted: #b6a9c0;
+  --withdraw-line: #4f445a;
+  --withdraw-primary: #6c4387;
+  --withdraw-secondary: #2f2538;
+  --withdraw-close: #6b636e;
+  color-scheme: dark;
+}
+.rider-withdraw-dialog::backdrop {
+  background: rgb(25 20 30 / 55%);
+}
+.rider-withdraw-layout {
+  box-sizing: border-box;
+  height: 100%;
+  display: grid;
+  grid-template-rows: 66px minmax(0, 1fr) 42px;
+  gap: 14px;
+  padding: 27px;
+}
+.rider-withdraw-dialog header,
+.rider-withdraw-dialog footer {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.rider-withdraw-dialog header div {
+  min-width: 0;
+}
+.rider-withdraw-dialog h2,
+.rider-withdraw-dialog h3,
+.rider-withdraw-dialog p {
+  margin: 0;
+}
+.rider-withdraw-dialog h2 {
+  font-size: 25px;
+  line-height: 38px;
+}
+.rider-withdraw-dialog header p,
+.rider-withdraw-dialog section p,
+.rider-withdraw-note {
+  color: var(--withdraw-muted);
+  font-size: 12px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+.rider-withdraw-dialog header p {
+  margin-top: 4px;
+}
+.rider-withdraw-dialog button {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--withdraw-line);
+  border-radius: 24px;
+  cursor: pointer;
+}
+.rider-withdraw-dialog button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+.rider-withdraw-dialog button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.rider-withdraw-dialog header button {
+  background: var(--withdraw-close);
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.rider-withdraw-scroll {
+  min-height: 0;
+  overflow-y: auto;
+}
+.rider-withdraw-scroll section {
+  box-sizing: border-box;
+  min-height: 96px;
+  margin-bottom: 16px;
+  padding: 15px 15px 7px;
+  background: var(--withdraw-card);
+  border: 1px solid var(--withdraw-line);
+  border-radius: 16px;
+}
+.rider-withdraw-scroll h3 {
+  color: var(--withdraw-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  margin-bottom: 8px;
+}
+.rider-withdraw-scroll strong {
+  display: block;
+  font-size: 16px;
+  line-height: 22px;
+}
+.rider-withdraw-scroll section p {
+  line-height: 16px;
+  margin-top: 8px;
+}
+.rider-withdraw-dialog footer {
+  display: grid;
+  grid-template-columns: minmax(0, 210fr) minmax(0, 402fr);
+  align-items: stretch;
+}
+.rider-withdraw-dialog footer button {
+  min-width: 0;
+  background: var(--withdraw-secondary);
+  padding-inline: 20px;
+  font-weight: 600;
+}
+.rider-withdraw-dialog footer button:last-child {
+  color: #fff;
+  background: var(--withdraw-primary);
+  border-color: transparent;
+}
+@media (max-width: 600px) {
+  .rider-withdraw-layout {
+    padding: 19px;
+    grid-template-rows: auto minmax(0, 1fr) 44px;
+  }
+  .rider-withdraw-dialog h2 {
+    font-size: 20px;
+    line-height: 28px;
+  }
+  .rider-withdraw-dialog footer {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  }
+  .rider-withdraw-dialog footer button {
+    min-width: 0;
+    padding-inline: 8px;
+  }
+}

@@ -1,0 +1,992 @@
+{
+  "access-reviews": {
+    "normalBuild": "2fa72a93f6b98bc166dacc949acce3a687ae8d709f55ab1922c0dc4b6ecdc3a2",
+    "normalEvidenceSha256": "5e4e2576fd59532899ac8357061dc097787fb2231f78698d3aa0b3ecd73133ad",
+    "servedEvidenceSha256": "c267a04f779d497f65fc9fa77d27c57d44bdcf876ac3bf48c3b8139bc12b958d",
+    "normal": [
+      {
+        "width": 1440,
+        "height": 1024,
+        "theme": "light",
+        "retainedGrantAfterDecline": true,
+        "expiredGrantRefused": true,
+        "storedDecisionCount": 2,
+        "regions": {
+          "create": {
+            "width": 600,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "workspace": {
+            "width": 495.34375,
+            "height": 544.5625,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "approve": {
+            "width": 600,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "receipt": {
+            "width": 600,
+            "height": 300,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "decline": {
+            "width": 600,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          }
+        }
+      },
+      {
+        "width": 1440,
+        "height": 1024,
+        "theme": "dark",
+        "retainedGrantAfterDecline": true,
+        "expiredGrantRefused": true,
+        "storedDecisionCount": 2,
+        "regions": {
+          "create": {
+            "width": 600,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "workspace": {
+            "width": 495.34375,
+            "height": 544.5625,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "approve": {
+            "width": 600,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "receipt": {
+            "width": 600,
+            "height": 300,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "decline": {
+            "width": 600,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          }
+        }
+      },
+      {
+        "width": 834,
+        "height": 1194,
+        "theme": "light",
+        "retainedGrantAfterDecline": true,
+        "expiredGrantRefused": true,
+        "storedDecisionCount": 2,
+        "regions": {
+          "create": {
+            "width": 600,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "workspace": {
+            "width": 434.890625,
+            "height": 571.5625,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "approve": {
+            "width": 600,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "receipt": {
+            "width": 600,
+            "height": 300,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "decline": {
+            "width": 600,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          }
+        }
+      },
+      {
+        "width": 834,
+        "height": 1194,
+        "theme": "dark",
+        "retainedGrantAfterDecline": true,
+        "expiredGrantRefused": true,
+        "storedDecisionCount": 2,
+        "regions": {
+          "create": {
+            "width": 600,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "workspace": {
+            "width": 434.890625,
+            "height": 571.5625,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "approve": {
+            "width": 600,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "receipt": {
+            "width": 600,
+            "height": 300,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "decline": {
+            "width": 600,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          }
+        }
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "theme": "light",
+        "retainedGrantAfterDecline": true,
+        "expiredGrantRefused": true,
+        "storedDecisionCount": 2,
+        "regions": {
+          "create": {
+            "width": 358,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "workspace": {
+            "width": 330,
+            "height": 655.5625,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "approve": {
+            "width": 358,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "receipt": {
+            "width": 358,
+            "height": 300,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "decline": {
+            "width": 358,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          }
+        }
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "theme": "dark",
+        "retainedGrantAfterDecline": true,
+        "expiredGrantRefused": true,
+        "storedDecisionCount": 2,
+        "regions": {
+          "create": {
+            "width": 358,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "workspace": {
+            "width": 330,
+            "height": 655.5625,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "approve": {
+            "width": 358,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "receipt": {
+            "width": 358,
+            "height": 300,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "decline": {
+            "width": 358,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          }
+        }
+      }
+    ],
+    "servedV41": [
+      {
+        "width": 1440,
+        "height": 1024,
+        "theme": "light",
+        "regions": {
+          "request": {
+            "width": 600,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "approval": {
+            "width": 600,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "receipt": {
+            "width": 600,
+            "height": 300,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "renew": {
+            "width": 600,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "decline": {
+            "width": 600,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "retained": {
+            "width": 529.53125,
+            "height": 563.5625,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          }
+        },
+        "exportStatusAfterExpiry": 403,
+        "requesterCanDecide": false,
+        "lostDecisionReceiptReplayed": true
+      },
+      {
+        "width": 1440,
+        "height": 1024,
+        "theme": "dark",
+        "regions": {
+          "request": {
+            "width": 600,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "approval": {
+            "width": 600,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "receipt": {
+            "width": 600,
+            "height": 300,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "renew": {
+            "width": 600,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "decline": {
+            "width": 600,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "retained": {
+            "width": 529.53125,
+            "height": 563.5625,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          }
+        },
+        "exportStatusAfterExpiry": 403,
+        "requesterCanDecide": false,
+        "lostDecisionReceiptReplayed": true
+      },
+      {
+        "width": 834,
+        "height": 1194,
+        "theme": "light",
+        "regions": {
+          "request": {
+            "width": 600,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "approval": {
+            "width": 600,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "receipt": {
+            "width": 600,
+            "height": 300,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "renew": {
+            "width": 600,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "decline": {
+            "width": 600,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "retained": {
+            "width": 435.265625,
+            "height": 605.5625,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          }
+        },
+        "exportStatusAfterExpiry": 403,
+        "requesterCanDecide": false,
+        "lostDecisionReceiptReplayed": true
+      },
+      {
+        "width": 834,
+        "height": 1194,
+        "theme": "dark",
+        "regions": {
+          "request": {
+            "width": 600,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "approval": {
+            "width": 600,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "receipt": {
+            "width": 600,
+            "height": 300,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "renew": {
+            "width": 600,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "decline": {
+            "width": 600,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "retained": {
+            "width": 435.265625,
+            "height": 605.5625,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          }
+        },
+        "exportStatusAfterExpiry": 403,
+        "requesterCanDecide": false,
+        "lostDecisionReceiptReplayed": true
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "theme": "light",
+        "regions": {
+          "request": {
+            "width": 358,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "approval": {
+            "width": 358,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "receipt": {
+            "width": 358,
+            "height": 300,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "renew": {
+            "width": 358,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "decline": {
+            "width": 358,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "retained": {
+            "width": 328,
+            "height": 710.5625,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          }
+        },
+        "exportStatusAfterExpiry": 403,
+        "requesterCanDecide": false,
+        "lostDecisionReceiptReplayed": true
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "theme": "dark",
+        "regions": {
+          "request": {
+            "width": 358,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "approval": {
+            "width": 358,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "receipt": {
+            "width": 358,
+            "height": 300,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "renew": {
+            "width": 358,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "decline": {
+            "width": 358,
+            "height": 624,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "retained": {
+            "width": 328,
+            "height": 710.5625,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          }
+        },
+        "exportStatusAfterExpiry": 403,
+        "requesterCanDecide": false,
+        "lostDecisionReceiptReplayed": true
+      }
+    ]
+  },
+  "mail-receipts": {
+    "normalBuild": "477134273c5f1d2fc617cbe9532f7cd3d6e724411b903cb54aff0e914aa1013e",
+    "normalEvidenceSha256": "496d88b4d128ad2aaf2696dc185b3d1a3d01d0745099c08115fcc4636f33a90e",
+    "servedEvidenceSha256": "3a279d06e240882e6aac2a6de3e0ae32b89dc362215124ecbce5e30a04007634",
+    "normal": [
+      {
+        "width": 1440,
+        "height": 1024,
+        "theme": "light",
+        "logicalSends": 2,
+        "legacyRecordedReceipts": null,
+        "regions": {
+          "before": {
+            "width": 899.203125,
+            "height": 764,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "recipient-receipt": {
+            "width": 680,
+            "height": 470,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "history": {
+            "width": 899.203125,
+            "height": 764,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "run-receipt": {
+            "width": 680,
+            "height": 470,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "legacy": {
+            "width": 680,
+            "height": 470,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          }
+        }
+      },
+      {
+        "width": 1440,
+        "height": 1024,
+        "theme": "dark",
+        "logicalSends": 2,
+        "legacyRecordedReceipts": null,
+        "regions": {
+          "before": {
+            "width": 899.203125,
+            "height": 764,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "recipient-receipt": {
+            "width": 680,
+            "height": 470,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "history": {
+            "width": 899.203125,
+            "height": 764,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "run-receipt": {
+            "width": 680,
+            "height": 470,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "legacy": {
+            "width": 680,
+            "height": 470,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          }
+        }
+      },
+      {
+        "width": 834,
+        "height": 1194,
+        "theme": "light",
+        "logicalSends": 2,
+        "legacyRecordedReceipts": null,
+        "regions": {
+          "before": {
+            "width": 800,
+            "height": 1000.015625,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "recipient-receipt": {
+            "width": 680,
+            "height": 470,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "history": {
+            "width": 800,
+            "height": 447.5,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "run-receipt": {
+            "width": 680,
+            "height": 470,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "legacy": {
+            "width": 680,
+            "height": 470,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          }
+        }
+      },
+      {
+        "width": 834,
+        "height": 1194,
+        "theme": "dark",
+        "logicalSends": 2,
+        "legacyRecordedReceipts": null,
+        "regions": {
+          "before": {
+            "width": 800,
+            "height": 1000.015625,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "recipient-receipt": {
+            "width": 680,
+            "height": 470,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "history": {
+            "width": 800,
+            "height": 447.5,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "run-receipt": {
+            "width": 680,
+            "height": 470,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "legacy": {
+            "width": 680,
+            "height": 470,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          }
+        }
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "theme": "light",
+        "logicalSends": 2,
+        "legacyRecordedReceipts": null,
+        "regions": {
+          "before": {
+            "width": 368,
+            "height": 1318.09375,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "recipient-receipt": {
+            "width": 358,
+            "height": 470,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "history": {
+            "width": 368,
+            "height": 610.984375,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "run-receipt": {
+            "width": 358,
+            "height": 470,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "legacy": {
+            "width": 358,
+            "height": 470,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          }
+        }
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "theme": "dark",
+        "logicalSends": 2,
+        "legacyRecordedReceipts": null,
+        "regions": {
+          "before": {
+            "width": 368,
+            "height": 1318.09375,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "recipient-receipt": {
+            "width": 358,
+            "height": 470,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "history": {
+            "width": 368,
+            "height": 610.984375,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "run-receipt": {
+            "width": 358,
+            "height": 470,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "legacy": {
+            "width": 358,
+            "height": 470,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          }
+        }
+      }
+    ],
+    "servedV41": [
+      {
+        "width": 1440,
+        "height": 1024,
+        "theme": "light",
+        "regions": {
+          "before": {
+            "width": 957.671875,
+            "height": 764,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "first": {
+            "width": 680,
+            "height": 470,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "full": {
+            "width": 680,
+            "height": 470,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "legacy": {
+            "width": 680,
+            "height": 470,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          }
+        },
+        "phases": {
+          "initial": 0,
+          "partial": 1,
+          "complete": 2,
+          "legacy": null
+        }
+      },
+      {
+        "width": 1440,
+        "height": 1024,
+        "theme": "dark",
+        "regions": {
+          "before": {
+            "width": 957.671875,
+            "height": 764,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "first": {
+            "width": 680,
+            "height": 470,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "full": {
+            "width": 680,
+            "height": 470,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "legacy": {
+            "width": 680,
+            "height": 470,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          }
+        },
+        "phases": {
+          "initial": 0,
+          "partial": 1,
+          "complete": 2,
+          "legacy": null
+        }
+      },
+      {
+        "width": 834,
+        "height": 1194,
+        "theme": "light",
+        "regions": {
+          "before": {
+            "width": 800.65625,
+            "height": 1000.015625,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "first": {
+            "width": 680,
+            "height": 470,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "full": {
+            "width": 680,
+            "height": 470,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "legacy": {
+            "width": 680,
+            "height": 470,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          }
+        },
+        "phases": {
+          "initial": 0,
+          "partial": 1,
+          "complete": 2,
+          "legacy": null
+        }
+      },
+      {
+        "width": 834,
+        "height": 1194,
+        "theme": "dark",
+        "regions": {
+          "before": {
+            "width": 800.65625,
+            "height": 1000.015625,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "first": {
+            "width": 680,
+            "height": 470,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "full": {
+            "width": 680,
+            "height": 470,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "legacy": {
+            "width": 680,
+            "height": 470,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          }
+        },
+        "phases": {
+          "initial": 0,
+          "partial": 1,
+          "complete": 2,
+          "legacy": null
+        }
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "theme": "light",
+        "regions": {
+          "before": {
+            "width": 366,
+            "height": 1366.78125,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "first": {
+            "width": 358,
+            "height": 470,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "full": {
+            "width": 358,
+            "height": 470,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "legacy": {
+            "width": 358,
+            "height": 470,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          }
+        },
+        "phases": {
+          "initial": 0,
+          "partial": 1,
+          "complete": 2,
+          "legacy": null
+        }
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "theme": "dark",
+        "regions": {
+          "before": {
+            "width": 366,
+            "height": 1366.78125,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "first": {
+            "width": 358,
+            "height": 470,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "full": {
+            "width": 358,
+            "height": 470,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          },
+          "legacy": {
+            "width": 358,
+            "height": 470,
+            "pageOverflow": 0,
+            "regionOverflow": 0
+          }
+        },
+        "phases": {
+          "initial": 0,
+          "partial": 1,
+          "complete": 2,
+          "legacy": null
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "candidateSource": "e5964380322afbbdfe317d6e05090f2d371e9f7c",
+  "observedOn": "2026-12-03",
+  "app": {
+    "scenario": "OPS-DISPATCH-CONFLICT-01",
+    "status": "reproduced",
+    "entry": "/trips",
+    "intervalUnit": "minutes",
+    "database": "PostgreSQL 16.4 / PostGIS 3.4.3",
+    "renders": [
+      {
+        "appearance": "light",
+        "width": 1440,
+        "height": 1024,
+        "sharedDriver": true,
+        "departuresVisible": 2,
+        "firstDurationMinutes": 60,
+        "secondDurationMinutes": 60,
+        "departureIntervalMinutes": 35,
+        "verifiedOverlapMinutes": 25,
+        "displayedAffectedDepartures": 0,
+        "expectedAffectedDepartures": 2
+      },
+      {
+        "appearance": "dark",
+        "width": 1440,
+        "height": 1024,
+        "sharedDriver": true,
+        "departuresVisible": 2,
+        "firstDurationMinutes": 60,
+        "secondDurationMinutes": 60,
+        "departureIntervalMinutes": 35,
+        "verifiedOverlapMinutes": 25,
+        "displayedAffectedDepartures": 0,
+        "expectedAffectedDepartures": 2
+      }
+    ]
+  },
+  "design": {
+    "scenario": "OPS-DISPATCH-CONFLICT-FIGMA",
+    "status": "source navigation repaired and reopened",
+    "file": "3QUXXUAFlm9fQl5gPnzZBC",
+    "sourceControlsInitiallyMissingReactions": ["1874:24717", "1874:24082"],
+    "retainedControls": [
+      {
+        "frame": "1874:24261",
+        "button": "1874:24717",
+        "appearance": "Light",
+        "destination": "1893:1298",
+        "destinationName": "Dispatch & Trips — Web / Light / Manual Reassignment",
+        "trigger": "ON_CLICK",
+        "navigation": "NAVIGATE",
+        "transition": {
+          "type": "DISSOLVE",
+          "easing": {
+            "type": "EASE_OUT"
+          },
+          "duration": 0.15000000596046448
+        },
+        "resetScrollPosition": true
+      },
+      {
+        "frame": "1874:23633",
+        "button": "1874:24082",
+        "appearance": "Dark",
+        "destination": "1893:670",
+        "destinationName": "Dispatch & Trips — Web / Dark / Manual Reassignment",
+        "trigger": "ON_CLICK",
+        "navigation": "NAVIGATE",
+        "transition": {
+          "type": "DISSOLVE",
+          "easing": {
+            "type": "EASE_OUT"
+          },
+          "duration": 0.15000000596046448
+        },
+        "resetScrollPosition": true
+      },
+      {
+        "frame": "3512:24445",
+        "button": "3512:24903",
+        "appearance": "Light",
+        "destination": "3512:25710",
+        "destinationName": "Dispatch & Trips — Web / Light / Manual Reassignment",
+        "trigger": "ON_CLICK",
+        "navigation": "NAVIGATE",
+        "transition": {
+          "type": "DISSOLVE",
+          "easing": {
+            "type": "EASE_OUT"
+          },
+          "duration": 0.15000000596046448
+        },
+        "resetScrollPosition": true
+      },
+      {
+        "frame": "3512:23813",
+        "button": "3512:24264",
+        "appearance": "Dark",
+        "destination": "3512:25077",
+        "destinationName": "Dispatch & Trips — Web / Dark / Manual Reassignment",
+        "trigger": "ON_CLICK",
+        "navigation": "NAVIGATE",
+        "transition": {
+          "type": "DISSOLVE",
+          "easing": {
+            "type": "EASE_OUT"
+          },
+          "duration": 0.15000000596046448
+        },
+        "resetScrollPosition": true
+      }
+    ]
+  }
+}

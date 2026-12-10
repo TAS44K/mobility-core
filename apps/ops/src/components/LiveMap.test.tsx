@@ -77,6 +77,30 @@ describe('live map degradation', () => {
     expect(maps.events).toEqual(['worker', 'map']);
   });
 
+  it('covers the map through bootstrap and tile loading, then keeps it visible during later updates', async () => {
+    let release!: () => void;
+    vi.stubGlobal(
+      'fetch',
+      () =>
+        new Promise((resolve) => {
+          release = () => resolve({ ok: true, json: async () => ({}) });
+        }),
+    );
+    const { container } = render(<LiveMap markers={[]} />);
+    const canvas = screen.getByLabelText('Live vehicle map');
+    expect(screen.getByRole('status')).toHaveTextContent('Loading map');
+    expect(container.querySelector('.map-placeholder')).toBeNull();
+    expect(canvas).toHaveAttribute('inert');
+    await act(async () => release());
+    const map = maps.instances[0];
+    act(() => map.emit('style.load'));
+    expect(canvas).toHaveAttribute('inert');
+    act(() => map.emit('idle'));
+    expect(canvas).not.toHaveAttribute('inert');
+    act(() => map.emit('sourcedataloading'));
+    expect(screen.queryByText('Loading map…')).toBeNull();
+  });
+
   it('keeps position and route overlays when a tile fails after load', async () => {
     render(<LiveMap markers={[{ id: 'bus', latitude: 5.6, longitude: -0.2 }]} />);
     await waitFor(() => expect(maps.instances).toHaveLength(1));
@@ -85,31 +109,46 @@ describe('live map degradation', () => {
     expect(map.sources.has('trotxi-live-vehicles')).toBe(true);
     expect(map.sources.has('trotxi-route-draft')).toBe(true);
     act(() => map.emit('error'));
-    expect(screen.getByRole('status')).toHaveTextContent('Basemap unavailable');
+    expect(screen.getByRole('status')).toHaveTextContent('Loading map');
+    act(() => map.emit('idle'));
+    expect(screen.getByRole('status')).toHaveTextContent('Loading map');
+    act(() => map.emit('style.load'));
+    act(() => map.emit('idle'));
+    expect(screen.getByRole('status')).toHaveTextContent('Greater Accra');
     expect(screen.getByLabelText('Live vehicle map')).toBeInTheDocument();
     expect(map.remove).not.toHaveBeenCalled();
   });
 
-  it('uses an overlay-only map when flags cannot supply a basemap', async () => {
+  it('uses Greater Accra geography when flags cannot supply a basemap', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('flags unavailable')));
     render(<LiveMap markers={[{ id: 'bus', latitude: 5.6, longitude: -0.2 }]} />);
     await waitFor(() => expect(maps.instances).toHaveLength(1));
-    expect(maps.instances[0].options.style).toMatchObject({ version: 8, layers: [] });
+    expect(maps.instances[0].options.style).toMatchObject({
+      version: 8,
+      sources: { openmaptiles: { type: 'vector', maxzoom: 12 } },
+    });
     act(() => maps.instances[0].emit('style.load'));
     expect(maps.instances[0].sources.has('trotxi-live-vehicles')).toBe(true);
-    expect(screen.getByRole('status')).toHaveTextContent('Basemap unavailable');
+    act(() => maps.instances[0].emit('idle'));
+    expect(screen.getByRole('status')).toHaveTextContent('Greater Accra');
   });
 
-  it('switches to overlay-only style if the configured style fails before load', async () => {
+  it('retains overlays on the regional basemap after the configured style fails', async () => {
     render(<LiveMap markers={[{ id: 'bus', latitude: 5.6, longitude: -0.2 }]} />);
     await waitFor(() => expect(maps.instances).toHaveLength(1));
     const map = maps.instances[0];
     act(() => map.emit('error'));
-    expect(map.setStyle).toHaveBeenCalledWith({ version: 8, sources: {}, layers: [] });
+    expect(map.setStyle).toHaveBeenCalledWith(
+      expect.objectContaining({
+        sources: { openmaptiles: expect.objectContaining({ type: 'vector' }) },
+      }),
+      { diff: false },
+    );
     // The original style never emits the map-lifetime `load` event after
     // failing. Its replacement still emits `style.load`.
     act(() => map.emit('style.load'));
     expect(map.sources.has('trotxi-live-vehicles')).toBe(true);
-    expect(screen.getByRole('status')).toHaveTextContent('Basemap unavailable');
+    act(() => map.emit('idle'));
+    expect(screen.getByRole('status')).toHaveTextContent('Greater Accra');
   });
 });

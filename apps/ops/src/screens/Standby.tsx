@@ -1,10 +1,22 @@
+import { Link } from 'react-router-dom';
+import { DirectoryPanel, Facts, Pills } from '../components/WorkspaceDirectory';
+import { useDirectoryActivity } from './directory-activity';
+import { RiderMetrics } from './RiderDirectory';
 import { Button } from '@fluentui/react-components';
 import { useEffect, useRef, useState } from 'react';
 import type { components } from '../generated/api';
 import { useAuth } from '../auth/AuthContext';
 import { opsHeaders } from '../api/session';
 import { useQuery } from '../hooks/useQuery';
-import { Empty, ErrorState, LoadingRows, Page, Panel, StatusBadge } from '../components/Page';
+import {
+  Empty,
+  ErrorState,
+  LoadingRows,
+  money,
+  when,
+  Panel,
+  StatusBadge,
+} from '../components/Page';
 import { ActionDialog } from '../components/ActionDialog';
 import { ReasonField } from '../components/ReasonField';
 import { BulkStandbyOffers } from './BulkStandbyOffers';
@@ -36,6 +48,11 @@ export function Standby() {
   const [batch, setBatch] = useState<Application[] | null>(null);
   const [bulkOpen, setBulkOpen] = useState(false);
   const [notice, setNotice] = useState('');
+  const [view, setView] = useState<'All requests' | 'Selected request' | 'Offer status'>(
+    'All requests',
+  );
+  const [focusedId, setFocusedId] = useState('');
+  const services = useDirectoryActivity();
   const filters = JSON.stringify([account?.id, routeId, state, plan, day, name]);
   const filterVersion = useRef(filters);
   // Reset cursor and selection in the same render as a changed filter so no
@@ -51,6 +68,8 @@ export function Standby() {
     setBatch(null);
     setBulkOpen(false);
     setSelected(null);
+    setFocusedId('');
+    setView('All requests');
   }, [session, account?.id]);
   const [selected, setSelected] = useState<Application | null>(null);
   const [days, setDays] = useState(2);
@@ -97,294 +116,419 @@ export function Standby() {
     [session, filters, cursor],
   );
 
+  const summary = useQuery(
+    async (signal) => {
+      const r = await session.client.GET('/v1/ops/riders/summary', {
+        params: { header: opsHeaders },
+        signal,
+      });
+      if (r.error) throw Error(r.error.error.message);
+      return r.data.data;
+    },
+    [session],
+  );
+  const rows = query.data?.data ?? [];
+  const focused = rows.find((row) => row.id === focusedId) ?? rows[0];
+  const offer = focused?.offer;
+  const prepare = (application: Application) => {
+    setOfferAttempt(null);
+    setPrice('');
+    setOutboundCredit('');
+    setReturnCredit('');
+    setReason('');
+    const start = nextTravelDay(application.travelDays);
+    setCoverageStart(start);
+    setCoverageEnd(suggestedCoverageEnd(start, application.selection.plan));
+    setSelected(application);
+  };
   return (
-    <Page
-      className="standby-page"
-      title="Standby"
-      description="See demand by route and send individually priced subscription offers."
-    >
-      {notice && <p role="status">{notice}</p>}
-      <div className="filter-bar">
-        <label>
-          Status
-          <select value={state} onChange={(e) => setState(e.target.value as typeof state)}>
-            <option value="submitted">Needs offer</option>
-            <option value="offered">Offered</option>
-            <option value="checkout_open">Checkout open</option>
-            <option value="completed">Completed</option>
-            <option value="withdrawn">Withdrawn</option>
-            <option value="">All statuses</option>
-          </select>
-        </label>
-        <label>
-          Plan
-          <select value={plan} onChange={(e) => setPlan(e.target.value as typeof plan)}>
-            <option value="">All plans</option>
-            <option value="weekly">Weekly</option>
-            <option value="biweekly">Biweekly</option>
-            <option value="monthly">Monthly</option>
-          </select>
-        </label>
-        <label>
-          Travel day
-          <select value={day} onChange={(e) => setDay(e.target.value)}>
-            <option value="">Any day</option>
-            {weekdays.map((d, i) => (
-              <option key={d} value={i + 1}>
-                {d}
-              </option>
-            ))}
-          </select>
-        </label>
-        <form
-          className="standby-search"
-          onSubmit={(e) => {
-            e.preventDefault();
-            setName(search.trim());
-          }}
-        >
-          <label>
-            Rider name
-            <input
-              type="search"
-              maxLength={100}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </label>
-          <Button type="submit">Search</Button>
-        </form>
-        <Button
-          onClick={() => {
-            setRouteId('');
-            setState('submitted');
-            setPlan('');
-            setDay('');
-            setName('');
-            setSearch('');
-          }}
-        >
-          Reset filters
-        </Button>
-      </div>
-      {query.error && <ErrorState message={query.error} retry={query.retry} />}
-      {(query.loading || Boolean(query.data?.routeDemand?.length) || Boolean(routeId)) && (
-        <Panel title="Demand by route">
-          <div className="panel-body">
-            <p className="muted">
-              Totals reflect your filters across all pages, not confirmed seats. Largest groups
-              first.
-            </p>
-            <div className="standby-route-groups" aria-label="Route groups">
-              <Button aria-pressed={!routeId} onClick={() => setRouteId('')}>
-                All routes
-              </Button>
-              {query.data?.routeDemand?.map((group) => (
-                <Button
-                  key={group.routeId}
-                  aria-pressed={routeId === group.routeId}
-                  onClick={() => setRouteId(group.routeId)}
-                >
-                  {group.routeName} ({group.requests})
-                </Button>
-              ))}
-            </div>
-            {routeId && <p>One route selected. Use All routes to remove this filter.</p>}
-          </div>
-        </Panel>
-      )}
-      <Panel
-        title="Applications"
-        action={
-          <Button
-            onClick={() => {
-              setChecked([]);
-              query.retry();
-            }}
-          >
-            Refresh
-          </Button>
-        }
-      >
-        {(Boolean(query.data?.data.length) || Boolean(batch)) && (
+    <main className="rk-directory-page rk-waitlist">
+      <RiderMetrics summary={summary.data} />
+      <div className="rk-two-panels">
+        <DirectoryPanel title="Rider directory" subtitle="Waitlist">
           <div className="filter-bar">
-            <span>{checked.length} selected (maximum 25, one route per batch)</span>
-            <Button
-              disabled={
-                !routeId ||
-                !!batch ||
-                query.loading ||
-                !!query.error ||
-                checked.length >= 25 ||
-                !query.data?.data.some((a) => a.state === 'submitted')
-              }
-              title="Select a route, then add up to 25 requests from this page"
-              onClick={() =>
-                setChecked((current) => {
-                  const rows = new Map(current.map((a) => [a.id, a]));
-                  for (const application of query.data?.data ?? []) {
-                    if (rows.size >= 25) break;
-                    if (
-                      application.state === 'submitted' &&
-                      application.selection.routeId === routeId
-                    )
-                      rows.set(application.id, application);
-                  }
-                  return [...rows.values()];
-                })
-              }
-            >
-              Select this page
-            </Button>
-            <Button
-              disabled={!checked.length || !!batch || query.loading || !!query.error}
-              onClick={() => {
-                setBatch(checked);
-                setBulkOpen(true);
-                setNotice('');
+            <label>
+              Status
+              <select value={state} onChange={(e) => setState(e.target.value as typeof state)}>
+                <option value="submitted">Needs offer</option>
+                <option value="offered">Offered</option>
+                <option value="checkout_open">Checkout open</option>
+                <option value="completed">Completed</option>
+                <option value="withdrawn">Withdrawn</option>
+                <option value="">All statuses</option>
+              </select>
+            </label>
+            <label>
+              Plan
+              <select value={plan} onChange={(e) => setPlan(e.target.value as typeof plan)}>
+                <option value="">All plans</option>
+                <option value="weekly">Weekly</option>
+                <option value="biweekly">Biweekly</option>
+                <option value="monthly">Monthly</option>
+              </select>
+            </label>
+            <label>
+              Travel day
+              <select value={day} onChange={(e) => setDay(e.target.value)}>
+                <option value="">Any day</option>
+                {weekdays.map((d, i) => (
+                  <option key={d} value={i + 1}>
+                    {d}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <form
+              className="standby-search"
+              onSubmit={(e) => {
+                e.preventDefault();
+                setName(search.trim());
               }}
             >
-              Prepare bulk offers
-            </Button>
-            <Button disabled={!checked.length} onClick={() => setChecked([])}>
-              Clear selection
-            </Button>
-            {batch && <Button onClick={() => setBulkOpen(true)}>Resume bulk offers</Button>}
-          </div>
-        )}
-        {query.loading && !query.data ? (
-          <LoadingRows />
-        ) : query.error && !query.data ? (
-          <Empty>Applications are unavailable. Retry to load this queue.</Empty>
-        ) : !query.data?.data.length ? (
-          <Empty>
-            <strong>
-              {state === 'submitted'
-                ? 'No offers waiting to be prepared.'
-                : 'No applications match this view.'}
-            </strong>
-            <p>
-              {state === 'submitted'
-                ? 'New rider applications will appear here when they are ready for an offer.'
-                : 'Try a different status or clear your filters.'}
-            </p>
+              <label>
+                Rider name
+                <input
+                  type="search"
+                  maxLength={100}
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+              </label>
+              <Button type="submit">Search</Button>
+            </form>
             <Button
               onClick={() => {
                 setRouteId('');
-                setState('');
+                setState('submitted');
                 setPlan('');
                 setDay('');
                 setName('');
                 setSearch('');
               }}
             >
-              View all applications
+              Reset filters
             </Button>
-          </Empty>
-        ) : (
-          <div style={{ overflowX: 'auto' }}>
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Select</th>
-                  <th>Rider</th>
-                  <th>Route</th>
-                  <th>Travel days</th>
-                  <th>Plan</th>
-                  <th>Status</th>
-                  <th>Offer expiry</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {query.data.data.map((application) => (
-                  <tr key={application.id}>
-                    <td>
-                      <input
-                        type="checkbox"
-                        aria-label={`Select ${application.riderName}`}
-                        checked={checked.some((a) => a.id === application.id)}
-                        disabled={
-                          application.state !== 'submitted' ||
-                          !!batch ||
-                          (!checked.some((a) => a.id === application.id) &&
-                            (checked.length >= 25 ||
-                              (checked.length > 0 &&
-                                checked[0]!.selection.routeId !== application.selection.routeId)))
-                        }
-                        onChange={(e) =>
-                          setChecked((old) =>
-                            e.target.checked
-                              ? [...old, application]
-                              : old.filter((a) => a.id !== application.id),
-                          )
-                        }
-                      />
-                    </td>
-                    <td>{application.riderName}</td>
-                    <td>{application.routeName}</td>
-                    <td>
-                      {application.travelDays.map((d) => weekdays[d - 1]).join(', ') ||
-                        'New request needed'}
-                    </td>
-                    <td>{planLabel(application.selection.plan)}</td>
-                    <td>
-                      <StatusBadge value={application.state} />
-                    </td>
-                    <td>
-                      {application.offer
-                        ? new Date(application.offer.expiresAt).toLocaleString()
-                        : '—'}
-                    </td>
-                    <td>
-                      {application.state === 'submitted' && (
-                        <Button
-                          appearance="subtle"
-                          disabled={!!batch}
-                          onClick={() => {
-                            setOfferAttempt(null);
-                            setPrice('');
-                            setOutboundCredit('');
-                            setReturnCredit('');
-                            setReason('');
-                            const start = nextTravelDay(application.travelDays);
-                            setCoverageStart(start);
-                            setCoverageEnd(suggestedCoverageEnd(start, application.selection.plan));
-                            setSelected(application);
-                          }}
-                        >
-                          Send offer
-                        </Button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
           </div>
-        )}
-        <div className="filter-bar">
-          <Button
-            disabled={!previous.length || query.loading}
-            onClick={() => {
-              setCursor(previous.at(-1));
-              setPrevious((old) => old.slice(0, -1));
+          {query.error && <ErrorState message={query.error} retry={query.retry} />}
+          {(query.loading || Boolean(query.data?.routeDemand?.length) || Boolean(routeId)) && (
+            <Panel title="Demand by route">
+              <div className="panel-body">
+                <p className="muted">
+                  Totals reflect your filters across all pages, not confirmed seats. Largest groups
+                  first.
+                </p>
+                <div className="standby-route-groups" aria-label="Route groups">
+                  <Button aria-pressed={!routeId} onClick={() => setRouteId('')}>
+                    All routes
+                  </Button>
+                  {query.data?.routeDemand?.map((group) => (
+                    <Button
+                      key={group.routeId}
+                      aria-pressed={routeId === group.routeId}
+                      onClick={() => setRouteId(group.routeId)}
+                    >
+                      {group.routeName} ({group.requests})
+                    </Button>
+                  ))}
+                </div>
+                {routeId && <p>One route selected. Use All routes to remove this filter.</p>}
+              </div>
+            </Panel>
+          )}
+          <div className="rk-directory-list">
+            {rows.map((row) => (
+              <button
+                type="button"
+                className="rk-record"
+                key={row.id}
+                aria-pressed={focused?.id === row.id}
+                onClick={() => {
+                  setFocusedId(row.id);
+                  setView('Selected request');
+                }}
+              >
+                <b>{row.riderName}</b>
+                <small>
+                  {row.routeName} · {planLabel(row.selection.plan)}
+                </small>
+              </button>
+            ))}
+          </div>
+          <div className="rk-actions">
+            <Link to="/riders">Rider directory</Link>
+          </div>
+        </DirectoryPanel>
+        <DirectoryPanel
+          title="Waitlist & service demand"
+          subtitle="People waiting for route availability · Accra network"
+        >
+          <Pills
+            label="Waitlist views"
+            items={['All requests', 'Selected request', 'Offer status'] as const}
+            selected={view}
+            onSelect={(next) => {
+              setView(next);
             }}
-          >
-            Previous page
-          </Button>
-          <span>Page {previous.length + 1}</span>
-          <Button
-            disabled={!query.data?.page.nextCursor || query.loading}
-            onClick={() => {
-              setPrevious((old) => [...old, cursor]);
-              setCursor(query.data!.page.nextCursor!);
-            }}
-          >
-            Next page
-          </Button>
-        </div>
-      </Panel>
+          />
+          <p className="rk-waitlist-intro">
+            Review demand by route and commute window. Acceptance and checks are required before
+            activation.
+          </p>
+          {notice && <p role="status">{notice}</p>}
+          <Facts
+            rows={[
+              ['Waitlisted riders', summary.data?.waitingRiders ?? null],
+              [
+                'Reservations today',
+                services.data
+                  ? services.data
+                      .filter((row) => row.status !== 'cancelled')
+                      .reduce((total, row) => total + row.confirmed, 0)
+                  : null,
+              ],
+              ['Selected request', focused?.riderName ?? null],
+              ['Request status', focused?.state.replaceAll('_', ' ') ?? null],
+            ]}
+          />
+          {view === 'All requests' ? (
+            <Panel
+              title="Applications"
+              action={
+                <Button
+                  onClick={() => {
+                    setChecked([]);
+                    query.retry();
+                  }}
+                >
+                  Refresh
+                </Button>
+              }
+            >
+              {(Boolean(query.data?.data.length) || Boolean(batch)) && (
+                <div className="filter-bar">
+                  <span>{checked.length} selected (maximum 25, one route per batch)</span>
+                  <Button
+                    disabled={
+                      !routeId ||
+                      !!batch ||
+                      query.loading ||
+                      !!query.error ||
+                      checked.length >= 25 ||
+                      !query.data?.data.some((a) => a.state === 'submitted')
+                    }
+                    title="Select a route, then add up to 25 requests from this page"
+                    onClick={() =>
+                      setChecked((current) => {
+                        const rows = new Map(current.map((a) => [a.id, a]));
+                        for (const application of query.data?.data ?? []) {
+                          if (rows.size >= 25) break;
+                          if (
+                            application.state === 'submitted' &&
+                            application.selection.routeId === routeId
+                          )
+                            rows.set(application.id, application);
+                        }
+                        return [...rows.values()];
+                      })
+                    }
+                  >
+                    Select this page
+                  </Button>
+                  <Button
+                    disabled={!checked.length || !!batch || query.loading || !!query.error}
+                    onClick={() => {
+                      setBatch(checked);
+                      setBulkOpen(true);
+                      setNotice('');
+                    }}
+                  >
+                    Prepare bulk offers
+                  </Button>
+                  <Button disabled={!checked.length} onClick={() => setChecked([])}>
+                    Clear selection
+                  </Button>
+                  {batch && <Button onClick={() => setBulkOpen(true)}>Resume bulk offers</Button>}
+                </div>
+              )}
+              {query.loading && !query.data ? (
+                <LoadingRows />
+              ) : query.error && !query.data ? (
+                <Empty>Applications are unavailable. Retry to load this queue.</Empty>
+              ) : !query.data?.data.length ? (
+                <Empty>
+                  <strong>
+                    {state === 'submitted'
+                      ? 'No offers waiting to be prepared.'
+                      : 'No applications match this view.'}
+                  </strong>
+                  <p>
+                    {state === 'submitted'
+                      ? 'New rider applications will appear here when they are ready for an offer.'
+                      : 'Try a different status or clear your filters.'}
+                  </p>
+                  <Button
+                    onClick={() => {
+                      setRouteId('');
+                      setState('');
+                      setPlan('');
+                      setDay('');
+                      setName('');
+                      setSearch('');
+                    }}
+                  >
+                    View all applications
+                  </Button>
+                </Empty>
+              ) : (
+                <div style={{ overflowX: 'auto' }}>
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>Select</th>
+                        <th>Rider</th>
+                        <th>Route</th>
+                        <th>Travel days</th>
+                        <th>Plan</th>
+                        <th>Status</th>
+                        <th>Offer expiry</th>
+                        <th />
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {query.data.data.map((application) => (
+                        <tr key={application.id}>
+                          <td>
+                            <input
+                              type="checkbox"
+                              aria-label={`Select ${application.riderName}`}
+                              checked={checked.some((a) => a.id === application.id)}
+                              disabled={
+                                application.state !== 'submitted' ||
+                                !!batch ||
+                                (!checked.some((a) => a.id === application.id) &&
+                                  (checked.length >= 25 ||
+                                    (checked.length > 0 &&
+                                      checked[0]!.selection.routeId !==
+                                        application.selection.routeId)))
+                              }
+                              onChange={(e) =>
+                                setChecked((old) =>
+                                  e.target.checked
+                                    ? [...old, application]
+                                    : old.filter((a) => a.id !== application.id),
+                                )
+                              }
+                            />
+                          </td>
+                          <td>{application.riderName}</td>
+                          <td>{application.routeName}</td>
+                          <td>
+                            {application.travelDays.map((d) => weekdays[d - 1]).join(', ') ||
+                              'New request needed'}
+                          </td>
+                          <td>{planLabel(application.selection.plan)}</td>
+                          <td>
+                            <StatusBadge value={application.state} />
+                          </td>
+                          <td>
+                            {application.offer
+                              ? new Date(application.offer.expiresAt).toLocaleString()
+                              : '—'}
+                          </td>
+                          <td>
+                            {application.state === 'submitted' && (
+                              <Button
+                                appearance="subtle"
+                                disabled={!!batch}
+                                onClick={() => prepare(application)}
+                              >
+                                Send offer
+                              </Button>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+              <div className="filter-bar">
+                <Button
+                  disabled={!previous.length || query.loading}
+                  onClick={() => {
+                    setCursor(previous.at(-1));
+                    setPrevious((old) => old.slice(0, -1));
+                  }}
+                >
+                  Previous page
+                </Button>
+                <span>Page {previous.length + 1}</span>
+                <Button
+                  disabled={!query.data?.page.nextCursor || query.loading}
+                  onClick={() => {
+                    setPrevious((old) => [...old, cursor]);
+                    setCursor(query.data!.page.nextCursor!);
+                  }}
+                >
+                  Next page
+                </Button>
+              </div>
+            </Panel>
+          ) : !focused ? (
+            <p className="rk-directory-empty">
+              {query.error || (query.loading ? 'Loading requests…' : 'Select a request to review.')}
+            </p>
+          ) : view === 'Selected request' ? (
+            <>
+              <Facts
+                rows={[
+                  ['Route', focused.routeName],
+                  ['Plan', planLabel(focused.selection.plan)],
+                  [
+                    'Travel days',
+                    focused.travelDays.map((d) => weekdays[d - 1]).join(', ') || null,
+                  ],
+                  ['Requested', when(focused.createdAt)],
+                ]}
+              />
+              <div className="rk-actions">
+                {focused.state === 'submitted' && (
+                  <Button appearance="primary" disabled={!!batch} onClick={() => prepare(focused)}>
+                    Prepare service offer
+                  </Button>
+                )}
+                {offer && <Button onClick={() => setView('Offer status')}>View offer</Button>}
+              </div>
+            </>
+          ) : offer ? (
+            <>
+              <Facts
+                rows={[
+                  [
+                    'Offer status',
+                    offer.state === 'offered' && Date.parse(offer.expiresAt) <= Date.now()
+                      ? 'Expired'
+                      : offer.state === 'cancelled' && focused?.state === 'submitted'
+                        ? 'Withdrawn'
+                        : offer.state.replaceAll('_', ' '),
+                  ],
+                  ['Expires', when(offer.expiresAt)],
+                  ['Price', offer.terms ? money(offer.terms.price) : null],
+                  ['Coverage starts', offer.terms?.coverageStart ?? null],
+                  ['Coverage ends', offer.terms?.coverageEnd ?? null],
+                ]}
+              />
+            </>
+          ) : (
+            <p className="rk-directory-empty">This request has no recorded offer.</p>
+          )}
+          {view === 'All requests' && focused && (
+            <Button className="rk-waitlist-review" onClick={() => setView('Selected request')}>
+              Review request
+            </Button>
+          )}
+        </DirectoryPanel>
+      </div>
       {batch && (
         <BulkStandbyOffers
           applications={batch}
@@ -589,6 +733,6 @@ export function Standby() {
         </div>
         {offerAttempt && <p>The last attempt is saved. Retry sends exactly the same terms.</p>}
       </ActionDialog>
-    </Page>
+    </main>
   );
 }

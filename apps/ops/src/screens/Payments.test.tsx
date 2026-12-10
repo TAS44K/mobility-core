@@ -40,7 +40,9 @@ describe('Payments lists', () => {
     get.mockImplementation(async (path: string) =>
       path === '/v1/ops/purchases'
         ? { data: { data: [purchase] } }
-        : { error: { error: { message: 'Review queue unavailable' } } },
+        : path === '/v1/ops/payments/reviews'
+          ? { error: { error: { message: 'Review queue unavailable' } } }
+          : { data: { data: [], page: { nextCursor: null } } },
     );
 
     show();
@@ -50,7 +52,7 @@ describe('Payments lists', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Manual reviews' }));
     expect(get).toHaveBeenCalledWith(
       '/v1/ops/payments/reviews',
-      expect.objectContaining({ params: expect.objectContaining({ query: { limit: 200 } }) }),
+      expect.objectContaining({ params: expect.objectContaining({ query: { limit: 50 } }) }),
     );
     expect(await screen.findByRole('alert')).toHaveTextContent('Review queue unavailable');
     expect(screen.queryByText('No payment reviews need a decision.')).not.toBeInTheDocument();
@@ -163,6 +165,22 @@ it('opens a rider-linked payment even when it is absent from the ledger page', a
   );
   fireEvent.click(screen.getByRole('button', { name: 'Close' }));
   expect(screen.queryByText('No provider attempt recorded.')).not.toBeInTheDocument();
+});
+
+it.each([
+  ['an unrelated rider', 'rider-B', 'period-A'],
+  ['another period for the same rider', 'rider-A', 'period-B'],
+])('withholds a linked payment for %s', async (_, riderId, billingPeriodId) => {
+  get.mockImplementation(async (path: string) => {
+    if (path === '/v1/ops/purchases/{id}')
+      return { data: { data: { id: 'pay-A', riderId, billingPeriodId } } };
+    if (path === '/v1/ops/purchases/{id}/refunds') return { data: { data: { items: [] } } };
+    return { data: { data: [], page: { nextCursor: null } } };
+  });
+  show('/payments?purchase=pay-A&rider=rider-A&period=period-A');
+  expect(await screen.findByRole('alert')).toHaveTextContent('does not match the selected record');
+  expect(screen.queryByText('Provider attempts')).not.toBeInTheDocument();
+  expect(screen.queryByText('Refund requests')).not.toBeInTheDocument();
 });
 
 it('validates refund amount and reason before making a payment request', async () => {
