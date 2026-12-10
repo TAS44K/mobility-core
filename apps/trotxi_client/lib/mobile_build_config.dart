@@ -6,6 +6,25 @@ export 'approved_firebase_options.dart' show MobileFirebaseAppPolicy;
 /// actual API origin, public site, realm and Firebase project are approved.
 const mobileEnvironmentPolicies = <String, MobileEnvironmentPolicy>{
   // BEGIN GENERATED PRODUCTION POLICY
+  'production': MobileEnvironmentPolicy(
+    apiOrigin: 'https://trotxi-api-production.onrender.com',
+    publicSiteOrigin: 'https://legal.trotxi.com',
+    realm: 'production-1',
+    firebaseProject: 'trotxi-production',
+    firebaseSender: '115840952236',
+    firebaseApps: {
+      'trotxi_commuter': MobileFirebaseAppPolicy(
+        iosBundleId: 'com.trotxi.trotxiCommuter',
+        iosAppId: '1:115840952236:ios:16f9f5715fe35ce91e3c09',
+        iosApiKey: 'AIzaSyCV-ffgvU58h7P_kc4TFdwpPCQbHBUpG88',
+      ),
+      'trotxi_driver': MobileFirebaseAppPolicy(
+        iosBundleId: 'com.trotxi.trotxiDriver',
+        iosAppId: '1:115840952236:ios:4f8e573d46750c661e3c09',
+        iosApiKey: 'AIzaSyCV-ffgvU58h7P_kc4TFdwpPCQbHBUpG88',
+      ),
+    },
+  ),
   // END GENERATED PRODUCTION POLICY
   'staging': MobileEnvironmentPolicy(
     apiOrigin: 'https://trotxi-api-staging.onrender.com',

@@ -22,6 +22,23 @@ void main() {
         target.parent.createSync(recursive: true);
         File('$root/$path').copySync(target.path);
       }
+
+      // Exercise first-time approval in the fixture even after the real app
+      // policy has been approved. Preserve staging and the installer markers.
+      final policyFile = File(
+        '${fixture.path}/apps/trotxi_client/lib/mobile_build_config.dart',
+      );
+      final policy = policyFile.readAsStringSync();
+      const startMarker = '  // BEGIN GENERATED PRODUCTION POLICY';
+      const endMarker = '  // END GENERATED PRODUCTION POLICY';
+      final start = policy.indexOf(startMarker);
+      final end = policy.indexOf(endMarker);
+      expect(start, greaterThanOrEqualTo(0));
+      expect(end, greaterThan(start));
+      policyFile.writeAsStringSync(
+        policy.replaceRange(start + startMarker.length, end, '\n'),
+      );
+
       final template =
           jsonDecode(
                 File(
