@@ -3,7 +3,7 @@ import { composeBackend } from './runtime/compose.js';
 import pg from 'pg';
 import { fileURLToPath } from 'node:url';
 import { assertMigrationsCurrent, readMigrations } from './db/migrate.js';
-import { observeBusiness, observeProcess } from './observability/metrics.js';
+import { observeBusiness, observeProcess, observeSms } from './observability/metrics.js';
 import { stopTelemetry } from './observability/telemetry.js';
 import {
   MaintenanceScheduler,
@@ -51,6 +51,7 @@ if (scheduler) {
 // A no-op unless telemetry started: with no provider the gauges never ask.
 observeBusiness(backend.pool, config.staleFixAfterSeconds, config.schedulerEnabled);
 observeProcess();
+observeSms();
 await backend.app.listen({ host: config.listen.host, port: config.listen.port });
 scheduler?.start();
 process.stdout.write(

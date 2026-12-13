@@ -15,7 +15,14 @@ import {
   MeterProvider,
   PeriodicExportingMetricReader,
 } from '@opentelemetry/sdk-metrics';
-import { batchFailed, observeProcess, recordJob } from '../src/observability/metrics.js';
+import {
+  batchFailed,
+  observeProcess,
+  observeSms,
+  recordJob,
+  recordSms,
+} from '../src/observability/metrics.js';
+import { SMS_FAILURES } from '../src/notifications/mnotify.js';
 import { startTelemetry } from '../src/observability/telemetry.js';
 
 test('OBS-01 no collector configured means no telemetry, not an error', () => {
@@ -196,6 +203,36 @@ test('OBS-07 failures log their code and, for a 5xx, where they broke, never wha
     assert.equal(written.includes(secret), false, `${secret} reached the log`);
 });
 
+test('OBS-08 every SMS series starts at zero, so the first refusal reads as a rise', async () => {
+  const exporter = new InMemoryMetricExporter(AggregationTemporality.CUMULATIVE);
+  const reader = new PeriodicExportingMetricReader({ exporter, exportIntervalMillis: 3_600_000 });
+  const provider = new MeterProvider({ readers: [reader] });
+  metrics.setGlobalMeterProvider(provider);
+  try {
+    observeSms();
+    recordSms('otp', 'wallet_empty');
+    await reader.forceFlush();
+    const points =
+      exporter
+        .getMetrics()
+        .flatMap((r) => r.scopeMetrics.flatMap((s) => s.metrics))
+        .find((m) => m.descriptor.name === 'trotxi_sms_sends')?.dataPoints ?? [];
+    // A counter series that first appears holding 1 never rose from anything,
+    // so increase() over it reads zero and the alert misses the first refusal.
+    assert.equal(points.length, (SMS_FAILURES.length + 1) * 2);
+    const refused = points.find(
+      (p) => p.attributes.channel === 'otp' && p.attributes.outcome === 'wallet_empty',
+    );
+    assert.equal(refused?.value, 1);
+    assert.ok(
+      points.every((p) => p === refused || p.value === 0),
+      'every other series must be exported at zero',
+    );
+  } finally {
+    await provider.shutdown();
+    metrics.disable();
+  }
+});
 test('OBS-04 job runs are labelled by operation, and memory is what the plan limit sees', async () => {
   const exporter = new InMemoryMetricExporter(AggregationTemporality.CUMULATIVE);
   const reader = new PeriodicExportingMetricReader({ exporter, exportIntervalMillis: 3_600_000 });

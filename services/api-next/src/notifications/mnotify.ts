@@ -18,16 +18,18 @@ export interface SmsSender {
  * does not read provider error bodies, which carry no documented meaning and
  * could echo the recipient or the code.
  */
-export type SmsFailure =
-  | 'unauthorized'
-  | 'wallet_empty'
-  | 'rate_limited'
-  | 'refused'
-  | 'recipient_rejected'
-  | 'invalid_recipient'
-  | 'unexpected_response'
-  | 'server_error'
-  | 'unreachable';
+export const SMS_FAILURES = [
+  'unauthorized',
+  'wallet_empty',
+  'rate_limited',
+  'refused',
+  'recipient_rejected',
+  'invalid_recipient',
+  'unexpected_response',
+  'server_error',
+  'unreachable',
+] as const;
+export type SmsFailure = (typeof SMS_FAILURES)[number];
 
 export class SmsSendError extends Error {
   constructor(
