@@ -11,8 +11,10 @@ account merely because its editable profile contains the same number.
 
 Use mNotify's API v2 key in the API service's `MNOTIFY_API_KEY` environment
 setting. Keep the key out of source control, screenshots and chat. The optional
-`MNOTIFY_SENDER` setting defaults to the approved `TrotxiCom`; the sender must be approved in
-mNotify and contain at most 11 characters. Fund the SMS account before enabling
+`MNOTIFY_SENDER` setting defaults to `TrotxiCom`, which mNotify has approved and
+registered as an OTP sender ID; the sender must keep that registration and
+contain at most 11 characters. Every message this service sends is OTP content,
+so a sender ID without it is refused. Fund the SMS account before enabling
 the app flow. No new encryption secret, cron job or deployment service is needed.
 
 With no key, requests fail safely with `503 phone_signin_unavailable` and make
@@ -102,9 +104,14 @@ Without a worker run, pending encrypted SMS payloads can remain after their PIN
 expires; expiry still prevents sending them. Running the worker scrubs them.
 
 The same optional `MNOTIFY_API_KEY` and `MNOTIFY_SENDER` serve OTP and driver SMS.
-The `TrotxiCom` sender ID has been approved. A charged handset-delivery test
-still requires an explicitly authorised recipient; this runbook does not
-imply that such a test has run.
+As of 2026-12-13 `TrotxiCom` is approved and carries mNotify's OTP badge. The
+account holds a second approved sender ID, `Trotxi`, which is not an OTP sender
+ID: never set `MNOTIFY_SENDER` to it. Both message bodies read as OTP content,
+the commuter code and the driver code with its temporary PIN, so a sender ID
+without OTP registration is refused for either, and mNotify puts the sender ID
+on hold if it is repeated. That hold would stop driver sign-in SMS as well as
+commuter codes. A charged handset-delivery test still requires an explicitly
+authorised recipient; this runbook does not imply that such a test has run.
 
 Codes go out as plain SMS, paid from the SMS credit bundle. mNotify bills
 `sms_type: "otp"` messages to the cash wallet instead and answers 402
@@ -113,5 +120,16 @@ failed on 2026-10-02 with 3,226 credits available. A 402 is a refusal, not an
 unconfirmed send. To check the account without sending, call
 `GET /api/balance/sms` (credits are `balance`, cash is `wallet`) and
 `POST /api/senderid/status` with `{"sender_name":"TrotxiCom"}`.
+
+mNotify refused a commuter code with "sender ID 'TrotxiCom' is not an OTP
+sender ID" and warned that repeating it would put the sender ID on hold until a
+usage URL was added under Dashboard > Sender IDs > Edit. The URL was registered
+and the badge now shows on the sender ID. This service still sends plain SMS
+without `sms_type: "otp"`. Whether mNotify now bills an OTP-registered sender
+from the cash wallet rather than the SMS credit bundle is not established:
+check `GET /api/balance/sms` after the next live code and compare `balance`
+against `wallet` before assuming the bundle still pays. A cash wallet at zero
+returns 402, which this service reports as `sms_delivery_rejected` while the
+credit bundle still looks funded.
 
 Provider format: [mNotify API documentation](https://readthedocs.mnotify.com/).

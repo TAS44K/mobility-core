@@ -2,6 +2,7 @@ import { metrics } from '@opentelemetry/api';
 import type { Counter } from '@opentelemetry/api';
 import type { Pool, PoolClient } from 'pg';
 import { SchedulerStateReader } from './scheduler-state.js';
+import { SMS_FAILURES, type SmsFailure } from '../notifications/mnotify.js';
 
 /**
  * The business signals Grafana alerts on.
@@ -22,6 +23,7 @@ import { SchedulerStateReader } from './scheduler-state.js';
 const METER = 'trotxi';
 
 let jobRuns: Counter | undefined;
+let smsSends: Counter | undefined;
 
 /**
  * A maintenance response only succeeded if nothing inside it failed. HTTP 200
@@ -59,6 +61,44 @@ export function recordJob(operation: string, status: number, payload: unknown): 
     operation,
     outcome: batchFailed(status, body) ? 'failed' : 'succeeded',
   });
+}
+
+type SmsChannel = 'otp' | 'driver';
+const SMS_CHANNELS = ['otp', 'driver'] as const satisfies readonly SmsChannel[];
+
+function smsCounter(): Counter {
+  return (smsSends ??= metrics
+    .getMeter(METER)
+    .createCounter('trotxi_sms_sends', { description: 'SMS send attempts by provider outcome.' }));
+}
+
+/**
+ * One SMS send attempt, by channel and provider outcome.
+ *
+ * HTTP instrumentation ignores api.mnotify.com, because mNotify puts its key
+ * in the query string, so without this counter a provider refusal leaves no
+ * trace at all: the commuter challenge is scrubbed and the driver outbox row
+ * records only that it failed. On 2026-12-13 mNotify stopped accepting codes
+ * because the sender ID was not registered for OTP, and nothing here could
+ * have said so. Both labels come from fixed sets, never a phone number, a
+ * provider body or a message id.
+ */
+export function recordSms(channel: SmsChannel, outcome: SmsFailure | 'sent'): void {
+  smsCounter().add(1, { channel, outcome });
+}
+
+/**
+ * Export every channel and outcome at zero, at start-up.
+ *
+ * A counter series that first appears with the value 1 never rose from
+ * anything, so `increase()` over it reads zero and the alert on the first
+ * refusal never fires. At pilot volume the first refusal can be the only
+ * attempt for hours, which is exactly the case this has to catch.
+ */
+export function observeSms(): void {
+  const counter = smsCounter();
+  for (const channel of SMS_CHANNELS)
+    for (const outcome of [...SMS_FAILURES, 'sent'] as const) counter.add(0, { channel, outcome });
 }
 
 export interface BusinessState {

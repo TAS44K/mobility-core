@@ -4,6 +4,7 @@ import { z } from 'zod';
 import type { CredentialMail, DriverCredentialEmail } from './email.js';
 import { ghanaTime } from './format.js';
 import { ghanaPhone, SmsSendError, type SmsSender } from './mnotify.js';
+import { recordSms } from '../observability/metrics.js';
 
 const payloadSchema = z.strictObject({ phone: z.string(), text: z.string().max(1600) });
 export async function cancelCredentialSms(c: PoolClient, userId: string): Promise<void> {
@@ -110,8 +111,12 @@ export class DriverSms implements DriverCredentialEmail {
         if (!eligible) await finish('cancelled');
         else {
           try {
-            await finish('accepted', await this.sender.send(payload.phone, payload.text));
+            const providerId = await this.sender.send(payload.phone, payload.text);
+            recordSms('driver', 'sent');
+            await finish('accepted', providerId);
           } catch (error) {
+            // The outbox keeps only the state, so the reason lives in the counter.
+            if (error instanceof SmsSendError) recordSms('driver', error.reason);
             await finish(
               error instanceof SmsSendError && error.outcome === 'rejected' ? 'failed' : 'unknown',
             );

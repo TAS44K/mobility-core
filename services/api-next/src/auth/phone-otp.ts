@@ -3,6 +3,7 @@ import type { Pool, PoolClient } from 'pg';
 import { providerTokenBox } from './credentials.js';
 import { fail } from '../transport/errors.js';
 import { ghanaPhone, SmsSendError, type SmsSender } from '../notifications/mnotify.js';
+import { recordSms } from '../observability/metrics.js';
 
 /** Phone identity lookup must work even when the SMS sender is unavailable. */
 export function phoneIdentity(value: string, encryptionKey: Buffer) {
@@ -206,12 +207,16 @@ export class PhoneOtp {
         phone!,
         `${this.staging ? '[Trotxi STAGING] ' : 'Trotxi '}${code} is your commuter ${upgrade ? 'phone verification' : 'sign-in'} code. Expires in 5 minutes. Never share it.`,
       );
+      recordSms('otp', 'sent');
       const updated = await this.pool.query(
         `UPDATE app.phone_otp_challenges SET state='sent' WHERE id=$1 AND state='sending' RETURNING id`,
         [id],
       );
       if (updated.rowCount !== 1) fail(409, 'otp_superseded', 'Request a fresh sign-in code.');
     } catch (error) {
+      // The challenge is scrubbed, so this counter is the only lasting record
+      // of why the send failed.
+      if (error instanceof SmsSendError) recordSms('otp', error.reason);
       await this.pool.query(
         `UPDATE app.phone_otp_challenges SET state='failed',phone_ciphertext=NULL,code_hash=NULL WHERE id=$1 AND state <> 'consumed'`,
         [id],
