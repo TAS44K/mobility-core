@@ -44,6 +44,64 @@ test('SMS explicit refusals differ from ambiguous responses and never leak provi
     });
   }
 });
+test('refusals carry a reason an operator can act on', async () => {
+  // An empty cash wallet and an unapproved sender ID both refuse a send while
+  // the SMS credit bundle still looks funded. Telling them apart is the whole
+  // point: one needs a top-up, the other needs the sender ID fixed.
+  for (const [status, reason] of [
+    [401, 'unauthorized'],
+    [402, 'wallet_empty'],
+    [403, 'refused'],
+    [400, 'refused'],
+    [422, 'refused'],
+    [429, 'rate_limited'],
+    [500, 'server_error'],
+    [408, 'server_error'],
+  ] as const) {
+    const sender = new MnotifySender(
+      'private-key',
+      'TROTXI',
+      (async () => new Response('private-key recipient PIN', { status })) as typeof fetch,
+    );
+    await assert.rejects(sender.send('0241234567', 'private PIN'), (error: unknown) => {
+      assert.ok(error instanceof SmsSendError);
+      assert.equal(error.reason, reason);
+      assert.ok(!error.message.includes('private'));
+      return true;
+    });
+  }
+  const refused = new MnotifySender('private-key', 'TROTXI', (async () =>
+    Response.json({ summary: { total_sent: 0, total_rejected: 1 } })) as typeof fetch);
+  await assert.rejects(refused.send('0241234567', 'test'), (error: unknown) => {
+    assert.ok(error instanceof SmsSendError);
+    assert.equal(error.reason, 'recipient_rejected');
+    return true;
+  });
+  const odd = new MnotifySender('private-key', 'TROTXI', (async () =>
+    Response.json({ status: 'error', code: 'undocumented-code' })) as typeof fetch);
+  await assert.rejects(odd.send('0241234567', 'test'), (error: unknown) => {
+    assert.ok(error instanceof SmsSendError);
+    assert.equal(error.reason, 'unexpected_response');
+    return true;
+  });
+  const offline = new MnotifySender('private-key', 'TROTXI', (async () => {
+    throw new Error('connect ETIMEDOUT');
+  }) as typeof fetch);
+  await assert.rejects(offline.send('0241234567', 'test'), (error: unknown) => {
+    assert.ok(error instanceof SmsSendError);
+    assert.equal(error.reason, 'unreachable');
+    assert.equal(error.outcome, 'unknown');
+    return true;
+  });
+  const wrongNumber = new MnotifySender('private-key', 'TROTXI', (async () => {
+    throw new Error('fetch should not run');
+  }) as typeof fetch);
+  await assert.rejects(wrongNumber.send('0441234567', 'test'), (error: unknown) => {
+    assert.ok(error instanceof SmsSendError);
+    assert.equal(error.reason, 'invalid_recipient');
+    return true;
+  });
+});
 test('mNotify sends exactly once as a plain SMS, billed to SMS credits', async () => {
   let calls = 0;
   const sender = new MnotifySender('test-key', 'TROTXI', (async (url, init) => {

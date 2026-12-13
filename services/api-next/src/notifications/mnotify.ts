@@ -12,10 +12,42 @@ export function ghanaPhone(value: string): string {
 export interface SmsSender {
   send(phone: string, text: string): Promise<string>;
 }
+/**
+ * Why a send failed, in terms an operator can act on. A bounded set, so it is
+ * safe as a metric label, and derived from the HTTP status only: the adapter
+ * does not read provider error bodies, which carry no documented meaning and
+ * could echo the recipient or the code.
+ */
+export type SmsFailure =
+  | 'unauthorized'
+  | 'wallet_empty'
+  | 'rate_limited'
+  | 'refused'
+  | 'recipient_rejected'
+  | 'invalid_recipient'
+  | 'unexpected_response'
+  | 'server_error'
+  | 'unreachable';
+
 export class SmsSendError extends Error {
-  constructor(readonly outcome: 'rejected' | 'unknown' = 'unknown') {
+  constructor(
+    readonly outcome: 'rejected' | 'unknown' = 'unknown',
+    readonly reason: SmsFailure = outcome === 'rejected' ? 'refused' : 'unreachable',
+  ) {
     super(outcome === 'rejected' ? 'sms_delivery_rejected' : 'sms_delivery_unconfirmed');
   }
+}
+
+/**
+ * 402 is an empty cash wallet, which is a funded-looking account that cannot
+ * send, and 403 is where an unapproved sender ID or OTP content lands. Keeping
+ * them apart is the difference between topping up and fixing a sender ID.
+ */
+function refusal(status: number): SmsFailure | undefined {
+  if (status === 401) return 'unauthorized';
+  if (status === 402) return 'wallet_empty';
+  if (status === 429) return 'rate_limited';
+  return [400, 403, 404, 413, 422].includes(status) ? 'refused' : undefined;
 }
 export class MnotifySender implements SmsSender {
   constructor(
@@ -49,11 +81,8 @@ export class MnotifySender implements SmsSender {
         await response.body?.cancel();
         // Explicit client/auth/validation refusals are not lost replies.
         // Timeouts, server errors and redirects remain ambiguous.
-        throw new SmsSendError(
-          [400, 401, 402, 403, 404, 413, 422, 429].includes(response.status)
-            ? 'rejected'
-            : 'unknown',
-        );
+        const refused = refusal(response.status);
+        throw new SmsSendError(refused ? 'rejected' : 'unknown', refused ?? 'server_error');
       }
       const body = (await response.json()) as {
         code?: unknown;
@@ -61,7 +90,7 @@ export class MnotifySender implements SmsSender {
         summary?: { _id?: unknown; total_sent?: unknown; total_rejected?: unknown };
       };
       if (body.summary?.total_sent === 0 && body.summary.total_rejected === 1)
-        throw new SmsSendError('rejected');
+        throw new SmsSendError('rejected', 'recipient_rejected');
       if (
         String(body.code) !== '2000' ||
         body.status !== 'success' ||
@@ -69,12 +98,18 @@ export class MnotifySender implements SmsSender {
         body.summary?.total_rejected !== 0 ||
         typeof body.summary?._id !== 'string'
       )
-        throw new SmsSendError();
+        throw new SmsSendError('unknown', 'unexpected_response');
       return body.summary._id;
     } catch (error) {
       // Never echo provider URLs (API key), response bodies, phone numbers or OTPs.
       // mNotify documents no idempotency token: do not blindly retry uncertain sends.
-      throw error instanceof SmsSendError ? error : new SmsSendError();
+      if (error instanceof SmsSendError) throw error;
+      throw new SmsSendError(
+        'unknown',
+        error instanceof Error && error.message === 'invalid_phone'
+          ? 'invalid_recipient'
+          : 'unreachable',
+      );
     }
   }
 }

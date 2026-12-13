@@ -20,6 +20,11 @@ boarding/no-show/reservation counts. Database-backed backlog metrics survive
 restarts and can reveal a worker that never ran.
 
 Maintenance results record `trotxi_job_runs` by operation and outcome.
+SMS attempts record `trotxi_sms_sends` by channel and provider outcome. HTTP
+client instrumentation ignores api.mnotify.com, because mNotify puts its key in
+the query string, so this counter is the only signal that codes are being
+refused; the commuter challenge is scrubbed on failure and the driver outbox
+keeps the state without a reason.
 An HTTP 200 containing failed items still counts as failure. Successful empty
 batches do not establish delivery or completed financial work.
 

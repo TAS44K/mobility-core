@@ -165,6 +165,17 @@
       "noData": "OK",
       "summary": "Calls from {{ $labels.job }} to {{ $labels.server_address }} are failing.",
       "description": "Paystack, Google, email, push or storage is erroring or unreachable. Check that provider's status page before changing anything here."
+    },
+    {
+      "key": "sms-delivery",
+      "title": "SMS codes are not being delivered",
+      "severity": "notify",
+      "expr": "sum by (channel, outcome) (increase(trotxi_sms_sends_total{job=\"$job\", outcome!~\"sent|recipient_rejected|invalid_recipient\"}[30m]))",
+      "above": 0,
+      "for": "0s",
+      "noData": "OK",
+      "summary": "{{ $labels.channel }} SMS on {{ $labels.job }} was refused: {{ $labels.outcome }}.",
+      "description": "Nobody can sign in or receive a driver PIN. wallet_empty is an empty mNotify cash wallet while the SMS credit bundle may still look funded. refused is usually the sender ID: TrotxiCom has to stay registered as an OTP sender. unauthorized is the API key. Check GET /api/balance/sms and the sender ID in mNotify before changing anything here."
     }
   ]
 }
