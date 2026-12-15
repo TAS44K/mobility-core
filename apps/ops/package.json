@@ -18,9 +18,9 @@
   },
   "dependencies": {
     "@fluentui/react-components": "9.75.3",
-    "@fluentui/react-icons": "^2.0.347",
-    "@simplewebauthn/browser": "^14.0.0",
-    "maplibre-gl": "^6.21.0",
+    "@fluentui/react-icons": "^2.0.348",
+    "@simplewebauthn/browser": "^14.2.0",
+    "maplibre-gl": "^6.22.0",
     "openapi-fetch": "^0.17.0",
     "pmtiles": "^4.5.0",
     "react": "19.3.1",
@@ -34,11 +34,11 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "@vitest/coverage-v8": "5.1.2",
-    "jsdom": "^31.0.1",
+    "jsdom": "^31.2.0",
     "openapi-typescript": "^7.13.0",
-    "playwright-core": "1.65.2",
+    "playwright-core": "1.66.0",
     "typescript": "^6.0.3",
-    "vite": "8.4.1",
+    "vite": "8.4.2",
     "vitest": "^5.1.2"
   }
 }
