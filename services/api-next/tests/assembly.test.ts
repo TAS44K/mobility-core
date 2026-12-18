@@ -28,6 +28,18 @@ test('approved mNotify sender is the default unless explicitly overridden', () =
   assert.equal(readConfiguration(env).sms?.sender, 'OtherSender');
 });
 
+test('codes go out as plain SMS unless the deployment opts into mNotify OTP', () => {
+  const env = environment();
+  env.MNOTIFY_API_KEY = 'fixture-key';
+  assert.equal(readConfiguration(env).sms?.otp, false);
+  env.MNOTIFY_SEND_AS_OTP = 'yes';
+  refuses(env, 'MNOTIFY_SEND_AS_OTP');
+  env.MNOTIFY_SEND_AS_OTP = 'true';
+  assert.equal(readConfiguration(env).sms?.otp, true);
+  env.MNOTIFY_SEND_AS_OTP = 'false';
+  assert.equal(readConfiguration(env).sms?.otp, false);
+});
+
 test('SMS maintenance works without email and reports ambiguous delivery as a failed job', async () => {
   const empty = { considered: 0, accepted: 0, cancelled: 0, failed: 0, retried: 0, unknown: 0 };
   let prepared = false;

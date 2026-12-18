@@ -175,7 +175,7 @@
       "for": "0s",
       "noData": "OK",
       "summary": "{{ $labels.channel }} SMS on {{ $labels.job }} was refused: {{ $labels.outcome }}.",
-      "description": "Nobody can sign in or receive a driver PIN. wallet_empty is an empty mNotify cash wallet while the SMS credit bundle may still look funded. refused is usually the sender ID: TrotxiCom has to stay registered as an OTP sender. unauthorized is the API key. Check GET /api/balance/sms and the sender ID in mNotify before changing anything here."
+      "description": "Nobody can sign in or receive a driver PIN. wallet_empty is an empty mNotify cash wallet while the SMS credit bundle may still look funded: with MNOTIFY_SEND_AS_OTP=true every code is paid from that wallet, so fund it or set the switch to false. refused is the sender ID or the API key's IP allowlist: TrotxiCom has to stay registered as an OTP sender, and the allowlist must hold Render's outbound ranges, not single addresses. unauthorized is the API key. Check GET /api/balance/sms, the sender ID and the allowlist in mNotify before changing anything here."
     }
   ]
 }
