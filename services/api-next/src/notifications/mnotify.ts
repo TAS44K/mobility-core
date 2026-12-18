@@ -52,9 +52,18 @@ function refusal(status: number): SmsFailure | undefined {
   return [400, 403, 404, 413, 422].includes(status) ? 'refused' : undefined;
 }
 export class MnotifySender implements SmsSender {
+  /**
+   * `otp` marks every send as `sms_type: "otp"`. Every message this service
+   * sends is a one-time code, the commuter code and the driver code with its
+   * temporary PIN, so the flag is per deployment, not per message. mNotify
+   * charges each OTP send to the cash wallet and answers 402 when the wallet is
+   * empty, which is why it is off unless the deployment asks for it. It has
+   * no default, so a caller cannot drop the deployment's choice unnoticed.
+   */
   constructor(
     private readonly key: string,
     private readonly sender: string,
+    private readonly otp: boolean,
     private readonly request: typeof fetch = fetch,
   ) {
     if (!key || /\s/.test(key) || !/^[A-Za-z0-9 ._-]{1,11}$/.test(sender))
@@ -71,9 +80,8 @@ export class MnotifySender implements SmsSender {
             recipient: [ghanaPhone(phone).slice(1)],
             sender: this.sender,
             message: text,
-            // No sms_type 'otp': mNotify bills OTP messages to the cash wallet,
-            // not the SMS credit bundle, and refuses them with 402 when it is empty.
             is_schedule: false,
+            ...(this.otp ? { sms_type: 'otp' } : {}),
           }),
           redirect: 'error',
           signal: AbortSignal.timeout(10000),

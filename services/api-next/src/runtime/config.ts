@@ -66,7 +66,8 @@ export interface RuntimeConfig {
   paystack: { secretKey: string };
   /** Optional until email is provisioned; no extra encryption or sender secrets. */
   email?: { apiKey: string; staging: boolean; webhookSecret?: string };
-  sms?: { apiKey: string; sender: string; staging: boolean };
+  /** `otp` sends codes as mNotify OTP messages, paid from the cash wallet. */
+  sms?: { apiKey: string; sender: string; staging: boolean; otp: boolean };
   firebaseServiceAccount?: string;
   avatars: {
     accountId: string;
@@ -331,6 +332,11 @@ export function readConfiguration(env: Env = process.env): RuntimeConfig {
   if (!['true', 'false'].includes(schedulerSetting))
     throw new ConfigurationError('SCHEDULER_ENABLED must be true or false');
   const schedulerEnabled = schedulerSetting === 'true';
+  // Off until the mNotify cash wallet is funded: OTP sends are charged there,
+  // and an empty wallet refuses every code with 402.
+  const smsAsOtpSetting = optional(env, 'MNOTIFY_SEND_AS_OTP') ?? 'false';
+  if (!['true', 'false'].includes(smsAsOtpSetting))
+    throw new ConfigurationError('MNOTIFY_SEND_AS_OTP must be true or false');
   const poolSize = integerOr(env, 'POOL_SIZE', 8, 1, 100);
   if (schedulerEnabled && (!maintenanceUserId || poolSize < 4))
     throw new ConfigurationError(
@@ -380,6 +386,7 @@ export function readConfiguration(env: Env = process.env): RuntimeConfig {
             apiKey: required(env, 'MNOTIFY_API_KEY'),
             sender: withDefault(env, 'MNOTIFY_SENDER', 'TrotxiCom'),
             staging: deployment === 'staging',
+            otp: smsAsOtpSetting === 'true',
           },
         }
       : {}),
