@@ -146,10 +146,18 @@ void main() {
     },
   );
 
-  testWidgets('Theme uses Material3', (tester) async {
+  testWidgets('Material3 theme follows live device appearance', (tester) async {
+    final platform = tester.platformDispatcher;
+    addTearDown(platform.clearPlatformBrightnessTestValue);
+    platform.platformBrightnessTestValue = Brightness.dark;
     await pumpApp(tester);
-    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
-    expect(app.theme?.useMaterial3, isTrue);
+    final context = tester.element(find.byType(AuthGate));
+    expect(Theme.of(context).useMaterial3, isTrue);
+    expect(Theme.of(context).brightness, Brightness.dark);
+
+    platform.platformBrightnessTestValue = Brightness.light;
+    await tester.pumpAndSettle();
+    expect(Theme.of(context).brightness, Brightness.light);
     await tester.pumpWidget(const SizedBox());
   });
 }

@@ -12,7 +12,6 @@ import 'package:trotxi_commuter/Features/Home/pages/home_page_provider.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/notifications_inbox_page.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Trips/trip_details_page.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/home_overview.dart';
-import 'package:trotxi_commuter/core/config/theme/app_theme_controller.dart';
 import 'package:trotxi_commuter/core/widgets/figma_commuter_icon.dart';
 import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import '../Trips/ride_rating_card.dart';
@@ -716,29 +715,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
               ],
             ),
           ),
-          CommuterHeaderAction(
-            tooltip: 'Open notifications',
-            onPressed: _showInbox,
-            child: Icon(
-              Icons.notifications_none_rounded,
-              color: colors.iconDefault,
-            ),
-          ),
-          const SizedBox(width: 8),
-          if (AppThemeControllerScope.maybeOf(context)
-              case final controller?) ...[
-            CommuterHeaderAction(
-              tooltip: Theme.of(context).brightness == Brightness.dark
-                  ? 'Switch to light mode'
-                  : 'Switch to dark mode',
-              onPressed: () => controller.toggle(Theme.of(context).brightness),
-              child: FigmaCommuterIcon(
-                Theme.of(context).brightness == Brightness.dark
-                    ? CommuterIcon.sun
-                    : CommuterIcon.moon,
-              ),
-            ),
-          ],
+          ...commuterHeaderActions(context, onNotifications: _showInbox),
         ],
       ),
     );

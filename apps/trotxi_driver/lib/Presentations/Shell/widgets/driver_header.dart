@@ -30,7 +30,9 @@ class DriverHeader extends StatelessWidget {
     final theme = context.watch<AppThemeController>();
     final name =
         context.watch<SessionController>().session?.fullName ?? 'Driver';
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final deviceBrightness = MediaQuery.platformBrightnessOf(context);
+    final followsDevice = theme.themeMode == ThemeMode.system;
+    final isDark = deviceBrightness == Brightness.dark;
     final alerts = context.watch<DriverNotifications?>();
 
     return Container(
@@ -96,13 +98,15 @@ class DriverHeader extends StatelessWidget {
           const SizedBox(width: AppSpacing.space4),
           _CircleButton(
             colors: colors,
-            // The icon shows what tapping SWITCHES TO, which is the convention
-            // the frames use: a moon on the light screens, a sun on the dark.
-            icon: isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
-            onTap: () => theme.toggle(Theme.of(context).brightness),
-            semanticLabel: isDark
-                ? 'Switch to light theme'
-                : 'Switch to dark theme',
+            icon: followsDevice
+                ? (isDark
+                      ? Icons.light_mode_outlined
+                      : Icons.dark_mode_outlined)
+                : Icons.brightness_auto_outlined,
+            onTap: () => theme.toggleDeviceAppearance(deviceBrightness),
+            semanticLabel: followsDevice
+                ? (isDark ? 'Switch to light theme' : 'Switch to dark theme')
+                : 'Use device appearance',
           ),
           const SizedBox(width: AppSpacing.space8),
           _Initials(name: name, colors: colors, photoUrl: photoUrl),
