@@ -406,7 +406,8 @@ test('MIG-01 clean install records hashes, rerun is no-op, historical drift fail
     // commuter Terms acceptance records.
     // 056 adds account-bound trip invitations and recipient decisions.
     // 057–080 add operations workspaces, route publication and associated audit history.
-    assert.equal(tables.rows[0].n, 143);
+    // 083 records the checkout verification throttle and confirmed receipt.
+    assert.equal(tables.rows[0].n, 144);
     assert.deepEqual(
       (
         await pool.query(

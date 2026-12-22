@@ -325,6 +325,12 @@ export const operationScope = [
     'Creating a checkout does not prove payment completion; a scoped read exposes authoritative status after callback or reconciliation.',
   ],
   [
+    'verifyPurchasePayment',
+    'cutover',
+    'Verify a rider’s payment on return from Paystack',
+    'Purchase reads stay read-only. This explicit request verifies the owned checkout and records provider evidence for fulfilment.',
+  ],
+  [
     'getCommuteRequest',
     'deferred',
     'COM-01–09 do not require a detail endpoint',

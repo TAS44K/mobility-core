@@ -16,15 +16,16 @@ import 'standby_page.dart';
 Future<bool> openPaystackCheckout(Uri uri) =>
     launchUrl(uri, mode: LaunchMode.externalApplication);
 
-/// Browser return is only a reason to re-read the API. There is no client-side
-/// "paid" transition, URL callback proof, secret key or embedded payment form.
+/// Returning from Paystack asks the backend to verify the owned purchase.
 class CheckoutPage extends StatefulWidget {
   const CheckoutPage({
     super.key,
     required this.client,
+    this.initialPurchase,
     this.openCheckout = openPaystackCheckout,
   });
   final CommuterApi client;
+  final wire.Purchase? initialPurchase;
   final Future<bool> Function(Uri) openCheckout;
   @override
   State<CheckoutPage> createState() => _CheckoutPageState();
@@ -35,17 +36,28 @@ class _CheckoutPageState extends State<CheckoutPage>
   CommuterCheckout? _checkout;
   bool _busy = true, _refreshWhenIdle = false;
   String? _error;
+  String? _checkoutPurchaseId, _verifyOnResume;
+  Timer? _activationRefresh;
   int _load = 0;
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _recover();
+    unawaited(_start());
+  }
+
+  Future<void> _start() async {
+    await _recover();
+    final purchase = widget.initialPurchase;
+    if (mounted && purchase != null && _error == null) {
+      await _pay(purchase);
+    }
   }
 
   @override
   void dispose() {
     _load++;
+    _activationRefresh?.cancel();
     _checkout?.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
@@ -57,7 +69,7 @@ class _CheckoutPageState extends State<CheckoutPage>
       if (_busy) {
         _refreshWhenIdle = true;
       } else {
-        unawaited(_recover());
+        unawaited(_refreshPayment());
       }
     }
   }
@@ -83,7 +95,7 @@ class _CheckoutPageState extends State<CheckoutPage>
         setState(() => _busy = false);
         if (_refreshWhenIdle) {
           _refreshWhenIdle = false;
-          unawaited(_recover());
+          unawaited(_refreshPayment());
         }
       }
     }
@@ -114,10 +126,52 @@ class _CheckoutPageState extends State<CheckoutPage>
         setState(() => _busy = false);
         if (_refreshWhenIdle) {
           _refreshWhenIdle = false;
-          unawaited(_recover());
+          unawaited(_refreshPayment());
         }
       }
     }
+  }
+
+  Future<void> _refreshPayment({bool manual = false}) {
+    final target =
+        _verifyOnResume ??
+        (manual
+            ? _checkoutPurchaseId ??
+                  _checkout?.purchases
+                      .where(
+                        (purchase) =>
+                            purchaseActivating(
+                              purchase.state,
+                              purchase.collectionState,
+                            ) ||
+                            (purchaseUnresolved(purchase) &&
+                                purchase.checkout != null),
+                      )
+                      .firstOrNull
+                      ?.id
+            : null);
+    _verifyOnResume = null;
+    if (target == null) return _recover();
+    return _work(() async {
+      final result = await _checkout!.refreshPayment(target, verify: true);
+      if (!mounted) return;
+      if (result.state == wire.PurchaseStateEnum.fulfilled) {
+        widget.client.membershipRevision.value++;
+      } else if (purchaseActivating(result.state, result.collectionState)) {
+        _activationRefresh?.cancel();
+        _activationRefresh = Timer(const Duration(seconds: 2), () {
+          unawaited(
+            _work(() async {
+              final refreshed = await _checkout!.refreshPayment(target);
+              if (mounted &&
+                  refreshed.state == wire.PurchaseStateEnum.fulfilled) {
+                widget.client.membershipRevision.value++;
+              }
+            }),
+          );
+        });
+      }
+    });
   }
 
   Future<void> _pay(wire.Purchase shown) => _work(() async {
@@ -151,11 +205,18 @@ class _CheckoutPageState extends State<CheckoutPage>
     }
     widget.client.ensureSession(generation);
     if (!mounted) return;
-    if (!await widget.openCheckout(target)) {
-      throw const ApiException(
-        0,
-        'Could not open Paystack. Your purchase remains saved; retry opening it.',
-      );
+    _checkoutPurchaseId = current.id;
+    _verifyOnResume = current.id;
+    try {
+      if (!await widget.openCheckout(target)) {
+        throw const ApiException(
+          0,
+          'Could not open Paystack. Your purchase remains saved; retry opening it.',
+        );
+      }
+    } catch (_) {
+      _verifyOnResume = null;
+      rethrow;
     }
   });
   String _money(wire.Money m) =>
@@ -219,7 +280,9 @@ class _CheckoutPageState extends State<CheckoutPage>
                 Align(
                   alignment: Alignment.centerLeft,
                   child: OutlinedButton.icon(
-                    onPressed: _busy ? null : _recover,
+                    onPressed: _busy
+                        ? null
+                        : () => _refreshPayment(manual: true),
                     icon: const Icon(Icons.refresh_rounded, size: 18),
                     label: const Text('Refresh payment status'),
                   ),
@@ -302,11 +365,12 @@ class _CheckoutPageState extends State<CheckoutPage>
         (purchase.state == wire.PurchaseStateEnum.failed &&
             purchase.collectionState ==
                 wire.PurchaseCollectionStateEnum.successful);
+    final activating = purchaseActivating(
+      purchase.state,
+      purchase.collectionState,
+    );
     final confirming =
-        purchase.state == wire.PurchaseStateEnum.processing ||
-        (purchase.state == wire.PurchaseStateEnum.awaitingPayment &&
-            purchase.collectionState ==
-                wire.PurchaseCollectionStateEnum.successful);
+        activating || purchase.state == wire.PurchaseStateEnum.processing;
     return _surfaceCard(
       context,
       children: [
@@ -397,6 +461,8 @@ class _CheckoutPageState extends State<CheckoutPage>
                 ? 'Payment confirmed. Check Wallet for your coverage.'
                 : needsReview
                 ? 'We received your payment and are reviewing it. Please do not pay again.'
+                : activating
+                ? 'Activating your plan. Please do not pay again.'
                 : 'We are confirming your payment. Please do not pay again.',
             style: AppTypography.bodySmall.copyWith(
               color: colors.textSecondary,

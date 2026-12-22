@@ -282,13 +282,23 @@ class _StandbyPageState extends State<StandbyPage> {
       final purchase = await widget.client.acceptStandbyOffer(application.id);
       if (!mounted || generation != widget.client.sessionGeneration) return;
       final uri = paystackCheckoutUri(purchase, DateTime.now());
-      await showModalBottomSheet<void>(
+      final continueToPayment = await showModalBottomSheet<bool>(
         context: context,
         showDragHandle: true,
         isScrollControlled: true,
         backgroundColor: context.appColors.surfaceElevated,
         builder: (sheetContext) => _checkoutPrompt(sheetContext, purchase, uri),
       );
+      if (!mounted || generation != widget.client.sessionGeneration) return;
+      if (continueToPayment == true) {
+        await Navigator.of(context).push<void>(
+          MaterialPageRoute(
+            builder: (_) =>
+                CheckoutPage(client: widget.client, initialPurchase: purchase),
+          ),
+        );
+      }
+      if (!mounted || generation != widget.client.sessionGeneration) return;
       await _refresh();
     } on wire.TrotxiException catch (error) {
       if (mounted && generation == widget.client.sessionGeneration) {
@@ -512,10 +522,7 @@ class _StandbyPageState extends State<StandbyPage> {
                 SizedBox(
                   height: 52,
                   child: FilledButton(
-                    onPressed: () async {
-                      Navigator.pop(sheetContext);
-                      await openPaystackCheckout(uri);
-                    },
+                    onPressed: () => Navigator.pop(sheetContext, true),
                     child: const Text('Continue to Paystack'),
                   ),
                 ),

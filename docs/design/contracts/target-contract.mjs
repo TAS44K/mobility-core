@@ -2965,6 +2965,10 @@ post('/v1/me/purchases', 'createPurchase', 'PurchaseInput', 'Purchase', {
   access: 'rider_own',
   status: 201,
 });
+post('/v1/me/purchases/{id}/verify-payment', 'verifyPurchasePayment', null, 'Purchase', {
+  access: 'rider_own',
+  retry: 'idempotent_state',
+});
 post('/v1/me/purchase-quotes', 'previewPurchase', 'PurchaseQuoteInput', 'PurchaseQuote', {
   access: 'rider_own',
   retry: 'safe_read',

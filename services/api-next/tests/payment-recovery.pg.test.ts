@@ -6,6 +6,7 @@ import { setup, at, renewAt } from './helpers/financial-fixture.js';
 import { PaymentRecovery } from '../src/payments/recovery.js';
 import { PaystackEvidence } from '../src/payments/provider.js';
 import { FinancialFoundation } from '../src/payments/foundation.js';
+import { Purchases } from '../src/payments/purchases.js';
 import { TransportError } from '../src/transport/errors.js';
 import { createTransportApp } from '../src/http/app.js';
 import { purgeExpiredCommandPayloads } from '../src/runtime/receipt-retention.js';
@@ -381,6 +382,97 @@ async function fixture(
   const admin = { userId: f.adminId, sessionId: f.adminId };
   return { ...f, provider, options, recovery, enqueue, send, success, refund, dispute, admin };
 }
+
+test('rider return verifies the owned checkout once, reports collection, and fulfils through the inbox', async (t) => {
+  let calls = 0;
+  let providerData: Record<string, unknown>;
+  const f = await fixture(t, async () => {
+    calls++;
+    return Response.json({ status: true, data: providerData });
+  });
+  const purchase = await f.buy();
+  await f.owner.query(
+    `INSERT INTO app.checkout_sessions(attempt_id,purchase_id,user_id,authorization_url)
+     VALUES ($1,$2,$3,'https://checkout.paystack.com/fixture')`,
+    [purchase.attempt.id, purchase.id, f.actor.userId],
+  );
+  const purchases = new Purchases({
+    pool: f.runtime,
+    financial: f.service,
+    authorizeSession: f.dependencies.authorizeSession,
+    cursorSecret: randomBytes(32),
+    verifyCheckout: (userId, purchaseId, authorize) =>
+      f.recovery.verifyCheckout(userId, purchaseId, authorize),
+  });
+  const app = await createTransportApp({
+    pool: f.runtime,
+    cursorSecret: randomBytes(32),
+    authorizeSession: f.dependencies.authorizeSession,
+    coordinateReservations: async () => {},
+    verifyAccess: async (value) =>
+      value === 'Bearer owner' ? f.actor : value === 'Bearer other' ? f.other : null,
+    minimumBuilds: { ops: 1, driver: { ios: 1, android: 1 }, commuter: { ios: 1, android: 1 } },
+    purchases,
+  });
+  t.after(() => app.close());
+  const url = `/v1/me/purchases/${purchase.id}/verify-payment`;
+  const headers = {
+    authorization: 'Bearer owner',
+    'x-trotxi-client': 'commuter',
+    'x-trotxi-build': '1',
+    'x-trotxi-platform': 'ios',
+  };
+  const check = () => app.inject({ method: 'POST', url, headers });
+  const stolen = await app.inject({
+    method: 'POST',
+    url,
+    headers: { ...headers, authorization: 'Bearer other' },
+  });
+  assert.equal(stolen.statusCode, 404, stolen.body);
+  const forged = await app.inject({ method: 'POST', url, headers, payload: { paid: true } });
+  assert.equal(forged.statusCode, 400, forged.body);
+  assert.equal(calls, 0);
+
+  providerData = { ...f.success(purchase).data, status: 'ongoing' };
+  const pending = await check();
+  assert.equal(pending.statusCode, 200, pending.body);
+  assert.equal(pending.json().data.collectionState, 'pending');
+  assert.ok(pending.json().data.checkout);
+  assert.equal((await check()).json().data.collectionState, 'pending');
+  assert.equal(calls, 1);
+
+  const ageRequest = () =>
+    f.owner.query("UPDATE app.checkout_verifications SET requested_at=now()-interval '16 seconds'");
+  await ageRequest();
+  providerData = { ...f.success(purchase).data, amount: purchase.cashDuePesewas + 1 };
+  const mismatch = await check();
+  assert.equal(mismatch.statusCode, 503, mismatch.body);
+  assert.equal(await f.period(purchase.id), undefined);
+
+  await ageRequest();
+  providerData = f.success(purchase).data;
+  const received = await check();
+  assert.equal(received.statusCode, 200, received.body);
+  assert.deepEqual(
+    {
+      state: received.json().data.state,
+      collection: received.json().data.collectionState,
+      checkout: received.json().data.checkout,
+      period: received.json().data.billingPeriodId,
+    },
+    { state: 'awaiting_payment', collection: 'successful', checkout: null, period: null },
+  );
+  assert.doesNotMatch(received.body, new RegExp(purchase.attempt.reference));
+  await f.recovery.settled();
+  assert.ok(await f.period(purchase.id));
+  const settled = await check();
+  assert.equal(settled.json().data.state, 'fulfilled');
+  assert.equal(calls, 3);
+  assert.equal(
+    (await f.owner.query('SELECT count(*)::int AS n FROM app.payment_collections')).rows[0].n,
+    1,
+  );
+});
 
 test('REC-01: raw authenticated evidence is durable, encrypted and deduplicated; unknown/foreign facts quarantine', async (t) => {
   const f = await fixture(t),

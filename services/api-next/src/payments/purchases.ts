@@ -5,11 +5,13 @@ import { canonical } from '../transport/service.js';
 import type { Actor, Body, Outcome } from '../transport/service.js';
 import { cursorCodec } from '../transport/cursor.js';
 import type { FinancialFoundation } from './foundation.js';
+import type { AuthorizeWork } from '../auth/ops-permissions.js';
 
 export const purchaseOperations = [
   'listPurchases',
   'createPurchase',
   'getPurchase',
+  'verifyPurchasePayment',
   'listOpsPurchases',
   'getOpsPurchase',
   'listRideEntries',
@@ -27,6 +29,11 @@ export interface PurchaseOptions {
   financial: FinancialFoundation;
   authorizeSession: (client: PoolClient, actor: Actor) => Promise<void>;
   cursorSecret: Buffer;
+  verifyCheckout?: (
+    userId: string,
+    purchaseId: string,
+    authorize: AuthorizeWork,
+  ) => Promise<(() => void) | undefined>;
   initializeCheckout?: (request: {
     reference: string;
     amountPesewas: number;
@@ -90,18 +97,23 @@ export class Purchases {
     return {
       id: p.id,
       plan: p.plan,
-      state: p.state,
-      collectionState: latest?.state ?? 'pending',
+      state:
+        latest?.verify_state === 'quarantined' &&
+        ['awaiting_payment', 'processing'].includes(p.state)
+          ? 'review_required'
+          : p.state,
+      collectionState: latest?.verified_paid_at ? 'successful' : (latest?.state ?? 'pending'),
       price: money(p.price_pesewas),
       offerTerms: p.offer_terms ?? null,
       appliedCredit: money(p.applied_credit_pesewas),
       cashDue: money(p.cash_due_pesewas),
-      checkout: session
-        ? {
-            url: session.authorization_url,
-            expiresAt: session.expires_at ? iso(session.expires_at) : null,
-          }
-        : null,
+      checkout:
+        session && !latest?.verified_paid_at
+          ? {
+              url: session.authorization_url,
+              expiresAt: session.expires_at ? iso(session.expires_at) : null,
+            }
+          : null,
       billingPeriodId: p.billing_period_id ?? null,
       failureCode: p.failure_code ?? null,
       createdAt: iso(p.created_at),
@@ -168,8 +180,11 @@ export class Purchases {
     const ids = rows.map((r) => r.id);
     const attempts = (
       await c.query(
-        `SELECT * FROM app.payment_attempts WHERE purchase_id=ANY($1::uuid[])
-        ORDER BY purchase_id,created_at DESC,id DESC`,
+        `SELECT a.*,v.verified_paid_at,e.state AS verify_state FROM app.payment_attempts a
+        LEFT JOIN app.checkout_verifications v ON v.attempt_id=a.id
+        LEFT JOIN app.payment_events e ON e.id=v.verified_event_id
+        WHERE a.purchase_id=ANY($1::uuid[])
+        ORDER BY a.purchase_id,a.created_at DESC,a.id DESC`,
         [ids],
       )
     ).rows;
@@ -216,6 +231,17 @@ export class Purchases {
         })),
       };
     });
+  }
+
+  async verifyPayment(actor: Actor, purchaseId: string): Promise<Outcome> {
+    const target = id(purchaseId);
+    const authorize: AuthorizeWork = (c) => this.authorize(c, actor, 'verifyPurchasePayment');
+    const settle = await this.options.verifyCheckout?.(actor.userId, target, authorize);
+    try {
+      return await this.read(actor, 'getPurchase', { id: target }, {});
+    } finally {
+      settle?.();
+    }
   }
 
   async read(

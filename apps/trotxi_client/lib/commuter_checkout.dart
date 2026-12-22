@@ -166,6 +166,22 @@ class CommuterCheckout {
   }
 
   Future<void> recover() => _exclusive(_recover);
+  Future<Purchase> refreshPayment(String id, {bool verify = false}) =>
+      _exclusive(() async {
+        final result = await (verify
+            ? data.verifyPurchasePayment(id)
+            : data.purchase(id));
+        _check();
+        purchases = List.unmodifiable([
+          result,
+          ...purchases.where((purchase) => purchase.id != id),
+        ]);
+        if (intent?.purchaseId == id && !purchaseUnresolved(result)) {
+          await _clear();
+        }
+        return result;
+      });
+
   Future<Purchase> start(PurchaseInput input) => _exclusive(() async {
         await _recover();
         if (intent != null || purchases.any(purchaseUnresolved)) {

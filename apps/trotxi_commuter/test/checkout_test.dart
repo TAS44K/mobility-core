@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:trotxi_client/trotxi_client.dart' as wire;
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/checkout_page.dart';
 import 'package:trotxi_commuter/core/config/theme/app_theme.dart';
 import 'replacement_fixture.dart';
@@ -48,6 +49,7 @@ void main() {
     WidgetTester tester, {
     bool noPurchases = false,
     String? unsafeUrl,
+    bool launchOnOpen = false,
   }) async {
     state = 'awaiting_payment';
     collection = 'pending';
@@ -61,14 +63,25 @@ void main() {
     await drain(tester, () async {
       f = Fixture();
       await f.signedIn();
-      f.reply = (o) => o.path == '/v1/me'
-          ? jsonResponse({'data': account()})
-          : jsonResponse(page(empty ? [] : [purchase()]));
+      f.reply = (o) => switch (o.path) {
+        '/v1/me' => jsonResponse({'data': account()}),
+        '/v1/me/purchases/old-purchase' ||
+        '/v1/me/purchases/old-purchase/verify-payment' => jsonResponse({
+          'data': purchase(),
+        }),
+        _ => jsonResponse(page(empty ? [] : [purchase()])),
+      };
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.lightTheme,
           home: CheckoutPage(
             client: f.api,
+            initialPurchase: launchOnOpen
+                ? f.transport.serializers.deserializeWith(
+                    wire.Purchase.serializer,
+                    purchase(),
+                  )
+                : null,
             openCheckout: (uri) async {
               launched.add(uri);
               return launchWorks;
@@ -106,6 +119,7 @@ void main() {
       );
       expect(find.text('Awaiting payment'), findsOneWidget);
       expect(find.textContaining('Payment confirmed'), findsNothing);
+      expect(f.requests.where((r) => r.method == 'POST'), isEmpty);
       await drain(tester, () async {
         tester.binding.handleAppLifecycleStateChanged(
           AppLifecycleState.inactive,
@@ -115,12 +129,17 @@ void main() {
         );
       });
       expect(find.textContaining('Payment confirmed'), findsNothing);
+      final verify = f.requests.where((r) => r.method == 'POST').single;
+      expect(verify.path, '/v1/me/purchases/old-purchase/verify-payment');
+      expect(verify.data, isNull);
       state = 'processing';
       collection = 'successful';
       await drain(
         tester,
         () => tester.tap(find.text('Refresh payment status')),
       );
+      expect(find.text('Payment received'), findsOneWidget);
+      expect(find.textContaining('Activating your plan'), findsOneWidget);
       expect(find.textContaining('Please do not pay again'), findsOneWidget);
       expect(find.textContaining('Continue to Paystack'), findsNothing);
       state = 'fulfilled';
@@ -129,7 +148,46 @@ void main() {
         () => tester.tap(find.text('Refresh payment status')),
       );
       expect(find.textContaining('Payment confirmed'), findsOneWidget);
-      expect(f.requests.where((r) => r.method == 'POST'), isEmpty);
+      expect(
+        f.requests.where((r) => r.method == 'POST').map((r) => r.path),
+        everyElement('/v1/me/purchases/old-purchase/verify-payment'),
+      );
+      await finish(tester);
+    },
+  );
+  testWidgets(
+    'accepting an offer checks Paystack as soon as the rider returns',
+    (tester) async {
+      await pump(tester, launchOnOpen: true);
+      expect(launched, hasLength(1));
+      final previousReply = f.reply;
+      f.reply = (request) {
+        if (request.path.endsWith('/verify-payment')) {
+          collection = 'successful';
+        }
+        return previousReply(request);
+      };
+      await drain(tester, () async {
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.inactive,
+        );
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+      }, until: find.text('Payment received'));
+      expect(find.textContaining('Activating your plan'), findsOneWidget);
+      expect(find.textContaining('Continue to Paystack'), findsNothing);
+      state = 'fulfilled';
+      await drain(
+        tester,
+        () => tester.pump(const Duration(seconds: 2)),
+        until: find.text('Paid'),
+      );
+      expect(f.api.membershipRevision.value, 1);
+      expect(
+        f.requests.where((request) => request.method == 'POST'),
+        hasLength(1),
+      );
       await finish(tester);
     },
   );
@@ -164,7 +222,7 @@ void main() {
     await pump(tester);
     collection = 'successful';
     await drain(tester, () => tester.tap(find.text('Refresh payment status')));
-    expect(find.text('Payment processing'), findsOneWidget);
+    expect(find.text('Payment received'), findsOneWidget);
     expect(find.text('Collected via Paystack'), findsOneWidget);
     expect(find.textContaining('Please do not pay again'), findsOneWidget);
     expect(find.textContaining('Continue to Paystack'), findsNothing);
@@ -185,10 +243,10 @@ void main() {
       () => tester.tap(find.text('View payment details')),
       until: find.text('Payment reference for support'),
     );
-    expect(find.text('Payment processing'), findsWidgets);
+    expect(find.text('Payment received'), findsWidgets);
     await tester.ensureVisible(find.text('Close'));
     await drain(tester, () => tester.tap(find.text('Close')));
-    expect(find.text('Payment processing'), findsOneWidget);
+    expect(find.text('Payment received'), findsOneWidget);
     expect(find.text('Collected via Paystack'), findsOneWidget);
     expect(find.textContaining('Continue to Paystack'), findsNothing);
     await finish(tester);

@@ -392,12 +392,10 @@ class _PurchaseDetailsSheetState extends State<_PurchaseDetailsSheet> {
         'Payment confirmed. Check Wallet for your coverage. Rides become available on the coverage start date.',
       PurchaseStateEnum.reviewRequired =>
         'Our team is reviewing this payment. Please do not pay again.',
+      _ when purchaseActivating(purchase.state, purchase.collectionState) =>
+        'Activating your plan. Please do not pay again.',
       PurchaseStateEnum.processing =>
         'We are confirming your payment. Please do not pay again.',
-      PurchaseStateEnum.awaitingPayment
-          when purchase.collectionState ==
-              PurchaseCollectionStateEnum.successful =>
-        'We received your payment and are confirming it. Please do not pay again.',
       PurchaseStateEnum.failed
           when purchase.collectionState ==
               PurchaseCollectionStateEnum.successful =>

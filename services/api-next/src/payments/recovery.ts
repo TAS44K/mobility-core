@@ -136,7 +136,12 @@ export class PaymentRecovery {
     if (!r || r.deleted_at) fail(401, 'unauthenticated', 'Account unavailable.');
     if (r.role !== 'admin') fail(403, 'forbidden', 'Operations access required.');
   }
-  private async enqueue(raw: Buffer, source: 'webhook' | 'verify', authorize?: AuthorizeWork) {
+  private async enqueue(
+    raw: Buffer,
+    source: 'webhook' | 'verify',
+    authorize?: AuthorizeWork,
+    receipt?: { attemptId: string; userId: string; paidAt: Date },
+  ) {
     if (raw.length < 1 || raw.length > 1048576)
       fail(400, 'invalid_evidence', 'Invalid evidence size.');
     const environment = this.options.provider.environment,
@@ -146,7 +151,7 @@ export class PaymentRecovery {
       context({ environment, source, payload_hash }),
     );
     return this.tx(async (c) => {
-      await authorize?.(c);
+      if (!receipt) await authorize?.(c);
       const row = (
         await c.query(
           `INSERT INTO app.payment_events(environment,source,payload_hash,ciphertext)
@@ -154,14 +159,79 @@ export class PaymentRecovery {
           [environment, source, payload_hash, ciphertext],
         )
       ).rows[0];
-      if (row) return row.id as string;
-      return (
+      const eventId =
+        row?.id ??
+        (
+          await c.query(
+            'SELECT id FROM app.payment_events WHERE environment=$1 AND source=$2 AND payload_hash=$3',
+            [environment, source, payload_hash],
+          )
+        ).rows[0].id;
+      if (receipt) {
+        // Serialize with offer expiry, and commit the receipt with its evidence.
+        await c.query('SELECT id FROM app.users WHERE id=$1 FOR UPDATE', [receipt.userId]);
+        await authorize?.(c);
         await c.query(
-          'SELECT id FROM app.payment_events WHERE environment=$1 AND source=$2 AND payload_hash=$3',
-          [environment, source, payload_hash],
-        )
-      ).rows[0].id as string;
+          `UPDATE app.checkout_verifications SET verified_paid_at=$2,verified_event_id=$3
+           WHERE attempt_id=$1 AND verified_paid_at IS NULL`,
+          [receipt.attemptId, receipt.paidAt, eventId],
+        );
+      }
+      return eventId as string;
     });
+  }
+
+  async verifyCheckout(userId: string, purchaseId: string, authorize: AuthorizeWork) {
+    const attempt = await this.tx(async (c) => {
+      await authorize(c);
+      return (
+        await c.query<Pick<Attempt, 'id' | 'amount_pesewas' | 'currency'> & { reference: string }>(
+          `WITH candidate AS (
+             SELECT a.id,a.reference,a.amount_pesewas,a.currency
+             FROM app.payment_attempts a
+             JOIN app.checkout_sessions s ON s.attempt_id=a.id
+             WHERE a.purchase_id=$1 AND a.user_id=$2 AND a.environment=$3
+               AND a.provider='paystack' AND a.state IN ('pending','unknown')
+             ORDER BY a.created_at DESC,a.id DESC LIMIT 1
+           ), claimed AS (
+             INSERT INTO app.checkout_verifications(attempt_id,requested_at)
+             SELECT id,clock_timestamp() FROM candidate
+             ON CONFLICT (attempt_id) DO UPDATE SET requested_at=EXCLUDED.requested_at
+             WHERE app.checkout_verifications.verified_paid_at IS NULL
+               AND app.checkout_verifications.requested_at<=clock_timestamp()-interval '15 seconds'
+             RETURNING attempt_id
+           )
+           SELECT candidate.* FROM candidate JOIN claimed ON claimed.attempt_id=candidate.id`,
+          [purchaseId, userId, this.options.provider.environment],
+        )
+      ).rows[0];
+    });
+    if (!attempt) return;
+
+    let raw: Buffer, fact: ProviderFact | null;
+    try {
+      raw = await this.options.provider.verify(attempt.reference);
+      fact = parseProviderFact(raw, 'verify');
+    } catch {
+      fail(503, 'provider_unavailable', 'Could not check your payment yet. Try again shortly.');
+    }
+    if (
+      !fact ||
+      fact.reference !== attempt.reference ||
+      fact.environment !== this.options.provider.environment ||
+      fact.amountPesewas !== attempt.amount_pesewas ||
+      fact.currency !== attempt.currency
+    )
+      fail(503, 'provider_unavailable', 'Could not confirm your payment. Try again shortly.');
+    // Unresolved or abandoned sessions can still be paid. Leave their saved
+    // checkout alone and let the normal reconciliation worker handle failures.
+    if (fact.kind !== 'success') return;
+    const eventId = await this.enqueue(raw, 'verify', authorize, {
+      attemptId: attempt.id,
+      userId,
+      paidAt: fact.paidAt,
+    });
+    return () => this.processSoon(eventId);
   }
   async acceptWebhook(raw: Buffer, signature: unknown) {
     if (!this.options.provider.authenticate(raw, signature))
