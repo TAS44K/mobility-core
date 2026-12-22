@@ -310,18 +310,6 @@ export async function composeBackend(config: RuntimeConfig): Promise<Backend> {
           avatarUrlTtlSeconds: config.avatars.urlTtlSeconds,
           maxAvatarBytes: config.avatars.maxBytes,
         });
-        const purchases = new Purchases({
-          pool,
-          financial,
-          authorizeSession,
-          cursorSecret: config.keys.cursorSecret,
-          initializeCheckout: async (request) =>
-            provider.initialize({
-              reference: request.reference,
-              amountPesewas: request.amountPesewas,
-              email: await payerEmail(request.userId),
-            }),
-        });
         identity = { auth, membership, account };
         const recovery = new PaymentRecovery({
           pool,
@@ -333,6 +321,20 @@ export async function composeBackend(config: RuntimeConfig): Promise<Backend> {
           settleOnReceipt: true,
         });
         paymentRecovery = recovery;
+        const purchases = new Purchases({
+          pool,
+          financial,
+          authorizeSession,
+          cursorSecret: config.keys.cursorSecret,
+          verifyCheckout: (userId, purchaseId, authorize) =>
+            recovery.verifyCheckout(userId, purchaseId, authorize),
+          initializeCheckout: async (request) =>
+            provider.initialize({
+              reference: request.reference,
+              amountPesewas: request.amountPesewas,
+              email: await payerEmail(request.userId),
+            }),
+        });
         const cards = cardBox(config.keys.paystackEvidence);
         autoRenewals = new AutoRenewals({
           pool,

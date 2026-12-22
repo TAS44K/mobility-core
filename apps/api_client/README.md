@@ -244,6 +244,7 @@ Class | Method | HTTP request | Description
 [*RiderOwnApi*](doc/RiderOwnApi.md) | [**setAutoRenewal**](doc/RiderOwnApi.md#setautorenewal) | **PUT** /v1/me/auto-renewal | set Auto Renewal
 [*RiderOwnApi*](doc/RiderOwnApi.md) | [**startPhoneVerification**](doc/RiderOwnApi.md#startphoneverification) | **POST** /v1/me/phone-verification/start | start Phone Verification
 [*RiderOwnApi*](doc/RiderOwnApi.md) | [**updateNotificationPreferences**](doc/RiderOwnApi.md#updatenotificationpreferences) | **PATCH** /v1/me/notification-preferences | update Notification Preferences
+[*RiderOwnApi*](doc/RiderOwnApi.md) | [**verifyPurchasePayment**](doc/RiderOwnApi.md#verifypurchasepayment) | **POST** /v1/me/purchases/{id}/verify-payment | verify Purchase Payment
 [*RiderOwnApi*](doc/RiderOwnApi.md) | [**withdrawCommuteRequest**](doc/RiderOwnApi.md#withdrawcommuterequest) | **POST** /v1/me/commute-requests/{id}/withdraw | withdraw Commute Request
 [*RiderOwnApi*](doc/RiderOwnApi.md) | [**withdrawSharedTrip**](doc/RiderOwnApi.md#withdrawsharedtrip) | **POST** /v1/me/shared-trips/{id}/withdraw | withdraw Shared Trip
 [*RiderOwnApi*](doc/RiderOwnApi.md) | [**withdrawStandby**](doc/RiderOwnApi.md#withdrawstandby) | **POST** /v1/me/standby/{id}/withdraw | withdraw Standby

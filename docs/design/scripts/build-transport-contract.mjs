@@ -182,6 +182,7 @@ const selected = new Set([
   'listPurchases',
   'createPurchase',
   'getPurchase',
+  'verifyPurchasePayment',
   'listOpsPurchases',
   'getOpsPurchase',
   'listFares',

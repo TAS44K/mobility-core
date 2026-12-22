@@ -25,18 +25,26 @@ String purchaseCashLabel(PurchaseCollectionStateEnum state) =>
     ? 'Collected via Paystack'
     : 'Cash due';
 
+bool purchaseActivating(
+  PurchaseStateEnum state,
+  PurchaseCollectionStateEnum? collectionState,
+) =>
+    collectionState == PurchaseCollectionStateEnum.successful &&
+    (state == PurchaseStateEnum.awaitingPayment ||
+        state == PurchaseStateEnum.processing);
+
 /// Where the purchase itself stands.
 String purchaseStateLabel(
   PurchaseStateEnum state, {
   PurchaseCollectionStateEnum? collectionState,
 }) {
-  if (state == PurchaseStateEnum.failed &&
+  if ((state == PurchaseStateEnum.failed ||
+          state == PurchaseStateEnum.reviewRequired) &&
       collectionState == PurchaseCollectionStateEnum.successful) {
     return 'Payment received · Under review';
   }
-  if (state == PurchaseStateEnum.awaitingPayment &&
-      collectionState == PurchaseCollectionStateEnum.successful) {
-    return 'Payment processing';
+  if (purchaseActivating(state, collectionState)) {
+    return 'Payment received';
   }
   return switch (state) {
     PurchaseStateEnum.awaitingPayment => 'Awaiting payment',

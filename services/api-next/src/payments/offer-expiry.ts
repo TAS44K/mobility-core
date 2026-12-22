@@ -13,6 +13,12 @@ export async function expireUnpaidOffers(c: PoolClient, userId: string, now = ne
      WHERE p.user_id=$1 AND p.state IN ('awaiting_payment','processing')
        AND (o.expires_at<=$2 OR (p.renewal_of IS NOT NULL
          AND ((p.offer_terms->>'coverageStart')::date::timestamp AT TIME ZONE 'Africa/Accra')<=$2))
+       AND NOT EXISTS (
+         SELECT 1 FROM app.checkout_verifications v JOIN app.payment_attempts a ON a.id=v.attempt_id
+           JOIN app.payment_events e ON e.id=v.verified_event_id AND e.state='ready'
+          WHERE a.purchase_id=p.id AND a.state IN ('pending','unknown')
+            AND v.verified_paid_at<o.expires_at
+       )
      ORDER BY p.id FOR UPDATE OF p`,
       [userId, now],
     )

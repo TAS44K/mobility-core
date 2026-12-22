@@ -942,6 +942,15 @@ class CommuterDataClient {
               extra: extra)))
           .data;
 
+  Future<Purchase> verifyPurchasePayment(String id) async => (await _read(
+    (extra) => client.getRiderOwnApi().verifyPurchasePayment(
+      id: id,
+      xTrotxiClient: metadata.app,
+      xTrotxiBuild: metadata.build,
+      extra: extra,
+    ),
+  )).data;
+
   Future<List<Route>> routes() => _pages(
       (cursor, extra) => client.getPublicApi().listRoutes(
           xTrotxiClient: metadata.app,

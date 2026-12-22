@@ -854,7 +854,11 @@ export async function createTransportApp(options: AppOptions) {
             const params = request.params as { id?: string; plan?: string };
             if (name === 'previewPurchase')
               result = await options.pricing!.preview(actor!, (request.body ?? {}) as Body);
-            else if (method === 'get')
+            else if (name === 'verifyPurchasePayment') {
+              if (request.body !== undefined)
+                fail(400, 'invalid_request', 'This operation has no request body.');
+              result = await options.purchases!.verifyPayment(actor, params.id ?? '');
+            } else if (method === 'get')
               result = pricingEndpoint
                 ? await options.pricing!.read(actor!, name as PricingOperation, params, query)
                 : await options.purchases!.read(actor!, name as PurchaseOperation, params, query);
