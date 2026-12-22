@@ -14,7 +14,7 @@ import { PhoneOtp } from '../src/auth/phone-otp.js';
 import { EmailAuth, purgeExpiredEmailAccess } from '../src/auth/email-auth.js';
 import { StandbyService } from '../src/membership/standby.js';
 import type { Purchases } from '../src/payments/purchases.js';
-import type { SmsSender } from '../src/notifications/mnotify.js';
+import type { OtpSender } from '../src/notifications/mnotify.js';
 import { SmsSendError } from '../src/notifications/mnotify.js';
 import type { AuthOptions } from '../src/auth/service.js';
 import { GoogleIdTokenVerifier } from '../src/auth/id-token-verifier.google.js';
@@ -163,8 +163,8 @@ test('PHONE-01: verified phone creates a separate commuter, never adopts Google 
     1000,
     {},
     {
-      send: async (_phone, message) => {
-        sent.push(message);
+      sendOtp: async (_phone, code) => {
+        sent.push(code);
         return 'test-receipt';
       },
     },
@@ -177,7 +177,7 @@ test('PHONE-01: verified phone creates a separate commuter, never adopts Google 
   const requested = await request('POST', '/v1/auth/phone/request', { phone: '0241234567' });
   assert.equal(requested.statusCode, 200, requested.body);
   const { challengeId } = requested.json().data;
-  const code = sent[0]!.match(/\b(\d{6})\b/)![1]!;
+  const code = sent[0]!;
   const stored = (
     await owner.query('SELECT * FROM app.phone_otp_challenges WHERE id=$1', [challengeId])
   ).rows[0];
@@ -218,8 +218,8 @@ test('PHONE-PASSWORD-01: phone proof completes named signup, contact proof enabl
     1000,
     {},
     {
-      send: async (_phone, message) => {
-        code = message.match(/\b(\d{6})\b/)![1]!;
+      sendOtp: async (_phone, otp) => {
+        code = otp;
         return 'test-receipt';
       },
     },
@@ -418,8 +418,8 @@ test('PHONE-02: five incorrect guesses commit and exhaust the challenge', async 
     1000,
     {},
     {
-      send: async (_phone, message) => {
-        code = message.match(/\b(\d{6})\b/)![1]!;
+      sendOtp: async (_phone, otp) => {
+        code = otp;
         return 'test-receipt';
       },
     },
@@ -458,8 +458,8 @@ test('PHONE-03: expired, uncertain-send and wrong-client challenges cannot sign 
     1000,
     {},
     {
-      send: async (_phone, message) => {
-        code = message.match(/\b(\d{6})\b/)![1]!;
+      sendOtp: async (_phone, otp) => {
+        code = otp;
         if (reject) throw new Error('uncertain provider response');
         return 'test-receipt';
       },
@@ -512,7 +512,7 @@ test('PHONE-05: rolling source budget is shared, atomic and cannot trust a calle
     1000,
     {},
     {
-      send: async () => {
+      sendOtp: async () => {
         sends++;
         return 'provider-receipt';
       },
@@ -572,7 +572,7 @@ test('PHONE-06: landlines spend no SMS budget; explicit rejection has a safe, di
     1000,
     {},
     {
-      send: async () => {
+      sendOtp: async () => {
         sends++;
         throw new SmsSendError('rejected');
       },
@@ -603,8 +603,8 @@ test('PHONE-04: concurrent verification consumes once; later OTP reopens the sam
     1000,
     {},
     {
-      send: async (_phone, message) => {
-        code = message.match(/\b(\d{6})\b/)![1]!;
+      sendOtp: async (_phone, otp) => {
+        code = otp;
         return 'test-receipt';
       },
     },
@@ -666,8 +666,8 @@ test('KYC-01: Google commuter upgrades the same account by OTP without creating 
     1000,
     {},
     {
-      send: async (_phone, message) => {
-        code = message.match(/\b(\d{6})\b/)![1]!;
+      sendOtp: async (_phone, otp) => {
+        code = otp;
         return 'test-receipt';
       },
     },
@@ -720,8 +720,8 @@ test('KYC-02: account-bound code cannot be redeemed by another signed-in rider',
     1000,
     {},
     {
-      send: async (_phone, message) => {
-        code = message.match(/\b(\d{6})\b/)![1]!;
+      sendOtp: async (_phone, otp) => {
+        code = otp;
         return 'test-receipt';
       },
     },
@@ -1044,7 +1044,7 @@ async function setup(
   t: TestContext,
   authBudget = 1000,
   providers: Partial<Pick<AuthOptions, 'google' | 'apple'>> = {},
-  sms?: SmsSender,
+  sms?: OtpSender,
   erasureJournal?: ErasureJournal,
 ) {
   const n = ++serial,
@@ -1098,7 +1098,7 @@ async function setup(
       revoke: async () => {},
     },
     ...providers,
-    ...(sms ? { phoneOtp: new PhoneOtp(runtime, sms, encryptionKey, true) } : {}),
+    ...(sms ? { phoneOtp: new PhoneOtp(runtime, sms, encryptionKey) } : {}),
   };
   const emailDeliveries: Promise<void>[] = [];
   const commuterEmail = {

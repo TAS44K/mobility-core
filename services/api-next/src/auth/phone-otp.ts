@@ -2,7 +2,7 @@ import { createHmac, hkdfSync, randomInt, randomUUID, timingSafeEqual } from 'no
 import type { Pool, PoolClient } from 'pg';
 import { providerTokenBox } from './credentials.js';
 import { fail } from '../transport/errors.js';
-import { ghanaPhone, SmsSendError, type SmsSender } from '../notifications/mnotify.js';
+import { ghanaPhone, SmsSendError, type OtpSender } from '../notifications/mnotify.js';
 import { recordSms } from '../observability/metrics.js';
 
 /** Phone identity lookup must work even when the SMS sender is unavailable. */
@@ -66,9 +66,8 @@ export class PhoneOtp {
   private readonly box;
   constructor(
     private readonly pool: Pool,
-    private readonly sender: SmsSender,
+    private readonly sender: OtpSender,
     encryptionKey: Buffer,
-    private readonly staging: boolean,
   ) {
     this.key = Buffer.from(hkdfSync('sha256', encryptionKey, 'trotxi:phone:v1', 'otp-digest', 32));
     this.box = providerTokenBox(
@@ -203,10 +202,7 @@ export class PhoneOtp {
       c.release();
     }
     try {
-      await this.sender.send(
-        phone!,
-        `${this.staging ? '[Trotxi STAGING] ' : 'Trotxi '}${code} is your commuter ${upgrade ? 'phone verification' : 'sign-in'} code. Expires in 5 minutes. Never share it.`,
-      );
+      await this.sender.sendOtp(phone!, code);
       recordSms('otp', 'sent');
       const updated = await this.pool.query(
         `UPDATE app.phone_otp_challenges SET state='sent' WHERE id=$1 AND state='sending' RETURNING id`,

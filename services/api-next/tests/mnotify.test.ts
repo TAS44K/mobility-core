@@ -126,6 +126,34 @@ test('mNotify sends exactly once as a plain SMS, billed to SMS credits', async (
   assert.equal(await sender.send('0241234567', 'test code'), 'receipt');
   assert.equal(calls, 1);
 });
+test('OTP codes use the dedicated send/otp endpoint and bill SMS credits', async () => {
+  let calls = 0;
+  const sender = new MnotifySender('test-key', 'TROTXI', (async (url, init) => {
+    calls++;
+    assert.equal(String(url), 'https://api.mnotify.com/api/send/otp?key=test-key');
+    // Only the code goes over the wire: mNotify writes the body from its OTP
+    // template. recipient is a single string here, not the quick-SMS array.
+    assert.deepEqual(JSON.parse(String(init?.body)), {
+      recipient: '233241234567',
+      sender: 'TROTXI',
+      code: '482913',
+    });
+    return Response.json({
+      status: 'success',
+      code: '2000',
+      message: 'sms otp sent successfully',
+      summary: {
+        _id: 'receipt',
+        message_id: 'm1',
+        type: 'SMS OTP',
+        total_sent: 1,
+        total_rejected: 0,
+      },
+    });
+  }) as typeof fetch);
+  assert.equal(await sender.sendOtp('0241234567', '482913'), 'receipt');
+  assert.equal(calls, 1);
+});
 test('uncertain SMS outcomes never retry or expose secrets', async () => {
   let calls = 0;
   const sender = new MnotifySender('private-key', 'TROTXI', (async () => {
