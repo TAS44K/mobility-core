@@ -355,22 +355,30 @@ export class StandbyService {
       if (row.state !== 'submitted' || row.offer_id)
         fail(409, 'standby_not_pending', 'This application is not pending.');
       const reason = requireReason(input);
-      const ms = expiry.getTime() - Date.now();
+      const now = new Date();
+      const ms = expiry.getTime() - now.getTime();
       if (!Number.isFinite(ms) || ms < 60000 || ms > 7 * 86400000)
-        fail(400, 'invalid_offer_expiry', 'Choose an offer expiry within seven days.');
+        fail(400, 'invalid_offer_expiry', 'Allow between one minute and seven days to pay.');
       if (!row.travel_days)
         fail(
           409,
           'standby_days_required',
           'Ask the rider to submit a new request with travel days.',
         );
-      const terms = await buildOfferTerms(
+      const { terms, expiresAt } = await buildOfferTerms(
         c,
         new Pricing(this.options),
         row.selection as CheckoutInput,
         row.travel_days,
         input,
+        { now, allowSameDay: true },
       );
+      if (expiresAt.getTime() - Date.now() < 60000)
+        fail(
+          409,
+          'offer_service_unavailable',
+          'Leave at least one minute to pay before service starts.',
+        );
       const overlap = (
         await c.query(
           `SELECT 1 FROM app.billing_periods WHERE user_id=$1 AND state='open' AND effective_ends_at>$2::date`,
@@ -383,7 +391,7 @@ export class StandbyService {
         await c.query(
           `INSERT INTO app.standby_offers(application_id,expires_at,offer_key_hash,terms,input_hash)
            VALUES ($1,$2,$3,$4::jsonb,$5) RETURNING id`,
-          [id, expiry, keyHash, JSON.stringify(terms), inputHash],
+          [id, expiresAt, keyHash, JSON.stringify(terms), inputHash],
         )
       ).rows[0].id as string;
       await c.query(

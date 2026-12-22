@@ -294,7 +294,9 @@ export class FinancialFoundation {
       }
       // Validate the immutable transport references before freezing the quote.
       // A paid offer can cover a published service that has not started yet.
-      const serviceAt = offered ? new Date(`${offered.coverageStart}T00:00:00Z`) : now;
+      const serviceAt = offered
+        ? new Date(Math.max(Date.parse(`${offered.coverageStart}T00:00:00Z`), now.getTime()))
+        : now;
       for (const leg of input.legs) {
         const r = (
           await c.query(
@@ -479,17 +481,20 @@ export class FinancialFoundation {
       return 'not_pending';
     if (!this.options.materializeAssignment)
       fail(503, 'financial_dependencies_unavailable', 'Fulfilment is not configured.');
-    const start = p.offer_terms ? new Date(`${p.offer_terms.coverageStart}T00:00:00Z`) : s.paidAt;
+    const coverageStart = p.offer_terms
+      ? new Date(`${p.offer_terms.coverageStart}T00:00:00Z`)
+      : s.paidAt;
+    const start = p.offer_id && s.paidAt > coverageStart ? s.paidAt : coverageStart;
     const end = p.offer_terms
       ? new Date(`${p.offer_terms.coverageEnd}T00:00:00Z`)
       : billingEnd(p.plan, s.paidAt);
     if (p.offer_id || p.renewal_of) {
-      // A renewal must be paid before the coverage it buys begins, as an
-      // offer must be paid before it expires.
+      // Manual offers use their saved deadline, which can be on the first
+      // coverage day. Automatic renewals still expire at coverage start.
       const offer = p.offer_id
         ? (await c.query('SELECT expires_at FROM app.standby_offers WHERE id=$1', [p.offer_id]))
             .rows[0]
-        : { expires_at: start };
+        : { expires_at: coverageStart };
       const overlap = (
         await c.query(
           `SELECT 1 FROM app.billing_periods WHERE membership_id=$1 AND state<>'reversed'
@@ -497,7 +502,7 @@ export class FinancialFoundation {
           [p.membership_id, start, end],
         )
       ).rowCount;
-      if (s.paidAt >= start || s.paidAt >= offer.expires_at || overlap) {
+      if (s.paidAt >= offer.expires_at || overlap) {
         // Collection evidence stays in recovery's ledger for Ops refund/review.
         // An expired service promise must not hold credit or the purchase slot.
         await c.query(

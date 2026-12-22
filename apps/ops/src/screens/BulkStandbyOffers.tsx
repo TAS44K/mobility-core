@@ -9,6 +9,8 @@ import { ReasonField } from '../components/ReasonField';
 import {
   estimateOffers,
   nextTravelDay,
+  futureDate,
+  offerExpiry,
   pesewas,
   weekdays,
   planLabel,
@@ -143,11 +145,9 @@ export function BulkStandbyOffers({
             ) > price.amountMinor
           )
             throw new Error(`Credits for ${a.riderName} exceed the journey fare or package price.`);
-          const expiresAt = new Date(
-            Math.min(Date.now() + days * 86400000, new Date(`${start}T00:00:00Z`).getTime()),
-          ).toISOString();
-          if (new Date(expiresAt).getTime() <= Date.now() || end <= start)
-            throw new Error('Choose future coverage dates and a future payment deadline.');
+          const expiresAt = offerExpiry(start, days);
+          if (!expiresAt || end <= start)
+            throw new Error('Choose today or a future start with time to pay.');
           prepared.set(a.id, {
             key: crypto.randomUUID(),
             body: {
@@ -239,6 +239,7 @@ export function BulkStandbyOffers({
           Coverage start
           <input
             type="date"
+            min={futureDate(0)}
             value={start}
             disabled={started || sending}
             onChange={(e) => {
@@ -275,6 +276,9 @@ export function BulkStandbyOffers({
           </select>
         </label>
       </div>
+      {start === futureDate(0) && (
+        <p>Same-day offers must be paid before the first included trip leaves.</p>
+      )}
       {pricing.error && <ErrorState message={pricing.error} retry={pricing.retry} />}
       {applications.map((a) => {
         const es = estimates[a.id]!;

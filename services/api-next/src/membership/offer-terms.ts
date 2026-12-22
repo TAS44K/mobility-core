@@ -65,24 +65,23 @@ export async function buildOfferTerms(
   selection: CheckoutInput,
   requestedDays: number[],
   input: Body,
-  now = new Date(),
-): Promise<OfferTerms> {
+  { now = new Date(), allowSameDay = false }: { now?: Date; allowSameDay?: boolean } = {},
+): Promise<{ terms: OfferTerms; expiresAt: Date }> {
   if (!isAvailablePlan(selection.plan))
     fail(409, 'plan_unavailable', 'Ask the rider to request a weekly, biweekly or monthly plan.');
   const start = coverageDate(input.coverageStart),
     end = coverageDate(input.coverageEnd);
-  const expiry = new Date(String(input.expiresAt));
-  if (
-    start <= now ||
-    end <= start ||
-    end.getTime() - start.getTime() > 366 * 86400000 ||
-    expiry > start
-  )
-    fail(
-      400,
-      'invalid_offer_dates',
-      'Coverage must start in the future, last at most 366 days, and start after the offer expires.',
-    );
+  const requestedExpiry = new Date(String(input.expiresAt));
+  const firstDay = start.toISOString().slice(0, 10);
+  const sameDay = allowSameDay && firstDay === now.toISOString().slice(0, 10);
+  if (end <= start || end.getTime() - start.getTime() > 366 * 86400000)
+    fail(400, 'invalid_offer_dates', 'Choose coverage lasting between one and 366 days.');
+  if (!sameDay && (start <= now || requestedExpiry > start))
+    fail(400, 'invalid_offer_dates', 'Future coverage must start after the offer expires.');
+  const serviceAt = sameDay ? now : start;
+  let expiresAt = sameDay
+    ? new Date(Math.min(requestedExpiry.getTime(), start.getTime() + 86400000))
+    : requestedExpiry;
   const credits = input.credits as { direction: string; creditPerUnusedRide: Money }[];
   if (
     !Array.isArray(credits) ||
@@ -105,7 +104,7 @@ export async function buildOfferTerms(
     ).rows[0];
     if (
       !schedule ||
-      schedule.version_start > start ||
+      schedule.version_start > serviceAt ||
       schedule.effective_from > String(input.coverageStart) ||
       (schedule.effective_to &&
         schedule.effective_to < new Date(end.getTime() - 86400000).toISOString().slice(0, 10)) ||
@@ -124,7 +123,25 @@ export async function buildOfferTerms(
         'offer_service_unavailable',
         'Each direction needs at least one service day in this period.',
       );
-    const fare = await pricing.quoteJourney(c, selection.routeId, leg, start);
+    if (sameDay && days.includes(start.getUTCDay() || 7)) {
+      // Match reservation selection for a rider without a trip already picked.
+      const trip = (
+        await c.query<{ scheduled_at: Date }>(
+          `SELECT scheduled_at FROM app.trips
+           WHERE schedule_id=$1 AND service_date=$2 AND status='scheduled'
+           ORDER BY run_number,id LIMIT 1 FOR SHARE`,
+          [leg.scheduleId, firstDay],
+        )
+      ).rows[0];
+      if (!trip || trip.scheduled_at.getTime() - now.getTime() < 60000)
+        fail(
+          409,
+          'offer_service_unavailable',
+          `Today's ${leg.direction} trip must be scheduled and leave at least one minute to pay.`,
+        );
+      if (trip.scheduled_at < expiresAt) expiresAt = trip.scheduled_at;
+    }
+    const fare = await pricing.quoteJourney(c, selection.routeId, leg, serviceAt);
     const credit = amount(
       credits.find((l) => l.direction === leg.direction)?.creditPerUnusedRide,
       0,
@@ -153,9 +170,12 @@ export async function buildOfferTerms(
       'Total possible unused-ride credit cannot exceed the package price.',
     );
   return {
-    coverageStart: String(input.coverageStart),
-    coverageEnd: String(input.coverageEnd),
-    price,
-    legs,
+    terms: {
+      coverageStart: firstDay,
+      coverageEnd: String(input.coverageEnd),
+      price,
+      legs,
+    },
+    expiresAt,
   };
 }

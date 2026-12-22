@@ -305,6 +305,104 @@ test('OFFER-03 invalid credits, dates, changed replays and late payment cannot s
   );
 });
 
+for (const paidOnTime of [true, false]) {
+  test(`OFFER-SAME-DAY settlement ${paidOnTime ? 'before' : 'at'} the first departure`, async (t) => {
+    const f = await offeredFixture(t);
+    await f.verify();
+    f.request.travelDays = [1, 2, 3, 4, 5, 6, 7];
+    const application = await f.join();
+    // Keep the database checkout clock before the controlled offer deadline.
+    const today = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+    const now = new Date(`${today}T08:00:00Z`);
+    t.mock.timers.enable({ apis: ['Date'], now });
+    const deadline = `${today}T08:30:00.000Z`;
+    const input = {
+      ...f.offerInput,
+      coverageStart: today,
+      expiresAt: new Date(now.getTime() + 3 * 86400000).toISOString(),
+    };
+    const url = `/v1/ops/standby/${application.id}/offers`;
+    if (paidOnTime) {
+      const noTrip = await f.call('POST', url, { who: 'ops', payload: input });
+      assert.equal(noTrip.statusCode, 409, noTrip.body);
+      assert.equal(noTrip.json().error.code, 'offer_service_unavailable');
+    }
+    for (const leg of f.input.legs)
+      await f.owner.query(
+        `INSERT INTO app.trips(schedule_id,departure_id,pattern_version_id,service_date,scheduled_at)
+         SELECT id,departure_id,pattern_version_id,$2::date,$3::timestamptz
+         FROM app.service_schedules WHERE id=$1`,
+        [leg.scheduleId, today, leg.direction === 'outbound' ? deadline : `${today}T17:00:00Z`],
+      );
+    const outbound = f.input.legs[0]!;
+    expectStatus(
+      await f.call('POST', `/v1/ops/routes/${f.input.routeId}/fares`, {
+        who: 'ops',
+        payload: {
+          patternVersionId: outbound.patternVersionId,
+          pickupOccurrenceId: outbound.pickupOccurrenceId,
+          dropoffOccurrenceId: outbound.dropoffOccurrenceId,
+          amount: { amountMinor: 600, currency: 'GHS' },
+          effectiveFrom: `${today}T07:00:00Z`,
+          note: 'Same-day fare',
+        },
+      }),
+      201,
+    );
+    const offer = await f.offer(application.id, undefined, input);
+    assert.equal(offer.offer.terms.coverageStart, today);
+    assert.equal(
+      offer.offer.terms.legs.find((leg: { direction: string }) => leg.direction === 'outbound').fare
+        .amountMinor,
+      600,
+    );
+    assert.equal(offer.offer.expiresAt, deadline);
+    const purchase = expectStatus(await f.accept(application.id), 201);
+    assert.equal(purchase.checkout.expiresAt, deadline);
+    const attempt = (
+      await f.owner.query('SELECT reference FROM app.payment_attempts WHERE purchase_id=$1', [
+        purchase.id,
+      ])
+    ).rows[0];
+    const result = await f.financial.fulfill({
+      reference: attempt.reference,
+      environment: 'test',
+      amountPesewas: purchase.cashDue.amountMinor,
+      currency: 'GHS',
+      transactionId: randomUUID(),
+      paidAt: new Date(Date.parse(deadline) - (paidOnTime ? 1000 : 0)),
+      channel: null,
+      feesPesewas: 0,
+    });
+    if (!paidOnTime) {
+      assert.equal(result, 'not_pending');
+      assert.equal(
+        (await f.owner.query('SELECT failure_code FROM app.purchases WHERE id=$1', [purchase.id]))
+          .rows[0].failure_code,
+        'offer_expired',
+      );
+      return;
+    }
+    assert.equal(result, 'fulfilled');
+    const period = await f.period(purchase.id);
+    assert.equal(
+      period.starts_at.toISOString(),
+      new Date(Date.parse(deadline) - 1000).toISOString(),
+    );
+    t.mock.timers.setTime(Date.parse(deadline) - 500);
+    const confirmation = (
+      await f.membership.command(
+        f.actor,
+        'decideReservation',
+        undefined,
+        { travelDate: today, direction: 'outbound', decision: 'confirm' },
+        randomUUID(),
+      )
+    ).body as any;
+    assert.equal(confirmation.data.reservation.journeyConfirmed, true);
+  });
+}
+
 test('OFFER-08 future published services can be requested and paid before coverage starts', async (t) => {
   const f = await offeredFixture(t, true);
   await f.verify();
