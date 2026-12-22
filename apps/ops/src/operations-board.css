@@ -5,24 +5,6 @@
 [data-theme='dark'] :is(.rk-home-shell, .rk-dispatch-shell) {
   --rk-base: #060607;
 }
-.rk-home-shell {
-  --rk-canvas-cut: 164px;
-  --rk-canvas-slice: 164;
-  --rk-rail-art-y: 84px;
-  --rk-art-canvas: url('/figma/home/light/home-canvas.svg');
-}
-.rk-dispatch-shell {
-  --rk-canvas-cut: 236px;
-  --rk-canvas-slice: 236;
-  --rk-rail-art-y: 156px;
-  --rk-art-canvas: url('/figma/dispatch/light/dispatch-canvas.svg');
-}
-[data-theme='dark'] .rk-home-shell {
-  --rk-art-canvas: url('/figma/home/dark/home-canvas.svg');
-}
-[data-theme='dark'] .rk-dispatch-shell {
-  --rk-art-canvas: url('/figma/dispatch/dark/dispatch-canvas.svg');
-}
 
 .rk-home,
 .rk-dispatch {
@@ -217,10 +199,6 @@
 .rk-dispatch input {
   color: var(--board-ink);
   font-family: inherit;
-  color-scheme: light;
-}
-[data-theme='dark'] :is(.rk-home, .rk-dispatch) input {
-  color-scheme: dark;
 }
 .rk-roster-search input {
   width: 100%;
