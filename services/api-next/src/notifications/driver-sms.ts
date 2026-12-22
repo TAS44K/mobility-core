@@ -111,7 +111,7 @@ export class DriverSms implements DriverCredentialEmail {
         if (!eligible) await finish('cancelled');
         else {
           try {
-            const providerId = await this.sender.send(payload.phone, payload.text);
+            const providerId = await this.sender.send(payload.phone, payload.text, { otp: true });
             recordSms('driver', 'sent');
             await finish('accepted', providerId);
           } catch (error) {

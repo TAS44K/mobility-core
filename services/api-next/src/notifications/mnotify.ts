@@ -10,7 +10,12 @@ export function ghanaPhone(value: string): string {
   return normalized;
 }
 export interface SmsSender {
-  send(phone: string, text: string): Promise<string>;
+  /**
+   * otp:true sets mNotify's sms_type:"otp". Verification codes need it: from
+   * 2026-12-28 mNotify blocks OTP content sent as plain SMS, and an OTP-
+   * registered sender ID refuses codes sent without the flag before then.
+   */
+  send(phone: string, text: string, options?: { otp?: boolean }): Promise<string>;
 }
 /**
  * Why a send failed, in terms an operator can act on. A bounded set, so it is
@@ -60,7 +65,7 @@ export class MnotifySender implements SmsSender {
     if (!key || /\s/.test(key) || !/^[A-Za-z0-9 ._-]{1,11}$/.test(sender))
       throw new Error('Valid mNotify key and approved sender ID required');
   }
-  async send(phone: string, text: string): Promise<string> {
+  async send(phone: string, text: string, options?: { otp?: boolean }): Promise<string> {
     try {
       const response = await this.request(
         `https://api.mnotify.com/api/sms/quick?key=${encodeURIComponent(this.key)}`,
@@ -71,9 +76,12 @@ export class MnotifySender implements SmsSender {
             recipient: [ghanaPhone(phone).slice(1)],
             sender: this.sender,
             message: text,
-            // No sms_type 'otp': mNotify bills OTP messages to the cash wallet,
-            // not the SMS credit bundle, and refuses them with 402 when it is empty.
             is_schedule: false,
+            // Verification codes must carry sms_type:"otp". mNotify bills these
+            // to the cash wallet, not the SMS credit bundle, and from 2026-12-28
+            // blocks OTP content sent without it. An empty cash wallet is 402
+            // (wallet_empty); a sender ID that is not OTP-registered is 403.
+            ...(options?.otp ? { sms_type: 'otp' } : {}),
           }),
           redirect: 'error',
           signal: AbortSignal.timeout(10000),

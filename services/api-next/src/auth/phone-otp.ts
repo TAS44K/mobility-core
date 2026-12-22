@@ -206,6 +206,7 @@ export class PhoneOtp {
       await this.sender.send(
         phone!,
         `${this.staging ? '[Trotxi STAGING] ' : 'Trotxi '}${code} is your commuter ${upgrade ? 'phone verification' : 'sign-in'} code. Expires in 5 minutes. Never share it.`,
+        { otp: true },
       );
       recordSms('otp', 'sent');
       const updated = await this.pool.query(
