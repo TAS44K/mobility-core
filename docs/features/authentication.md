@@ -145,7 +145,7 @@ password and recent sign-in. It signs out all sessions. Google-only users
 manage their Google password with Google until they explicitly add email
 sign-in here. Driver PIN recovery and Ops invitations/passkeys are unchanged.
 
-New passwords require 8 to 128 characters. Spaces and passphrases are allowed.
+New passwords require 6 to 128 characters. Spaces and passphrases are allowed.
 The API rejects common, repeated, sequential, and numeric-only passwords. The
 commuter app gives local strength feedback while the API enforces the password rules. They are hashed with Argon2id (19 MiB,
 two passes, one lane) and random salts. At most two hashes run concurrently per

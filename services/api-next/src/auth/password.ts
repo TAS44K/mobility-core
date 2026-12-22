@@ -4,8 +4,8 @@ import { fail } from '../transport/errors.js';
 // Bound memory and worker-pool pressure. Never queue unbounded expensive hashes.
 let active = 0;
 export function validatePassword(value: unknown): asserts value is string {
-  if (typeof value !== 'string' || [...value].length < 8)
-    fail(400, 'invalid_password', 'Use at least 8 characters.');
+  if (typeof value !== 'string' || [...value].length < 6)
+    fail(400, 'invalid_password', 'Use at least 6 characters.');
   if (value.length > 128) fail(400, 'invalid_password', 'Password is too long.');
   if (
     /^(.{1,8})\1+$/u.test(value) ||
@@ -18,6 +18,8 @@ export function validatePassword(value: unknown): asserts value is string {
       'qwertyuiop',
       'qwertyuiopasdfgh',
       'letmein',
+      'dragon',
+      'monkey',
       'welcome',
       'trotxi',
       'iloveyou',

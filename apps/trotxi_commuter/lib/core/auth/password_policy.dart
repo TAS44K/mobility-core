@@ -1,5 +1,5 @@
-const minimumPasswordLength = 8;
-const newPasswordGuidance = 'Use at least 8 characters.';
+const minimumPasswordLength = 6;
+const newPasswordGuidance = 'Use at least 6 characters.';
 
 bool _isCommonPassword(String value) {
   final letters = value.toLowerCase().replaceAll(
@@ -16,6 +16,8 @@ bool _isCommonPassword(String value) {
         'qwertyuiop',
         'qwertyuiopasdfgh',
         'letmein',
+        'dragon',
+        'monkey',
         'welcome',
         'trotxi',
         'iloveyou',

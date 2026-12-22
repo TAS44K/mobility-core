@@ -12,11 +12,13 @@ void main() {
   test(
     'new passwords accept passphrases and reject common words or repetitions',
     () {
+      expect(validateNewPassword('vN4e7q'), isNull);
       expect(validateNewPassword('silver bay'), isNull);
       expect(validateNewPassword('violet river trail'), isNull);
       for (final value in [
         'short',
         'Password123!',
+        'dragon',
         '1234567890',
         'sun sun sun ',
       ]) {
@@ -119,7 +121,7 @@ void main() {
     expect(find.text('Keep your account yours.'), findsOneWidget);
     expect(find.text('Confirm password'), findsOneWidget);
     expect(find.text('12 to 128 characters'), findsNothing);
-    expect(find.text('Use at least 8 characters.'), findsOneWidget);
+    expect(find.text('Use at least 6 characters.'), findsOneWidget);
     final sendButton = find.widgetWithText(
       FilledButton,
       'Send verification code',
@@ -196,7 +198,7 @@ void main() {
       final fixture = Fixture();
       addTearDown(fixture.api.dispose);
       const phone = '0241234567';
-      const password = 'violet river trail';
+      const password = 'vN4e7q';
       await fixture.signedIn();
       fixture.reply = (request) {
         if (request.path == '/v1/me/phone-registration') {

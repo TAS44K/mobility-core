@@ -96,8 +96,8 @@ export function CommuterEmailAccess() {
               onSubmit={async (e) => {
                 e.preventDefault();
                 if (busy) return;
-                if ([...password].length < 8 || password.length > 128 || password !== confirm) {
-                  setError('Use at least 8 characters and enter the same password twice.');
+                if ([...password].length < 6 || password.length > 128 || password !== confirm) {
+                  setError('Use at least 6 characters and enter the same password twice.');
                   return;
                 }
                 setBusy(true);
@@ -123,14 +123,14 @@ export function CommuterEmailAccess() {
                 }
               }}
             >
-              <p>Use at least 8 characters. Choose a unique password or passphrase.</p>
+              <p>Use at least 6 characters. Choose a unique password or passphrase.</p>
               <label htmlFor="new-password">New password</label>
               <input
                 id="new-password"
                 type="password"
                 autoComplete="new-password"
                 required
-                minLength={8}
+                minLength={6}
                 maxLength={128}
                 value={password}
                 disabled={busy}
