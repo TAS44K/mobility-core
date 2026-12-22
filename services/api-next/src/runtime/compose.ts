@@ -242,7 +242,7 @@ export async function composeBackend(config: RuntimeConfig): Promise<Backend> {
         avatarUrl: signAvatar,
         ...(config.sms
           ? {
-              phoneOtp: new PhoneOtp(pool, smsSender!, config.keys.device, config.sms.staging),
+              phoneOtp: new PhoneOtp(pool, smsSender!, config.keys.device),
             }
           : {}),
       },

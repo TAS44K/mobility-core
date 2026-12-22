@@ -113,18 +113,23 @@ on hold if it is repeated. That hold would stop driver sign-in SMS as well as
 commuter codes. A charged handset-delivery test still requires an explicitly
 authorised recipient; this runbook does not imply that such a test has run.
 
-Commuter codes and driver credentials now carry `sms_type: "otp"`, which an
-OTP-registered sender ID requires and which mNotify's notice demands for OTP
-content from 2026-12-28: a code sent as plain SMS without the flag is blocked.
-mNotify bills these OTP sends to the cash wallet (GHS 0.035 each), not the SMS
-credit bundle, and answers 402 "insufficient wallet balance" when that wallet
-is empty, which is why staging OTPs failed on 2026-10-02 with 3,226 credits
-available. A 402 is a refusal (`wallet_empty`), not an unconfirmed send, and
-this service reports it as `sms_delivery_rejected` while the credit bundle still
-looks funded. Keep the cash wallet funded, not only the SMS bundle, before
-relying on sign-in. To check without sending, call `GET /api/balance/sms`
-(credits are `balance`, cash is `wallet`) and `POST /api/senderid/status` with
-`{"sender_name":"TrotxiCom"}`. The usage URL that marks `TrotxiCom` as an OTP
-sender ID was registered under Dashboard > Sender IDs > Edit on 2026-12-13.
+Commuter codes go through mNotify's dedicated OTP endpoint, `POST
+/api/send/otp`. The service sends only the six-digit code; mNotify writes the
+body from its own OTP template using the approved sender ID, so the former
+custom wording (the `[Trotxi STAGING]` prefix and the "expires in 5 minutes"
+line) no longer appears, and the message is identical in staging and
+production. This is the path mNotify's notice requires from 2026-12-28, when
+OTP content sent as plain SMS is blocked. Each OTP is billed to the SMS credit
+bundle like any other SMS, not the cash wallet. A 402 here is an empty SMS
+balance (`wallet_empty`), not an unconfirmed send, and reports as
+`sms_delivery_rejected` while the account otherwise looks funded. To check
+without sending, call `GET /api/balance/sms` (credits are `balance`) and
+`POST /api/senderid/status` with `{"sender_name":"TrotxiCom"}`.
+
+Driver credential SMS cannot use `send/otp`: it carries a sign-in code, a
+temporary PIN and instructions, not a bare code, so it stays on
+`/api/sms/quick` as plain SMS billed to the credit bundle. Whether mNotify's
+28 December block treats that message as OTP content is not established; confirm
+with mNotify support, because a block there would stop driver sign-in SMS.
 
 Provider format: [mNotify API documentation](https://readthedocs.mnotify.com/).
