@@ -149,7 +149,7 @@ export async function composeBackend(config: RuntimeConfig): Promise<Backend> {
         })
       : undefined;
     const smsSender = config.sms
-      ? new MnotifySender(config.sms.apiKey, config.sms.sender)
+      ? new MnotifySender(config.sms.apiKey, config.sms.sender, config.sms.otp)
       : undefined;
     const sms = smsSender
       ? new DriverSms(pool, smsSender, config.keys.device, config.sms!.staging)

@@ -103,33 +103,48 @@ SMS. No additional scheduled job or secret has been introduced.
 Without a worker run, pending encrypted SMS payloads can remain after their PIN
 expires; expiry still prevents sending them. Running the worker scrubs them.
 
-The same optional `MNOTIFY_API_KEY` and `MNOTIFY_SENDER` serve OTP and driver SMS.
-As of 2026-12-13 `TrotxiCom` is approved and carries mNotify's OTP badge. The
-account holds a second approved sender ID, `Trotxi`, which is not an OTP sender
-ID: never set `MNOTIFY_SENDER` to it. Both message bodies read as OTP content,
-the commuter code and the driver code with its temporary PIN, so a sender ID
-without OTP registration is refused for either, and mNotify puts the sender ID
-on hold if it is repeated. That hold would stop driver sign-in SMS as well as
-commuter codes. A charged handset-delivery test still requires an explicitly
-authorised recipient; this runbook does not imply that such a test has run.
+The same optional `MNOTIFY_API_KEY`, `MNOTIFY_SENDER` and `MNOTIFY_SEND_AS_OTP`
+serve OTP and driver SMS.
+As of 2026-12-18 both approved sender IDs, `TrotxiCom` and `Trotxi`, carry
+mNotify's OTP badge. Keep `TrotxiCom`, the default: it has delivered since
+October, and no message sent as `Trotxi` had been confirmed delivered by
+2026-12-18. Both message bodies read as OTP content, the commuter code and the
+driver code with its temporary PIN, so a sender ID without OTP registration is
+refused for either, and mNotify puts the sender ID on hold if it is repeated.
+That hold would stop driver sign-in SMS as well as commuter codes. A charged
+handset-delivery test still requires an explicitly authorised recipient.
 
-Codes go out as plain SMS, paid from the SMS credit bundle. mNotify bills
-`sms_type: "otp"` messages to the cash wallet instead and answers 402
-"insufficient wallet balance" when it is empty, which is why staging OTPs
-failed on 2026-10-02 with 3,226 credits available. A 402 is a refusal, not an
-unconfirmed send. To check the account without sending, call
-`GET /api/balance/sms` (credits are `balance`, cash is `wallet`) and
-`POST /api/senderid/status` with `{"sender_name":"TrotxiCom"}`.
+The API key accepts requests only from the addresses on its allowlist
+(Dashboard > Settings > Developer > Allowed IP addresses). Render sends from any
+address in its Frankfurt ranges and can change address on every deploy or
+restart, so the allowlist holds the ranges, `74.220.51.0/24` and
+`74.220.59.0/24`, not single addresses. With single addresses, the first code
+after a deploy that lands on a new address is refused with 403, which this
+service reports as `sms_delivery_rejected`. Render lists the current ranges
+under the service's Connect > Outbound.
 
-mNotify refused a commuter code with "sender ID 'TrotxiCom' is not an OTP
-sender ID" and warned that repeating it would put the sender ID on hold until a
-usage URL was added under Dashboard > Sender IDs > Edit. The URL was registered
-and the badge now shows on the sender ID. This service still sends plain SMS
-without `sms_type: "otp"`. Whether mNotify now bills an OTP-registered sender
-from the cash wallet rather than the SMS credit bundle is not established:
-check `GET /api/balance/sms` after the next live code and compare `balance`
-against `wallet` before assuming the bundle still pays. A cash wallet at zero
-returns 402, which this service reports as `sms_delivery_rejected` while the
-credit bundle still looks funded.
+By default codes go out as plain SMS. Plain sends from the OTP-registered
+`TrotxiCom` are paid from the SMS credit bundle: on 2026-12-18 each API send
+used one credit and charged the cash wallet nothing.
+
+`MNOTIFY_SEND_AS_OTP=true` adds `sms_type: "otp"` to every send. mNotify
+documents a charge of 0.035 per campaign from the cash wallet for these, and
+each code is its own campaign. It answers 402 "insufficient wallet balance"
+when the wallet is empty, which is why staging OTPs failed on 2026-10-02 with
+3,226 credits available. So fund the cash wallet before setting it, and turn
+it off again if the wallet runs dry: a 402 is a refusal, counted as
+`wallet_empty`, while the credit bundle still looks funded. A commuter sees
+`sms_delivery_rejected` and can ask for a new code once the wallet is funded.
+A driver code refused this way is marked failed in the outbox and is never
+sent again, so reset that driver's PIN after funding the wallet. Whether OTP sends also draw SMS credits, and whether they
+reach handsets faster than plain sends, is not established; compare the
+credits and the wallet before and after the first live code. To check the
+account without sending, call `GET /api/balance/sms` (credits are `balance`,
+cash is `wallet`) and `POST /api/senderid/status` with
+`{"sender_name":"TrotxiCom"}`.
+
+On 2026-12-18, from about midday GMT, plain sends were accepted at once but
+reached MTN handsets 30 to 75 minutes later, long after the five-minute code
+expiry. That is what the OTP switch is for.
 
 Provider format: [mNotify API documentation](https://readthedocs.mnotify.com/).
