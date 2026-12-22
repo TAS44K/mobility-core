@@ -724,7 +724,7 @@ test('ACC-14 deleting a phone account invalidates its outstanding code without r
   assert.equal(challenge.phone_ciphertext, null);
   assert.equal(challenge.code_hash, null);
   assert.equal(challenge.phone_hash, phoneHash, 'the 24-hour rate budget is not reset');
-  const otp = new PhoneOtp(f.runtime, { send: async () => 'test' }, randomBytes(32), true);
+  const otp = new PhoneOtp(f.runtime, { sendOtp: async () => 'test' }, randomBytes(32));
   const c = await f.runtime.connect();
   try {
     await c.query('BEGIN');

@@ -10,12 +10,19 @@ export function ghanaPhone(value: string): string {
   return normalized;
 }
 export interface SmsSender {
-  /**
-   * otp:true sets mNotify's sms_type:"otp". Verification codes need it: from
-   * 2026-12-28 mNotify blocks OTP content sent as plain SMS, and an OTP-
-   * registered sender ID refuses codes sent without the flag before then.
-   */
-  send(phone: string, text: string, options?: { otp?: boolean }): Promise<string>;
+  /** Plain SMS via /api/sms/quick, billed to the SMS credit bundle. */
+  send(phone: string, text: string): Promise<string>;
+}
+/**
+ * One-time codes go through mNotify's dedicated OTP endpoint. We send only the
+ * code; mNotify writes the body from its own template ("Your <app> OTP is
+ * <code>. Do not share with anyone.") using the approved OTP sender ID. From
+ * 2026-12-28 mNotify blocks OTP content sent as plain SMS, so codes take this
+ * path. Billed to the SMS credit bundle like any other SMS; a 402 here is an
+ * empty SMS balance, not the cash wallet.
+ */
+export interface OtpSender {
+  sendOtp(phone: string, code: string): Promise<string>;
 }
 /**
  * Why a send failed, in terms an operator can act on. A bounded set, so it is
@@ -46,9 +53,10 @@ export class SmsSendError extends Error {
 }
 
 /**
- * 402 is an empty cash wallet, which is a funded-looking account that cannot
- * send, and 403 is where an unapproved sender ID or OTP content lands. Keeping
- * them apart is the difference between topping up and fixing a sender ID.
+ * 402 is an empty SMS balance (quick SMS and OTP both bill the credit bundle),
+ * a funded-looking account that still cannot send; 403 or 422 is where an
+ * unapproved or non-OTP sender ID lands. Keeping them apart is the difference
+ * between topping up and fixing the sender ID.
  */
 function refusal(status: number): SmsFailure | undefined {
   if (status === 401) return 'unauthorized';
@@ -56,7 +64,7 @@ function refusal(status: number): SmsFailure | undefined {
   if (status === 429) return 'rate_limited';
   return [400, 403, 404, 413, 422].includes(status) ? 'refused' : undefined;
 }
-export class MnotifySender implements SmsSender {
+export class MnotifySender implements SmsSender, OtpSender {
   constructor(
     private readonly key: string,
     private readonly sender: string,
@@ -65,28 +73,40 @@ export class MnotifySender implements SmsSender {
     if (!key || /\s/.test(key) || !/^[A-Za-z0-9 ._-]{1,11}$/.test(sender))
       throw new Error('Valid mNotify key and approved sender ID required');
   }
-  async send(phone: string, text: string, options?: { otp?: boolean }): Promise<string> {
+  async send(phone: string, text: string): Promise<string> {
+    return this.post(
+      `https://api.mnotify.com/api/sms/quick?key=${encodeURIComponent(this.key)}`,
+      () => ({
+        recipient: [ghanaPhone(phone).slice(1)],
+        sender: this.sender,
+        message: text,
+        is_schedule: false,
+      }),
+    );
+  }
+  /**
+   * mNotify builds the OTP body from its template, so we supply only the code
+   * (4 to 10 characters). The sender must be an approved OTP sender ID.
+   */
+  async sendOtp(phone: string, code: string): Promise<string> {
+    return this.post(
+      `https://api.mnotify.com/api/send/otp?key=${encodeURIComponent(this.key)}`,
+      () => ({ recipient: ghanaPhone(phone).slice(1), sender: this.sender, code }),
+    );
+  }
+  // Quick SMS and OTP answer with the same {code,status,summary} envelope and
+  // the same refusal codes, so acceptance and failure classification are shared.
+  // The payload is built inside the try so an invalid recipient is classified,
+  // not thrown raw, and the request is never sent.
+  private async post(url: string, payload: () => Record<string, unknown>): Promise<string> {
     try {
-      const response = await this.request(
-        `https://api.mnotify.com/api/sms/quick?key=${encodeURIComponent(this.key)}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            recipient: [ghanaPhone(phone).slice(1)],
-            sender: this.sender,
-            message: text,
-            is_schedule: false,
-            // Verification codes must carry sms_type:"otp". mNotify bills these
-            // to the cash wallet, not the SMS credit bundle, and from 2026-12-28
-            // blocks OTP content sent without it. An empty cash wallet is 402
-            // (wallet_empty); a sender ID that is not OTP-registered is 403.
-            ...(options?.otp ? { sms_type: 'otp' } : {}),
-          }),
-          redirect: 'error',
-          signal: AbortSignal.timeout(10000),
-        },
-      );
+      const response = await this.request(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload()),
+        redirect: 'error',
+        signal: AbortSignal.timeout(10000),
+      });
       if (!response.ok) {
         await response.body?.cancel();
         // Explicit client/auth/validation refusals are not lost replies.
