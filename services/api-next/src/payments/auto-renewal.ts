@@ -484,7 +484,7 @@ export class AutoRenewals {
     let terms: OfferTerms;
     try {
       await c.query('SAVEPOINT renewal_terms');
-      terms = await buildOfferTerms(
+      ({ terms } = await buildOfferTerms(
         c,
         this.options.pricing,
         input,
@@ -499,8 +499,8 @@ export class AutoRenewals {
             creditPerUnusedRide: leg.creditPerUnusedRide,
           })),
         },
-        this.now(),
-      );
+        { now: this.now() },
+      ));
       await c.query('RELEASE SAVEPOINT renewal_terms');
     } catch (error) {
       if (!(error instanceof TransportError)) throw error;

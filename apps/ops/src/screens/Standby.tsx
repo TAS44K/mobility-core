@@ -24,6 +24,7 @@ import {
   estimateOffers,
   futureDate,
   nextTravelDay,
+  offerExpiry,
   pesewas,
   weekdays,
   planLabel,
@@ -559,7 +560,9 @@ export function Standby() {
           pricing.loading ||
           !!pricing.error ||
           estimates.length !== 2 ||
-          (!locked && estimates.some((e) => !e.scheduleCoversPeriod || e.rides === 0)) ||
+          (!locked &&
+            (!offerExpiry(coverageStart, days) ||
+              estimates.some((e) => !e.scheduleCoversPeriod || e.rides === 0))) ||
           !reason.trim()
         }
         onClose={() => {
@@ -568,6 +571,8 @@ export function Standby() {
         }}
         onConfirm={async () => {
           if (!selected) return;
+          const expiresAt = offerAttempt?.body.expiresAt ?? offerExpiry(coverageStart, days);
+          if (!expiresAt) throw new Error('Choose today or a future start with time to pay.');
           const attempt =
             offerAttempt?.applicationId === selected.id
               ? offerAttempt
@@ -575,12 +580,7 @@ export function Standby() {
                   applicationId: selected.id,
                   key: crypto.randomUUID(),
                   body: {
-                    expiresAt: new Date(
-                      Math.min(
-                        Date.now() + days * 86400000,
-                        new Date(`${coverageStart}T00:00:00Z`).getTime(),
-                      ),
-                    ).toISOString(),
+                    expiresAt,
                     coverageStart,
                     coverageEnd,
                     price: pesewas(price),
@@ -629,6 +629,7 @@ export function Standby() {
               disabled={locked}
               type="date"
               required
+              min={futureDate(0)}
               value={coverageStart}
               onChange={(e) => setCoverageStart(e.target.value)}
             />
@@ -643,6 +644,12 @@ export function Standby() {
               onChange={(e) => setCoverageEnd(e.target.value)}
             />
           </label>
+          {coverageStart === futureDate(0) && (
+            <p>Same-day offers must be paid before the first included trip leaves.</p>
+          )}
+          {coverageStart && !locked && !offerExpiry(coverageStart, days) && (
+            <p role="status">Choose today or a future start with time to pay.</p>
+          )}
           {pricing.error && <ErrorState message={pricing.error} retry={pricing.retry} />}
           {estimates.some((e) => !e.scheduleCoversPeriod) && (
             <p role="status">

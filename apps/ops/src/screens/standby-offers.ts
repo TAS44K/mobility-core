@@ -57,6 +57,16 @@ export function suggestedCoverageEnd(start: string, plan: string): string {
   return date.toISOString().slice(0, 10);
 }
 
+export function offerExpiry(start: string, durationDays: number, now = new Date()): string | null {
+  const today = now.toISOString().slice(0, 10);
+  const coverageStart = Date.parse(`${start}T00:00:00Z`);
+  if (!Number.isFinite(coverageStart) || start < today) return null;
+  // The API shortens today's deadline to the first included departure.
+  const deadline = coverageStart + (start === today ? 86400000 : 0);
+  const expiresAt = Math.min(now.getTime() + durationDays * 86400000, deadline);
+  return expiresAt - now.getTime() >= 60000 ? new Date(expiresAt).toISOString() : null;
+}
+
 export function pesewas(value: string) {
   if (!/^\d+(\.\d{1,2})?$/.test(value))
     throw new Error('Enter amounts in GHS, with at most two decimal places.');
@@ -93,9 +103,10 @@ export function estimateOffers(
   coverageStart: string,
   coverageEnd: string,
 ) {
+  const start = Date.parse(`${coverageStart}T00:00:00Z`);
+  const end = Date.parse(`${coverageEnd}T00:00:00Z`);
+  const priceAt = coverageStart === futureDate(0) ? Date.now() : start;
   return application.selection.legs.map((leg) => {
-    const start = new Date(`${coverageStart}T00:00:00Z`).getTime();
-    const end = new Date(`${coverageEnd}T00:00:00Z`).getTime();
     const schedule = pricing.schedules.find((s) => s.id === leg.scheduleId);
     // Schedule dates are inclusive; offer coverageEnd is exclusive. Match
     // buildOfferTerms: partial service coverage cannot be offered at all.
@@ -113,8 +124,8 @@ export function estimateOffers(
         f.patternVersionId === leg.patternVersionId &&
         f.pickupOccurrenceId === leg.pickupOccurrenceId &&
         f.dropoffOccurrenceId === leg.dropoffOccurrenceId &&
-        new Date(f.effectiveFrom).getTime() <= start &&
-        (!f.effectiveTo || new Date(f.effectiveTo).getTime() > start),
+        Date.parse(f.effectiveFrom) <= priceAt &&
+        (!f.effectiveTo || Date.parse(f.effectiveTo) > priceAt),
     );
     let rides = 0;
     if (scheduleCoversPeriod)
