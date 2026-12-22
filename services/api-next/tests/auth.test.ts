@@ -160,20 +160,21 @@ test('EMAIL-U02 password hashing is salted, bounded and verifies without storing
   await assert.rejects(hashPassword('short'));
   await assert.rejects(hashPassword('x'.repeat(129)));
 });
-test('EMAIL-U03 new passwords require 12 characters, a capital, number and symbol', () => {
-  assert.doesNotThrow(() => validatePassword('GoodPass123!'));
+test('EMAIL-U03 accepts short passphrases while rejecting common and repeated passwords', () => {
+  for (const password of ['dawn bay', 'violet river trail', 'GoodPass123!'])
+    assert.doesNotThrow(() => validatePassword(password));
   for (const password of [
-    'GoodPass12!',
-    'goodpassword1!',
-    'GoodPassword!',
-    'GoodPassword1',
-    'GoodPassword1 ',
-    'A1!'.repeat(43),
+    'Password123!',
+    'P@ssw0rd!',
+    '0123456789',
+    'abcdefgh',
+    'yesyesyesyes',
+    '          ',
   ])
     assert.throws(() => validatePassword(password), {
-      message: /at least 12|capital|too long|less common/,
+      message: 'Choose a less common password.',
     });
-  assert.throws(() => validatePassword('short'), { message: 'Use at least 12 characters.' });
+  assert.throws(() => validatePassword('short'), { message: 'Use at least 8 characters.' });
   assert.throws(() => validatePassword('A1!'.repeat(43)), { message: 'Password is too long.' });
 });
 

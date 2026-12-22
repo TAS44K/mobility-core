@@ -1,3 +1,4 @@
+import 'package:trotxi_client/biometric_unlock.dart';
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:permission_handler/permission_handler.dart' as permissions;
@@ -595,6 +596,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
       ],
       DriverProfileSection.preferences => <Widget>[
         appearance,
+        _Card(colors: colors, child: const BiometricUnlockSetting()),
         _ProfileSection(
           label: 'General',
           colors: colors,

@@ -301,11 +301,7 @@ named(
 );
 named('PhoneSignInRequest', obj({ phone: text(32) }));
 named('PhonePasswordSignIn', obj({ phone: text(32), password: z.string().min(1).max(128) }));
-const newPassword = z
-  .string()
-  .min(12)
-  .max(128)
-  .regex(/(?=.*[A-Z])(?=.*[0-9])(?=.*[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e])/);
+const newPassword = z.string().min(8).max(128);
 named(
   'PhoneRegistration',
   obj({

@@ -58,6 +58,7 @@ class CommuterApi extends CommuterDataClient {
   Set<String> _enabledFeatures = const {};
   bool _closed = false;
   int _loadAttempt = 0;
+  bool _completingRegistration = false;
 
   bool isFeatureEnabled(String key) =>
       !upgradeRequired.value &&
@@ -87,7 +88,9 @@ class CommuterApi extends CommuterDataClient {
     _loadAttempt++;
     currentAccount = null;
     identityRevision.value++;
-    stage.value = CommuterStage.signedOut;
+    stage.value = _completingRegistration
+        ? CommuterStage.loading
+        : CommuterStage.signedOut;
   }
 
   Future<void> load() async {
@@ -162,7 +165,8 @@ class CommuterApi extends CommuterDataClient {
     stage.value = CommuterStage.ready;
   }
 
-  Future<void> finishPhoneRegistration({
+  Future<bool> finishPhoneRegistration({
+    required String? phone,
     required String firstName,
     required String lastName,
     String? otherNames,
@@ -172,21 +176,44 @@ class CommuterApi extends CommuterDataClient {
     required String termsVersion,
   }) async {
     _loadAttempt++;
-    await completePhoneRegistration(
-      firstName: firstName,
-      lastName: lastName,
-      otherNames: otherNames,
-      email: email,
-      password: password,
-      acceptedTerms: acceptedTerms,
-      termsVersion: termsVersion,
-    );
-    if (_closed) return;
+    final generation = store.generation;
+    _completingRegistration = true;
+    try {
+      await completePhoneRegistration(
+        firstName: firstName,
+        lastName: lastName,
+        otherNames: otherNames,
+        email: email,
+        password: password,
+        acceptedTerms: acceptedTerms,
+        termsVersion: termsVersion,
+      );
+    } catch (_) {
+      if (!_closed &&
+          stage.value == CommuterStage.loading &&
+          currentAccount == null) {
+        stage.value = CommuterStage.signedOut;
+      }
+      rethrow;
+    } finally {
+      _completingRegistration = false;
+    }
+    // The API revokes the verified signup session. Exchange the credentials
+    // still in the form for a regular session without asking for them twice.
+    if (_closed || store.generation != generation + 1) return false;
+    if (phone != null) {
+      try {
+        await signInPhonePassword(phone, password);
+        return !_closed && stage.value == CommuterStage.ready;
+      } on Exception {
+        if (_closed || store.generation != generation + 1) return false;
+      }
+    }
     authNotice =
         'Account created. Sign in with your phone and password. Check your email to verify your contact address.';
-    currentAccount = null;
     identityRevision.value++;
     stage.value = CommuterStage.signedOut;
+    return false;
   }
 
   Future<void> saveFullName(String first, String last, String? other) async {

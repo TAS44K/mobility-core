@@ -75,9 +75,10 @@ last and optional other names, Ghana mobile number, contact email and password.
 It requests an mNotify code, exchanges that code for a limited pending session,
 then calls `POST /v1/me/phone-registration`. The API stores the full name and
 Argon2id password hash, queues a contact-email verification link, revokes the
-pending session and asks the rider to sign in with phone and password. A
-restored pending session returns to the completion screen, not Home. No email
-proof is needed to sign in or join standby after phone registration.
+pending session. The app uses the verified phone number and the password
+already entered to sign in immediately. A restored pending session returns to
+the completion screen. Commuters can sign in and join standby before verifying
+the contact email.
 Migration 048 marks older staging phone-only accounts without a password as
 pending so they can verify by SMS and finish signup without losing their rider
 record. Existing phone accounts that already have a password keep it.
@@ -89,6 +90,15 @@ The contact email starts unverified. Its link opens the public
 generic for unknown or unverified addresses. Resetting the password revokes
 old sessions and requires a fresh phone/password sign-in. It does not change
 phone verification.
+
+### Biometric unlock
+
+Commuter and Driver can opt into biometric unlock per device and app. The
+operating system checks the enrolled face or fingerprint before the app shows
+a restored session or reopens after being backgrounded. To use the usual
+sign-in instead, the rider or driver can discard the saved session from the
+unlock screen. Trotxi stores the unlock preference, and session expiry,
+sign-out and server-side revocation still apply.
 
 ### Legacy staging paths
 
@@ -135,9 +145,9 @@ password and recent sign-in. It signs out all sessions. Google-only users
 manage their Google password with Google until they explicitly add email
 sign-in here. Driver PIN recovery and Ops invitations/passkeys are unchanged.
 
-New passwords require 12 to 128 characters, including an uppercase letter,
-a number and a symbol. A small local common-password list and simple repeated
-patterns are rejected. They are hashed with Argon2id (19 MiB,
+New passwords require 8 to 128 characters. Spaces and passphrases are allowed.
+The API rejects common, repeated, sequential, and numeric-only passwords. The
+commuter app gives local strength feedback while the API enforces the password rules. They are hashed with Argon2id (19 MiB,
 two passes, one lane) and random salts. At most two hashes run concurrently per
 API process; excess work returns a retryable busy error. Login is bounded by
 shared IP, phone/IP, phone-account and email/IP budgets. Verification/resets send at most once per

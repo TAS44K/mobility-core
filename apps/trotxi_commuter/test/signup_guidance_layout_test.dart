@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trotxi_client/public_information.dart';
-import 'package:trotxi_commuter/core/auth/password_requirements.dart';
+import 'package:trotxi_commuter/core/auth/password_strength_meter.dart';
 import 'package:trotxi_commuter/core/config/theme/app_theme.dart';
 import 'package:trotxi_commuter/core/widgets/terms_acceptance.dart';
 
@@ -28,7 +28,7 @@ void main() {
                       builder: (context, setState) => Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          const PasswordRequirements(
+                          const PasswordStrengthMeter(
                             password: 'MorningTrip!8392',
                           ),
                           TermsAcceptance(
@@ -49,7 +49,7 @@ void main() {
             ),
           );
           expect(tester.takeException(), isNull);
-          expect(find.byIcon(Icons.check_circle_rounded), findsNWidgets(5));
+          expect(find.byType(LinearProgressIndicator), findsOneWidget);
           for (final label in [
             'I agree to the Terms and Conditions',
             'Read our Privacy Notice.',
