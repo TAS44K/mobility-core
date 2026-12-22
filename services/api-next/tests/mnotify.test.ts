@@ -126,6 +126,23 @@ test('mNotify sends exactly once as a plain SMS, billed to SMS credits', async (
   assert.equal(await sender.send('0241234567', 'test code'), 'receipt');
   assert.equal(calls, 1);
 });
+test('OTP sends carry sms_type so an OTP-registered sender ID accepts them', async () => {
+  const sender = new MnotifySender('test-key', 'TROTXI', (async (_url, init) => {
+    assert.deepEqual(JSON.parse(String(init?.body)), {
+      recipient: ['233241234567'],
+      sender: 'TROTXI',
+      message: 'code 123456',
+      is_schedule: false,
+      sms_type: 'otp',
+    });
+    return Response.json({
+      code: '2000',
+      status: 'success',
+      summary: { _id: 'receipt', total_sent: 1, total_rejected: 0 },
+    });
+  }) as typeof fetch);
+  assert.equal(await sender.send('0241234567', 'code 123456', { otp: true }), 'receipt');
+});
 test('uncertain SMS outcomes never retry or expose secrets', async () => {
   let calls = 0;
   const sender = new MnotifySender('private-key', 'TROTXI', (async () => {

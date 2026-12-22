@@ -113,23 +113,18 @@ on hold if it is repeated. That hold would stop driver sign-in SMS as well as
 commuter codes. A charged handset-delivery test still requires an explicitly
 authorised recipient; this runbook does not imply that such a test has run.
 
-Codes go out as plain SMS, paid from the SMS credit bundle. mNotify bills
-`sms_type: "otp"` messages to the cash wallet instead and answers 402
-"insufficient wallet balance" when it is empty, which is why staging OTPs
-failed on 2026-10-02 with 3,226 credits available. A 402 is a refusal, not an
-unconfirmed send. To check the account without sending, call
-`GET /api/balance/sms` (credits are `balance`, cash is `wallet`) and
-`POST /api/senderid/status` with `{"sender_name":"TrotxiCom"}`.
-
-mNotify refused a commuter code with "sender ID 'TrotxiCom' is not an OTP
-sender ID" and warned that repeating it would put the sender ID on hold until a
-usage URL was added under Dashboard > Sender IDs > Edit. The URL was registered
-and the badge now shows on the sender ID. This service still sends plain SMS
-without `sms_type: "otp"`. Whether mNotify now bills an OTP-registered sender
-from the cash wallet rather than the SMS credit bundle is not established:
-check `GET /api/balance/sms` after the next live code and compare `balance`
-against `wallet` before assuming the bundle still pays. A cash wallet at zero
-returns 402, which this service reports as `sms_delivery_rejected` while the
-credit bundle still looks funded.
+Commuter codes and driver credentials now carry `sms_type: "otp"`, which an
+OTP-registered sender ID requires and which mNotify's notice demands for OTP
+content from 2026-12-28: a code sent as plain SMS without the flag is blocked.
+mNotify bills these OTP sends to the cash wallet (GHS 0.035 each), not the SMS
+credit bundle, and answers 402 "insufficient wallet balance" when that wallet
+is empty, which is why staging OTPs failed on 2026-10-02 with 3,226 credits
+available. A 402 is a refusal (`wallet_empty`), not an unconfirmed send, and
+this service reports it as `sms_delivery_rejected` while the credit bundle still
+looks funded. Keep the cash wallet funded, not only the SMS bundle, before
+relying on sign-in. To check without sending, call `GET /api/balance/sms`
+(credits are `balance`, cash is `wallet`) and `POST /api/senderid/status` with
+`{"sender_name":"TrotxiCom"}`. The usage URL that marks `TrotxiCom` as an OTP
+sender ID was registered under Dashboard > Sender IDs > Edit on 2026-12-13.
 
 Provider format: [mNotify API documentation](https://readthedocs.mnotify.com/).
