@@ -72,6 +72,21 @@ void main() {
     await finish(tester);
   });
 
+  testWidgets('theme follows live device appearance', (tester) async {
+    final platform = tester.platformDispatcher;
+    addTearDown(platform.clearPlatformBrightnessTestValue);
+    platform.platformBrightnessTestValue = Brightness.light;
+    await init(tester);
+    await pump(tester);
+    final context = tester.element(find.byType(Navigator).first);
+    expect(Theme.of(context).brightness, Brightness.light);
+
+    platform.platformBrightnessTestValue = Brightness.dark;
+    await tester.pumpAndSettle();
+    expect(Theme.of(context).brightness, Brightness.dark);
+    await finish(tester);
+  });
+
   testWidgets('offline restore preserves credentials and presents retry', (
     tester,
   ) async {

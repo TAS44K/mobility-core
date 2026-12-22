@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:trotxi_client/biometric_unlock.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:trotxi_diagnostics/diagnostics.dart';
 import 'package:trotxi_diagnostics/firebase_diagnostics.dart';
@@ -334,6 +335,18 @@ class _TrotxiCommuterAppState extends State<TrotxiCommuterApp>
               theme: AppTheme.lightTheme,
               darkTheme: AppTheme.darkTheme,
               themeMode: _themeController.themeMode,
+              builder: (context, child) => BiometricUnlockGate(
+                store: widget.client.store,
+                signedIn:
+                    widget.client.stage.value == CommuterStage.ready &&
+                    widget.client.currentAccount?.phoneRegistrationPending !=
+                        true &&
+                    !widget.client.upgradeRequired.value,
+                onSignOut: () async {
+                  await widget.client.signOut();
+                },
+                child: child ?? const SizedBox.shrink(),
+              ),
               home: widget.client.upgradeRequired.value
                   ? const PopScope(
                       canPop: false,

@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:trotxi_commuter/core/api/commuter_api.dart';
 import 'package:trotxi_commuter/core/auth/password_policy.dart';
-import 'package:trotxi_commuter/core/auth/password_requirements.dart';
+import 'package:trotxi_commuter/core/auth/password_strength_meter.dart';
 import 'package:trotxi_commuter/core/config/theme/app_colors.dart';
 import 'package:trotxi_commuter/core/config/theme/app_typography.dart';
 import 'package:trotxi_commuter/core/widgets/public_information_links.dart';
@@ -60,11 +60,11 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
   @override
   void initState() {
     super.initState();
-    _password.addListener(_refreshPasswordChecklist);
-    _confirm.addListener(_refreshPasswordChecklist);
+    _password.addListener(_refreshPasswordStrength);
+    _confirm.addListener(_refreshPasswordStrength);
   }
 
-  void _refreshPasswordChecklist() {
+  void _refreshPasswordStrength() {
     if (mounted && (_step == _Step.credentials || _step == _Step.finish)) {
       setState(() {});
     }
@@ -76,8 +76,8 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
   @override
   void dispose() {
     _ticker?.cancel();
-    _password.removeListener(_refreshPasswordChecklist);
-    _confirm.removeListener(_refreshPasswordChecklist);
+    _password.removeListener(_refreshPasswordStrength);
+    _confirm.removeListener(_refreshPasswordStrength);
     for (final controller in [
       _first,
       _last,
@@ -232,10 +232,10 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
             if (mounted) _showExistingAccount();
             return;
           }
-          await _finishRegistration();
+          await _finishRegistration(account.phone ?? _challengePhone);
           break;
         case _Step.finish:
-          await _finishRegistration();
+          await _finishRegistration(widget.client.currentAccount?.phone);
           break;
         case _Step.reset:
           final message = await widget.client.auth.requestPasswordReset(
@@ -276,9 +276,10 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
     });
   }
 
-  Future<void> _finishRegistration() async {
+  Future<void> _finishRegistration(String? phone) async {
     try {
-      await widget.client.finishPhoneRegistration(
+      final signedIn = await widget.client.finishPhoneRegistration(
+        phone: phone,
         firstName: _first.text.trim(),
         lastName: _last.text.trim(),
         otherNames: _other.text.trim().isEmpty ? null : _other.text.trim(),
@@ -288,9 +289,10 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
         termsVersion: TrotxiPublicInformation.currentTermsVersion,
       );
       TextInput.finishAutofillContext();
-      if (!mounted) return;
+      if (!mounted || signedIn) return;
       setState(() {
         _step = _Step.signIn;
+        _phone.text = phone ?? _phone.text;
         _password.clear();
         _confirm.clear();
         _message =
@@ -645,7 +647,7 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
                                         : validateNewPassword(value),
                                   ),
                                   if (_step != _Step.signIn)
-                                    PasswordRequirements(
+                                    PasswordStrengthMeter(
                                       password: _password.text,
                                     ),
                                 ],

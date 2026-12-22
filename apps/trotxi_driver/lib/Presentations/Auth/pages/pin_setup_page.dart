@@ -261,7 +261,7 @@ class _PinSetupPageState extends State<PinSetupPage> {
   }
 }
 
-class _PinField extends StatelessWidget {
+class _PinField extends StatefulWidget {
   const _PinField({
     required this.label,
     required this.controller,
@@ -275,6 +275,21 @@ class _PinField extends StatelessWidget {
   final ValueChanged<String>? onSubmitted;
 
   @override
+  State<_PinField> createState() => _PinFieldState();
+}
+
+class _PinFieldState extends State<_PinField> {
+  bool _visible = false;
+
+  @override
+  void didUpdateWidget(_PinField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!widget.enabled || widget.controller != oldWidget.controller) {
+      _visible = false;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final colors = context.driverColors;
     return Padding(
@@ -283,22 +298,22 @@ class _PinField extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            label,
+            widget.label,
             style: AppTypography.fieldLabel.copyWith(color: colors.textPrimary),
           ),
           const SizedBox(height: AppSpacing.space8),
           TextField(
-            key: ValueKey('pin-field:$label'),
-            controller: controller,
-            enabled: enabled,
-            obscureText: true,
+            key: ValueKey('pin-field:${widget.label}'),
+            controller: widget.controller,
+            enabled: widget.enabled,
+            obscureText: !_visible,
             keyboardType: TextInputType.number,
             autocorrect: false,
             enableSuggestions: false,
-            onSubmitted: onSubmitted,
+            onSubmitted: widget.onSubmitted,
             style: AppTypography.fieldText.copyWith(
               color: colors.textPrimary,
-              letterSpacing: 4,
+              letterSpacing: _visible ? 2 : 4,
             ),
             inputFormatters: [
               FilteringTextInputFormatter.digitsOnly,
@@ -306,7 +321,20 @@ class _PinField extends StatelessWidget {
             ],
             decoration: InputDecoration(
               hintText: '•' * 6,
-              semanticCounterText: label,
+              semanticCounterText: widget.label,
+              suffixIcon: IconButton(
+                onPressed: widget.enabled
+                    ? () => setState(() => _visible = !_visible)
+                    : null,
+                tooltip: '${_visible ? 'Hide' : 'Show'} ${widget.label}',
+                icon: Icon(
+                  _visible
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined,
+                  size: 20,
+                  color: colors.textSecondary,
+                ),
+              ),
             ),
           ),
         ],

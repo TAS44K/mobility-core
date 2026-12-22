@@ -112,9 +112,12 @@ Future<void> mountHome(
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
   addTearDown(tester.view.reset);
-  final controller = AppThemeController(
-    initialMode: dark ? ThemeMode.dark : ThemeMode.light,
-  );
+  final platform = tester.platformDispatcher;
+  platform.platformBrightnessTestValue = dark
+      ? Brightness.dark
+      : Brightness.light;
+  addTearDown(platform.clearPlatformBrightnessTestValue);
+  final controller = AppThemeController();
   addTearDown(controller.dispose);
   await tester.pumpWidget(
     ProviderScope(
@@ -237,6 +240,12 @@ void main() {
     expect(
       Theme.of(tester.element(find.byType(HomePage))).brightness,
       Brightness.dark,
+    );
+    await tester.tap(find.byTooltip('Use device appearance'));
+    await tester.pumpAndSettle();
+    expect(
+      Theme.of(tester.element(find.byType(HomePage))).brightness,
+      Brightness.light,
     );
     await tester.scrollUntilVisible(
       find.text('12 rides remaining'),

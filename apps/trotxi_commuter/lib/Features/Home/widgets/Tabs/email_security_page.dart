@@ -2,7 +2,7 @@ import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:flutter/material.dart';
 import 'package:trotxi_commuter/core/api/commuter_api.dart';
 import 'package:trotxi_commuter/core/auth/password_policy.dart';
-import 'package:trotxi_commuter/core/auth/password_requirements.dart';
+import 'package:trotxi_commuter/core/auth/password_strength_meter.dart';
 import 'package:trotxi_commuter/core/config/theme/app_colors.dart';
 import 'package:trotxi_commuter/core/config/theme/app_typography.dart';
 
@@ -40,12 +40,12 @@ class _EmailSecurityPageState extends State<EmailSecurityPage>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _password.addListener(_refreshPasswordRequirements);
-    _confirm.addListener(_refreshPasswordRequirements);
+    _password.addListener(_refreshPasswordStrengthMeter);
+    _confirm.addListener(_refreshPasswordStrengthMeter);
     _load();
   }
 
-  void _refreshPasswordRequirements() {
+  void _refreshPasswordStrengthMeter() {
     if (mounted) setState(() {});
   }
 
@@ -111,8 +111,8 @@ class _EmailSecurityPageState extends State<EmailSecurityPage>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _password.removeListener(_refreshPasswordRequirements);
-    _confirm.removeListener(_refreshPasswordRequirements);
+    _password.removeListener(_refreshPasswordStrengthMeter);
+    _confirm.removeListener(_refreshPasswordStrengthMeter);
     for (final c in [_email, _code, _old, _password, _confirm]) {
       c.dispose();
     }
@@ -363,7 +363,7 @@ class _EmailSecurityPageState extends State<EmailSecurityPage>
                               validator: validateNewPassword,
                             ),
                             const SizedBox(height: 12),
-                            PasswordRequirements(password: _password.text),
+                            PasswordStrengthMeter(password: _password.text),
                             const SizedBox(height: 20),
                             TextFormField(
                               controller: _confirm,

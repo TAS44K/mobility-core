@@ -16,12 +16,11 @@ class AppThemeController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void toggle(Brightness effectiveBrightness) {
-    final isDark = switch (_themeMode) {
-      ThemeMode.dark => true,
-      ThemeMode.light => false,
-      ThemeMode.system => effectiveBrightness == Brightness.dark,
-    };
-    setThemeMode(isDark ? ThemeMode.light : ThemeMode.dark);
+  void toggleDeviceAppearance(Brightness deviceBrightness) {
+    setThemeMode(switch (_themeMode) {
+      ThemeMode.light || ThemeMode.dark => ThemeMode.system,
+      ThemeMode.system =>
+        deviceBrightness == Brightness.dark ? ThemeMode.light : ThemeMode.dark,
+    });
   }
 }

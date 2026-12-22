@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:trotxi_client/biometric_unlock.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:trotxi_diagnostics/diagnostics.dart';
 import 'package:trotxi_diagnostics/firebase_diagnostics.dart';
@@ -336,37 +337,45 @@ class _TrotxiDriverAppState extends State<TrotxiDriverApp> {
                       ),
                     ),
                   )
-                : Consumer<ConfigController>(
-                    builder: (context, config, _) => Column(
-                      children: [
-                        if (config.error != null)
-                          Material(
-                            child: SafeArea(
-                              bottom: false,
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                ),
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                        config.error!,
-                                        style: const TextStyle(fontSize: 12),
+                : Consumer2<SessionController, ConfigController>(
+                    builder: (context, session, config, _) =>
+                        BiometricUnlockGate(
+                          store: widget.client.store,
+                          signedIn: session.stage == SessionStage.ready,
+                          onSignOut: session.signOut,
+                          child: Column(
+                            children: [
+                              if (config.error != null)
+                                Material(
+                                  child: SafeArea(
+                                    bottom: false,
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              config.error!,
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                              ),
+                                            ),
+                                          ),
+                                          TextButton(
+                                            onPressed: config.load,
+                                            child: const Text('Retry'),
+                                          ),
+                                        ],
                                       ),
                                     ),
-                                    TextButton(
-                                      onPressed: config.load,
-                                      child: const Text('Retry'),
-                                    ),
-                                  ],
+                                  ),
                                 ),
-                              ),
-                            ),
+                              Expanded(child: child ?? const SizedBox.shrink()),
+                            ],
                           ),
-                        Expanded(child: child ?? const SizedBox.shrink()),
-                      ],
-                    ),
+                        ),
                   ),
           ),
         ),

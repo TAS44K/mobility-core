@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:trotxi_client/trotxi_client.dart' as wire;
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/routes_tab.dart';
 import 'package:trotxi_commuter/Features/Onboarding/pages/onboard_page.dart';
-import 'package:trotxi_commuter/core/auth/password_requirements.dart';
+import 'package:trotxi_commuter/core/auth/password_strength_meter.dart';
 import 'package:trotxi_commuter/core/config/theme/app_colors.dart';
 import 'package:trotxi_commuter/core/config/theme/app_theme.dart';
 import 'package:trotxi_commuter/core/widgets/app_surfaces.dart';
@@ -165,22 +165,18 @@ void main() {
             home: const Scaffold(
               body: Column(
                 children: [
-                  PasswordRequirements(password: 'MorningTrip!8392'),
+                  PasswordStrengthMeter(password: 'MorningTrip!8392'),
                   AppStatusBadge(label: 'Ready'),
                 ],
               ),
             ),
           ),
         );
-        for (final label in [
-          'At least 12 characters',
-          'Uppercase letter',
-          'Number',
-          'Symbol',
-          'Ready',
-        ]) {
-          expectReadableText(tester, label);
-        }
+        final strength = tester.widget<Text>(
+          find.textContaining('Password strength:'),
+        );
+        expectReadableText(tester, strength.data!);
+        expectReadableText(tester, 'Ready');
       },
     );
   }

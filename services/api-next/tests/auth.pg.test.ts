@@ -211,6 +211,7 @@ test('PHONE-01: verified phone creates a separate commuter, never adopts Google 
 });
 
 test('PHONE-PASSWORD-01: phone proof completes named signup, contact proof enables recovery', async (t) => {
+  const signupPassword = 'vN4e7q';
   let code = '';
   const f = await setup(
     t,
@@ -249,7 +250,7 @@ test('PHONE-PASSWORD-01: phone proof completes named signup, contact proof enabl
     otherNames: 'Akua',
     lastName: 'Mensah',
     email: 'ama@outlook.com',
-    password: emailPassword,
+    password: signupPassword,
   };
   assert.equal(
     (await f.request('POST', '/v1/me/phone-registration', registration, temporary.accessToken))
@@ -285,7 +286,7 @@ test('PHONE-PASSWORD-01: phone proof completes named signup, contact proof enabl
   const signed = data(
     await f.request('POST', '/v1/auth/phone/password', {
       phone: '0241234567',
-      password: emailPassword,
+      password: signupPassword,
     }),
   );
   assert.equal(signed.account.displayName, 'Ama Akua Mensah');
@@ -358,7 +359,7 @@ test('PHONE-PASSWORD-01: phone proof completes named signup, contact proof enabl
     (
       await f.request('POST', '/v1/auth/phone/password', {
         phone: '0241234567',
-        password: emailPassword,
+        password: signupPassword,
       })
     ).statusCode,
     401,
@@ -392,7 +393,7 @@ test('PHONE-PASSWORD-01: phone proof completes named signup, contact proof enabl
         firstName: 'New',
         lastName: 'Rider',
         email: 'ama@outlook.com',
-        password: emailPassword,
+        password: signupPassword,
         acceptedTerms: true,
         termsVersion: '2026-11-22',
       },

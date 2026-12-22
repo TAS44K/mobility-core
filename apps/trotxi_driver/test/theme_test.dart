@@ -121,16 +121,18 @@ void main() {
   });
 
   group('AppThemeController', () {
-    test('toggle flips away from the effective brightness', () {
-      // From system mode the toggle has to resolve what the device is actually
-      // showing, or the first tap appears to do nothing.
+    test('appearance shortcut overrides and restores device mode', () {
       final controller = AppThemeController();
+      addTearDown(controller.dispose);
       expect(controller.themeMode, ThemeMode.system);
 
-      controller.toggle(Brightness.dark);
+      controller.toggleDeviceAppearance(Brightness.dark);
       expect(controller.themeMode, ThemeMode.light);
 
-      controller.toggle(Brightness.light);
+      controller.toggleDeviceAppearance(Brightness.dark);
+      expect(controller.themeMode, ThemeMode.system);
+
+      controller.toggleDeviceAppearance(Brightness.light);
       expect(controller.themeMode, ThemeMode.dark);
     });
 

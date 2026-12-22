@@ -147,6 +147,28 @@ void main() {
   });
 
   group('PIN setup screen', () {
+    testWidgets('drivers can reveal and hide the PIN they are choosing', (
+      tester,
+    ) async {
+      await _setup(tester, _Auth());
+      await _type(tester, 'New PIN', '483920');
+      final pin = find.byKey(const ValueKey('pin-field:New PIN'));
+      final confirmation = find.byKey(
+        const ValueKey('pin-field:Confirm new PIN'),
+      );
+      expect(tester.widget<TextField>(pin).obscureText, isTrue);
+
+      await tester.tap(find.byTooltip('Show New PIN'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextField>(pin).obscureText, isFalse);
+      expect(tester.widget<TextField>(confirmation).obscureText, isTrue);
+
+      await tester.tap(find.byTooltip('Hide New PIN'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextField>(pin).obscureText, isTrue);
+      expect(tester.widget<TextField>(pin).controller!.text, '483920');
+    });
+
     testWidgets(
       'six digits do not submit themselves; confirmation must match',
       (tester) async {

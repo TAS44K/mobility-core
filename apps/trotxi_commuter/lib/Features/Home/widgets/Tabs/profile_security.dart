@@ -1,5 +1,6 @@
 import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:flutter/material.dart';
+import 'package:trotxi_client/biometric_unlock.dart';
 import 'package:trotxi_commuter/core/widgets/app_surfaces.dart';
 import 'email_security_page.dart';
 import 'package:intl/intl.dart';
@@ -171,6 +172,7 @@ class _ProfileSecurityPageState extends State<ProfileSecurityPage> {
                   const SizedBox(height: 24),
                   AppSettingsGroup(
                     children: [
+                      const BiometricUnlockSetting(),
                       AppSettingsRow(
                         title: 'Change password',
                         subtitle: 'Update your sign-in password',

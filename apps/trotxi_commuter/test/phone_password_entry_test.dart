@@ -9,20 +9,24 @@ import 'package:trotxi_commuter/core/config/theme/app_theme.dart';
 import 'replacement_fixture.dart';
 
 void main() {
-  test('new password policy requires a capital, number and symbol', () {
-    expect(validateNewPassword('GoodPass123!'), isNull);
-    for (final value in [
-      'GoodPass12!',
-      'goodpassword1!',
-      'GoodPassword!',
-      'GoodPassword1',
-      'GoodPassword1 ',
-      'Password123!',
-    ]) {
-      expect(validateNewPassword(value), isNotNull);
-    }
-    expect(newPasswordGuidance, isNot(contains('128')));
-  });
+  test(
+    'new passwords accept passphrases and reject common words or repetitions',
+    () {
+      expect(validateNewPassword('vN4e7q'), isNull);
+      expect(validateNewPassword('silver bay'), isNull);
+      expect(validateNewPassword('violet river trail'), isNull);
+      for (final value in [
+        'short',
+        'Password123!',
+        'dragon',
+        '1234567890',
+        'sun sun sun ',
+      ]) {
+        expect(validateNewPassword(value), isNotNull);
+      }
+      expect(newPasswordGuidance, isNot(contains('128')));
+    },
+  );
 
   testWidgets('commuter entry shows one phone method with distinct signup', (
     tester,
@@ -117,7 +121,7 @@ void main() {
     expect(find.text('Keep your account yours.'), findsOneWidget);
     expect(find.text('Confirm password'), findsOneWidget);
     expect(find.text('12 to 128 characters'), findsNothing);
-    expect(find.text('At least 12 characters'), findsOneWidget);
+    expect(find.text('Use at least 6 characters.'), findsOneWidget);
     final sendButton = find.widgetWithText(
       FilledButton,
       'Send verification code',
@@ -169,6 +173,7 @@ void main() {
       };
 
       await fixture.api.finishPhoneRegistration(
+        phone: '0241234567',
         firstName: 'Ama',
         lastName: 'Mensah',
         email: 'ama@example.com',
@@ -184,6 +189,40 @@ void main() {
         fixture.requests.map((request) => request.path),
         contains('/v1/me/phone-registration'),
       );
+    },
+  );
+
+  test(
+    'signup signs in with the just-created password without prompting again',
+    () async {
+      final fixture = Fixture();
+      addTearDown(fixture.api.dispose);
+      const phone = '0241234567';
+      const password = 'vN4e7q';
+      await fixture.signedIn();
+      fixture.reply = (request) {
+        if (request.path == '/v1/me/phone-registration') {
+          return jsonResponse(null, 204);
+        }
+        expect(request.path, '/v1/auth/phone/password');
+        expect(bodyOf(request), {'phone': phone, 'password': password});
+        return jsonResponse(tokens('Registered'));
+      };
+
+      final signedIn = await fixture.api.finishPhoneRegistration(
+        phone: phone,
+        firstName: 'Ama',
+        lastName: 'Mensah',
+        email: 'ama@example.com',
+        password: password,
+        acceptedTerms: true,
+        termsVersion: '2026-11-22',
+      );
+
+      expect(signedIn, isTrue);
+      expect(fixture.api.stage.value, CommuterStage.ready);
+      expect(await fixture.store.getAccessToken(), 'access-Registered');
+      expect(fixture.api.authNotice, isNull);
     },
   );
 

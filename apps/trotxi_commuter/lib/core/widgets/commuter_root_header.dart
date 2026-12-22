@@ -110,7 +110,9 @@ List<Widget> commuterHeaderActions(
 }) {
   final colors = context.appColors;
   final themeController = AppThemeControllerScope.maybeOf(context);
-  final isDark = Theme.of(context).brightness == Brightness.dark;
+  final deviceBrightness = MediaQuery.platformBrightnessOf(context);
+  final followsDevice = themeController?.themeMode == ThemeMode.system;
+  final isDark = deviceBrightness == Brightness.dark;
   return [
     if (onNotifications != null)
       CommuterHeaderAction(
@@ -125,9 +127,14 @@ List<Widget> commuterHeaderActions(
     if (themeController != null) ...[
       const SizedBox(width: 8),
       CommuterHeaderAction(
-        tooltip: isDark ? 'Switch to light mode' : 'Switch to dark mode',
-        onPressed: () => themeController.toggle(Theme.of(context).brightness),
-        child: FigmaCommuterIcon(isDark ? CommuterIcon.sun : CommuterIcon.moon),
+        tooltip: followsDevice
+            ? (isDark ? 'Switch to light mode' : 'Switch to dark mode')
+            : 'Use device appearance',
+        onPressed: () =>
+            themeController.toggleDeviceAppearance(deviceBrightness),
+        child: followsDevice
+            ? FigmaCommuterIcon(isDark ? CommuterIcon.sun : CommuterIcon.moon)
+            : Icon(Icons.brightness_auto_outlined, color: colors.iconDefault),
       ),
     ],
   ];
