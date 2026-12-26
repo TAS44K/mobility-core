@@ -382,6 +382,11 @@
 .support-case-dialog[data-stage='offer'] .support-dialog-layout {
   grid-template-rows: auto minmax(0, 1fr) auto;
 }
+.support-case-dialog[data-stage='offer'] h2 {
+  overflow-wrap: anywhere;
+  max-height: 25dvh;
+  overflow-y: auto;
+}
 .support-case-dialog[data-stage='offer'] .dialog-form {
   min-width: 0;
 }

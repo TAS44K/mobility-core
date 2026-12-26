@@ -24,6 +24,30 @@ the one-time [installer command](../../docs/DEPLOY.md#first-superadmin-setup).
 The website cannot bootstrap itself. Lost passkeys require another superadmin;
 there are no emailed passwords or recovery codes.
 
+## Service periods and waitlist offers
+
+Under **Routes & schedules**, choose a route and open **Departures**. A route
+publisher can use **Add next period** on the latest finite schedule for each
+direction. This keeps the departure identity, time, current route version and
+operating days. The final service date is inclusive. An open-ended departure
+already has future coverage. Review both directions and available capacity.
+
+An existing request stays linked to the exact schedules the rider selected.
+Adding a period never moves the request, trips or existing offers. If the rider
+needs the next period, have them choose it on a new request. Avoid shortening
+a monthly offer just to clear a date warning.
+
+In **Waitlist & offers**, the coverage end is exclusive. For example, when
+both schedules run through 3 January, enter 4 January to include the third.
+Each direction needs a ride on a requested weekday. Changing dates updates a
+fare-based price. For a manual price, enter a new amount or explicitly confirm
+the previous amount. Credits cannot exceed the fare per ride or the total
+package price across all rides.
+
+If a send times out, retry within the same dialog to request the original
+receipt with the same terms. For a rejected offer, give support the error
+reference without sharing rider details.
+
 ## Local development
 
 Use Node 24 and run from the repository root:

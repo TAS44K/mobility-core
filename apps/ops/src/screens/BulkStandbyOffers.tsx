@@ -6,12 +6,16 @@ import { ActionDialog } from '../components/ActionDialog';
 import { ErrorState } from '../components/Page';
 import { ReasonField } from '../components/ReasonField';
 import {
+  canPrepareOffer,
   estimateOffers,
+  packagePrice,
   sendStandbyOffer,
   nextTravelDay,
   futureDate,
   offerExpiry,
-  pesewas,
+  offerAmounts,
+  offerFailure,
+  amountIssue,
   weekdays,
   planLabel,
   suggestedCoverageEnd,
@@ -20,7 +24,7 @@ import {
 import { useStandbyPricing } from './useStandbyPricing';
 import { OfferCoverageNotice } from './OfferCoverageNotice';
 
-type Terms = { price: string; outbound: string; return: string };
+type Terms = { price: string | null; outbound: string; return: string };
 type Attempt = { key: string; body: components['schemas']['StandbyOfferInput'] };
 type Result = { state: 'sent' | 'refused' | 'unknown'; message: string };
 
@@ -67,7 +71,7 @@ export function BulkStandbyOffers({
   const mixedPlans = new Set(applications.map((a) => a.selection.plan)).size > 1;
   const [days, setDays] = useState(2);
   const [reason, setReason] = useState('');
-  const [reviewed, setReviewed] = useState(false);
+  const [reviewedTotals, setReviewedTotals] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const pricing = useStandbyPricing(applications[0]?.selection.routeId);
   const estimates = Object.fromEntries(
@@ -76,6 +80,17 @@ export function BulkStandbyOffers({
       pricing.data ? estimateOffers(a, pricing.data, start, end) : [],
     ]),
   );
+  // A pricing refresh can change an automatic total without any field edit.
+  // Frozen attempts keep their original amounts, even if a refresh fails.
+  const totals = applications
+    .map(({ id }) =>
+      terms[id]!.price === null
+        ? packagePrice(null, estimates[id]!, attempts.current.get(id)?.body)
+        : '',
+    )
+    .join('|');
+  const reviewed = reviewedTotals === totals;
+  const setReviewed = (checked: boolean) => setReviewedTotals(checked ? totals : null);
   const started = attempts.current.size > 0 || sent.current.size > 0;
   useEffect(() => {
     if (!started) return;
@@ -86,18 +101,32 @@ export function BulkStandbyOffers({
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
   }, [started]);
-  const update = (id: string, field: keyof Terms, value: string) => {
+  const update = <K extends keyof Terms>(id: string, field: K, value: Terms[K]) => {
     setReviewed(false);
     setTerms((old) => ({ ...old, [id]: { ...old[id]!, [field]: value } }));
   };
   const needsPricing = applications.some(
     (a) => !sent.current.has(a.id) && !attempts.current.has(a.id),
   );
+  const amountErrors = Object.fromEntries(
+    applications.map(({ id }) => {
+      const t = terms[id]!;
+      const es = estimates[id]!;
+      return [
+        id,
+        sent.current.has(id) || attempts.current.has(id)
+          ? ''
+          : amountIssue(es, packagePrice(t.price, es), t.outbound, t.return),
+      ];
+    }),
+  );
   const unavailable = applications.some(
     (a) =>
       !sent.current.has(a.id) &&
       !attempts.current.has(a.id) &&
-      (estimates[a.id]!.length !== 2 ||
+      (!!amountErrors[a.id] ||
+        !canPrepareOffer(a) ||
+        estimates[a.id]!.length !== 2 ||
         estimates[a.id]!.some((e) => !e.fare || !e.schedule || e.rides === 0)),
   );
 
@@ -126,29 +155,13 @@ export function BulkStandbyOffers({
         for (const a of applications) {
           if (sent.current.has(a.id) || prepared.has(a.id)) continue;
           const t = terms[a.id]!;
-          const price = pesewas(t.price);
-          if (price.amountMinor < 100)
-            throw new Error(`Enter a package price of at least GHS 1 for ${a.riderName}.`);
-          const credits = [
-            { direction: 'outbound' as const, creditPerUnusedRide: pesewas(t.outbound) },
-            { direction: 'return' as const, creditPerUnusedRide: pesewas(t.return) },
-          ];
           const es = estimates[a.id]!;
-          if (
-            credits.some(
-              (c) =>
-                c.creditPerUnusedRide.amountMinor >
-                es.find((e) => e.direction === c.direction)!.fare!.amount.amountMinor,
-            ) ||
-            credits.reduce(
-              (sum, c) =>
-                sum +
-                c.creditPerUnusedRide.amountMinor *
-                  es.find((e) => e.direction === c.direction)!.rides,
-              0,
-            ) > price.amountMinor
-          )
-            throw new Error(`Credits for ${a.riderName} exceed the journey fare or package price.`);
+          const { price, credits } = offerAmounts(
+            es,
+            packagePrice(t.price, es),
+            t.outbound,
+            t.return,
+          );
           const expiresAt = offerExpiry(start, days);
           if (!expiresAt || end <= start)
             throw new Error('Choose today or a future start with time to pay.');
@@ -189,13 +202,13 @@ export function BulkStandbyOffers({
                     ...old,
                     [a.id]: {
                       state: uncertain.current.has(a.id) ? 'unknown' : 'refused',
-                      message: response.error.error.message,
+                      message: offerFailure(response.error.error),
                     },
                   }));
                   if (transient || uncertain.current.has(a.id)) break;
                   continue;
                 }
-                throw new Error(response.error.error.message);
+                throw new Error(offerFailure(response.error.error));
               }
               sent.current.add(a.id);
               uncertain.current.delete(a.id);
@@ -281,11 +294,14 @@ export function BulkStandbyOffers({
       {applications.map((a) => {
         const es = estimates[a.id]!;
         const locked = sending || attempts.current.has(a.id) || sent.current.has(a.id);
+        const price = packagePrice(terms[a.id]!.price, es, attempts.current.get(a.id)?.body);
         return (
           <section className="bulk-offer-row" key={a.id} aria-label={`Offer for ${a.riderName}`}>
             <h3>{a.riderName}</h3>
             <p>
-              {planLabel(a.selection.plan)} · {a.travelDays.map((d) => weekdays[d - 1]).join(', ')}
+              {planLabel(a.selection.plan)} ·{' '}
+              {a.travelDays.map((d) => weekdays[d - 1]).join(', ') ||
+                'Ask the rider to submit a new request with travel days.'}
             </p>
             {es.map((e) => (
               <p key={e.direction}>
@@ -295,7 +311,15 @@ export function BulkStandbyOffers({
                 {e.scheduleCoversPeriod ? `${e.rides} rides` : 'Coverage incomplete'}
               </p>
             ))}
-            {!locked && <OfferCoverageNotice estimates={es} start={start} end={end} />}
+            {!locked && canPrepareOffer(a) && (
+              <OfferCoverageNotice
+                estimates={es}
+                start={start}
+                end={end}
+                routeId={a.selection.routeId}
+                travelDays={a.travelDays}
+              />
+            )}
             {!es.length || es.some((e) => !e.fare || !e.rides) ? (
               es.some((e) => !e.fare) && (
                 <p>Publish valid fares for these journeys before sending.</p>
@@ -303,15 +327,9 @@ export function BulkStandbyOffers({
             ) : (
               <Button
                 disabled={locked}
-                onClick={() =>
-                  update(
-                    a.id,
-                    'price',
-                    (
-                      es.reduce((sum, e) => sum + e.fare!.amount.amountMinor * e.rides, 0) / 100
-                    ).toFixed(2),
-                  )
-                }
+                type="button"
+                aria-pressed={terms[a.id]!.price === null}
+                onClick={() => update(a.id, 'price', null)}
               >
                 Use fare-based total for {a.riderName}
               </Button>
@@ -325,12 +343,17 @@ export function BulkStandbyOffers({
                     inputMode="decimal"
                     required
                     disabled={locked}
-                    value={terms[a.id]![field]}
+                    value={field === 'price' ? price : terms[a.id]![field]}
                     onChange={(e) => update(a.id, field, e.target.value)}
                   />
                 </label>
               ))}
             </div>
+            {amountErrors[a.id] && (
+              <p role="alert" className="rk-coverage-notice">
+                {a.riderName} · {amountErrors[a.id]}
+              </p>
+            )}
             {results[a.id] && (
               <p role="status">
                 {results[a.id]!.state}: {results[a.id]!.message}

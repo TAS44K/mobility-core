@@ -140,15 +140,25 @@ it(
     session.client.POST.mockReset();
     serve();
     session.client.POST.mockResolvedValueOnce({
-      error: { error: { message: 'Ops must publish a fare for these stops.' } },
+      error: {
+        error: {
+          message: 'Ops must publish a fare for these stops.',
+          code: 'fare_unavailable',
+          requestId: 'req-123',
+        },
+      },
       response: { status: 409 },
     }).mockResolvedValueOnce({ data: {}, response: { status: 201 } });
     const dialog = await openOffer();
     fill(dialog);
     fireEvent.click(dialog.getByRole('button', { name: 'Send offer', hidden: true }));
-    await dialog.findByText('Ops must publish a fare for these stops.', undefined, {
-      timeout: 10_000,
-    });
+    await dialog.findByText(
+      'Ops must publish a fare for these stops. Reference fare_unavailable · req-123',
+      undefined,
+      {
+        timeout: 10_000,
+      },
+    );
     // A refusal created nothing: the operator can change the terms.
     const price = dialog.getByLabelText('Agreed package price (GHS)');
     expect(price).not.toBeDisabled();
@@ -194,7 +204,7 @@ it('opens a listed request and shows only its recorded offer status', async () =
   );
 });
 
-it('names the missing return dates and enables sending after the exclusive end is corrected', async () => {
+it('requires agreement on a manual price after the missing return dates are corrected', async () => {
   session.client.POST.mockReset();
   serve(['outbound', 'return'], '2031-12-31');
   const dialog = await openOffer();
@@ -207,13 +217,161 @@ it('names the missing return dates and enables sending after the exclusive end i
   expect(dialog.getByRole('status')).toHaveTextContent(
     'Return service is missing for 1 Jan 2032 to 27 Jan 2032.',
   );
+  expect(dialog.getByRole('status')).toHaveTextContent(
+    'The latest coverage end you can enter is 1 Jan 2032 (exclusive).',
+  );
+  expect(dialog.getByRole('link', { name: /Check both departures/ })).toHaveAttribute(
+    'href',
+    '/network?route=route&step=schedules',
+  );
   expect(dialog.queryByText(/return: 0 rides/)).not.toBeInTheDocument();
   expect(send).toBeDisabled();
   fireEvent.change(end, { target: { value: '2032-01-01' } });
   expect(dialog.queryByRole('status')).not.toBeInTheDocument();
+  expect(send).toBeDisabled();
+  fireEvent.click(dialog.getByRole('button', { name: 'Keep GHS 70 for these dates' }));
   expect(send).toBeEnabled();
   fireEvent.change(end, { target: { value: '2031-12-28' } });
   expect(dialog.getByRole('status')).toHaveTextContent('Choose an end date after the start date.');
   expect(send).toBeDisabled();
   expect(session.client.POST).not.toHaveBeenCalled();
+});
+
+it('shows the recipient and submits the fare for the revised number of rides', async () => {
+  session.client.POST.mockReset().mockResolvedValue({ data: {} });
+  serve();
+  const dialog = await openOffer();
+  expect(screen.getByRole('dialog')).toHaveAccessibleName('Prepare subscription offer for Ama');
+  fill(dialog);
+  const price = dialog.getByLabelText('Agreed package price (GHS)');
+  const start = dialog.getByLabelText('Coverage start');
+  const end = dialog.getByLabelText('Coverage end (exclusive)');
+  fireEvent.click(dialog.getByRole('button', { name: /Use fare-based total/ }));
+  fireEvent.change(end, { target: { value: '' } });
+  expect(price).toHaveValue('');
+  fireEvent.change(start, { target: { value: '2032-01-05' } });
+  expect(price).toHaveValue('');
+  fireEvent.change(end, { target: { value: '2032-01-12' } });
+  expect(price).toHaveValue('39.00');
+  fireEvent.change(end, { target: { value: '2032-01-19' } });
+  expect(price).toHaveValue('78.00');
+  fireEvent.click(dialog.getByRole('button', { name: 'Send offer' }));
+  await vi.waitFor(() => expect(session.client.POST).toHaveBeenCalledOnce());
+  expect(session.client.POST.mock.calls[0]![1]).toMatchObject({
+    params: { path: { id: 'request' } },
+    body: { price: { amountMinor: 7800 }, coverageStart: '2032-01-05', coverageEnd: '2032-01-19' },
+  });
+});
+
+it('retains the original receipt key after an unanswered offer and a rate-limited retry', async () => {
+  session.client.POST.mockReset()
+    .mockRejectedValueOnce(new Error('Connection lost'))
+    .mockResolvedValueOnce({
+      error: { error: { message: 'Try again later' } },
+      response: { status: 429 },
+    })
+    .mockResolvedValueOnce({ data: {} });
+  serve();
+  const dialog = await openOffer();
+  fill(dialog);
+  fireEvent.click(dialog.getByRole('button', { name: 'Send offer' }));
+  await dialog.findByText('Connection lost');
+  fireEvent.click(dialog.getByRole('button', { name: 'Retry offer' }));
+  await dialog.findByText('Try again later');
+  expect(dialog.getByLabelText('Agreed package price (GHS)')).toBeDisabled();
+  fireEvent.click(dialog.getByRole('button', { name: 'Retry offer' }));
+  await vi.waitFor(() => expect(session.client.POST).toHaveBeenCalledTimes(3));
+  const [first, ...retries] = session.client.POST.mock.calls.map((call) => call[1]);
+  for (const retry of retries)
+    expect(retry).toMatchObject({ params: first.params, body: first.body });
+});
+
+it('explains why an expired original schedule cannot be repaired by adding another period', async () => {
+  serve(['outbound', 'return'], '2022-12-31');
+  session.client.POST.mockReset();
+  const dialog = await openOffer();
+  expect(dialog.getByRole('status')).toHaveTextContent(
+    'These departures have no shared dates left.',
+  );
+  expect(dialog.getByRole('status')).toHaveTextContent(
+    'A new service period requires a new rider request.',
+  );
+  expect(dialog.getByRole('button', { name: 'Send offer' })).toBeDisabled();
+  expect(session.client.POST).not.toHaveBeenCalled();
+});
+
+it('shows the direction and total unused credit limits before attempting to send', async () => {
+  session.client.POST.mockReset();
+  serve();
+  const dialog = await openOffer();
+  fill(dialog, '1');
+  const send = dialog.getByRole('button', { name: 'Send offer' });
+  const outbound = dialog.getByLabelText('Credit per unused outbound ride (GHS)');
+  expect(dialog.getByRole('alert')).toHaveTextContent('exceeds the package price');
+  expect(send).toBeDisabled();
+  fireEvent.change(outbound, { target: { value: '5.01' } });
+  expect(dialog.getByRole('alert')).toHaveTextContent(
+    'maximum credit per unused outbound ride is GHS 5.00',
+  );
+  expect(send).toBeDisabled();
+  fireEvent.change(dialog.getByLabelText('Agreed package price (GHS)'), {
+    target: { value: '150' },
+  });
+  fireEvent.change(outbound, { target: { value: '5.00' } });
+  expect(dialog.queryByRole('alert')).toBeNull();
+  expect(send).toBeEnabled();
+  expect(session.client.POST).not.toHaveBeenCalled();
+});
+
+it('flags both credit caps alongside a monthly date gap and counts five rides each way at the boundary', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2037-12-26T12:00:00Z'));
+  try {
+    session.client.POST.mockReset();
+    serve();
+    const original = session.client.GET.getMockImplementation()!;
+    session.client.GET.mockImplementation(async (path: string) => {
+      const result = await original(path);
+      for (const row of result.data.data) {
+        if (path === '/v1/ops/standby') row.travelDays = [1, 2, 3, 4, 5];
+        else if (path === '/v1/ops/service-schedules') row.effectiveTo = '2038-01-03';
+        else if (row.amount) row.amount.amountMinor = 650;
+      }
+      return result;
+    });
+    renderStandby();
+    fireEvent.click(await screen.findByRole('button', { name: 'Send offer' }));
+    const dialog = within(screen.getByRole('dialog'));
+    const status = await dialog.findByRole('status');
+    expect(status).toHaveTextContent('Outbound service is missing for 4 Jan 2038 to 27 Jan 2038.');
+    expect(status).toHaveTextContent('Return service is missing for 4 Jan 2038 to 27 Jan 2038.');
+    expect(status).toHaveTextContent('4 Jan 2038 (exclusive)');
+    fill(dialog, '330');
+    for (const direction of ['outbound', 'return'])
+      fireEvent.change(dialog.getByLabelText('Credit per unused ' + direction + ' ride (GHS)'), {
+        target: { value: '10' },
+      });
+    const warning = dialog.getByRole('alert');
+    expect(warning).toHaveTextContent('outbound ride is GHS 6.50');
+    expect(warning).toHaveTextContent('return ride is GHS 6.50');
+    const end = dialog.getByLabelText('Coverage end (exclusive)');
+    fireEvent.change(end, { target: { value: '2038-01-05' } });
+    expect(dialog.getByRole('status')).toHaveTextContent(
+      'Return service is missing for 4 Jan 2038.',
+    );
+    fireEvent.change(end, { target: { value: '2038-01-04' } });
+    expect(dialog.queryByRole('status')).toBeNull();
+    expect(dialog.getByText(/^outbound: 5 rides/)).toBeVisible();
+    expect(dialog.getByText(/^return: 5 rides/)).toBeVisible();
+    fireEvent.click(dialog.getByRole('button', { name: 'Use fare-based total (GHS 65.00)' }));
+    expect(dialog.getByRole('button', { name: 'Send offer' })).toBeDisabled();
+    for (const direction of ['outbound', 'return'])
+      fireEvent.change(dialog.getByLabelText('Credit per unused ' + direction + ' ride (GHS)'), {
+        target: { value: '6.50' },
+      });
+    expect(dialog.getByRole('button', { name: 'Send offer' })).toBeEnabled();
+    expect(session.client.POST).not.toHaveBeenCalled();
+  } finally {
+    vi.useRealTimers();
+  }
 });

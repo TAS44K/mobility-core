@@ -117,6 +117,10 @@ export function ActionDialog({
       });
   }, [invalid, formId]);
   const [error, setError] = useState('');
+  useEffect(() => {
+    if (error && presentation === 'offer')
+      form.current?.closest('.support-dialog-body')?.scrollTo(0, 0);
+  }, [error, presentation]);
   const confirm = async (reviewed = false) => {
     if (submitting.current || confirmDisabled || readOnly) return;
     const errors = validate();
