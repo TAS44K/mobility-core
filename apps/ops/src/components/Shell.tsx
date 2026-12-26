@@ -21,7 +21,7 @@ import {
   WeatherMoonRegular,
   WeatherSunnyRegular,
 } from '@fluentui/react-icons';
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { settingsSections, settingsUrl } from '../screens/platform-sections';
@@ -64,6 +64,7 @@ export function Shell({
   const review = useContext(ReviewContext);
   const build = import.meta.env.VITE_OPS_REVIEW_REVISION as string | undefined;
   const { account, session } = useAuth();
+  const workspace = useRef<HTMLDivElement>(null);
   const [directoryOpen, setDirectoryOpen] = useState(false);
   const [search, setSearch] = useState('');
   const platform = location.pathname.replace(/\/$/, '') === '/platform';
@@ -107,6 +108,9 @@ export function Shell({
   };
   useEffect(() => {
     setDirectoryOpen(false);
+    // Desktop scrolls inside the workspace. Phones still scroll the document.
+    const panel = workspace.current?.querySelector(':scope > main');
+    if (panel) panel.scrollTop = 0;
     if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
   }, [location.pathname, tripConsole]);
   useEffect(() => {
@@ -234,7 +238,7 @@ export function Shell({
           {avatar(48)}
         </Link>
       </aside>
-      <div className="rk-workspace">
+      <div className="rk-workspace" ref={workspace}>
         <header className="rk-command">
           <button
             type="button"
