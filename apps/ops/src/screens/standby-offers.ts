@@ -1,3 +1,4 @@
+import { opsHeaders, type OpsSession } from '../api/session';
 import type { components } from '../generated/api';
 
 export type StandbyApplication = components['schemas']['StandbyApplication'];
@@ -135,4 +136,28 @@ export function estimateOffers(
       }
     return { direction: leg.direction, fare, rides, schedule, scheduleCoversPeriod };
   });
+}
+
+// A stalled send must release the dialog. The caller retains the attempt so a
+// retry can ask for the original receipt even if the server already sent it.
+export async function sendStandbyOffer(
+  session: OpsSession,
+  applicationId: string,
+  attempt: { key: string; body: components['schemas']['StandbyOfferInput'] },
+) {
+  const signal = AbortSignal.timeout(30_000);
+  try {
+    return await session.client.POST('/v1/ops/standby/{id}/offers', {
+      signal,
+      params: {
+        path: { id: applicationId },
+        header: { ...opsHeaders, 'Idempotency-Key': attempt.key },
+      },
+      body: attempt.body,
+    });
+  } catch (error) {
+    if (signal.aborted)
+      throw new Error('No confirmation after 30 seconds. Retry with the saved terms.');
+    throw error;
+  }
 }
