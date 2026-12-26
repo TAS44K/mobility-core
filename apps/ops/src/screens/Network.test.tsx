@@ -218,6 +218,27 @@ describe('Service periods', () => {
     expect(post).not.toHaveBeenCalled();
   });
 
+  it('ends an uncertain retry when the API confirms another period overlaps', async () => {
+    setup();
+    const message = 'This departure already has a period covering those dates.';
+    post.mockRejectedValueOnce(new Error('Lost response')).mockResolvedValueOnce({
+      response: { status: 409 },
+      error: { error: { code: 'schedule_period_overlap', message } },
+    });
+    const { start, end, save } = await open();
+    fireEvent.change(end, { target: { value: '2032-01-31' } });
+    fireEvent.click(save);
+    await screen.findByText('Lost response');
+    fireEvent.click(screen.getByRole('button', { name: 'Retry same period' }));
+    expect(await screen.findByText(message)).toBeVisible();
+    expect(screen.queryByText(/Save unconfirmed/)).toBeNull();
+    expect(screen.queryByText(/saved from/)).toBeNull();
+    expect(start).toBeEnabled();
+    expect(end).toBeEnabled();
+    expect(post).toHaveBeenCalledTimes(2);
+    expect(post.mock.calls[1]![1].params).toEqual(post.mock.calls[0]![1].params);
+  });
+
   it('only continues the latest period and retries an open-ended save with one key', async () => {
     setup({ rows: [next, current] });
     post.mockRejectedValueOnce(new Error('Lost response'));

@@ -114,7 +114,10 @@ export function SchedulePeriod({
       });
       if (result.error) {
         const status = result.response?.status ?? 0;
-        if (!uncertain && status >= 400 && status < 500) setUncertain(false);
+        // The service checks committed receipts before checking for overlaps.
+        // This specific rejection resolves a lost response even on a retry.
+        const overlap = status === 409 && result.error.error.code === 'schedule_period_overlap';
+        if (overlap || (!uncertain && status >= 400 && status < 500)) setUncertain(false);
         throw new Error(result.error.error.message);
       }
       if (!result.data?.data?.id)

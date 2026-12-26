@@ -305,11 +305,12 @@ async function counts(c: Case) {
 
 test('CMD-01 atomic schedule creation, normalized replay and cross-key business uniqueness', () =>
   withCase(async (c) => {
+    const original = { ...c.scheduleInput, effectiveTo: '2026-09-15' };
     const first = await c.request(
       'admin',
       'POST',
       '/v1/ops/service-schedules',
-      c.scheduleInput,
+      original,
       'schedule-key',
     );
     status(first, 201);
@@ -318,7 +319,7 @@ test('CMD-01 atomic schedule creation, normalized replay and cross-key business 
       'admin',
       'POST',
       '/v1/ops/service-schedules',
-      { ...c.scheduleInput, weekdays: [5, 4, 3, 2, 1] },
+      { ...original, weekdays: [5, 4, 3, 2, 1] },
       'schedule-key',
     );
     status(replay, 201);
@@ -327,7 +328,7 @@ test('CMD-01 atomic schedule creation, normalized replay and cross-key business 
       'admin',
       'POST',
       '/v1/ops/service-schedules',
-      { ...c.scheduleInput, localDeparture: '07:30' },
+      { ...original, localDeparture: '07:30' },
       'schedule-key',
     );
     status(mismatch, 409);
@@ -343,20 +344,43 @@ test('CMD-01 atomic schedule creation, normalized replay and cross-key business 
     assert.equal(trip.json().data.departureId, schedule.departureId);
     assert.equal(trip.json().data.assignedDriverId, null);
     status(await c.request('admin', 'POST', '/v1/ops/trips', input, 'another-key'), 409);
+    const revision = {
+      ...c.scheduleInput,
+      departure: { kind: 'existing', departureId: schedule.departureId },
+      localDeparture: '07:00',
+    };
+    // A change of clock time does not create a second departure. The rejected
+    // attempt must leave the key available for the corrected start date.
+    const conflict = await c.request(
+      'admin',
+      'POST',
+      '/v1/ops/service-schedules',
+      revision,
+      'revision',
+    );
+    status(conflict, 409);
+    assert.equal(conflict.json().error.code, 'schedule_period_overlap');
     const revised = await c.request(
       'admin',
       'POST',
       '/v1/ops/service-schedules',
-      {
-        ...c.scheduleInput,
-        departure: { kind: 'existing', departureId: schedule.departureId },
-        localDeparture: '07:00',
-      },
+      { ...revision, effectiveFrom: '2026-09-16' },
       'revision',
     );
     status(revised, 201);
     assert.equal(revised.json().data.departureId, schedule.departureId);
     assert.notEqual(revised.json().data.id, schedule.id);
+    assert.equal(revised.json().data.localDeparture, '07:00');
+    // Overlapping rows saved before this guard can still exist. Keep proving
+    // that two eligible revisions cannot produce two runs on one service date.
+    const legacy = await id(
+      c.owner,
+      `INSERT INTO app.service_schedules
+         (pattern_version_id,pattern_id,departure_id,service_window,local_departure,weekdays,effective_from)
+       SELECT pattern_version_id,pattern_id,departure_id,service_window,'07:00',weekdays,effective_from
+       FROM app.service_schedules WHERE id=$1`,
+      [schedule.id],
+    );
     status(
       await c.request(
         'admin',
@@ -364,7 +388,7 @@ test('CMD-01 atomic schedule creation, normalized replay and cross-key business 
         '/v1/ops/trips',
         {
           ...input,
-          scheduleId: revised.json().data.id,
+          scheduleId: legacy,
           scheduledAt: '2026-09-15T07:00:00Z',
         },
         'revised-duplicate',
@@ -781,12 +805,21 @@ test('CMD-08 schedule failure leaves no new departure, and keys are scoped by ca
     assert.deepEqual(await counts(c), { commands: 3, events: 1, schedules: 2, booking_effects: 0 });
   }));
 
-async function contend(c: Case, trip: string, requests: () => Promise<unknown>[]) {
+async function contend(
+  c: Case,
+  resource: { trip: string } | { version: string },
+  requests: () => ReturnType<Case['request']>[],
+) {
   const blocker = await c.owner.connect();
-  let pending: Promise<unknown>[] = [];
+  let pending: ReturnType<Case['request']>[] = [];
   try {
     await blocker.query('BEGIN');
-    await blocker.query('SELECT id FROM app.trips WHERE id=$1 FOR UPDATE', [trip]);
+    if ('trip' in resource)
+      await blocker.query('SELECT id FROM app.trips WHERE id=$1 FOR UPDATE', [resource.trip]);
+    else
+      await blocker.query('SELECT id FROM app.route_pattern_versions WHERE id=$1 FOR UPDATE', [
+        resource.version,
+      ]);
     const blockerPid = (await blocker.query('SELECT pg_backend_pid() AS pid')).rows[0].pid;
     pending = requests();
     let waiting: { pid: number; blockers: number[] }[] = [];
@@ -809,7 +842,7 @@ async function contend(c: Case, trip: string, requests: () => Promise<unknown>[]
       'two real command connections must be waiting before release',
     );
     assert.ok(waiting.some((r) => r.blockers.includes(blockerPid)));
-    evidence.push({ trip, blockerPid, waiting });
+    evidence.push({ ...resource, blockerPid, waiting });
     await blocker.query('COMMIT');
     return await Promise.all(pending);
   } finally {
@@ -821,11 +854,11 @@ async function contend(c: Case, trip: string, requests: () => Promise<unknown>[]
 test('CMD-09 concurrent identical HTTP retries contend and commit one transition, event and receipt', () =>
   withCase(async (c) => {
     const { trip } = await c.seedTrip();
-    const responses = await contend(c, trip, () => [
+    const responses = await contend(c, { trip }, () => [
       c.request('driver', 'POST', `/v1/driver/trips/${trip}/start`, undefined, 'same'),
       c.request('driver', 'POST', `/v1/driver/trips/${trip}/start`, undefined, 'same'),
     ]);
-    const [a, b] = responses as Awaited<ReturnType<Case['request']>>[];
+    const [a, b] = responses;
     status(a!, 200);
     status(b!, 200);
     assert.deepEqual(a!.json(), b!.json());
@@ -836,7 +869,7 @@ test('CMD-10 concurrent distinct arrivals with one edit token cannot overwrite e
     const { trip } = await c.seedTrip();
     const start = await c.request('driver', 'POST', `/v1/driver/trips/${trip}/start`);
     status(start, 200);
-    const responses = await contend(c, trip, () => [
+    const responses = await contend(c, { trip }, () => [
       c.request(
         'driver',
         'POST',
@@ -854,10 +887,7 @@ test('CMD-10 concurrent distinct arrivals with one edit token cannot overwrite e
         start.headers.etag as string,
       ),
     ]);
-    assert.deepEqual(
-      (responses as { statusCode: number }[]).map((r) => r.statusCode).sort(),
-      [200, 412],
-    );
+    assert.deepEqual(responses.map((r) => r.statusCode).sort(), [200, 412]);
     assert.deepEqual(await counts(c), { commands: 2, events: 2, schedules: 0, booking_effects: 0 });
   }));
 test('CMD-11 driver scope precedes pagination; microsecond cursors bind caller and filters; rows carry edit tokens', () =>
@@ -1170,4 +1200,79 @@ test('CMD-21 a driver is told the plate of the bus, not just an optional label',
     // says what is running, never which bus was assigned to whom.
     assert.equal((await find('admin', '/v1/ops/trips')).vehiclePlate, plate);
     assert.equal('vehiclePlate' in (await find('rider', '/v1/trips')), false);
+  }));
+
+test('CMD-22 two publishers contending for the same period create one schedule, event and receipt', () =>
+  withCase(async (c) => {
+    const path = '/v1/ops/service-schedules';
+    const first = await c.request('admin', 'POST', path, {
+      ...c.scheduleInput,
+      effectiveTo: '2026-12-31',
+    });
+    status(first, 201);
+    const { departureId } = first.json().data;
+    const next = {
+      ...c.scheduleInput,
+      departure: { kind: 'existing', departureId },
+      effectiveFrom: '2027-01-01',
+      effectiveTo: '2027-01-31',
+    };
+    const submit = (who: 'admin' | 'otherAdmin') =>
+      c.request(who, 'POST', path, next, 'period-' + who);
+    const [a, b] = await contend(c, { version: c.version }, () => [
+      submit('admin'),
+      submit('otherAdmin'),
+    ]);
+    assert.ok(a && b);
+    const [winner, loser] = a.statusCode === 201 ? [a, b] : [b, a];
+    status(winner, 201);
+    status(loser, 409);
+    assert.equal(loser.json().error.code, 'schedule_period_overlap');
+    const replay = await submit(winner === a ? 'admin' : 'otherAdmin');
+    status(replay, 201);
+    assert.deepEqual(replay.json(), winner.json());
+    const rows = await c.owner.query(
+      `SELECT effective_from::text, effective_to::text FROM app.service_schedules
+       WHERE departure_id=$1 ORDER BY effective_from`,
+      [departureId],
+    );
+    assert.deepEqual(rows.rows, [
+      { effective_from: '2026-01-01', effective_to: '2026-12-31' },
+      { effective_from: '2027-01-01', effective_to: '2027-01-31' },
+    ]);
+    assert.deepEqual(await counts(c), { commands: 2, events: 0, schedules: 2, booking_effects: 0 });
+  }));
+
+test('CMD-23 service periods include both endpoints and an open end covers all later dates', () =>
+  withCase(async (c) => {
+    const path = '/v1/ops/service-schedules';
+    const first = await c.request('admin', 'POST', path, {
+      ...c.scheduleInput,
+      effectiveFrom: '2027-01-04',
+      effectiveTo: '2027-01-29',
+    });
+    status(first, 201);
+    const { departureId } = first.json().data;
+    const period = (effectiveFrom: string, effectiveTo: string | null) =>
+      c.request('admin', 'POST', path, {
+        ...c.scheduleInput,
+        departure: { kind: 'existing', departureId },
+        effectiveFrom,
+        effectiveTo,
+      });
+    for (const [start, end] of [
+      ['2026-12-01', '2027-01-04'],
+      ['2027-01-08', '2027-01-22'],
+      ['2026-12-01', '2027-02-01'],
+      ['2027-01-29', null],
+    ] as const) {
+      const conflict = await period(start, end);
+      status(conflict, 409);
+      assert.equal(conflict.json().error.code, 'schedule_period_overlap');
+    }
+    status(await period('2027-01-30', null), 201);
+    status(await period('2028-01-03', '2028-01-31'), 409);
+    // Another bus on the same route may run at the same time.
+    status(await c.request('admin', 'POST', path, c.scheduleInput), 201);
+    assert.deepEqual(await counts(c), { commands: 3, events: 0, schedules: 3, booking_effects: 0 });
   }));
