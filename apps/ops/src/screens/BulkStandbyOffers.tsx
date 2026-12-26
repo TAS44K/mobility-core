@@ -2,12 +2,12 @@ import { Button } from '@fluentui/react-components';
 import { useEffect, useRef, useState } from 'react';
 import type { components } from '../generated/api';
 import { useAuth } from '../auth/AuthContext';
-import { opsHeaders } from '../api/session';
 import { ActionDialog } from '../components/ActionDialog';
 import { ErrorState } from '../components/Page';
 import { ReasonField } from '../components/ReasonField';
 import {
   estimateOffers,
+  sendStandbyOffer,
   nextTravelDay,
   futureDate,
   offerExpiry,
@@ -90,6 +90,9 @@ export function BulkStandbyOffers({
     setReviewed(false);
     setTerms((old) => ({ ...old, [id]: { ...old[id]!, [field]: value } }));
   };
+  const needsPricing = applications.some(
+    (a) => !sent.current.has(a.id) && !attempts.current.has(a.id),
+  );
   const unavailable = applications.some(
     (a) =>
       !sent.current.has(a.id) &&
@@ -100,6 +103,7 @@ export function BulkStandbyOffers({
 
   return (
     <ActionDialog
+      presentation="offer"
       open={open}
       wide
       title={`Review ${applications.length} subscription offers`}
@@ -108,8 +112,7 @@ export function BulkStandbyOffers({
       confirmDisabled={
         !reviewed ||
         !reason.trim() ||
-        pricing.loading ||
-        !!pricing.error ||
+        (needsPricing && (pricing.loading || !!pricing.error)) ||
         unavailable ||
         mixedPlans
       }
@@ -174,13 +177,7 @@ export function BulkStandbyOffers({
               break;
             const attempt = attempts.current.get(a.id)!;
             try {
-              const response = await session.client.POST('/v1/ops/standby/{id}/offers', {
-                params: {
-                  path: { id: a.id },
-                  header: { ...opsHeaders, 'Idempotency-Key': attempt.key },
-                },
-                body: attempt.body,
-              });
+              const response = await sendStandbyOffer(session, a.id, attempt);
               if (response.error) {
                 const status = response.response?.status ?? 0;
                 if (status >= 400 && status < 500) {

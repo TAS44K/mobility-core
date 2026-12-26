@@ -139,7 +139,10 @@ it('keeps per-rider prices and retries an uncertain send without resending succe
   fireEvent.click(screen.getByRole('button', { name: 'Retry unsent offers' }));
   await vi.waitFor(() => expect(onCompleted).toHaveBeenCalledOnce());
   expect(session.client.POST).toHaveBeenCalledTimes(3);
-  expect(session.client.POST.mock.calls[2]![1]).toEqual(second);
+  expect(session.client.POST.mock.calls[2]![1]).toMatchObject({
+    params: second.params,
+    body: second.body,
+  });
 });
 
 it('allows a definitive refusal to be corrected while preserving successful rows', async () => {
@@ -306,8 +309,9 @@ it('retains an uncertain receipt through rate limiting and supports finishing a 
   fireEvent.click(screen.getByRole('button', { name: 'Retry unsent offers' }));
   await screen.findByText(/1 of 2 offers sent/);
   const calls = session.client.POST.mock.calls.map((c) => c[1]);
-  expect(calls[1]).toEqual(calls[0]);
-  expect(calls[2]).toEqual(calls[0]);
+  const original = { params: calls[0].params, body: calls[0].body };
+  expect(calls[1]).toMatchObject(original);
+  expect(calls[2]).toMatchObject(original);
   fireEvent.click(screen.getByRole('button', { name: /Finish batch with 1 sent/ }));
   expect(onCompleted).toHaveBeenCalledWith(1);
   expect(session.client.POST).toHaveBeenCalledTimes(4);

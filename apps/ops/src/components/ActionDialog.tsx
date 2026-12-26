@@ -11,6 +11,7 @@ import {
 } from '@fluentui/react-components';
 import { useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 
+import { ReviewDialog } from './ReviewDialog';
 import { ReviewContext } from './ReviewContext';
 
 export function ActionDialog({
@@ -20,6 +21,7 @@ export function ActionDialog({
   confirmLabel = 'Save',
   danger = false,
   wide = false,
+  presentation = 'default',
   confirmDisabled = false,
   closeAfterConfirm = true,
   onClose,
@@ -33,6 +35,7 @@ export function ActionDialog({
   confirmLabel?: string;
   danger?: boolean;
   wide?: boolean;
+  presentation?: 'default' | 'offer';
   /** The form cannot be sent yet; the dialog's content says why. */
   confirmDisabled?: boolean;
   closeAfterConfirm?: boolean;
@@ -139,6 +142,101 @@ export function ActionDialog({
       setWorking(false);
     }
   };
+  const content = (
+    <>
+      {description && <p className="muted">{description}</p>}
+      {readOnly && <p className="muted">Changes are disabled in the branch preview.</p>}
+      {error && (
+        <MessageBar intent="error">
+          <MessageBarBody>{error}</MessageBarBody>
+        </MessageBar>
+      )}
+      <form
+        id={formId}
+        ref={form}
+        className="dialog-form"
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          void confirm();
+        }}
+        onChange={(event) => {
+          const field = event.target;
+          if (
+            invalid.length &&
+            (field instanceof HTMLInputElement ||
+              field instanceof HTMLSelectElement ||
+              field instanceof HTMLTextAreaElement)
+          )
+            validate(field);
+        }}
+        onBlur={(event) => {
+          const field = event.target;
+          if (
+            (field instanceof HTMLInputElement ||
+              field instanceof HTMLSelectElement ||
+              field instanceof HTMLTextAreaElement) &&
+            field.willValidate &&
+            !field.validity.valid
+          )
+            validate(field);
+        }}
+      >
+        {children}
+        {invalid.length > 0 && (
+          <div role="alert" className="field-validation">
+            <p>Check these fields before continuing:</p>
+            <ul>
+              {invalid.map(({ field, label, message }, index) => (
+                <li key={index} id={`${formId}-error-${index}`}>
+                  <button type="button" onClick={() => field.focus()}>
+                    {label}: {message}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </form>
+    </>
+  );
+  const actions = (
+    <>
+      <Button appearance="secondary" disabled={working} onClick={onClose}>
+        Cancel
+      </Button>
+      <Button
+        appearance="primary"
+        disabled={working || confirmDisabled || readOnly}
+        style={danger ? { background: '#a12a2a' } : undefined}
+        type="submit"
+        form={formId}
+      >
+        {working ? 'Working…' : confirmLabel}
+      </Button>
+    </>
+  );
+  const review =
+    reviewing &&
+    renderReview?.(
+      () => void confirm(true),
+      () => setReviewing(false),
+    );
+  if (presentation === 'offer') {
+    return open ? (
+      <ReviewDialog
+        title={title}
+        stage="offer"
+        wide={wide}
+        busy={working}
+        close={onClose}
+        footer={actions}
+      >
+        {content}
+        {review}
+      </ReviewDialog>
+    ) : null;
+  }
   return (
     <Dialog
       open={open}
@@ -149,81 +247,9 @@ export function ActionDialog({
       <DialogSurface className={wide ? 'dialog-surface-wide' : undefined}>
         <DialogBody>
           <DialogTitle>{title}</DialogTitle>
-          <DialogContent>
-            {description && <p className="muted">{description}</p>}
-            {readOnly && <p className="muted">Changes are disabled in the branch preview.</p>}
-            {error && (
-              <MessageBar intent="error">
-                <MessageBarBody>{error}</MessageBarBody>
-              </MessageBar>
-            )}
-            <form
-              id={formId}
-              ref={form}
-              className="dialog-form"
-              noValidate
-              onSubmit={(event) => {
-                event.preventDefault();
-                void confirm();
-              }}
-              onChange={(event) => {
-                const field = event.target;
-                if (
-                  invalid.length &&
-                  (field instanceof HTMLInputElement ||
-                    field instanceof HTMLSelectElement ||
-                    field instanceof HTMLTextAreaElement)
-                )
-                  validate(field);
-              }}
-              onBlur={(event) => {
-                const field = event.target;
-                if (
-                  (field instanceof HTMLInputElement ||
-                    field instanceof HTMLSelectElement ||
-                    field instanceof HTMLTextAreaElement) &&
-                  field.willValidate &&
-                  !field.validity.valid
-                )
-                  validate(field);
-              }}
-            >
-              {children}
-              {invalid.length > 0 && (
-                <div role="alert" className="field-validation">
-                  <p>Check these fields before continuing:</p>
-                  <ul>
-                    {invalid.map(({ field, label, message }, index) => (
-                      <li key={index} id={`${formId}-error-${index}`}>
-                        <button type="button" onClick={() => field.focus()}>
-                          {label}: {message}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </form>
-          </DialogContent>
-          {reviewing &&
-            renderReview?.(
-              () => void confirm(true),
-              () => setReviewing(false),
-            )}
-          <DialogActions>
-            <Button appearance="secondary" disabled={working} onClick={onClose}>
-              Cancel
-            </Button>
-            <Button
-              appearance="primary"
-              disabled={working || confirmDisabled || readOnly}
-              style={danger ? { background: '#a12a2a' } : undefined}
-              type="submit"
-              form={formId}
-            >
-              {working ? 'Working…' : confirmLabel}
-            </Button>
-          </DialogActions>
+          <DialogContent>{content}</DialogContent>
+          {review}
+          <DialogActions>{actions}</DialogActions>
         </DialogBody>
       </DialogSurface>
     </Dialog>

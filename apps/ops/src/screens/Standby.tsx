@@ -22,6 +22,7 @@ import { ReasonField } from '../components/ReasonField';
 import { BulkStandbyOffers } from './BulkStandbyOffers';
 import {
   estimateOffers,
+  sendStandbyOffer,
   futureDate,
   nextTravelDay,
   offerExpiry,
@@ -589,19 +590,20 @@ export function Standby() {
         />
       )}
       <ActionDialog
+        presentation="offer"
         open={selected !== null}
         title="Prepare subscription offer"
         description="Terms cannot be edited after sending. Coverage ends at the start of the end date. Payment does not guarantee a particular trip seat; normal confirmation and capacity rules still apply."
-        confirmLabel="Send offer"
+        confirmLabel={locked ? 'Retry offer' : 'Send offer'}
         confirmDisabled={
-          unpriced.length > 0 ||
-          pricing.loading ||
-          !!pricing.error ||
-          estimates.length !== 2 ||
-          (!locked &&
-            (!offerExpiry(coverageStart, days) ||
-              estimates.some((e) => !e.scheduleCoversPeriod || e.rides === 0))) ||
-          !reason.trim()
+          !locked &&
+          (unpriced.length > 0 ||
+            pricing.loading ||
+            !!pricing.error ||
+            estimates.length !== 2 ||
+            !offerExpiry(coverageStart, days) ||
+            estimates.some((e) => !e.scheduleCoversPeriod || e.rides === 0) ||
+            !reason.trim())
         }
         onClose={() => {
           setSelected(null);
@@ -633,13 +635,7 @@ export function Standby() {
                   },
                 };
           setOfferAttempt(attempt);
-          const response = await session.client.POST('/v1/ops/standby/{id}/offers', {
-            params: {
-              path: { id: selected.id },
-              header: { ...opsHeaders, 'Idempotency-Key': attempt.key },
-            },
-            body: attempt.body,
-          });
+          const response = await sendStandbyOffer(session, selected.id, attempt);
           if (response.error) {
             // A 4xx is the API's answer: no offer was created, so the terms can
             // be changed. Without an answer the outcome is unknown, and the
