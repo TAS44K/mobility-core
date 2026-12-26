@@ -4,9 +4,10 @@ import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { trotxiLight } from '../theme';
 import { Network } from './Network';
-const { get, session } = vi.hoisted(() => {
+const { get, post, session } = vi.hoisted(() => {
   const get = vi.fn();
-  return { get, session: { client: { GET: get } } };
+  const post = vi.fn();
+  return { get, post, session: { client: { GET: get, POST: post } } };
 });
 vi.mock('../auth/AuthContext', () => ({ useAuth: () => ({ session }) }));
 vi.mock('../components/LiveMap', () => ({ LiveMap: () => <div>Map mounted</div> }));
@@ -30,7 +31,14 @@ function show(url = '/network') {
     </FluentProvider>,
   );
 }
-beforeEach(() => get.mockReset().mockResolvedValue({ data: { data: [] } }));
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+} as unknown as typeof ResizeObserver;
+beforeEach(() => {
+  get.mockReset().mockResolvedValue({ data: { data: [] } });
+});
 describe('Route setup', () => {
   it('keeps shared tools available and defers legacy pricing and the map', async () => {
     show('/network?step=routes');
@@ -104,5 +112,161 @@ describe('Route setup', () => {
     expect(screen.queryByText('06:30')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Go back' }));
     await waitFor(() => expect(screen.getByLabelText('Working route')).toHaveValue('a'));
+  });
+});
+
+describe('Service periods', () => {
+  const current = {
+    id: 'jan',
+    departureId: 'bus',
+    patternId: 'out',
+    patternVersionId: 'current',
+    serviceWindow: 'morning',
+    localDeparture: '06:30',
+    weekdays: [1, 3, 5],
+    timeZone: 'Africa/Accra',
+    plannedDurationMinutes: 45,
+    effectiveFrom: '2031-12-01',
+    effectiveTo: '2031-12-31' as string | null,
+  };
+  const next = { ...current, id: 'newer', effectiveFrom: '2032-01-01', effectiveTo: '2032-01-31' };
+  function setup({
+    publish = true,
+    archived = false,
+    version = 'current',
+    rows = [current],
+    concurrent = false,
+  } = {}) {
+    post.mockReset().mockResolvedValue({ data: { data: next } });
+    get.mockImplementation(async (path, options) => {
+      const query = options.params.query;
+      const data: Record<string, unknown> = {
+        '/v1/ops/audit/access-options': {
+          routePermissions: [
+            { scope: publish ? 'publish_routes' : 'edit_route_drafts', currentAccess: 'granted' },
+          ],
+        },
+        '/v1/ops/routes': [{ id: 'a', name: 'Madina to Circle', archived }],
+        '/v1/ops/route-patterns': [
+          { id: 'out', routeId: 'a', direction: 'outbound', publishedVersionId: version },
+        ],
+        '/v1/ops/service-schedules': query?.cursor ? [next] : rows,
+      };
+      return {
+        data: {
+          data: data[path] ?? [],
+          page: { nextCursor: concurrent && query?.routeId && !query.cursor ? 'added' : null },
+        },
+      };
+    });
+    show('/network?route=a&step=schedules');
+  }
+  async function open() {
+    fireEvent.click(await screen.findByRole('button', { name: 'Add next period' }));
+    const start = await screen.findByLabelText('First service date');
+    const end = screen.getByLabelText('Last service date (inclusive)');
+    const save = screen.getByRole('button', { name: 'Save period' });
+    return { start, end, save };
+  }
+
+  it('keeps the bus and operating details, blocks overlaps and checks inclusive operating dates', async () => {
+    setup();
+    const { start, end, save } = await open();
+    expect(start).toHaveValue('2032-01-01');
+    expect(save).toBeDisabled();
+    fireEvent.change(start, { target: { value: '2031-12-31' } });
+    fireEvent.change(end, { target: { value: '2032-01-31' } });
+    expect(save).toBeDisabled();
+    fireEvent.change(start, { target: { value: '2032-01-01' } });
+    fireEvent.change(end, { target: { value: '2032-01-01' } });
+    expect(await screen.findByText(/Include at least one operating day/)).toBeVisible();
+    expect(save).toBeDisabled();
+    fireEvent.change(start, { target: { value: '2032-01-02' } });
+    expect(save).toBeDisabled();
+    fireEvent.change(end, { target: { value: '2032-01-02' } });
+    expect(save).toBeEnabled();
+    expect(post).not.toHaveBeenCalled();
+    fireEvent.click(save);
+    expect(await screen.findByText(/saved from 2032-01-02 through 2032-01-02/)).toBeVisible();
+    expect(post).toHaveBeenCalledTimes(1);
+    expect(post.mock.calls[0]![0]).toBe('/v1/ops/service-schedules');
+    expect(post.mock.calls[0]![1].body).toEqual({
+      departure: { kind: 'existing', departureId: 'bus' },
+      patternVersionId: 'current',
+      serviceWindow: 'morning',
+      localDeparture: '06:30',
+      weekdays: [1, 3, 5],
+      plannedDurationMinutes: 45,
+      timeZone: 'Africa/Accra',
+      effectiveFrom: '2032-01-02',
+      effectiveTo: '2032-01-02',
+    });
+  });
+
+  it('checks the last page for a newly created period before saving', async () => {
+    setup({ concurrent: true });
+    const { end, save } = await open();
+    fireEvent.change(end, { target: { value: '2032-01-31' } });
+    fireEvent.click(save);
+    expect(await screen.findByText(/departure periods changed/)).toBeVisible();
+    expect(get).toHaveBeenCalledWith(
+      '/v1/ops/service-schedules',
+      expect.objectContaining({
+        params: expect.objectContaining({ query: { routeId: 'a', cursor: 'added', limit: 200 } }),
+      }),
+    );
+    expect(post).not.toHaveBeenCalled();
+  });
+
+  it('ends an uncertain retry when the API confirms another period overlaps', async () => {
+    setup();
+    const message = 'This departure already has a period covering those dates.';
+    post.mockRejectedValueOnce(new Error('Lost response')).mockResolvedValueOnce({
+      response: { status: 409 },
+      error: { error: { code: 'schedule_period_overlap', message } },
+    });
+    const { start, end, save } = await open();
+    fireEvent.change(end, { target: { value: '2032-01-31' } });
+    fireEvent.click(save);
+    await screen.findByText('Lost response');
+    fireEvent.click(screen.getByRole('button', { name: 'Retry same period' }));
+    expect(await screen.findByText(message)).toBeVisible();
+    expect(screen.queryByText(/Save unconfirmed/)).toBeNull();
+    expect(screen.queryByText(/saved from/)).toBeNull();
+    expect(start).toBeEnabled();
+    expect(end).toBeEnabled();
+    expect(post).toHaveBeenCalledTimes(2);
+    expect(post.mock.calls[1]![1].params).toEqual(post.mock.calls[0]![1].params);
+  });
+
+  it('only continues the latest period and retries an open-ended save with one key', async () => {
+    setup({ rows: [next, current] });
+    post.mockRejectedValueOnce(new Error('Lost response'));
+    const { start, end, save } = await open();
+    expect(start).toHaveValue('2032-02-01');
+    fireEvent.click(screen.getByRole('checkbox', { name: 'No end date' }));
+    expect(end).toBeDisabled();
+    fireEvent.click(save);
+    expect(await screen.findByText('Lost response')).toBeVisible();
+    expect(start).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Retry same period' }));
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(2));
+    const [first, second] = post.mock.calls.map((c) => c[1]);
+    expect(first.params.header['Idempotency-Key']).toBeTruthy();
+    expect(first.body.effectiveTo).toBeNull();
+    expect(second).toMatchObject({ params: first.params, body: first.body });
+    await screen.findByText(/saved from 2032-02-01 onward/);
+  });
+
+  it.each([
+    ['draft access only', { publish: false }],
+    ['archived route', { archived: true }],
+    ['superseded direction', { version: 'replacement' }],
+    ['ongoing service', { rows: [{ ...current, effectiveTo: null }] }],
+  ] as const)('does not create another period for %s', async (_, options) => {
+    setup('rows' in options ? { rows: [...options.rows] } : options);
+    expect(await screen.findByText('06:30')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Add next period' })).toBeNull();
+    expect(post).not.toHaveBeenCalled();
   });
 });

@@ -13,6 +13,37 @@ function range(first: number, last: number) {
   return first === last ? date.format(first) : date.format(first) + ' to ' + date.format(last);
 }
 
+function sharedDates(estimates: Estimates, travelDays: number[]) {
+  const schedules = estimates.map((e) => e.schedule).filter((s) => !!s);
+  if (schedules.length !== 2) return 'Check the original departures for this request.';
+  const first = Math.max(
+    Date.parse(new Date().toISOString().slice(0, 10)),
+    ...schedules.map((s) => Date.parse(s.effectiveFrom)),
+  );
+  const last = Math.min(
+    ...schedules.map((s) => (s.effectiveTo ? Date.parse(s.effectiveTo) : Infinity)),
+  );
+  if (!Number.isFinite(first) || Number.isNaN(last)) return 'Check both departure periods.';
+  if (first > last) return 'These departures have no shared dates left.';
+  for (const schedule of schedules) {
+    let runs = false;
+    for (let ms = first; ms <= Math.min(last, first + 6 * day); ms += day) {
+      const weekday = new Date(ms).getUTCDay() || 7;
+      if (travelDays.includes(weekday) && schedule.weekdays.includes(weekday)) runs = true;
+    }
+    if (!runs)
+      return 'The remaining schedule dates do not cover a requested travel day in each direction.';
+  }
+  return (
+    'Both schedules cover dates from ' +
+    date.format(first) +
+    '. ' +
+    (Number.isFinite(last)
+      ? 'The latest coverage end you can enter is ' + date.format(last + day) + ' (exclusive).'
+      : 'Neither schedule has an end date.')
+  );
+}
+
 // The offer excludes its end date. Published service includes both boundary dates.
 function coverageIssues(estimates: Estimates, start: string, end: string) {
   const first = Date.parse(start);
@@ -49,10 +80,14 @@ function coverageIssues(estimates: Estimates, start: string, end: string) {
 
 export function OfferCoverageNotice({
   estimates,
+  travelDays,
+  routeId,
   start,
   end,
 }: {
   estimates: Estimates;
+  travelDays: number[];
+  routeId: string;
   start: string;
   end: string;
 }) {
@@ -65,7 +100,15 @@ export function OfferCoverageNotice({
       {issues.map((issue) => (
         <p key={issue}>{issue}</p>
       ))}
-      <p>Adjust the dates or check both directions in Routes &amp; schedules before sending.</p>
+      <p>{sharedDates(estimates, travelDays)}</p>
+      <p>A new service period requires a new rider request.</p>
+      <a
+        href={'/network?route=' + encodeURIComponent(routeId) + '&step=schedules'}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Check both departures in a new tab
+      </a>
     </div>
   );
 }

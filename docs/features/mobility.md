@@ -13,6 +13,22 @@ create another revision, not an edit to operated history. Service schedules
 carry weekdays, local departure, effective dates and explicit morning/evening
 window. Window and direction are independent.
 
+## Adding a service period
+
+In Ops, open **Routes & schedules → Departures** and select **Add next period**.
+The last service date is inclusive. If the current period ends on 3 January,
+the next can start on 4 January. An open-ended period already covers all later
+dates. Check each direction separately. A rider needs a new request to select
+a new period. Existing requests, offers and trips keep their original schedules.
+
+The API serializes changes to the same departure and checks the dates inside
+the transaction. A conflict returns HTTP 409 with `schedule_period_overlap`.
+Refresh Departures to see the saved period before choosing new dates.
+Changing the departure time or route version still uses the same departure
+identity. Separate departures can operate on the same dates.
+
+## Trip identity
+
 Trips retain stable departure, service date and run identity across rescheduling
 and cancellation. Generation creates run 1; Ops may create runs 2 through 100
 for additional buses on the same departure and service date. A delay past
