@@ -798,14 +798,195 @@ button.rk-metric:focus-visible {
   }
 }
 
-.rk-waitlist .filter-bar {
-  flex-wrap: wrap;
-  gap: 8px;
+/* Let the panel own vertical scrolling. A flex child with hidden overflow
+   would otherwise shrink to zero and hide its controls from the panel. */
+@media (min-width: 851px) {
+  .rk-directory-page:has(.rk-scroll-panel) {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rk-directory-page:has(.rk-scroll-panel) > :is(.rk-two-panels, .rk-directory-board) {
+    height: auto;
+    min-height: 0;
+  }
+  .rk-directory-page:has(.rk-scroll-panel) > .rk-directory-board {
+    grid-template-rows: minmax(0, 480fr) minmax(0, 268fr);
+  }
+  .rk-directory-page:has(.rk-scroll-panel) > .rk-support-board {
+    grid-template-rows: minmax(0, 452fr) minmax(0, 296fr);
+  }
+  .rk-scroll-panel {
+    overscroll-behavior-y: contain;
+  }
+  .rk-scroll-panel > * {
+    flex-shrink: 0;
+  }
+  .rk-scroll-panel > .rk-directory-list {
+    overflow: visible;
+  }
 }
-.rk-waitlist-intro {
-  margin: 0;
+.rk-scroll-panel .rk-directory-filters {
+  grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr));
+}
+.rk-scroll-panel .rk-directory-filters select,
+.rk-scroll-panel > input {
+  width: 100%;
+  min-width: 0;
+}
+.rk-scroll-panel > .rk-actions .rk-pills {
+  min-width: 0;
+}
+.rk-scroll-panel > .rk-directory-list {
+  padding: 2px;
+}
+.rk-actions .rk-waitlist-link {
+  padding: 7px 12px;
+  background: var(--board-selected);
+  border-radius: 20px;
+  text-decoration: none;
+}
+.rk-waitlist .standby-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+}
+.rk-waitlist-options {
+  border-radius: 14px;
+  border: 1px solid var(--board-border);
+  background: var(--board-row);
+}
+.rk-waitlist-options summary {
+  padding: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.rk-waitlist-options summary small {
+  margin-inline-start: 6px;
   font-size: 12px;
+  font-weight: 400;
   color: var(--board-muted);
+}
+.rk-waitlist-options > .panel-body {
+  padding: 0 12px 4px;
+  font-size: 12px;
+}
+.rk-waitlist-options p {
+  margin: 0;
+}
+.rk-waitlist .filter-bar {
+  margin: 0;
+  padding: 12px;
+  gap: 8px;
+  border: none;
+  background: none;
+  font-size: 12px;
+}
+.rk-waitlist-options .filter-bar > label {
+  flex: 1 1 120px;
+  min-width: 0;
+}
+.rk-waitlist-options .filter-bar select {
+  width: 100%;
+}
+@media (max-width: 850px) {
+  .rk-applications {
+    scroll-margin-top: 90px;
+  }
+}
+.rk-applications .panel-header {
+  padding: 12px;
+}
+.rk-applications .rk-applications-pages {
+  justify-content: space-between;
+  border-top: 1px solid var(--board-border);
+  border-radius: 0;
+}
+.rk-applications-table {
+  container-type: inline-size;
+}
+.rk-applications-table .data-table :is(th, td) {
+  padding: 12px 8px;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+.rk-applications-table .data-table td small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--board-muted);
+}
+.rk-applications-table .data-table :is(th, td):first-child {
+  width: 54px;
+  text-align: center;
+}
+.rk-applications-table .data-table :is(th, td):last-child {
+  width: 116px;
+  text-align: end;
+}
+.rk-applications-table .data-table td button {
+  white-space: nowrap;
+}
+@container (max-width: 639px) {
+  .rk-applications-table .data-table thead {
+    position: absolute;
+    height: 1px;
+    width: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .rk-applications-table :is(table, tbody) {
+    display: block;
+  }
+  .rk-applications-table tbody tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 10px;
+    gap: 8px;
+    border-top: 1px solid var(--board-border);
+  }
+  .rk-applications-table .data-table tbody tr td:nth-child(n) {
+    padding: 0;
+    border: 0;
+    width: auto;
+    min-width: 0;
+  }
+  .rk-applications-table td:first-child {
+    grid-row: 1 / 3;
+  }
+  .rk-applications-table td:nth-child(3) {
+    grid-area: 2 / 2;
+  }
+  .rk-applications-table td:nth-child(4) {
+    justify-self: end;
+  }
+}
+@container (max-width: 355px) {
+  .rk-applications-table tbody tr {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .rk-applications-table td:nth-child(4),
+  .rk-applications-table td:last-child {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+.rk-coverage-notice {
+  padding: 12px 14px;
+  border-inline-start: 3px solid var(--colorPaletteYellowBorderActive, #ba8b3b);
+  border-radius: 8px;
+  color: inherit;
+  background: color-mix(in srgb, #ba8b3b 12%, transparent);
+  font-size: 13px;
+}
+.rk-coverage-notice p {
+  margin: 4px 0 0;
+}
+.offer-terms > p {
+  margin: 0;
 }
 .rk-waitlist .rk-waitlist-review {
   margin-top: auto;

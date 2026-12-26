@@ -573,6 +573,7 @@
   border-color: transparent;
 }
 .rk-queue-list {
+  container-type: inline-size;
   flex: 1;
   min-height: 0;
   max-height: 50vh;
@@ -596,6 +597,15 @@
 .rk-queue-row small {
   grid-column: 1 / -1;
   color: var(--board-muted);
+}
+/* The status has its own line when it would squeeze the route to a few letters. */
+@container (max-width: 320px) {
+  .rk-dispatch-queue .rk-queue-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rk-dispatch-queue .rk-queue-row .rk-queue-status {
+    justify-self: start;
+  }
 }
 .rk-queue-actions {
   display: grid;

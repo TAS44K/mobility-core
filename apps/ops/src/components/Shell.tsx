@@ -45,7 +45,7 @@ const destinations = [
 const otherDestinations = [
   { path: '/delivery', title: 'Message delivery' },
   { path: '/network', title: 'Routes & schedules' },
-  { path: '/standby', title: 'Standby & offers' },
+  { path: '/standby', title: 'Waitlist & offers', terms: 'standby applications requests' },
   { path: '/payments', title: 'Payments' },
   { path: '/audit', title: 'Audit log' },
   { path: '/profile', title: 'My profile' },
@@ -89,7 +89,7 @@ export function Shell({
   const directory = [
     ...destinations.map((d) => ({ path: d.path, title: d.title, terms: d.label })),
     ...(review ? [{ path: '/access', title: 'Sign-in screen', terms: 'Authentication' }] : []),
-    ...otherDestinations.map((d) => ({ ...d, terms: '' })),
+    ...otherDestinations.map((d) => ({ ...d, terms: d.terms ?? '' })),
     ...(account?.isSuperadmin ? [{ ...team, terms: 'Operators invitations access' }] : []),
     ...settingsSections.map((s) => ({
       path: settingsUrl(s.id),

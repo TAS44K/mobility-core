@@ -495,7 +495,7 @@ function RenewalRows({ rows, filter }: { rows: Renewal[]; filter: RenewalFilter 
                 {row.state === 'needs_offer' && (
                   <>
                     {' '}
-                    <Link to="/standby">Open Standby</Link>
+                    <Link to="/standby">Waitlist &amp; offers</Link>
                   </>
                 )}
               </td>

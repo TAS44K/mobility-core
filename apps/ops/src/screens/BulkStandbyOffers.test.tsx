@@ -226,9 +226,7 @@ describe.each([
       expect(screen.getByRole('button', { name: 'Use fare-based total for Ama' })).toBeEnabled();
     } else {
       expect(send).toBeDisabled();
-      expect(screen.getAllByRole('status')[0]).toHaveTextContent(
-        'The selected schedules must cover the complete offer period.',
-      );
+      expect(screen.getAllByRole('status')[0]).toHaveTextContent('Outbound service is missing for');
       expect(screen.queryByRole('button', { name: 'Use fare-based total for Ama' })).toBeNull();
       fireEvent.click(send);
       expect(session.client.POST).not.toHaveBeenCalled();
@@ -334,6 +332,7 @@ it('uses full-queue route totals and server filters, and clears selection and cu
       </MemoryRouter>
     </FluentProvider>,
   );
+  fireEvent.click(await screen.findByText('Demand by route'));
   fireEvent.click(await screen.findByRole('button', { name: 'Circle to Madina (75)' }));
   await vi.waitFor(() =>
     expect(session.client.GET.mock.lastCall?.[1].params.query.routeId).toBe('route'),
@@ -342,6 +341,7 @@ it('uses full-queue route totals and server filters, and clears selection and cu
   fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
   fireEvent.click(await screen.findByRole('checkbox', { name: 'Select Kojo' }));
   expect(screen.getByText(/2 selected/)).toBeInTheDocument();
+  fireEvent.click(screen.getByText('Filters'));
   fireEvent.change(screen.getByLabelText('Travel day'), { target: { value: '3' } });
   await vi.waitFor(() =>
     expect(session.client.GET.mock.lastCall?.[1].params.query).toMatchObject({

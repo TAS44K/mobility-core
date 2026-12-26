@@ -44,7 +44,7 @@ export const workspaces: Record<
   },
   '/standby': {
     title: 'Riders & accounts',
-    subtitle: 'Accra network · Rider operations · Waitlist',
+    subtitle: 'Accra network · Rider operations · Waitlist & offers',
     rail: '/riders',
     canvas: 'riders',
   },

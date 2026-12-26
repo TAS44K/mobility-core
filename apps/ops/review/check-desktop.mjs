@@ -28,7 +28,7 @@ const geometry = {
   ],
   '/standby': [
     ['Rider directory', 114, 228, 379, 764],
-    ['Waitlist & service demand', 509, 228, 904, 764],
+    ['Waitlist & offers', 509, 228, 904, 764],
   ],
   '/network': [
     ['Service routes', 114, 228, 379, 764],
@@ -225,6 +225,25 @@ try {
           }));
           assert.notEqual(fill.background, 'rgba(0, 0, 0, 0)', label + ' selection fill');
           assert.notEqual(fill.curve, 'none', label + ' selection curve');
+        }
+        if (path === '/standby') {
+          const applications = page.getByRole('region', { name: 'Waitlist & offers' });
+          const next = applications.getByRole('button', { name: 'Next page' });
+          await next.waitFor();
+          // Even the empty queue used to clip its footer inside a flex child.
+          const reachable = await next.evaluate((button) => {
+            const pane = button.closest('.rk-directory-panel');
+            const card = button.closest('.panel');
+            pane.scrollTop = pane.scrollHeight;
+            const rect = button.getBoundingClientRect();
+            return [card, pane].every((parent) => {
+              const bounds = parent.getBoundingClientRect();
+              return (
+                rect.top >= bounds.top && rect.bottom <= bounds.bottom && rect.right <= bounds.right
+              );
+            });
+          });
+          assert.ok(reachable, label + ' page controls must stay inside the scrollable panel');
         }
         if (path === '/trips') await checkDispatchScroll(page, label);
         if (path === '/trips?view=console') {

@@ -18,6 +18,7 @@ import {
   type StandbyApplication,
 } from './standby-offers';
 import { useStandbyPricing } from './useStandbyPricing';
+import { OfferCoverageNotice } from './OfferCoverageNotice';
 
 type Terms = { price: string; outbound: string; return: string };
 type Attempt = { key: string; body: components['schemas']['StandbyOfferInput'] };
@@ -293,17 +294,15 @@ export function BulkStandbyOffers({
               <p key={e.direction}>
                 {e.direction}: {e.fare?.journey?.pickup ?? 'Unpriced pickup'} →{' '}
                 {e.fare?.journey?.dropoff ?? 'drop-off'} ·{' '}
-                {e.schedule?.localDeparture ?? 'schedule unavailable'} · {e.rides} rides
+                {e.schedule?.localDeparture ?? 'schedule unavailable'} ·{' '}
+                {e.scheduleCoversPeriod ? `${e.rides} rides` : 'Coverage incomplete'}
               </p>
             ))}
-            {es.some((e) => !e.scheduleCoversPeriod) && (
-              <p role="status">
-                The selected schedules must cover the complete offer period. Adjust the coverage
-                dates or publish schedules covering the whole period before sending.
-              </p>
-            )}
+            {!locked && <OfferCoverageNotice estimates={es} start={start} end={end} />}
             {!es.length || es.some((e) => !e.fare || !e.rides) ? (
-              <p>Publish valid fares and schedules for these journeys before sending.</p>
+              es.some((e) => !e.fare) && (
+                <p>Publish valid fares for these journeys before sending.</p>
+              )
             ) : (
               <Button
                 disabled={locked}

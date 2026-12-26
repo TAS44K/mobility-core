@@ -70,6 +70,11 @@ const show = () =>
 it('only offers commuter erasure to a superadmin and requires exact account confirmation', async () => {
   account.isSuperadmin = false;
   const page = show();
+  expect(screen.getByRole('link', { name: 'Waitlist & offers' })).toHaveAttribute(
+    'href',
+    '/standby',
+  );
+  expect(screen.getByRole('button', { name: 'Waitlisted riders' })).toBeEnabled();
   fireEvent.click(await screen.findByRole('button', { name: 'Open rider profile' }));
   expect(screen.queryByRole('button', { name: 'Delete account' })).not.toBeInTheDocument();
   page.unmount();
