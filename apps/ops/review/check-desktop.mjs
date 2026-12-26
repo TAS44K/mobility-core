@@ -28,7 +28,7 @@ const geometry = {
   ],
   '/standby': [
     ['Rider directory', 114, 228, 379, 764],
-    ['Waitlist & service demand', 509, 228, 904, 764],
+    ['Waitlist & offers', 509, 228, 904, 764],
   ],
   '/network': [
     ['Service routes', 114, 228, 379, 764],
@@ -93,6 +93,31 @@ const allRoutes = {
   '/payments': 'Payments & subscriptions',
 };
 const differences = [];
+async function checkDispatchScroll(page, label) {
+  const panel = page.getByRole('main', { name: 'Dispatch' });
+  const state = await panel.evaluate((main) => {
+    const workspace = main.parentElement;
+    const header = workspace.querySelector('header');
+    const bounds = () => [workspace, header, main].map((el) => el.getBoundingClientRect().toJSON());
+    const before = bounds();
+    main.scrollTop = main.scrollHeight;
+    return {
+      before,
+      after: bounds(),
+      scrolled: main.scrollTop,
+      maxScroll: main.scrollHeight - main.clientHeight,
+      documentHeight: document.documentElement.scrollHeight,
+      viewport: window.innerHeight,
+    };
+  });
+  const [frame, header, content] = state.before;
+  assert.ok(header.bottom < content.top && content.bottom < frame.bottom, label + ' panel insets');
+  assert.ok(state.documentHeight <= state.viewport, label + ' outer page must stay fixed');
+  assert.ok(state.scrolled > 0, label + ' departure board must be reachable');
+  assert.equal(state.scrolled, state.maxScroll, label + ' scroll to the end of the board');
+  assert.deepEqual(state.after, state.before, label + ' only the contents should move');
+}
+
 const metric = async (locator, spec, label) => {
   const measured = await locator.boundingBox();
   assert.ok(measured, label + ' must be visible');
@@ -157,6 +182,10 @@ try {
         await unavailable.getByRole('button', { name: 'Back to queue' }).click();
       }
       if (path === '/reports') {
+        const schemes = await page
+          .locator('main input[type="date"]')
+          .evaluateAll((fields) => fields.map((field) => getComputedStyle(field).colorScheme));
+        assert.deepEqual(schemes, [theme, theme], 'Report date picker icons follow the app theme');
         const reportBounds = theme === 'light' ? [509, 228, 888, 764] : [508, 224, 888, 764];
         await metric(
           page.getByRole('region', { name: 'Network performance', exact: true }),
@@ -174,7 +203,9 @@ try {
     await page.goto(origin + '/#/access');
     await page.getByRole('heading', { name: 'Sign in to Routekeeper HQ', exact: true }).waitFor();
     await metric(page.locator('.rk-access-canvas'), [15, 15, 1408, 992], theme + ' sign-in frame');
-    await metric(page.locator('.rk-access-header'), [777, 48, 621, 63], theme + ' sign-in header');
+    // The header spans the clock, centred HQ badge and secure access controls.
+    await metric(page.locator('.rk-access-header'), [44, 41, 1353, 81], theme + ' sign-in header');
+    await metric(page.locator('.rk-access-hq'), [680, 41, 81, 81], theme + ' sign-in HQ badge');
     for (const [width, height] of [
       [1366, 768],
       [1440, 900],
@@ -185,6 +216,43 @@ try {
       for (const [path, heading] of Object.entries(allRoutes)) {
         await page.goto(origin + '/#' + path);
         await page.getByRole('heading', { name: heading, level: 1, exact: true }).waitFor();
+        const label = theme + ' ' + path + ' at ' + width + '×' + height;
+        if (path !== '/profile') {
+          const active = page.locator('.rk-rail-link[aria-current="page"]');
+          const fill = await active.evaluate((link) => ({
+            background: getComputedStyle(link).backgroundColor,
+            curve: getComputedStyle(link, '::before').backgroundImage,
+          }));
+          assert.notEqual(fill.background, 'rgba(0, 0, 0, 0)', label + ' selection fill');
+          assert.notEqual(fill.curve, 'none', label + ' selection curve');
+        }
+        if (path === '/standby') {
+          const applications = page.getByRole('region', { name: 'Waitlist & offers' });
+          const next = applications.getByRole('button', { name: 'Next page' });
+          await next.waitFor();
+          // Even the empty queue used to clip its footer inside a flex child.
+          const reachable = await next.evaluate((button) => {
+            const pane = button.closest('.rk-directory-panel');
+            const card = button.closest('.panel');
+            pane.scrollTop = pane.scrollHeight;
+            const rect = button.getBoundingClientRect();
+            return [card, pane].every((parent) => {
+              const bounds = parent.getBoundingClientRect();
+              return (
+                rect.top >= bounds.top && rect.bottom <= bounds.bottom && rect.right <= bounds.right
+              );
+            });
+          });
+          assert.ok(reachable, label + ' page controls must stay inside the scrollable panel');
+        }
+        if (path === '/trips') await checkDispatchScroll(page, label);
+        if (path === '/trips?view=console') {
+          assert.equal(
+            await page.locator('.rk-console-page').evaluate((el) => el.scrollTop),
+            0,
+            label,
+          );
+        }
         const size = await page.evaluate(() => ({
           client: document.documentElement.clientWidth,
           content: document.documentElement.scrollWidth,

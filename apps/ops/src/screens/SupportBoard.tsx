@@ -307,6 +307,7 @@ export function SupportBoard({
       <div className="rk-directory-board rk-support-board">
         <DirectoryPanel
           title="Support queue"
+          className="rk-scroll-panel"
           actions={
             <Button
               aria-label={displayPanel && state === 'empty' ? 'Create a support case' : undefined}

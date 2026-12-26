@@ -31,9 +31,19 @@ import {
   suggestedCoverageEnd,
 } from './standby-offers';
 import { useStandbyPricing } from './useStandbyPricing';
+import { OfferCoverageNotice } from './OfferCoverageNotice';
 
 type Application = components['schemas']['StandbyApplication'];
 type PageResult = components['schemas']['StandbyApplicationPage'];
+
+const statuses = {
+  submitted: 'Needs offer',
+  offered: 'Offered',
+  checkout_open: 'Checkout open',
+  completed: 'Completed',
+  withdrawn: 'Withdrawn',
+  '': 'All statuses',
+};
 
 export function Standby() {
   const { session, account } = useAuth();
@@ -53,9 +63,18 @@ export function Standby() {
     'All requests',
   );
   const [focusedId, setFocusedId] = useState('');
+  // Keep the selected rider in place when the detail panel changes.
+  const directory = useRef<HTMLElement>(null);
+  const applications = useRef<HTMLElement>(null);
   const services = useDirectoryActivity();
   const filters = JSON.stringify([account?.id, routeId, state, plan, day, name]);
   const filterVersion = useRef(filters);
+  useEffect(() => {
+    if (directory.current) directory.current.scrollTop = 0;
+  }, [cursor]);
+  useEffect(() => {
+    if (applications.current) applications.current.scrollTop = 0;
+  }, [view, focusedId, cursor, filters]);
   // Reset cursor and selection in the same render as a changed filter so no
   // request can pair a previous filter's cursor with the new filters.
   if (filterVersion.current !== filters) {
@@ -131,6 +150,10 @@ export function Standby() {
   const rows = query.data?.data ?? [];
   const focused = rows.find((row) => row.id === focusedId) ?? rows[0];
   const offer = focused?.offer;
+  const selectedRoute = query.data?.routeDemand?.find((r) => r.routeId === routeId);
+  const activeFilters = [statuses[state], plan && planLabel(plan), day && weekdays[Number(day) - 1]]
+    .filter(Boolean)
+    .join(' · ');
   const prepare = (application: Application) => {
     setOfferAttempt(null);
     setPrice('');
@@ -146,77 +169,88 @@ export function Standby() {
     <main className="rk-directory-page rk-waitlist">
       <RiderMetrics summary={summary.data} />
       <div className="rk-two-panels">
-        <DirectoryPanel title="Rider directory" subtitle="Waitlist">
-          <div className="filter-bar">
-            <label>
-              Status
-              <select value={state} onChange={(e) => setState(e.target.value as typeof state)}>
-                <option value="submitted">Needs offer</option>
-                <option value="offered">Offered</option>
-                <option value="checkout_open">Checkout open</option>
-                <option value="completed">Completed</option>
-                <option value="withdrawn">Withdrawn</option>
-                <option value="">All statuses</option>
-              </select>
-            </label>
-            <label>
-              Plan
-              <select value={plan} onChange={(e) => setPlan(e.target.value as typeof plan)}>
-                <option value="">All plans</option>
-                <option value="weekly">Weekly</option>
-                <option value="biweekly">Biweekly</option>
-                <option value="monthly">Monthly</option>
-              </select>
-            </label>
-            <label>
-              Travel day
-              <select value={day} onChange={(e) => setDay(e.target.value)}>
-                <option value="">Any day</option>
-                {weekdays.map((d, i) => (
-                  <option key={d} value={i + 1}>
-                    {d}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <form
-              className="standby-search"
-              onSubmit={(e) => {
-                e.preventDefault();
-                setName(search.trim());
-              }}
-            >
+        <DirectoryPanel
+          ref={directory}
+          className="rk-scroll-panel"
+          title="Rider directory"
+          subtitle={query.data ? `${rows.length} on this page` : 'Waitlist & offers'}
+        >
+          <form
+            className="standby-search"
+            onSubmit={(event) => {
+              event.preventDefault();
+              setName(search.trim());
+            }}
+          >
+            <input
+              type="search"
+              aria-label="Rider name"
+              placeholder="Find a rider"
+              maxLength={100}
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+            <Button type="submit">Search</Button>
+          </form>
+          <details className="rk-waitlist-options">
+            <summary>
+              Filters <small>{activeFilters}</small>
+            </summary>
+            <div className="filter-bar">
               <label>
-                Rider name
-                <input
-                  type="search"
-                  maxLength={100}
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
+                Status
+                <select value={state} onChange={(e) => setState(e.target.value as typeof state)}>
+                  {Object.entries(statuses).map(([key, label]) => (
+                    <option key={key} value={key}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
               </label>
-              <Button type="submit">Search</Button>
-            </form>
-            <Button
-              onClick={() => {
-                setRouteId('');
-                setState('submitted');
-                setPlan('');
-                setDay('');
-                setName('');
-                setSearch('');
-              }}
-            >
-              Reset filters
-            </Button>
-          </div>
+              <label>
+                Plan
+                <select value={plan} onChange={(e) => setPlan(e.target.value as typeof plan)}>
+                  <option value="">All plans</option>
+                  <option value="weekly">Weekly</option>
+                  <option value="biweekly">Biweekly</option>
+                  <option value="monthly">Monthly</option>
+                </select>
+              </label>
+              <label>
+                Travel day
+                <select value={day} onChange={(e) => setDay(e.target.value)}>
+                  <option value="">Any day</option>
+                  {weekdays.map((d, i) => (
+                    <option key={d} value={i + 1}>
+                      {d}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <Button
+                onClick={() => {
+                  setRouteId('');
+                  setState('submitted');
+                  setPlan('');
+                  setDay('');
+                  setName('');
+                  setSearch('');
+                }}
+              >
+                Reset filters
+              </Button>
+            </div>
+          </details>
           {query.error && <ErrorState message={query.error} retry={query.retry} />}
           {(query.loading || Boolean(query.data?.routeDemand?.length) || Boolean(routeId)) && (
-            <Panel title="Demand by route">
+            <details className="rk-waitlist-options">
+              <summary>
+                Demand by route{' '}
+                <small>{routeId ? (selectedRoute?.routeName ?? 'One route') : 'All routes'}</small>
+              </summary>
               <div className="panel-body">
                 <p className="muted">
-                  Totals reflect your filters across all pages, not confirmed seats. Largest groups
-                  first.
+                  Requests across all pages, sorted by demand. These seats are unconfirmed.
                 </p>
                 <div className="standby-route-groups" aria-label="Route groups">
                   <Button aria-pressed={!routeId} onClick={() => setRouteId('')}>
@@ -234,7 +268,10 @@ export function Standby() {
                 </div>
                 {routeId && <p>One route selected. Use All routes to remove this filter.</p>}
               </div>
-            </Panel>
+            </details>
+          )}
+          {!query.loading && !query.error && !rows.length && (
+            <p className="rk-directory-empty">No matching requests.</p>
           )}
           <div className="rk-directory-list">
             {rows.map((row) => (
@@ -246,6 +283,8 @@ export function Standby() {
                 onClick={() => {
                   setFocusedId(row.id);
                   setView('Selected request');
+                  if (window.innerWidth <= 850)
+                    applications.current?.scrollIntoView?.({ block: 'start' });
                 }}
               >
                 <b>{row.riderName}</b>
@@ -260,8 +299,10 @@ export function Standby() {
           </div>
         </DirectoryPanel>
         <DirectoryPanel
-          title="Waitlist & service demand"
-          subtitle="People waiting for route availability · Accra network"
+          ref={applications}
+          className="rk-scroll-panel rk-applications"
+          title="Waitlist & offers"
+          subtitle="Select a rider to review a request or prepare an offer."
         >
           <Pills
             label="Waitlist views"
@@ -271,26 +312,24 @@ export function Standby() {
               setView(next);
             }}
           />
-          <p className="rk-waitlist-intro">
-            Review demand by route and commute window. Acceptance and checks are required before
-            activation.
-          </p>
           {notice && <p role="status">{notice}</p>}
-          <Facts
-            rows={[
-              ['Waitlisted riders', summary.data?.waitingRiders ?? null],
-              [
-                'Reservations today',
-                services.data
-                  ? services.data
-                      .filter((row) => row.status !== 'cancelled')
-                      .reduce((total, row) => total + row.confirmed, 0)
-                  : null,
-              ],
-              ['Selected request', focused?.riderName ?? null],
-              ['Request status', focused?.state.replaceAll('_', ' ') ?? null],
-            ]}
-          />
+          {view !== 'All requests' && (
+            <Facts
+              rows={[
+                ['Waitlisted riders', summary.data?.waitingRiders ?? null],
+                [
+                  'Reservations today',
+                  services.data
+                    ? services.data
+                        .filter((row) => row.status !== 'cancelled')
+                        .reduce((total, row) => total + row.confirmed, 0)
+                    : null,
+                ],
+                ['Selected request', focused?.riderName ?? null],
+                ['Request status', focused?.state.replaceAll('_', ' ') ?? null],
+              ]}
+            />
+          )}
           {view === 'All requests' ? (
             <Panel
               title="Applications"
@@ -381,18 +420,15 @@ export function Standby() {
                   </Button>
                 </Empty>
               ) : (
-                <div style={{ overflowX: 'auto' }}>
-                  <table className="data-table">
+                <div className="rk-applications-table">
+                  <table className="data-table" aria-label="Waitlist applications">
                     <thead>
                       <tr>
                         <th>Select</th>
-                        <th>Rider</th>
-                        <th>Route</th>
-                        <th>Travel days</th>
-                        <th>Plan</th>
+                        <th>Rider and route</th>
+                        <th>Plan and days</th>
                         <th>Status</th>
-                        <th>Offer expiry</th>
-                        <th />
+                        <th>Action</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -421,25 +457,27 @@ export function Standby() {
                               }
                             />
                           </td>
-                          <td>{application.riderName}</td>
-                          <td>{application.routeName}</td>
                           <td>
-                            {application.travelDays.map((d) => weekdays[d - 1]).join(', ') ||
-                              'New request needed'}
+                            <strong>{application.riderName}</strong>
+                            <small>{application.routeName}</small>
                           </td>
-                          <td>{planLabel(application.selection.plan)}</td>
+                          <td>
+                            {planLabel(application.selection.plan)}
+                            <small>
+                              {application.travelDays.map((d) => weekdays[d - 1]).join(', ') ||
+                                'New request needed'}
+                            </small>
+                          </td>
                           <td>
                             <StatusBadge value={application.state} />
-                          </td>
-                          <td>
-                            {application.offer
-                              ? new Date(application.offer.expiresAt).toLocaleString()
-                              : '—'}
+                            {application.offer && (
+                              <small>Expiry · {when(application.offer.expiresAt)}</small>
+                            )}
                           </td>
                           <td>
                             {application.state === 'submitted' && (
                               <Button
-                                appearance="subtle"
+                                appearance="outline"
                                 disabled={!!batch}
                                 onClick={() => prepare(application)}
                               >
@@ -453,7 +491,7 @@ export function Standby() {
                   </table>
                 </div>
               )}
-              <div className="filter-bar">
+              <div className="filter-bar rk-applications-pages">
                 <Button
                   disabled={!previous.length || query.loading}
                   onClick={() => {
@@ -495,7 +533,7 @@ export function Standby() {
               <div className="rk-actions">
                 {focused.state === 'submitted' && (
                   <Button appearance="primary" disabled={!!batch} onClick={() => prepare(focused)}>
-                    Prepare service offer
+                    Send offer
                   </Button>
                 )}
                 {offer && <Button onClick={() => setView('Offer status')}>View offer</Button>}
@@ -651,11 +689,8 @@ export function Standby() {
             <p role="status">Choose today or a future start with time to pay.</p>
           )}
           {pricing.error && <ErrorState message={pricing.error} retry={pricing.retry} />}
-          {estimates.some((e) => !e.scheduleCoversPeriod) && (
-            <p role="status">
-              The selected schedules must cover the complete offer period. Adjust the coverage dates
-              or publish schedules covering the whole period before sending.
-            </p>
+          {!locked && (
+            <OfferCoverageNotice estimates={estimates} start={coverageStart} end={coverageEnd} />
           )}
           {unpriced.length > 0 && (
             <p role="status">
@@ -665,7 +700,8 @@ export function Standby() {
           )}
           {estimates.map((estimate) => (
             <p key={estimate.direction}>
-              {estimate.direction}: {estimate.rides} rides.{' '}
+              {estimate.direction}:{' '}
+              {estimate.scheduleCoversPeriod ? `${estimate.rides} rides` : 'Coverage incomplete'}.{' '}
               {estimate.fare
                 ? `${estimate.fare.journey?.pickup ?? 'Pickup'} → ${estimate.fare.journey?.dropoff ?? 'Drop-off'}, GHS ${(estimate.fare.amount.amountMinor / 100).toFixed(2)} per ride.`
                 : 'Publish an exact stop-pair fare in Routes & stops first.'}

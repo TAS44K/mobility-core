@@ -1,5 +1,5 @@
 import { MapLoading } from './MapLoading';
-import { lazy, Suspense, type ReactNode } from 'react';
+import { lazy, Suspense, type ReactNode, type Ref } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { ComponentProps } from 'react';
 import { OpsArtwork } from './OpsArtwork';
@@ -74,6 +74,7 @@ export function Pills<T extends string>({
   );
 }
 export function DirectoryPanel({
+  ref,
   title,
   subtitle,
   eyebrow,
@@ -81,6 +82,7 @@ export function DirectoryPanel({
   actions,
   className = '',
 }: {
+  ref?: Ref<HTMLElement>;
   title: string;
   subtitle?: string;
   eyebrow?: string;
@@ -89,7 +91,7 @@ export function DirectoryPanel({
   className?: string;
 }) {
   return (
-    <section aria-label={title} className={'rk-directory-panel ' + className}>
+    <section ref={ref} aria-label={title} className={'rk-directory-panel ' + className}>
       <header className="rk-panel-heading">
         <div>
           {eyebrow && <small>{eyebrow}</small>}
