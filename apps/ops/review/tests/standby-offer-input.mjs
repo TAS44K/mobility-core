@@ -202,6 +202,15 @@ for (const engine of [webkit, chromium]) {
       await editor.getByLabel('Last service date (inclusive)').fill('2035-12-31');
       await editor.getByRole('button', { name: 'Save period' }).click();
       await page.getByText(/return 17:30 saved from/).waitFor();
+      const again = page.getByRole('button', { name: 'Add next period' });
+      await again.waitFor({ timeout: 5000 });
+      assert.equal(
+        await again.evaluate((node) => node.closest('[aria-hidden="true"]') === null),
+        true,
+      );
+      await again.click();
+      await editor.getByRole('button', { name: 'Cancel' }).click();
+      await again.waitFor({ timeout: 5000 });
       assert.equal(writes.length, 1);
       assert.deepEqual(writes[0].departure, { kind: 'existing', departureId: 'return-bus' });
       assert.equal(writes[0].localDeparture, '17:30');

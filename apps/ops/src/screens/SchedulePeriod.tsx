@@ -136,6 +136,7 @@ export function SchedulePeriod({
   return (
     <ActionDialog
       open
+      presentation="form"
       title="Add next service period"
       onClose={onClose}
       onConfirm={save}

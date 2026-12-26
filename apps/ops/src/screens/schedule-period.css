@@ -7,6 +7,16 @@
   background: var(--colorBrandBackground2);
   color: var(--colorBrandForeground2);
 }
+.support-case-dialog[data-stage='form']:has(.period-editor) {
+  --case-height: 650px;
+}
+.support-case-dialog[data-stage='form']:has(.period-editor) .support-dialog-layout {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.support-case-dialog .dialog-form:has(.period-editor) {
+  min-width: 0;
+  margin: 0;
+}
 .period-editor {
   display: grid;
   gap: 14px;
@@ -26,7 +36,7 @@
   cursor: pointer;
   min-height: 36px;
 }
-.period-editor .period-ongoing input {
+.support-dialog-body .period-editor .period-ongoing input {
   width: 18px;
   min-height: 18px;
   height: 18px;
