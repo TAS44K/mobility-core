@@ -6,6 +6,7 @@ import '../screens/support-case.css';
 export function ReviewDialog({
   title,
   subtitle,
+  wide,
   stage = 'review',
   busy,
   close,
@@ -13,11 +14,13 @@ export function ReviewDialog({
   children,
 }: {
   title: string;
-  subtitle: string;
+  subtitle?: string;
+  wide?: boolean;
   stage?:
     | 'access-form'
     | 'access-decision'
     | 'access-receipt'
+    | 'offer'
     | 'form'
     | 'review'
     | 'intake'
@@ -52,6 +55,7 @@ export function ReviewDialog({
       className="support-case-dialog"
       data-appearance={theme}
       data-stage={stage}
+      data-wide={wide || undefined}
       aria-labelledby={label}
       onCancel={(e) => {
         e.preventDefault();
@@ -64,7 +68,7 @@ export function ReviewDialog({
             <h2 tabIndex={-1} id={label} ref={heading}>
               {title}
             </h2>
-            <p>{subtitle}</p>
+            {subtitle && <p>{subtitle}</p>}
           </div>
           <button type="button" aria-label="Close dialog" disabled={busy} onClick={close}>
             <DismissRegular />
