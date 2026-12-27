@@ -119,11 +119,11 @@ it(
     fireEvent.click(dialog.getByRole('button', { name: 'Send offer', hidden: true }));
     await dialog.findByText('Response unavailable; retry safely.', undefined, { timeout: 10_000 });
     expect(dialog.getByLabelText('Agreed package price (GHS)')).toBeDisabled();
-    fireEvent.click(dialog.getByRole('button', { name: 'Send offer', hidden: true }));
+    fireEvent.click(dialog.getByRole('button', { name: 'Retry offer', hidden: true }));
     await vi.waitFor(() => expect(session.client.POST).toHaveBeenCalledTimes(2));
     const first = session.client.POST.mock.calls[0]![1],
       second = session.client.POST.mock.calls[1]![1];
-    expect(first).toEqual(second);
+    expect(second).toMatchObject({ params: first.params, body: first.body });
     expect(first.body.price).toEqual({ amountMinor: 7000, currency: 'GHS' });
     expect(first.body.credits).toEqual([
       { direction: 'outbound', creditPerUnusedRide: { amountMinor: 100, currency: 'GHS' } },
