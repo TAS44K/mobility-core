@@ -90,8 +90,10 @@ Warm-cache wall-time savings must be measured from actual Actions runs.
 
 Pull requests build Android only; the unsigned iOS build runs in the merge queue
 and on `main`, where the required gate still demands it. Those unsigned iOS
-builds use GitHub's hosted Apple Silicon `macos-26` runner with Xcode 26 by
-default. Register an isolated Apple Silicon runner with the
+builds use GitHub's hosted `macos-26-intel` runner with Xcode 26 by default
+(the ARM `macos-26` pool could not reliably supply two runners at once at peak,
+so one iOS leg starved and stalled the merge queue). Register an isolated Apple
+Silicon runner with the
 `trotxi-unsigned-ios` label only while the repository
 is private. Use a fresh guest for each job and keep production credentials and
 signing identities outside it. While the repository is private, run

@@ -30,14 +30,14 @@ test('mobile workflow keeps four queue builds and inspections regardless of cach
       "(github.event_name == 'merge_group' || github.ref == 'refs/heads/main') &&",
       "(inputs.ios_runner == 'self-hosted' ||",
       "(inputs.ios_runner != 'github' && vars.UNSIGNED_IOS_MAC_RUNNER == 'true')) &&",
-      `fromJSON('["self-hosted","macOS","ARM64","trotxi-unsigned-ios"]') || (matrix.platform == 'ios' && 'macos-26' || 'ubuntu-latest') }}`,
+      `fromJSON('["self-hosted","macOS","ARM64","trotxi-unsigned-ios"]') || (matrix.platform == 'ios' && 'macos-26-intel' || 'ubuntu-latest') }}`,
     ].join(' '),
   );
   const matrix = packaging.strategy.matrix;
   // A pull request builds Android only; every other event (the merge queue and
   // main included) forces both platforms, so the queue always builds all four.
-  // The runner is derived in runs-on above: ubuntu for Android, Apple Silicon
-  // macos-26 for the hosted iOS leg.
+  // The runner is derived in runs-on above: ubuntu for Android, macos-26-intel
+  // for the hosted iOS leg (the ARM pool could not reliably supply two at once).
   assert.match(
     matrix.platform,
     /^\$\{\{ fromJSON\(github\.event_name == 'pull_request' && '\["android"\]' \|\| '\["android","ios"\]'\) \}\}$/,
