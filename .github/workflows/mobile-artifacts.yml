@@ -50,7 +50,7 @@ jobs:
           (inputs.ios_runner == 'self-hosted' ||
            (inputs.ios_runner != 'github' && vars.UNSIGNED_IOS_MAC_RUNNER == 'true')) &&
           fromJSON('["self-hosted","macOS","ARM64","trotxi-unsigned-ios"]') ||
-          (matrix.platform == 'ios' && 'macos-26' || 'ubuntu-latest') }}
+          (matrix.platform == 'ios' && 'macos-26-intel' || 'ubuntu-latest') }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -60,8 +60,9 @@ jobs:
         # A PR builds Android only; the slow, billed iOS compile is deferred to
         # the merge queue and main, where the required check still demands it.
         # Every other event forces both platforms. The runner is derived in
-        # runs-on: ubuntu for Android, Apple Silicon macos-26 for the hosted iOS
-        # leg (the Intel image ran the Xcode compile roughly twice as slow).
+        # runs-on: ubuntu for Android, macos-26-intel for the hosted iOS leg.
+        # (The ARM macos-26 pool could not reliably supply two runners at once
+        # at peak, starving one iOS leg and stalling the merge queue.)
         platform: ${{ fromJSON(github.event_name == 'pull_request' && '["android"]' || '["android","ios"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
