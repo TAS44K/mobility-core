@@ -1,6 +1,9 @@
 import { test, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { createHmac, randomBytes, randomUUID } from 'node:crypto';
+import { inspectPurchase, passed } from '../scripts/verify-staging-offer.js';
+import { PaystackEvidence } from '../src/payments/provider.js';
+import { PaymentRecovery } from '../src/payments/recovery.js';
 import { AccountService } from '../src/account/service.js';
 import { PushExpiredError, PushSendError, type PushSender } from '../src/notifications/fcm.js';
 import { RiderInbox } from '../src/notifications/inbox.js';
@@ -211,5 +214,67 @@ for (const reason of [
     if (retry) assert.equal(result.cancelled, 1);
     assert.equal(result.accepted, 0);
     assert.equal(f.calls.length, retry ? 1 : 0);
+  });
+}
+
+for (const withDevice of [true, false]) {
+  test(`Staging proof checks a paid offer and replay with device registration ${withDevice}`, async (t) => {
+    const f = await offerPushFixture(t, { noDevice: !withDevice });
+    assert.equal((await f.push.drain()).accepted, withDevice ? 1 : 0);
+    const acceptance = await f.accept(f.application.id);
+    assert.equal(acceptance.statusCode, 201);
+    const purchase = acceptance.json().data.id;
+    const check = () => inspectPurchase(f.runtime, purchase, new Date(0));
+    assert.equal(passed(await check(), false), false);
+    await assert.rejects(inspectPurchase(f.runtime, randomUUID(), new Date(0)), /No matching/);
+    const row = await f.owner.query(
+      'SELECT reference,amount_pesewas FROM app.payment_attempts WHERE purchase_id=$1',
+      [purchase],
+    );
+    const secret = 'sk_test_' + randomBytes(24).toString('hex');
+    const recovery = new PaymentRecovery({
+      pool: f.runtime,
+      provider: new PaystackEvidence(secret, randomBytes(32), async () =>
+        assert.fail('unexpected provider call'),
+      ),
+      foundation: f.financial,
+      authorizeSession: f.dependencies.authorizeSession,
+      cursorSecret: randomBytes(32),
+      reversePeriod: f.membership.reversePeriod,
+      settleOnReceipt: withDevice,
+    });
+    const raw = Buffer.from(
+      JSON.stringify({
+        event: 'charge.success',
+        data: {
+          id: '90101',
+          reference: row.rows[0].reference,
+          domain: 'test',
+          currency: 'GHS',
+          amount: row.rows[0].amount_pesewas,
+          status: 'success',
+          paid_at: new Date().toISOString(),
+          channel: 'card',
+          fees: 0,
+        },
+      }),
+    );
+    const signature = createHmac('sha512', secret).update(raw).digest('hex');
+    await assert.rejects(recovery.acceptWebhook(Buffer.concat([raw, Buffer.from(' ')]), signature));
+    await Promise.all([
+      recovery.acceptWebhook(raw, signature),
+      recovery.acceptWebhook(raw, signature),
+    ]);
+    await recovery.settled();
+    await recovery.processInbox();
+    assert.equal((await recovery.processInbox()).considered, 0);
+    const evidence = await check();
+    assert.deepEqual(evidence, { offer: true, webhook: true, coverage: true, push: withDevice });
+    assert.equal(passed(evidence, true), withDevice);
+    assert.equal(passed(evidence, false), true);
+    await assert.rejects(
+      inspectPurchase(f.runtime, purchase, new Date(Date.now() + 60000)),
+      /No matching/,
+    );
   });
 }

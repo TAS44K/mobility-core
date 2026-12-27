@@ -1,71 +1,58 @@
-# Staging payment verification
+# Check a staging offer and payment
 
-The **Payments staging verification** GitHub Actions workflow is manually
-dispatched from `main`; pushes and pull requests do not run sandbox payments.
-It never deploys, migrates, enables cron, edits Paystack settings, closes periods,
-or deletes data. All fixture records remain in staging for inspection.
+Run **Payments staging verification** manually from the reviewed `main` revision.
+The workflow checks existing records. It cannot create an offer, send a push,
+authorize a payment or replay a callback. The former direct subscription scripts
+and fixture IDs belonged to the retired API.
 
-## Prerequisites
+## Check the release first
 
-- Review and merge this workflow before dispatching it from Actions.
-- Configure the `staging` environment's deployment-branch restrictions to `main`
-  and appropriate required reviewers. The job also checks its branch, but the
-  environment restrictions are the credential boundary against modified branches.
-- Existing secrets: `RENDER_API_KEY`, `STAGING_DATABASE_URL`. The latter must
-  identify staging, never production. The workflow cannot prove which database
-  an incorrectly configured secret identifies.
-- Existing variables: `STAGING_URL=https://trotxi-api-staging.onrender.com` and
-  `RENDER_STAGING_SERVICE_ID=srv-d8suhkn7f7vs73bigd40`. Scripts fail closed for
-  other API/service targets and for a non-`sk_test_` Paystack key.
-- PostgreSQL TLS certificate verification is required. If the database chain is
-  not trusted by the runner, set `STAGING_DATABASE_CA_CERT` to its trusted CA PEM
-  obtained from the database operator. Do not bypass validation. Do not relax TLS verification for a test.
-- Paystack **Test Webhook URL** must be
-  `https://trotxi-api-staging.onrender.com/webhooks/paystack`.
+1. Deploy the reviewed API and HQ through the normal staging workflow. Use a
+   commuter build from the same revision. Keep the GitHub `staging` environment
+   restricted to `main` with the team's required reviewers.
+2. Choose `preflight` and leave the purchase ID blank. The check requires
+   `STAGING_URL`, `STAGING_RUNTIME_DATABASE_URL` and the existing staging CA
+   setting when needed. It checks the API revision and readiness, the restricted
+   database role and all migration hashes. It runs with verified TLS and
+   read-only database sessions. No installer, Render or payment key is needed.
+3. A successful preflight only confirms readiness. Check that Paystack is
+   in TEST mode and that the test webhook points to the staging API's
+   `/webhooks/paystack`. Use only a synthetic rider with a verified test phone.
+   Stop if the environment or payment mode is uncertain.
 
-Credentials are read from Render only inside the runner and masked. JWT signing
-configuration is fetched only for `setup`; it creates a ten-minute commuter JWT
-for the synthetic rider, never an admin JWT. Input values are passed as environment
-variables rather than interpolated into shell source. Summaries contain only
-synthetic fixture IDs, test checkout URLs, references and verification results.
+## Exercise the rider journey
 
-## Run sequence
+1. For push testing, use a signed staging app on a controlled test handset.
+   Enable ride alerts before the offer. Check the staging Firebase setup and
+   confirm a push worker is running. The standard GitHub service maintenance
+   schedule does not send push. Keep the inbox unread until the alert arrives.
+2. Submit a return commute request with current stop-pair fares. In HQ, use
+   **Prepare offer** and check the dates, package price, ride counts and both
+   credit rates. Select **Send offer**. Confirm one inbox entry. Record whether
+   the handset displayed the alert and whether tapping it opened the inbox.
+3. Accept the offer as the test rider. Save the synthetic purchase UUID, then
+   complete one TEST checkout. Allow the webhook to settle before requesting
+   manual verification. A payment settled by polling first may be valid, but it
+   cannot prove that the webhook caused the collection.
+4. Select `verify-payment` or `verify-payment-and-push` and enter only the
+   synthetic purchase UUID. GitHub dispatch inputs may be visible. Never enter
+   personal data, a provider reference, a checkout link or credentials.
 
-1. Dispatch `audit-contract`. Inspect the audit query results in the logs. SQL
-   errors fail the job, but returned anomaly rows are a report, **not an automatic
-   failure gate**. This phase also initializes and verifies one unpaid provider-only
-   test transaction; it does not create a staging payment or charge real money.
-2. Dispatch `setup`, leaving `fixture_id` blank for a fresh UUID (or supply a fresh
-   UUID v4). Keep the UUID and hosted checkout URL from the job summary. Setup
-   creates a labelled rider, route, 600-pesewa fixture fare and monthly checkout,
-   and verifies that a duplicate checkout returns 409. It is not a fulfilment test.
-3. Open the hosted URL, confirm it says **TEST**, and complete the payment using
-   Paystack's official sandbox details. Never use live payment credentials.
-4. Dispatch `verify-delivery` with that fixture UUID. It waits up to 30 seconds for
-   fulfilment, independently verifies the provider amount/currency/reference/domain
-   and transaction ID, checks a processed non-replay inbox event, one allocation
-   matching the frozen ride grant, and the matching open subscription period.
-   It performs no application writes, manual webhooks or reconciliation calls.
-5. Optionally dispatch `replay` with the same UUID. It first requires the delivery
-   check to pass, posts two identical signed test replays, waits for their inbox
-   event to be processed, then asserts there is still exactly one allocation.
-   Replays carry a marker so they cannot alone satisfy `verify-delivery`.
+## Interpret the result
 
-Each new setup UUID gets isolated records and a synthetic `example.com` email.
-Reusing a setup UUID fails without upserting or modifying the existing fixture.
-After an interrupted setup, inspect its summary and database records before
-deciding whether to create a new UUID; no automatic cleanup/recovery is attempted.
+The check requires a single TEST attempt from the controlled offer, a matching
+GHS collection linked to a processed webhook, completed application, matching
+terms and inbox entry, one open coverage period and the agreed ride allocation.
+It uses the later of the paid time and the agreed Accra start date. An offer
+created before the commit timestamp is ineligible. Always create a fresh offer
+after preflight. The timestamp alone cannot establish which build issued it.
 
-Do not run external manual replays or reconciliation against a fixture while
-testing automatic delivery. The inbox verifies a shared HMAC, not independent
-sender provenance; this tool's marker only distinguishes its own signed replays.
+The push option also requires at least one delivery and provider acceptance for
+all recorded deliveries of that notice. It cannot confirm receipt on each
+phone. Check Android and iOS separately. If a check fails, investigate the
+existing purchase before repeating the read-only check. Do not charge again.
 
-## Scope
-
-This workflow checks provider delivery and replay for its synthetic fixtures.
-Period close, unused-credit conversion and renewal isolation are covered by the
-normal PostgreSQL suites; a global close operation is deliberately excluded
-because an unrelated period may become due after a preflight check.
-
-Record each run's revision and results in the restricted operations record.
-A staging pass is not production approval or permission to enable scheduling.
+See [rider services](runbooks/rider-services-staging.md) and
+[offer alerts](api/notifications.md#offer-alerts). For the isolated unpaid
+provider probe, see [paystack-test-mode.ts](../services/api-next/scripts/paystack-test-mode.ts).
+That probe cannot verify a paid offer.
