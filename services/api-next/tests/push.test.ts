@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createCipheriv, generateKeyPairSync } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import type { Pool } from 'pg';
-import { FcmSender, PushSendError } from '../src/notifications/fcm.js';
+import { FcmSender, PushExpiredError, PushSendError } from '../src/notifications/fcm.js';
 import { PushNotifications } from '../src/notifications/push.js';
 const key = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({
   type: 'pkcs8',
@@ -223,4 +223,62 @@ test('FCM concurrent sends share OAuth refresh and recover after a failed refres
   );
   assert.equal(refreshes, 2);
   assert.deepEqual(deliveries.sort(), ['sent-0', 'sent-1', 'sent-2', 'sent-3']);
+});
+
+test('Offer hints keep inbox IDs private and provider lifetimes within the offer deadline', async (t) => {
+  const now = Date.now();
+  t.mock.method(Date, 'now', () => now);
+  const sent: {
+    data: unknown;
+    notification: { body: string };
+    android: { ttl: string; collapse_key: string };
+    apns: { headers: Record<string, string> };
+  }[] = [];
+  const sender = new FcmSender(credentials, async (url, init) => {
+    if (String(url).includes('oauth2'))
+      return Response.json({ access_token: 'test', expires_in: 3600 });
+    sent.push(JSON.parse(String(init?.body)).message);
+    return Response.json({ name: 'receipt' });
+  });
+  for (const [deadline, ttl] of [
+    [47, 47],
+    [86400, 300],
+  ] as const) {
+    await sender.send(
+      'device',
+      'delivery',
+      'private-inbox-id',
+      'inbox_update',
+      new Date(now + deadline * 1000),
+    );
+    const message = sent.pop()!;
+    assert.deepEqual(message.data, { type: 'inbox_update', notificationId: 'delivery' });
+    assert.equal(message.notification.body, 'Open Trotxi to review your commute offer.');
+    assert.ok(!JSON.stringify(message).includes('private-inbox-id'));
+    assert.equal(message.android.collapse_key, 'delivery');
+    assert.equal(message.apns.headers['apns-collapse-id'], 'delivery');
+    assert.equal(message.android.ttl, ttl + 's');
+    assert.equal(message.apns.headers['apns-expiration'], String(Math.floor(now / 1000) + ttl));
+  }
+  await sender.send('device', 'sharing', 'private-access-id', 'inbox_update');
+  const sharing = sent.pop()!;
+  assert.deepEqual(sharing.data, { type: 'inbox_update', notificationId: 'sharing' });
+  assert.equal(sharing.notification.body, 'Open Trotxi to review your trip-sharing update.');
+  assert.equal(sharing.android.ttl, '300s');
+});
+
+test('FCM does not submit a message when the offer expires during authorization', async (t) => {
+  let now = Date.now();
+  t.mock.method(Date, 'now', () => now);
+  const urls: string[] = [];
+  const sender = new FcmSender(credentials, async (url) => {
+    urls.push(String(url));
+    now += 2500;
+    return Response.json({ access_token: 'test', expires_in: 3600 });
+  });
+  await assert.rejects(
+    sender.send('device', 'delivery', 'private-inbox-id', 'inbox_update', new Date(now + 2000)),
+    PushExpiredError,
+  );
+  assert.deepEqual(urls, ['https://oauth2.googleapis.com/token']);
 });

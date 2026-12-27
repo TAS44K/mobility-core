@@ -8,12 +8,18 @@ export class PushSendError extends Error {
     super('push_provider_failed');
   }
 }
+export class PushExpiredError extends PushSendError {
+  constructor() {
+    super(false);
+  }
+}
 export interface PushSender {
   send(
     token: string,
     notificationId: string,
     resourceId: string,
     kind?: 'reservation_prompt' | 'driver_assignment' | 'inbox_update',
+    offerExpiresAt?: Date,
   ): Promise<string>;
 }
 /** Fixed Google endpoints; service-account token_uri is never used as a URL. */
@@ -112,9 +118,17 @@ export class FcmSender implements PushSender {
     notificationId: string,
     reservationId: string,
     kind: 'reservation_prompt' | 'driver_assignment' | 'inbox_update' = 'reservation_prompt',
+    offerExpiresAt?: Date,
   ): Promise<string> {
     try {
       const access = await this.access();
+      // OAuth may have taken the last seconds of an offer. Never enqueue an
+      // expired hint or let the provider keep it past the response deadline.
+      const now = Date.now();
+      const ttl = offerExpiresAt
+        ? Math.min(300, Math.floor((offerExpiresAt.getTime() - now) / 1000))
+        : 300;
+      if (!Number.isFinite(ttl) || ttl < 1) throw new PushExpiredError();
       const res = await this.request(
         `https://fcm.googleapis.com/v1/projects/${this.credentials.project_id}/messages:send`,
         {
@@ -134,7 +148,9 @@ export class FcmSender implements PushSender {
                       : 'Confirm your commute',
                 body:
                   kind === 'inbox_update'
-                    ? 'Open Trotxi to review your trip-sharing update.'
+                    ? offerExpiresAt
+                      ? 'Open Trotxi to review your commute offer.'
+                      : 'Open Trotxi to review your trip-sharing update.'
                     : kind === 'driver_assignment'
                       ? 'Open Trotxi Driver to refresh your assignments.'
                       : 'Open Trotxi to confirm or decline your upcoming trip.',
@@ -143,11 +159,11 @@ export class FcmSender implements PushSender {
                 kind !== 'reservation_prompt'
                   ? { type: kind, notificationId }
                   : { type: kind, notificationId, reservationId },
-              android: { ttl: '300s', collapse_key: notificationId },
+              android: { ttl: `${ttl}s`, collapse_key: notificationId },
               apns: {
                 headers: {
                   'apns-collapse-id': notificationId,
-                  'apns-expiration': String(Math.floor(Date.now() / 1000) + 300),
+                  'apns-expiration': String(Math.floor(now / 1000) + ttl),
                 },
               },
             },

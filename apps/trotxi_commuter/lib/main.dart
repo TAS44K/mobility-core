@@ -218,7 +218,7 @@ class _TrotxiCommuterAppState extends State<TrotxiCommuterApp>
       return;
     }
     _pendingInbox = false;
-    if (_openingInbox) return;
+    if (_notifications.refreshOpenInbox() || _openingInbox) return;
     _openingInbox = true;
     unawaited(
       home.showInbox().whenComplete(() {

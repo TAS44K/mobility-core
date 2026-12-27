@@ -1,11 +1,28 @@
 import { materializeSharingPush } from './sharing.js';
 import { createDecipheriv } from 'node:crypto';
 import type { Pool } from 'pg';
-import { PushSendError } from './fcm.js';
+import { PushExpiredError, PushSendError } from './fcm.js';
 import type { PushSender } from './fcm.js';
 
 // Bound both provider traffic and checked-out database connections per drain.
 const SEND_CONCURRENCY = 4;
+
+// A requested offer is a service response. Device registration controls push,
+// independently of optional news. Match both IDs and the owner so an old
+// inbox row cannot announce different terms. Apply the same test on retries.
+const availableOffer = `
+  FROM app.rider_notifications n
+  JOIN app.standby_applications a ON a.id=n.target_id AND a.user_id=n.user_id
+  JOIN app.standby_offers o ON o.id=n.source_id AND o.application_id=a.id
+  JOIN app.users u ON u.id=n.user_id AND u.role='commuter' AND u.deleted_at IS NULL
+  JOIN app.push_devices d ON d.user_id=n.user_id AND d.revoked_at IS NULL
+    AND d.token_ciphertext IS NOT NULL AND d.created_at<=n.created_at
+  WHERE n.kind='standby_offered' AND n.target_type='standby' AND n.read_at IS NULL
+    AND n.created_at>clock_timestamp()-interval '24 hours'
+    AND a.state='offered' AND o.state='offered' AND o.expires_at>clock_timestamp()
+    AND o.terms IS NOT NULL AND o.purchase_id IS NULL
+    AND NOT EXISTS (SELECT 1 FROM app.standby_offers prior
+      WHERE prior.application_id=a.id AND prior.id<>o.id)`;
 
 /** Durable prompt fanout, bounded retries. Provider acceptance is not delivery. */
 export class PushNotifications {
@@ -50,6 +67,14 @@ export class PushNotifications {
        ORDER BY n.created_at,n.id,d.id LIMIT $1 ON CONFLICT DO NOTHING`,
       [limit],
     );
+    await pool.query(
+      `INSERT INTO app.push_deliveries(rider_notification_id,device_id,user_id)
+       SELECT n.id,d.id,n.user_id ${availableOffer}
+         AND NOT EXISTS (SELECT 1 FROM app.push_deliveries p
+           WHERE p.rider_notification_id=n.id AND p.device_id=d.id AND p.user_id=n.user_id)
+       ORDER BY n.created_at,n.id,d.id LIMIT $1 ON CONFLICT DO NOTHING`,
+      [limit],
+    );
     const candidates = (
       await pool.query(
         `SELECT id,user_id FROM app.push_deliveries WHERE state='pending'
@@ -88,8 +113,19 @@ export class PushNotifications {
         const device = (
           await c.query('SELECT * FROM app.push_devices WHERE id=$1 FOR UPDATE', [row.device_id])
         ).rows[0];
-        const eligible = row.rider_notification_id
+        // Keep acceptance and withdrawal serialized with the provider call.
+        const offer = row.rider_notification_id
           ? (
+              await c.query<{ expires_at: Date }>(
+                `SELECT o.expires_at ${availableOffer}
+                AND n.id=$1 AND n.user_id=$2 AND d.id=$3 FOR SHARE OF a,o`,
+                [row.rider_notification_id, row.user_id, row.device_id],
+              )
+            ).rows[0]
+          : undefined;
+        const eligible = row.rider_notification_id
+          ? offer ||
+            (
               await c.query(
                 `SELECT n.id FROM app.rider_notifications n
               JOIN app.trip_share_access a ON a.id=n.source_id JOIN app.trip_shares s ON s.id=a.share_id
@@ -160,17 +196,34 @@ export class PushNotifications {
               cipher.update(bytes.subarray(28)),
               cipher.final(),
             ]).toString('utf8');
-            providerId = await this.options.sender.send(
-              token,
-              row.id,
-              row.reservation_id ?? row.trip_event_id ?? row.rider_notification_id,
-              row.rider_notification_id
-                ? 'inbox_update'
-                : row.trip_event_id
-                  ? 'driver_assignment'
-                  : 'reservation_prompt',
-            );
+            providerId = offer
+              ? await this.options.sender.send(
+                  token,
+                  row.id,
+                  row.rider_notification_id,
+                  'inbox_update',
+                  offer.expires_at,
+                )
+              : await this.options.sender.send(
+                  token,
+                  row.id,
+                  row.reservation_id ?? row.trip_event_id ?? row.rider_notification_id,
+                  row.rider_notification_id
+                    ? 'inbox_update'
+                    : row.trip_event_id
+                      ? 'driver_assignment'
+                      : 'reservation_prompt',
+                );
           } catch (error) {
+            if (error instanceof PushExpiredError) {
+              await c.query(
+                "UPDATE app.push_deliveries SET state='cancelled',failure_code='expired' WHERE id=$1",
+                [row.id],
+              );
+              await c.query('COMMIT');
+              result.cancelled++;
+              return;
+            }
             const dead = error instanceof PushSendError && error.invalidToken;
             if (dead)
               await c.query(

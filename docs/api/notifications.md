@@ -36,7 +36,7 @@ non-null `readAt`. It is idempotent; a different rider's ID returns 404.
 
 The supported kinds are `seat_ask`, `seat_held`, `seat_unseated`, `ride_used`,
 `credit_converted`, `trip_changed`, `trip_cancelled` and `standby_offered`. They come from committed
-reservation prompts, status changes, credit conversions and trip events. A
+reservation prompts, status changes, credit conversions, trip events and offers. A
 unique `(rider, kind, source)` key prevents a replay from creating a duplicate.
 Opening a reservation target fetches the current trip detail; a credit target
 opens the wallet. A standby target opens the subscription request and offer.
@@ -56,8 +56,40 @@ does not change that shared schedule or guarantee delivery at that hour.
 Push delivery requires a separate worker invocation; the ask job only records
 the prompts. Proximity alerts are deferred until product approval and a
 bounded once-per-trip design. Missing Firebase credentials do not block API
-startup, the inbox, or tests; only the push worker requires them. No new push
-delivery path was added by this inbox work.
+startup, the inbox, or tests. The push worker requires them.
+
+## Offer alerts
+
+When HQ issues an offer, the transaction records a single `standby_offered`
+inbox entry for the rider, even if staff retry a lost response. The offer ID
+identifies the source and the application ID identifies the target. A rider
+who has enabled device alerts can also receive an `inbox_update` prompt.
+An offer answers a rider's own request, so the news and promotions setting
+does not govern these alerts.
+
+The worker checks that the application and its one priced offer are still
+open, belong to this rider and have not expired. It considers unread entries
+from the last 24 hours and active devices registered by the time of the
+notice. It rechecks eligibility before each attempt. Reading the entry,
+withdrawing the request, accepting the offer, revoking the device or moving
+the device to another account stops pending delivery. The inbox entry remains
+available on its own.
+
+The alert asks the rider to review their commute offer. Its data contains
+only `type` and a stable `notificationId` for the delivery. The app opens
+the authenticated inbox. The rider selects the offer there to see current
+terms. No fare, route, phone number, application ID or payment link is sent
+to the lock screen. Provider lifetimes are capped at five minutes and
+shortened to the remaining offer window.
+
+The API scheduler checks for pending push work each minute when enabled.
+Without that scheduler, a separate push worker must be running. Check the
+worker and Firebase configuration on the intended environment before
+testing a handset. The HQ delivery log distinguishes standby offers from
+seat prompts. Provider acceptance alone cannot confirm handset display.
+
+See the [offer delivery tests](../../services/api-next/tests/standby-offer-compatibility.pg.test.ts)
+and [provider tests](../../services/api-next/tests/push.test.ts).
 
 ## Bounded push delivery
 
