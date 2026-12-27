@@ -72,9 +72,12 @@ describe('Ops navigation', () => {
     fireEvent.click(within(directory).getByRole('button', { name: 'Close navigation' }));
     fireEvent.click(screen.getByRole('button', { name: 'Open navigation' }));
     directory = await screen.findByRole('dialog');
-    expect(within(directory).getByRole('link', { name: 'Standby & offers' })).toHaveAttribute(
-      'href',
-      '/standby',
-    );
+    for (const value of ['standby', 'offers', 'waitlist']) {
+      fireEvent.change(within(directory).getByRole('searchbox'), { target: { value } });
+      expect(within(directory).getByRole('link', { name: 'Waitlist & offers' })).toHaveAttribute(
+        'href',
+        '/standby',
+      );
+    }
   });
 });

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button } from '@fluentui/react-components';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import type { components } from '../generated/api';
 import {
   DirectoryPanel,
@@ -14,7 +14,13 @@ import { money } from '../components/Page';
 import { useDirectoryActivity, projectedRuns } from './directory-activity';
 type Rider = components['schemas']['OpsRider'];
 type Summary = components['schemas']['OpsRiderSummary'];
-export function RiderMetrics({ summary }: { summary: Summary | null }) {
+export function RiderMetrics({
+  summary,
+  openWaitlist,
+}: {
+  summary: Summary | null;
+  openWaitlist?: () => void;
+}) {
   return (
     <Metrics
       workspace="riders"
@@ -35,7 +41,8 @@ export function RiderMetrics({ summary }: { summary: Summary | null }) {
           label: 'Waitlisted riders',
           art: 'waitlisted-riders',
           value: summary?.waitingRiders,
-          note: 'People awaiting a place',
+          note: openWaitlist ? 'Open waitlist & offers' : 'People awaiting a place',
+          onActivate: openWaitlist,
         },
         {
           label: 'Needs attention',
@@ -88,6 +95,7 @@ export function RiderDirectory({
 }) {
   const [selected, setSelected] = useState(''),
     [tab, setTab] = useState('Overview');
+  const navigate = useNavigate();
   const activity = useDirectoryActivity();
   const rows = query.data?.data ?? [];
   const rider = rows.find((r) => r.id === selected) ?? rows[0],
@@ -96,9 +104,9 @@ export function RiderDirectory({
       : [];
   return (
     <main className="rk-directory-page">
-      <RiderMetrics summary={summary} />
+      <RiderMetrics summary={summary} openWaitlist={() => navigate('/standby')} />
       <div className="rk-directory-board">
-        <DirectoryPanel title="Rider directory">
+        <DirectoryPanel title="Rider directory" className="rk-scroll-panel">
           <input
             type="text"
             aria-label="Search riders"
@@ -114,7 +122,9 @@ export function RiderDirectory({
               onSelect={setFilter}
             />
             <Link to="/support">Support</Link>
-            <Link to="/standby">Waitlist</Link>
+            <Link to="/standby" className="rk-waitlist-link">
+              Waitlist &amp; offers
+            </Link>
           </div>
           <div className="rk-directory-filters">
             <label>

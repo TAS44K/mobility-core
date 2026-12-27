@@ -1,5 +1,14 @@
 @import './routekeeper-fonts.css';
 
+/* Native controls follow the app theme, including dialogs mounted outside the provider. */
+:is([data-theme='dark'], [data-appearance='dark']) {
+  color-scheme: dark;
+}
+:is([data-theme='light'], [data-appearance='light']),
+.rk-command-search {
+  color-scheme: light;
+}
+
 .rk-shell {
   --rk-base: #ece9ee;
   --rk-canvas: #f4efe3;
@@ -18,7 +27,8 @@
   --rk-selected: #e8e0d4;
   --rk-filter: #f5f1f7;
   --rk-primary: #6b636e;
-  --rk-art-canvas: url('/figma/platform/light/settings-canvas.svg');
+  --rk-frame-border: rgb(190 179 195 / 78%);
+  --rk-frame-height: calc(100dvh - 30px - var(--rk-review-offset, 0px));
   --rk-art-ring: url('/figma/platform/light/profile-ring.svg');
   --rk-art-line: url('/figma/platform/light/status-divider.svg');
   --ops-canvas: var(--rk-canvas);
@@ -62,7 +72,7 @@
   --rk-selected: #2b2831;
   --rk-filter: #242028;
   --rk-primary: #8d5ab8;
-  --rk-art-canvas: url('/figma/platform/dark/settings-canvas.svg');
+  --rk-frame-border: #5a5067;
   --rk-art-ring: url('/figma/platform/dark/profile-ring.svg');
   --rk-art-line: url('/figma/platform/dark/status-divider.svg');
 }
@@ -89,7 +99,7 @@
   position: sticky;
   top: 14px;
   height: calc(100dvh - 40px);
-  max-height: 984px;
+  max-height: min(984px, var(--rk-frame-height));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -130,16 +140,19 @@
   background: var(--rk-rail-ink);
   opacity: 0.7;
 }
+/* Leave room for the selection to reach the frame, even when the rail scrolls. */
 .rk-rail-links {
-  width: 100%;
+  align-self: flex-start;
+  width: calc(100% + 26px);
+  margin-inline-start: -4px;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
-  padding: 12px 0;
-  overflow-y: auto;
-  scrollbar-width: thin;
+  padding: 12px 22px 12px 4px;
+  overflow: hidden auto;
+  scrollbar-width: none;
 }
 .rk-rail-link {
   display: flex;
@@ -159,9 +172,21 @@
 .rk-profile-link:hover {
   background-color: color-mix(in srgb, var(--rk-rail-ink) 12%, transparent);
 }
-.rk-rail-link.is-active {
+.rk-rail-link[aria-current='page'] {
+  position: relative;
+  isolation: isolate;
+  border-radius: 50%;
   background-color: var(--rk-canvas);
   color: var(--rk-ink);
+}
+/* Anchor the curve to the current link. The solid fill remains while the SVG loads. */
+.rk-rail-link[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -3px -18px -3px -2px;
+  pointer-events: none;
+  background: url('/figma/routekeeper-active-tab.svg') center / 100% 100% no-repeat;
 }
 .rk-nav-art {
   height: 30px;
@@ -201,45 +226,26 @@
   border-radius: 31px;
   background: var(--rk-canvas);
 }
-/* Each workspace export carries its selection at a different height on the rail. */
-@media (min-width: 851px) and (min-height: 900px) {
-  .rk-organic-shell::before {
-    content: '';
-    position: fixed;
-    z-index: -1;
-    top: calc(14px + var(--rk-review-offset, 0px));
-    bottom: 16px;
-    left: 24px;
-    right: 10px;
-    pointer-events: none;
-    border: solid transparent;
-    border-width: var(--rk-canvas-cut, 735px) 32px 32px 80px;
-    border-image: var(--rk-art-canvas) var(--rk-canvas-slice, 735) 32 32 80 fill stretch;
+/* The 14px top and 16px bottom shell insets stay visible as the panel scrolls. */
+@media (min-width: 851px) {
+  .rk-workspace:has(> main) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    height: var(--rk-frame-height);
+    min-height: 0;
+    border-color: var(--rk-frame-border);
   }
-  /* Continue the same canvas edge across the rail while leaving its links above it. */
-  .rk-organic-shell .rk-rail {
+  .rk-workspace:has(> main) > .rk-command {
     position: relative;
+    top: auto;
   }
-  .rk-organic-shell .rk-rail::before {
-    content: '';
-    position: absolute;
-    top: calc(var(--rk-rail-art-y, 660px) - 2px);
-    left: 2px;
-    width: 76px;
-    height: 84px;
-    pointer-events: none;
-    background: var(--rk-art-canvas) 0 calc(0px - var(--rk-rail-art-y, 660px)) / 1408px 994px
-      no-repeat;
-  }
-  .rk-organic-shell .rk-rail-links {
-    position: relative;
-  }
-  .rk-organic-shell .rk-rail-link.is-active {
-    background: transparent;
-  }
-  .rk-organic-shell .rk-workspace {
-    background: transparent;
-    border-color: transparent;
+  .rk-workspace > main {
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--rk-ink) 48%, var(--rk-canvas)) transparent;
   }
 }
 .rk-command {
@@ -955,10 +961,10 @@
   }
   .rk-rail-links {
     gap: 2px;
-    padding: 5px 0;
+    padding-block: 5px;
   }
   .rk-rail-link {
-    flex-basis: clamp(40px, 7vh, 56px);
+    flex-basis: clamp(48px, 7vh, 56px);
   }
   .rk-profile-link {
     width: 50px;

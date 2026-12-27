@@ -114,7 +114,7 @@ describe('Payments lists', () => {
     const table = await screen.findByRole('table');
     expect(within(table).getByText('Ama Mensah')).toBeInTheDocument();
     expect(within(table).getByText('Fare changed. Send a new offer.')).toBeInTheDocument();
-    expect(within(table).getByRole('link', { name: 'Open Standby' })).toHaveAttribute(
+    expect(within(table).getByRole('link', { name: 'Waitlist & offers' })).toHaveAttribute(
       'href',
       '/standby',
     );

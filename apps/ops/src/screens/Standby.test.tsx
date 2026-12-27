@@ -20,7 +20,7 @@ const legs = ['outbound', 'return'].map((direction) => ({
   dropoffOccurrenceId: `${direction}-b`,
 }));
 /** Standby with one request; `priced` says which directions have a published fare. */
-function serve(priced: string[] = ['outbound', 'return']) {
+function serve(priced: string[] = ['outbound', 'return'], returnEnd: string | null = null) {
   session.client.GET.mockImplementation(async (path: string) => ({
     data: {
       data:
@@ -43,7 +43,7 @@ function serve(priced: string[] = ['outbound', 'return']) {
                 id: l.scheduleId,
                 weekdays: [1, 2, 3, 4, 5],
                 effectiveFrom: '2020-01-01',
-                effectiveTo: null,
+                effectiveTo: l.direction === 'return' ? returnEnd : null,
               }))
             : legs
                 .filter((l) => priced.includes(l.direction))
@@ -184,12 +184,36 @@ it('opens a listed request and shows only its recorded offer status', async () =
   renderStandby();
   const directory = await screen.findByRole('region', { name: 'Rider directory' });
   fireEvent.click(await within(directory).findByRole('button', { name: /Ama/ }));
-  const demand = screen.getByRole('region', { name: 'Waitlist & service demand' });
-  expect(within(demand).getByRole('button', { name: 'Prepare service offer' })).toBeEnabled();
+  const demand = screen.getByRole('region', { name: 'Waitlist & offers' });
+  expect(within(demand).getByRole('button', { name: 'Send offer' })).toBeEnabled();
   fireEvent.click(within(demand).getByRole('button', { name: 'Offer status' }));
   expect(within(demand).getByText('This request has no recorded offer.')).toBeVisible();
   expect(within(directory).getByRole('link', { name: 'Rider directory' })).toHaveAttribute(
     'href',
     '/riders',
   );
+});
+
+it('names the missing return dates and enables sending after the exclusive end is corrected', async () => {
+  session.client.POST.mockReset();
+  serve(['outbound', 'return'], '2031-12-31');
+  const dialog = await openOffer();
+  fill(dialog);
+  const start = dialog.getByLabelText('Coverage start');
+  const end = dialog.getByLabelText('Coverage end (exclusive)');
+  const send = dialog.getByRole('button', { name: 'Send offer', hidden: true });
+  fireEvent.change(start, { target: { value: '2031-12-28' } });
+  fireEvent.change(end, { target: { value: '2032-01-28' } });
+  expect(dialog.getByRole('status')).toHaveTextContent(
+    'Return service is missing for 1 Jan 2032 to 27 Jan 2032.',
+  );
+  expect(dialog.queryByText(/return: 0 rides/)).not.toBeInTheDocument();
+  expect(send).toBeDisabled();
+  fireEvent.change(end, { target: { value: '2032-01-01' } });
+  expect(dialog.queryByRole('status')).not.toBeInTheDocument();
+  expect(send).toBeEnabled();
+  fireEvent.change(end, { target: { value: '2031-12-28' } });
+  expect(dialog.getByRole('status')).toHaveTextContent('Choose an end date after the start date.');
+  expect(send).toBeDisabled();
+  expect(session.client.POST).not.toHaveBeenCalled();
 });

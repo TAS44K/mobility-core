@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 162.75 76 66" preserveAspectRatio="none">
+  <!-- The original selection from dispatch-canvas.svg, cropped at the frame.
+       The embedding link supplies the active theme through color-scheme. -->
+  <style>
+    path { fill: #f4efe3; stroke: #beb3c3; stroke-opacity: .78; }
+    @media (prefers-color-scheme: dark) {
+      path { fill: #2d2839; stroke: #5a5067; stroke-opacity: 1; }
+    }
+  </style>
+  <path stroke-width="1.5" d="M73.3754 230V211.75
+    C73.3754 207.75 70.3559 204.75 66.33 204.75H63.3106
+    C58.2783 204.75 56.1898 212.595 50.8498 218.431
+    C39.3908 230.955 20.8033 230.955 9.34425 218.431
+    C-2.11475 205.907 -2.11475 185.593 9.34425 173.069
+    C20.8033 160.545 39.3908 160.545 50.8498 173.069
+    C56.1898 178.905 58.2783 186.75 63.3106 186.75H66.33
+    C70.3559 186.75 73.3754 183.75 73.3754 179.75V161H78V230Z"/>
+</svg>
