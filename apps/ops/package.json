@@ -20,6 +20,8 @@
     "@fluentui/react-components": "9.75.3",
     "@fluentui/react-icons": "^2.0.348",
     "@simplewebauthn/browser": "^14.2.0",
+    "@zxcvbn-ts/core": "4.3.0",
+    "@zxcvbn-ts/language-common": "4.2.0",
     "maplibre-gl": "^6.23.0",
     "openapi-fetch": "^0.17.0",
     "pmtiles": "^4.5.0",

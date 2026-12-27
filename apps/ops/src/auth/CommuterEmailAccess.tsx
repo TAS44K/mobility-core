@@ -3,6 +3,9 @@ import { Button } from '@fluentui/react-components';
 import createClient from 'openapi-fetch';
 import type { paths } from '../generated/api';
 import { apiBaseUrl, opsHeaders } from '../api/session';
+import { PasswordStrengthMeter } from './PasswordStrengthMeter';
+
+const minimumPasswordLength = 6;
 
 // Fragment secrets never reach the web server or enter persistent storage.
 const fragment = typeof window === 'undefined' ? '' : window.location.hash.slice(1);
@@ -96,7 +99,11 @@ export function CommuterEmailAccess() {
               onSubmit={async (e) => {
                 e.preventDefault();
                 if (busy) return;
-                if ([...password].length < 6 || password.length > 128 || password !== confirm) {
+                if (
+                  [...password].length < minimumPasswordLength ||
+                  password.length > 128 ||
+                  password !== confirm
+                ) {
                   setError('Use at least 6 characters and enter the same password twice.');
                   return;
                 }
@@ -123,19 +130,24 @@ export function CommuterEmailAccess() {
                 }
               }}
             >
-              <p>Use at least 6 characters. Choose a unique password or passphrase.</p>
+              <p id="password-guidance">
+                Use at least {minimumPasswordLength} characters. Choose a unique password or
+                passphrase.
+              </p>
               <label htmlFor="new-password">New password</label>
               <input
                 id="new-password"
                 type="password"
                 autoComplete="new-password"
                 required
-                minLength={6}
+                minLength={minimumPasswordLength}
                 maxLength={128}
+                aria-describedby="password-guidance"
                 value={password}
                 disabled={busy}
                 onChange={(e) => setPassword(e.target.value)}
               />
+              <PasswordStrengthMeter password={password} minimumLength={minimumPasswordLength} />
               <label htmlFor="confirm-password">Confirm password</label>
               <input
                 id="confirm-password"
