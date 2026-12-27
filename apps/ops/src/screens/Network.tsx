@@ -99,6 +99,7 @@ function toIso(value: string) {
 export function Network() {
   const { session, account } = useAuth();
   const readOnlyPreview = useContext(ReviewContext);
+  const canManagePricing = account?.role === 'admin' && account.isSuperadmin === true;
   const rights = useQuery(
     async (signal) => {
       const result = await session.client.GET('/v1/ops/audit/access-options', {
@@ -657,7 +658,10 @@ export function Network() {
                   <Button
                     appearance="primary"
                     icon={<AddRegular />}
-                    disabled={!['routes', 'stops'].includes(tab) && !selectedRoute}
+                    disabled={
+                      (tab === 'fares' && !canManagePricing) ||
+                      (!['routes', 'stops'].includes(tab) && !selectedRoute)
+                    }
                     onClick={() => startDialog(actionKind[tab])}
                   >
                     {actionLabel[tab]}
@@ -739,7 +743,11 @@ export function Network() {
             <summary>Advanced and previous settings</summary>
             <Button onClick={() => setTab('pricing')}>Legacy plan pricing</Button>
           </details>
-          <p className="network-workflow-help">{networkHelp[tab]}</p>
+          <p className="network-workflow-help">
+            {!canManagePricing && (tab === 'fares' || tab === 'pricing')
+              ? 'Only superadmins can publish fares or edit plan pricing. You can still review existing prices.'
+              : networkHelp[tab]}
+          </p>
 
           {query.error && <ErrorState message={query.error} retry={query.retry} />}
           {!query.loading &&
@@ -1111,9 +1119,8 @@ export function Network() {
                 <ErrorState message={pricingQuery.error} retry={pricingQuery.retry} />
               )}
               <p>
-                These settings are not used by new subscription offers. Set stop-pair fares here,
-                then agree each rider's price, dates and unused-ride credits in the standby queue.
-                Existing paid terms never change.
+                New offers use the price, dates and unused-ride credits agreed in the standby queue.
+                Changes here leave existing paid terms unchanged.
               </p>
               <TableState
                 loading={pricingQuery.loading}
@@ -1144,6 +1151,7 @@ export function Network() {
                         <td>
                           <Button
                             appearance="subtle"
+                            disabled={!canManagePricing}
                             onClick={() => {
                               setSelectedPricing(row);
                               setRidesPerPeriod(row.ridesPerPeriod);
@@ -1243,7 +1251,11 @@ export function Network() {
         />
       )}
       <ActionDialog
-        open={dialog !== null && (dialog !== 'route-create' || newRouteStep !== 'confirm')}
+        open={
+          dialog !== null &&
+          (dialog !== 'route-create' || newRouteStep !== 'confirm') &&
+          (canManagePricing || (dialog !== 'fare-create' && dialog !== 'pricing-edit'))
+        }
         title={dialogTitle(dialog)}
         renderReview={
           dialog === 'version-create'

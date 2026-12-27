@@ -36,6 +36,7 @@ class StandbyPage extends StatefulWidget {
 class _StandbyPageState extends State<StandbyPage> {
   wire.VerificationStatus? _verification;
   List<wire.StandbyApplication> _applications = [];
+  wire.Purchase? _notificationPurchase;
   bool _busy = false;
   String? _error;
   final Set<int> _travelDays = {1, 2, 3, 4, 5};
@@ -61,6 +62,19 @@ class _StandbyPageState extends State<StandbyPage> {
     _refresh();
   }
 
+  wire.StandbyApplication? _completedNotification(
+    List<wire.StandbyApplication> applications,
+  ) {
+    if (_requestAnother || widget.applicationId == null) return null;
+    return applications
+        .where(
+          (a) =>
+              a.id == widget.applicationId &&
+              a.state == wire.StandbyApplicationStateEnum.completed,
+        )
+        .firstOrNull;
+  }
+
   Future<void> _refresh() async {
     final generation = widget.client.sessionGeneration;
     setState(() {
@@ -71,9 +85,24 @@ class _StandbyPageState extends State<StandbyPage> {
       final verification = await widget.client.verificationStatus();
       final applications = await widget.client.standbyApplications();
       if (!mounted || generation != widget.client.sessionGeneration) return;
+      // Completed closes the waitlist entry even when payment failed or was
+      // cancelled. Only the purchase linked to this notification can prove it.
+      final completed = _completedNotification(applications);
+      final purchaseId = completed?.offer?.purchaseId;
+      wire.Purchase? purchase;
+      if (purchaseId != null && purchaseId.isNotEmpty) {
+        try {
+          final result = await widget.client.purchase(purchaseId);
+          if (result.id == purchaseId) purchase = result;
+        } on wire.TrotxiException {
+          // Keep the waitlist available and let the rider retry the lookup.
+        }
+        if (!mounted || generation != widget.client.sessionGeneration) return;
+      }
       setState(() {
         _verification = verification;
         _applications = applications;
+        _notificationPurchase = purchase;
       });
     } on wire.TrotxiException catch (error) {
       if (!mounted || generation != widget.client.sessionGeneration) return;
@@ -279,15 +308,28 @@ class _StandbyPageState extends State<StandbyPage> {
       _error = null;
     });
     try {
-      final purchase = await widget.client.acceptStandbyOffer(application.id);
+      final checkout = await CommuterCheckout.open(widget.client);
+      final wire.Purchase purchase;
+      try {
+        if (!mounted || generation != widget.client.sessionGeneration) return;
+        purchase = await checkout.acceptOffer(application.id);
+      } finally {
+        checkout.dispose();
+      }
       if (!mounted || generation != widget.client.sessionGeneration) return;
       final uri = paystackCheckoutUri(purchase, DateTime.now());
+      if (uri == null) {
+        // Acceptance can succeed before Paystack supplies a link. Open the
+        // saved purchase without launching checkout or resending acceptance.
+        await _openPayments();
+        return;
+      }
       final continueToPayment = await showModalBottomSheet<bool>(
         context: context,
         showDragHandle: true,
         isScrollControlled: true,
         backgroundColor: context.appColors.surfaceElevated,
-        builder: (sheetContext) => _checkoutPrompt(sheetContext, purchase, uri),
+        builder: (sheetContext) => _checkoutPrompt(sheetContext, purchase),
       );
       if (!mounted || generation != widget.client.sessionGeneration) return;
       if (continueToPayment == true) {
@@ -303,6 +345,13 @@ class _StandbyPageState extends State<StandbyPage> {
     } on wire.TrotxiException catch (error) {
       if (mounted && generation == widget.client.sessionGeneration) {
         setState(() => _error = error.message);
+      }
+    } catch (_) {
+      if (mounted && generation == widget.client.sessionGeneration) {
+        setState(
+          () => _error =
+              'Could not confirm checkout. Check Payments before trying again.',
+        );
       }
     } finally {
       if (mounted && generation == widget.client.sessionGeneration) {
@@ -474,11 +523,7 @@ class _StandbyPageState extends State<StandbyPage> {
     );
   }
 
-  Widget _checkoutPrompt(
-    BuildContext sheetContext,
-    wire.Purchase purchase,
-    Uri? uri,
-  ) {
+  Widget _checkoutPrompt(BuildContext sheetContext, wire.Purchase purchase) {
     final colors = sheetContext.appColors;
     return SafeArea(
       child: ConstrainedBox(
@@ -518,14 +563,13 @@ class _StandbyPageState extends State<StandbyPage> {
                 ),
               ),
               const SizedBox(height: 20),
-              if (uri != null)
-                SizedBox(
-                  height: 52,
-                  child: FilledButton(
-                    onPressed: () => Navigator.pop(sheetContext, true),
-                    child: const Text('Continue to Paystack'),
-                  ),
+              SizedBox(
+                height: 52,
+                child: FilledButton(
+                  onPressed: () => Navigator.pop(sheetContext, true),
+                  child: const Text('Continue to Paystack'),
                 ),
+              ),
               TextButton(
                 onPressed: () => Navigator.pop(sheetContext),
                 child: const Text('Later'),
@@ -549,15 +593,7 @@ class _StandbyPageState extends State<StandbyPage> {
               a.state == wire.StandbyApplicationStateEnum.checkoutOpen,
         )
         .toList();
-    final paid = _requestAnother || widget.applicationId == null
-        ? null
-        : _applications
-              .where(
-                (a) =>
-                    a.id == widget.applicationId &&
-                    a.state == wire.StandbyApplicationStateEnum.completed,
-              )
-              .firstOrNull;
+    final completed = _completedNotification(_applications);
     return Scaffold(
       appBar: AppBar(
         title: const Text('Waitlist & offers'),
@@ -570,7 +606,7 @@ class _StandbyPageState extends State<StandbyPage> {
           ),
         ],
       ),
-      bottomNavigationBar: eligible && active.isEmpty && paid == null
+      bottomNavigationBar: eligible && active.isEmpty && completed == null
           ? SafeArea(
               top: false,
               child: Padding(
@@ -599,7 +635,7 @@ class _StandbyPageState extends State<StandbyPage> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
                 children: [
-                  if (paid == null) ...[
+                  if (completed == null) ...[
                     _hero(active),
                     const SizedBox(height: 20),
                   ],
@@ -661,8 +697,8 @@ class _StandbyPageState extends State<StandbyPage> {
                     ),
                     const SizedBox(height: 20),
                   ],
-                  if (paid != null)
-                    _paidCard(paid)
+                  if (completed != null)
+                    _completedCard(completed)
                   else if (eligible && active.isEmpty)
                     _requestForm(),
                   for (final application in active) ...[
@@ -670,7 +706,7 @@ class _StandbyPageState extends State<StandbyPage> {
                     const SizedBox(height: 12),
                   ],
                   const SizedBox(height: 20),
-                  if (paid != null)
+                  if (completed != null)
                     const SizedBox.shrink()
                   else if (active.isEmpty)
                     _howItWorks()
@@ -688,9 +724,44 @@ class _StandbyPageState extends State<StandbyPage> {
     );
   }
 
-  /// The offer this notification was about has been accepted and paid.
-  Widget _paidCard(wire.StandbyApplication application) {
+  Future<void> _openPayments() async {
+    final generation = widget.client.sessionGeneration;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => CheckoutPage(client: widget.client)),
+    );
+    if (mounted && generation == widget.client.sessionGeneration) {
+      await _refresh();
+    }
+  }
+
+  Widget _completedCard(wire.StandbyApplication application) {
     final colors = context.appColors;
+    final purchase = _notificationPurchase;
+    if (purchase == null ||
+        purchase.state != wire.PurchaseStateEnum.fulfilled) {
+      final collected =
+          purchase?.collectionState ==
+          wire.PurchaseCollectionStateEnum.successful;
+      final message = purchase == null
+          ? 'Payment status unavailable. Refresh the waitlist to try again.'
+          : collected
+          ? 'Payment received. Please do not pay again while we check it.'
+          : purchase.failureCode == 'offer_expired'
+          ? 'This offer expired before payment was confirmed.'
+          : purchaseStateLabel(
+              purchase.state,
+              collectionState: purchase.collectionState,
+            );
+      return _notice(
+        colors.actionSecondary,
+        Icons.info_outline,
+        message,
+        action: TextButton(
+          onPressed: _busy ? null : _openPayments,
+          child: const Text('View payments'),
+        ),
+      );
+    }
     final terms = application.offer?.terms;
     return AppSurface(
       child: Column(
@@ -1113,12 +1184,7 @@ class _StandbyPageState extends State<StandbyPage> {
           if (application.state ==
               wire.StandbyApplicationStateEnum.checkoutOpen)
             TextButton(
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => CheckoutPage(client: widget.client),
-                ),
-              ),
+              onPressed: _busy ? null : _openPayments,
               child: const Text('Continue to payment'),
             ),
         ],

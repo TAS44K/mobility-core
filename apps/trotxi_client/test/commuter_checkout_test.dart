@@ -126,6 +126,73 @@ void main() {
   });
 
   test(
+      'missing offer link survives restart and replays only the acceptance key',
+      () async {
+    rows = [purchaseJson(url: null)];
+    replyPost = (_) => json(201, {'data': rows.single});
+    final checkout = await CommuterCheckout.open(data);
+    final purchase = await checkout.acceptOffer('application');
+    expect(purchase.checkout, isNull);
+    final first = getPosts().single;
+    final key = first.headers['Idempotency-Key'];
+    expect(key, isNotNull);
+    expect(first.path, '/v1/me/standby/application/accept');
+    checkout.dispose();
+
+    final restored = await CommuterCheckout.open(data);
+    await restored.recover();
+    expect(restored.intent!.purchaseId, purchase.id);
+    expect(restored.intent!.applicationId, 'application');
+    expect(getPosts(), hasLength(1));
+    replyPost = (_) => json(201, {'data': purchaseJson()});
+    final result = await restored.retry();
+    expect(result.id, purchase.id);
+    expect(result.checkout, isNotNull);
+    expect(getPosts(), hasLength(2));
+    expect(getPosts().last.path, first.path);
+    expect(getPosts().last.headers['Idempotency-Key'], key);
+    expect(restored.intent, isNull);
+    expect(storage.values.containsKey(restored.storageKey), isFalse);
+  });
+
+  test(
+      'offer retry checks the purchase before posting and rejects a changed ID',
+      () async {
+    rows = [purchaseJson(url: null)];
+    replyPost = (_) => json(201, {'data': rows.single});
+    final checkout = await CommuterCheckout.open(data);
+    await checkout.acceptOffer('application');
+    final key = checkout.intent!.key;
+    replyPost = (_) => json(201, {'data': purchaseJson(id: 'wrong')});
+    await expectLater(checkout.retry(), throwsA(isA<ApiException>()));
+    expect(checkout.intent!.key, key);
+    expect(checkout.intent!.purchaseId, 'purchase');
+    rows = [purchaseJson(url: null, collection: 'successful')];
+    final result = await checkout.retry();
+    expect(result.collectionState, PurchaseCollectionStateEnum.successful);
+    expect(getPosts(), hasLength(2));
+    expect(checkout.intent, isNull);
+  });
+
+  test('an outstanding offer key cannot be used by a different account',
+      () async {
+    rows = [purchaseJson(url: null)];
+    replyPost = (_) => json(201, {'data': rows.single});
+    final original = await CommuterCheckout.open(data);
+    await original.acceptOffer('application');
+    await store.clearTokens();
+    await store.saveTokens(accessToken: 'new', refreshToken: 'new-refresh');
+    accountSuffix = '2';
+    rows = [];
+    await expectLater(original.retry(), throwsA(isA<UnauthorizedException>()));
+    final other = await CommuterCheckout.open(data);
+    await other.recover();
+    expect(other.intent, isNull);
+    await expectLater(other.retry(), throwsA(isA<ApiException>()));
+    expect(getPosts(), hasLength(1));
+  });
+
+  test(
       'server history finds an old unresolved purchase with no local journal and blocks a new one',
       () async {
     rows = [purchaseJson()]; // Older than the former 90-day window.

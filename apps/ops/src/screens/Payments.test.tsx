@@ -7,12 +7,16 @@ import { trotxiLight } from '../theme';
 import { Payments } from './Payments';
 
 type Purchase = components['schemas']['OpsPurchase'];
-const { get, session } = vi.hoisted(() => {
+const { get, session, account } = vi.hoisted(() => {
   const get = vi.fn();
-  return { get, session: { client: { GET: get, POST: vi.fn() } } };
+  return {
+    get,
+    account: { role: 'admin', isSuperadmin: false },
+    session: { client: { GET: get, POST: vi.fn() } },
+  };
 });
 
-vi.mock('../auth/AuthContext', () => ({ useAuth: () => ({ session }) }));
+vi.mock('../auth/AuthContext', () => ({ useAuth: () => ({ session, account }) }));
 
 function show(url = '/payments') {
   return render(
@@ -24,8 +28,78 @@ function show(url = '/payments') {
   );
 }
 
+beforeEach(() => {
+  vi.clearAllMocks();
+  account.isSuperadmin = false;
+});
+
 describe('Payments lists', () => {
-  beforeEach(() => vi.clearAllMocks());
+  it.each([false, true])(
+    'keeps records readable and gates finance decisions (superadmin %s)',
+    async (elevated) => {
+      account.isSuperadmin = elevated;
+      const cash = { amountMinor: 500, currency: 'GHS' };
+      const at = '2026-11-24T12:00:00Z';
+      const rows: Record<string, unknown[]> = {
+        '/v1/ops/purchases': [
+          {
+            id: 'p1',
+            riderId: 'r1',
+            plan: 'weekly',
+            collectionState: 'successful',
+            state: 'fulfilled',
+            cashDue: cash,
+            createdAt: at,
+          },
+        ],
+        '/v1/ops/payments/reviews': [
+          {
+            id: 'r',
+            purchaseId: 'p1',
+            amount: cash,
+            updatedAt: at,
+            status: 'open',
+            kind: 'charge',
+          },
+        ],
+        '/v1/ops/payments/comparisons': [
+          {
+            id: 'c',
+            kind: 'charge',
+            riderId: 'r1',
+            recordedAmount: cash,
+            providerAmount: cash,
+            paymentReference: 'test',
+            paymentStatus: 'successful',
+            differenceMinor: 0,
+            status: 'open',
+          },
+        ],
+      };
+      get.mockImplementation(async (path) => ({ data: { data: rows[path] ?? [] } }));
+      show();
+      const button = (name: string) => screen.findByRole('button', { name });
+      async function checkAccess(name: string) {
+        const action = await button(name);
+        if (elevated) expect(action).toBeEnabled();
+        else {
+          expect(action).toBeDisabled();
+          expect(screen.getByText(/Only superadmins/)).toBeVisible();
+          fireEvent.click(action);
+          expect(screen.queryByRole('dialog')).toBeNull();
+        }
+      }
+      await checkAccess('Refund');
+      expect(await button('Details')).toBeEnabled();
+      fireEvent.click(screen.getByRole('tab', { name: 'Manual reviews' }));
+      await checkAccess('Resolve');
+      expect(await button('View payment p1')).toBeEnabled();
+      fireEvent.click(screen.getByRole('tab', { name: 'Provider comparison' }));
+      await checkAccess('Confirm match');
+      expect(await button('View full record')).toBeEnabled();
+      expect(session.client.POST).not.toHaveBeenCalled();
+    },
+  );
 
   it('keeps purchases visible when the review queue fails', async () => {
     const purchase = {
@@ -184,6 +258,7 @@ it.each([
 });
 
 it('validates refund amount and reason before making a payment request', async () => {
+  account.isSuperadmin = true;
   get.mockResolvedValue({
     data: {
       data: [

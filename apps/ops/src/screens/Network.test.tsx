@@ -4,12 +4,17 @@ import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { trotxiLight } from '../theme';
 import { Network } from './Network';
-const { get, post, session } = vi.hoisted(() => {
+const { get, post, session, account } = vi.hoisted(() => {
   const get = vi.fn();
   const post = vi.fn();
-  return { get, post, session: { client: { GET: get, POST: post } } };
+  return {
+    get,
+    post,
+    account: { role: 'admin', isSuperadmin: false },
+    session: { client: { GET: get, POST: post } },
+  };
 });
-vi.mock('../auth/AuthContext', () => ({ useAuth: () => ({ session }) }));
+vi.mock('../auth/AuthContext', () => ({ useAuth: () => ({ session, account }) }));
 vi.mock('../components/LiveMap', () => ({ LiveMap: () => <div>Map mounted</div> }));
 function Location() {
   const location = useLocation(),
@@ -37,9 +42,49 @@ globalThis.ResizeObserver ??= class {
   disconnect() {}
 } as unknown as typeof ResizeObserver;
 beforeEach(() => {
+  account.isSuperadmin = false;
   get.mockReset().mockResolvedValue({ data: { data: [] } });
 });
 describe('Route setup', () => {
+  it.each([false, true])(
+    'keeps pricing visible and separates finance access from publishing (superadmin %s)',
+    async (elevated) => {
+      account.isSuperadmin = elevated;
+      get.mockImplementation(async (path) => {
+        const data: Record<string, unknown> = {
+          '/v1/ops/audit/access-options': {
+            routePermissions: [{ scope: 'publish_routes', currentAccess: 'granted' }],
+          },
+          '/v1/ops/routes': [{ id: 'a', name: 'Test corridor', archived: false }],
+          '/v1/ops/plan-pricing': [
+            {
+              plan: 'monthly',
+              ridesPerPeriod: 40,
+              priceMultiplierBp: 10000,
+              takeRateBp: 0,
+              creditPerRide: { amountMinor: 100, currency: 'GHS' },
+            },
+          ],
+        };
+        return { data: { data: data[path] ?? [] } };
+      });
+      show('/network?route=a&step=fares');
+      await screen.findByText('No fare has been published for this corridor.');
+      const fare = screen.getByRole('button', { name: 'New fare' });
+      if (elevated) expect(fare).toBeEnabled();
+      else {
+        expect(fare).toBeDisabled();
+        expect(screen.getByText(/Only superadmins/)).toBeVisible();
+      }
+      fireEvent.click(screen.getByText('Advanced and previous settings'));
+      fireEvent.click(screen.getByRole('button', { name: 'Legacy plan pricing' }));
+      expect(await screen.findByText('monthly')).toBeVisible();
+      const edit = screen.getByRole('button', { name: 'Edit' });
+      if (elevated) expect(edit).toBeEnabled();
+      else expect(edit).toBeDisabled();
+    },
+  );
+
   it('keeps shared tools available and defers legacy pricing and the map', async () => {
     show('/network?step=routes');
     expect(screen.getByText('Build the route')).toBeInTheDocument();

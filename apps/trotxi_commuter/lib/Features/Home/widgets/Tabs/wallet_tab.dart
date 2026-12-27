@@ -18,6 +18,11 @@ import 'package:trotxi_commuter/core/widgets/app_surfaces.dart';
 import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 
 String _formatDay(DateTime date) => DateFormat('d MMM y').format(date.toUtc());
+// An offer ends at the first excluded instant in Accra. Subtracting just
+// one microsecond also preserves the date of a non-midnight end.
+String _lastCoveredDay(DateTime end) =>
+    _formatDay(end.toUtc().subtract(const Duration(microseconds: 1)));
+
 String _formatDate(Date date) => _formatDay(date.toDateTime());
 
 String _blockLabel(AccessBlock block) => switch (block.kind) {
@@ -187,6 +192,8 @@ class _WalletTabState extends State<WalletTab> {
 
     final coverage = membership.coverage;
     final purchase = _purchaseFor(coverage);
+    final waitingForStart =
+        coverage == null && membership.upcomingCoverage != null;
     final blocks = membership.access.canReserve
         ? const <AccessBlock>[]
         : membership.access.blocks.toList();
@@ -272,14 +279,15 @@ class _WalletTabState extends State<WalletTab> {
         style: AppTypography.label.copyWith(fontWeight: FontWeight.w600),
       ),
       const SizedBox(height: 10),
-      _ActivePlanCard(
-        membership: membership,
-        purchase: purchase,
-        onGetPlan: _openOffers,
-        onView: openPlan,
-      ),
+      if (!waitingForStart)
+        _ActivePlanCard(
+          membership: membership,
+          purchase: purchase,
+          onGetPlan: _openOffers,
+          onView: openPlan,
+        ),
       if (membership.upcomingCoverage case final upcoming?) ...[
-        const SizedBox(height: 12),
+        if (!waitingForStart) const SizedBox(height: 12),
         _UpcomingCoverage(coverage: upcoming),
       ],
       const SizedBox(height: 24),
@@ -339,8 +347,14 @@ class _WalletTabState extends State<WalletTab> {
       ),
       const SizedBox(height: 10),
       _PlanAction(
-        title: coverage == null ? 'Get a commute plan' : 'Change plan',
-        subtitle: 'Request a route, schedule or plan through Trotxi',
+        title: waitingForStart
+            ? 'Waitlist and offers'
+            : coverage == null
+            ? 'Get a commute plan'
+            : 'Change plan',
+        subtitle: waitingForStart
+            ? 'Review your requests and offers'
+            : 'Request a route, schedule or plan through Trotxi',
         onTap: _openOffers,
       ),
       if (coverage != null) ...[
@@ -408,7 +422,9 @@ class _ActivePlanCard extends StatelessWidget {
     final plan = purchase?.plan;
     final renewal = coverage.endsAt == null
         ? 'Manual renewal'
-        : '${coverage.renewalMode == MembershipCoverageRenewalModeEnum.automatic ? 'Renews' : 'Coverage ends'} ${_formatDay(coverage.endsAt!)}';
+        : coverage.renewalMode == MembershipCoverageRenewalModeEnum.automatic
+        ? 'Renews ${_formatDay(coverage.endsAt!)}'
+        : 'Coverage ends ${_lastCoveredDay(coverage.endsAt!)}';
     return Material(
       color: colors.surfaceElevated,
       shape: RoundedRectangleBorder(
@@ -620,7 +636,7 @@ class _UpcomingCoverage extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Starts ${_formatDay(coverage.startsAt)}${coverage.endsAt == null ? '' : ' · Ends ${_formatDay(coverage.endsAt!)}'}',
+                  'Starts ${_formatDay(coverage.startsAt)}${coverage.endsAt == null ? '' : ' · Through ${_lastCoveredDay(coverage.endsAt!)}'}',
                   style: AppTypography.caption.copyWith(
                     color: colors.textSecondary,
                   ),
@@ -690,7 +706,7 @@ class _PlanDetailsPage extends StatelessWidget {
                       label: 'Coverage',
                       value: coverage.endsAt == null
                           ? 'From ${_formatDay(coverage.startsAt)}'
-                          : '${_formatDay(coverage.startsAt)} to ${_formatDay(coverage.endsAt!)}',
+                          : '${_formatDay(coverage.startsAt)} to ${_lastCoveredDay(coverage.endsAt!)}',
                     ),
                   ],
                   const Divider(height: 24),

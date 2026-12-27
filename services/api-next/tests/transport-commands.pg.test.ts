@@ -12,6 +12,7 @@ import { TransportService } from '../src/transport/service.js';
 import type { Body, Command } from '../src/transport/service.js';
 import { grantRuntime, readMigrations } from '../src/db/migrate.js';
 import { migratedTemplates } from './helpers/migrated-template.js';
+import { seedRouteGrant } from './helpers/route-grants.js';
 
 const value = process.env.HARNESS_ADMIN_DATABASE_URL;
 if (!value || process.env.HARNESS_ALLOW_CREATE_DATABASES !== '1')
@@ -344,6 +345,7 @@ test('CMD-01 atomic schedule creation, normalized replay and cross-key business 
     assert.equal(trip.json().data.departureId, schedule.departureId);
     assert.equal(trip.json().data.assignedDriverId, null);
     status(await c.request('admin', 'POST', '/v1/ops/trips', input, 'another-key'), 409);
+    await seedRouteGrant(c.owner, c.users.admin, 'publish_routes');
     const revision = {
       ...c.scheduleInput,
       departure: { kind: 'existing', departureId: schedule.departureId },
@@ -1217,6 +1219,8 @@ test('CMD-22 two publishers contending for the same period create one schedule, 
       effectiveFrom: '2027-01-01',
       effectiveTo: '2027-01-31',
     };
+    await seedRouteGrant(c.owner, c.users.admin, 'publish_routes');
+    await seedRouteGrant(c.owner, c.users.otherAdmin, 'publish_routes');
     const submit = (who: 'admin' | 'otherAdmin') =>
       c.request(who, 'POST', path, next, 'period-' + who);
     const [a, b] = await contend(c, { version: c.version }, () => [
@@ -1253,6 +1257,7 @@ test('CMD-23 service periods include both endpoints and an open end covers all l
     });
     status(first, 201);
     const { departureId } = first.json().data;
+    await seedRouteGrant(c.owner, c.users.admin, 'publish_routes');
     const period = (effectiveFrom: string, effectiveTo: string | null) =>
       c.request('admin', 'POST', path, {
         ...c.scheduleInput,
@@ -1275,4 +1280,55 @@ test('CMD-23 service periods include both endpoints and an open end covers all l
     // Another bus on the same route may run at the same time.
     status(await c.request('admin', 'POST', path, c.scheduleInput), 201);
     assert.deepEqual(await counts(c), { commands: 3, events: 0, schedules: 3, booking_effects: 0 });
+  }));
+
+test('CMD-24 adding a period and replaying its receipt require a current publisher grant', () =>
+  withCase(async (c) => {
+    const path = '/v1/ops/service-schedules';
+    // A new departure still follows the existing staff scheduling workflow.
+    const first = await c.request('admin', 'POST', path, {
+      ...c.scheduleInput,
+      effectiveTo: '2026-12-31',
+    });
+    status(first, 201);
+    const next = {
+      ...c.scheduleInput,
+      departure: { kind: 'existing', departureId: first.json().data.departureId },
+      effectiveFrom: '2027-01-01',
+      effectiveTo: '2027-01-31',
+    };
+    const save = () => c.request('admin', 'POST', path, next, 'next-period');
+    const denied = async () => {
+      const response = await save();
+      status(response, 403);
+      assert.equal(response.json().error.code, 'route_permission_required');
+    };
+    await denied();
+    await seedRouteGrant(c.owner, c.users.admin, 'edit_route_drafts');
+    await denied();
+    assert.deepEqual(await counts(c), { commands: 1, events: 0, schedules: 1, booking_effects: 0 });
+
+    await seedRouteGrant(c.owner, c.users.admin, 'publish_routes');
+    const result = await save();
+    status(result, 201);
+    assert.deepEqual((await save()).json(), result.json());
+
+    await c.owner.query(
+      "UPDATE app.ops_access_grants SET expires_at=clock_timestamp() WHERE user_id=$1 AND scope='publish_routes'",
+      [c.users.admin],
+    );
+    await denied();
+    await c.owner.query(
+      "UPDATE app.ops_access_grants SET expires_at=NULL, revoked_at=clock_timestamp() WHERE user_id=$1 AND scope='publish_routes'",
+      [c.users.admin],
+    );
+    await denied();
+    const later = await c.request('admin', 'POST', path, {
+      ...next,
+      effectiveFrom: '2027-02-01',
+      effectiveTo: null,
+    });
+    status(later, 403);
+    assert.equal(later.json().error.code, 'route_permission_required');
+    assert.deepEqual(await counts(c), { commands: 2, events: 0, schedules: 2, booking_effects: 0 });
   }));

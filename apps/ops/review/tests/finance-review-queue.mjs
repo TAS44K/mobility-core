@@ -56,7 +56,12 @@ test('OPS-FIN-RECON-01/02 traverses real cursor pages and retries a recorded dec
                 data: {
                   accessToken: f.staffToken,
                   refreshToken: 'fixture-refresh',
-                  account: { id: f.adminId, role: 'admin', displayName: 'Finance reviewer' },
+                  account: {
+                    id: f.adminId,
+                    role: 'admin',
+                    isSuperadmin: true,
+                    displayName: 'Finance reviewer',
+                  },
                 },
               },
             });
@@ -103,6 +108,9 @@ test('OPS-FIN-RECON-01/02 traverses real cursor pages and retries a recorded dec
         page.setDefaultTimeout(9000);
         await page.goto(origin + '/payments');
         const allReviews = page.getByRole('button', { name: 'Reconciliation', exact: true });
+        // A cold start includes the sign-in check and lazy workspace load.
+        // Keep the standard action timeout after the workspace becomes visible.
+        await allReviews.waitFor({ state: 'visible', timeout: 30000 });
         await allReviews.click();
         await page.getByRole('tab', { name: 'Manual reviews' }).click();
         await page.getByText('No payment reviews need a decision.', { exact: true }).waitFor();
@@ -111,13 +119,13 @@ test('OPS-FIN-RECON-01/02 traverses real cursor pages and retries a recorded dec
         await page.reload();
         const next = page.getByRole('button', { name: 'Next reviews', exact: true });
         await next.waitFor();
-        assert.equal(
-          await page
-            .getByRole('button', { name: 'Payment issues', exact: true })
-            .locator('strong')
-            .innerText(),
-          '201',
-        );
+        // Summary and row requests finish independently. A ready table does
+        // not imply that the report has replaced its loading placeholder.
+        const issueCount = page
+          .getByRole('button', { name: 'Payment issues', exact: true })
+          .locator('strong');
+        await issueCount.filter({ hasNotText: '—' }).waitFor();
+        assert.equal(await issueCount.innerText(), '201');
         pageSizes.push(await page.getByRole('button', { name: 'Resolve', exact: true }).count());
         for (let i = 0; i < 4; i++) {
           const reply = page.waitForResponse(

@@ -66,7 +66,16 @@ async function openWaitlist(t, engine, paged = false) {
       });
       // The stalled request will be aborted by the application's own timeout.
       if (sends.length === 1) return;
-      return route.fulfill({ status: 201, json: { data: {} } });
+      return route.fulfill({
+        status: 201,
+        json: {
+          data: {
+            ...application,
+            state: 'offered',
+            offer: { id: 'mock-offer', state: 'offered' },
+          },
+        },
+      });
     }
     if (paged && url.pathname === '/v1/ops/standby') {
       const next = url.searchParams.has('cursor');

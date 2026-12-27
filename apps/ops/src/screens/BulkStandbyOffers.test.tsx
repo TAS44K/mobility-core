@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { trotxiLight } from '../theme';
 import { BulkStandbyOffers } from './BulkStandbyOffers';
 import { Standby } from './Standby';
+import { offerReceipt } from '../test/offer-receipt';
 import type { StandbyApplication } from './standby-offers';
 import { nextTravelDay, suggestedCoverageEnd } from './standby-offers';
 
@@ -124,7 +125,7 @@ it('does not apply one coverage window to a mix of plan durations', async () => 
 });
 
 it('updates only fare-based prices and requires a fresh review after changing bulk dates', async () => {
-  session.client.POST.mockResolvedValue({ data: {} });
+  session.client.POST.mockImplementation(offerReceipt);
   const { onCompleted } = await showBulk();
   const [ama, kojo] = screen.getAllByLabelText('Package price (GHS)');
   const check = screen.getByRole('checkbox');
@@ -229,9 +230,9 @@ it('clears bulk approval when refreshed fares change a calculated price', async 
 });
 
 it('keeps per-rider prices and retries an uncertain send without resending successful offers', async () => {
-  session.client.POST.mockResolvedValueOnce({ data: {} })
+  session.client.POST.mockImplementationOnce(offerReceipt)
     .mockRejectedValueOnce(new Error('Connection lost'))
-    .mockResolvedValueOnce({ data: {} });
+    .mockImplementationOnce(offerReceipt);
   const { onCompleted } = await showBulk();
   fireEvent.click(screen.getByRole('button', { name: 'Send reviewed offers' }));
   await screen.findByText(/1 of 2 offers sent/);
@@ -255,8 +256,8 @@ it('allows a definitive refusal to be corrected while preserving successful rows
     error: { error: { message: 'Correct package terms' } },
     response: { status: 409 },
   })
-    .mockResolvedValueOnce({ data: {} })
-    .mockResolvedValueOnce({ data: {} });
+    .mockImplementationOnce(offerReceipt)
+    .mockImplementationOnce(offerReceipt);
   const { onCompleted } = await showBulk();
   fireEvent.click(screen.getByRole('button', { name: 'Send reviewed offers' }));
   await screen.findByText(/1 of 2 offers sent/);
@@ -326,7 +327,7 @@ describe.each([
       }
       return response;
     });
-    session.client.POST.mockResolvedValue({ data: {} });
+    session.client.POST.mockImplementation(offerReceipt);
     const { onCompleted } = await showBulk();
     const send = screen.getByRole('button', { name: 'Send reviewed offers' });
     if (available) {
@@ -365,7 +366,7 @@ describe.each([
 });
 
 it('preserves decimal typing and clearing in all amount fields and sends whole pesewas', async () => {
-  session.client.POST.mockResolvedValue({ data: {} });
+  session.client.POST.mockImplementation(offerReceipt);
   const { onCompleted } = await showBulk();
   const row = within(screen.getByRole('region', { name: 'Offer for Ama' }));
   for (const [label, value] of [
@@ -400,7 +401,7 @@ it('retains an uncertain receipt through rate limiting and supports finishing a 
       error: { error: { message: 'Wait before retrying' } },
       response: { status: 429 },
     })
-    .mockResolvedValueOnce({ data: {} })
+    .mockImplementationOnce(offerReceipt)
     .mockResolvedValueOnce({
       error: { error: { message: 'Request was withdrawn' } },
       response: { status: 409 },
@@ -478,7 +479,7 @@ it('stops starting offers when the signed-in account changes during a send', asy
   fireEvent.click(screen.getByRole('button', { name: 'Send reviewed offers' }));
   await vi.waitFor(() => expect(session.client.POST).toHaveBeenCalledOnce());
   session.account.id = 'another-admin';
-  complete({ data: {} });
+  complete(offerReceipt('', session.client.POST.mock.calls[0]![1]));
   await screen.findByText(/1 of 2 offers sent/);
   expect(session.client.POST).toHaveBeenCalledOnce();
 });
@@ -551,4 +552,80 @@ it('clears a hidden rider query without losing the selected day or showing a fal
   await restored();
   expect(input).toHaveFocus();
   expect(session.client.POST).not.toHaveBeenCalled();
+});
+
+it('blocks retired plans and historical offers for individual and bulk sending', async () => {
+  const annual = request('Ama');
+  annual.selection.plan = 'annual';
+  const cancelled = request('Kojo');
+  cancelled.offer = {
+    id: 'old-offer',
+    state: 'cancelled',
+    expiresAt: '2026-01-02T00:00:00Z',
+    purchaseId: null,
+    terms: null,
+  };
+  session.client.GET.mockImplementation(async (path) =>
+    path === '/v1/ops/standby'
+      ? {
+          data: {
+            data: [annual, cancelled, request('Esi')],
+            routeDemand: [{ routeId: 'route', routeName: 'Circle to Madina', requests: 3 }],
+            page: { nextCursor: null },
+          },
+        }
+      : pricing(path),
+  );
+  render(
+    <FluentProvider theme={trotxiLight}>
+      <MemoryRouter>
+        <Standby />
+      </MemoryRouter>
+    </FluentProvider>,
+  );
+  const directory = within(screen.getByRole('region', { name: 'Rider directory' }));
+  fireEvent.click(await directory.findByText('Demand by route'));
+  fireEvent.click(await directory.findByRole('button', { name: 'Circle to Madina (3)' }));
+  await screen.findByRole('checkbox', { name: 'Select Esi' });
+  fireEvent.click(screen.getByRole('button', { name: 'Select this page' }));
+  expect(screen.getByRole('checkbox', { name: 'Select Esi' })).toBeChecked();
+  for (const [name, reason] of [
+    ['Ama', /plan is no longer available/],
+    ['Kojo', /already has an offer on record/],
+  ] as const) {
+    const checkbox = screen.getByRole('checkbox', { name: 'Select ' + name });
+    expect(checkbox).toBeDisabled();
+    expect(checkbox).not.toBeChecked();
+    const row = within(checkbox.closest('tr')!);
+    expect(row.getByText(reason)).toBeVisible();
+    expect(row.getByRole('button', { name: 'Prepare offer' })).toBeDisabled();
+    fireEvent.click(directory.getByRole('button', { name: new RegExp(name) }));
+    expect(screen.getByText(reason)).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Prepare offer' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'All requests' }));
+  }
+  expect(session.client.POST).not.toHaveBeenCalled();
+});
+
+it('only counts matching receipts and resumes with the same key after an ambiguous reply', async () => {
+  session.client.POST.mockImplementationOnce(offerReceipt)
+    .mockResolvedValueOnce(offerReceipt('', { params: { path: { id: 'Ama' } } }))
+    .mockResolvedValueOnce({ response: { status: 204 } })
+    .mockImplementationOnce(offerReceipt);
+  const { onCompleted } = await showBulk();
+  fireEvent.click(screen.getByRole('button', { name: 'Send reviewed offers' }));
+  await screen.findByText(/1 of 2 offers sent/);
+  expect(screen.getByText(/unknown: No matching offer receipt/)).toBeVisible();
+  expect(onCompleted).not.toHaveBeenCalled();
+  expect(session.client.POST).toHaveBeenCalledTimes(2);
+  fireEvent.click(screen.getByRole('button', { name: 'Retry unsent offers' }));
+  await vi.waitFor(() => expect(session.client.POST).toHaveBeenCalledTimes(3));
+  expect(onCompleted).not.toHaveBeenCalled();
+  fireEvent.click(await screen.findByRole('button', { name: 'Retry unsent offers' }));
+  await vi.waitFor(() => expect(onCompleted).toHaveBeenCalledWith(2));
+  const [, second, ...retries] = session.client.POST.mock.calls.map((call) => call[1]);
+  expect(second.params.path.id).toBe('Kojo');
+  expect(retries).toHaveLength(2);
+  for (const retry of retries)
+    expect(retry).toMatchObject({ params: second.params, body: second.body });
 });

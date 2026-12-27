@@ -58,7 +58,12 @@ test('OPS-FIN-COMPARE-01/02/03/04 and OPS-FIN-LEDGER-02 across both appearances 
                 data: {
                   accessToken: f.staffToken,
                   refreshToken: 'fixture-refresh',
-                  account: { id: f.adminId, role: 'admin', displayName: 'Finance reviewer' },
+                  account: {
+                    id: f.adminId,
+                    role: 'admin',
+                    isSuperadmin: true,
+                    displayName: 'Finance reviewer',
+                  },
                 },
               },
             });

@@ -22,6 +22,7 @@ import { ReasonField } from '../components/ReasonField';
 import { BulkStandbyOffers } from './BulkStandbyOffers';
 import {
   canPrepareOffer,
+  offerPreparationIssue,
   estimateOffers,
   packagePrice,
   sendStandbyOffer,
@@ -40,8 +41,6 @@ import { OfferCoverageNotice } from './OfferCoverageNotice';
 
 type Application = components['schemas']['StandbyApplication'];
 type PageResult = components['schemas']['StandbyApplicationPage'];
-
-const missingDays = 'Ask the rider to submit a new request with travel days.';
 
 const statuses = {
   submitted: 'Needs offer',
@@ -518,8 +517,11 @@ export function Standby() {
                             {planLabel(application.selection.plan)}
                             <small>
                               {application.travelDays.map((d) => weekdays[d - 1]).join(', ') ||
-                                missingDays}
+                                'No travel days recorded.'}
                             </small>
+                            {offerPreparationIssue(application) && (
+                              <small>{offerPreparationIssue(application)}</small>
+                            )}
                           </td>
                           <td>
                             <StatusBadge value={application.state} />
@@ -578,11 +580,13 @@ export function Standby() {
                   ['Plan', planLabel(focused.selection.plan)],
                   [
                     'Travel days',
-                    focused.travelDays.map((d) => weekdays[d - 1]).join(', ') || missingDays,
+                    focused.travelDays.map((d) => weekdays[d - 1]).join(', ') ||
+                      'No travel days recorded.',
                   ],
                   ['Requested', when(focused.createdAt)],
                 ]}
               />
+              {offerPreparationIssue(focused) && <p>{offerPreparationIssue(focused)}</p>}
               <div className="rk-actions">
                 {focused.state === 'submitted' && (
                   <Button

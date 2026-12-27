@@ -4,6 +4,7 @@ import { FluentProvider } from '@fluentui/react-components';
 import { expect, it, vi } from 'vitest';
 import { trotxiLight } from '../theme';
 import { Standby } from './Standby';
+import { offerReceipt } from '../test/offer-receipt';
 const { session } = vi.hoisted(() => ({ session: { client: { GET: vi.fn(), POST: vi.fn() } } }));
 vi.mock('../auth/AuthContext', () => ({ useAuth: () => ({ session }) }));
 globalThis.ResizeObserver ??= class {
@@ -150,7 +151,7 @@ it(
         },
       },
       response: { status: 409 },
-    }).mockResolvedValueOnce({ data: {}, response: { status: 201 } });
+    }).mockImplementationOnce(offerReceipt);
     const dialog = await openOffer();
     fill(dialog);
     fireEvent.click(dialog.getByRole('button', { name: 'Send offer', hidden: true }));
@@ -240,7 +241,7 @@ it('requires agreement on a manual price after the missing return dates are corr
 });
 
 it('shows the recipient and submits the fare for the revised number of rides', async () => {
-  session.client.POST.mockReset().mockResolvedValue({ data: {} });
+  session.client.POST.mockReset().mockImplementation(offerReceipt);
   serve();
   const dialog = await openOffer();
   expect(screen.getByRole('dialog')).toHaveAccessibleName('Prepare subscription offer for Ama');
@@ -272,7 +273,7 @@ it('retains the original receipt key after an unanswered offer and a rate-limite
       error: { error: { message: 'Try again later' } },
       response: { status: 429 },
     })
-    .mockResolvedValueOnce({ data: {} });
+    .mockImplementationOnce(offerReceipt);
   serve();
   const dialog = await openOffer();
   fill(dialog);
@@ -393,4 +394,27 @@ it('identifies the recipient and returns to the initiating action after cancella
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(launcher).toHaveFocus();
   expect(session.client.POST).not.toHaveBeenCalled();
+});
+
+it('keeps the same offer on an empty HTTP error and closes only after its receipt', async () => {
+  serve();
+  session.client.POST.mockReset()
+    .mockResolvedValueOnce({ response: { status: 503 }, error: undefined })
+    .mockResolvedValueOnce({ response: { status: 201 }, data: {} })
+    .mockImplementationOnce(offerReceipt);
+  const dialog = await openOffer();
+  fill(dialog);
+  fireEvent.click(dialog.getByRole('button', { name: 'Send offer' }));
+  await dialog.findByText(/No matching offer receipt/);
+  expect(dialog.getByLabelText('Agreed package price (GHS)')).toBeDisabled();
+  fireEvent.click(dialog.getByRole('button', { name: 'Retry offer' }));
+  await vi.waitFor(() => expect(session.client.POST).toHaveBeenCalledTimes(2));
+  await dialog.findByText(/No matching offer receipt/);
+  fireEvent.click(dialog.getByRole('button', { name: 'Retry offer' }));
+  await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  const [first, ...retries] = session.client.POST.mock.calls.map((call) => call[1]);
+  expect(retries).toHaveLength(2);
+  expect(first.params.header['Idempotency-Key']).toBeTruthy();
+  for (const retry of retries)
+    expect(retry).toMatchObject({ params: first.params, body: first.body });
 });

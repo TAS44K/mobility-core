@@ -15,6 +15,8 @@ window. Window and direction are independent.
 
 ## Adding a service period
 
+Adding dates to an existing departure requires an active **Publish route changes**
+grant, including when retrying a save. Draft editing alone does not permit it.
 In Ops, open **Routes & schedules → Departures** and select **Add next period**.
 The last service date is inclusive. If the current period ends on 3 January,
 the next can start on 4 January. An open-ended period already covers all later

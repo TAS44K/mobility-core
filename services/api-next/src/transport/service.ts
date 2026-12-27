@@ -433,6 +433,10 @@ export class TransportService {
       // ownedTrip throws 404 for a missing or foreign resource, before replay
       // lookup and before any 428/412 precondition result (for ops and drivers).
       if (catalog) await requireRoutePermission(client, actor, operation as CatalogCommand);
+      // Adding a period publishes new dates on a live departure. Check the grant
+      // before a retry can return an old receipt, just as for route publication.
+      if (operation === 'createSchedule' && (body.departure as Body).kind !== 'new')
+        await requireRoutePermission(client, actor, 'addSchedulePeriod');
       const locked = catalog
         ? await this.catalog.lock(client, operation as CatalogCommand, target, childId)
         : null;

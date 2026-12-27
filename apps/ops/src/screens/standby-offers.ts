@@ -2,8 +2,21 @@ import { opsHeaders, type OpsSession } from '../api/session';
 import type { components } from '../generated/api';
 
 export type StandbyApplication = components['schemas']['StandbyApplication'];
+// The rider accepts by application ID. The API cannot reissue terms against
+// an earlier offer, even when a legacy request is back in the submitted queue.
+export function offerPreparationIssue(application: StandbyApplication) {
+  if (application.state !== 'submitted') return '';
+  if (application.offer)
+    return 'This request already has an offer on record. Ask the rider to withdraw the request and apply again.';
+  if (!['weekly', 'biweekly', 'monthly'].includes(application.selection.plan))
+    return 'This plan is no longer available. Ask the rider to withdraw the request and choose a current plan.';
+  if (!application.travelDays.length)
+    return 'Ask the rider to submit a new request with travel days.';
+  return '';
+}
+
 export function canPrepareOffer(application: StandbyApplication) {
-  return application.state === 'submitted' && application.travelDays.length > 0;
+  return application.state === 'submitted' && !offerPreparationIssue(application);
 }
 
 // A null input opts into the live fare total. An empty string is an intentional
@@ -247,7 +260,7 @@ export async function sendStandbyOffer(
 ) {
   const signal = AbortSignal.timeout(30_000);
   try {
-    return await session.client.POST('/v1/ops/standby/{id}/offers', {
+    const result = await session.client.POST('/v1/ops/standby/{id}/offers', {
       signal,
       params: {
         path: { id: applicationId },
@@ -255,6 +268,19 @@ export async function sendStandbyOffer(
       },
       body: attempt.body,
     });
+    // openapi-fetch can return a falsy error for an empty HTTP error body.
+    // Only a matching creation receipt (including a replay) confirms this send.
+    if (result.error?.error) return result;
+    const receipt = result.data?.data;
+    if (
+      result.response?.status !== 201 ||
+      receipt?.id !== applicationId ||
+      receipt.state !== 'offered' ||
+      !receipt.offer?.id ||
+      receipt.offer.state !== 'offered'
+    )
+      throw new Error('No matching offer receipt. Retry with the saved terms.');
+    return result;
   } catch (error) {
     if (signal.aborted)
       throw new Error('No confirmation after 30 seconds. Retry with the saved terms.');

@@ -451,13 +451,24 @@ void main() {
           find.text('12 rides remaining'),
           hasCurrent ? findsOneWidget : findsNothing,
         );
-        if (!hasCurrent) expect(find.text('NO ACTIVE PLAN'), findsOneWidget);
+        expect(find.text('NO ACTIVE PLAN'), findsNothing);
+        expect(find.text('Start your commute plan'), findsNothing);
+        expect(find.text('Join the waitlist'), findsNothing);
+        if (hasCurrent) {
+          expect(
+            find.textContaining('Coverage ends 31 Oct 2030'),
+            findsOneWidget,
+          );
+        }
         await tester.scrollUntilVisible(
           find.text('Upcoming coverage paid'),
           150,
         );
         expect(find.text('Upcoming coverage paid'), findsOneWidget);
-        expect(find.textContaining('Starts 1 Nov 2030'), findsOneWidget);
+        expect(
+          find.textContaining('Starts 1 Nov 2030 · Through 30 Nov 2030'),
+          findsOneWidget,
+        );
         expect(
           find.textContaining(
             'rides become available when this coverage starts',
