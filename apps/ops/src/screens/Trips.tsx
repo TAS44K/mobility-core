@@ -13,6 +13,7 @@ import { useAutoRefresh } from '../hooks/useAutoRefresh';
 import { opsHeaders } from '../api/session';
 import { formatAccraClock, accraLocalToIso } from '../api/accra-time';
 import { ActionDialog } from '../components/ActionDialog';
+import { createRecurringTrips, planRecurringTrips, type TripCreation } from './recurring-trips';
 import { OpsArtwork } from '../components/OpsArtwork';
 import { fixDescription } from './overview-view';
 import { WorkspaceMetric } from '../components/WorkspaceMetric';
@@ -101,6 +102,11 @@ export function Trips() {
   const [runNumber, setRunNumber] = useState(1);
   const [scheduleId, setScheduleId] = useState('');
   const [serviceDate, setServiceDate] = useState('');
+  const [repeatTrips, setRepeatTrips] = useState(false);
+  const [repeatEnd, setRepeatEnd] = useState('');
+  const [repeatDays, setRepeatDays] = useState<number[]>([]);
+  const [repeatStarted, setRepeatStarted] = useState(false);
+  const repeatAttempt = useRef<TripCreation[] | null>(null);
   const [scheduledAt, setScheduledAt] = useState('');
   const [driverId, setDriverId] = useState('');
   const [vehicleId, setVehicleId] = useState('');
@@ -498,6 +504,11 @@ export function Trips() {
     setRunNumber(1);
     setScheduleId('');
     setServiceDate(fromDate);
+    setRepeatEnd(toDate);
+    setRepeatTrips(false);
+    setRepeatDays([]);
+    setRepeatStarted(false);
+    repeatAttempt.current = null;
     setScheduledAt('');
     setMode('create');
   };
@@ -1296,6 +1307,31 @@ export function Trips() {
           if (mode === 'create') {
             if (!Number.isInteger(runNumber) || runNumber < 1 || runNumber > 100)
               throw new Error('Enter a bus run number from 1 to 100.');
+            if (repeatTrips) {
+              const schedule = query.data?.schedules.find((item) => item.id === scheduleId);
+              if (!schedule) throw new Error('Choose a schedule.');
+              repeatAttempt.current ??= planRecurringTrips(
+                schedule,
+                serviceDate,
+                repeatEnd,
+                repeatDays,
+                runNumber,
+              );
+              setRepeatStarted(true);
+              try {
+                await createRecurringTrips(
+                  session,
+                  schedule,
+                  query.data?.schedules ?? [],
+                  repeatAttempt.current,
+                );
+              } finally {
+                query.retry();
+              }
+              changeFilters({ date: null, from: serviceDate, to: repeatEnd });
+              setMode(null);
+              return;
+            }
             const response = await session.client.POST('/v1/ops/trips', {
               params: { header: { ...opsHeaders, 'Idempotency-Key': key } },
               body: {
@@ -1360,6 +1396,7 @@ export function Trips() {
                 min="1"
                 max="100"
                 step="1"
+                disabled={repeatStarted}
                 value={runNumber}
                 onChange={(event) => setRunNumber(Number(event.target.value))}
               />
@@ -1373,7 +1410,14 @@ export function Trips() {
               <select
                 required
                 value={scheduleId}
-                onChange={(event) => setScheduleId(event.target.value)}
+                disabled={repeatStarted}
+                onChange={(event) => {
+                  setScheduleId(event.target.value);
+                  const schedule = query.data?.schedules.find(
+                    (item) => item.id === event.target.value,
+                  );
+                  setRepeatDays(schedule?.weekdays ?? []);
+                }}
               >
                 <option value="">Choose a schedule</option>
                 {(query.data?.schedules ?? []).map((schedule) => (
@@ -1384,23 +1428,80 @@ export function Trips() {
               </select>
             </label>
             <label>
-              Service date
+              <input
+                type="checkbox"
+                checked={repeatTrips}
+                disabled={repeatStarted}
+                onChange={(event) => setRepeatTrips(event.target.checked)}
+              />
+              Repeat across selected days
+            </label>
+            <label>
+              {repeatTrips ? 'Start date' : 'Service date'}
               <input
                 type="date"
                 required
+                disabled={repeatStarted}
                 value={serviceDate}
                 onChange={(event) => setServiceDate(event.target.value)}
               />
             </label>
-            <label>
-              Departure time (Accra time, GMT)
-              <input
-                type="datetime-local"
-                required
-                value={scheduledAt}
-                onChange={(event) => setScheduledAt(event.target.value)}
-              />
-            </label>
+            {repeatTrips ? (
+              <>
+                <label>
+                  End date (inclusive)
+                  <input
+                    type="date"
+                    required
+                    min={serviceDate}
+                    value={repeatEnd}
+                    disabled={repeatStarted}
+                    onChange={(event) => setRepeatEnd(event.target.value)}
+                  />
+                </label>
+                <fieldset disabled={repeatStarted}>
+                  <legend>Operating days</legend>
+                  {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((name, index) => (
+                    <label key={name}>
+                      <input
+                        type="checkbox"
+                        checked={repeatDays.includes(index + 1)}
+                        disabled={!schedulesById.get(scheduleId)?.weekdays.includes(index + 1)}
+                        onChange={(event) =>
+                          setRepeatDays((previous) =>
+                            event.target.checked
+                              ? [...previous, index + 1]
+                              : previous.filter((day) => day !== index + 1),
+                          )
+                        }
+                      />
+                      {name}
+                    </label>
+                  ))}
+                </fieldset>
+                <p className="dialog-note">
+                  Creates up to 31 days of the selected bus run on each chosen operating day,
+                  including both dates, at the schedule’s departure time. Existing runs are
+                  retained. Drivers and vehicles can be assigned later.
+                </p>
+                {repeatStarted && (
+                  <p role="status">
+                    The dates and days are saved for this attempt. Retry continues the remaining
+                    dates.
+                  </p>
+                )}
+              </>
+            ) : (
+              <label>
+                Departure time (Accra time, GMT)
+                <input
+                  type="datetime-local"
+                  required
+                  value={scheduledAt}
+                  onChange={(event) => setScheduledAt(event.target.value)}
+                />
+              </label>
+            )}
           </>
         )}
         {mode === 'allocate' && (
@@ -1476,7 +1577,15 @@ export function Trips() {
 function scheduleLabel(schedule: Schedule, routes: Route[], patterns: Pattern[]) {
   const pattern = patterns.find((p) => p.id === schedule.patternId);
   const route = routes.find((r) => r.id === pattern?.routeId);
-  return [route?.name, pattern?.direction, schedule.serviceWindow, schedule.localDeparture]
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  return [
+    route?.name,
+    pattern?.direction,
+    schedule.serviceWindow,
+    schedule.localDeparture,
+    schedule.weekdays.map((day) => days[day - 1]).join(', '),
+    `${schedule.effectiveFrom} to ${schedule.effectiveTo ?? 'ongoing'}`,
+  ]
     .filter(Boolean)
     .join(' · ');
 }
