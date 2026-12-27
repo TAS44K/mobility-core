@@ -667,6 +667,22 @@ class TrotxiClientFactory {
             ? () => (tokenStore as SessionGenerationStore).generation
             : null));
 
+    // A photo upload carries an image body to a distant region over a mobile
+    // uplink. The client default (3s receive, no send budget) aborts it while
+    // the server is still storing the object and about to answer 200, which
+    // the rider sees as a failed upload even though the photo was saved. Give
+    // the avatar upload room; every other request keeps the tight default so a
+    // dead read still fails fast.
+    client.dio.interceptors.add(InterceptorsWrapper(
+      onRequest: (options, handler) {
+        if (options.method == 'PUT' && options.path.endsWith('/me/avatar')) {
+          options.sendTimeout = const Duration(seconds: 30);
+          options.receiveTimeout = const Duration(seconds: 30);
+        }
+        handler.next(options);
+      },
+    ));
+
     return client;
   }
 }
