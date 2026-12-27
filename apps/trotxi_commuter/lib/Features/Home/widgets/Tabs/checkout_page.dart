@@ -328,24 +328,27 @@ class _CheckoutPageState extends State<CheckoutPage>
 
   Widget _savedCheckoutCard(BuildContext context, CommuterCheckout checkout) {
     final colors = context.appColors;
+    final offer = checkout.intent?.applicationId != null;
     return _surfaceCard(
       context,
       children: [
         Icon(Icons.bookmark_added_outlined, color: colors.actionSecondary),
         const SizedBox(height: 10),
         Text(
-          'Checkout saved',
+          offer ? 'Payment link unavailable' : 'Checkout saved',
           style: AppTypography.title.copyWith(color: colors.textPrimary),
         ),
         const SizedBox(height: 4),
         Text(
-          'Pick up where you left off. We will check the same purchase before you pay.',
+          offer
+              ? 'Try again to get a link for this offer. You will still need to confirm payment on Paystack.'
+              : 'Pick up where you left off. We will check the same purchase before you pay.',
           style: AppTypography.bodySmall.copyWith(color: colors.textSecondary),
         ),
         const SizedBox(height: 14),
         OutlinedButton(
           onPressed: _busy ? null : () => _work(() async => checkout.retry()),
-          child: const Text('Resume saved checkout'),
+          child: Text(offer ? 'Retry payment link' : 'Resume saved checkout'),
         ),
       ],
     );
@@ -479,7 +482,8 @@ class _CheckoutPageState extends State<CheckoutPage>
             ),
           ),
         ] else if (purchase.state == wire.PurchaseStateEnum.awaitingPayment &&
-            !confirming) ...[
+            !confirming &&
+            _checkout?.intent?.purchaseId != purchase.id) ...[
           const SizedBox(height: 12),
           Text(
             'The payment link is unavailable. Resume your saved checkout or contact support.',

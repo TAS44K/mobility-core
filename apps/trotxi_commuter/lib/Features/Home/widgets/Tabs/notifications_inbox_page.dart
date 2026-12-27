@@ -5,6 +5,7 @@ import '../Trips/trip_sharing_page.dart';
 import '../Trips/shared_trip_page.dart';
 import 'package:trotxi_client/trotxi_client.dart';
 import 'package:trotxi_commuter/core/api/commuter_api.dart';
+import 'package:trotxi_commuter/core/notifications/commuter_notifications.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Trips/trip_details_page.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/wallet_tab.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/standby_page.dart';
@@ -29,11 +30,28 @@ class _NotificationsInboxPageState extends State<NotificationsInboxPage> {
   int _unreadCount = 0;
   Object? _error;
   int _requestRevision = 0;
+  CommuterNotifications? _notifications;
 
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final next = CommuterNotificationsScope.maybeOf(context);
+    if (identical(next, _notifications)) return;
+    _notifications?.detachInbox(_load);
+    _notifications = next;
+    _notifications?.attachInbox(_load);
+  }
+
+  @override
+  void dispose() {
+    _notifications?.detachInbox(_load);
+    super.dispose();
   }
 
   Future<void> _load({bool more = false}) async {

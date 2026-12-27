@@ -41,7 +41,8 @@ const financeViews: Record<string, string> = {
 };
 
 export function Payments() {
-  const { session } = useAuth();
+  const { session, account } = useAuth();
+  const canManageFinance = account?.role === 'admin' && account.isSuperadmin === true;
   const [renewalFilter, setRenewalFilter] = useState<RenewalFilter>('attention');
   const [purchase, setPurchase] = useState<PurchaseRow | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -195,8 +196,14 @@ export function Payments() {
           <Tab value="reviews">Manual reviews</Tab>
           <Tab value="renewals">Card renewals</Tab>
         </TabList>
+        {!canManageFinance && tab !== 'renewals' && (
+          <p className="muted">
+            Only superadmins can request refunds, resolve reviews or record provider comparisons.
+          </p>
+        )}
         {tab === 'comparisons' ? (
           <PaymentComparisons
+            canDecide={canManageFinance}
             account={accountId}
             change={changeRecord}
             fullRecord={(row) =>
@@ -257,6 +264,7 @@ export function Payments() {
                   />
                 )}
                 <PurchaseRows
+                  canRefund={canManageFinance}
                   rows={(purchasesQuery.data ?? []).filter(
                     (row) =>
                       (!accountId || row.riderId === accountId) &&
@@ -279,6 +287,7 @@ export function Payments() {
             ) : (
               <>
                 <ReviewRows
+                  canResolve={canManageFinance}
                   rows={reviewsQuery.data?.rows ?? []}
                   laterPage={Boolean(reviewCursor)}
                   onPayment={(id) =>
@@ -346,7 +355,7 @@ export function Payments() {
         />
       )}
       <ActionDialog
-        open={Boolean(purchase)}
+        open={canManageFinance && Boolean(purchase)}
         title="Initiate refund"
         description="This sends a request to Paystack in the configured environment and records the administrator reason."
         confirmLabel="Initiate refund"
@@ -393,7 +402,7 @@ export function Payments() {
         </label>
       </ActionDialog>
       <ActionDialog
-        open={Boolean(review)}
+        open={canManageFinance && Boolean(review)}
         title="Resolve payment review"
         description={
           review
@@ -513,10 +522,12 @@ function RenewalRows({ rows, filter }: { rows: Renewal[]; filter: RenewalFilter 
 function PurchaseRows({
   rows,
   onDetail,
+  canRefund,
   onRefund,
 }: {
   rows: PurchaseRow[];
   onDetail: (row: PurchaseRow) => void;
+  canRefund: boolean;
   onRefund: (row: PurchaseRow) => void;
 }) {
   if (!rows.length) return <Empty>No purchases match this view.</Empty>;
@@ -553,7 +564,7 @@ function PurchaseRows({
                 </Button>
                 <Button
                   appearance="subtle"
-                  disabled={row.collectionState !== 'successful'}
+                  disabled={!canRefund || row.collectionState !== 'successful'}
                   onClick={() => onRefund(row)}
                 >
                   Refund
@@ -754,11 +765,13 @@ function ReviewRows({
   rows,
   laterPage,
   onPayment,
+  canResolve,
   onResolve,
 }: {
   rows: Review[];
   laterPage: boolean;
   onPayment: (id: string) => void;
+  canResolve: boolean;
   onResolve: (row: Review) => void;
 }) {
   if (!rows.length)
@@ -801,7 +814,7 @@ function ReviewRows({
               <td className="rk-finance-row-actions">
                 <Button
                   appearance="subtle"
-                  disabled={row.status !== 'open'}
+                  disabled={!canResolve || row.status !== 'open'}
                   onClick={() => onResolve(row)}
                 >
                   Resolve

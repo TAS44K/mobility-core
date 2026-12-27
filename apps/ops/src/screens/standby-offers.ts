@@ -2,6 +2,41 @@ import { opsHeaders, type OpsSession } from '../api/session';
 import type { components } from '../generated/api';
 
 export type StandbyApplication = components['schemas']['StandbyApplication'];
+// The rider accepts by application ID. The API cannot reissue terms against
+// an earlier offer, even when a legacy request is back in the submitted queue.
+export function offerPreparationIssue(application: StandbyApplication) {
+  if (application.state !== 'submitted') return '';
+  if (application.offer)
+    return 'This request already has an offer on record. Ask the rider to withdraw the request and apply again.';
+  if (!['weekly', 'biweekly', 'monthly'].includes(application.selection.plan))
+    return 'This plan is no longer available. Ask the rider to withdraw the request and choose a current plan.';
+  if (!application.travelDays.length)
+    return 'Ask the rider to submit a new request with travel days.';
+  return '';
+}
+
+export function canPrepareOffer(application: StandbyApplication) {
+  return application.state === 'submitted' && !offerPreparationIssue(application);
+}
+
+// A null input opts into the live fare total. An empty string is an intentional
+// blank. After a send, always show the amount actually submitted, even on retry.
+export function packagePrice(
+  input: string | null,
+  estimates: ReturnType<typeof estimateOffers>,
+  sent?: components['schemas']['StandbyOfferInput'],
+): string {
+  if (sent) return (sent.price.amountMinor / 100).toFixed(2);
+  if (input !== null) return input;
+  if (estimates.length !== 2) return '';
+  let total = 0;
+  for (const leg of estimates) {
+    if (!leg.fare || !leg.scheduleCoversPeriod || !leg.rides) return '';
+    total += leg.fare.amount.amountMinor * leg.rides;
+  }
+  return (total / 100).toFixed(2);
+}
+
 export const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 export const futureDate = (days: number) =>
   new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
@@ -77,6 +112,75 @@ export function pesewas(value: string) {
   return { amountMinor: amount, currency: 'GHS' as const };
 }
 
+// The per-ride ceiling is known even when a date gap prevents counting
+// rides. Show both problems at once instead of waiting for a second attempt.
+function checkCredits(
+  estimates: ReturnType<typeof estimateOffers>,
+  outbound: string,
+  inbound: string,
+) {
+  const credits = [
+    { direction: 'outbound' as const, creditPerUnusedRide: pesewas(outbound) },
+    { direction: 'return' as const, creditPerUnusedRide: pesewas(inbound) },
+  ];
+  const issues: string[] = [];
+  for (const { direction, creditPerUnusedRide } of credits) {
+    const fare = estimates.find((e) => e.direction === direction)?.fare?.amount.amountMinor;
+    if (fare !== undefined && creditPerUnusedRide.amountMinor > fare)
+      issues.push(
+        'The maximum credit per unused ' +
+          direction +
+          ' ride is GHS ' +
+          (fare / 100).toFixed(2) +
+          '.',
+      );
+  }
+  if (issues.length) throw new Error(issues.join(' '));
+  return credits;
+}
+
+// Match the server's per-journey and whole-package ceilings before a write.
+// Keep all comparisons in pesewas, including when the travel dates change.
+export function offerAmounts(
+  estimates: ReturnType<typeof estimateOffers>,
+  amount: string,
+  outbound: string,
+  inbound: string,
+) {
+  const price = pesewas(amount);
+  if (price.amountMinor < 100) throw new Error('Enter a package price of at least GHS 1.');
+  const credits = checkCredits(estimates, outbound, inbound);
+  let total = 0;
+  for (const { direction, creditPerUnusedRide } of credits) {
+    const leg = estimates.find((e) => e.direction === direction);
+    if (!leg?.fare || !leg.rides) throw new Error('Check the ' + direction + ' service and fare.');
+    total += creditPerUnusedRide.amountMinor * leg.rides;
+  }
+  if (total > price.amountMinor)
+    throw new Error(
+      'Total possible credit of GHS ' +
+        (total / 100).toFixed(2) +
+        ' exceeds the package price. Reduce the credits or review the price.',
+    );
+  return { price, credits };
+}
+
+export function amountIssue(
+  estimates: ReturnType<typeof estimateOffers>,
+  price: string,
+  outbound: string,
+  inbound: string,
+) {
+  if (!outbound || !inbound) return '';
+  try {
+    if (price && packagePrice(null, estimates)) offerAmounts(estimates, price, outbound, inbound);
+    else checkCredits(estimates, outbound, inbound);
+    return '';
+  } catch (error) {
+    return error instanceof Error ? error.message : 'Check the price and credit values.';
+  }
+}
+
 /** Walk pricing pages completely. Never calculate an offer from a partial fare list. */
 export async function pricingPages<T>(
   fetchPage: (cursor?: string) => Promise<{ data: T[]; page: { nextCursor: string | null } }>,
@@ -138,6 +242,15 @@ export function estimateOffers(
   });
 }
 
+// The API request ID lets support locate a refusal without asking staff
+// to copy rider details or the submitted terms into a support message.
+export function offerFailure(error: components['schemas']['ErrorResponse']['error']) {
+  const detail = [error.code, error.requestId].filter(Boolean).join(' · ');
+  return [error.message || 'The offer could not be confirmed.', detail && 'Reference ' + detail]
+    .filter(Boolean)
+    .join(' ');
+}
+
 // A stalled send must release the dialog. The caller retains the attempt so a
 // retry can ask for the original receipt even if the server already sent it.
 export async function sendStandbyOffer(
@@ -147,7 +260,7 @@ export async function sendStandbyOffer(
 ) {
   const signal = AbortSignal.timeout(30_000);
   try {
-    return await session.client.POST('/v1/ops/standby/{id}/offers', {
+    const result = await session.client.POST('/v1/ops/standby/{id}/offers', {
       signal,
       params: {
         path: { id: applicationId },
@@ -155,6 +268,19 @@ export async function sendStandbyOffer(
       },
       body: attempt.body,
     });
+    // openapi-fetch can return a falsy error for an empty HTTP error body.
+    // Only a matching creation receipt (including a replay) confirms this send.
+    if (result.error?.error) return result;
+    const receipt = result.data?.data;
+    if (
+      result.response?.status !== 201 ||
+      receipt?.id !== applicationId ||
+      receipt.state !== 'offered' ||
+      !receipt.offer?.id ||
+      receipt.offer.state !== 'offered'
+    )
+      throw new Error('No matching offer receipt. Retry with the saved terms.');
+    return result;
   } catch (error) {
     if (signal.aborted)
       throw new Error('No confirmation after 30 seconds. Retry with the saved terms.');

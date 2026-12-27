@@ -711,8 +711,12 @@ export async function readOperations(
         SELECT id,'email'::text AS channel,kind,user_id,state,attempts,provider_id,failure_code,created_at
         FROM app.email_outbox
         UNION ALL
-        SELECT id,'push',CASE WHEN trip_event_id IS NULL THEN 'reservation_prompt' ELSE 'driver_schedule' END,
-          user_id,state,attempts,provider_id,failure_code,created_at FROM app.push_deliveries
+        SELECT p.id,'push',CASE WHEN p.trip_event_id IS NOT NULL THEN 'driver_schedule'
+          WHEN p.reservation_id IS NOT NULL THEN 'reservation_prompt'
+          ELSE COALESCE(n.kind,'inbox_update') END,
+          p.user_id,p.state,p.attempts,p.provider_id,p.failure_code,p.created_at
+        FROM app.push_deliveries p
+        LEFT JOIN app.rider_notifications n ON n.id=p.rider_notification_id AND n.user_id=p.user_id
       ) SELECT *,to_char(created_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS cursor_time
       FROM deliveries WHERE ($1::text IS NULL OR channel=$1) AND ($2::text IS NULL OR state=$2)
         AND ($3::timestamptz IS NULL OR (created_at,id)<($3::timestamptz,$4::uuid))

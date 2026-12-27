@@ -783,10 +783,10 @@ class CommuterDataClient {
                   )))
           .data;
 
-  Future<Purchase> acceptStandbyOffer(String id) async => (await _command(
-          'acceptStandbyOffer',
-          id,
-          (key, extra) => client.getRiderOwnApi().acceptStandbyOffer(
+  /// CommuterCheckout persists the key before acceptance. A successful
+  /// response may still need the same key to recover a missing payment link.
+  Future<Purchase> acceptStandbyOffer(String id, {required String key}) async =>
+      (await _read((extra) => client.getRiderOwnApi().acceptStandbyOffer(
                 id: id,
                 idempotencyKey: key,
                 xTrotxiClient: metadata.app,
@@ -794,7 +794,7 @@ class CommuterDataClient {
                 xTrotxiPlatform: metadata.platform,
                 extra: extra,
               )))
-      .data;
+          .data;
 
   Future<NotificationPreferencesSnapshot> notificationPreferences() async {
     String? editToken;
@@ -943,13 +943,14 @@ class CommuterDataClient {
           .data;
 
   Future<Purchase> verifyPurchasePayment(String id) async => (await _read(
-    (extra) => client.getRiderOwnApi().verifyPurchasePayment(
-      id: id,
-      xTrotxiClient: metadata.app,
-      xTrotxiBuild: metadata.build,
-      extra: extra,
-    ),
-  )).data;
+        (extra) => client.getRiderOwnApi().verifyPurchasePayment(
+              id: id,
+              xTrotxiClient: metadata.app,
+              xTrotxiBuild: metadata.build,
+              extra: extra,
+            ),
+      ))
+          .data;
 
   Future<List<Route>> routes() => _pages(
       (cursor, extra) => client.getPublicApi().listRoutes(

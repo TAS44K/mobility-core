@@ -35,9 +35,15 @@ Uri? paystackCheckoutUri(Purchase p, DateTime now) {
 }
 
 class PurchaseIntent {
-  const PurchaseIntent(this.key, this.input, this.purchaseId);
+  const PurchaseIntent(this.key, PurchaseInput selection, this.purchaseId)
+      : input = selection,
+        applicationId = null;
+  const PurchaseIntent.offer(this.key, String id, this.purchaseId)
+      : input = null,
+        applicationId = id;
   final String key;
-  final PurchaseInput input;
+  final PurchaseInput? input;
+  final String? applicationId;
   final String? purchaseId;
 }
 
@@ -111,11 +117,18 @@ class CommuterCheckout {
     try {
       final value = jsonDecode(raw);
       if (value is! Map<String, dynamic> ||
-          value['format'] != 1 ||
           value['key'] is! String ||
           !RegExp(r'^[0-9a-f-]{36}$').hasMatch(value['key'] as String) ||
           (value['purchaseId'] != null && value['purchaseId'] is! String))
         throw const FormatException();
+      if (value['format'] == 2) {
+        final id = value['applicationId'];
+        if (id is! String || id.isEmpty) throw const FormatException();
+        intent = PurchaseIntent.offer(
+            value['key'] as String, id, value['purchaseId'] as String?);
+        return;
+      }
+      if (value['format'] != 1) throw const FormatException();
       final input = data.client.serializers
           .deserializeWith(PurchaseInput.serializer, value['input']);
       if (input == null) throw const FormatException();
@@ -133,11 +146,14 @@ class CommuterCheckout {
     await storage.write(
         storageKey,
         jsonEncode({
-          'format': 1,
+          'format': value.applicationId == null ? 1 : 2,
           'key': value.key,
           'purchaseId': value.purchaseId,
-          'input': data.client.serializers
-              .serializeWith(PurchaseInput.serializer, value.input),
+          if (value.applicationId != null)
+            'applicationId': value.applicationId
+          else
+            'input': data.client.serializers
+                .serializeWith(PurchaseInput.serializer, value.input!),
         }));
     _check();
     intent = value;
@@ -150,6 +166,17 @@ class CommuterCheckout {
     intent = null;
   }
 
+  // Once a link exists, the rider can reopen it from payment history.
+  // A collected, expired or unsettled payment must never be reinitialised.
+  bool _missingOfferLink(Purchase p) =>
+      p.state == PurchaseStateEnum.awaitingPayment &&
+      p.collectionState == PurchaseCollectionStateEnum.pending &&
+      p.checkout == null;
+
+  bool _finished(Purchase p) => intent?.applicationId == null
+      ? !purchaseUnresolved(p)
+      : !_missingOfferLink(p);
+
   Future<void> _recover() async {
     await _load();
     final rows = await data.purchases(); // No recency cutoff or status guesses.
@@ -158,25 +185,27 @@ class CommuterCheckout {
     // The detail read remains authoritative even if a future list is filtered.
     final known = id == null ? null : await data.purchase(id);
     _check();
+    if (known != null && known.id != id) {
+      throw const ApiException(502, 'Could not confirm this purchase.');
+    }
     purchases = List.unmodifiable([
       if (known != null) known,
       ...rows.where((p) => p.id != id),
     ]);
-    if (known != null && !purchaseUnresolved(known)) await _clear();
+    if (known != null && _finished(known)) await _clear();
   }
 
   Future<void> recover() => _exclusive(_recover);
   Future<Purchase> refreshPayment(String id, {bool verify = false}) =>
       _exclusive(() async {
-        final result = await (verify
-            ? data.verifyPurchasePayment(id)
-            : data.purchase(id));
+        final result =
+            await (verify ? data.verifyPurchasePayment(id) : data.purchase(id));
         _check();
         purchases = List.unmodifiable([
           result,
           ...purchases.where((purchase) => purchase.id != id),
         ]);
-        if (intent?.purchaseId == id && !purchaseUnresolved(result)) {
+        if (intent?.purchaseId == id && result.id == id && _finished(result)) {
           await _clear();
         }
         return result;
@@ -192,6 +221,23 @@ class CommuterCheckout {
         await _save(PurchaseIntent(const Uuid().v4(), input, null));
         return _send();
       });
+  Future<Purchase> acceptOffer(String applicationId) => _exclusive(() async {
+        await _load();
+        if (intent != null && intent!.applicationId != applicationId) {
+          await _recover();
+          if (intent != null) {
+            throw const ApiException(409,
+                'Resolve your existing checkout before accepting another offer.',
+                code: 'purchase_unresolved');
+          }
+        }
+        if (intent == null) {
+          await _save(
+              PurchaseIntent.offer(const Uuid().v4(), applicationId, null));
+        }
+        return _send();
+      });
+
   Future<Purchase> retry() => _exclusive(() async {
         await _load();
         if (intent == null)
@@ -203,14 +249,37 @@ class CommuterCheckout {
       });
   Future<Purchase> _send() async {
     final saved = intent!;
+    final applicationId = saved.applicationId;
+    if (applicationId != null && saved.purchaseId != null) {
+      final current = await data.purchase(saved.purchaseId!);
+      _check();
+      if (current.id != saved.purchaseId) {
+        throw const ApiException(502, 'Could not confirm this purchase.');
+      }
+      if (!_missingOfferLink(current)) {
+        await _clear();
+        purchases = List.unmodifiable(
+            [current, ...purchases.where((p) => p.id != current.id)]);
+        return current;
+      }
+    }
     final Purchase result;
     try {
-      result = await data.createPurchase(saved.input, key: saved.key);
+      result = applicationId == null
+          ? await data.createPurchase(saved.input!, key: saved.key)
+          : await data.acceptStandbyOffer(applicationId, key: saved.key);
     } on ApiException catch (e) {
       _check();
-      // A validation rejection cannot have committed this command. Uncertain
-      // delivery, 409, 429 and provider failure retain the exact original intent.
-      if (e.statusCode == 400 || e.statusCode == 422) await _clear();
+      // Keep the key on uncertain delivery or throttling. Once an offer has
+      // a purchase, only that purchase's status can resolve the saved key.
+      if (applicationId != null) {
+        if (saved.purchaseId == null &&
+            e.statusCode >= 400 &&
+            e.statusCode < 500 &&
+            e.statusCode != 429) await _clear();
+      } else if (e.statusCode == 400 || e.statusCode == 422) {
+        await _clear();
+      }
       rethrow;
     }
     _check();
@@ -218,10 +287,15 @@ class CommuterCheckout {
       throw const ApiException(502,
           'Checkout replay returned a different purchase. Contact operations.');
     }
-    await _save(PurchaseIntent(saved.key, saved.input, result.id));
+    if (_finished(result)) {
+      await _clear();
+    } else {
+      await _save(applicationId == null
+          ? PurchaseIntent(saved.key, saved.input!, result.id)
+          : PurchaseIntent.offer(saved.key, applicationId, result.id));
+    }
     purchases = List.unmodifiable(
         [result, ...purchases.where((p) => p.id != result.id)]);
-    if (!purchaseUnresolved(result)) await _clear();
     return result;
   }
 }

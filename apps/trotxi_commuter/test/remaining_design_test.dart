@@ -112,8 +112,15 @@ Map<String, Object?> _application(String state) => {
       : null,
 };
 
-Fixture _fixture(String pageName) {
+Fixture _fixture(
+  String pageName, {
+  String purchaseState = 'fulfilled',
+  String collection = 'successful',
+  String purchaseId = 'purchase',
+  String? failureCode,
+}) {
   final fixture = Fixture();
+  var acceptAttempts = 0;
   // Layout tests exercise the generated contracts without an OS token queue.
   fixture.transport.dio.interceptors.removeWhere(
     (i) => i is wire.AuthInterceptor,
@@ -280,6 +287,31 @@ Fixture _fixture(String pageName) {
         },
       });
     }
+    final accepting = r.path == '/v1/me/standby/application/accept';
+    if (r.path == '/v1/me/purchases/purchase' || accepting) {
+      if (accepting) acceptAttempts++;
+      return jsonResponse({
+        'data': {
+          'id': purchaseId,
+          'plan': 'monthly',
+          'state': purchaseState,
+          'collectionState': collection,
+          'price': _money(126000),
+          'appliedCredit': _money(0),
+          'cashDue': _money(126000),
+          'checkout': acceptAttempts < 2
+              ? null
+              : {
+                  'url': 'https://checkout.paystack.com/test',
+                  'expiresAt': null,
+                },
+          'billingPeriodId': purchaseState == 'fulfilled' ? 'period' : null,
+          'failureCode': failureCode,
+          'createdAt': timestamp,
+          'offerTerms': _terms(),
+        },
+      }, accepting ? 201 : 200);
+    }
     if (r.path == '/v1/me/purchases') {
       return jsonResponse(
         page(
@@ -313,7 +345,7 @@ Fixture _fixture(String pageName) {
               ? [_application('submitted')]
               : pageName == 'offer'
               ? [_application('offered')]
-              : pageName == 'paid'
+              : pageName == 'completed'
               ? [_application('completed')]
               : [],
         ),
@@ -445,19 +477,27 @@ void main() {
     },
   );
 
+  Future<void> openCompletedOffer(WidgetTester tester, Fixture f) async {
+    addTearDown(f.api.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: StandbyPage(client: f.api, applicationId: 'application'),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
   testWidgets(
     'reopening a paid offer from the inbox shows it as paid, not a blank form',
     (tester) async {
-      final f = _fixture('paid');
-      addTearDown(f.api.dispose);
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.lightTheme,
-          home: StandbyPage(client: f.api, applicationId: 'application'),
-        ),
-      );
-      await tester.pumpAndSettle();
+      final f = _fixture('completed');
+      await openCompletedOffer(tester, f);
       expect(find.text('Your subscription is paid'), findsOneWidget);
+      expect(
+        f.requests.where((r) => r.path == '/v1/me/purchases/purchase'),
+        hasLength(1),
+      );
       expect(find.text('View my subscription'), findsOneWidget);
       expect(find.text('Choose a route'), findsNothing);
       // The rider can still start a new request from here.
@@ -468,6 +508,112 @@ void main() {
       expect(find.text('Choose a route'), findsOneWidget);
     },
   );
+
+  for (final (state, collection, failureCode, message) in [
+    ('failed', 'failed', null, 'Payment failed'),
+    ('cancelled', 'failed', null, 'Cancelled'),
+    (
+      'failed',
+      'pending',
+      'offer_expired',
+      'This offer expired before payment was confirmed.',
+    ),
+    (
+      'failed',
+      'successful',
+      'offer_expired',
+      'Payment received. Please do not pay again while we check it.',
+    ),
+  ]) {
+    testWidgets('closed offer with $state / $collection is not a paid plan', (
+      tester,
+    ) async {
+      final f = _fixture(
+        'completed',
+        purchaseState: state,
+        collection: collection,
+        failureCode: failureCode,
+      );
+      await openCompletedOffer(tester, f);
+      expect(find.text(message), findsOneWidget);
+      expect(find.text('View payments'), findsOneWidget);
+      expect(find.text('Your subscription is paid'), findsNothing);
+      expect(find.text('View my subscription'), findsNothing);
+      expect(f.requests.every((r) => r.method == 'GET'), isTrue);
+    });
+  }
+
+  testWidgets('a different paid purchase cannot confirm the offer', (
+    tester,
+  ) async {
+    final f = _fixture('completed', purchaseId: 'another-purchase');
+    await openCompletedOffer(tester, f);
+    expect(find.textContaining('Payment status unavailable'), findsOneWidget);
+    expect(find.text('Your subscription is paid'), findsNothing);
+  });
+
+  testWidgets(
+    'unavailable purchase status can be refreshed without accepting again',
+    (tester) async {
+      final f = _fixture('completed');
+      final reply = f.reply;
+      f.reply = (request) => request.path == '/v1/me/purchases/purchase'
+          ? jsonResponse({
+              'error': {'code': 'unavailable', 'message': 'Try again.'},
+            }, 503)
+          : reply(request);
+      await openCompletedOffer(tester, f);
+      expect(find.textContaining('Payment status unavailable'), findsOneWidget);
+      expect(find.text('Your subscription is paid'), findsNothing);
+      expect(find.text('Choose a route'), findsNothing);
+      f.reply = reply;
+      await tester.tap(find.byTooltip('Refresh waitlist'));
+      await tester.pumpAndSettle();
+      expect(find.text('Your subscription is paid'), findsOneWidget);
+      expect(f.requests.every((r) => r.method == 'GET'), isTrue);
+    },
+  );
+
+  testWidgets('an accepted offer with no link has a manual retry in Payments', (
+    tester,
+  ) async {
+    final f = _fixture(
+      'offer',
+      purchaseState: 'awaiting_payment',
+      collection: 'pending',
+    );
+    addTearDown(f.api.dispose);
+    final keys = f.requests
+        .where((r) => r.path == '/v1/me/standby/application/accept')
+        .map((r) => r.headers['Idempotency-Key']);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: StandbyPage(client: f.api),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Review your offer'));
+    await tester.tap(find.text('Review your offer'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Accept and review payment'));
+    await tester.tap(find.text('Accept and review payment'));
+    await tester.pumpAndSettle();
+    expect(find.text('Retry payment link'), findsOneWidget);
+    expect(find.textContaining('Continue to Paystack'), findsNothing);
+    await tester.ensureVisible(find.text('Refresh payment status'));
+    await tester.tap(find.text('Refresh payment status'));
+    await tester.pumpAndSettle();
+    expect(keys, hasLength(1));
+    expect(keys.single, isNotNull);
+    await tester.ensureVisible(find.text('Retry payment link'));
+    await tester.tap(find.text('Retry payment link'));
+    await tester.pumpAndSettle();
+    expect(keys, [keys.first, keys.first]);
+    expect(f.requests.where((r) => r.method == 'POST'), hasLength(2));
+    expect(find.text('Retry payment link'), findsNothing);
+    expect(find.textContaining('Continue to Paystack'), findsOneWidget);
+  });
 
   testWidgets('manual commute plans do not imply automatic renewal', (
     tester,

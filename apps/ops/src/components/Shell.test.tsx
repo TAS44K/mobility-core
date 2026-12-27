@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { FluentProvider } from '@fluentui/react-components';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
@@ -57,11 +57,11 @@ describe('Ops navigation', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('opens the same directory from the keyboard or mobile and observes team permissions', async () => {
+  it('opens the directory from the keyboard and observes team permissions', async () => {
     isSuperadmin.value = false;
     renderShell();
     fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
-    let directory = await screen.findByRole('dialog');
+    const directory = await screen.findByRole('dialog');
     expect(
       within(directory).queryByRole('link', { name: 'Team & access' }),
     ).not.toBeInTheDocument();
@@ -70,14 +70,22 @@ describe('Ops navigation', () => {
       '/platform?section=security',
     );
     fireEvent.click(within(directory).getByRole('button', { name: 'Close navigation' }));
+    await waitFor(() => expect(directory).not.toBeInTheDocument());
+  });
+
+  it('finds waitlist aliases from mobile navigation and observes team permissions', async () => {
+    isSuperadmin.value = false;
+    renderShell();
     fireEvent.click(screen.getByRole('button', { name: 'Open navigation' }));
-    directory = await screen.findByRole('dialog');
+    const directory = await screen.findByRole('dialog');
+    expect(
+      within(directory).queryByRole('link', { name: 'Team & access' }),
+    ).not.toBeInTheDocument();
     for (const value of ['standby', 'offers', 'waitlist']) {
-      fireEvent.change(within(directory).getByRole('searchbox'), { target: { value } });
-      expect(within(directory).getByRole('link', { name: 'Waitlist & offers' })).toHaveAttribute(
-        'href',
-        '/standby',
-      );
+      fireEvent.change(await within(directory).findByRole('searchbox'), { target: { value } });
+      expect(
+        await within(directory).findByRole('link', { name: 'Waitlist & offers' }),
+      ).toHaveAttribute('href', '/standby');
     }
   });
 });

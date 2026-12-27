@@ -35,7 +35,7 @@ export function ActionDialog({
   confirmLabel?: string;
   danger?: boolean;
   wide?: boolean;
-  presentation?: 'default' | 'offer';
+  presentation?: 'default' | 'offer' | 'form';
   /** The form cannot be sent yet; the dialog's content says why. */
   confirmDisabled?: boolean;
   closeAfterConfirm?: boolean;
@@ -117,6 +117,10 @@ export function ActionDialog({
       });
   }, [invalid, formId]);
   const [error, setError] = useState('');
+  useEffect(() => {
+    if (error && presentation !== 'default')
+      form.current?.closest('.support-dialog-body')?.scrollTo(0, 0);
+  }, [error, presentation]);
   const confirm = async (reviewed = false) => {
     if (submitting.current || confirmDisabled || readOnly) return;
     const errors = validate();
@@ -222,11 +226,11 @@ export function ActionDialog({
       () => void confirm(true),
       () => setReviewing(false),
     );
-  if (presentation === 'offer') {
+  if (presentation !== 'default') {
     return open ? (
       <ReviewDialog
         title={title}
-        stage="offer"
+        stage={presentation}
         wide={wide}
         busy={working}
         close={onClose}

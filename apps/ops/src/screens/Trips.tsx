@@ -438,6 +438,22 @@ export function Trips() {
   );
   const consoleOpen =
     !manual && !reliefView && (!!selected || searchParams.get('view') === 'console');
+  // Only return to a row when this board opened the console. Direct links and
+  // manifest navigation have their own destinations.
+  const boardOpener = useRef<string | null>(null);
+  useEffect(() => {
+    if (consoleOpen || requestedTripId || !boardOpener.current) return;
+    const opener = boardOpener.current;
+    // The shell resets the workspace scroll position when the console closes.
+    const frame = requestAnimationFrame(() => {
+      boardOpener.current = null;
+      const button = document.getElementById(opener);
+      if (!button || document.activeElement !== document.body) return;
+      button.focus({ preventScroll: true });
+      button.closest('tr')?.scrollIntoView?.({ block: 'center' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [consoleOpen, requestedTripId]);
   function openManual(id: string) {
     const next = new URLSearchParams(searchParams);
     next.set('trip', id);
@@ -977,8 +993,8 @@ export function Trips() {
             ) : !boardTrips.length ? (
               <Empty>No departures match this view.</Empty>
             ) : (
-              <div style={{ overflowX: 'auto' }}>
-                <table className="data-table">
+              <div className="rk-departure-table">
+                <table className="data-table" aria-label="Departures">
                   <thead>
                     <tr>
                       <th>Route & departure</th>
@@ -997,20 +1013,43 @@ export function Trips() {
                         : undefined;
                       return (
                         <tr key={trip.id}>
-                          <td>
+                          <td id={'departure-' + trip.id}>
                             <strong>{routeName(trip)}</strong>
                             <div className="muted">
                               {when(trip.scheduledAt)} · Bus run {trip.runNumber ?? 1}
                             </div>
                           </td>
-                          <td>{trip.direction}</td>
-                          <td>{driver?.name ?? 'Assign driver'}</td>
-                          <td>{trip.vehiclePlate ?? trip.vehicleLabel ?? 'Assign bus'}</td>
+                          <td id={'direction-' + trip.id}>
+                            <span className="rk-departure-label" aria-hidden="true">
+                              Direction
+                            </span>
+                            {trip.direction}
+                          </td>
+                          <td>
+                            <span className="rk-departure-label" aria-hidden="true">
+                              Driver
+                            </span>
+                            {driver?.name ?? 'Assign driver'}
+                          </td>
+                          <td>
+                            <span className="rk-departure-label" aria-hidden="true">
+                              Vehicle
+                            </span>
+                            {trip.vehiclePlate ?? trip.vehicleLabel ?? 'Assign bus'}
+                          </td>
                           <td>
                             <StatusBadge value={trip.status} />
                           </td>
                           <td>
-                            <Button appearance="subtle" onClick={() => selectTrip(trip)}>
+                            <Button
+                              appearance="subtle"
+                              aria-describedby={'departure-' + trip.id + ' direction-' + trip.id}
+                              id={'open-departure-' + trip.id}
+                              onClick={(event) => {
+                                boardOpener.current = event.currentTarget.id;
+                                selectTrip(trip);
+                              }}
+                            >
                               Open
                             </Button>
                           </td>

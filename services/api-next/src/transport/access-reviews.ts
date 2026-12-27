@@ -305,7 +305,8 @@ export async function requirePaymentExport(c: PoolClient, actor: Actor) {
     fail(403, 'export_access_required', 'Payment summary export access is required.');
 }
 
-const catalogPermissions = {
+type RouteAction = CatalogCommand | 'addSchedulePeriod';
+const routePermissions = {
   createRoute: 'edit_route_drafts',
   createStop: 'edit_route_drafts',
   createPattern: 'edit_route_drafts',
@@ -314,14 +315,11 @@ const catalogPermissions = {
   updateRoute: 'publish_routes',
   updateStop: 'publish_routes',
   publishPatternVersion: 'publish_routes',
-} as const satisfies Record<CatalogCommand, RouteScope>;
+  addSchedulePeriod: 'publish_routes',
+} as const satisfies Record<RouteAction, RouteScope>;
 
-export async function requireRoutePermission(
-  c: PoolClient,
-  actor: Actor,
-  operation: CatalogCommand,
-) {
-  const scope = catalogPermissions[operation];
+export async function requireRoutePermission(c: PoolClient, actor: Actor, operation: RouteAction) {
+  const scope = routePermissions[operation];
   if (!(await currentGrant(c, actor.userId, scope)))
     fail(
       403,

@@ -892,7 +892,7 @@ button.rk-metric:focus-visible {
   width: 100%;
 }
 @media (max-width: 850px) {
-  .rk-applications {
+  .rk-waitlist .rk-scroll-panel {
     scroll-margin-top: 90px;
   }
 }
@@ -923,13 +923,18 @@ button.rk-metric:focus-visible {
   text-align: center;
 }
 .rk-applications-table .data-table :is(th, td):last-child {
-  width: 116px;
+  width: 142px;
   text-align: end;
 }
 .rk-applications-table .data-table td button {
   white-space: nowrap;
 }
 @container (max-width: 639px) {
+  .rk-applications-table .data-table td button {
+    min-height: 44px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
   .rk-applications-table .data-table thead {
     position: absolute;
     height: 1px;
@@ -983,7 +988,14 @@ button.rk-metric:focus-visible {
   font-size: 13px;
 }
 .rk-coverage-notice p {
-  margin: 4px 0 0;
+  margin: 6px 0 0;
+}
+.rk-coverage-notice a {
+  display: inline-block;
+  margin-top: 8px;
+  color: inherit;
+  font-weight: 600;
+  text-underline-offset: 3px;
 }
 .offer-terms > p {
   margin: 0;

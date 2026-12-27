@@ -115,6 +115,66 @@ test('OPS-READ-01 operator, rider, delivery, audit and report reads compile agai
   assert.deepEqual(report.json().data.payments.collected, { amountMinor: 0, currency: 'GHS' });
 });
 
+test('OPS-READ-08 push history identifies the original alert without exposing another inbox', async (t) => {
+  const f = await fixture(t);
+  const device = (
+    await f.owner.query(
+      `INSERT INTO app.push_devices(user_id,platform,token_digest,revoked_at)
+       VALUES ($1,'android',repeat('a',64),clock_timestamp()) RETURNING id`,
+      [f.actor.userId],
+    )
+  ).rows[0].id;
+  await f.owner.query(
+    `WITH notices AS (
+       INSERT INTO app.rider_notifications(user_id,kind,source_id,target_type,target_id)
+       VALUES ($1,'standby_offered',gen_random_uuid(),'standby',gen_random_uuid()),
+              ($1,'trip_sharing_request',gen_random_uuid(),'reservation',gen_random_uuid()),
+              ($2,'trip_sharing_declined',gen_random_uuid(),'shared_trip',gen_random_uuid())
+       RETURNING id
+     )
+     INSERT INTO app.push_deliveries(user_id,device_id,rider_notification_id)
+     SELECT $1,$3,id FROM notices`,
+    [f.actor.userId, f.other.userId, device],
+  );
+  await f.owner.query(
+    `WITH seat AS (
+       INSERT INTO app.reservations(user_id,direction,service_date,status,source)
+       VALUES ($1,'outbound',current_date,'pending','confirmation') RETURNING id
+     )
+     INSERT INTO app.push_deliveries(user_id,device_id,reservation_id) SELECT $1,$2,id FROM seat`,
+    [f.actor.userId, device],
+  );
+  await f.owner.query(
+    `WITH trip AS (
+       INSERT INTO app.trips(schedule_id,pattern_version_id,departure_id,service_date,scheduled_at)
+       SELECT id,pattern_version_id,departure_id,current_date,clock_timestamp()
+       FROM app.service_schedules WHERE id=$1 RETURNING id
+     ), event AS (
+       INSERT INTO app.trip_events(trip_id,actor_user_id,operation,reason,before_state,after_state)
+       SELECT id,$2,'assign','Fixture assignment','{}','{}' FROM trip RETURNING id
+     )
+     INSERT INTO app.push_deliveries(user_id,device_id,trip_event_id) SELECT $3,$4,id FROM event`,
+    [f.input.legs[0]!.scheduleId, f.adminId, f.actor.userId, device],
+  );
+  const response = await f.get('/v1/ops/deliveries?channel=push');
+  assert.equal(response.statusCode, 200, response.body);
+  assert.deepEqual(
+    response
+      .json()
+      .data.map((row: { kind: string }) => row.kind)
+      .sort(),
+    [
+      'driver_schedule',
+      'inbox_update',
+      'reservation_prompt',
+      'standby_offered',
+      'trip_sharing_request',
+    ],
+  );
+  assert.ok(!response.body.includes(f.other.userId));
+  assert.doesNotMatch(response.body, /sourceId|targetId|deviceId|token/);
+});
+
 test('OPS-READ-02 filters are validated and cursors are bound to them', async (t) => {
   const f = await fixture(t);
   assert.equal((await f.get('/v1/ops/deliveries?channel=sms')).statusCode, 400);

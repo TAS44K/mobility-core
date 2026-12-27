@@ -7,6 +7,7 @@ import 'package:trotxi_client/trotxi_client.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/notifications_inbox_page.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/profile_notification.dart';
 import 'package:trotxi_commuter/core/config/theme/app_theme.dart';
+import 'package:trotxi_commuter/core/notifications/commuter_notifications.dart';
 
 import 'replacement_fixture.dart';
 
@@ -91,6 +92,68 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     fixture.api.dispose();
   });
+
+  testWidgets(
+    'another alert refreshes the open inbox without opening the offer',
+    (tester) async {
+      final f = Fixture();
+      addTearDown(f.api.dispose);
+      await f.signedIn();
+      final alerts = CommuterNotifications(
+        api: f.api,
+        openInbox: () {},
+        showForegroundNotice: () {},
+      )..setOwner('rider');
+      addTearDown(alerts.dispose);
+      await alerts.sync();
+      var offered = false;
+      f.reply = (request) {
+        if (request.path == '/v1/me/notifications/unread-count') {
+          return jsonResponse({
+            'data': {'unreadCount': offered ? 1 : 0},
+          });
+        }
+        return jsonResponse(
+          page([
+            if (offered)
+              {
+                'id': 'notification',
+                'kind': 'standby_offered',
+                'target': {'type': 'standby', 'id': 'application'},
+                'createdAt': timestamp,
+                'readAt': null,
+              },
+          ]),
+        );
+      };
+      await tester.pumpWidget(
+        CommuterNotificationsScope(
+          notifications: alerts,
+          child: MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: NotificationsInboxPage(client: f.api),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('A place is available'), findsNothing);
+      offered = true;
+      await alerts.sync();
+      await tester.pumpAndSettle();
+      expect(find.text('A place is available'), findsNothing);
+      expect(alerts.refreshOpenInbox(), isTrue);
+      await tester.pumpAndSettle();
+      expect(find.text('A place is available'), findsOneWidget);
+      expect(find.byType(NotificationsInboxPage), findsOneWidget);
+      expect(
+        f.requests.where((r) => r.path == '/v1/me/notifications'),
+        hasLength(2),
+      );
+      expect(f.requests.every((r) => r.method == 'GET'), isTrue);
+      await tester.pumpWidget(const SizedBox.shrink());
+      expect(alerts.refreshOpenInbox(), isFalse);
+    },
+  );
 
   testWidgets('mark all remains available when the loaded page is read', (
     tester,

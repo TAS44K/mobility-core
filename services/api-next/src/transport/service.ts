@@ -433,6 +433,10 @@ export class TransportService {
       // ownedTrip throws 404 for a missing or foreign resource, before replay
       // lookup and before any 428/412 precondition result (for ops and drivers).
       if (catalog) await requireRoutePermission(client, actor, operation as CatalogCommand);
+      // Adding a period publishes new dates on a live departure. Check the grant
+      // before a retry can return an old receipt, just as for route publication.
+      if (operation === 'createSchedule' && (body.departure as Body).kind !== 'new')
+        await requireRoutePermission(client, actor, 'addSchedulePeriod');
       const locked = catalog
         ? await this.catalog.lock(client, operation as CatalogCommand, target, childId)
         : null;
@@ -683,6 +687,26 @@ export class TransportService {
       ).rows[0];
       if (!departure)
         fail(409, 'invalid_departure', 'The departure does not belong to this pattern.');
+
+      // The version lock alone doesn't serialize writers using different revisions.
+      // Lock the stable departure, then use a new READ COMMITTED snapshot so the
+      // next publisher sees the winner's period, including an unbounded end.
+      await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))', [
+        `schedule-period:${departureId}`,
+      ]);
+      const overlap = await client.query(
+        `SELECT 1 FROM app.service_schedules
+         WHERE departure_id=$1
+           AND daterange(effective_from, effective_to, '[]') && daterange($2::date, $3::date, '[]')
+         LIMIT 1`,
+        [departureId, input.effectiveFrom, input.effectiveTo],
+      );
+      if (overlap.rowCount)
+        fail(
+          409,
+          'schedule_period_overlap',
+          'This departure already has a period covering those dates. Refresh Departures and choose non-overlapping dates.',
+        );
     }
     const row = (
       await client.query(

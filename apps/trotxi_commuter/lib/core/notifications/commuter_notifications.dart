@@ -54,6 +54,21 @@ class CommuterNotifications extends ChangeNotifier {
     }
   }
 
+  final _openInboxes = <VoidCallback>{};
+
+  void attachInbox(VoidCallback refresh) => _openInboxes.add(refresh);
+  void detachInbox(VoidCallback refresh) => _openInboxes.remove(refresh);
+
+  /// An existing inbox can sit under a payment or another detail screen.
+  /// Refresh it in place, leaving the current screen and back stack intact.
+  bool refreshOpenInbox() {
+    if (_disposed || _owner == null || _openInboxes.isEmpty) return false;
+    for (final refresh in _openInboxes.toList()) {
+      refresh();
+    }
+    return true;
+  }
+
   void setOwner(String? owner) {
     if (_owner == owner) return;
     _owner = owner;
@@ -177,6 +192,7 @@ class CommuterNotifications extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _openInboxes.clear();
     for (final subscription in _subscriptions) {
       unawaited(subscription.cancel());
     }

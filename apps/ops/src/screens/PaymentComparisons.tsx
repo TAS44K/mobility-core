@@ -45,10 +45,12 @@ export function PaymentEvidence({ row }: { row: Row }) {
 }
 
 export function PaymentComparisons({
+  canDecide,
   account,
   change,
   fullRecord,
 }: {
+  canDecide: boolean;
   account: string;
   change: Update;
   fullRecord: (row: Row) => void;
@@ -242,6 +244,7 @@ export function PaymentComparisons({
                   {row.status === 'open' && (
                     <Button
                       className="rk-comparison-primary"
+                      disabled={!canDecide}
                       appearance="primary"
                       onClick={() => {
                         intent.current = null;
@@ -259,7 +262,7 @@ export function PaymentComparisons({
           </div>
         </div>
       )}
-      {edit && (
+      {canDecide && edit && (
         <ReviewDialog
           title={edit.differenceMinor === 0 ? 'Confirm this match?' : 'Flag this discrepancy?'}
           subtitle={edit.paymentReference}
