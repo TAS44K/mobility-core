@@ -388,3 +388,59 @@ it('filters by the published service window independently of direction and opens
   fireEvent.click(within(queue).getByRole('button', { name: /Early route/ }));
   expect(await screen.findByRole('region', { name: 'Trip detail' })).toBeInTheDocument();
 });
+
+describe('recurring trips through dispatch', () => {
+  it('creates every selected weekday through New trip', async () => {
+    const schedule = {
+      id: 'weekday-service',
+      departureId: 'morning',
+      patternId: 'outbound',
+      patternVersionId: 'published',
+      serviceWindow: 'morning',
+      localDeparture: '09:30',
+      timeZone: 'Africa/Accra',
+      weekdays: [1, 2, 3, 4, 5],
+      effectiveFrom: '2026-12-22',
+      effectiveTo: '2027-01-03',
+      createdAt: '2026-12-22T00:00:00Z',
+      updatedAt: '2026-12-22T00:00:00Z',
+      version: 1,
+    };
+    get.mockReset();
+    get.mockImplementation(async (path: string) => ({
+      data: {
+        data:
+          path === '/v1/ops/service-schedules'
+            ? [schedule]
+            : path === '/v1/ops/overview'
+              ? { trips: [] }
+              : [],
+        page: { nextCursor: null },
+      },
+    }));
+    session.client.POST.mockReset();
+    session.client.POST.mockResolvedValue({ data: { data: {} } });
+    show('/trips?from=2026-12-28&to=2027-01-01');
+    await waitFor(() =>
+      expect(get).toHaveBeenCalledWith('/v1/ops/service-schedules', expect.anything()),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'New trip' }));
+    const dialog = screen.getByRole('dialog');
+    await waitFor(() => expect(within(dialog).getByLabelText('Schedule').children).toHaveLength(2));
+    fireEvent.change(within(dialog).getByLabelText('Schedule'), { target: { value: schedule.id } });
+    fireEvent.click(within(dialog).getByLabelText('Repeat across selected days'));
+    expect(within(dialog).getByLabelText('Start date')).toHaveValue('2026-12-28');
+    expect(within(dialog).getByLabelText('End date (inclusive)')).toHaveValue('2027-01-01');
+    expect(within(dialog).getByLabelText('Sat')).toBeDisabled();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Create' }));
+    await waitFor(() => expect(session.client.POST).toHaveBeenCalledTimes(5));
+    expect(session.client.POST.mock.calls.map((call) => call[1].body.serviceDate)).toEqual([
+      '2026-12-28',
+      '2026-12-29',
+      '2026-12-30',
+      '2026-12-31',
+      '2027-01-01',
+    ]);
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+});
