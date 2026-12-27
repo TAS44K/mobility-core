@@ -892,7 +892,7 @@ button.rk-metric:focus-visible {
   width: 100%;
 }
 @media (max-width: 850px) {
-  .rk-applications {
+  .rk-waitlist .rk-scroll-panel {
     scroll-margin-top: 90px;
   }
 }
@@ -983,7 +983,14 @@ button.rk-metric:focus-visible {
   font-size: 13px;
 }
 .rk-coverage-notice p {
-  margin: 4px 0 0;
+  margin: 6px 0 0;
+}
+.rk-coverage-notice a {
+  display: inline-block;
+  margin-top: 8px;
+  color: inherit;
+  font-weight: 600;
+  text-underline-offset: 3px;
 }
 .offer-terms > p {
   margin: 0;

@@ -80,6 +80,13 @@
   place-items: center;
   border-radius: 14px;
 }
+/* The 120×70 and 108×63 KPI exports include opaque corners. Fit the mask to
+   the artwork so it follows the rounded outline even in a wider/taller slot. */
+.rk-metric-field > img[src$='.png'] {
+  object-fit: contain;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 70'%3E%3Crect width='120' height='70' rx='15'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
 .rk-home .rk-metric-field {
   border: 1px solid color-mix(in srgb, var(--art) 25%, transparent);
   background: color-mix(in srgb, var(--art) 9%, var(--board-panel));

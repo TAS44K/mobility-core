@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { FluentProvider } from '@fluentui/react-components';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
@@ -70,14 +70,16 @@ describe('Ops navigation', () => {
       '/platform?section=security',
     );
     fireEvent.click(within(directory).getByRole('button', { name: 'Close navigation' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Open navigation' }));
+    // Fluent animates the outgoing dialog. Wait for it to unmount so the
+    // second search always exercises the new mobile menu.
+    await waitFor(() => expect(directory).not.toBeInTheDocument());
+    fireEvent.click(await screen.findByRole('button', { name: 'Open navigation' }));
     directory = await screen.findByRole('dialog');
     for (const value of ['standby', 'offers', 'waitlist']) {
-      fireEvent.change(within(directory).getByRole('searchbox'), { target: { value } });
-      expect(within(directory).getByRole('link', { name: 'Waitlist & offers' })).toHaveAttribute(
-        'href',
-        '/standby',
-      );
+      fireEvent.change(await within(directory).findByRole('searchbox'), { target: { value } });
+      expect(
+        await within(directory).findByRole('link', { name: 'Waitlist & offers' }),
+      ).toHaveAttribute('href', '/standby');
     }
   });
 });

@@ -21,11 +21,16 @@ import { ActionDialog } from '../components/ActionDialog';
 import { ReasonField } from '../components/ReasonField';
 import { BulkStandbyOffers } from './BulkStandbyOffers';
 import {
+  canPrepareOffer,
   estimateOffers,
+  packagePrice,
+  sendStandbyOffer,
   futureDate,
   nextTravelDay,
   offerExpiry,
-  pesewas,
+  offerAmounts,
+  offerFailure,
+  amountIssue,
   weekdays,
   planLabel,
   suggestedCoverageEnd,
@@ -35,6 +40,8 @@ import { OfferCoverageNotice } from './OfferCoverageNotice';
 
 type Application = components['schemas']['StandbyApplication'];
 type PageResult = components['schemas']['StandbyApplicationPage'];
+
+const missingDays = 'Ask the rider to submit a new request with travel days.';
 
 const statuses = {
   submitted: 'Needs offer',
@@ -65,13 +72,21 @@ export function Standby() {
   const [focusedId, setFocusedId] = useState('');
   // Keep the selected rider in place when the detail panel changes.
   const directory = useRef<HTMLElement>(null);
+  const riderList = useRef<HTMLDivElement>(null);
   const applications = useRef<HTMLElement>(null);
   const services = useDirectoryActivity();
   const filters = JSON.stringify([account?.id, routeId, state, plan, day, name]);
   const filterVersion = useRef(filters);
   useEffect(() => {
     if (directory.current) directory.current.scrollTop = 0;
-  }, [cursor]);
+    if (riderList.current) riderList.current.scrollTop = 0;
+  }, [cursor, filters]);
+  const changePage = (next: string | undefined) => {
+    setFocusedId('');
+    setCursor(next);
+    // At phone widths the document scrolls around a separately scrollable list.
+    if (window.innerWidth <= 850) directory.current?.scrollIntoView?.({ block: 'start' });
+  };
   useEffect(() => {
     if (applications.current) applications.current.scrollTop = 0;
   }, [view, focusedId, cursor, filters]);
@@ -82,6 +97,8 @@ export function Standby() {
     setCursor(undefined);
     setPrevious([]);
     setChecked([]);
+    setFocusedId('');
+    setView('All requests');
   }
   useEffect(() => {
     setChecked([]);
@@ -95,7 +112,12 @@ export function Standby() {
   const [days, setDays] = useState(2);
   const [coverageStart, setCoverageStart] = useState(futureDate(3));
   const [coverageEnd, setCoverageEnd] = useState(futureDate(33));
-  const [price, setPrice] = useState('');
+  const [price, setPrice] = useState<string | null>('');
+  const [reviewPrice, setReviewPrice] = useState(false);
+  const editPrice = (value: string | null) => {
+    setPrice(value);
+    setReviewPrice(false);
+  };
   const [outboundCredit, setOutboundCredit] = useState('');
   const [returnCredit, setReturnCredit] = useState('');
   const [reason, setReason] = useState('');
@@ -111,6 +133,11 @@ export function Standby() {
       : [];
   // After a send with no answer, the terms stay as sent so a retry repeats them.
   const locked = offerAttempt !== null;
+  const fareTotal = packagePrice(null, estimates);
+  const agreedPrice = packagePrice(price, estimates, offerAttempt?.body);
+  const amountError = locked
+    ? ''
+    : amountIssue(estimates, agreedPrice, outboundCredit, returnCredit);
   // Directions the API would refuse to price: no fare in force for the exact stops.
   const unpriced = estimates.filter((e) => !e.fare).map((e) => e.direction);
   const query = useQuery<PageResult>(
@@ -148,15 +175,16 @@ export function Standby() {
     [session],
   );
   const rows = query.data?.data ?? [];
-  const focused = rows.find((row) => row.id === focusedId) ?? rows[0];
+  const focused = rows.find((row) => row.id === focusedId);
   const offer = focused?.offer;
   const selectedRoute = query.data?.routeDemand?.find((r) => r.routeId === routeId);
   const activeFilters = [statuses[state], plan && planLabel(plan), day && weekdays[Number(day) - 1]]
     .filter(Boolean)
     .join(' · ');
   const prepare = (application: Application) => {
+    if (!canPrepareOffer(application) || batch) return;
     setOfferAttempt(null);
-    setPrice('');
+    editPrice('');
     setOutboundCredit('');
     setReturnCredit('');
     setReason('');
@@ -273,7 +301,7 @@ export function Standby() {
           {!query.loading && !query.error && !rows.length && (
             <p className="rk-directory-empty">No matching requests.</p>
           )}
-          <div className="rk-directory-list">
+          <div ref={riderList} className="rk-directory-list">
             {rows.map((row) => (
               <button
                 type="button"
@@ -354,7 +382,7 @@ export function Standby() {
                       query.loading ||
                       !!query.error ||
                       checked.length >= 25 ||
-                      !query.data?.data.some((a) => a.state === 'submitted')
+                      !rows.some((a) => canPrepareOffer(a) && a.selection.routeId === routeId)
                     }
                     title="Select a route, then add up to 25 requests from this page"
                     onClick={() =>
@@ -363,7 +391,7 @@ export function Standby() {
                         for (const application of query.data?.data ?? []) {
                           if (rows.size >= 25) break;
                           if (
-                            application.state === 'submitted' &&
+                            canPrepareOffer(application) &&
                             application.selection.routeId === routeId
                           )
                             rows.set(application.id, application);
@@ -440,7 +468,7 @@ export function Standby() {
                               aria-label={`Select ${application.riderName}`}
                               checked={checked.some((a) => a.id === application.id)}
                               disabled={
-                                application.state !== 'submitted' ||
+                                !canPrepareOffer(application) ||
                                 !!batch ||
                                 (!checked.some((a) => a.id === application.id) &&
                                   (checked.length >= 25 ||
@@ -465,7 +493,7 @@ export function Standby() {
                             {planLabel(application.selection.plan)}
                             <small>
                               {application.travelDays.map((d) => weekdays[d - 1]).join(', ') ||
-                                'New request needed'}
+                                missingDays}
                             </small>
                           </td>
                           <td>
@@ -478,7 +506,7 @@ export function Standby() {
                             {application.state === 'submitted' && (
                               <Button
                                 appearance="outline"
-                                disabled={!!batch}
+                                disabled={!!batch || !canPrepareOffer(application)}
                                 onClick={() => prepare(application)}
                               >
                                 Send offer
@@ -495,7 +523,7 @@ export function Standby() {
                 <Button
                   disabled={!previous.length || query.loading}
                   onClick={() => {
-                    setCursor(previous.at(-1));
+                    changePage(previous.at(-1));
                     setPrevious((old) => old.slice(0, -1));
                   }}
                 >
@@ -506,7 +534,7 @@ export function Standby() {
                   disabled={!query.data?.page.nextCursor || query.loading}
                   onClick={() => {
                     setPrevious((old) => [...old, cursor]);
-                    setCursor(query.data!.page.nextCursor!);
+                    changePage(query.data!.page.nextCursor!);
                   }}
                 >
                   Next page
@@ -525,14 +553,18 @@ export function Standby() {
                   ['Plan', planLabel(focused.selection.plan)],
                   [
                     'Travel days',
-                    focused.travelDays.map((d) => weekdays[d - 1]).join(', ') || null,
+                    focused.travelDays.map((d) => weekdays[d - 1]).join(', ') || missingDays,
                   ],
                   ['Requested', when(focused.createdAt)],
                 ]}
               />
               <div className="rk-actions">
                 {focused.state === 'submitted' && (
-                  <Button appearance="primary" disabled={!!batch} onClick={() => prepare(focused)}>
+                  <Button
+                    appearance="primary"
+                    disabled={!!batch || !canPrepareOffer(focused)}
+                    onClick={() => prepare(focused)}
+                  >
                     Send offer
                   </Button>
                 )}
@@ -589,26 +621,33 @@ export function Standby() {
         />
       )}
       <ActionDialog
+        presentation="offer"
         open={selected !== null}
-        title="Prepare subscription offer"
+        title={
+          selected
+            ? 'Prepare subscription offer for ' + selected.riderName
+            : 'Prepare subscription offer'
+        }
         description="Terms cannot be edited after sending. Coverage ends at the start of the end date. Payment does not guarantee a particular trip seat; normal confirmation and capacity rules still apply."
-        confirmLabel="Send offer"
+        confirmLabel={locked ? 'Retry offer' : 'Send offer'}
         confirmDisabled={
-          unpriced.length > 0 ||
-          pricing.loading ||
-          !!pricing.error ||
-          estimates.length !== 2 ||
-          (!locked &&
-            (!offerExpiry(coverageStart, days) ||
-              estimates.some((e) => !e.scheduleCoversPeriod || e.rides === 0))) ||
-          !reason.trim()
+          !locked &&
+          (!!amountError ||
+            reviewPrice ||
+            unpriced.length > 0 ||
+            pricing.loading ||
+            !!pricing.error ||
+            estimates.length !== 2 ||
+            !offerExpiry(coverageStart, days) ||
+            estimates.some((e) => !e.scheduleCoversPeriod || e.rides === 0) ||
+            !reason.trim())
         }
         onClose={() => {
           setSelected(null);
           setOfferAttempt(null);
         }}
         onConfirm={async () => {
-          if (!selected) return;
+          if (!selected || !canPrepareOffer(selected)) return;
           const expiresAt = offerAttempt?.body.expiresAt ?? offerExpiry(coverageStart, days);
           if (!expiresAt) throw new Error('Choose today or a future start with time to pay.');
           const attempt =
@@ -621,36 +660,24 @@ export function Standby() {
                     expiresAt,
                     coverageStart,
                     coverageEnd,
-                    price: pesewas(price),
-                    credits: [
-                      {
-                        direction: 'outbound' as const,
-                        creditPerUnusedRide: pesewas(outboundCredit),
-                      },
-                      { direction: 'return' as const, creditPerUnusedRide: pesewas(returnCredit) },
-                    ],
+                    ...offerAmounts(estimates, agreedPrice, outboundCredit, returnCredit),
                     reason: reason.trim(),
                   },
                 };
           setOfferAttempt(attempt);
-          const response = await session.client.POST('/v1/ops/standby/{id}/offers', {
-            params: {
-              path: { id: selected.id },
-              header: { ...opsHeaders, 'Idempotency-Key': attempt.key },
-            },
-            body: attempt.body,
-          });
+          const response = await sendStandbyOffer(session, selected.id, attempt);
           if (response.error) {
-            // A 4xx is the API's answer: no offer was created, so the terms can
-            // be changed. Without an answer the outcome is unknown, and the
-            // form stays locked so a retry repeats exactly the same offer.
+            // A refusal on the first attempt unlocks edits. A later refusal
+            // cannot establish whether an earlier unanswered write succeeded.
             const status = response.response?.status ?? 0;
-            if (status >= 400 && status < 500) setOfferAttempt(null);
-            throw new Error(response.error.error.message);
+            if (!locked && status >= 400 && status < 500) setOfferAttempt(null);
+            throw new Error(offerFailure(response.error.error));
           }
           setOfferAttempt(null);
           setSelected(null);
           setChecked((current) => current.filter((application) => application.id !== selected.id));
+          setFocusedId('');
+          setView('All requests');
           query.retry();
         }}
       >
@@ -659,7 +686,8 @@ export function Standby() {
         <div className="offer-terms" role="group" aria-label="Agreed terms">
           <h3 className="offer-terms-title">Agreed terms</h3>
           <p>
-            {selected?.routeName}: {selected?.travelDays.map((d) => weekdays[d - 1]).join(', ')}
+            {selected?.routeName} · {selected && planLabel(selected.selection.plan)} ·{' '}
+            {selected?.travelDays.map((d) => weekdays[d - 1]).join(', ')}
           </p>
           <label>
             Coverage start
@@ -669,7 +697,10 @@ export function Standby() {
               required
               min={futureDate(0)}
               value={coverageStart}
-              onChange={(e) => setCoverageStart(e.target.value)}
+              onChange={(e) => {
+                setCoverageStart(e.target.value);
+                setReviewPrice(!!price?.trim());
+              }}
             />
           </label>
           <label>
@@ -679,7 +710,10 @@ export function Standby() {
               type="date"
               required
               value={coverageEnd}
-              onChange={(e) => setCoverageEnd(e.target.value)}
+              onChange={(e) => {
+                setCoverageEnd(e.target.value);
+                setReviewPrice(!!price?.trim());
+              }}
             />
           </label>
           {coverageStart === futureDate(0) && (
@@ -689,8 +723,14 @@ export function Standby() {
             <p role="status">Choose today or a future start with time to pay.</p>
           )}
           {pricing.error && <ErrorState message={pricing.error} retry={pricing.retry} />}
-          {!locked && (
-            <OfferCoverageNotice estimates={estimates} start={coverageStart} end={coverageEnd} />
+          {!locked && selected && (
+            <OfferCoverageNotice
+              estimates={estimates}
+              start={coverageStart}
+              end={coverageEnd}
+              routeId={selected.selection.routeId}
+              travelDays={selected.travelDays}
+            />
           )}
           {unpriced.length > 0 && (
             <p role="status">
@@ -707,24 +747,9 @@ export function Standby() {
                 : 'Publish an exact stop-pair fare in Routes & stops first.'}
             </p>
           ))}
-          {estimates.length === 2 && estimates.every((e) => e.fare && e.rides > 0) && (
-            <Button
-              disabled={locked}
-              onClick={() =>
-                setPrice(
-                  (
-                    estimates.reduce((sum, e) => sum + e.fare!.amount.amountMinor * e.rides, 0) /
-                    100
-                  ).toFixed(2),
-                )
-              }
-            >
-              Use fare-based total (GHS{' '}
-              {(
-                estimates.reduce((sum, e) => sum + (e.fare?.amount.amountMinor ?? 0) * e.rides, 0) /
-                100
-              ).toFixed(2)}
-              )
+          {!locked && fareTotal && (
+            <Button type="button" aria-pressed={price === null} onClick={() => editPrice(null)}>
+              Use fare-based total (GHS {fareTotal})
             </Button>
           )}
           <label>
@@ -734,10 +759,18 @@ export function Standby() {
               type="text"
               inputMode="decimal"
               required
-              value={price}
-              onChange={(e) => setPrice(e.target.value)}
+              value={agreedPrice}
+              onChange={(e) => editPrice(e.target.value)}
             />
           </label>
+          {reviewPrice && !locked && (
+            <div className="rk-coverage-notice">
+              <p>The coverage dates changed. Update the price or confirm the agreed amount.</p>
+              <Button type="button" disabled={!fareTotal} onClick={() => setReviewPrice(false)}>
+                Keep GHS {price} for these dates
+              </Button>
+            </div>
+          )}
           <label>
             Credit per unused outbound ride (GHS)
             <input
@@ -760,6 +793,11 @@ export function Standby() {
               onChange={(e) => setReturnCredit(e.target.value)}
             />
           </label>
+          {amountError && (
+            <p role="alert" className="rk-coverage-notice">
+              {amountError}
+            </p>
+          )}
           <label>
             Offer duration
             <select

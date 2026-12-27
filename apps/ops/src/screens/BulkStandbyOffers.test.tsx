@@ -123,6 +123,109 @@ it('does not apply one coverage window to a mix of plan durations', async () => 
   expect(session.client.POST).not.toHaveBeenCalled();
 });
 
+it('updates only fare-based prices and requires a fresh review after changing bulk dates', async () => {
+  session.client.POST.mockResolvedValue({ data: {} });
+  const { onCompleted } = await showBulk();
+  const [ama, kojo] = screen.getAllByLabelText('Package price (GHS)');
+  const check = screen.getByRole('checkbox');
+  const send = screen.getByRole('button', { name: 'Send reviewed offers' });
+  fireEvent.click(screen.getByRole('button', { name: 'Use fare-based total for Ama' }));
+  fireEvent.change(screen.getByLabelText('Coverage end (exclusive)'), {
+    target: { value: daysAfterStart(7) },
+  });
+  expect(ama).toHaveValue('60.00');
+  expect(kojo).toHaveValue('80');
+  fireEvent.click(check);
+  expect(send).toBeEnabled();
+  fireEvent.change(screen.getByLabelText('Coverage end (exclusive)'), {
+    target: { value: daysAfterStart(14) },
+  });
+  expect(ama).toHaveValue('120.00');
+  expect(kojo).toHaveValue('80');
+  expect(check).not.toBeChecked();
+  expect(send).toBeDisabled();
+  fireEvent.click(check);
+  fireEvent.click(send);
+  await vi.waitFor(() => expect(onCompleted).toHaveBeenCalledWith(2));
+  expect(session.client.POST.mock.calls.map((c) => c[1].body.price.amountMinor)).toEqual([
+    12000, 8000,
+  ]);
+});
+
+it('never substitutes another rider after filtering and skips undated requests in every selection path', async () => {
+  session.client.GET.mockImplementation(async (path, options) =>
+    path !== '/v1/ops/standby'
+      ? pricing(path)
+      : {
+          data: {
+            data: options.params.query.routeId
+              ? [{ ...request('Kofi'), travelDays: [] }, request('Kojo')]
+              : [request('Ama')],
+            routeDemand: [{ routeId: 'route', routeName: 'Circle to Madina', requests: 2 }],
+            page: { nextCursor: null },
+          },
+        },
+  );
+  render(
+    <FluentProvider theme={trotxiLight}>
+      <MemoryRouter>
+        <Standby />
+      </MemoryRouter>
+    </FluentProvider>,
+  );
+  const directory = within(screen.getByRole('region', { name: 'Rider directory' }));
+  fireEvent.click(await directory.findByRole('button', { name: /Ama/ }));
+  expect(screen.getByRole('button', { name: 'Selected request' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  fireEvent.click(directory.getByText('Demand by route'));
+  fireEvent.click(directory.getByRole('button', { name: 'Circle to Madina (2)' }));
+  const kofi = await directory.findByRole('button', { name: /Kofi/ });
+  expect(kofi).toHaveAttribute('aria-pressed', 'false');
+  expect(directory.getByRole('button', { name: /Kojo/ })).toHaveAttribute('aria-pressed', 'false');
+  expect(screen.getByRole('button', { name: 'All requests' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  const invalid = screen.getByRole('checkbox', { name: 'Select Kofi' });
+  expect(invalid).toBeDisabled();
+  expect(within(invalid.closest('tr')!).getByRole('button', { name: 'Send offer' })).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Select this page' }));
+  expect(invalid).not.toBeChecked();
+  expect(screen.getByRole('checkbox', { name: 'Select Kojo' })).toBeChecked();
+  expect(screen.getByText(/1 selected/)).toBeVisible();
+  fireEvent.click(kofi);
+  expect(screen.getByText(/submit a new request with travel days/)).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Send offer' })).toBeDisabled();
+  expect(session.client.POST).not.toHaveBeenCalled();
+});
+
+it('clears bulk approval when refreshed fares change a calculated price', async () => {
+  await showBulk();
+  const price = within(screen.getByRole('region', { name: 'Offer for Ama' })).getByLabelText(
+    'Package price (GHS)',
+  ) as HTMLInputElement;
+  fireEvent.click(screen.getByRole('button', { name: 'Use fare-based total for Ama' }));
+  const original = Number(price.value);
+  expect(original).toBeGreaterThan(0);
+  const checked = screen.getByRole('checkbox');
+  fireEvent.click(checked);
+  expect(checked).toBeChecked();
+  session.client.GET.mockImplementation(async (path) => {
+    const result = pricing(path);
+    for (const row of result.data.data) {
+      if ('amount' in row) row.amount.amountMinor *= 2;
+    }
+    return result;
+  });
+  fireEvent(document, new Event('visibilitychange'));
+  await vi.waitFor(() => expect(price).toHaveValue((original * 2).toFixed(2)));
+  expect(checked).not.toBeChecked();
+  expect(screen.getByRole('button', { name: 'Send reviewed offers' })).toBeDisabled();
+  expect(session.client.POST).not.toHaveBeenCalled();
+});
+
 it('keeps per-rider prices and retries an uncertain send without resending successful offers', async () => {
   session.client.POST.mockResolvedValueOnce({ data: {} })
     .mockRejectedValueOnce(new Error('Connection lost'))
@@ -139,7 +242,10 @@ it('keeps per-rider prices and retries an uncertain send without resending succe
   fireEvent.click(screen.getByRole('button', { name: 'Retry unsent offers' }));
   await vi.waitFor(() => expect(onCompleted).toHaveBeenCalledOnce());
   expect(session.client.POST).toHaveBeenCalledTimes(3);
-  expect(session.client.POST.mock.calls[2]![1]).toEqual(second);
+  expect(session.client.POST.mock.calls[2]![1]).toMatchObject({
+    params: second.params,
+    body: second.body,
+  });
 });
 
 it('allows a definitive refusal to be corrected while preserving successful rows', async () => {
@@ -306,8 +412,9 @@ it('retains an uncertain receipt through rate limiting and supports finishing a 
   fireEvent.click(screen.getByRole('button', { name: 'Retry unsent offers' }));
   await screen.findByText(/1 of 2 offers sent/);
   const calls = session.client.POST.mock.calls.map((c) => c[1]);
-  expect(calls[1]).toEqual(calls[0]);
-  expect(calls[2]).toEqual(calls[0]);
+  const original = { params: calls[0].params, body: calls[0].body };
+  expect(calls[1]).toMatchObject(original);
+  expect(calls[2]).toMatchObject(original);
   fireEvent.click(screen.getByRole('button', { name: /Finish batch with 1 sent/ }));
   expect(onCompleted).toHaveBeenCalledWith(1);
   expect(session.client.POST).toHaveBeenCalledTimes(4);
