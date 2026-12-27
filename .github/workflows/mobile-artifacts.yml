@@ -42,7 +42,13 @@ jobs:
   package:
     name: Unsigned ${{ matrix.app }} (${{ matrix.platform }})
     needs: [scope, guards]
-    if: github.event_name != 'pull_request' || needs.scope.outputs.mobile != 'false'
+    # On a PR, build only Android (fast, on ubuntu). The iOS build is a slow,
+    # uncached Xcode compile on a billed macOS runner, so defer it to the merge
+    # queue and main, where the required check still demands it. A PR keeps the
+    # Android build as its mobile gate.
+    if: >-
+      (github.event_name != 'pull_request' || needs.scope.outputs.mobile != 'false')
+      && (github.event_name != 'pull_request' || matrix.platform != 'ios')
     runs-on: >-
       ${{ matrix.platform == 'ios' &&
           github.event.repository.private == true &&
@@ -61,7 +67,9 @@ jobs:
           - platform: android
             runner: ubuntu-latest
           - platform: ios
-            runner: macos-26-intel
+            # Apple Silicon image (ARM): the Intel variant (macos-26-intel) runs
+            # the Xcode/Flutter compile roughly twice as slow for the same cost.
+            runner: macos-26
         platform: [android, ios]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
