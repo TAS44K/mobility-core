@@ -35,8 +35,15 @@ test('mobile workflow keeps four queue builds and inspections regardless of cach
   assert.equal(matrix.exclude, undefined, 'queue must never exclude an app/platform');
   assert.deepEqual(matrix.include, [
     { platform: 'android', runner: 'ubuntu-latest' },
-    { platform: 'ios', runner: 'macos-26-intel' },
+    { platform: 'ios', runner: 'macos-26' },
   ]);
+  // A pull request builds Android only; the slow iOS compile is deferred to the
+  // merge queue and main, where the required gate still demands it.
+  assert.match(
+    packaging.if.replace(/\s+/g, ' '),
+    /\(github\.event_name != 'pull_request' \|\| matrix\.platform != 'ios'\)/,
+    'iOS builds are skipped on pull requests',
+  );
   assert.match(
     matrix.app,
     /^\$\{\{ fromJSON\(github\.event_name == 'pull_request' && needs\.scope\.outputs\.mobile_apps \|\| '\["commuter","driver"\]'\) \}\}$/,
