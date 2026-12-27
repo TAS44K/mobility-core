@@ -31,6 +31,42 @@ it('keeps a mail token out of the URL, requires confirmation, and does not start
   });
 });
 
+it('updates strength while typing and accepts a six-character reset password', async () => {
+  cleanup();
+  vi.resetModules();
+  post.mockReset();
+  const token = 'd'.repeat(43);
+  window.history.replaceState(null, '', `/account-access#token=${token}&purpose=reset`);
+  const { CommuterEmailAccess } = await import('./CommuterEmailAccess');
+  render(<CommuterEmailAccess />);
+
+  const password = screen.getByLabelText('New password');
+  expect(password).toHaveAttribute('minlength', '6');
+  fireEvent.change(password, { target: { value: 'password' } });
+  expect(await screen.findByText('Password strength: Weak')).toBeInTheDocument();
+  fireEvent.change(password, { target: { value: 'fern canoe atlas cobalt orbit' } });
+  expect(await screen.findByText('Password strength: Very strong')).toBeInTheDocument();
+  expect(post).not.toHaveBeenCalled();
+
+  const confirm = screen.getByLabelText('Confirm password');
+  fireEvent.change(password, { target: { value: 'vN4e7' } });
+  fireEvent.change(confirm, { target: { value: 'vN4e7' } });
+  fireEvent.submit(password.closest('form')!);
+  expect(await screen.findByRole('alert')).toHaveTextContent('Use at least 6 characters');
+  expect(post).not.toHaveBeenCalled();
+
+  post.mockResolvedValue({ response: new Response(null, { status: 204 }) });
+  fireEvent.change(password, { target: { value: 'vN4e7q' } });
+  fireEvent.change(confirm, { target: { value: 'vN4e7q' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Save password' }));
+  expect(await screen.findByRole('heading', { name: 'Password saved' })).toBeInTheDocument();
+  expect(post).toHaveBeenCalledTimes(1);
+  expect(post).toHaveBeenCalledWith('/v1/auth/email/complete', {
+    params: { header: { 'X-Trotxi-Client': 'ops', 'X-Trotxi-Build': 1 } },
+    body: { token, password: 'vN4e7q' },
+  });
+});
+
 it('explains a used contact link without presenting another verification button', async () => {
   cleanup();
   vi.resetModules();
@@ -48,6 +84,7 @@ it('explains a used contact link without presenting another verification button'
   const { CommuterEmailAccess } = await import('./CommuterEmailAccess');
   render(<CommuterEmailAccess />);
   expect(window.location.hash).toBe('');
+  expect(screen.queryByText('Password strength')).not.toBeInTheDocument();
   expect(post).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: 'Verify email' }));
   expect(
