@@ -43,8 +43,12 @@ jobs:
     name: Unsigned ${{ matrix.app }} (${{ matrix.platform }})
     needs: [scope, guards]
     if: github.event_name != 'pull_request' || needs.scope.outputs.mobile != 'false'
+    # Hosted ARM capacity blocked three attempts. Limit the Intel fallback to PR #573's queue ref.
     runs-on: >-
-      ${{ matrix.platform == 'ios' &&
+      ${{ (github.event_name == 'merge_group' && github.event.repository.private == false &&
+          startsWith(github.ref, 'refs/heads/gh-readonly-queue/main/pr-573-') &&
+          matrix.platform == 'ios' && 'macos-26-intel') ||
+          matrix.platform == 'ios' &&
           github.event.repository.private == true &&
           (github.event_name == 'merge_group' || github.ref == 'refs/heads/main') &&
           (inputs.ios_runner == 'self-hosted' ||

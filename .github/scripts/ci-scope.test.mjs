@@ -22,7 +22,10 @@ test('mobile workflow keeps four queue builds and inspections regardless of cach
   assert.equal(
     packaging['runs-on'].replace(/\s+/g, ' '),
     [
-      "\${{ matrix.platform == 'ios' &&",
+      "\${{ (github.event_name == 'merge_group' && github.event.repository.private == false &&",
+      "startsWith(github.ref, 'refs/heads/gh-readonly-queue/main/pr-573-') &&",
+      "matrix.platform == 'ios' && 'macos-26-intel') ||",
+      "matrix.platform == 'ios' &&",
       'github.event.repository.private == true &&',
       "(github.event_name == 'merge_group' || github.ref == 'refs/heads/main') &&",
       "(inputs.ios_runner == 'self-hosted' ||",
