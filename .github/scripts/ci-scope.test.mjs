@@ -27,16 +27,20 @@ test('mobile workflow keeps four queue builds and inspections regardless of cach
       "(github.event_name == 'merge_group' || github.ref == 'refs/heads/main') &&",
       "(inputs.ios_runner == 'self-hosted' ||",
       "(inputs.ios_runner != 'github' && vars.UNSIGNED_IOS_MAC_RUNNER == 'true')) &&",
-      `fromJSON('["self-hosted","macOS","ARM64","trotxi-unsigned-ios"]') || matrix.runner }}`,
+      `fromJSON('["self-hosted","macOS","ARM64","trotxi-unsigned-ios"]') || (matrix.platform == 'ios' && 'macos-26' || 'ubuntu-latest') }}`,
     ].join(' '),
   );
   const matrix = packaging.strategy.matrix;
-  assert.deepEqual(matrix.platform, ['android', 'ios']);
+  // A pull request builds Android only; every other event (the merge queue and
+  // main included) forces both platforms, so the queue always builds all four.
+  // The runner is derived in runs-on above: ubuntu for Android, Apple Silicon
+  // macos-26 for the hosted iOS leg.
+  assert.match(
+    matrix.platform,
+    /^\$\{\{ fromJSON\(github\.event_name == 'pull_request' && '\["android"\]' \|\| '\["android","ios"\]'\) \}\}$/,
+  );
   assert.equal(matrix.exclude, undefined, 'queue must never exclude an app/platform');
-  assert.deepEqual(matrix.include, [
-    { platform: 'android', runner: 'ubuntu-latest' },
-    { platform: 'ios', runner: 'macos-26-intel' },
-  ]);
+  assert.equal(matrix.include, undefined, 'the runner is derived in runs-on, not an include');
   assert.match(
     matrix.app,
     /^\$\{\{ fromJSON\(github\.event_name == 'pull_request' && needs\.scope\.outputs\.mobile_apps \|\| '\["commuter","driver"\]'\) \}\}$/,

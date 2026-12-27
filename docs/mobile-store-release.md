@@ -88,8 +88,10 @@ The first fill can remain cold. Main builds warm caches for subsequent PRs under
 [GitHub's branch-scoped cache rules](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#restrictions-for-accessing-a-cache).
 Warm-cache wall-time savings must be measured from actual Actions runs.
 
-Unsigned iOS builds use GitHub's hosted `macos-26-intel` runner with Xcode 26
-by default. Register an isolated Apple Silicon runner with the
+Pull requests build Android only; the unsigned iOS build runs in the merge queue
+and on `main`, where the required gate still demands it. Those unsigned iOS
+builds use GitHub's hosted Apple Silicon `macos-26` runner with Xcode 26 by
+default. Register an isolated Apple Silicon runner with the
 `trotxi-unsigned-ios` label only while the repository
 is private. Use a fresh guest for each job and keep production credentials and
 signing identities outside it. While the repository is private, run
