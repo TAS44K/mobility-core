@@ -80,6 +80,13 @@
   place-items: center;
   border-radius: 14px;
 }
+/* The 120×70 and 108×63 KPI exports include opaque corners. Fit the mask to
+   the artwork so it follows the rounded outline even in a wider/taller slot. */
+.rk-metric-field > img[src$='.png'] {
+  object-fit: contain;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 70'%3E%3Crect width='120' height='70' rx='15'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
 .rk-home .rk-metric-field {
   border: 1px solid color-mix(in srgb, var(--art) 25%, transparent);
   background: color-mix(in srgb, var(--art) 9%, var(--board-panel));
@@ -877,5 +884,56 @@
     max-width: 100%;
     height: auto;
     max-height: 28px;
+  }
+}
+
+/* Stack the same departure row when the panel cannot fit all six columns. */
+.rk-departure-table {
+  container: departures / inline-size;
+  overflow-x: auto;
+}
+.rk-departure-label {
+  display: none;
+}
+@container departures (max-width: 719px) {
+  .rk-departure-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .rk-departure-table :is(table, tbody) {
+    display: block;
+  }
+  .rk-departure-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px 12px;
+    padding: 14px 16px;
+    border-top: 1px solid var(--board-border);
+  }
+  .rk-departure-table .data-table tbody td {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+  .rk-departure-table td:nth-child(-n + 4) {
+    grid-column: 1 / -1;
+  }
+  .rk-departure-table td:is(:nth-child(2), :nth-child(3), :nth-child(4)) {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+  }
+  .rk-departure-label {
+    display: inline;
+    color: var(--board-muted);
+  }
+  .rk-departure-table td:last-child button {
+    min-height: 44px;
+    color: var(--board-ink);
+    border-color: var(--board-border);
   }
 }

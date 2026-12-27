@@ -254,6 +254,32 @@ try {
       if (before) continue;
       assert.ok(m.maxTextOutsidePx <= 1, 'text outside a card ' + JSON.stringify(m));
       assert.equal(m.pageOverflowPx, 0);
+      if (!reviewUrl) {
+        // Page overflow misses independently scrolling tables. Inspect the actual actions.
+        const board = page.getByRole('table', { name: 'Departures' });
+        await board.waitFor();
+        const layout = await board.evaluate((table) => {
+          const frame = table.parentElement;
+          const { left, right } = frame.getBoundingClientRect();
+          const actions = [...table.querySelectorAll('tbody button')].map((b) =>
+            b.getBoundingClientRect(),
+          );
+          return {
+            clipped:
+              frame.scrollWidth > frame.clientWidth + 1 ||
+              actions.some(
+                (b) =>
+                  b.left < left - 1 || b.right > right + 1 || b.left < 0 || b.right > innerWidth,
+              ),
+            count: actions.length,
+            smallest: Math.min(...actions.map((b) => b.height)),
+            narrow: frame.clientWidth < 720,
+          };
+        });
+        assert.equal(layout.count, 3);
+        assert.equal(layout.clipped, false, 'Departure action outside board at ' + width);
+        if (layout.narrow) assert.ok(layout.smallest >= 44);
+      }
       assert.ok(m.maxTextArtOverlapPx <= 1, 'art covers text ' + JSON.stringify(m));
       if (width <= 1050) {
         assert.equal(m.columns, 2);
@@ -292,6 +318,51 @@ try {
       [834, 1194],
     ]) {
       await page.setViewportSize({ width, height });
+      if (!reviewUrl) {
+        if (width === 390) {
+          // Reopen the directory with a real focus trap after the keyboard shortcut.
+          const directory = page.getByRole('dialog');
+          await page.keyboard.press('Control+k');
+          await directory.getByRole('button', { name: 'Close navigation' }).click();
+          await directory.waitFor({ state: 'hidden' });
+          await btn('Open navigation').click();
+          const box = directory.getByRole('searchbox', { name: 'Search workspaces and settings' });
+          for (const alias of ['standby', 'offers', 'waitlist']) {
+            await box.fill(alias);
+            const link = directory.getByRole('link', { name: 'Waitlist & offers' });
+            await link.waitFor({ timeout: 5000 });
+            assert.equal(await link.getAttribute('href'), '/standby');
+          }
+          await page.keyboard.press('Escape');
+          await directory.waitFor({ state: 'hidden' });
+        }
+        const search = page.getByRole('textbox', { name: 'Search trips' });
+        await search.fill('East corridor');
+        const open = page
+          .getByRole('table', { name: 'Departures' })
+          .getByRole('button', { name: 'Open' });
+        await open.click();
+        await btn('Back to dispatch').click();
+        await open.waitFor();
+        assert.equal(await search.inputValue(), 'East corridor');
+        await page.waitForFunction(
+          () => {
+            const el = document.activeElement;
+            if (!el?.matches('.rk-departure-table button')) return false;
+            const b = el.getBoundingClientRect();
+            return el.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2));
+          },
+          undefined,
+          { timeout: 5000 },
+        );
+        await search.fill('');
+        await page.waitForURL((url) => !url.searchParams.has('search'), { timeout: 5000 });
+        await page.waitForFunction(
+          () => document.querySelectorAll('.rk-departure-table tbody tr').length === 3,
+          undefined,
+          { timeout: 5000 },
+        );
+      }
       await btn('Show available drivers').focus();
       await page.keyboard.press('Enter');
       await expectQueue(labels[2]);

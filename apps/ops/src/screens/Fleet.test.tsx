@@ -216,6 +216,52 @@ describe('Driver onboarding in Fleet', () => {
     expect(client.POST.mock.calls[0]![1].body).toEqual({ emailInstructions: true });
   });
 
+  it.each(['failed', 'unknown'] as const)(
+    'can reset by email after an SMS result of %s without another SMS',
+    async (state) => {
+      register = [
+        driver({
+          userId: 'user-1',
+          credential: {
+            driverCode: secret.code,
+            status: 'active',
+            mustChangePin: true,
+            temporaryPinExpiresAt: secret.temporaryPinExpiresAt,
+            lockedUntil: null,
+          },
+          credentialSms: {
+            purpose: 'onboarding',
+            state,
+            failureCode: null,
+            queuedAt: '2026-09-26T08:00:00Z',
+          },
+        }),
+      ];
+      client.POST.mockResolvedValue({ data: { data: secret } });
+      show();
+      fireEvent.click(await screen.findByRole('button', { name: 'Open driver profile' }));
+      expect(
+        screen.getByText(state === 'failed' ? /Provider rejected/ : /Delivery unconfirmed/),
+      ).toBeVisible();
+      fireEvent.click(screen.getByRole('button', { name: 'Reset PIN and send instructions' }));
+      fireEvent.change(field(/Reason/), {
+        target: { value: 'Driver requested email after SMS issue' },
+      });
+      fireEvent.change(field(/Instruction delivery/), { target: { value: 'email' } });
+      expect(client.POST).not.toHaveBeenCalled();
+      fireEvent.click(within(dialog()).getByRole('button', { name: 'Apply' }));
+      await screen.findByText(/queued for email/);
+      expect(client.POST).toHaveBeenCalledOnce();
+      const [path, options] = client.POST.mock.calls[0]!;
+      expect(path).toBe('/v1/ops/drivers/{id}/credentials/reset-pin');
+      expect(options.body).toEqual({
+        emailInstructions: true,
+        reason: 'Driver requested email after SMS issue',
+      });
+      expect(document.body.textContent).not.toContain(secret.pin);
+    },
+  );
+
   it('describes delivery honestly: queued is not sent, accepted is not delivered', () => {
     expect(EMAIL_STATE.queued).toMatch(/not sent yet/);
     expect(EMAIL_STATE.provider_accepted).toMatch(/not confirmed/);

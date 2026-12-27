@@ -7,6 +7,7 @@ import { RemoveDraftStop } from './RemoveDraftStop';
 import { DraftStopNotice, type DraftStopNoticeState } from './DraftStopNotice';
 import { AssignRoutePartner } from './AssignRoutePartner';
 import { RouteDirectory } from './RouteDirectory';
+import { latestPeriods, SchedulePeriod } from './SchedulePeriod';
 import { Button, Input } from '@fluentui/react-components';
 import { AddRegular, ArrowClockwiseRegular } from '@fluentui/react-icons';
 import { Suspense, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -151,8 +152,12 @@ export function Network() {
     setParams(next);
   };
   const [dialog, setDialog] = useState<DialogKind | null>(null);
+  const [period, setPeriod] = useState<Schedule | null>(null);
+  const [periodNotice, setPeriodNotice] = useState('');
   useEffect(() => {
     setDialog(null);
+    setPeriod(null);
+    setPeriodNotice('');
   }, [workspaceRouteId, tab]);
   const [selectedStop, setSelectedStop] = useState<Stop | null>(null);
   const [versionSelection, setSelectedVersion] = useState<PatternVersion | null>(null);
@@ -399,6 +404,19 @@ export function Network() {
     () => new Map(query.data?.patterns.map((pattern) => [pattern.id, pattern])),
     [query.data?.patterns],
   );
+  const extendable = useMemo(
+    () => latestPeriods(query.data?.schedules ?? []),
+    [query.data?.schedules],
+  );
+  const canAddPeriod = (row: Schedule) =>
+    canPublish &&
+    !readOnlyPreview &&
+    selectedRoute &&
+    !selectedRoute.archived &&
+    extendable.has(row.id) &&
+    !!row.patternVersionId &&
+    patternById.get(row.patternId)?.routeId === selectedRoute.id &&
+    patternById.get(row.patternId)?.publishedVersionId === row.patternVersionId;
   const draftStops = useMemo(
     () =>
       versionStops
@@ -957,15 +975,26 @@ export function Network() {
 
           {!query.error && selectedRoute && tab === 'schedules' && (
             <Panel title="Recurring departures">
+              {periodNotice && (
+                <p className="period-hint period-saved" role="status">
+                  {periodNotice}
+                </p>
+              )}
+              {!!routeSchedules.length && (
+                <p className="period-hint muted">
+                  Periods are saved separately for each direction. “Onward” means there is no end
+                  date.
+                </p>
+              )}
               <TableState loading={query.loading} empty={!routeSchedules.length}>
-                <table className="data-table">
+                <table className="data-table schedule-periods">
                   <thead>
                     <tr>
                       <th>Window</th>
                       <th>Departure</th>
-                      <th>Pattern</th>
+                      <th>Direction</th>
                       <th>Days</th>
-                      <th>Effective</th>
+                      <th>Service period</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -979,7 +1008,7 @@ export function Network() {
                           {schedule.plannedDurationMinutes && (
                             <small>{schedule.plannedDurationMinutes} min to terminal</small>
                           )}
-                          <div className="muted">Africa/Accra</div>
+                          <span className="muted"> · Accra</span>
                         </td>
                         <td>
                           {patternById.get(schedule.patternId)?.direction ?? 'Unknown pattern'}
@@ -990,14 +1019,44 @@ export function Network() {
                             .join(', ')}
                         </td>
                         <td>
-                          {schedule.effectiveFrom}
-                          {schedule.effectiveTo ? ` – ${schedule.effectiveTo}` : ' onward'}
+                          <span className="period-dates">
+                            {schedule.effectiveFrom}
+                            {schedule.effectiveTo ? ` – ${schedule.effectiveTo}` : ' onward'}
+                          </span>
+                          {canAddPeriod(schedule) && (
+                            <div>
+                              <Button
+                                size="small"
+                                disabled={rights.loading}
+                                onClick={() => {
+                                  setPeriodNotice('');
+                                  setPeriod(schedule);
+                                }}
+                              >
+                                Add next period
+                              </Button>
+                            </div>
+                          )}
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </TableState>
+              {period && canAddPeriod(period) && (
+                <SchedulePeriod
+                  key={period.id}
+                  schedule={period}
+                  route={selectedRoute}
+                  direction={patternById.get(period.patternId)!.direction}
+                  busy={query.loading || rights.loading}
+                  onClose={() => setPeriod(null)}
+                  onSaved={(message) => {
+                    setPeriodNotice(message);
+                    refreshAll();
+                  }}
+                />
+              )}
             </Panel>
           )}
 
@@ -2447,7 +2506,8 @@ function LegFields({
           <option value="">Choose schedule</option>
           {schedules.map((schedule) => (
             <option key={schedule.id} value={schedule.id}>
-              {schedule.serviceWindow} · {schedule.localDeparture}
+              {schedule.serviceWindow} · {schedule.localDeparture} · {schedule.effectiveFrom}
+              {schedule.effectiveTo ? ` – ${schedule.effectiveTo}` : ' onward'}
             </option>
           ))}
         </select>

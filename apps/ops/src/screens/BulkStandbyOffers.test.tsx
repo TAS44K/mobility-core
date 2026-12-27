@@ -123,6 +123,111 @@ it('does not apply one coverage window to a mix of plan durations', async () => 
   expect(session.client.POST).not.toHaveBeenCalled();
 });
 
+it('updates only fare-based prices and requires a fresh review after changing bulk dates', async () => {
+  session.client.POST.mockResolvedValue({ data: {} });
+  const { onCompleted } = await showBulk();
+  const [ama, kojo] = screen.getAllByLabelText('Package price (GHS)');
+  const check = screen.getByRole('checkbox');
+  const send = screen.getByRole('button', { name: 'Send reviewed offers' });
+  fireEvent.click(screen.getByRole('button', { name: 'Use fare-based total for Ama' }));
+  fireEvent.change(screen.getByLabelText('Coverage end (exclusive)'), {
+    target: { value: daysAfterStart(7) },
+  });
+  expect(ama).toHaveValue('60.00');
+  expect(kojo).toHaveValue('80');
+  fireEvent.click(check);
+  expect(send).toBeEnabled();
+  fireEvent.change(screen.getByLabelText('Coverage end (exclusive)'), {
+    target: { value: daysAfterStart(14) },
+  });
+  expect(ama).toHaveValue('120.00');
+  expect(kojo).toHaveValue('80');
+  expect(check).not.toBeChecked();
+  expect(send).toBeDisabled();
+  fireEvent.click(check);
+  fireEvent.click(send);
+  await vi.waitFor(() => expect(onCompleted).toHaveBeenCalledWith(2));
+  expect(session.client.POST.mock.calls.map((c) => c[1].body.price.amountMinor)).toEqual([
+    12000, 8000,
+  ]);
+});
+
+it('never substitutes another rider after filtering and skips undated requests in every selection path', async () => {
+  session.client.GET.mockImplementation(async (path, options) =>
+    path !== '/v1/ops/standby'
+      ? pricing(path)
+      : {
+          data: {
+            data: options.params.query.routeId
+              ? [{ ...request('Kofi'), travelDays: [] }, request('Kojo')]
+              : [request('Ama')],
+            routeDemand: [{ routeId: 'route', routeName: 'Circle to Madina', requests: 2 }],
+            page: { nextCursor: null },
+          },
+        },
+  );
+  render(
+    <FluentProvider theme={trotxiLight}>
+      <MemoryRouter>
+        <Standby />
+      </MemoryRouter>
+    </FluentProvider>,
+  );
+  const directory = within(screen.getByRole('region', { name: 'Rider directory' }));
+  fireEvent.click(await directory.findByRole('button', { name: /Ama/ }));
+  expect(screen.getByRole('button', { name: 'Selected request' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  fireEvent.click(directory.getByText('Demand by route'));
+  fireEvent.click(directory.getByRole('button', { name: 'Circle to Madina (2)' }));
+  const kofi = await directory.findByRole('button', { name: /Kofi/ });
+  expect(kofi).toHaveAttribute('aria-pressed', 'false');
+  expect(directory.getByRole('button', { name: /Kojo/ })).toHaveAttribute('aria-pressed', 'false');
+  expect(screen.getByRole('button', { name: 'All requests' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  const invalid = screen.getByRole('checkbox', { name: 'Select Kofi' });
+  expect(invalid).toBeDisabled();
+  expect(
+    within(invalid.closest('tr')!).getByRole('button', { name: 'Prepare offer' }),
+  ).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Select this page' }));
+  expect(invalid).not.toBeChecked();
+  expect(screen.getByRole('checkbox', { name: 'Select Kojo' })).toBeChecked();
+  expect(screen.getByText(/1 selected/)).toBeVisible();
+  fireEvent.click(kofi);
+  expect(screen.getByText(/submit a new request with travel days/)).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Prepare offer' })).toBeDisabled();
+  expect(session.client.POST).not.toHaveBeenCalled();
+});
+
+it('clears bulk approval when refreshed fares change a calculated price', async () => {
+  await showBulk();
+  const price = within(screen.getByRole('region', { name: 'Offer for Ama' })).getByLabelText(
+    'Package price (GHS)',
+  ) as HTMLInputElement;
+  fireEvent.click(screen.getByRole('button', { name: 'Use fare-based total for Ama' }));
+  const original = Number(price.value);
+  expect(original).toBeGreaterThan(0);
+  const checked = screen.getByRole('checkbox');
+  fireEvent.click(checked);
+  expect(checked).toBeChecked();
+  session.client.GET.mockImplementation(async (path) => {
+    const result = pricing(path);
+    for (const row of result.data.data) {
+      if ('amount' in row) row.amount.amountMinor *= 2;
+    }
+    return result;
+  });
+  fireEvent(document, new Event('visibilitychange'));
+  await vi.waitFor(() => expect(price).toHaveValue((original * 2).toFixed(2)));
+  expect(checked).not.toBeChecked();
+  expect(screen.getByRole('button', { name: 'Send reviewed offers' })).toBeDisabled();
+  expect(session.client.POST).not.toHaveBeenCalled();
+});
+
 it('keeps per-rider prices and retries an uncertain send without resending successful offers', async () => {
   session.client.POST.mockResolvedValueOnce({ data: {} })
     .mockRejectedValueOnce(new Error('Connection lost'))
@@ -398,4 +503,52 @@ it('gives an empty offer queue a next step and hides unused bulk controls', asyn
   await vi.waitFor(() =>
     expect(session.client.GET.mock.lastCall?.[1].params.query.state).toBeUndefined(),
   );
+});
+
+it('clears a hidden rider query without losing the selected day or showing a false empty queue', async () => {
+  session.client.GET.mockImplementation(async (path, options) =>
+    path === '/v1/ops/standby'
+      ? {
+          data: {
+            data: options.params.query.q ? [] : [request('Ama')],
+            routeDemand: [],
+            page: { nextCursor: null },
+          },
+        }
+      : pricing(path),
+  );
+  render(
+    <FluentProvider theme={trotxiLight}>
+      <MemoryRouter>
+        <Standby />
+      </MemoryRouter>
+    </FluentProvider>,
+  );
+  await screen.findByRole('checkbox', { name: 'Select Ama' });
+  fireEvent.click(screen.getByText('Filters'));
+  fireEvent.change(screen.getByLabelText('Travel day'), { target: { value: '3' } });
+  const input = screen.getByRole('searchbox', { name: 'Rider name' });
+  const search = async () => {
+    fireEvent.change(input, { target: { value: 'NoSuchRider' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+    await screen.findByText('No applications match this search.');
+    expect(screen.queryByText('No offers waiting to be prepared.')).not.toBeInTheDocument();
+  };
+  const restored = async () => {
+    expect(await screen.findByRole('checkbox', { name: 'Select Ama' })).toBeEnabled();
+    expect(input).toHaveValue('');
+    expect(
+      session.client.GET.mock.calls.filter(([path]) => path === '/v1/ops/standby').at(-1)?.[1]
+        .params.query,
+    ).toMatchObject({ q: undefined, day: 3, state: 'submitted' });
+  };
+  await search();
+  // Native clear controls and Escape on a search field emit input with an empty value.
+  fireEvent.input(input, { target: { value: '' } });
+  await restored();
+  await search();
+  fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+  await restored();
+  expect(input).toHaveFocus();
+  expect(session.client.POST).not.toHaveBeenCalled();
 });

@@ -1,4 +1,4 @@
-import { useContext, useEffect, useId, useRef, type ReactNode } from 'react';
+import { useContext, useEffect, useId, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { DismissRegular } from '@fluentui/react-icons';
 import { OpsAppearance } from './OpsArtwork';
 import '../screens/support-case.css';
@@ -40,10 +40,21 @@ export function ReviewDialog({
     modal = useRef<HTMLDialogElement>(null),
     heading = useRef<HTMLHeadingElement>(null),
     label = useId();
-  useEffect(() => {
+  // Close while the dialog is still mounted so the browser can restore focus.
+  useLayoutEffect(() => {
     const node = modal.current!;
+    const opener = document.activeElement;
     node.showModal();
-    return () => node.close();
+    return () => {
+      node.close();
+      if (
+        opener instanceof HTMLElement &&
+        opener.isConnected &&
+        (document.activeElement === document.body || node.contains(document.activeElement))
+      ) {
+        opener.focus({ preventScroll: true });
+      }
+    };
   }, []);
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });

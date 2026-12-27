@@ -1,0 +1,97 @@
+.period-hint {
+  padding: 12px 18px;
+  margin: 0;
+  font-size: 13px;
+}
+.period-saved {
+  background: var(--colorBrandBackground2);
+  color: var(--colorBrandForeground2);
+}
+.support-case-dialog[data-stage='form']:has(.period-editor) {
+  --case-height: 650px;
+}
+.support-case-dialog[data-stage='form']:has(.period-editor) .support-dialog-layout {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.support-case-dialog .dialog-form:has(.period-editor) {
+  min-width: 0;
+  margin: 0;
+}
+.period-editor {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.period-editor p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.period-editor p[role='status'] {
+  font-size: 13px;
+}
+.period-editor label.period-ongoing {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  min-height: 36px;
+}
+.support-dialog-body .period-editor .period-ongoing input {
+  width: 18px;
+  min-height: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--colorBrandBackground);
+}
+.schedule-periods .period-dates {
+  font-variant-numeric: tabular-nums;
+}
+.schedule-periods td:nth-child(3) {
+  text-transform: capitalize;
+}
+.schedule-periods button {
+  white-space: nowrap;
+  margin-top: 8px;
+}
+@media (max-width: 850px) {
+  .schedule-periods thead {
+    position: absolute;
+    height: 1px;
+    width: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  table.schedule-periods,
+  .schedule-periods tbody {
+    display: block;
+  }
+  .schedule-periods tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 14px 18px;
+    gap: 5px 10px;
+    border-top: 1px solid var(--ops-border);
+  }
+  .schedule-periods tbody tr td {
+    padding: 0;
+    border: 0;
+  }
+  .schedule-periods td:first-child {
+    grid-area: 1 / 2;
+    justify-self: end;
+  }
+  .schedule-periods td:nth-child(3) {
+    grid-area: 1 / 1;
+    font-weight: 650;
+  }
+  .schedule-periods td:nth-child(2),
+  .schedule-periods td:nth-child(4),
+  .schedule-periods td:nth-child(5) {
+    grid-column: 1 / -1;
+  }
+  .schedule-periods button {
+    width: 100%;
+    min-height: 44px;
+  }
+}

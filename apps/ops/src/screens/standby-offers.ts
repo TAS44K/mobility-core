@@ -2,6 +2,28 @@ import { opsHeaders, type OpsSession } from '../api/session';
 import type { components } from '../generated/api';
 
 export type StandbyApplication = components['schemas']['StandbyApplication'];
+export function canPrepareOffer(application: StandbyApplication) {
+  return application.state === 'submitted' && application.travelDays.length > 0;
+}
+
+// A null input opts into the live fare total. An empty string is an intentional
+// blank. After a send, always show the amount actually submitted, even on retry.
+export function packagePrice(
+  input: string | null,
+  estimates: ReturnType<typeof estimateOffers>,
+  sent?: components['schemas']['StandbyOfferInput'],
+): string {
+  if (sent) return (sent.price.amountMinor / 100).toFixed(2);
+  if (input !== null) return input;
+  if (estimates.length !== 2) return '';
+  let total = 0;
+  for (const leg of estimates) {
+    if (!leg.fare || !leg.scheduleCoversPeriod || !leg.rides) return '';
+    total += leg.fare.amount.amountMinor * leg.rides;
+  }
+  return (total / 100).toFixed(2);
+}
+
 export const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 export const futureDate = (days: number) =>
   new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
@@ -77,6 +99,75 @@ export function pesewas(value: string) {
   return { amountMinor: amount, currency: 'GHS' as const };
 }
 
+// The per-ride ceiling is known even when a date gap prevents counting
+// rides. Show both problems at once instead of waiting for a second attempt.
+function checkCredits(
+  estimates: ReturnType<typeof estimateOffers>,
+  outbound: string,
+  inbound: string,
+) {
+  const credits = [
+    { direction: 'outbound' as const, creditPerUnusedRide: pesewas(outbound) },
+    { direction: 'return' as const, creditPerUnusedRide: pesewas(inbound) },
+  ];
+  const issues: string[] = [];
+  for (const { direction, creditPerUnusedRide } of credits) {
+    const fare = estimates.find((e) => e.direction === direction)?.fare?.amount.amountMinor;
+    if (fare !== undefined && creditPerUnusedRide.amountMinor > fare)
+      issues.push(
+        'The maximum credit per unused ' +
+          direction +
+          ' ride is GHS ' +
+          (fare / 100).toFixed(2) +
+          '.',
+      );
+  }
+  if (issues.length) throw new Error(issues.join(' '));
+  return credits;
+}
+
+// Match the server's per-journey and whole-package ceilings before a write.
+// Keep all comparisons in pesewas, including when the travel dates change.
+export function offerAmounts(
+  estimates: ReturnType<typeof estimateOffers>,
+  amount: string,
+  outbound: string,
+  inbound: string,
+) {
+  const price = pesewas(amount);
+  if (price.amountMinor < 100) throw new Error('Enter a package price of at least GHS 1.');
+  const credits = checkCredits(estimates, outbound, inbound);
+  let total = 0;
+  for (const { direction, creditPerUnusedRide } of credits) {
+    const leg = estimates.find((e) => e.direction === direction);
+    if (!leg?.fare || !leg.rides) throw new Error('Check the ' + direction + ' service and fare.');
+    total += creditPerUnusedRide.amountMinor * leg.rides;
+  }
+  if (total > price.amountMinor)
+    throw new Error(
+      'Total possible credit of GHS ' +
+        (total / 100).toFixed(2) +
+        ' exceeds the package price. Reduce the credits or review the price.',
+    );
+  return { price, credits };
+}
+
+export function amountIssue(
+  estimates: ReturnType<typeof estimateOffers>,
+  price: string,
+  outbound: string,
+  inbound: string,
+) {
+  if (!outbound || !inbound) return '';
+  try {
+    if (price && packagePrice(null, estimates)) offerAmounts(estimates, price, outbound, inbound);
+    else checkCredits(estimates, outbound, inbound);
+    return '';
+  } catch (error) {
+    return error instanceof Error ? error.message : 'Check the price and credit values.';
+  }
+}
+
 /** Walk pricing pages completely. Never calculate an offer from a partial fare list. */
 export async function pricingPages<T>(
   fetchPage: (cursor?: string) => Promise<{ data: T[]; page: { nextCursor: string | null } }>,
@@ -136,6 +227,15 @@ export function estimateOffers(
       }
     return { direction: leg.direction, fare, rides, schedule, scheduleCoversPeriod };
   });
+}
+
+// The API request ID lets support locate a refusal without asking staff
+// to copy rider details or the submitted terms into a support message.
+export function offerFailure(error: components['schemas']['ErrorResponse']['error']) {
+  const detail = [error.code, error.requestId].filter(Boolean).join(' · ');
+  return [error.message || 'The offer could not be confirmed.', detail && 'Reference ' + detail]
+    .filter(Boolean)
+    .join(' ');
 }
 
 // A stalled send must release the dialog. The caller retains the attempt so a

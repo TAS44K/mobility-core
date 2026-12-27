@@ -683,6 +683,26 @@ export class TransportService {
       ).rows[0];
       if (!departure)
         fail(409, 'invalid_departure', 'The departure does not belong to this pattern.');
+
+      // The version lock alone doesn't serialize writers using different revisions.
+      // Lock the stable departure, then use a new READ COMMITTED snapshot so the
+      // next publisher sees the winner's period, including an unbounded end.
+      await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))', [
+        `schedule-period:${departureId}`,
+      ]);
+      const overlap = await client.query(
+        `SELECT 1 FROM app.service_schedules
+         WHERE departure_id=$1
+           AND daterange(effective_from, effective_to, '[]') && daterange($2::date, $3::date, '[]')
+         LIMIT 1`,
+        [departureId, input.effectiveFrom, input.effectiveTo],
+      );
+      if (overlap.rowCount)
+        fail(
+          409,
+          'schedule_period_overlap',
+          'This departure already has a period covering those dates. Refresh Departures and choose non-overlapping dates.',
+        );
     }
     const row = (
       await client.query(
