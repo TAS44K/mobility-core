@@ -42,13 +42,7 @@ jobs:
   package:
     name: Unsigned ${{ matrix.app }} (${{ matrix.platform }})
     needs: [scope, guards]
-    # On a PR, build only Android (fast, on ubuntu). The iOS build is a slow,
-    # uncached Xcode compile on a billed macOS runner, so defer it to the merge
-    # queue and main, where the required check still demands it. A PR keeps the
-    # Android build as its mobile gate.
-    if: >-
-      (github.event_name != 'pull_request' || needs.scope.outputs.mobile != 'false')
-      && (github.event_name != 'pull_request' || matrix.platform != 'ios')
+    if: github.event_name != 'pull_request' || needs.scope.outputs.mobile != 'false'
     runs-on: >-
       ${{ matrix.platform == 'ios' &&
           github.event.repository.private == true &&
@@ -56,21 +50,19 @@ jobs:
           (inputs.ios_runner == 'self-hosted' ||
            (inputs.ios_runner != 'github' && vars.UNSIGNED_IOS_MAC_RUNNER == 'true')) &&
           fromJSON('["self-hosted","macOS","ARM64","trotxi-unsigned-ios"]') ||
-          matrix.runner }}
+          (matrix.platform == 'ios' && 'macos-26' || 'ubuntu-latest') }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         # PRs use the affected apps. Every other event independently forces both.
         app: ${{ fromJSON(github.event_name == 'pull_request' && needs.scope.outputs.mobile_apps || '["commuter","driver"]') }}
-        include:
-          - platform: android
-            runner: ubuntu-latest
-          - platform: ios
-            # Apple Silicon image (ARM): the Intel variant (macos-26-intel) runs
-            # the Xcode/Flutter compile roughly twice as slow for the same cost.
-            runner: macos-26
-        platform: [android, ios]
+        # A PR builds Android only; the slow, billed iOS compile is deferred to
+        # the merge queue and main, where the required check still demands it.
+        # Every other event forces both platforms. The runner is derived in
+        # runs-on: ubuntu for Android, Apple Silicon macos-26 for the hosted iOS
+        # leg (the Intel image ran the Xcode compile roughly twice as slow).
+        platform: ${{ fromJSON(github.event_name == 'pull_request' && '["android"]' || '["android","ios"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
