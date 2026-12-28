@@ -384,12 +384,21 @@
 .rk-inspector {
   grid-column: 2;
   grid-row: 2;
-  padding: 16px 20px;
+  padding: 14px 20px;
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
-.rk-inspector header > small {
+.rk-inspector-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+.rk-inspector-heading small {
+  display: block;
   text-transform: uppercase;
   color: var(--rk-accent);
   letter-spacing: 0.05em;
@@ -398,6 +407,8 @@
 }
 .rk-inspector-title {
   justify-content: flex-start;
+  flex-wrap: wrap;
+  row-gap: 4px;
 }
 .rk-inspector-title h2 {
   margin: 2px 0;
@@ -406,8 +417,8 @@
 }
 .rk-inspector-tabs {
   display: flex;
-  gap: clamp(6px, 1.5vw, 26px);
-  overflow-x: auto;
+  gap: 4px clamp(6px, 1.5vw, 26px);
+  flex-wrap: wrap;
 }
 .rk-inspector-tabs button {
   border: 0;
@@ -429,8 +440,19 @@
   gap: 12px;
   flex: 1;
 }
-.rk-inspector-overview img,
-.rk-inspector-empty img {
+.rk-inspector-overview > div {
+  min-width: 0;
+}
+.rk-inspector-overview strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rk-inspector-overview strong img {
+  flex: none;
+}
+.rk-inspector-overview > img,
+.rk-inspector-empty > img {
   width: min(28%, 210px);
   height: auto;
   max-height: 104px;
