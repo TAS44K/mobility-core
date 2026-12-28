@@ -17,29 +17,17 @@ if (entry && !location.hash) {
   );
 }
 
-function showWorkspace() {
-  createRoot(document.getElementById('root')!).render(
-    <ReviewContext.Provider value={true}>
-      <OpsTheme>
-        {(controls) => (
-          <HashRouter>
-            <Routes>
-              <Route path="/standby-withdrawal" element={<StandbyWithdrawalPreview />} />
-              <Route path="*" element={<WorkspaceRoutes {...controls} />} />
-            </Routes>
-          </HashRouter>
-        )}
-      </OpsTheme>
-    </ReviewContext.Provider>,
-  );
-}
-
-// Give reviewers time to see the opening artwork on a normal dashboard visit.
-const dashboardEntry = !entry && ['', '#', '#/'].includes(location.hash);
-if (dashboardEntry && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  const paint = performance.getEntriesByName('first-contentful-paint')[0];
-  const firstVisible = paint?.startTime ?? performance.now();
-  window.setTimeout(showWorkspace, Math.max(0, firstVisible + 4000 - performance.now()));
-} else {
-  showWorkspace();
-}
+createRoot(document.getElementById('root')!).render(
+  <ReviewContext.Provider value={true}>
+    <OpsTheme>
+      {(controls) => (
+        <HashRouter>
+          <Routes>
+            <Route path="/standby-withdrawal" element={<StandbyWithdrawalPreview />} />
+            <Route path="*" element={<WorkspaceRoutes {...controls} />} />
+          </Routes>
+        </HashRouter>
+      )}
+    </OpsTheme>
+  </ReviewContext.Provider>,
+);

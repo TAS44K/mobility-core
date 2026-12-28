@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import type { estimateOffers } from './standby-offers';
 
 type Estimates = ReturnType<typeof estimateOffers>;
@@ -79,12 +80,14 @@ function coverageIssues(estimates: Estimates, start: string, end: string) {
 }
 
 export function OfferCoverageNotice({
+  navigation,
   estimates,
   travelDays,
   routeId,
   start,
   end,
 }: {
+  navigation: 'direct' | 'confirm' | 'preserve-batch';
   estimates: Estimates;
   travelDays: number[];
   routeId: string;
@@ -94,6 +97,7 @@ export function OfferCoverageNotice({
   if (!estimates.length) return null;
   const issues = coverageIssues(estimates, start, end);
   if (!issues.length) return null;
+  const schedules = '/network?route=' + encodeURIComponent(routeId) + '&step=schedules';
   return (
     <div className="rk-coverage-notice" role="status">
       <strong>Check offer dates</strong>
@@ -102,13 +106,33 @@ export function OfferCoverageNotice({
       ))}
       <p>{sharedDates(estimates, travelDays)}</p>
       <p>A new service period requires a new rider request.</p>
-      <a
-        href={'/network?route=' + encodeURIComponent(routeId) + '&step=schedules'}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Check both departures in a new tab
-      </a>
+      {navigation === 'preserve-batch' ? (
+        <>
+          <p>Keep this tab open for your offer results. The new tab requires sign-in.</p>
+          <a href={schedules} target="_blank" rel="noopener noreferrer">
+            Check both departures in a new tab
+          </a>
+        </>
+      ) : (
+        <Link
+          to={schedules}
+          onClick={(event) => {
+            if (
+              navigation === 'confirm' &&
+              !event.metaKey &&
+              !event.ctrlKey &&
+              !event.shiftKey &&
+              !event.altKey &&
+              !window.confirm(
+                'Leave this offer review and discard unsaved changes to check both departures?',
+              )
+            )
+              event.preventDefault();
+          }}
+        >
+          Check both departures
+        </Link>
+      )}
     </div>
   );
 }

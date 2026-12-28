@@ -55,7 +55,10 @@ async function openWaitlist(t, engine, paged = false) {
   });
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
-  await page.addInitScript(() => sessionStorage.setItem('trotxi.ops.refresh', 'local-test-only'));
+  await page.addInitScript(() => {
+    if (location.pathname === '/standby')
+      sessionStorage.setItem('trotxi.ops.refresh', 'local-test-only');
+  });
   const sends = [];
   await page.route('**/*', async (route) => {
     const url = new URL(route.request().url());
@@ -203,7 +206,42 @@ for (const engine of [webkit, chromium]) {
       const target = new URL(await link.getAttribute('href'), page.url());
       assert.equal(target.searchParams.get('route'), 'route');
       assert.equal(target.searchParams.get('step'), 'schedules');
-      await page.goto(target.href);
+      assert.equal(await link.getAttribute('target'), null);
+      const price = page.getByLabel('Agreed package price (GHS)');
+      await price.fill('80');
+      page.once('dialog', (dialog) => dialog.dismiss());
+      await link.click();
+      assert.equal(await price.inputValue(), '80');
+      assert.equal(sends.length, 0);
+      page.once('dialog', (dialog) => dialog.accept());
+      await link.click();
+      await page.waitForURL(target.href);
+      assert.equal(page.context().pages().length, 1);
+      // Blurring an empty required field must not move Cancel during a pointer click.
+      const newSchedule = page.getByRole('button', { name: 'New schedule' });
+      const form = page.getByRole('dialog', { name: 'Create schedule' });
+      const version = form.getByLabel('Published pattern version');
+      const cancel = form.getByRole('button', { name: 'Cancel' });
+      for (const size of [
+        { width: 1920, height: 889 },
+        { width: 390, height: 844 },
+      ]) {
+        await page.setViewportSize(size);
+        await newSchedule.click();
+        await version.focus();
+        assert.equal(await version.inputValue(), '');
+        await cancel.click();
+        await form.waitFor({ state: 'hidden', timeout: 5000 });
+      }
+      await newSchedule.click();
+      await form.getByRole('button', { name: 'Create', exact: true }).click();
+      await form
+        .getByRole('alert')
+        .getByText(/Published pattern version/)
+        .waitFor();
+      await cancel.click();
+      await form.waitFor({ state: 'hidden', timeout: 5000 });
+      assert.equal(writes.length, 0);
       await page.getByRole('button', { name: 'Add next period' }).click();
       const editor = page.getByRole('dialog', { name: 'Add next service period' });
       const from = await editor.getByLabel('First service date').inputValue();

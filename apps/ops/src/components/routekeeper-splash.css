@@ -5,7 +5,6 @@
   --rk-landmark-opacity: 0.8;
   --rk-van-frame-ratio: 192 / 85;
 }
-html[data-ops-opening='dark'] .rk-launch:not([data-theme='light'] *),
 [data-theme='dark'] :is(.rk-launch, .rk-access) {
   --rk-landmark-mask: url('/figma/access/dark/accra-landmarks.webp');
   --rk-landmark-ink: #5c445f;
@@ -37,7 +36,6 @@ html[data-ops-opening='dark'] .rk-launch:not([data-theme='light'] *),
     system-ui,
     sans-serif;
 }
-html[data-ops-opening='dark'] .rk-launch:not([data-theme='light'] *),
 [data-theme='dark'] .rk-launch {
   --launch-bg: #17151b;
   --launch-ink: #e8e0d4;
@@ -213,8 +211,4 @@ html[data-ops-opening='dark'] .rk-launch:not([data-theme='light'] *),
   .rk-launch-badges b {
     width: 36px;
   }
-}
-html[data-shared-trip] .rk-launch,
-html:not([data-shared-trip]) .ops-shared-start {
-  display: none;
 }

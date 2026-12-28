@@ -75,3 +75,25 @@ it('does not submit helper buttons or a disabled confirmation through Enter/form
   fireEvent.submit(form);
   expect(confirm).not.toHaveBeenCalled();
 });
+
+it('keeps the footer still on Cancel, even when the browser blurs without a focus target', () => {
+  const { confirm, close } = show();
+  const name = screen.getByRole('textbox', { name: 'Name' });
+  const cancel = screen.getByRole('button', { name: 'Cancel' });
+  expect(cancel).toHaveAttribute('type', 'button');
+  fireEvent.blur(name, { relatedTarget: cancel });
+  fireEvent.blur(name, { relatedTarget: null });
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  fireEvent.click(cancel);
+  expect(close).toHaveBeenCalledOnce();
+  expect(confirm).not.toHaveBeenCalled();
+});
+
+it('still reports an invalid field when moving to the next input', () => {
+  show();
+  const name = screen.getByRole('textbox', { name: 'Name' });
+  const capacity = screen.getByRole('spinbutton', { name: 'Capacity' });
+  fireEvent.blur(name, { relatedTarget: capacity });
+  expect(screen.getByRole('alert')).toHaveTextContent('Name:');
+  expect(screen.getByRole('alert')).not.toHaveTextContent('Capacity:');
+});

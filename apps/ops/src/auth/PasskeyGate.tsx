@@ -1,6 +1,7 @@
 import { AccessHeader } from './AccessHeader';
 import { OpsArtwork } from '../components/OpsArtwork';
-import { Button, Spinner } from '@fluentui/react-components';
+import { Button } from '@fluentui/react-components';
+import { OpeningScreen } from '../components/OpeningScreen';
 import { startRegistration } from '@simplewebauthn/browser';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import type { components } from '../generated/api';
@@ -65,12 +66,7 @@ export function PasskeyGate({ children }: { children: ReactNode }) {
     }
   };
 
-  if (!status && !error)
-    return (
-      <AuthFrame title="Checking secure access" copy="Checking your staff session.">
-        <Spinner size="large" />
-      </AuthFrame>
-    );
+  if (!status && !error) return <OpeningScreen label="Checking secure access" />;
   if (!status)
     return (
       <AuthFrame title="Secure access unavailable" copy="We could not check your passkey status.">

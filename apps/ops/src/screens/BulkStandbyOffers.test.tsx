@@ -78,13 +78,15 @@ async function showBulk() {
   const onCompleted = vi.fn();
   render(
     <FluentProvider theme={trotxiLight}>
-      <BulkStandbyOffers
-        applications={[request('Ama'), request('Kojo')]}
-        open
-        onClose={vi.fn()}
-        onDiscard={vi.fn()}
-        onCompleted={onCompleted}
-      />
+      <MemoryRouter>
+        <BulkStandbyOffers
+          applications={[request('Ama'), request('Kojo')]}
+          open
+          onClose={vi.fn()}
+          onDiscard={vi.fn()}
+          onCompleted={onCompleted}
+        />
+      </MemoryRouter>
     </FluentProvider>,
   );
   await screen.findAllByText(/^outbound: Circle/);
@@ -110,13 +112,15 @@ it('does not apply one coverage window to a mix of plan durations', async () => 
   weekly.selection.plan = 'weekly';
   render(
     <FluentProvider theme={trotxiLight}>
-      <BulkStandbyOffers
-        applications={[weekly, request('Kojo')]}
-        open
-        onClose={() => {}}
-        onCompleted={() => {}}
-        onDiscard={() => {}}
-      />
+      <MemoryRouter>
+        <BulkStandbyOffers
+          applications={[weekly, request('Kojo')]}
+          open
+          onClose={() => {}}
+          onCompleted={() => {}}
+          onDiscard={() => {}}
+        />
+      </MemoryRouter>
     </FluentProvider>,
   );
   expect(await screen.findByRole('alert')).toHaveTextContent('same plan duration');
@@ -336,6 +340,9 @@ describe.each([
     } else {
       expect(send).toBeDisabled();
       expect(screen.getAllByRole('status')[0]).toHaveTextContent('Outbound service is missing for');
+      const departures = screen.getAllByRole('link', { name: 'Check both departures' });
+      expect(departures).toHaveLength(2);
+      expect(departures[0]).not.toHaveAttribute('target');
       expect(screen.queryByRole('button', { name: 'Use fare-based total for Ama' })).toBeNull();
       fireEvent.click(send);
       expect(session.client.POST).not.toHaveBeenCalled();

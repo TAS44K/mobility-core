@@ -92,6 +92,13 @@ export function BulkStandbyOffers({
   const reviewed = reviewedTotals === totals;
   const setReviewed = (checked: boolean) => setReviewedTotals(checked ? totals : null);
   const started = attempts.current.size > 0 || sent.current.size > 0;
+  const hasEdits =
+    start !== firstStart ||
+    end !== suggestedCoverageEnd(firstStart, applications[0]?.selection.plan ?? 'monthly') ||
+    days !== 2 ||
+    reason ||
+    reviewed ||
+    Object.values(terms).some((t) => t.price !== '' || t.outbound || t.return);
   useEffect(() => {
     if (!started) return;
     const warn = (event: BeforeUnloadEvent) => {
@@ -313,6 +320,7 @@ export function BulkStandbyOffers({
             ))}
             {!locked && canPrepareOffer(a) && (
               <OfferCoverageNotice
+                navigation={started || sending ? 'preserve-batch' : hasEdits ? 'confirm' : 'direct'}
                 estimates={es}
                 start={start}
                 end={end}

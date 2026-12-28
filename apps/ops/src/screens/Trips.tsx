@@ -107,6 +107,11 @@ export function Trips() {
   const [repeatDays, setRepeatDays] = useState<number[]>([]);
   const [repeatStarted, setRepeatStarted] = useState(false);
   const repeatAttempt = useRef<TripCreation[] | null>(null);
+  const [tripReceipt, setTripReceipt] = useState<{
+    range: string;
+    created: number;
+    retained: number;
+  } | null>(null);
   const [scheduledAt, setScheduledAt] = useState('');
   const [driverId, setDriverId] = useState('');
   const [vehicleId, setVehicleId] = useState('');
@@ -366,6 +371,7 @@ export function Trips() {
   const schedulesById = new Map(
     (query.data?.schedules ?? []).map((schedule) => [schedule.id, schedule]),
   );
+  const chosenSchedule = schedulesById.get(scheduleId);
   const sameStart = simultaneousAssignments(query.data?.trips ?? []);
   const filtered = (query.data?.trips ?? []).filter((trip) => {
     if (shift !== 'all' && schedulesById.get(trip.scheduleId)?.serviceWindow !== shift)
@@ -500,6 +506,7 @@ export function Trips() {
     }
   }
   const openCreate = () => {
+    setTripReceipt(null);
     setActionTrip(null);
     setRunNumber(1);
     setScheduleId('');
@@ -917,6 +924,38 @@ export function Trips() {
               New trip
             </Button>
           </div>
+          {tripReceipt && tripReceipt.range === rangeKey && (
+            <div className="dispatch-live-summary trip-receipt">
+              <span role="status">
+                {tripReceipt.created} {tripReceipt.created === 1 ? 'trip' : 'trips'} created.{' '}
+                {tripReceipt.retained} existing {tripReceipt.retained === 1 ? 'trip' : 'trips'}{' '}
+                retained.
+              </span>
+              {(search ||
+                shift !== 'all' ||
+                direction !== 'all' ||
+                assignmentOnly ||
+                cursors.length > 0) && (
+                <Button
+                  size="small"
+                  onClick={() => {
+                    setCursors([]);
+                    changeFilters({
+                      search: null,
+                      window: null,
+                      direction: null,
+                      assignment: null,
+                    });
+                  }}
+                >
+                  Clear board filters
+                </Button>
+              )}
+              <Button size="small" appearance="subtle" onClick={() => setTripReceipt(null)}>
+                Dismiss
+              </Button>
+            </div>
+          )}
           <div className="filter-bar dispatch-filters">
             <div className="dispatch-date-shortcuts" aria-label="Departure dates">
               {(['Today', 'Tomorrow', 'Next 7 days'] as const).map((label) => (
@@ -1283,6 +1322,7 @@ export function Trips() {
 
       <ActionDialog
         open={mode !== null}
+        validationKey={mode === 'create' && repeatTrips ? 'repeat' : undefined}
         title={
           mode === 'create'
             ? 'Create trip'
@@ -1299,7 +1339,15 @@ export function Trips() {
             ? `${routeName(actionTrip)} · ${when(actionTrip.scheduledAt)} · Bus run ${actionTrip.runNumber ?? 1}`
             : undefined
         }
-        confirmLabel={mode === 'cancel' ? 'Cancel trip' : mode === 'create' ? 'Create' : 'Save'}
+        confirmLabel={
+          mode === 'cancel'
+            ? 'Cancel trip'
+            : mode === 'create'
+              ? repeatStarted
+                ? 'Retry'
+                : 'Create'
+              : 'Save'
+        }
         danger={mode === 'cancel'}
         onClose={() => setMode(null)}
         onConfirm={async () => {
@@ -1319,15 +1367,17 @@ export function Trips() {
               );
               setRepeatStarted(true);
               try {
-                await createRecurringTrips(
+                const counts = await createRecurringTrips(
                   session,
                   schedule,
                   query.data?.schedules ?? [],
                   repeatAttempt.current,
                 );
+                setTripReceipt({ range: serviceDate + '/' + repeatEnd, ...counts });
               } finally {
                 query.retry();
               }
+              setCursors([]);
               changeFilters({ date: null, from: serviceDate, to: repeatEnd });
               setMode(null);
               return;
@@ -1388,7 +1438,7 @@ export function Trips() {
         }}
       >
         {mode === 'create' && (
-          <>
+          <div className="trip-creation">
             <label>
               Bus run number
               <input
@@ -1402,8 +1452,7 @@ export function Trips() {
               />
             </label>
             <p className="dialog-note">
-              Use run 2, 3 and onward to provision extra buses for the same departure. Riders can
-              confirm before a bus is assigned.
+              Use run 2 or higher for an extra bus on the same departure.
             </p>
             <label>
               Schedule
@@ -1427,7 +1476,16 @@ export function Trips() {
                 ))}
               </select>
             </label>
-            <label>
+            {chosenSchedule && (
+              <p className="trip-schedule-summary">
+                {scheduleLabel(
+                  chosenSchedule,
+                  query.data?.routes ?? [],
+                  query.data?.patterns ?? [],
+                )}
+              </p>
+            )}
+            <label className="trip-repeat-option">
               <input
                 type="checkbox"
                 checked={repeatTrips}
@@ -1436,18 +1494,18 @@ export function Trips() {
               />
               Repeat across selected days
             </label>
-            <label>
-              {repeatTrips ? 'Start date' : 'Service date'}
-              <input
-                type="date"
-                required
-                disabled={repeatStarted}
-                value={serviceDate}
-                onChange={(event) => setServiceDate(event.target.value)}
-              />
-            </label>
-            {repeatTrips ? (
-              <>
+            <div className="trip-dates">
+              <label>
+                {repeatTrips ? 'Start date' : 'Service date'}
+                <input
+                  type="date"
+                  required
+                  disabled={repeatStarted}
+                  value={serviceDate}
+                  onChange={(event) => setServiceDate(event.target.value)}
+                />
+              </label>
+              {repeatTrips && (
                 <label>
                   End date (inclusive)
                   <input
@@ -1459,30 +1517,34 @@ export function Trips() {
                     onChange={(event) => setRepeatEnd(event.target.value)}
                   />
                 </label>
-                <fieldset disabled={repeatStarted}>
+              )}
+            </div>
+            {repeatTrips ? (
+              <>
+                <fieldset className="trip-weekdays" disabled={repeatStarted}>
                   <legend>Operating days</legend>
-                  {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((name, index) => (
-                    <label key={name}>
-                      <input
-                        type="checkbox"
-                        checked={repeatDays.includes(index + 1)}
-                        disabled={!schedulesById.get(scheduleId)?.weekdays.includes(index + 1)}
-                        onChange={(event) =>
-                          setRepeatDays((previous) =>
-                            event.target.checked
-                              ? [...previous, index + 1]
-                              : previous.filter((day) => day !== index + 1),
-                          )
-                        }
-                      />
-                      {name}
-                    </label>
-                  ))}
+                  <div>
+                    {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((name, index) => (
+                      <label key={name}>
+                        <input
+                          type="checkbox"
+                          checked={repeatDays.includes(index + 1)}
+                          disabled={!chosenSchedule?.weekdays.includes(index + 1)}
+                          onChange={(event) =>
+                            setRepeatDays((previous) =>
+                              event.target.checked
+                                ? [...previous, index + 1]
+                                : previous.filter((day) => day !== index + 1),
+                            )
+                          }
+                        />
+                        {name}
+                      </label>
+                    ))}
+                  </div>
                 </fieldset>
                 <p className="dialog-note">
-                  Creates up to 31 days of the selected bus run on each chosen operating day,
-                  including both dates, at the schedule’s departure time. Existing runs are
-                  retained. Drivers and vehicles can be assigned later.
+                  Up to 31 days at the scheduled time. Existing runs are kept.
                 </p>
                 {repeatStarted && (
                   <p role="status">
@@ -1502,7 +1564,7 @@ export function Trips() {
                 />
               </label>
             )}
-          </>
+          </div>
         )}
         {mode === 'allocate' && (
           <p>

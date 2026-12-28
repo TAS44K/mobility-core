@@ -28,7 +28,7 @@ const reviewResources: Plugin = {
         cpSync(resolve(gallery, 'index.html'), resolve(gallery, device, screen + '.html'));
       }
     }
-    for (const dir of ['figma', 'licenses'])
+    for (const dir of ['figma', 'licenses', 'opening-theme.js'])
       cpSync(resolve(root, '../public', dir), resolve(output, dir), { recursive: true });
   },
   generateBundle() {

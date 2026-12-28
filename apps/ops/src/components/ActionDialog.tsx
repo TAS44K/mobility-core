@@ -22,6 +22,7 @@ export function ActionDialog({
   danger = false,
   wide = false,
   presentation = 'default',
+  validationKey,
   confirmDisabled = false,
   closeAfterConfirm = true,
   onClose,
@@ -37,6 +38,8 @@ export function ActionDialog({
   wide?: boolean;
   presentation?: 'default' | 'offer' | 'form';
   /** The form cannot be sent yet; the dialog's content says why. */
+  /** Reset errors when the dialog switches to a different set of fields. */
+  validationKey?: string;
   confirmDisabled?: boolean;
   closeAfterConfirm?: boolean;
   onClose: () => void;
@@ -93,7 +96,7 @@ export function ActionDialog({
     setReviewing(false);
     setInvalid([]);
     setError('');
-  }, [open, title]);
+  }, [open, title, validationKey]);
   useEffect(() => {
     const original = invalid.map(({ field }, index) => {
       const previous = {
@@ -175,6 +178,9 @@ export function ActionDialog({
             validate(field);
         }}
         onBlur={(event) => {
+          // A new summary can move the footer between pointer down and click.
+          // Validate between fields here. Submit still checks the entire form.
+          if (!event.currentTarget.contains(event.relatedTarget)) return;
           const field = event.target;
           if (
             (field instanceof HTMLInputElement ||
@@ -206,7 +212,7 @@ export function ActionDialog({
   );
   const actions = (
     <>
-      <Button appearance="secondary" disabled={working} onClick={onClose}>
+      <Button type="button" appearance="secondary" disabled={working} onClick={onClose}>
         Cancel
       </Button>
       <Button

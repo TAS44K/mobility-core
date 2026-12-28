@@ -13,7 +13,14 @@ async function serve(root) {
   const server = await preview({
     root,
     configFile: false,
-    preview: { host: '127.0.0.1', port: 0 },
+    preview: {
+      host: '127.0.0.1',
+      port: 0,
+      // As on staging, an inline theme script must not be needed.
+      headers: {
+        'Content-Security-Policy': "script-src 'self' https://accounts.google.com/gsi/client",
+      },
+    },
   });
   return {
     url: 'http://127.0.0.1:' + server.httpServer.address().port,
@@ -29,6 +36,89 @@ const landmarkPaint = {
   light: { ink: 'rgb(213, 182, 148)', opacity: 0.8, backdropOpacity: 0.8 },
   dark: { ink: 'rgb(92, 68, 95)', opacity: 0.45, backdropOpacity: 0.35 },
 };
+
+async function checkLoader(page, theme, label = 'Loading…') {
+  const loader = page.getByRole('status', { name: label, exact: true });
+  await loader.waitFor({ timeout: 7000 });
+  const result = await loader.evaluate((root) => {
+    const icon = root.querySelector('svg');
+    const rect = icon.getBoundingClientRect();
+    return {
+      background: getComputedStyle(root).backgroundColor,
+      text: root.textContent.trim(),
+      strokes: icon.querySelectorAll('rect').length,
+      centered:
+        Math.abs(rect.left + rect.width / 2 - innerWidth / 2) < 1 &&
+        Math.abs(rect.top + rect.height / 2 - innerHeight / 2) < 1,
+      animated: getComputedStyle(icon.querySelector('rect')).animationName !== 'none',
+      hasArtwork: Boolean(document.querySelector('.rk-launch, .rk-access')),
+    };
+  });
+  assert.equal(result.text, '');
+  assert.equal(result.hasArtwork, false);
+  assert.equal(result.strokes, 12);
+  assert.equal(result.centered, true);
+  assert.equal(result.background, theme === 'dark' ? 'rgb(23, 21, 27)' : 'rgb(246, 241, 229)');
+  assert.equal(
+    result.animated,
+    !(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)),
+  );
+  return result;
+}
+
+// Hold each distinct wait on a staff deep link. A fast local bundle can otherwise
+// hide a flash of the sign-in illustration between two loading states.
+async function checkSlowEntry() {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.addInitScript(() => {
+    localStorage.setItem('trotxi-ops-appearance', 'dark');
+    sessionStorage.setItem('trotxi.ops.refresh', 'fixture');
+  });
+  const waits = [
+    ['**/assets/App-*.js', 'Loading Routekeeper HQ…'],
+    [
+      '**/v1/auth/refresh',
+      'Loading Routekeeper HQ…',
+      {
+        account: { id: 'staff', displayName: 'Test operator', role: 'admin' },
+        accessToken: 'fixture',
+        refreshToken: 'fixture',
+      },
+    ],
+    [
+      '**/v1/auth/passkeys',
+      'Checking secure access',
+      { registered: true, verified: true, passkeyCount: 1 },
+    ],
+    ['**/assets/Standby-*.js', 'Loading Routekeeper HQ…'],
+    ['**/assets/SharedTripApp-*.js', 'Opening shared trip…'],
+  ];
+  const holds = waits.map(() => Promise.withResolvers());
+  try {
+    await page.route('**/*', (route) =>
+      new URL(route.request().url()).origin === actual.url ? route.continue() : route.abort(),
+    );
+    for (const [index, [pattern, , data]] of waits.entries()) {
+      await page.route(pattern, async (route) => {
+        await holds[index].promise;
+        if (data) return route.fulfill({ json: { data } });
+        return route.continue();
+      });
+    }
+    for (const [index, [pattern, label]] of waits.entries()) {
+      const request = page.waitForRequest(pattern, { timeout: 10000 });
+      if (index === 0) await page.goto(actual.url + '/standby', { waitUntil: 'commit' });
+      else if (label === 'Opening shared trip…')
+        await page.goto(actual.url + '/shared-trip', { waitUntil: 'commit' });
+      else holds[index - 1].resolve();
+      await request;
+      await checkLoader(page, 'dark', label);
+    }
+  } finally {
+    for (const hold of holds) hold.resolve();
+    await page.close();
+  }
+}
 
 async function checkSplash(page, theme) {
   const splash = page.getByRole('status', { name: 'Preparing Routekeeper HQ' });
@@ -154,6 +244,7 @@ async function checkSignInAlignment(formLocator, device) {
 }
 
 try {
+  await checkSlowEntry();
   for (const [width, height, device] of [
     [320, 568, 'phone'],
     [394, 896, 'phone'],
@@ -168,11 +259,21 @@ try {
     [1440, 1024, 'desktop'],
   ]) {
     for (const theme of ['light', 'dark']) {
+      // Splash art is still available on its dedicated design review route.
+      const preview = await browser.newPage({ viewport: { width, height } });
+      await preview.addInitScript((t) => localStorage.setItem('trotxi-ops-appearance', t), theme);
+      await preview.goto(visual.url + '/review/access/live/splash.html');
+      const splash = await checkSplash(preview, theme);
+      if (out) await preview.screenshot({ path: resolve(out, `splash-${width}-${theme}.png`) });
+      await preview.close();
       for (const [name, host] of [
         ['app', actual.url],
         ['visual', visual.url],
       ]) {
-        const context = await browser.newContext({ viewport: { width, height } });
+        const context = await browser.newContext({
+          viewport: { width, height },
+          reducedMotion: width === 320 ? 'reduce' : 'no-preference',
+        });
         await context.addInitScript((t) => localStorage.setItem('trotxi-ops-appearance', t), theme);
         const page = await context.newPage();
         let resume;
@@ -185,9 +286,9 @@ try {
             await route.continue();
           });
           await page.goto(host + (name === 'visual' ? '/#/access' : '/'), { waitUntil: 'commit' });
-          const splash = await checkSplash(page, theme);
+          const loader = await checkLoader(page, theme);
           if (out && name === 'app')
-            await page.screenshot({ path: resolve(out, `splash-${width}-${theme}.png`) });
+            await page.screenshot({ path: resolve(out, `loading-${width}-${theme}.png`) });
           resume();
           await page.getByRole('heading', { name: 'Sign in to Routekeeper HQ' }).waitFor();
           await page.evaluate(() => document.fonts.ready);
@@ -273,7 +374,17 @@ try {
             })
             .waitFor();
 
-          measurements.push({ name, width, height, device, theme, splash, signedOut, alignment });
+          measurements.push({
+            name,
+            width,
+            height,
+            device,
+            theme,
+            loader,
+            splash,
+            signedOut,
+            alignment,
+          });
         } finally {
           resume();
           await context.close();
@@ -320,7 +431,7 @@ try {
       JSON.stringify(measurements, null, 2),
     );
   console.log(
-    'Verified branded splash, sign-in and appearance switching in',
+    'Verified spinner-only loads, splash gallery, sign-in and appearance switching in',
     measurements.length,
     'layouts.',
   );

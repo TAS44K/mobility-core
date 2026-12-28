@@ -1,8 +1,8 @@
-import { openingLabel, sharedTripLabel, spokes } from './opening-mark';
+import { openingLabel, spokes } from './opening-mark';
 
-export function OpeningScreen({ sharedTrip = false }: { sharedTrip?: boolean }) {
+export function OpeningScreen({ label = openingLabel }: { label?: string }) {
   return (
-    <main className="ops-opening" role="status">
+    <main className="ops-opening" role="status" aria-label={label}>
       <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
         {spokes.map(({ rotation, delay, opacity }) => (
           <rect
@@ -18,7 +18,6 @@ export function OpeningScreen({ sharedTrip = false }: { sharedTrip?: boolean }) 
           />
         ))}
       </svg>
-      <span>{sharedTrip ? sharedTripLabel : openingLabel}</span>
     </main>
   );
 }

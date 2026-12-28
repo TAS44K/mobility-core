@@ -42,7 +42,13 @@ describe('PasskeyGate', () => {
         <div>Private operations</div>
       </PasskeyGate>,
     );
+    const loader = screen.getByRole('status', { name: 'Checking secure access' });
+    expect(loader.textContent).toBe('');
+    expect(loader.querySelector('svg')).toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: 'Trotxi' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Private operations')).not.toBeInTheDocument();
     expect(await screen.findByText('Create secure access')).toBeInTheDocument();
+    expect(loader).not.toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Trotxi' })).toBeInTheDocument();
     expect(screen.queryByText('Private operations')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Create passkey' }));
