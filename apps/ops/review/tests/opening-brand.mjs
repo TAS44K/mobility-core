@@ -243,6 +243,31 @@ async function checkSignInAlignment(formLocator, device) {
   return result;
 }
 
+async function checkRailLogo(page) {
+  await page.goto(visual.url + '/#/standby');
+  const home = page.getByRole('link', { name: 'Trotxi operations home' });
+  const mark = await home.evaluate(async (link) => {
+    const img = link.querySelector('img');
+    await img.decode();
+    const box = img.getBoundingClientRect();
+    const rail = link.getBoundingClientRect();
+    return {
+      radius: getComputedStyle(img).borderRadius,
+      width: box.width,
+      height: box.height,
+      offsetX: (box.left + box.right - rail.left - rail.right) / 2,
+      offsetY: (box.top + box.bottom - rail.top - rail.bottom) / 2,
+      clearance: rail.bottom - box.bottom,
+    };
+  });
+  // Keep the round backing off the SVG itself so the arrow and stem stay intact.
+  assert.equal(mark.radius, '0px');
+  assert.equal(mark.width, 30);
+  assert.ok(mark.height > 31 && mark.height <= 32, JSON.stringify(mark));
+  assert.ok(Math.abs(mark.offsetX) < 1 && Math.abs(mark.offsetY) < 1, JSON.stringify(mark));
+  assert.ok(mark.clearance >= 10, JSON.stringify(mark));
+}
+
 try {
   await checkSlowEntry();
   for (const [width, height, device] of [
@@ -265,6 +290,7 @@ try {
       await preview.goto(visual.url + '/review/access/live/splash.html');
       const splash = await checkSplash(preview, theme);
       if (out) await preview.screenshot({ path: resolve(out, `splash-${width}-${theme}.png`) });
+      if (device === 'desktop') await checkRailLogo(preview);
       await preview.close();
       for (const [name, host] of [
         ['app', actual.url],
