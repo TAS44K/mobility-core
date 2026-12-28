@@ -180,13 +180,18 @@ export function RiderDirectory({
           available={!!activity.data && !!rider?.routeName}
           markers={projectedRuns(runs)}
         />
-        <DirectoryPanel title={rider?.displayName ?? 'Rider inspector'}>
-          <Pills
-            items={['Overview', 'Subscription', 'Ride credit', 'Contact']}
-            selected={tab}
-            onSelect={setTab}
-            label="Rider inspector"
-          />
+        <DirectoryPanel
+          title={rider?.displayName ?? 'Rider inspector'}
+          className="rk-person-summary"
+          actions={
+            <Pills
+              items={['Overview', 'Subscription', 'Ride credit', 'Contact']}
+              selected={tab}
+              onSelect={setTab}
+              label="Rider inspector"
+            />
+          }
+        >
           {rider ? (
             <>
               <Facts

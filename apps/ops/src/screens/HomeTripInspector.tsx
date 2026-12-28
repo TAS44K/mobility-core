@@ -83,28 +83,30 @@ export function HomeTripInspector({
   const validPhone = /^\+?[0-9]{6,15}$/.test(phone);
   return (
     <section className="rk-inspector" aria-label="Selected trip">
-      <header>
-        <small>Selected trip{trip?.vehiclePlate ? ' · ' + trip.vehiclePlate : ''}</small>
-        <div className="rk-inspector-title">
-          <h2>{trip ? (trip.routeName ?? 'Unpublished route') : 'Trip overview'}</h2>
-          {trip && <StatusBadge value={homeTripStatus(trip)} />}
+      <header className="rk-inspector-heading">
+        <div>
+          <small>Selected trip{trip?.vehiclePlate ? ' · ' + trip.vehiclePlate : ''}</small>
+          <div className="rk-inspector-title">
+            <h2>{trip ? (trip.routeName ?? 'Unpublished route') : 'Trip overview'}</h2>
+            {trip && <StatusBadge value={homeTripStatus(trip)} />}
+          </div>
+        </div>
+        <div className="rk-inspector-tabs" role="group" aria-label="Trip views">
+          {tabs.map((tab) => (
+            <button
+              type="button"
+              key={tab}
+              aria-pressed={view === tab}
+              onClick={() => {
+                setView(tab);
+                setContactAction(null);
+              }}
+            >
+              {tab}
+            </button>
+          ))}
         </div>
       </header>
-      <div className="rk-inspector-tabs" role="group" aria-label="Trip views">
-        {tabs.map((tab) => (
-          <button
-            type="button"
-            key={tab}
-            aria-pressed={view === tab}
-            onClick={() => {
-              setView(tab);
-              setContactAction(null);
-            }}
-          >
-            {tab}
-          </button>
-        ))}
-      </div>
       {!trip ? (
         <div className="rk-inspector-empty">
           <p>

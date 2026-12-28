@@ -217,13 +217,18 @@ export function FleetDirectory({ view, query, add, manageDriver, manageVehicle }
                 markers={projectedRuns(!expanded && current ? assigned : runs)}
                 available={activity.data !== null}
               />
-              <DirectoryPanel title={current?.name ?? 'Driver inspector'}>
-                <Pills
-                  items={['Overview', 'Schedule', 'Performance', 'Compliance', 'Comms']}
-                  selected={inspect}
-                  onSelect={setInspect}
-                  label="Driver inspector"
-                />
+              <DirectoryPanel
+                title={current?.name ?? 'Driver inspector'}
+                className="rk-person-summary"
+                actions={
+                  <Pills
+                    items={['Overview', 'Schedule', 'Performance', 'Compliance', 'Comms']}
+                    selected={inspect}
+                    onSelect={setInspect}
+                    label="Driver inspector"
+                  />
+                }
+              >
                 {current ? (
                   <>
                     <Facts

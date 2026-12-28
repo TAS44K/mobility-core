@@ -109,6 +109,14 @@ button.rk-metric:focus-visible {
   overflow: auto;
   scrollbar-width: thin;
 }
+.rk-person-summary .rk-panel-heading {
+  flex-wrap: wrap;
+  row-gap: 6px;
+  overflow-wrap: anywhere;
+}
+.rk-person-summary .rk-directory-facts {
+  grid-template-columns: repeat(auto-fit, minmax(min(116px, 100%), 1fr));
+}
 .rk-directory-panel .rk-panel-heading h2,
 .rk-directory-map h2,
 .rk-trip-panels h3 {
@@ -801,12 +809,14 @@ button.rk-metric:focus-visible {
 /* Let the panel own vertical scrolling. A flex child with hidden overflow
    would otherwise shrink to zero and hide its controls from the panel. */
 @media (min-width: 851px) {
-  .rk-directory-page:has(.rk-scroll-panel) {
+  .rk-home:has(.rk-home-map),
+  .rk-directory-page:has(.rk-scroll-panel, .rk-person-summary) {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
     grid-template-columns: minmax(0, 1fr);
   }
-  .rk-directory-page:has(.rk-scroll-panel) > :is(.rk-two-panels, .rk-directory-board) {
+  .rk-directory-page:has(.rk-scroll-panel, .rk-person-summary)
+    > :is(.rk-two-panels, .rk-directory-board) {
     height: auto;
     min-height: 0;
   }
@@ -1007,10 +1017,24 @@ button.rk-metric:focus-visible {
 @media (min-width: 851px) {
   .rk-home-board:not(.rk-map-hidden) {
     grid-template-columns: minmax(245px, 379fr) minmax(0, 904fr);
-    grid-template-rows: minmax(240px, 480fr) minmax(170px, 268fr);
-    height: max(485px, calc(100dvh - 260px - var(--rk-review-offset, 0px)));
+    min-height: 0;
   }
-  .rk-home-board > :is(.rk-roster, .rk-home-map, .rk-inspector) {
+  /* Keep the desktop split when there is room. Shorter windows give the
+     summary its content height before dividing the rest with the map. */
+  .rk-home-board:not(.rk-map-hidden),
+  .rk-directory-page > .rk-directory-board:has(> .rk-person-summary) {
+    grid-template-rows: minmax(150px, 480fr) minmax(auto, 268fr);
+  }
+  .rk-person-summary {
+    min-height: auto;
+    overflow: visible;
+    padding-block: 14px;
+    gap: 10px;
+  }
+  .rk-person-summary .rk-pills button {
+    padding-inline: 7px;
+  }
+  .rk-home-board > :is(.rk-roster, .rk-home-map) {
     min-height: 0;
     overflow: auto;
   }
