@@ -689,7 +689,17 @@ test('RENEW-02 day-ahead booking, prompts and defaults fund the departure from p
   const current = await f.period(legacy.id);
   f.request.travelDays = [1, 2, 3, 4, 5, 6, 7];
   const application = await f.join();
-  await f.offer(application.id);
+  // Subtracting a month and adding it back can shift the date (e.g. 31 December).
+  // Book the first covered day using the actual boundary of the current period.
+  const start = current.effective_ends_at.toISOString().slice(0, 10);
+  const end = new Date(current.effective_ends_at.getTime() + 14 * 86400000)
+    .toISOString()
+    .slice(0, 10);
+  await f.offer(application.id, randomUUID(), {
+    ...f.offerInput,
+    coverageStart: start,
+    coverageEnd: end,
+  });
   const purchase = expectStatus(await f.accept(application.id), 201);
   const attempt = (
     await f.owner.query('SELECT * FROM app.payment_attempts WHERE purchase_id=$1', [purchase.id])
@@ -732,8 +742,8 @@ test('RENEW-02 day-ahead booking, prompts and defaults fund the departure from p
       )
     ).rows[0].id;
   };
-  const outbound = await trip(f.start, 'outbound');
-  await trip(f.start, 'return');
+  const outbound = await trip(start, 'outbound');
+  await trip(start, 'return');
   const confirm = (day: string, direction: string, tripId?: string) =>
     membership.command(
       f.actor,
@@ -742,9 +752,9 @@ test('RENEW-02 day-ahead booking, prompts and defaults fund the departure from p
       { travelDate: day, direction, decision: 'confirm', ...(tripId ? { tripId } : {}) },
       randomUUID(),
     );
-  await confirm(f.start, 'outbound', outbound);
-  await confirm(f.start, 'outbound', outbound);
-  const batch = { travelDate: f.start, direction: 'return' };
+  await confirm(start, 'outbound', outbound);
+  await confirm(start, 'outbound', outbound);
+  const batch = { travelDate: start, direction: 'return' };
   const asked = (await membership.maintenance(f.admin, 'runAskDispatch', batch)).body as any;
   assert.equal(asked.data.succeeded, 1, JSON.stringify(asked));
   const repeated = (await membership.maintenance(f.admin, 'runAskDispatch', batch)).body as any;
@@ -780,9 +790,9 @@ test('RENEW-02 day-ahead booking, prompts and defaults fund the departure from p
     balances.map((b) => Number(b.held)),
     [1, 1],
   );
-  await trip(f.end, 'outbound');
-  await assert.rejects(confirm(f.end, 'outbound'), /Paid coverage for this departure/);
-  await assert.rejects(confirm(f.end, 'outbound', outbound), /Paid coverage for this departure/);
+  await trip(end, 'outbound');
+  await assert.rejects(confirm(end, 'outbound'), /Paid coverage for this departure/);
+  await assert.rejects(confirm(end, 'outbound', outbound), /Paid coverage for this departure/);
 });
 
 test('OFFER-04 calendar allowances count real dates, not four weeks or 44 rides', () => {
