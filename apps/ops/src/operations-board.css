@@ -823,18 +823,14 @@
   max-width: 100%;
   border-radius: 14px;
   padding: 4px 8px;
-  background: #fff0d7;
-  color: #814500;
+  background: var(--colorPaletteYellowBackground1);
+  color: var(--colorPaletteYellowForeground1);
   font-size: 11px;
   font-weight: 600;
 }
 .rk-dispatch-queue .rk-queue-status[data-confirmed='true'] {
   color: #16623e;
   background: #e4f4eb;
-}
-[data-theme='dark'] .rk-dispatch-queue .rk-queue-status {
-  color: #ffcf87;
-  background: #33291f;
 }
 [data-theme='dark'] .rk-dispatch-queue .rk-queue-status[data-confirmed='true'] {
   color: #84d8aa;
@@ -936,4 +932,84 @@
     color: var(--board-ink);
     border-color: var(--board-border);
   }
+}
+
+/* The full schedule label can be much wider than the trip dialog. */
+.trip-creation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: 12px;
+}
+.trip-creation :is(label, select, fieldset, input) {
+  min-width: 0;
+}
+.trip-creation :is(select, input:not([type='checkbox'])) {
+  width: 100%;
+  max-width: 100%;
+}
+.trip-creation .trip-schedule-summary {
+  margin: -6px 0 0;
+  color: var(--ops-text);
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.trip-creation .trip-dates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
+  gap: 10px;
+}
+.trip-creation .trip-weekdays > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+  gap: 4px;
+}
+.trip-creation .trip-weekdays {
+  margin: 0;
+  padding: 6px;
+  border: 1px solid var(--ops-border);
+  border-radius: 10px;
+}
+.trip-weekdays legend {
+  padding: 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.trip-creation label.trip-repeat-option,
+.trip-creation .trip-weekdays label {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 7px;
+  cursor: pointer;
+}
+.trip-creation .trip-weekdays label {
+  justify-content: center;
+  border-radius: 8px;
+}
+.trip-creation .trip-weekdays label:has(input:checked) {
+  background: var(--ops-selected);
+  color: var(--ops-text);
+}
+.trip-creation .trip-weekdays label:has(input:disabled) {
+  opacity: 0.65;
+  cursor: default;
+}
+.trip-creation input[type='checkbox'] {
+  flex: 0 0 18px;
+  width: 18px;
+  min-height: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  accent-color: #675078;
+}
+.dispatch-live-summary.trip-receipt {
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--ops-text);
+}
+.trip-receipt span {
+  flex: 1 1 220px;
 }

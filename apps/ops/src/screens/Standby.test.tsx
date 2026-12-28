@@ -223,6 +223,7 @@ it('requires agreement on a manual price after the missing return dates are corr
   expect(dialog.getByRole('status')).toHaveTextContent(
     'The latest coverage end you can enter is 1 Jan 2032 (exclusive).',
   );
+  expect(dialog.getByRole('link', { name: /Check both departures/ })).not.toHaveAttribute('target');
   expect(dialog.getByRole('link', { name: /Check both departures/ })).toHaveAttribute(
     'href',
     '/network?route=route&step=schedules',

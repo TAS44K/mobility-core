@@ -754,6 +754,17 @@ export function Standby() {
           {pricing.error && <ErrorState message={pricing.error} retry={pricing.retry} />}
           {!locked && selected && (
             <OfferCoverageNotice
+              navigation={
+                price !== '' ||
+                outboundCredit ||
+                returnCredit ||
+                reason ||
+                days !== 2 ||
+                coverageStart !== nextTravelDay(selected.travelDays) ||
+                coverageEnd !== suggestedCoverageEnd(coverageStart, selected.selection.plan)
+                  ? 'confirm'
+                  : 'direct'
+              }
               estimates={estimates}
               start={coverageStart}
               end={coverageEnd}

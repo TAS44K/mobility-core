@@ -419,8 +419,10 @@ describe('recurring trips through dispatch', () => {
       },
     }));
     session.client.POST.mockReset();
-    session.client.POST.mockResolvedValue({ data: { data: {} } });
-    show('/trips?from=2026-12-28&to=2027-01-01');
+    session.client.POST.mockImplementation(async (_path, { body }) => ({
+      data: { data: { ...body, id: 'run-' + body.serviceDate } },
+    }));
+    show('/trips?from=2026-12-28&to=2027-01-01&window=evening&search=old&direction=return');
     await waitFor(() =>
       expect(get).toHaveBeenCalledWith('/v1/ops/service-schedules', expect.anything()),
     );
@@ -428,7 +430,11 @@ describe('recurring trips through dispatch', () => {
     const dialog = screen.getByRole('dialog');
     await waitFor(() => expect(within(dialog).getByLabelText('Schedule').children).toHaveLength(2));
     fireEvent.change(within(dialog).getByLabelText('Schedule'), { target: { value: schedule.id } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Create' }));
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('Departure time');
+    expect(session.client.POST).not.toHaveBeenCalled();
     fireEvent.click(within(dialog).getByLabelText('Repeat across selected days'));
+    expect(within(dialog).queryByRole('alert')).not.toBeInTheDocument();
     expect(within(dialog).getByLabelText('Start date')).toHaveValue('2026-12-28');
     expect(within(dialog).getByLabelText('End date (inclusive)')).toHaveValue('2027-01-01');
     expect(within(dialog).getByLabelText('Sat')).toBeDisabled();
@@ -442,5 +448,15 @@ describe('recurring trips through dispatch', () => {
       '2027-01-01',
     ]);
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(screen.getByText('5 trips created. 0 existing trips retained.')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear board filters' }));
+    await waitFor(() => expect(screen.getByLabelText('Search trips')).toHaveValue(''));
+    expect(screen.getByRole('button', { name: 'Both shifts' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByRole('tab', { name: 'All' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByLabelText('From')).toHaveValue('2026-12-28');
+    expect(screen.getByLabelText('To')).toHaveValue('2027-01-01');
   });
 });
