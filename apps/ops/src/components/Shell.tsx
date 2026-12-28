@@ -161,7 +161,12 @@ export function Shell({
             {destinations.map((d) => {
               const isActive = activePath === d.path;
               return (
-                <Tooltip key={d.path} content={d.title} relationship="description">
+                <Tooltip
+                  key={d.path}
+                  content={d.title}
+                  relationship="description"
+                  positioning="after"
+                >
                   <Link
                     to={d.path}
                     aria-current={isActive ? 'page' : undefined}

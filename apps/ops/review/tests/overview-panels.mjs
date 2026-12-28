@@ -196,6 +196,18 @@ for (const engine of [chromium, webkit])
         );
         await directory.getByText('Example rider 23', { exact: true }).click();
         await page.getByRole('region', { name: 'Example rider 23', exact: true }).waitFor();
+
+        // The Riders tooltip used to cover the Drivers icon on short screens.
+        // Click once at the icon's centre. Locator retries could mask a blocked click.
+        const rail = page.getByRole('navigation', { name: 'Operations', exact: true });
+        const drivers = rail.getByRole('link', { name: 'Drivers', exact: true });
+        await rail.getByRole('link', { name: 'Riders', exact: true }).hover();
+        await page.getByRole('tooltip', { name: 'Riders', exact: true }).waitFor();
+        const box = await drivers.boundingBox();
+        assert.ok(box);
+        await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+        await page.waitForURL(origin + '/drivers');
+        await page.getByRole('region', { name: 'Example driver', exact: true }).waitFor();
       } else {
         await selectTab('Compliance');
         await tile.getByText('Licence on file').waitFor();
