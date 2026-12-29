@@ -1077,111 +1077,204 @@ button.rk-metric:focus-visible {
   }
 }
 
-.rk-route-detail-van {
+/* Let the selected route set its own height. A short screen can scroll the
+   workspace, but only the route list should need a scrollbar in the board. */
+@media (min-width: 851px) {
+  .rk-route-directory {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  .rk-route-directory > .rk-directory-board {
+    height: auto;
+    min-height: 0;
+    grid-template-rows: minmax(clamp(178px, 100dvh - 550px, 230px), 1fr) auto;
+  }
+  .rk-route-directory > .rk-route-map-expanded {
+    grid-template: minmax(260px, 1fr) / minmax(0, 1fr);
+  }
+}
+.rk-route-map-expanded .rk-directory-map {
+  grid-column: 1 / -1;
+}
+.rk-route-map-expanded > .rk-directory-panel {
   display: none;
 }
-.rk-route-detail-note {
-  color: var(--board-muted);
+.rk-route-directory .rk-directory-list {
+  scrollbar-width: thin;
+  scrollbar-color: var(--board-muted) transparent;
+}
+.rk-directory-panel.rk-route-summary {
+  flex-flow: row wrap;
+  align-items: center;
+  align-content: start;
+  justify-content: space-between;
+  min-height: auto;
+  overflow: visible;
+  padding: 13px 17px;
+  gap: 12px;
+}
+.rk-route-summary .rk-panel-heading {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  overflow-wrap: anywhere;
+}
+.rk-route-summary .rk-panel-heading small {
   font-size: 11px;
+  color: var(--board-muted);
 }
-@media (min-width: 1100px) {
-  .rk-directory-panel.rk-route-detail {
-    position: relative;
-    display: block;
-    padding: 13px 17px;
-    min-height: 254px;
-  }
-  .rk-route-detail .rk-panel-heading small {
-    color: var(--rk-accent);
-    font-size: 10px;
-  }
-  .rk-route-detail .rk-panel-heading h2 {
-    font-size: 24px;
-    line-height: 36px;
-  }
-  .rk-route-detail .rk-pills {
-    position: absolute;
-    left: 17px;
-    top: 65px;
-    gap: 0;
-  }
-  .rk-route-detail .rk-pills button {
-    width: 76px;
-    padding: 5px 0;
-    background: transparent;
-    color: var(--board-ink);
-    border: 0;
-    border-radius: 0;
-    text-align: left;
-    font-size: 11px;
-  }
-  .rk-route-detail .rk-pills button[aria-pressed='true'] {
-    text-decoration: underline;
-    text-underline-offset: 7px;
-    font-weight: 700;
-  }
-  .rk-route-detail .rk-directory-facts {
-    position: absolute;
-    top: 113px;
-    left: 17px;
-    width: 66.3%;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-  }
-  .rk-route-detail .rk-directory-facts div {
-    display: grid;
-    align-content: center;
-    gap: 4px;
-    text-align: center;
-    min-height: 78px;
-    border: 1px solid var(--board-border);
-    padding: 4px;
-  }
-  .rk-route-detail .rk-directory-facts dd {
-    margin: 0;
-  }
-  .rk-route-detail-van {
-    display: block;
-    position: absolute;
-    right: 0.9%;
-    top: 100px;
-    width: 26.4%;
-    height: 99px;
-    object-fit: contain;
-  }
-  [data-theme='dark'] .rk-route-detail-van {
-    right: 2.8%;
-    top: 87px;
-    width: 26.1%;
-    height: 104px;
-  }
-  .rk-route-detail .rk-actions {
-    position: absolute;
-    top: 217px;
-    left: 17px;
-  }
-  .rk-route-detail-note {
-    position: absolute;
-    right: 17px;
-    top: 217px;
-  }
+.rk-route-summary .rk-panel-heading h2 {
+  font-size: 20px;
 }
-.rk-route-detail .rk-actions a {
+.rk-route-summary .rk-pills button {
+  padding-inline: 10px;
+  font-size: 12px;
+}
+.rk-route-measures,
+.rk-route-footer {
+  flex: 1 0 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rk-route-summary .rk-directory-facts {
+  flex: 1;
+  min-width: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.rk-route-summary .rk-directory-facts div {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  text-align: center;
+  min-height: 72px;
+  padding: 6px;
+  overflow-wrap: anywhere;
+}
+.rk-route-summary .rk-directory-facts dd {
+  margin: 0;
+  font-size: 16px;
+}
+.rk-route-detail-van {
+  width: 24%;
+  height: 84px;
+  object-fit: contain;
+}
+.rk-route-footer,
+.rk-route-detail-note {
+  flex-wrap: wrap;
+}
+.rk-route-detail-note {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--board-muted);
+}
+.rk-route-detail-note small {
+  font-size: inherit;
+}
+.rk-route-summary .rk-actions {
+  margin: 0 0 0 auto;
+}
+.rk-route-summary .rk-actions > :is(a, button) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 30px;
-  padding: 3px 14px;
+  min-height: 34px;
+  padding: 5px 12px;
   border: 1px solid var(--board-border);
-  border-radius: 18px;
+  border-radius: 20px;
   background: var(--board-control);
+  color: var(--board-ink);
   text-decoration: none;
-  font-size: 11px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
 }
-
-.rk-route-detail .rk-panel-heading {
-  justify-content: flex-start;
-  gap: 16px;
+.rk-route-summary .rk-actions .rk-route-console-link {
+  background: var(--board-action);
+}
+.rk-route-summary .rk-actions > :is(a, button):hover,
+.rk-route-summary .rk-pills button:hover {
+  border-color: var(--board-muted);
+}
+@media (min-width: 1250px) {
+  .rk-route-summary:not(.rk-route-detail) .rk-directory-facts {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+@media (min-width: 851px) and (max-width: 1249px) {
+  .rk-route-directory > .rk-directory-board:not(.rk-route-map-expanded) {
+    grid-template-rows: minmax(190px, 1fr) auto;
+  }
+  .rk-directory-panel.rk-route-summary {
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  .rk-route-summary .rk-directory-facts {
+    gap: 6px;
+  }
+  .rk-route-summary .rk-directory-facts div {
+    min-height: 56px;
+    padding: 4px;
+    gap: 2px;
+  }
+  .rk-route-summary .rk-pills button {
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 1100px) {
+  .rk-route-detail-van {
+    display: none;
+  }
+  .rk-route-summary .rk-directory-facts div {
+    min-height: 60px;
+  }
+}
+@media (max-width: 850px) {
+  .rk-route-directory .rk-directory-list {
+    max-height: min(36dvh, 285px);
+  }
+  .rk-route-directory .rk-directory-map {
+    scroll-margin-top: 86px;
+  }
+  .rk-route-map-expanded .rk-directory-map {
+    height: max(310px, calc(100dvh - 108px));
+  }
+}
+@media (max-width: 620px) {
+  .rk-route-summary .rk-directory-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rk-route-detail .rk-directory-facts div:first-child {
+    grid-column: 1/-1;
+  }
+  .rk-route-summary .rk-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  .rk-route-summary .rk-pills {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    width: 100%;
+  }
+  .rk-route-summary .rk-pills button {
+    grid-column: span 2;
+    padding-inline: 3px;
+  }
+  .rk-route-summary .rk-pills button:nth-last-child(-n + 2) {
+    grid-column: span 3;
+  }
+}
+@media (max-width: 850px), (pointer: coarse) {
+  .rk-route-directory .rk-pills button,
+  .rk-route-summary .rk-actions > :is(a, button) {
+    min-height: 42px;
+  }
 }
 .rk-route-status {
   align-self: flex-end;
@@ -1216,42 +1309,6 @@ button.rk-metric:focus-visible {
   background: #1c2622;
   border: 1px solid #508e74;
 }
-@media (min-width: 1320px) {
-  .rk-route-detail .rk-panel-heading > div:first-child {
-    min-width: 241px;
-  }
-  .rk-route-detail .rk-actions {
-    right: 16px;
-    gap: 10px;
-  }
-  .rk-route-detail .rk-actions > :is(a, button) {
-    min-width: 86px;
-    min-height: 30px;
-    border-radius: 16px;
-    font-size: 11px;
-  }
-  .rk-route-detail .rk-actions .rk-route-console-link {
-    position: absolute;
-    top: -4px;
-    right: 0;
-    width: 125px;
-    height: 30px;
-    padding: 0 4px;
-    white-space: nowrap;
-    background: var(--board-control);
-    font-weight: 700;
-  }
-  .rk-route-detail-note {
-    left: 36.5%;
-    right: 152px;
-    z-index: 1;
-    pointer-events: none;
-  }
-  .rk-route-detail-note :is(button, select, label) {
-    pointer-events: auto;
-  }
-}
-
 /* Queue navigation appears in narrow dashboard cards as well as full-width workspaces. */
 .rk-shell .rk-queue-tabs {
   max-width: 100%;

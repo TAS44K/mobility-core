@@ -4,6 +4,7 @@ import { opsHeaders } from '../api/session';
 import { useAuth } from '../auth/AuthContext';
 import { ActionDialog } from '../components/ActionDialog';
 import type { components } from '../generated/api';
+import { operatingIssue, scheduleWarning } from './SchedulePlanning';
 import './schedule-period.css';
 
 type Schedule = components['schemas']['Schedule'];
@@ -32,17 +33,34 @@ function periodIssue(schedule: Schedule, from: string, to: string | null) {
   const earliest = firstAvailable(schedule);
   if (!from || from < earliest) return 'Start on or after ' + earliest + '.';
   if (to === '') return 'Choose the last service date or select No end date.';
-  if (to && to < from) return 'The last service date cannot precede the first.';
-  for (let i = 0; i < 7; i++) {
-    const ms = Date.parse(from) + i * day;
-    if (to && ms > Date.parse(to)) break;
-    if (schedule.weekdays.includes(new Date(ms).getUTCDay() || 7)) return '';
-  }
-  return 'Include at least one operating day for this departure.';
+  return operatingIssue(from, to, schedule.weekdays);
+}
+
+// Newly created departures and extensions return the exact saved schedule.
+export function scheduleReceipt(
+  body: components['schemas']['ScheduleInput'],
+  row: Schedule | undefined,
+) {
+  return (
+    !!row?.id &&
+    !!row.departureId &&
+    (body.departure.kind === 'new' || row.departureId === body.departure.departureId) &&
+    row.patternVersionId === body.patternVersionId &&
+    row.serviceWindow === body.serviceWindow &&
+    row.localDeparture === body.localDeparture &&
+    row.plannedDurationMinutes === body.plannedDurationMinutes &&
+    row.timeZone === body.timeZone &&
+    Array.isArray(row.weekdays) &&
+    row.weekdays.length === body.weekdays.length &&
+    body.weekdays.every((n) => row.weekdays.includes(n)) &&
+    row.effectiveFrom === body.effectiveFrom &&
+    row.effectiveTo === body.effectiveTo
+  );
 }
 
 export function SchedulePeriod({
   schedule,
+  schedules,
   route,
   direction,
   busy,
@@ -50,6 +68,7 @@ export function SchedulePeriod({
   onSaved,
 }: {
   schedule: Schedule;
+  schedules: Schedule[];
   route: components['schemas']['Route'];
   direction: string;
   busy: boolean;
@@ -62,6 +81,10 @@ export function SchedulePeriod({
   const [ongoing, setOngoing] = useState(false);
   const to = ongoing ? null : last;
   const issue = periodIssue(schedule, from, to);
+  const warning = scheduleWarning(
+    { ...schedule, effectiveFrom: issue ? '' : from, effectiveTo: to },
+    schedules,
+  );
   const attempt = useRef<{ payload: string; key: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const [uncertain, setUncertain] = useState(false);
@@ -120,8 +143,8 @@ export function SchedulePeriod({
         if (overlap || (!uncertain && status >= 400 && status < 500)) setUncertain(false);
         throw new Error(result.error.error.message);
       }
-      if (!result.data?.data?.id)
-        throw new Error('No receipt returned. Retry to check this period.');
+      if (result.response?.status !== 201 || !scheduleReceipt(body, result.data?.data))
+        throw new Error('No matching receipt returned. Retry to check this period.');
       onSaved(
         direction +
           ' ' +
@@ -141,6 +164,7 @@ export function SchedulePeriod({
       open
       presentation="form"
       title="Add next service period"
+      validationKey={JSON.stringify([from, to])}
       onClose={onClose}
       onConfirm={save}
       confirmLabel={uncertain ? 'Retry same period' : 'Save period'}
@@ -195,6 +219,11 @@ export function SchedulePeriod({
           <p>This departure will continue indefinitely. You cannot shorten a saved period here.</p>
         )}
         {issue && <p role="status">{issue}</p>}
+        {warning && (
+          <p className="schedule-warning" role="status">
+            {warning}
+          </p>
+        )}
         {uncertain && !saving && (
           <p role="status">
             Save unconfirmed. Retry the same period or refresh Departures before creating another.

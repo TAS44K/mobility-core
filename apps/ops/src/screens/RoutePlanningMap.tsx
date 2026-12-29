@@ -19,7 +19,7 @@ const choices = [
 
 const allLayers = { stops: true, vehicles: true, places: true };
 
-type MapProps = Pick<LiveMapProps, 'line' | 'onMapClick' | 'mapView'> & {
+type MapProps = Pick<LiveMapProps, 'line' | 'framePoints' | 'onMapClick' | 'mapView'> & {
   stops: MapMarker[] | null;
 };
 

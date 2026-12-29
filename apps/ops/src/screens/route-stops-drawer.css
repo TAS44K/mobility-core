@@ -35,7 +35,7 @@
 }
 .rk-stops-drawer[open] {
   display: grid;
-  grid-template-rows: 62px 44px 40px minmax(0, 1fr) 40px;
+  grid-template-rows: 62px 44px minmax(40px, auto) minmax(0, 1fr) 40px;
   gap: 14px;
 }
 .rk-stops-drawer::backdrop {
@@ -80,6 +80,7 @@
 }
 .rk-stops-drawer button,
 .rk-stops-drawer footer a,
+.rk-stops-meta select,
 .rk-stops-meta b,
 .rk-stops-drawer li > span {
   border: 1px solid var(--drawer-line);
@@ -127,6 +128,15 @@
   gap: 10px;
   font-size: 12px;
 }
+.rk-stops-meta select {
+  min-height: 40px;
+  padding-inline: 10px;
+  cursor: pointer;
+}
+.rk-stops-meta small {
+  display: block;
+  font-size: 11px;
+}
 .rk-stops-meta b {
   min-width: 112px;
   box-sizing: border-box;
@@ -137,6 +147,8 @@
 }
 .rk-stops-list {
   overflow-y: auto;
+  min-height: 0;
+  overscroll-behavior: contain;
   scrollbar-color: var(--drawer-line) transparent;
   scrollbar-width: thin;
 }
@@ -195,4 +207,35 @@
   background: var(--drawer-primary);
   color: white;
   text-decoration: none;
+}
+
+@media (max-width: 520px), (max-height: 550px) {
+  .rk-stops-drawer[open] {
+    padding: 14px;
+    inset: auto 8px 8px auto;
+    width: min(500px, calc(100vw - 16px));
+    height: calc(100dvh - 16px);
+    gap: 8px;
+    grid-template-rows: auto 44px auto minmax(0, 1fr) 40px;
+  }
+  .rk-stops-drawer h2 {
+    font-size: 19px;
+    line-height: 24px;
+  }
+  .rk-stops-drawer li {
+    padding: 8px;
+    min-height: 60px;
+  }
+  .rk-stops-drawer ol {
+    padding-right: 6px;
+  }
+  .rk-stops-drawer li + li {
+    margin-top: 8px;
+  }
+}
+@media (max-height: 340px) {
+  .rk-stops-drawer[open] {
+    overflow-y: auto;
+    grid-template-rows: auto 44px auto minmax(82px, 1fr) 40px;
+  }
 }

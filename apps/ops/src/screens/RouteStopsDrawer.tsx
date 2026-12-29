@@ -8,6 +8,9 @@ type Stop = components['schemas']['StopOccurrence'];
 export function RouteStopsDrawer({
   routeName,
   direction,
+  directions,
+  selectedId,
+  onDirectionChange,
   window,
   stops,
   error,
@@ -17,6 +20,9 @@ export function RouteStopsDrawer({
 }: {
   routeName: string;
   direction?: string;
+  directions: components['schemas']['Pattern'][];
+  selectedId?: string;
+  onDirectionChange: (id: string) => void;
   window: string | null;
   stops: Stop[] | null;
   error: string;
@@ -26,6 +32,10 @@ export function RouteStopsDrawer({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [search, setSearch] = useState('');
+  const list = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (list.current) list.current.scrollTop = 0;
+  }, [search, selectedId]);
   useLayoutEffect(() => {
     const dialog = ref.current!;
     const opener = document.activeElement;
@@ -78,10 +88,40 @@ export function RouteStopsDrawer({
         />
       </label>
       <div className="rk-stops-meta">
-        <b>{direction ?? 'No published direction'}</b>
-        <span>Operating window {window ?? '—'}</span>
+        {directions.length > 1 ? (
+          <select
+            aria-label="Stop list direction"
+            value={selectedId}
+            onChange={(event) => {
+              setSearch('');
+              onDirectionChange(event.target.value);
+            }}
+          >
+            {directions.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.direction === 'outbound' ? 'Outbound' : 'Return'}
+              </option>
+            ))}
+          </select>
+        ) : direction ? (
+          <b>{direction}</b>
+        ) : null}
+        {direction && (
+          <div>
+            <span>{window ? 'Operating window ' + window : 'No current timetable'}</span>
+            <small>
+              {window ? 'Departures in Accra time · No stop times' : 'Stop times unavailable'}
+            </small>
+          </div>
+        )}
       </div>
-      <div className="rk-stops-list" tabIndex={0} role="region" aria-label="Ordered stops">
+      <div
+        className="rk-stops-list"
+        ref={list}
+        tabIndex={0}
+        role="region"
+        aria-label="Ordered stops"
+      >
         {matches?.length ? (
           <ol>
             {matches.map(({ stop, index }) => (
@@ -94,8 +134,7 @@ export function RouteStopsDrawer({
                       ? 'Departure'
                       : index === stops!.length - 1
                         ? 'Arrival'
-                        : 'Scheduled'}{' '}
-                    · —
+                        : 'Intermediate stop'}
                   </small>
                 </div>
               </li>

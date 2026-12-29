@@ -18,7 +18,7 @@ export const workspaces: Record<
     title: 'Routes & stops',
     subtitle: 'Accra network · Route operations · Route directory',
     search: 'Search routes, stops or vehicles',
-    rail: '/trips',
+    rail: '/network',
     canvas: 'network',
   },
   '/drivers': {

@@ -266,9 +266,20 @@ try {
           ],
         },
         ...(boardAvailable ? { '/v1/ops/overview': { trips } } : {}),
+        '/v1/route-geometries/outbound-path': {
+          id: 'outbound-path',
+          patternVersionId: 'outbound-v1',
+          points: [
+            { latitude: 5.565, longitude: -0.22 },
+            { latitude: 5.59, longitude: -0.196 },
+            { latitude: 5.635, longitude: -0.15 },
+          ],
+        },
         '/v1/ops/route-patterns/outbound/versions/outbound-v1': {
           id: 'outbound-v1',
           patternId: 'outbound',
+          geometryId: 'outbound-path',
+          state: 'published',
           stops: [
             { ordinal: 7, stopId: 'last', id: 'last-visit', name: 'Terminus' },
             ...Array.from({ length: 5 }, (_, i) => ({
@@ -279,13 +290,21 @@ try {
             })),
             { ordinal: 1, id: 'mid-visit', stopId: 'mid', name: 'Midpoint' },
             { ordinal: 0, id: 'first-visit', stopId: 'first', name: 'Origin station' },
-          ],
+          ].map((stop) => ({
+            ...stop,
+            location: {
+              latitude: 5.565 + stop.ordinal / 100,
+              longitude: -0.22 + stop.ordinal / 100,
+            },
+          })),
         },
         ...(returnAvailable
           ? {
               '/v1/ops/route-patterns/return/versions/return-v1': {
                 id: 'return-v1',
                 patternId: 'return',
+                state: 'published',
+                geometryId: null,
                 stops: [],
               },
             }
@@ -337,23 +356,72 @@ try {
     await checkRouteMapLayers(page, theme);
     const inspector = region('Test corridor');
     const selectTab = (name) => inspector.getByRole('button', { name, exact: true }).click();
+    // All actions must stay inside the selected route without clipping.
+    // Measure rendered content because route names and control widths vary.
+    const checkInspector = async (tab) => {
+      await page.evaluate(() => document.fonts.ready);
+      const result = await inspector.evaluate((panel) => {
+        const rect = panel.getBoundingClientRect();
+        const cards = Array.from(panel.querySelectorAll('dl > div'));
+        const actions = Array.from(panel.querySelectorAll('.rk-actions > *'));
+        const bounds = [...cards, ...actions].map((el) => el.getBoundingClientRect());
+        return {
+          overflow: Math.max(
+            panel.scrollWidth - panel.clientWidth,
+            panel.scrollHeight - panel.clientHeight,
+          ),
+          inside: bounds.every(
+            (r) =>
+              r.width > 0 &&
+              r.height > 0 &&
+              r.left >= rect.left &&
+              r.right <= rect.right &&
+              r.top >= rect.top &&
+              r.bottom <= rect.bottom,
+          ),
+          overlap: bounds.some((r, i) =>
+            bounds
+              .slice(i + 1)
+              .some(
+                (other) =>
+                  r.left < other.right &&
+                  other.left < r.right &&
+                  r.top < other.bottom &&
+                  other.top < r.bottom,
+              ),
+          ),
+          visible: rect.bottom <= innerHeight,
+          cardCount: cards.length,
+          actionCount: actions.length,
+        };
+      });
+      assert.deepEqual(
+        result,
+        {
+          overflow: 0,
+          inside: true,
+          overlap: false,
+          visible: true,
+          cardCount: tab === 'overview' ? 6 : 3,
+          actionCount: 4,
+        },
+        tab + ' inspector',
+      );
+    };
+    for (const [width, height] of [
+      [1366, 768],
+      [1920, 945],
+      [1440, 1024],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await checkInspector('overview');
+    }
     const checkCards = async (tab, values) => {
       for (const [index, value] of values.entries()) {
         await inspector.locator('dd').nth(index).filter({ hasText: value }).waitFor();
       }
       assert.deepEqual(await inspector.locator('dd').allTextContents(), values);
-      await box(inspector, [509, 724, 904, 268], tab + ' inspector');
-      for (let i = 0; i < 3; i++)
-        await box(
-          inspector.locator('dl > div').nth(i),
-          [527 + i * 204, 838, 190, 78],
-          tab + ' card ' + i,
-        );
-      await box(
-        inspector.getByRole('link', { name: 'Open route console' }),
-        [1271, 938, 125, 30],
-        tab + ' route console',
-      );
+      await checkInspector(tab);
       if (process.env.OPS_EVIDENCE_DIR)
         await inspector.screenshot({
           path: process.env.OPS_EVIDENCE_DIR + '/' + theme + '-' + tab + '.png',
@@ -378,6 +446,11 @@ try {
     await box(drawer.getByRole('link', { name: 'Edit stops' }), [1066, 886, 290, 40], 'edit stops');
     if (process.env.OPS_EVIDENCE_DIR)
       await drawer.screenshot({ path: process.env.OPS_EVIDENCE_DIR + '/' + theme + '-drawer.png' });
+    const drawerDirection = drawer.getByRole('combobox', { name: 'Stop list direction' });
+    assert.equal(await drawerDirection.inputValue(), 'outbound');
+    assert.equal(await rows.first().locator('small').textContent(), 'Departure');
+    assert.equal(await rows.nth(2).locator('small').textContent(), 'Intermediate stop');
+    assert.equal(await rows.last().locator('small').textContent(), 'Arrival');
     await rows.last().scrollIntoViewIfNeeded();
     assert.ok(await list.evaluate((el) => el.scrollTop > 0));
     const search = drawer.getByRole('searchbox');
@@ -408,6 +481,19 @@ try {
     returnAvailable = true;
     await drawer.getByRole('button', { name: 'Retry stop details' }).click();
     await drawer.getByText('Test corridor · 0 stops').waitFor();
+    await drawer.getByText('No stops on this published direction.').waitFor();
+    await drawer.getByText('No current timetable').waitFor();
+    await search.fill('unmatched');
+    await drawerDirection.selectOption('outbound');
+    await rows.nth(7).waitFor();
+    assert.equal(await search.inputValue(), '');
+    assert.equal(await list.evaluate((el) => el.scrollTop), 0);
+    assert.ok(
+      (await drawer.getByRole('link', { name: 'Edit stops' }).getAttribute('href')).endsWith(
+        'pattern=outbound',
+      ),
+    );
+    await drawerDirection.selectOption('return');
     await drawer.getByText('No stops on this published direction.').waitFor();
     await drawer.getByRole('button', { name: 'Close route stops' }).click();
     await inspector.getByText('0', { exact: true }).waitFor();
@@ -466,6 +552,13 @@ try {
     const added = await notice('Stop added to the draft', 'added');
     await added.getByText('The draft now contains 1 stop occurrence.').waitFor();
     await added.getByRole('button', { name: 'Return to draft' }).click();
+    await page.goBack();
+    await inspector.waitFor();
+    await page.goForward();
+    await button('Resume unsaved edits').click();
+    await draftList.first().waitFor();
+    assert.match(await draftList.first().innerText(), /West interchange/);
+    assert.equal(versionRequests, 0);
     await editorForm.getByLabel('Add stop occurrence').selectOption('west');
     await addStop.click();
     const duplicate = await notice('This stop is already added', 'duplicate');
@@ -749,14 +842,17 @@ try {
     const other = region('Unscheduled route');
     await other.getByText('None scheduled', { exact: true }).waitFor();
     assert.deepEqual(await other.locator('dd').allTextContents(), ['None scheduled', '—', '—']);
-    await other.getByRole('link', { name: 'Schedule', exact: true }).click();
+    await other.getByRole('link', { name: 'Manage departures', exact: true }).click();
     await page.waitForURL('**/network?step=schedules&route=two');
     await page.getByRole('heading', { name: 'Recurring departures' }).waitFor();
+    await page.getByRole('link', { name: 'Back to routes' }).click();
+    await page.waitForURL('**/network?route=two');
+    await other.getByRole('link', { name: 'Open route console' }).waitFor();
     boardAvailable = false;
     await page.goto(origin + '/network');
     await page
       .getByRole('status', { name: 'Visible map layers' })
-      .filter({ hasText: 'Stop markers shown: 3. Vehicle markers unavailable' })
+      .filter({ hasText: 'Stop markers shown: 8. Vehicle markers unavailable' })
       .waitFor({ state: 'attached' });
     await selectTab('Vehicles');
     await inspector.getByText('Active fleet', { exact: true }).waitFor();
@@ -855,6 +951,53 @@ try {
       .getByRole('status', { name: 'Visible map layers' })
       .filter({ hasText: 'Stop markers shown: 3. Vehicle markers shown: 0' })
       .waitFor({ state: 'attached' });
+    // Open the console from the bottom of the phone directory. The new
+    // workspace should start at its heading with the same route selected.
+    await companion.setViewportSize({ width: 390, height: 844 });
+    await companion
+      .getByRole('button', { name: /Test corridor Updated in isolated fixture/ })
+      .tap();
+    const openConsole = companion.getByRole('link', { name: 'Open route console' });
+    await openConsole.scrollIntoViewIfNeeded();
+    assert.ok(await companion.evaluate(() => scrollY > 0));
+    await openConsole.tap();
+    const workingRoute = companion.getByLabel('Working route');
+    await workingRoute.waitFor();
+    assert.equal(await workingRoute.inputValue(), 'one');
+    assert.equal(await companion.evaluate(() => scrollY), 0);
+    for (const width of [320, 390]) {
+      await companion.setViewportSize({ width, height: 844 });
+      const fits = await companion
+        .locator('.network-grid .data-table')
+        .evaluate(
+          (table) =>
+            table.scrollWidth <= table.parentElement.clientWidth &&
+            document.documentElement.scrollWidth <= innerWidth,
+        );
+      assert.ok(fits, 'Route actions must fit on a phone');
+    }
+    await companion.getByLabel('Setup step').selectOption('schedules');
+    const week = companion.getByRole('region', { name: 'Weekly timetable' });
+    await week.waitFor();
+    await week.getByRole('button', { name: 'Next week' }).tap();
+    await week.getByRole('button', { name: 'This week' }).tap();
+    await companion.getByRole('button', { name: 'Copy schedule' }).first().tap();
+    const create = companion.getByRole('dialog', { name: 'Create schedule' });
+    await create.getByLabel('Departure', { exact: true }).fill('18:40');
+    await create.getByText(/Check the morning window/).waitFor();
+    await create.getByRole('button', { name: 'Cancel' }).tap();
+    await workingRoute.selectOption('two');
+    await companion.waitForURL((url) => url.searchParams.get('route') === 'two');
+    await week.waitFor({ state: 'detached' });
+    assert.equal(await week.count(), 0);
+    assert.equal(await companion.getByRole('button', { name: 'New schedule' }).isDisabled(), true);
+    await workingRoute.selectOption('one');
+    await companion.waitForURL((url) => url.searchParams.get('route') === 'one');
+    await week.waitFor();
+    await companion.getByRole('button', { name: 'New schedule' }).tap();
+    assert.equal(await create.getByLabel('Departure', { exact: true }).inputValue(), '06:30');
+    assert.equal(await create.getByLabel('Published pattern version').inputValue(), '');
+    await create.getByRole('button', { name: 'Cancel' }).tap();
     await companion.goto(origin + '/network?step=routes&route=second-corridor');
     await checkRouteFormLayout(companion, theme);
     assert.equal(newRouteRequests, 2);

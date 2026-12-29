@@ -157,7 +157,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 12px;
+  gap: clamp(4px, 10dvh - 86px, 12px);
   padding: 12px 22px 12px 4px;
   overflow: hidden auto;
   scrollbar-width: none;

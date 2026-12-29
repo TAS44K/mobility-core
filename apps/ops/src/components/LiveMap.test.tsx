@@ -34,6 +34,9 @@ const maps = vi.hoisted(() => {
     addLayer(layer: { id: string }) {
       this.layers.add(layer.id);
     }
+    getLayer(id: string) {
+      return this.layers.has(id);
+    }
     getSource(id: string) {
       return this.sources.get(id);
     }
@@ -75,6 +78,45 @@ describe('live map degradation', () => {
     await waitFor(() => expect(maps.instances).toHaveLength(1));
     expect(maplibregl.setWorkerUrl).toHaveBeenCalledWith(expect.stringContaining('worker'));
     expect(maps.events).toEqual(['worker', 'map']);
+  });
+
+  it('numbers route visits and fits only the requested points until the selection changes', async () => {
+    const bus = { id: 'bus', latitude: 5.9, longitude: -0.1 };
+    const stop = {
+      label: '3 · Central',
+      id: 'visit',
+      latitude: 5.5,
+      longitude: -0.2,
+      state: 'stop',
+      stopNumber: 3,
+    };
+    const frame = [stop];
+    const { rerender } = render(<LiveMap markers={[bus]} framePoints={[]} />);
+    await waitFor(() => expect(maps.instances).toHaveLength(1));
+    const map = maps.instances[0];
+    act(() => map.emit('style.load'));
+    expect(map.layers.has('trotxi-stop-numbers')).toBe(false);
+    const revisited = { ...stop, id: 'next', stopNumber: 9, label: '9 · Central' };
+    rerender(<LiveMap markers={[bus, stop, revisited]} framePoints={frame} />);
+    expect(map.layers.has('trotxi-stop-numbers')).toBe(true);
+    expect(map.sources.get('trotxi-live-vehicles')!.setData).toHaveBeenCalledWith(
+      expect.objectContaining({
+        features: expect.arrayContaining([
+          expect.objectContaining({
+            properties: expect.objectContaining({
+              stopNumber: 3,
+              label: '3 · Central / 9 · Central',
+            }),
+          }),
+        ]),
+      }),
+    );
+    expect(map.jumpTo).toHaveBeenCalledWith({ center: [-0.2, 5.5], zoom: 14 });
+    rerender(<LiveMap markers={[bus]} framePoints={frame} />);
+    expect(map.jumpTo).toHaveBeenCalledTimes(1);
+    expect(map.fitBounds).not.toHaveBeenCalled();
+    rerender(<LiveMap markers={[bus, stop]} framePoints={[stop, bus]} />);
+    expect(map.fitBounds).toHaveBeenCalledTimes(1);
   });
 
   it('covers the map through bootstrap and tile loading, then keeps it visible during later updates', async () => {

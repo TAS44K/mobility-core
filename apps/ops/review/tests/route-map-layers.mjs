@@ -17,8 +17,11 @@ export async function checkRouteMapLayers(page, appearance, touch = false) {
   const dialog = page.getByRole('dialog', { name: 'Map layers', exact: true });
   const summary = page.getByRole('status', { name: 'Visible map layers' });
   await summary
-    .filter({ hasText: 'Stop markers shown: 3. Vehicle markers shown: 2. Place labels shown' })
+    .filter({ hasText: 'Stop markers shown: 8. Vehicle markers shown: 2. Place labels shown' })
     .waitFor({ state: 'attached' });
+  const workspace = page.getByRole('region', { name: 'Route network · live' });
+  const direction = workspace.getByRole('combobox', { name: 'Map direction' });
+  assert.equal(await direction.inputValue(), 'outbound');
   const writes = [];
   const record = (req) => {
     if (new URL(req.url()).pathname.startsWith('/v1/ops/') && req.method() !== 'GET')
@@ -27,6 +30,20 @@ export async function checkRouteMapLayers(page, appearance, touch = false) {
   page.on('request', record);
   const act = (target) => (touch ? target.tap() : target.click());
   try {
+    await direction.selectOption('');
+    await summary
+      .filter({ hasText: 'Stop markers shown: 3. Vehicle markers shown: 2' })
+      .waitFor({ state: 'attached' });
+    await direction.selectOption('outbound');
+    await summary
+      .filter({ hasText: 'Stop markers shown: 8. Vehicle markers shown: 2' })
+      .waitFor({ state: 'attached' });
+    const expand = workspace.getByRole('button', { name: 'Expand map' });
+    await act(expand);
+    const collapse = workspace.getByRole('button', { name: 'Collapse map' });
+    assert.equal(await collapse.getAttribute('aria-pressed'), 'true');
+    await act(collapse);
+    assert.equal(await expand.getAttribute('aria-pressed'), 'false');
     for (const [width, height] of touch ? smallScreens : [[1440, 1024]]) {
       await page.setViewportSize({ width, height });
       await act(trigger);
@@ -110,7 +127,7 @@ export async function checkRouteMapLayers(page, appearance, touch = false) {
       await dialog.waitFor({ state: 'hidden' });
       assert.match(
         await summary.textContent(),
-        /Stop markers shown: 3. Vehicle markers shown: 2. Place labels shown/,
+        /Stop markers shown: 8. Vehicle markers shown: 2. Place labels shown/,
       );
       console.log(appearance, width + '×' + height, 'route map layers', JSON.stringify(measure));
     }

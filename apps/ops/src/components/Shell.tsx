@@ -15,13 +15,14 @@ import {
 } from '@fluentui/react-components';
 import {
   DismissRegular,
+  MapFilled,
   NavigationRegular,
   PeopleRegular,
   SignOutRegular,
   WeatherMoonRegular,
   WeatherSunnyRegular,
 } from '@fluentui/react-icons';
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { settingsSections, settingsUrl } from '../screens/platform-sections';
@@ -34,6 +35,13 @@ import { useDirectorySearch } from './WorkspaceDirectory';
 const destinations = [
   { path: '/', title: 'Live operations', label: 'Home', art: 'home' },
   { path: '/trips', title: 'Dispatch & trips', label: 'Dispatch', art: 'dispatch' },
+  {
+    path: '/network',
+    title: 'Routes & stops',
+    label: 'Routes',
+    art: 'routes',
+    terms: 'Routes & schedules departures route planning',
+  },
   { path: '/fleet', title: 'Fleet & drivers', label: 'Fleets', art: 'fleets' },
   { path: '/drivers', title: 'Drivers', label: 'Drivers', art: 'drivers' },
   { path: '/riders', title: 'Riders', label: 'Riders', art: 'riders' },
@@ -44,7 +52,6 @@ const destinations = [
 ];
 const otherDestinations = [
   { path: '/delivery', title: 'Message delivery' },
-  { path: '/network', title: 'Routes & schedules' },
   { path: '/standby', title: 'Waitlist & offers', terms: 'standby applications requests' },
   { path: '/payments', title: 'Payments' },
   { path: '/audit', title: 'Audit log' },
@@ -82,12 +89,13 @@ export function Shell({
     !manualReassignment &&
     !isReliefView(params) &&
     (params.has('trip') || params.get('view') === 'console');
-  const contextualSearch = !tripConsole && definition?.search;
+  const routeStep = path === '/network' ? params.get('step') : null;
+  const contextualSearch = !tripConsole && !routeStep && definition?.search;
   const activePath = definition?.rail ?? path;
   const sectionId = new URLSearchParams(location.search).get('section');
   const currentSection = settingsSections.find((s) => s.id === sectionId);
   const directory = [
-    ...destinations.map((d) => ({ path: d.path, title: d.title, terms: d.label })),
+    ...destinations.map((d) => ({ path: d.path, title: d.title, terms: d.terms ?? d.label })),
     ...(review ? [{ path: '/access', title: 'Sign-in screen', terms: 'Authentication' }] : []),
     ...otherDestinations.map((d) => ({ ...d, terms: d.terms ?? '' })),
     ...(account?.isSuperadmin ? [{ ...team, terms: 'Operators invitations access' }] : []),
@@ -106,13 +114,13 @@ export function Shell({
     setSearch('');
     setDirectoryOpen(true);
   };
-  useEffect(() => {
+  useLayoutEffect(() => {
     setDirectoryOpen(false);
     // Desktop scrolls inside the workspace. Phones still scroll the document.
     const panel = workspace.current?.querySelector(':scope > main');
     if (panel) panel.scrollTop = 0;
     if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
-  }, [location.pathname, tripConsole]);
+  }, [location.pathname, tripConsole, routeStep]);
   useEffect(() => {
     const keydown = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
@@ -179,15 +187,17 @@ export function Shell({
                       return (
                         <>
                           <span className={'rk-nav-art rk-nav-' + d.art}>
-                            {isActive &&
-                            [
-                              '/drivers',
-                              '/fleet',
-                              '/riders',
-                              '/reports',
-                              '/support',
-                              '/people',
-                            ].includes(d.path) ? (
+                            {d.path === '/network' ? (
+                              <MapFilled aria-hidden fontSize={24} />
+                            ) : isActive &&
+                              [
+                                '/drivers',
+                                '/fleet',
+                                '/riders',
+                                '/reports',
+                                '/support',
+                                '/people',
+                              ].includes(d.path) ? (
                               <OpsArtwork
                                 workspace={
                                   d.path.slice(1) as
@@ -263,12 +273,14 @@ export function Shell({
                   ? 'Accra network · Dispatch operations · Trip console'
                   : manualReassignment
                     ? 'Accra network · Dispatch operations · Reassign trip'
-                    : definition?.subtitle}
+                    : routeStep
+                      ? 'Accra network · Route operations · Route setup'
+                      : definition?.subtitle}
             </span>
             {reviewStatus(true)}
           </div>
           <PhoneHeaderSearch
-            key={path + (tripConsole ? '-console' : '')}
+            key={path + (tripConsole || routeStep ? '-console' : '')}
             label={contextualSearch || undefined}
             value={workspaceQuery}
             onChange={setWorkspaceQuery}

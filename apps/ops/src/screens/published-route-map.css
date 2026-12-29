@@ -1,0 +1,66 @@
+.rk-directory-map:has(.rk-route-map-tools) > .rk-map-title {
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+}
+.rk-route-map-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 7px 12px;
+  background: var(--board-panel);
+  color: var(--board-ink);
+  border-bottom: 1px solid var(--board-border);
+}
+.rk-route-map-context {
+  flex: 1 1 145px;
+  min-width: 0;
+  font-size: 13px;
+}
+.rk-route-map-context strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rk-route-map-context span {
+  display: block;
+  color: var(--board-muted);
+  font-size: 11px;
+}
+.rk-route-map-tools :is(button, select) {
+  min-height: 34px;
+  padding: 4px 11px;
+  border: 1px solid var(--board-border);
+  border-radius: 18px;
+  background: var(--board-control);
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.rk-route-map-tools select {
+  background-color: var(--board-action);
+}
+.rk-route-map-tools button:hover {
+  background: var(--board-selected);
+}
+.rk-route-map-tools select:disabled {
+  cursor: default;
+  opacity: 1;
+}
+@media (max-width: 520px) {
+  .rk-route-map-context {
+    flex-basis: 100%;
+  }
+  .rk-route-map-tools :is(select, button) {
+    flex: auto;
+    min-height: 40px;
+    padding-inline: 7px;
+  }
+}

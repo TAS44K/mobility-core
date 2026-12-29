@@ -1,0 +1,166 @@
+/* The Fluent dialog is portalled outside the app theme. Keep both the editor
+   and its grid tracks shrinkable, even for very long native select options. */
+.dialog-form:has(.rk-draft-editor),
+.rk-draft-editor,
+.rk-draft-editor .route-draft-controls,
+.rk-draft-editor .route-draft-controls label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+.dialog-form:has(.rk-draft-editor) {
+  margin-top: 0;
+}
+
+.rk-draft-editor {
+  gap: 12px;
+  color: var(--ops-text);
+  overflow-wrap: anywhere;
+}
+
+.rk-draft-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  border-radius: 12px;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--ops-surface-raised);
+}
+
+.rk-draft-editor .route-draft-controls label {
+  color: var(--ops-text);
+}
+
+.rk-draft-editor .route-draft-controls :is(input, select) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  color: var(--ops-text);
+  background: var(--ops-surface-raised);
+}
+
+.rk-draft-editor[data-theme='dark'] :is(input, select) {
+  color-scheme: dark;
+}
+
+.rk-draft-editor .route-draft-controls :is(.fui-Button, details, li, ol) {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+}
+
+/* DialogContent owns the scroll. Keep ordered stops and their actions together. */
+.rk-draft-editor .route-draft-stops {
+  max-height: none;
+  overflow: visible;
+  padding-left: 28px;
+}
+
+.rk-draft-editor .route-draft-stops:empty {
+  display: none;
+}
+
+.rk-draft-editor .route-draft-stops li {
+  position: relative;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--ops-border);
+}
+
+.rk-draft-editor .route-draft-stops li > span,
+.rk-draft-editor .route-draft-stops summary {
+  display: block;
+  padding-right: 90px;
+}
+
+.rk-draft-editor .route-draft-stops summary {
+  display: list-item;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.rk-draft-editor .route-draft-stops li > .fui-Button {
+  position: absolute;
+  top: 6px;
+  right: 0;
+  margin: 0;
+}
+
+.rk-draft-leg,
+.rk-draft-map-help {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.rk-draft-leg {
+  background: var(--ops-surface-raised);
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+
+.rk-draft-map-help {
+  margin-top: 8px;
+}
+
+.rk-draft-editor .route-draft-map {
+  --draft-map-height: clamp(210px, 43dvh, 420px);
+  align-self: start;
+}
+
+/* The lazy fallback mounts before the map shell and its status row exist. */
+.rk-draft-editor .route-draft-map > .map-loading {
+  height: calc(var(--draft-map-height) + 42px);
+}
+
+.rk-draft-editor[data-expanded='true'] .route-draft-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.rk-draft-editor[data-expanded='true'] .route-draft-map {
+  --draft-map-height: clamp(240px, 55dvh, 640px);
+  grid-row: 1;
+}
+
+@media (min-height: 620px) {
+  .rk-draft-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    box-shadow: 0 0 0 8px var(--colorNeutralBackground1);
+  }
+
+  .fui-DialogContent:has(.rk-draft-editor) {
+    scroll-padding-top: 78px;
+    scroll-padding-bottom: 24px;
+  }
+}
+
+@media (min-width: 761px) and (min-height: 680px) {
+  .rk-draft-editor[data-expanded='false'] .route-draft-map {
+    position: sticky;
+    top: 72px;
+  }
+}
+
+@media (max-width: 760px) {
+  .rk-draft-editor .route-draft-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rk-draft-editor .route-draft-map {
+    --draft-map-height: clamp(210px, 36dvh, 300px);
+  }
+}
+
+@media (max-width: 1024px), (pointer: coarse) {
+  .rk-draft-toolbar .fui-Button,
+  .rk-draft-editor .route-draft-stops summary {
+    min-height: 44px;
+  }
+}
