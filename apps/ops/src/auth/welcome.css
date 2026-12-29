@@ -1,0 +1,437 @@
+.rk-welcome {
+  --card-face: #f6f1e5;
+  --card-step: #efe4d4;
+  --number-face: #6b636e;
+  --number-ink: #f6f1e5;
+  --card-ring: #cebfb0;
+  --card-copy: #70675f;
+  --card-edge: #e0d6c2;
+  --number-edge: #c5b4a3;
+  --trip-ink: #166a47;
+  --story-opacity: 0.5;
+  --atmosphere-opacity: 0.45;
+  overflow: clip;
+}
+[data-theme='dark'] .rk-welcome {
+  --card-face: #211e26;
+  --card-step: #29252f;
+  --number-face: #cebfb0;
+  --number-ink: #574f5c;
+  --card-ring: #6b636e;
+  --card-copy: #c1b7c7;
+  --card-edge: #574b62;
+  --number-edge: #6b636e;
+  --trip-ink: #6cd8aa;
+  --story-opacity: 0.25;
+  --atmosphere-opacity: 0.2;
+  --access-ink: #f6eee0;
+}
+.rk-welcome .rk-access-bar {
+  gap: clamp(10px, 1vw, 16px);
+  padding: 9px 14px;
+}
+.rk-welcome .rk-first-launch {
+  margin-right: clamp(4px, 5vw, 80px);
+  border-color: var(--access-ink);
+  background: var(--card-step);
+}
+.rk-welcome .rk-first-launch::before {
+  background: currentColor;
+}
+.rk-welcome .rk-first-launch + span {
+  background: #d9e8d6;
+  border-color: transparent;
+  color: #272328;
+  text-transform: uppercase;
+  font-size: 11px;
+}
+.rk-welcome-card {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+.rk-welcome-card h1 {
+  margin: 0;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.rk-welcome-card p {
+  color: var(--card-copy);
+  margin: 0;
+  line-height: 1.5;
+}
+.rk-welcome-card > p {
+  font-size: clamp(13px, 1.05vw, 18px);
+  margin-top: clamp(8px, 1.25svh, 16px);
+  text-wrap: balance;
+}
+.rk-welcome-card ol {
+  margin-inline: 0;
+  list-style: none;
+  padding: 0;
+  display: grid;
+  justify-items: start;
+  text-align: left;
+}
+.rk-welcome-card li {
+  border-radius: 100px;
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 0.75vw, 16px);
+  padding: 8px 16px 8px 10px;
+  min-height: clamp(60px, 9svh, 112px);
+  background: var(--card-step);
+  border: 1px solid var(--card-edge);
+}
+.rk-welcome-card li span {
+  display: grid;
+  place-items: center;
+  width: clamp(36px, min(3.75vw, 5.8svh), 66px);
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--number-face);
+  border: 4px solid var(--number-edge);
+  color: var(--number-ink);
+  font-size: clamp(16px, min(1.52vw, 2.6svh), 27px);
+  font-weight: 700;
+  line-height: 1;
+}
+.rk-welcome-card strong {
+  font-size: clamp(14px, 1.11vw, 19px);
+}
+.rk-welcome-card li p {
+  margin-top: 2px;
+  font-size: clamp(12px, 0.91vw, 16px);
+}
+.rk-welcome-card .rk-access-continue {
+  width: min(100%, 205px);
+  cursor: pointer;
+  font:
+    700 16px/1.4 Poppins,
+    sans-serif;
+}
+.rk-welcome-card .rk-access-continue:hover {
+  background: var(--number-face);
+  color: var(--number-ink);
+}
+.rk-welcome-card small {
+  margin-top: 12px;
+  max-width: 35ch;
+  color: var(--card-copy);
+  font-size: 12px;
+  text-wrap: balance;
+}
+.rk-welcome-metrics {
+  position: relative;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  align-items: start;
+  margin: 0;
+  padding: min(2.73cqi, 2svh) 0 0 19.94cqi;
+  gap: 1.8cqi;
+  line-height: 1.25;
+}
+.rk-welcome-metrics > div {
+  display: grid;
+  place-items: center;
+  gap: 3px;
+  border: 1px solid var(--card-edge);
+  border-radius: 100px;
+  background: var(--card-face);
+  width: max(16cqi, 70px);
+  padding: min(2cqi, 1.2svh) 3px;
+}
+.rk-welcome-metrics > div:nth-child(2) {
+  width: max(19cqi, 76px);
+}
+.rk-welcome-metrics > div:last-child {
+  width: max(24cqi, 80px);
+}
+.rk-welcome-metrics dt {
+  font-size: clamp(10px, 1.65cqi, 14px);
+  color: var(--card-copy);
+  font-weight: 600;
+}
+.rk-welcome-metrics dd {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  font-size: clamp(16px, 3.54cqi, 26px);
+  font-weight: 700;
+}
+/* Both frames are sized from the same 1408 × 992 Figma canvas. The curved
+   layers have independent sizes, offsets and shadows. */
+@media (width > 950px), (width > 850px) and (height > 480px) {
+  .rk-welcome .rk-access-canvas {
+    --hq-size: clamp(56px, min(5.62vw, 9.5svh), 81px);
+    --scene-height: calc(100dvh - 2 * var(--access-inset));
+    --panel-top: max(calc(var(--hq-size) + 2.42svh + 10px), var(--scene-height) * 123 / 992);
+    --disc: clamp(496px, min(60vw, (var(--scene-height) - var(--panel-top)) * 809 / 869), 1120px);
+    --disc-left: min(100% * 711 / 1408, 100% - var(--disc) * 0.86);
+    --arch: min(var(--disc) * 622 / 809, var(--disc-left) - 89 / 1408 * 100%);
+    border: 0;
+    overflow: clip;
+    overflow-clip-margin: var(--access-inset);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    padding-block: var(--panel-top) max(0px, (var(--scene-height) - var(--panel-top)) * 43 / 869);
+  }
+  .rk-welcome .rk-access-hq {
+    width: var(--hq-size);
+  }
+  .rk-welcome .rk-access-atmosphere {
+    --rk-landmark-opacity: var(--atmosphere-opacity);
+    right: calc(-1 * var(--access-inset));
+    bottom: calc(-1 * var(--access-inset));
+  }
+  .rk-welcome .rk-access-story {
+    --rk-landmark-opacity: var(--story-opacity);
+    width: var(--arch);
+    height: calc(var(--disc) * 832 / 809);
+    top: auto;
+    bottom: calc(var(--disc) * -106 / 809);
+    left: calc((var(--disc-left) - var(--arch)) / 2 - 2.5 / 1408 * 100%);
+    grid-template-rows: min(71.4%, 87.25% - 96px) minmax(12.13%, max-content) 1fr;
+  }
+  .rk-welcome .rk-access-wordmark {
+    width: 50cqi;
+  }
+  .rk-welcome .rk-access-story-copy > span {
+    margin-inline-end: 5.3cqi;
+  }
+  .rk-welcome .rk-access-story h2 {
+    font-size: clamp(17px, 4.83cqi, 40px);
+    margin-block: 1.93cqi 2.4cqi;
+  }
+  .rk-welcome .rk-access-story p {
+    width: min(100%, max(71cqi, 320px));
+    font-size: clamp(12px, 2.412cqi, 19px);
+    line-height: 1.5;
+  }
+  .rk-welcome .rk-access-trust {
+    font-size: clamp(10px, 1.77cqi, 14px);
+    margin-top: 3px;
+  }
+  .rk-welcome-card {
+    width: var(--disc);
+    aspect-ratio: 809 / 826;
+    margin-left: var(--disc-left);
+    container: welcome-panel / inline-size;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .rk-welcome-card::before,
+  .rk-welcome-card::after {
+    content: '';
+    position: absolute;
+    z-index: -2;
+    inset: 0;
+    border-radius: 1000px;
+    background: var(--card-ring);
+    border: 1px solid var(--card-edge);
+    box-shadow: 0 18px 36px #00000052;
+  }
+  /* The inner 765 × 782 face starts 19px from the left and 32px down. */
+  .rk-welcome-card::after {
+    z-index: -1;
+    inset: 3.874% 3.09% 1.453% 2.349%;
+    background: var(--card-face);
+  }
+  .rk-welcome-card h1 {
+    margin: 21.63cqi 0 0 17.06cqi;
+    font-size: 3.956cqi;
+    line-height: 1.5;
+  }
+  .rk-welcome-card > p {
+    margin: 1.24cqi 0 0 12.61cqi;
+    font-size: 1.854cqi;
+    max-width: 73cqi;
+    text-wrap: initial;
+  }
+  .rk-welcome-card ol {
+    width: 71.57cqi;
+    gap: 3.83cqi;
+    margin: 4.51cqi 0 5.56cqi 10.26cqi;
+  }
+  .rk-welcome-card li {
+    width: 100%;
+    gap: 0.99cqi;
+    padding: 0 0.85cqi 0 1.85cqi;
+    min-height: 11.37cqi;
+    line-height: 1.5;
+  }
+  .rk-welcome-card li:first-child {
+    width: 55.62cqi;
+  }
+  .rk-welcome-card li:nth-child(2) {
+    width: 56.98cqi;
+  }
+  .rk-welcome-card li span {
+    width: 6.675cqi;
+    font-size: 2.72cqi;
+    border-width: 0.494cqi;
+  }
+  .rk-welcome-card strong {
+    font-size: 1.978cqi;
+  }
+  .rk-welcome-card li p {
+    font-size: 1.607cqi;
+    margin-top: 0.25cqi;
+  }
+  .rk-welcome-card .rk-access-continue {
+    margin-left: 35.1cqi;
+    min-height: max(44px, 6.43cqi);
+    width: 25.34cqi;
+    padding: 0 6px;
+    font-size: max(14px, 1.978cqi);
+    border: 0;
+  }
+  .rk-welcome-card small {
+    margin: 2.22cqi 0 0 31.52cqi;
+    max-width: 38.82cqi;
+    font-size: 1.483cqi;
+    line-height: 1.5;
+    text-wrap: initial;
+  }
+
+  .rk-welcome-metrics > div {
+    padding-block: 3px;
+    align-content: center;
+    width: max(14.31cqi, 60px);
+    min-height: clamp(44px, 9.33cqi, 6svh);
+  }
+  .rk-welcome-metrics > div:first-child dt {
+    color: var(--trip-ink);
+  }
+  .rk-welcome-metrics > div:nth-child(2) {
+    width: max(19.29cqi, 67px);
+    min-height: clamp(46px, 12.06cqi, 7.4svh);
+  }
+  .rk-welcome-metrics > div:last-child {
+    width: max(25.08cqi, 74px);
+    min-height: clamp(48px, 13.5cqi, 8.3svh);
+    margin-top: -3.86cqi;
+  }
+}
+/* Allow line wrapping on smaller discs without squeezing the type. */
+@container welcome-panel (width < 748px) {
+  .rk-welcome-card h1 {
+    margin: clamp(17cqi, 30cqi - 63px, 21cqi) 0 0;
+    width: 98cqi;
+    font-size: max(20px, 3.956cqi);
+  }
+  .rk-welcome-card > p {
+    font-size: max(12px, 1.85cqi);
+    text-wrap: balance;
+  }
+  .rk-welcome-card ol {
+    gap: clamp(1.9cqi, 5cqi - 15px, 3.5cqi);
+    margin-block: 3cqi;
+  }
+  .rk-welcome-card li {
+    padding-right: 1.65cqi;
+    min-height: 11.6cqi;
+  }
+
+  .rk-welcome-card strong {
+    font-size: max(14px, 1.978cqi);
+  }
+  .rk-welcome-card li p {
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .rk-welcome-card .rk-access-continue {
+    margin-left: 34cqi;
+    width: 30cqi;
+  }
+  .rk-welcome-card small {
+    font-size: 11px;
+    max-width: 47cqi;
+    margin: 1.6cqi 0 0 26.5cqi;
+    text-wrap: balance;
+  }
+}
+@media (max-width: 850px), (max-width: 950px) and (max-height: 480px) and (orientation: landscape) {
+  .rk-welcome .rk-access-canvas {
+    display: flex;
+    min-height: 100dvh;
+    padding-block: max(16px, env(safe-area-inset-top)) 20px;
+  }
+  .rk-welcome .rk-access-bar {
+    gap: 10px;
+    padding: 0;
+  }
+  .rk-welcome .rk-first-launch {
+    margin-right: 0;
+    background: transparent;
+  }
+  .rk-welcome .rk-first-launch + span {
+    display: none;
+  }
+  .rk-welcome-card {
+    width: min(100%, 520px);
+    padding: clamp(18px, 3svh, 40px) 0 14px;
+  }
+  .rk-welcome-card h1 {
+    font-size: clamp(22px, 5.5vw, 30px);
+  }
+  .rk-welcome-card ol {
+    width: 100%;
+    margin-block: clamp(12px, 2svh, 20px);
+    gap: 12px;
+  }
+  .rk-welcome-card li {
+    width: 100%;
+  }
+  .rk-welcome .rk-access-story {
+    --rk-landmark-opacity: 0.8;
+    height: auto;
+    grid-template-rows: auto auto auto;
+  }
+  .rk-welcome .rk-access-landmarks {
+    position: relative;
+    inset: auto;
+    grid-area: 1 / 1 / 2 / -1;
+    min-width: 0;
+    /* 34% of the 1450 × 1087 asset rises above the street. Keep 8px
+       above the tallest tower and 4px between the street and road. */
+    min-height: calc(25.5cqi + 12px);
+  }
+  .rk-welcome .rk-access-landmarks::before {
+    left: 50%;
+    bottom: 4px;
+    width: 100%;
+    transform: translate(-50%, 15.7%);
+  }
+  .rk-welcome .rk-access-vehicle {
+    grid-column: 1 / -1;
+    margin-inline: 0;
+    justify-self: center;
+  }
+  .rk-welcome .rk-access-van {
+    margin-inline: auto;
+  }
+  .rk-welcome-metrics {
+    padding: 14px 0 10px;
+    justify-content: center;
+  }
+}
+@media (max-width: 850px) and (max-height: 835px),
+  (min-width: 490px) and (max-width: 850px) and (max-height: 860px) {
+  .rk-welcome-card {
+    padding-top: 14px;
+  }
+  .rk-welcome-card ol {
+    margin-block: 14px;
+    gap: 8px;
+  }
+  .rk-welcome-card li {
+    padding-block: 7px;
+  }
+}

@@ -203,9 +203,15 @@ try {
     await page.goto(origin + '/#/access');
     await page.getByRole('heading', { name: 'Sign in to Routekeeper HQ', exact: true }).waitFor();
     await metric(page.locator('.rk-access-canvas'), [15, 15, 1408, 992], theme + ' sign-in frame');
-    // The header spans the clock, centred HQ badge and secure access controls.
+    // HQ follows the secure access bar even when it has fewer controls.
     await metric(page.locator('.rk-access-header'), [44, 41, 1353, 81], theme + ' sign-in header');
-    await metric(page.locator('.rk-access-hq'), [680, 41, 81, 81], theme + ' sign-in HQ badge');
+    const bar = await page.locator('.rk-access-bar').boundingBox();
+    assert.ok(bar);
+    await metric(
+      page.locator('.rk-access-hq'),
+      [bar.x - 12 - 81, 41, 81, 81],
+      theme + ' sign-in HQ badge',
+    );
     for (const [width, height] of [
       [1366, 768],
       [1440, 900],

@@ -137,7 +137,7 @@ export function AuthFrame({
         <section className={signIn ? 'rk-access-form rk-access-sign-in' : 'rk-access-form'}>
           <div className="rk-access-intro">
             <small>Welcome back, Routekeeper</small>
-            <h1>{title}</h1>
+            <h1 tabIndex={-1}>{title}</h1>
             <p>{copy}</p>
           </div>
           <div className="auth-actions">{children}</div>

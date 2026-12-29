@@ -3,7 +3,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { AuthProvider, useAuth } from './auth/AuthContext';
 import { PasskeyGate, AuthFrame } from './auth/PasskeyGate';
 import { OperatorFleet } from './screens/OperatorFleet';
-import { SignIn } from './auth/SignIn';
+import { SignedOut } from './auth/Welcome';
 import { OpeningScreen } from './components/OpeningScreen';
 import './styles.css';
 import { CommuterEmailAccess } from './auth/CommuterEmailAccess';
@@ -35,7 +35,7 @@ function Entry({
 }) {
   const { account, restoring, session } = useAuth();
   if (restoring) return <OpeningScreen />;
-  if (!account) return <SignIn />;
+  if (!account) return <SignedOut />;
   if (account.role === 'commuter' && account.fleetMonitoring)
     return <OperatorFleet appearance={appearance} toggleAppearance={toggleAppearance} />;
   if (account.role !== 'admin')
