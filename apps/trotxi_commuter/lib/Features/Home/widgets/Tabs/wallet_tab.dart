@@ -180,7 +180,7 @@ class _WalletTabState extends State<WalletTab> {
     final membership = _membership;
     final header = CommuterRootHeader(
       title: 'Wallet',
-      subtitle: 'Manage credits, payments and your plan.',
+      subtitle: 'Manage your rides, plan and payments.',
       onNotifications: _openNotifications,
     );
     if (_loading) {
@@ -211,7 +211,6 @@ class _WalletTabState extends State<WalletTab> {
         builder: (_) => CreditHistoryPage(client: widget.client),
       ),
     );
-    final c = context.appColors;
     return [
       header,
       const SizedBox(height: 24),
@@ -219,61 +218,6 @@ class _WalletTabState extends State<WalletTab> {
         _AccessNotice(blocks: blocks),
         const SizedBox(height: 14),
       ],
-      Material(
-        color: Color.alphaBlend(
-          c.actionPrimaryDefault.withValues(alpha: .12),
-          c.backgroundDefault,
-        ),
-        borderRadius: BorderRadius.circular(20),
-        child: InkWell(
-          onTap: openCredits,
-          borderRadius: BorderRadius.circular(20),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'RIDE CREDITS',
-                  style: AppTypography.caption.copyWith(
-                    fontSize: 10,
-                    color: c.actionSecondary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  membership.entitlements.availableCredit.formatted,
-                  style: AppTypography.heading2.copyWith(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Choose credit when requesting your next plan.',
-                  style: AppTypography.caption.copyWith(
-                    fontSize: 11,
-                    color: c.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Text(
-                    'View credit activity ›',
-                    style: AppTypography.caption.copyWith(
-                      fontSize: 11,
-                      color: c.actionSecondary,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-      const SizedBox(height: 24),
       Text(
         'Commute plan',
         style: AppTypography.label.copyWith(fontWeight: FontWeight.w600),
@@ -290,6 +234,12 @@ class _WalletTabState extends State<WalletTab> {
         if (!waitingForStart) const SizedBox(height: 12),
         _UpcomingCoverage(coverage: upcoming),
       ],
+      const SizedBox(height: 16),
+      _PlanAction(
+        title: 'Ride credits',
+        subtitle: membership.entitlements.availableCredit.formatted,
+        onTap: openCredits,
+      ),
       const SizedBox(height: 24),
       Text(
         'Payment & renewal',
@@ -426,68 +376,62 @@ class _ActivePlanCard extends StatelessWidget {
         ? 'Renews ${_formatDay(coverage.endsAt!)}'
         : 'Coverage ends ${_lastCoveredDay(coverage.endsAt!)}';
     return Material(
-      color: colors.surfaceElevated,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: colors.borderSubtle),
+      color: Color.alphaBlend(
+        colors.actionPrimaryDefault.withValues(alpha: .12),
+        colors.backgroundDefault,
       ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onView,
         child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                Icons.confirmation_number_outlined,
-                color: colors.actionSecondary,
-                size: 26,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${membership.entitlements.remainingRides} rides remaining',
-                      style: AppTypography.label.copyWith(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      plan == null
-                          ? renewal
-                          : '${commutePlanLabel(plan.name)} · $renewal',
-                      style: AppTypography.caption.copyWith(
-                        fontSize: 10,
-                        color: colors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Column(
-                mainAxisSize: MainAxisSize.min,
+              Wrap(
+                spacing: 12,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
+                  Icon(
+                    Icons.confirmation_number_outlined,
+                    color: colors.actionSecondary,
+                    size: 24,
+                  ),
                   AppStatusBadge(
                     label: coverage.paused ? 'Paused' : 'Active',
                     color: coverage.paused
                         ? colors.warning
                         : colors.actionSecondary,
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'View plan ›',
-                    style: AppTypography.caption.copyWith(
-                      fontSize: 11,
-                      color: colors.actionSecondary,
-                    ),
-                  ),
                 ],
+              ),
+              const SizedBox(height: 16),
+              Text(
+                '${membership.entitlements.remainingRides} rides remaining',
+                style: AppTypography.heading2.copyWith(
+                  fontSize: 32,
+                  fontWeight: FontWeight.w700,
+                  color: colors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                plan == null
+                    ? renewal
+                    : '${commutePlanLabel(plan.name)} · $renewal',
+                style: AppTypography.bodySmall.copyWith(
+                  color: colors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'View plan ›',
+                style: AppTypography.label.copyWith(
+                  color: colors.actionSecondary,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ],
           ),

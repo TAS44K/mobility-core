@@ -389,6 +389,14 @@ void main() {
       await pump(tester, WalletTab(client: f.api));
       expect(find.text('12 rides remaining'), findsOneWidget);
       expect(find.text('GHS 18.80'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('12 rides remaining')).dy,
+        lessThan(tester.getTopLeft(find.text('Ride credits')).dy),
+      );
+      expect(
+        tester.getSize(find.text('12 rides remaining')).height,
+        greaterThan(tester.getSize(find.text('GHS 18.80')).height),
+      );
       expect(find.text('Your plan is paused.'), findsOneWidget);
       expect(find.text('A payment dispute needs attention.'), findsOneWidget);
       await tester.scrollUntilVisible(find.text('View plan ›'), 150);
@@ -405,6 +413,13 @@ void main() {
         isNot(contains('/v1/me/ride-entries')),
       );
       expect(f.requests.map((r) => r.path), contains('/v1/me/purchases'));
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Ride credits'), 150);
+      await tester.tap(find.text('Ride credits'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ride Credits'), findsOneWidget);
+      expect(find.text('GHS 18.80'), findsOneWidget);
       await finish(tester);
     },
   );
@@ -454,6 +469,9 @@ void main() {
         expect(find.text('NO ACTIVE PLAN'), findsNothing);
         expect(find.text('Start your commute plan'), findsNothing);
         expect(find.text('Join the waitlist'), findsNothing);
+        if (!hasCurrent) {
+          expect(find.text('0 rides remaining'), findsNothing);
+        }
         if (hasCurrent) {
           expect(
             find.textContaining('Coverage ends 31 Oct 2030'),
