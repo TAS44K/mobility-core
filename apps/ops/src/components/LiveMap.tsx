@@ -21,16 +21,57 @@ const noMarkers: Marker[] = [];
 let protocolReady = false;
 let workerReady = false;
 
+// A loop can visit the same platform twice. Keep one readable pin and list all visits on click.
+function groupVisits(markers: Marker[]) {
+  if (!markers.some((marker) => marker.stopNumber !== undefined)) return markers;
+  const pins = new Map<string, Marker>();
+  return markers.flatMap((marker) => {
+    if (marker.stopNumber === undefined) return [marker];
+    const key = marker.latitude + ',' + marker.longitude;
+    const existing = pins.get(key);
+    if (existing) {
+      existing.label = [existing.label, marker.label].filter(Boolean).join(' / ');
+      return [];
+    }
+    const pin = { ...marker };
+    pins.set(key, pin);
+    return [pin];
+  });
+}
+
 function asGeoJson(markers: Marker[]) {
   return {
     type: 'FeatureCollection',
-    features: markers.map((marker) => ({
+    features: groupVisits(markers).map((marker) => ({
       type: 'Feature',
       id: marker.id,
       geometry: { type: 'Point', coordinates: [marker.longitude, marker.latitude] },
-      properties: { label: marker.label ?? 'Vehicle', state: marker.state ?? 'live' },
+      properties: {
+        label: marker.label ?? 'Vehicle',
+        state: marker.state ?? 'live',
+        ...(marker.stopNumber !== undefined ? { stopNumber: marker.stopNumber } : {}),
+      },
     })),
   };
+}
+
+function ensureStopNumbers(instance: MapLibreMap, markers: Marker[]) {
+  const id = 'trotxi-stop-numbers';
+  if (!markers.some((marker) => marker.stopNumber !== undefined) || instance.getLayer(id)) return;
+  instance.addLayer({
+    id,
+    type: 'symbol',
+    source: sourceId,
+    filter: ['has', 'stopNumber'],
+    layout: {
+      'text-field': ['to-string', ['get', 'stopNumber']],
+      'text-font': ['Noto Sans Medium'],
+      'text-size': 12,
+      'text-padding': 1,
+      'text-allow-overlap': true,
+    },
+    paint: { 'text-color': '#ffffff' },
+  });
 }
 
 function asLineGeoJson(points: Point[]) {
@@ -65,6 +106,7 @@ function frameLine(instance: MapLibreMap, points: Point[]) {
 export function LiveMap({
   markers,
   line = emptyLine,
+  framePoints,
   onMapClick,
   positionsAvailable = true,
   layerControl,
@@ -78,6 +120,11 @@ export function LiveMap({
     visibleLine = showLine ? line : emptyLine;
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibreMap | null>(null);
+  const routePopup = useRef<maplibregl.Popup | null>(null);
+  useEffect(() => {
+    routePopup.current?.remove();
+    routePopup.current = null;
+  }, [framePoints]);
   const lastCamera = useRef(mapView?.initial);
   const notifyCamera = useRef(mapView?.changed);
   notifyCamera.current = mapView?.changed;
@@ -92,6 +139,8 @@ export function LiveMap({
   clickHandler.current = onMapClick;
   const currentMarkers = useRef(visibleMarkers);
   currentMarkers.current = visibleMarkers;
+  const currentFrame = useRef(framePoints);
+  currentFrame.current = framePoints;
   const currentLine = useRef(visibleLine);
   currentLine.current = visibleLine;
   const [bootstrap, setBootstrap] = useState<unknown>(null);
@@ -225,14 +274,18 @@ export function LiveMap({
         id: `${sourceId}-halo`,
         type: 'circle',
         source: sourceId,
-        paint: { 'circle-radius': 12, 'circle-color': '#ffffff', 'circle-opacity': 0.9 },
+        paint: {
+          'circle-radius': ['case', ['has', 'stopNumber'], 15, 12],
+          'circle-color': '#ffffff',
+          'circle-opacity': 0.9,
+        },
       });
       instance.addLayer({
         id: sourceId,
         type: 'circle',
         source: sourceId,
         paint: {
-          'circle-radius': 7,
+          'circle-radius': ['case', ['has', 'stopNumber'], 12, 7],
           'circle-color': [
             'match',
             ['get', 'state'],
@@ -248,18 +301,23 @@ export function LiveMap({
           'circle-stroke-color': '#17151b',
         },
       });
+      ensureStopNumbers(instance, currentMarkers.current);
       if (!notifyCamera.current || framedLine.current !== currentLine.current) {
-        frameLine(instance, [...currentLine.current, ...currentMarkers.current]);
+        frameLine(
+          instance,
+          currentFrame.current ?? [...currentLine.current, ...currentMarkers.current],
+        );
         framedLine.current = currentLine.current;
       }
     });
     instance.on('click', sourceId, (event: MapLayerMouseEvent) => {
       const feature = event.features?.[0];
       if (!feature || feature.geometry.type !== 'Point') return;
-      new maplibregl.Popup({ offset: 12 })
+      const popup = new maplibregl.Popup({ offset: 12 })
         .setLngLat(feature.geometry.coordinates as [number, number])
         .setText(String(feature.properties?.label ?? 'Vehicle'))
         .addTo(instance);
+      if (currentFrame.current) routePopup.current = popup;
     });
     instance.on('mouseenter', sourceId, () => {
       instance.getCanvas().style.cursor = 'pointer';
@@ -309,16 +367,17 @@ export function LiveMap({
   useEffect(() => {
     const source = map.current?.getSource(sourceId) as GeoJSONSource | undefined;
     source?.setData(asGeoJson(visibleMarkers));
+    if (source && map.current) ensureStopNumbers(map.current, visibleMarkers);
   }, [visibleMarkers]);
 
   useEffect(() => {
     const source = map.current?.getSource(routeSourceId) as GeoJSONSource | undefined;
     source?.setData(asLineGeoJson(visibleLine));
     if (source && map.current && (!notifyCamera.current || framedLine.current !== visibleLine)) {
-      frameLine(map.current, [...visibleLine, ...currentMarkers.current]);
+      frameLine(map.current, framePoints ?? [...visibleLine, ...currentMarkers.current]);
       framedLine.current = visibleLine;
     }
-  }, [visibleLine]);
+  }, [visibleLine, framePoints]);
 
   if (failed) {
     return (

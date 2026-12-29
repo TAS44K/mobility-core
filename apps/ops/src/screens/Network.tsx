@@ -3,21 +3,45 @@ import { NewRouteSetup } from './NewRouteSetup';
 import { RouteStopImport } from './RouteStopImport';
 import { RoutePublicationNotice } from './RoutePublicationNotice';
 import { RouteDraftNotice } from './RouteDraftNotice';
+import { OpsAppearance } from '../components/OpsArtwork';
+import './route-draft-editor.css';
 import { RemoveDraftStop } from './RemoveDraftStop';
 import { DraftStopNotice, type DraftStopNoticeState } from './DraftStopNotice';
 import { AssignRoutePartner } from './AssignRoutePartner';
 import { RouteDirectory } from './RouteDirectory';
-import { latestPeriods, SchedulePeriod } from './SchedulePeriod';
+import { latestPeriods, SchedulePeriod, scheduleReceipt } from './SchedulePeriod';
+import {
+  hasPairedService,
+  operatingIssue,
+  scheduleWarning,
+  savedScheduleWarnings,
+  WeeklyTimetable,
+} from './SchedulePlanning';
 import { Button, Input } from '@fluentui/react-components';
 import { AddRegular, ArrowClockwiseRegular } from '@fluentui/react-icons';
-import { Suspense, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import {
+  Suspense,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import type { components } from '../generated/api';
 import { useAuth } from '../auth/AuthContext';
 import { ReviewContext } from '../components/ReviewContext';
 import { Empty, ErrorState, LoadingRows, Page, Panel, StatusBadge, when } from '../components/Page';
 import { useQuery } from '../hooks/useQuery';
 import { opsHeaders } from '../api/session';
+import {
+  findInterruptedDraft,
+  forgetInterruptedDraft,
+  rememberInterruptedDraft,
+  sameCheckpoint,
+} from './interrupted-drafts';
 import { accraLocalToIso } from '../api/accra-time';
 import { ActionDialog } from '../components/ActionDialog';
 import { buildRouteGeometry, type RoutePoint } from './routeGeometry';
@@ -29,8 +53,18 @@ type Stop = components['schemas']['Stop'];
 type Pattern = components['schemas']['Pattern'];
 type PatternVersion = components['schemas']['PatternVersion'];
 type WorkingDraft = components['schemas']['RouteDraftState'];
+// Moving the camera or looking at another leg does not edit the route.
+function draftContents(draft?: WorkingDraft | null) {
+  return JSON.stringify([
+    draft?.stopIds.map((id, i) => [id, draft.stopNames?.[i]?.trim() || null]) ?? [],
+    draft?.legs.map(({ waypoints, reviewed }) => [waypoints, reviewed]) ?? [],
+    draft?.waypointLatitude ?? '',
+    draft?.waypointLongitude ?? '',
+  ]);
+}
 type Checkpoint = components['schemas']['RouteDraftCheckpoint'];
 type Schedule = components['schemas']['Schedule'];
+type ScheduleAttempt = { key: string; body: components['schemas']['ScheduleInput'] };
 type CommuteSlot = components['schemas']['CommuteSlot'];
 type Fare = components['schemas']['Fare'];
 type PlanPricing = components['schemas']['PlanPricing'];
@@ -56,7 +90,8 @@ const networkSections: { title: string; tabs: { value: TabName; label: string }[
 ];
 const networkHelp: Record<TabName, string> = {
   routes: 'Start with a corridor. A route alone does not create bookable service.',
-  stops: 'Add pickup and drop-off points before building each direction.',
+  stops:
+    'Stops are shared across routes. Add pickup and drop-off points before building each direction.',
   patterns: 'Publish the stop order and route shape for outbound and return travel.',
   schedules: 'Set effective dates, weekdays and departure times for each direction.',
   fares: 'Publish fares for the exact pickup and drop-off pairs used in offers.',
@@ -155,11 +190,20 @@ export function Network() {
   const [dialog, setDialog] = useState<DialogKind | null>(null);
   const [period, setPeriod] = useState<Schedule | null>(null);
   const [periodNotice, setPeriodNotice] = useState('');
+  const [copyingSchedule, setCopyingSchedule] = useState(false);
+  const departureEdited = useRef(false);
+  const [creatingSchedule, setCreatingSchedule] = useState(false);
+  // Keep an unanswered create tied to the original operator and route across dialog closes.
+  const [scheduleAttempts, setScheduleAttempts] = useState<Record<string, ScheduleAttempt>>({});
+  const scheduleScope = JSON.stringify([account?.id, workspaceRouteId]);
+  const pendingSchedule = scheduleAttempts[scheduleScope];
+
+  const patternParam = params.get('pattern');
   useEffect(() => {
     setDialog(null);
     setPeriod(null);
     setPeriodNotice('');
-  }, [workspaceRouteId, tab]);
+  }, [workspaceRouteId, tab, patternParam]);
   const [selectedStop, setSelectedStop] = useState<Stop | null>(null);
   const [versionSelection, setSelectedVersion] = useState<PatternVersion | null>(null);
   const [selectedSlot, setSelectedSlot] = useState<CommuteSlot | null>(null);
@@ -199,7 +243,15 @@ export function Network() {
   const draftRequest = useRef<{ payload: string; key: string; saved?: PatternVersion } | null>(
     null,
   );
-  const [editorRevision, setEditorRevision] = useState<number | null>(null);
+  // Pin even an empty checkpoint. A later read must never rebase local edits
+  // onto a draft saved by another tab.
+  const [editorBase, setEditorBase] = useState<Checkpoint | null>(null);
+  const editorRevision = editorBase?.draft ? editorBase.revision : null;
+  const appearance = useContext(OpsAppearance);
+  const [savedContents, setSavedContents] = useState('');
+  const [discardOpen, setDiscardOpen] = useState(false);
+  const [expandedMap, setExpandedMap] = useState(false);
+  const mapToggle = useRef<HTMLButtonElement>(null);
   const [checkpointState, setCheckpointState] = useState<'idle' | 'saving' | 'saved'>('idle');
   const [checkpointError, setCheckpointError] = useState('');
   const checkpointRequest = useRef<{ payload: string; key: string } | null>(null);
@@ -213,6 +265,17 @@ export function Network() {
   const [nextStopId, setNextStopId] = useState('');
   const [waypointLatitude, setWaypointLatitude] = useState('');
   const [waypointLongitude, setWaypointLongitude] = useState('');
+  const unsavedDraft =
+    dialog === 'version-create' && savedContents !== draftContents(workingDraft());
+  useEffect(() => {
+    if (!unsavedDraft) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = true;
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [unsavedDraft]);
   const [effectiveFrom, setEffectiveFrom] = useState(today());
   const [effectiveTo, setEffectiveTo] = useState('');
   const [reason, setReason] = useState('');
@@ -288,8 +351,7 @@ export function Network() {
   const selectedRoute = query.data?.routes.find((route) => route.id === workspaceRouteId) ?? null;
   const routePatterns =
     query.data?.patterns.filter((pattern) => pattern.routeId === workspaceRouteId) ?? [];
-  const selectedPattern =
-    routePatterns.find((pattern) => pattern.id === params.get('pattern')) ?? null;
+  const selectedPattern = routePatterns.find((pattern) => pattern.id === patternParam) ?? null;
   const workingPatternId = selectedPattern?.id;
   const checkpoint = useQuery<Checkpoint>(
     async (signal) => {
@@ -305,12 +367,51 @@ export function Network() {
   );
   const currentCheckpoint =
     checkpoint.data?.patternId === workingPatternId && !checkpoint.error ? checkpoint.data : null;
+  const interrupted =
+    account && currentCheckpoint
+      ? findInterruptedDraft(session, currentCheckpoint.patternId)
+      : null;
+  const recoverable =
+    interrupted && currentCheckpoint && sameCheckpoint(interrupted.base, currentCheckpoint)
+      ? interrupted.draft
+      : null;
+  const draftConflict =
+    dialog === 'version-create' &&
+    !!currentCheckpoint &&
+    (editorBase ? !sameCheckpoint(editorBase, currentCheckpoint) : !!currentCheckpoint.draft);
+  // A successful version save consumes its working draft. Only bind the
+  // continuing editor to an empty checkpoint, never to someone else's edits.
+  useEffect(() => {
+    if (dialog === 'version-create' && !editorBase && currentCheckpoint && !currentCheckpoint.draft)
+      setEditorBase(currentCheckpoint);
+  }, [dialog, editorBase, currentCheckpoint]);
+  // Save a snapshot only when the operator actually leaves the step. A
+  // cancelled or saved dialog clears the callback before navigation.
+  const onLeave = useRef<(() => void) | null>(null);
+  useLayoutEffect(() => {
+    onLeave.current = null;
+    const patternId = targets.pattern?.id;
+    if (!account || !patternId || !unsavedDraft || patternId !== workingPatternId) return;
+    onLeave.current = () => {
+      rememberInterruptedDraft(session, account.id, patternId, {
+        base: editorBase,
+        draft: workingDraft(draftCamera.current),
+      });
+    };
+  });
+  useLayoutEffect(() => () => onLeave.current?.(), [workspaceRouteId, patternParam, tab]);
   const selectedVersion =
     versionSelection?.patternId === selectedPattern?.id ? versionSelection : null;
-  const routeSchedules =
-    query.data?.schedules.filter((schedule) =>
-      routePatterns.some((pattern) => pattern.id === schedule.patternId),
-    ) ?? [];
+  const routeSchedules = useMemo(() => {
+    const routePatternIds = new Set(
+      query.data?.patterns.filter((p) => p.routeId === workspaceRouteId).map((p) => p.id),
+    );
+    return query.data?.schedules.filter((s) => routePatternIds.has(s.patternId)) ?? [];
+  }, [query.data, workspaceRouteId]);
+  const scheduleWarnings = useMemo(
+    () => (tab === 'schedules' ? savedScheduleWarnings(routeSchedules) : null),
+    [routeSchedules, tab],
+  );
   const routeSlots = query.data?.slots.filter((slot) => slot.routeId === workspaceRouteId) ?? [];
   const [targets, setTargets] = useState<{
     route: Route | null;
@@ -409,15 +510,59 @@ export function Network() {
     () => latestPeriods(query.data?.schedules ?? []),
     [query.data?.schedules],
   );
-  const canAddPeriod = (row: Schedule) =>
-    canPublish &&
-    !readOnlyPreview &&
-    selectedRoute &&
-    !selectedRoute.archived &&
-    extendable.has(row.id) &&
+  // A replay can still create a departure on a superseded version if the
+  // original request never arrived. Require a review instead of resending it.
+  const supersededAttempt =
+    !!pendingSchedule &&
+    !!selectedRoute &&
+    !query.loading &&
+    !query.error &&
+    !routePatterns.some((p) => p.publishedVersionId === pendingSchedule.body.patternVersionId);
+  const clearAttempt = () =>
+    setScheduleAttempts((current) => {
+      const next = { ...current };
+      delete next[scheduleScope];
+      return next;
+    });
+  const scheduleBlocker =
+    readOnlyPreview || account?.role !== 'admin'
+      ? 'Schedules are read-only in this view.'
+      : selectedRoute?.archived
+        ? 'Archived routes cannot be scheduled.'
+        : !routePatterns.some((pattern) => pattern.publishedVersionId)
+          ? 'Publish a direction in Directions & stops before creating a schedule.'
+          : '';
+  const currentSchedule = (row: Schedule) =>
     !!row.patternVersionId &&
+    !!selectedRoute &&
     patternById.get(row.patternId)?.routeId === selectedRoute.id &&
     patternById.get(row.patternId)?.publishedVersionId === row.patternVersionId;
+  const periodReason = (row: Schedule) => {
+    if (!currentSchedule(row)) return 'Previous route version. Use the published direction.';
+    if (!row.effectiveTo) return 'Ongoing service already covers future dates.';
+    if (!row.departureId) return 'Departure details unavailable. Refresh and try again.';
+    if (!extendable.has(row.id)) return 'A later period exists for this departure.';
+    return '';
+  };
+  const canAddPeriod = (row: Schedule) => !scheduleBlocker && canPublish && !periodReason(row);
+  const scheduleIssue =
+    dialog === 'schedule-create' && !pendingSchedule
+      ? operatingIssue(effectiveFrom, effectiveTo || null, selectedWeekdays)
+      : '';
+  const scheduleNote =
+    dialog === 'schedule-create'
+      ? scheduleWarning(
+          {
+            patternVersionId,
+            serviceWindow,
+            localDeparture,
+            weekdays: selectedWeekdays,
+            effectiveFrom,
+            effectiveTo: effectiveTo || null,
+          },
+          routeSchedules,
+        )
+      : '';
   const draftStops = useMemo(
     () =>
       versionStops
@@ -431,6 +576,15 @@ export function Network() {
   );
   const availableStops = query.data?.stops.filter((stop) => !stop.archived) ?? [];
   const chosenStop = availableStops.find((stop) => stop.id === nextStopId);
+  function keepEditing() {
+    setDiscardOpen(false);
+    // A backdrop click leaves no focused control for the native dialog to restore.
+    requestAnimationFrame(() => {
+      if (document.activeElement === document.body)
+        mapToggle.current?.focus({ preventScroll: true });
+    });
+  }
+
   function addDraftStop(allowRepeat = false) {
     if (!chosenStop) {
       setStopNotice('required');
@@ -441,10 +595,10 @@ export function Network() {
       setStopNotice('duplicate');
       return;
     }
+    // Appending a stop only creates a new leg. Existing endpoints are unchanged.
     setActiveSegment(Math.max(0, versionStops.length - 1));
     setVersionStops((current) => [...current, chosenStop.id]);
     setStopNames((current) => [...current, null]);
-    setConfirmedSegments([]);
     setNextStopId('');
     setRemovalMessage('');
     setStopNotice('added');
@@ -475,7 +629,7 @@ export function Network() {
     return points;
   }, [draftStops, routeWaypoints]);
 
-  const startDialog = (kind: DialogKind, targetRoute = selectedRoute, resume?: Checkpoint) => {
+  const startDialog = (kind: DialogKind, targetRoute = selectedRoute) => {
     editorGeneration.current++;
     setTargets({ route: targetRoute, pattern: selectedPattern, version: selectedVersion });
     setDialog(kind);
@@ -511,8 +665,13 @@ export function Network() {
       setRemovalMessage('');
       draftRequest.current = null;
       setImportOpen(false);
-      const saved = resume?.draft;
-      setEditorRevision(resume?.revision ?? null);
+      const saved = recoverable ?? currentCheckpoint?.draft;
+      if (recoverable && selectedPattern) forgetInterruptedDraft(session, selectedPattern.id);
+      setSavedContents(draftContents(currentCheckpoint?.draft));
+      setExpandedMap(false);
+      setDiscardOpen(false);
+      setSavedVersion(null);
+      setEditorBase(currentCheckpoint);
       setCheckpointState('idle');
       setCheckpointError('');
       checkpointRequest.current = null;
@@ -532,10 +691,8 @@ export function Network() {
       publishRequest.current = null;
       setEffectiveFrom(new Date().toISOString().slice(0, 16));
     } else if (kind === 'schedule-create') {
-      setRunningTime('');
-      setPatternVersionId('');
-      setEffectiveFrom(today());
-      setEffectiveTo('');
+      setPeriodNotice('');
+      prepareSchedule();
     } else if (kind === 'fare-create') {
       setRouteId(workspaceRouteId);
       setAmountGhs('');
@@ -551,6 +708,20 @@ export function Network() {
       setEffectiveFrom(today());
     }
   };
+
+  function prepareSchedule(source?: Schedule) {
+    const saved = pendingSchedule?.body;
+    const fields = saved ?? source;
+    setCopyingSchedule(!saved && !!source);
+    departureEdited.current = !!fields;
+    setRunningTime(fields?.plannedDurationMinutes?.toString() ?? '');
+    setPatternVersionId(fields?.patternVersionId ?? '');
+    setServiceWindow(fields?.serviceWindow ?? 'morning');
+    setLocalDeparture(fields?.localDeparture ?? '06:30');
+    setSelectedWeekdays(fields ? [...fields.weekdays] : [1, 2, 3, 4, 5]);
+    setEffectiveFrom(saved?.effectiveFrom ?? (source ? '' : today()));
+    setEffectiveTo(saved?.effectiveTo ?? '');
+  }
 
   const refreshAll = () => {
     rights.retry();
@@ -580,6 +751,12 @@ export function Network() {
     slots: 'slot-create',
   };
 
+  const serviceDate = today();
+  const pairedDepartures = useMemo(
+    () => hasPairedService(routeSchedules, patternById, serviceDate),
+    [routeSchedules, patternById, serviceDate],
+  );
+
   const setupChecks = selectedRoute
     ? ([
         { step: 'routes', label: 'Route active', value: !selectedRoute.archived },
@@ -594,18 +771,8 @@ export function Network() {
         },
         {
           step: 'schedules',
-          label: 'Current departures in both directions',
-          value: (['outbound', 'return'] as const).every((direction) =>
-            routeSchedules.some(
-              (schedule) =>
-                patternById.get(schedule.patternId)?.direction === direction &&
-                patternById.get(schedule.patternId)?.publishedVersionId ===
-                  schedule.patternVersionId &&
-                schedule.effectiveFrom <= today() &&
-                (!schedule.effectiveTo || schedule.effectiveTo >= today()) &&
-                schedule.weekdays.length > 0,
-            ),
-          ),
+          label: 'Morning and evening departures in opposite directions',
+          value: pairedDepartures,
         },
         {
           step: 'fares',
@@ -646,10 +813,21 @@ export function Network() {
         />
       ) : (
         <Page
-          title="Routes & network"
+          className="rk-route-setup"
+          title="Route setup"
           description="Set up routes, departures, fares and capacity before sending offers."
           actions={
             <>
+              <Link
+                className="rk-back-to-routes"
+                to={
+                  workspaceRouteId
+                    ? '/network?route=' + encodeURIComponent(workspaceRouteId)
+                    : '/network'
+                }
+              >
+                <span aria-hidden="true">←</span> Back to routes
+              </Link>
               <Button icon={<ArrowClockwiseRegular />} onClick={refreshAll}>
                 Refresh
               </Button>
@@ -660,6 +838,11 @@ export function Network() {
                     icon={<AddRegular />}
                     disabled={
                       (tab === 'fares' && !canManagePricing) ||
+                      (tab === 'schedules' &&
+                        (!!scheduleBlocker ||
+                          supersededAttempt ||
+                          query.loading ||
+                          !!query.error)) ||
                       (!['routes', 'stops'].includes(tab) && !selectedRoute)
                     }
                     onClick={() => startDialog(actionKind[tab])}
@@ -686,40 +869,52 @@ export function Network() {
                 ))}
               </select>
             </label>
-            <span className="muted">
-              Your route stays selected across every setup step. Stops are a shared library.
-            </span>
+            {selectedRoute && !query.error && (
+              <details
+                className="route-readiness"
+                aria-label="Route setup checklist"
+                key={workspaceRouteId + tab}
+              >
+                <summary>
+                  <strong>Setup checklist</strong>
+                  <span>
+                    {setupChecks.filter((check) => check.value === true).length} of{' '}
+                    {setupChecks.length} configured
+                  </span>
+                </summary>
+                <div className="route-readiness-grid">
+                  <p className="muted">
+                    Setup checks help you review this route. Offers still use each rider's agreed
+                    terms.
+                  </p>
+                  {setupChecks.map((item) => (
+                    <button type="button" key={item.step} onClick={() => setTab(item.step)}>
+                      <span>{item.label}</span>
+                      <strong>
+                        {item.value === null ? 'Unavailable' : item.value ? 'Configured' : 'Review'}
+                      </strong>
+                    </button>
+                  ))}
+                </div>
+              </details>
+            )}
           </div>
-          {selectedRoute && !query.error && (
-            <details
-              className="route-readiness"
-              aria-label="Route setup checklist"
-              open={setupChecks.some((check) => check.value !== true)}
-            >
-              <summary>
-                <strong>{selectedRoute.name}</strong>
-                <span>
-                  {setupChecks.filter((check) => check.value === true).length} of{' '}
-                  {setupChecks.length} setup checks configured
-                </span>
-              </summary>
-              <div className="route-readiness-grid">
-                <p className="muted">
-                  Setup checks help you review this route. Offers still use each rider's agreed
-                  terms.
-                </p>
-                {setupChecks.map((item) => (
-                  <button type="button" key={item.step} onClick={() => setTab(item.step)}>
-                    <span>{item.label}</span>
-                    <strong>
-                      {item.value === null ? 'Unavailable' : item.value ? 'Configured' : 'Review'}
-                    </strong>
-                  </button>
-                ))}
-              </div>
-            </details>
-          )}
           <nav className="network-workflow" aria-label="Route setup">
+            <label className="network-step-picker">
+              Setup step
+              <select value={tab} onChange={(event) => setTab(event.target.value as TabName)}>
+                {networkSections.map((section) => (
+                  <optgroup label={section.title} key={section.title}>
+                    {section.tabs.map((item) => (
+                      <option key={item.value} value={item.value}>
+                        {item.label}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+                <option value="pricing">Legacy plan pricing</option>
+              </select>
+            </label>
             {networkSections.map((section) => (
               <div className="network-workflow-group" key={section.title}>
                 <span>{section.title}</span>
@@ -776,13 +971,15 @@ export function Network() {
                           key={route.id}
                           className={selectedRoute?.id === route.id ? 'selected-row' : ''}
                         >
-                          <td>
+                          <td data-label="Name">
                             <strong>{route.name}</strong>
                             <div className="muted">{route.description || 'No description'}</div>
                           </td>
-                          <td>{route.patternIds?.length ?? '—'}</td>
-                          <td>{route.acceptsDriverRequests ? 'Open' : 'Closed'}</td>
-                          <td>
+                          <td data-label="Patterns">{route.patternIds?.length ?? '—'}</td>
+                          <td data-label="Driver requests">
+                            {route.acceptsDriverRequests ? 'Open' : 'Closed'}
+                          </td>
+                          <td data-label="State">
                             <StatusBadge value={route.archived ? 'archived' : 'active'} />
                           </td>
                           <td>
@@ -836,14 +1033,14 @@ export function Network() {
                           key={stop.id}
                           className={selectedStop?.id === stop.id ? 'selected-row' : ''}
                         >
-                          <td>
+                          <td data-label="Name">
                             <strong>{stop.name}</strong>
                           </td>
-                          <td className="mono">
+                          <td data-label="Coordinates" className="mono">
                             {stop.location.latitude.toFixed(5)},{' '}
                             {stop.location.longitude.toFixed(5)}
                           </td>
-                          <td>
+                          <td data-label="State">
                             <StatusBadge value={stop.archived ? 'archived' : 'active'} />
                           </td>
                           <td>
@@ -892,11 +1089,15 @@ export function Network() {
                           key={pattern.id}
                           className={selectedPattern?.id === pattern.id ? 'selected-row' : ''}
                         >
-                          <td>{routeById.get(pattern.routeId)?.name ?? pattern.routeId}</td>
-                          <td>
+                          <td data-label="Route">
+                            {routeById.get(pattern.routeId)?.name ?? pattern.routeId}
+                          </td>
+                          <td data-label="Direction">
                             <StatusBadge value={pattern.direction} />
                           </td>
-                          <td>{pattern.publishedVersionId ? 'Live' : 'Draft only'}</td>
+                          <td data-label="Status">
+                            {pattern.publishedVersionId ? 'Live' : 'Draft only'}
+                          </td>
                           <td>
                             <Button
                               appearance="subtle"
@@ -921,20 +1122,49 @@ export function Network() {
                 action={
                   selectedPattern && canDraft ? (
                     <div className="inline-actions">
-                      {currentCheckpoint?.draft && (
-                        <Button
-                          onClick={() =>
-                            startDialog('version-create', selectedRoute, currentCheckpoint)
-                          }
-                        >
-                          Resume draft
-                        </Button>
-                      )}
-                      <Button onClick={() => startDialog('version-create')}>New version</Button>
+                      <Button
+                        disabled={checkpoint.loading || (!currentCheckpoint && !checkpoint.error)}
+                        onClick={() => startDialog('version-create')}
+                      >
+                        {recoverable
+                          ? 'Resume unsaved edits'
+                          : currentCheckpoint?.draft
+                            ? 'Resume draft'
+                            : 'New version'}
+                      </Button>
                     </div>
                   ) : undefined
                 }
               >
+                {canDraft && interrupted && !recoverable && !checkpoint.loading && (
+                  <details>
+                    <summary>The saved draft changed. Review earlier unsaved edits</summary>
+                    <p>
+                      Reapply these edits manually in the latest draft. This copy stays in this tab.
+                    </p>
+                    <ol>
+                      {interrupted.draft.stopIds.map((id, i) => (
+                        <li key={i}>
+                          {interrupted.draft.stopNames?.[i] ||
+                            query.data?.stops.find((stop) => stop.id === id)?.name ||
+                            id}
+                          {interrupted.draft.legs[i]?.waypoints.map((point, j) => (
+                            <div key={j}>
+                              {point.latitude}, {point.longitude}
+                            </div>
+                          ))}
+                        </li>
+                      ))}
+                    </ol>
+                    {(interrupted.draft.waypointLatitude ||
+                      interrupted.draft.waypointLongitude) && (
+                      <p>
+                        Pending coordinates {interrupted.draft.waypointLatitude},{' '}
+                        {interrupted.draft.waypointLongitude}
+                      </p>
+                    )}
+                  </details>
+                )}
                 {!selectedPattern ? (
                   <Empty>Select a directional pattern.</Empty>
                 ) : versionQuery.loading ? (
@@ -989,72 +1219,132 @@ export function Network() {
                 </p>
               )}
               {!!routeSchedules.length && (
+                <WeeklyTimetable
+                  key={selectedRoute.id}
+                  schedules={routeSchedules}
+                  patterns={routePatterns}
+                  today={today()}
+                />
+              )}
+              {supersededAttempt && !creatingSchedule && pendingSchedule ? (
+                <div className="period-hint" role="status">
+                  The route version changed. The {pendingSchedule.body.localDeparture} departure
+                  from {pendingSchedule.body.effectiveFrom} may have been saved on the previous
+                  version. Check the list below before clearing this retry.
+                  <Button size="small" onClick={clearAttempt}>
+                    I’ve checked the departures
+                  </Button>
+                </div>
+              ) : (
+                pendingSchedule &&
+                !creatingSchedule &&
+                !query.loading &&
+                !query.error && (
+                  <p className="period-hint" role="status">
+                    A departure is awaiting confirmation. Open New schedule to retry it.
+                  </p>
+                )
+              )}
+              {!query.loading && (scheduleBlocker || !!routeSchedules.length) && (
                 <p className="period-hint muted">
-                  Periods are saved separately for each direction. “Onward” means there is no end
-                  date.
+                  {scheduleBlocker ||
+                    (rights.loading
+                      ? 'Checking access to add service periods…'
+                      : !canPublish
+                        ? 'Route publishing access is required to add a period to the same departure.'
+                        : 'Add the next period to continue the same departure. Copy a schedule to create a separate departure.')}
                 </p>
               )}
-              <TableState loading={query.loading} empty={!routeSchedules.length}>
-                <table className="data-table schedule-periods">
-                  <thead>
-                    <tr>
-                      <th>Window</th>
-                      <th>Departure</th>
-                      <th>Direction</th>
-                      <th>Days</th>
-                      <th>Service period</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {routeSchedules.map((schedule) => (
-                      <tr key={schedule.id}>
-                        <td>
-                          <StatusBadge value={schedule.serviceWindow} />
-                        </td>
-                        <td>
-                          <strong>{schedule.localDeparture}</strong>
-                          {schedule.plannedDurationMinutes && (
-                            <small>{schedule.plannedDurationMinutes} min to terminal</small>
-                          )}
-                          <span className="muted"> · Accra</span>
-                        </td>
-                        <td>
-                          {patternById.get(schedule.patternId)?.direction ?? 'Unknown pattern'}
-                        </td>
-                        <td>
-                          {schedule.weekdays
-                            .map((day) => weekdays.find(([id]) => id === day)?.[1])
-                            .join(', ')}
-                        </td>
-                        <td>
-                          <span className="period-dates">
-                            {schedule.effectiveFrom}
-                            {schedule.effectiveTo ? ` – ${schedule.effectiveTo}` : ' onward'}
-                          </span>
-                          {canAddPeriod(schedule) && (
-                            <div>
-                              <Button
-                                size="small"
-                                disabled={rights.loading}
-                                onClick={() => {
-                                  setPeriodNotice('');
-                                  setPeriod(schedule);
-                                }}
-                              >
-                                Add next period
-                              </Button>
-                            </div>
-                          )}
-                        </td>
+              {!query.loading && !routeSchedules.length && scheduleBlocker ? (
+                <Empty>No departures for this route.</Empty>
+              ) : (
+                <TableState loading={query.loading} empty={!routeSchedules.length}>
+                  <table className="data-table schedule-periods">
+                    <thead>
+                      <tr>
+                        <th>Window</th>
+                        <th>Departure</th>
+                        <th>Direction</th>
+                        <th>Days</th>
+                        <th>Service period</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </TableState>
+                    </thead>
+                    <tbody>
+                      {routeSchedules.map((schedule) => (
+                        <tr key={schedule.id}>
+                          <td>
+                            <StatusBadge value={schedule.serviceWindow} />
+                          </td>
+                          <td>
+                            <strong>{schedule.localDeparture}</strong>
+                            <span className="muted">
+                              {' '}
+                              Accra
+                              {schedule.plannedDurationMinutes && (
+                                <> · {schedule.plannedDurationMinutes} min to terminal</>
+                              )}
+                            </span>
+                          </td>
+                          <td>
+                            {patternById.get(schedule.patternId)?.direction ?? 'Unknown pattern'}
+                          </td>
+                          <td>
+                            {schedule.weekdays
+                              .map((day) => weekdays.find(([id]) => id === day)?.[1])
+                              .join(', ')}
+                          </td>
+                          <td>
+                            <span className="period-dates">
+                              {schedule.effectiveFrom}
+                              {schedule.effectiveTo ? ` – ${schedule.effectiveTo}` : ' onward'}
+                            </span>
+                            {!scheduleBlocker && periodReason(schedule) && (
+                              <small className="muted">{periodReason(schedule)}</small>
+                            )}
+                            {!scheduleBlocker && currentSchedule(schedule) && (
+                              <div className="schedule-actions">
+                                {canAddPeriod(schedule) && (
+                                  <Button
+                                    size="small"
+                                    disabled={rights.loading}
+                                    onClick={() => {
+                                      setPeriodNotice('');
+                                      setPeriod(schedule);
+                                    }}
+                                  >
+                                    Add next period
+                                  </Button>
+                                )}
+                                <Button
+                                  size="small"
+                                  appearance="subtle"
+                                  disabled={!!pendingSchedule}
+                                  onClick={() => {
+                                    startDialog('schedule-create');
+                                    prepareSchedule(schedule);
+                                  }}
+                                >
+                                  Copy schedule
+                                </Button>
+                              </div>
+                            )}
+                            {currentSchedule(schedule) && scheduleWarnings?.has(schedule.id) && (
+                              <small className="schedule-warning">
+                                {scheduleWarnings.get(schedule.id)}
+                              </small>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </TableState>
+              )}
               {period && canAddPeriod(period) && (
                 <SchedulePeriod
                   key={period.id}
                   schedule={period}
+                  schedules={routeSchedules}
                   route={selectedRoute}
                   direction={patternById.get(period.patternId)!.direction}
                   busy={query.loading || rights.loading}
@@ -1092,19 +1382,21 @@ export function Network() {
                   <tbody>
                     {routeFares.map((fare) => (
                       <tr key={fare.id}>
-                        <td>
+                        <td data-label="Journey">
                           {fare.journey
                             ? `${fare.journey.pickup} → ${fare.journey.dropoff} (${fare.journey.direction})`
                             : fare.patternVersionId
                               ? 'Stop-pair fare'
                               : 'Legacy corridor fare'}
                         </td>
-                        <td>
+                        <td data-label="Amount">
                           <strong>GHS {(fare.amount.amountMinor / 100).toFixed(2)}</strong>
                         </td>
-                        <td>{when(fare.effectiveFrom)}</td>
-                        <td>{fare.effectiveTo ? when(fare.effectiveTo) : 'Current'}</td>
-                        <td>{fare.note || '—'}</td>
+                        <td data-label="Effective from">{when(fare.effectiveFrom)}</td>
+                        <td data-label="Effective to">
+                          {fare.effectiveTo ? when(fare.effectiveTo) : 'Current'}
+                        </td>
+                        <td data-label="Note">{fare.note || '—'}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -1141,13 +1433,17 @@ export function Network() {
                   <tbody>
                     {pricingQuery.data?.map((row) => (
                       <tr key={row.plan}>
-                        <td>
+                        <td data-label="Plan">
                           <strong>{row.plan}</strong>
                         </td>
-                        <td>{row.ridesPerPeriod}</td>
-                        <td>{(row.priceMultiplierBp / 100).toFixed(2)}%</td>
-                        <td>{(row.takeRateBp / 100).toFixed(2)}%</td>
-                        <td>GHS {(row.creditPerRide.amountMinor / 100).toFixed(2)} / ride</td>
+                        <td data-label="Rides">{row.ridesPerPeriod}</td>
+                        <td data-label="Price multiplier">
+                          {(row.priceMultiplierBp / 100).toFixed(2)}%
+                        </td>
+                        <td data-label="Take rate">{(row.takeRateBp / 100).toFixed(2)}%</td>
+                        <td data-label="Conversion credit">
+                          GHS {(row.creditPerRide.amountMinor / 100).toFixed(2)} / ride
+                        </td>
                         <td>
                           <Button
                             appearance="subtle"
@@ -1188,9 +1484,11 @@ export function Network() {
                   <tbody>
                     {routeSlots.map((slot) => (
                       <tr key={slot.id}>
-                        <td>{routeById.get(slot.routeId)?.name ?? slot.routeId}</td>
-                        <td>{slot.availableFrom}</td>
-                        <td>
+                        <td data-label="Route">
+                          {routeById.get(slot.routeId)?.name ?? slot.routeId}
+                        </td>
+                        <td data-label="Available">{slot.availableFrom}</td>
+                        <td data-label="Outbound / return">
                           {slot.legs
                             .map(
                               (leg) =>
@@ -1201,7 +1499,7 @@ export function Network() {
                             )
                             .join(' · ')}
                         </td>
-                        <td>
+                        <td data-label="State">
                           <StatusBadge value={slot.state} />
                         </td>
                         <td>
@@ -1257,6 +1555,7 @@ export function Network() {
           (canManagePricing || (dialog !== 'fare-create' && dialog !== 'pricing-edit'))
         }
         title={dialogTitle(dialog)}
+        presentation={dialog === 'schedule-create' ? 'form' : 'default'}
         renderReview={
           dialog === 'version-create'
             ? reviewVersion
@@ -1279,20 +1578,32 @@ export function Network() {
         wide={dialog === 'version-create'}
         closeAfterConfirm={dialog !== 'version-create'}
         confirmLabel={
-          dialog === 'version-publish'
-            ? 'Publish'
-            : dialog === 'version-create'
-              ? 'Save version'
-              : dialog === 'slot-retire'
-                ? 'Retire'
-                : dialog?.endsWith('edit')
-                  ? 'Save'
-                  : 'Create'
+          dialog === 'schedule-create' && pendingSchedule
+            ? 'Retry schedule'
+            : dialog === 'version-publish'
+              ? 'Publish'
+              : dialog === 'version-create'
+                ? 'Save version'
+                : dialog === 'slot-retire'
+                  ? 'Retire'
+                  : dialog?.endsWith('edit')
+                    ? 'Save'
+                    : 'Create'
         }
         danger={dialog === 'slot-retire' || (dialog?.endsWith('edit') && archived)}
-        confirmDisabled={dialog === 'version-create' && checkpointState === 'saving'}
+        confirmDisabled={
+          (dialog === 'version-create' && (checkpointState === 'saving' || draftConflict)) ||
+          (dialog === 'schedule-create' &&
+            (!!scheduleIssue ||
+              !!scheduleBlocker ||
+              supersededAttempt ||
+              query.loading ||
+              !!query.error))
+        }
         onClose={() => {
-          if (!saveInFlight.current) setDialog(null);
+          if (saveInFlight.current) return;
+          if (unsavedDraft) setDiscardOpen(true);
+          else setDialog(null);
         }}
         onConfirm={async () => {
           await submit();
@@ -1442,12 +1753,59 @@ export function Network() {
           </>
         )}
         {dialog === 'version-create' && (
-          <>
-            <p className="dialog-note">
-              Add stops in travel order, then trace each leg by clicking the map. This is a manual
-              path—not an automatically optimised road route. Check the drawn line before
-              publishing.
-            </p>
+          <div className="rk-draft-editor" data-theme={appearance} data-expanded={expandedMap}>
+            {discardOpen && (
+              <RouteDraftNotice
+                title="Discard unsaved changes?"
+                context={targets.route?.name ?? 'Route draft'}
+                fields={[
+                  ['Stops', versionStops.length],
+                  ['Legs reviewed', confirmedSegments.length],
+                ]}
+                guidance="Closing will lose your unsaved edits. Keep editing to save your work first."
+                closeLabel="Close discard confirmation"
+                close={keepEditing}
+                actions={
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDiscardOpen(false);
+                        setDialog(null);
+                      }}
+                    >
+                      Discard changes
+                    </button>
+                    <button type="button" onClick={keepEditing}>
+                      Keep editing
+                    </button>
+                  </>
+                }
+              />
+            )}
+            <div className="rk-draft-toolbar">
+              <span role="status">
+                {versionStops.length === 0
+                  ? 'Add two stops to start drawing.'
+                  : versionStops.length === 1
+                    ? 'Add a second stop to draw the first leg.'
+                    : `${confirmedSegments.length} of ${versionStops.length - 1} ${versionStops.length === 2 ? 'leg' : 'legs'} reviewed`}
+              </span>
+              <Button
+                ref={mapToggle}
+                type="button"
+                aria-expanded={expandedMap}
+                aria-controls="draft-route-map"
+                onClick={(event) => {
+                  event.currentTarget
+                    .closest('.rk-draft-editor')
+                    ?.scrollIntoView?.({ block: 'start' });
+                  setExpandedMap((current) => !current);
+                }}
+              >
+                {expandedMap ? 'Show controls' : 'Expand map'}
+              </Button>
+            </div>
             <div className="route-draft-layout">
               <div className="route-draft-controls">
                 <label>
@@ -1469,11 +1827,17 @@ export function Network() {
                 </Button>
                 <Button
                   type="button"
-                  disabled={!currentCheckpoint || checkpointState === 'saving'}
+                  disabled={!currentCheckpoint || draftConflict || checkpointState === 'saving'}
                   onClick={() => void saveCheckpoint()}
                 >
                   {checkpointState === 'saving' ? 'Saving draft…' : 'Save draft'}
                 </Button>
+                {draftConflict && !checkpoint.loading && (
+                  <p role="alert">
+                    The saved draft changed. Copy your edits before closing and reopen the latest
+                    draft.
+                  </p>
+                )}
                 {checkpoint.error && (
                   <p role="status">
                     Draft storage is unavailable.{' '}
@@ -1626,6 +1990,14 @@ export function Network() {
                         ))}
                       </select>
                     </label>
+                    <p className="rk-draft-leg" role="status">
+                      {draftStops[activeSegment]?.name} → {draftStops[activeSegment + 1]?.name}
+                      <br />
+                      {confirmedSegments.includes(activeSegment) ? 'Reviewed' : 'Needs review'}
+                      {' · '}
+                      {routeWaypoints[activeSegment]?.length ?? 0}{' '}
+                      {routeWaypoints[activeSegment]?.length === 1 ? 'waypoint' : 'waypoints'}
+                    </p>
                     <div className="route-draft-coordinate-inputs">
                       <label>
                         Latitude
@@ -1702,7 +2074,7 @@ export function Network() {
                   </>
                 )}
               </div>
-              <div className="route-draft-map">
+              <div className="route-draft-map" id="draft-route-map">
                 <SetupRouteMap
                   patternId={targets.pattern?.id}
                   mapView={{
@@ -1729,14 +2101,20 @@ export function Network() {
                     );
                   }}
                 />
-                <p className="muted">
-                  Click along the road for leg {activeSegment + 1}. If the map is unavailable, enter
-                  waypoint coordinates on the left. The line is operator-configured, not snapped to
-                  roads.
+                <p className="rk-draft-map-help">
+                  {expandedMap && draftStops[activeSegment + 1] && (
+                    <strong>
+                      {draftStops[activeSegment]?.name} → {draftStops[activeSegment + 1].name}
+                      <br />
+                    </strong>
+                  )}
+                  {draftStops.length < 2
+                    ? 'Add stops in travel order. Then trace the road between each pair.'
+                    : `Trace leg ${activeSegment + 1} on the map or add coordinates. Check the path manually before saving.`}
                 </p>
               </div>
             </div>
-          </>
+          </div>
         )}
         {dialog === 'version-publish' && (
           <>
@@ -1761,15 +2139,44 @@ export function Network() {
           </>
         )}
         {dialog === 'schedule-create' && (
-          <>
-            <label>
+          <div className="period-editor schedule-create">
+            {supersededAttempt ? (
+              <p role="status">
+                The route version changed. Close this form and check the departures before
+                continuing.
+              </p>
+            ) : (
+              pendingSchedule &&
+              !creatingSchedule && (
+                <p role="status">
+                  Schedule unconfirmed. Retry the same departure before creating another.
+                </p>
+              )
+            )}
+            {copyingSchedule && (
+              <p>Creating a separate departure. Check the time and choose new service dates.</p>
+            )}
+            <label className="schedule-full">
               Published pattern version
               <select
                 required
                 value={patternVersionId}
-                onChange={(event) => setPatternVersionId(event.target.value)}
+                disabled={!!pendingSchedule}
+                onChange={(event) => {
+                  const id = event.target.value;
+                  setPatternVersionId(id);
+                  if (departureEdited.current) return;
+                  const returning =
+                    routePatterns.find((pattern) => pattern.publishedVersionId === id)
+                      ?.direction === 'return';
+                  setServiceWindow(returning ? 'evening' : 'morning');
+                  setLocalDeparture(returning ? '17:30' : '06:30');
+                }}
               >
                 <option value="">Choose version</option>
+                {supersededAttempt && (
+                  <option value={patternVersionId}>Previous route version</option>
+                )}
                 {query.data?.patterns
                   .filter(
                     (pattern) => pattern.publishedVersionId && pattern.routeId === workspaceRouteId,
@@ -1785,7 +2192,11 @@ export function Network() {
               Service window
               <select
                 value={serviceWindow}
-                onChange={(event) => setServiceWindow(event.target.value as typeof serviceWindow)}
+                disabled={!!pendingSchedule}
+                onChange={(event) => {
+                  departureEdited.current = true;
+                  setServiceWindow(event.target.value as typeof serviceWindow);
+                }}
               >
                 <option value="morning">Morning</option>
                 <option value="evening">Evening</option>
@@ -1797,10 +2208,14 @@ export function Network() {
                 type="time"
                 required
                 value={localDeparture}
-                onChange={(event) => setLocalDeparture(event.target.value)}
+                disabled={!!pendingSchedule}
+                onChange={(event) => {
+                  departureEdited.current = true;
+                  setLocalDeparture(event.target.value);
+                }}
               />
             </label>
-            <label>
+            <label className="schedule-full">
               Planned time to the final stop (minutes)
               <input
                 type="number"
@@ -1808,16 +2223,23 @@ export function Network() {
                 max="1440"
                 step="1"
                 value={runningTime}
+                disabled={!!pendingSchedule}
                 onChange={(e) => setRunningTime(e.target.value)}
                 placeholder="Optional"
               />
             </label>
-            <div className="choice-grid">
+            {scheduleNote && (
+              <p className="schedule-warning" role="status">
+                {scheduleNote}
+              </p>
+            )}
+            <div className="schedule-days" role="group" aria-label="Operating days">
               {weekdays.map(([id, label]) => (
                 <label className="check-row" key={id}>
                   <input
                     type="checkbox"
                     checked={selectedWeekdays.includes(id)}
+                    disabled={!!pendingSchedule}
                     onChange={(event) =>
                       setSelectedWeekdays((current) =>
                         event.target.checked
@@ -1834,6 +2256,7 @@ export function Network() {
               Effective from (service date)
               <input
                 type="date"
+                disabled={!!pendingSchedule}
                 required
                 value={effectiveFrom}
                 onChange={(event) => setEffectiveFrom(event.target.value)}
@@ -1843,11 +2266,20 @@ export function Network() {
               Effective to (optional)
               <input
                 type="date"
+                disabled={!!pendingSchedule}
+                min={effectiveFrom}
                 value={effectiveTo}
                 onChange={(event) => setEffectiveTo(event.target.value)}
               />
             </label>
-          </>
+            {scheduleIssue && <p role="status">{scheduleIssue}</p>}
+            {!effectiveTo && !pendingSchedule && (
+              <p className="muted">
+                Set an end date if you plan to add another period. You cannot shorten an open-ended
+                schedule here.
+              </p>
+            )}
+          </div>
         )}
         {dialog === 'fare-create' && (
           <>
@@ -2075,20 +2507,8 @@ export function Network() {
     };
   }
 
-  async function saveCheckpoint() {
-    if (
-      saveInFlight.current ||
-      !targets.pattern ||
-      currentCheckpoint?.patternId !== targets.pattern.id
-    )
-      return;
-    if (currentCheckpoint.draft && editorRevision === null) {
-      setCheckpointError(
-        'You already have a saved draft for this direction. Close this editor and choose Resume draft to edit it.',
-      );
-      return;
-    }
-    const draft: WorkingDraft = {
+  function workingDraft(camera: WorkingDraft['camera'] = null): WorkingDraft {
+    return {
       stopIds: versionStops,
       ...(stopNames.some(Boolean)
         ? { stopNames: stopNames.map((name) => name?.trim() || null) }
@@ -2101,9 +2521,20 @@ export function Network() {
       selectedStopId: nextStopId || null,
       waypointLatitude,
       waypointLongitude,
-      camera: draftCamera.current,
+      camera,
     };
-    const body = { draft, expectedRevision: editorRevision ?? currentCheckpoint.revision };
+  }
+
+  async function saveCheckpoint() {
+    if (
+      saveInFlight.current ||
+      !targets.pattern ||
+      currentCheckpoint?.patternId !== targets.pattern.id
+    )
+      return;
+    if (draftConflict || !editorBase) return;
+    const draft = workingDraft(draftCamera.current);
+    const body = { draft, expectedRevision: editorBase.revision };
     const payload = JSON.stringify([targets.pattern.id, body]);
     if (checkpointRequest.current?.payload !== payload)
       checkpointRequest.current = { payload, key: crypto.randomUUID() };
@@ -2125,7 +2556,8 @@ export function Network() {
         throw new Error(response.error.error.message);
       }
       checkpoint.setData(response.data.data);
-      setEditorRevision(response.data.data.revision);
+      setEditorBase(response.data.data);
+      setSavedContents(draftContents(draft));
       setCheckpointState('saved');
     } catch (error) {
       if (generation !== editorGeneration.current) return;
@@ -2284,10 +2716,11 @@ export function Network() {
           saved,
         };
         if (editorRevision !== null) {
-          setEditorRevision(null);
+          setEditorBase(null);
           checkpoint.retry();
         }
       }
+      setSavedContents(draftContents(workingDraft()));
       setSavedVersion({ route: targets.route?.name ?? 'Route draft', version: saved });
       setSelectedVersion(saved);
     } else if (
@@ -2327,11 +2760,17 @@ export function Network() {
         reason,
       });
     } else if (dialog === 'schedule-create') {
+      if (scheduleBlocker || scheduleIssue) throw new Error(scheduleBlocker || scheduleIssue);
+      if (
+        !patternVersionId ||
+        !routePatterns.some((p) => p.publishedVersionId === patternVersionId)
+      )
+        throw new Error('Choose a published direction for this route.');
       const duration = Number(runningTime);
       if (runningTime && (!Number.isInteger(duration) || duration < 1 || duration > 1440))
         throw new Error('Enter a whole running time between 1 and 1440 minutes.');
-      const response = await session.client.POST('/v1/ops/service-schedules', {
-        params: { header: mutation },
+      const attempt: ScheduleAttempt = pendingSchedule ?? {
+        key,
         body: {
           departure: { kind: 'new' },
           patternVersionId,
@@ -2343,8 +2782,33 @@ export function Network() {
           effectiveFrom,
           effectiveTo: effectiveTo || null,
         },
-      });
-      if (response.error) throw new Error(response.error.error.message);
+      };
+      setScheduleAttempts((current) => ({ ...current, [scheduleScope]: attempt }));
+      setCreatingSchedule(true);
+      try {
+        const response = await session.client.POST('/v1/ops/service-schedules', {
+          params: { header: { ...opsHeaders, 'Idempotency-Key': attempt.key } },
+          body: attempt.body,
+          signal: AbortSignal.timeout(30000),
+        });
+        if (response.error) {
+          const status = response.response?.status ?? 0;
+          if (!pendingSchedule && status >= 400 && status < 500 && status !== 408 && status !== 429)
+            clearAttempt();
+          throw new Error(response.error.error.message);
+        }
+        if (
+          response.response?.status !== 201 ||
+          !scheduleReceipt(attempt.body, response.data?.data)
+        )
+          throw new Error('No matching receipt returned. Retry to check this schedule.');
+        clearAttempt();
+      } finally {
+        setCreatingSchedule(false);
+      }
+      setPeriodNotice(
+        `New departure saved for ${localDeparture} Accra time from ${effectiveFrom}.`,
+      );
     } else if (dialog === 'fare-create') {
       if (
         !fareJourney?.patternVersionId ||

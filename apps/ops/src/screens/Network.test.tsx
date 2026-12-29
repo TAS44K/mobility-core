@@ -182,7 +182,12 @@ describe('Service periods', () => {
     rows = [current],
     concurrent = false,
   } = {}) {
-    post.mockReset().mockResolvedValue({ data: { data: next } });
+    post.mockReset().mockImplementation(async (_, { body }) => ({
+      response: { status: 201 },
+      data: {
+        data: { ...body, id: 'saved', departureId: body.departure.departureId ?? 'new-bus' },
+      },
+    }));
     get.mockImplementation(async (path, options) => {
       const query = options.params.query;
       const data: Record<string, unknown> = {
@@ -194,6 +199,7 @@ describe('Service periods', () => {
         '/v1/ops/routes': [{ id: 'a', name: 'Madina to Circle', archived }],
         '/v1/ops/route-patterns': [
           { id: 'out', routeId: 'a', direction: 'outbound', publishedVersionId: version },
+          { id: 'back', routeId: 'a', direction: 'return', publishedVersionId: 'back-version' },
         ],
         '/v1/ops/service-schedules': query?.cursor ? [next] : rows,
       };
@@ -213,6 +219,130 @@ describe('Service periods', () => {
     const save = screen.getByRole('button', { name: 'Save period' });
     return { start, end, save };
   }
+
+  it.each([
+    ['morning', 'Review'],
+    ['evening', 'Configured'],
+  ])('checks a morning outbound paired with a %s return', async (serviceWindow, expected) => {
+    const out = { ...current, effectiveFrom: '2020-01-01', effectiveTo: null };
+    setup({
+      rows: [
+        out,
+        {
+          ...out,
+          id: 'other',
+          departureId: 'other-bus',
+          patternId: 'back',
+          patternVersionId: 'back-version',
+          serviceWindow,
+          localDeparture: serviceWindow === 'morning' ? '08:00' : '17:30',
+        },
+      ],
+    });
+    const departure = await screen.findByText('06:30');
+    expect(departure.closest('td')).toHaveTextContent('06:30 Accra · 45 min to terminal');
+    expect(screen.getByLabelText('Route setup checklist')).toHaveTextContent(
+      'Morning and evening departures in opposite directions' + expected,
+    );
+  });
+
+  async function newSchedule() {
+    await screen.findByText('06:30');
+    fireEvent.click(screen.getByRole('button', { name: 'New schedule' }));
+    return await screen.findByLabelText('Published pattern version');
+  }
+
+  it('suggests evening returns, respects manual changes and blocks empty service ranges', async () => {
+    setup();
+    const version = await newSchedule();
+    expect(screen.getByText(/Set an end date if you plan/)).toBeVisible();
+    const time = screen.getByLabelText('Departure');
+    const window = screen.getByLabelText('Service window');
+    fireEvent.change(version, { target: { value: 'back-version' } });
+    expect(window).toHaveValue('evening');
+    expect(time).toHaveValue('17:30');
+    fireEvent.change(time, { target: { value: '18:30' } });
+    fireEvent.change(version, { target: { value: 'current' } });
+    expect(window).toHaveValue('evening');
+    expect(time).toHaveValue('18:30');
+    fireEvent.change(screen.getByLabelText('Effective from (service date)'), {
+      target: { value: '2032-01-03' },
+    });
+    const end = screen.getByLabelText('Effective to (optional)');
+    const create = screen.getByRole('button', { name: 'Create' });
+    fireEvent.change(end, { target: { value: '2032-01-02' } });
+    expect(create).toBeDisabled();
+    fireEvent.change(end, { target: { value: '2032-01-04' } });
+    expect(screen.getByText(/Include at least one operating day/)).toBeVisible();
+    expect(create).toBeDisabled();
+    fireEvent.change(end, { target: { value: '2032-01-05' } });
+    expect(create).toBeEnabled();
+    for (const name of ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'])
+      fireEvent.click(screen.getByRole('checkbox', { name }));
+    expect(create).toBeDisabled();
+    expect(post).not.toHaveBeenCalled();
+  });
+
+  it('keeps one new departure across a lost receipt, closing, reopening and retrying', async () => {
+    setup();
+    post.mockRejectedValueOnce(new Error('Lost response')).mockResolvedValueOnce({
+      response: { status: 201 },
+      data: { data: { id: 'wrong' } },
+    });
+    const version = await newSchedule();
+    fireEvent.change(version, { target: { value: 'back-version' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Create' }));
+    await screen.findByText('Lost response');
+    expect(version).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(await newSchedule()).toHaveValue('back-version');
+    expect(screen.getByLabelText('Departure')).toHaveValue('17:30');
+    const retry = screen.getByRole('button', { name: 'Retry schedule' });
+    fireEvent.click(retry);
+    await screen.findByText(/No matching receipt/);
+    fireEvent.click(retry);
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(post).toHaveBeenCalledTimes(3);
+    const original = post.mock.calls[0]![1];
+    expect(original.params.header['Idempotency-Key']).toBeTruthy();
+    expect(original.body.departure).toEqual({ kind: 'new' });
+    for (const [, retry] of post.mock.calls.slice(1))
+      expect(retry).toMatchObject({ params: original.params, body: original.body });
+  });
+
+  it('unlocks a rejected new departure and allows corrected terms', async () => {
+    setup();
+    post.mockResolvedValueOnce({
+      response: { status: 400 },
+      error: { error: { message: 'Invalid schedule' } },
+    });
+    const version = await newSchedule();
+    fireEvent.change(version, { target: { value: 'current' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Create' }));
+    await screen.findByText('Invalid schedule');
+    expect(version).toBeEnabled();
+    fireEvent.change(screen.getByLabelText('Departure'), { target: { value: '06:45' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Create' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(post.mock.calls[1]![1].params.header['Idempotency-Key']).not.toEqual(
+      post.mock.calls[0]![1].params.header['Idempotency-Key'],
+    );
+    expect(post.mock.calls[1]![1].body.localDeparture).toBe('06:45');
+  });
+
+  it('removes stale last-date errors for open-ended service and rejects a different receipt', async () => {
+    setup();
+    post.mockResolvedValueOnce({ response: { status: 201 }, data: { data: next } });
+    const { end, save } = await open();
+    const ongoing = screen.getByRole('checkbox', { name: 'No end date' });
+    fireEvent.blur(end, { relatedTarget: ongoing });
+    expect(await screen.findByText(/Check these fields/)).toBeVisible();
+    fireEvent.click(ongoing);
+    expect(screen.queryByText(/Check these fields/)).toBeNull();
+    fireEvent.click(save);
+    await screen.findByText(/No matching receipt/);
+    expect(screen.queryByText(/saved from/)).toBeNull();
+  });
 
   it('keeps the bus and operating details, blocks overlaps and checks inclusive operating dates', async () => {
     setup();
@@ -282,6 +412,8 @@ describe('Service periods', () => {
     expect(end).toBeEnabled();
     expect(post).toHaveBeenCalledTimes(2);
     expect(post.mock.calls[1]![1].params).toEqual(post.mock.calls[0]![1].params);
+    fireEvent.change(end, { target: { value: '2032-02-01' } });
+    expect(screen.queryByText(message)).toBeNull();
   });
 
   it('only continues the latest period and retries an open-ended save with one key', async () => {

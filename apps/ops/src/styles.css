@@ -2260,16 +2260,182 @@ select {
   flex: 1;
 }
 
-.route-workspace-selector select {
-  min-width: min(360px, 100%);
+/* Keep route context and the checklist together without pushing the working
+   panel below a laptop viewport. Expanded checks wrap onto their own row. */
+[data-theme] .page.rk-route-setup {
+  width: 100%;
+  padding: 4px 4px 24px;
+}
+.rk-route-setup .page-heading {
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 12px;
+  gap: 10px;
+}
+.rk-route-setup .page-heading h1 {
+  font-size: 21px;
+}
+.rk-route-setup .toolbar {
+  gap: 8px;
+}
+.rk-back-to-routes {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-underline-offset: 3px;
+  font-size: 13px;
+  font-weight: 600;
+  color: inherit;
+}
+.rk-back-to-routes span {
+  font-size: 18px;
+}
+.rk-route-setup .route-workspace-selector {
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  align-items: center;
+}
+.rk-route-setup .route-workspace-selector > label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+  flex: 1 1 360px;
+  min-width: 0;
+}
+.route-workspace-selector select,
+.network-step-picker select {
+  min-width: 0;
+  flex: 1 1 240px;
+  max-width: 100%;
+  min-height: 38px;
+  background: var(--ops-surface-raised);
+  color: var(--ops-text);
+  border: 1px solid var(--ops-border);
+  border-radius: 10px;
+  padding-inline: 10px;
+  font-size: 14px;
 }
 .route-readiness {
-  background: var(--ops-surface);
-  border: 1px solid var(--ops-border);
-  border-radius: 12px;
-  padding: 16px;
-  margin-bottom: 16px;
-  display: block;
+  min-width: 0;
+}
+.route-readiness[open] {
+  flex-basis: 100%;
+}
+.route-readiness summary {
+  padding-block: 8px;
+}
+.rk-route-setup .network-workflow {
+  gap: 8px 18px;
+  padding: 10px 14px;
+}
+.rk-route-setup .network-workflow-group {
+  gap: 4px;
+}
+.rk-route-setup .network-workflow-help {
+  margin: 10px 2px;
+}
+.rk-route-setup .network-advanced {
+  font-size: 13px;
+  margin: 8px 0;
+}
+.rk-route-setup .network-grid {
+  margin-top: 10px;
+}
+.network-step-picker {
+  display: none;
+}
+.rk-route-setup :is(.inline-actions, .panel-header) {
+  flex-wrap: wrap;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.rk-route-setup .panel-header .inline-actions {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+@media (max-width: 850px) {
+  .rk-route-setup .toolbar > *,
+  .rk-route-setup .panel button,
+  .rk-route-setup select {
+    min-height: 42px;
+  }
+  .rk-route-setup .toolbar {
+    width: 100%;
+  }
+  .rk-route-setup .toolbar > * {
+    flex: auto;
+    justify-content: center;
+  }
+  .rk-route-setup .route-workspace-selector {
+    gap: 4px;
+  }
+  .rk-route-setup .route-readiness summary strong {
+    margin-right: 6px;
+  }
+}
+@media (max-width: 680px) {
+  .rk-route-setup :is(.page-heading p, .network-advanced, .network-workflow-group) {
+    display: none;
+  }
+  .network-step-picker {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ops-muted);
+    white-space: nowrap;
+  }
+  .rk-route-setup .panel-header {
+    padding: 12px 14px;
+  }
+  /* Keep column meaning and row actions visible when a table has to stack. */
+  .rk-route-setup .data-table:not(.schedule-periods) thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .rk-route-setup .data-table:not(.schedule-periods),
+  .rk-route-setup .data-table:not(.schedule-periods) tbody {
+    display: block;
+  }
+  .rk-route-setup .data-table:not(.schedule-periods) tbody tr {
+    display: grid;
+    gap: 8px;
+    padding: 14px;
+    border-bottom: 1px solid var(--ops-border);
+  }
+  .rk-route-setup .data-table:not(.schedule-periods) tbody td {
+    padding: 0;
+    border: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .rk-route-setup td[data-label]:not(:first-child) {
+    display: grid;
+    grid-template-columns: minmax(78px, 39%) minmax(0, 1fr);
+    gap: 8px;
+    justify-items: start;
+    align-items: center;
+  }
+  .rk-route-setup td[data-label]:not(:first-child)::before {
+    content: attr(data-label);
+    color: var(--ops-muted);
+    font-size: 12px;
+  }
+  .rk-route-setup td:first-child[data-label] .muted {
+    font-size: 13px;
+  }
+  .rk-route-setup td:last-child > button {
+    width: 100%;
+    background: var(--ops-surface-raised);
+    border: 1px solid var(--ops-border);
+  }
 }
 .route-readiness button {
   display: flex;
@@ -2319,7 +2485,6 @@ select {
   overflow-x: auto;
 }
 
-/* Finished setup stays compact; incomplete routes open their checklist. */
 .route-readiness summary {
   cursor: pointer;
 }

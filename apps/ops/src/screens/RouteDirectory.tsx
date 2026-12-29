@@ -1,16 +1,15 @@
-import { RoutePlanningMap } from './RoutePlanningMap';
+import { PublishedRouteMap } from './PublishedRouteMap';
 import { RouteStopsDrawer } from './RouteStopsDrawer';
 import { OpsArtwork } from '../components/OpsArtwork';
 import { arrivalHealth, capacityStatus, vehicleFacts } from './route-coverage';
 import { readPages } from '../api/read-pages';
 import { timetableFacts } from './route-timetable';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Button } from '@fluentui/react-components';
 import { RouteDraftNotice } from './RouteDraftNotice';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   DirectoryPanel,
-  DirectoryMap,
   Metrics,
   Pills,
   ReadState,
@@ -122,6 +121,12 @@ export function RouteDirectory({
   const company = partnerKnown ? partner.data?.operator : null;
   const published = patterns.filter((p) => p.publishedVersionId);
   const [patternChoice, setPatternChoice] = useState('');
+  const [allStopsFor, setAllStopsFor] = useState<string | undefined>();
+  const [mapExpanded, setMapExpanded] = useState(false);
+  const chooseDirection = (id: string) => {
+    setAllStopsFor(id ? undefined : routeId);
+    if (id) setPatternChoice(id);
+  };
   const pattern =
     published.find((p) => p.id === patternChoice) ??
     published.find((p) => p.direction === 'outbound') ??
@@ -139,23 +144,53 @@ export function RouteDirectory({
         },
       );
       if (response.error) throw new Error(response.error.error.message);
-      return response.data.data;
+      const data = response.data.data;
+      if (
+        data.id !== versionId ||
+        data.patternId !== patternId ||
+        // A future publication retires the previous version immediately in
+        // storage. The catalogue keeps its ID active until the changeover.
+        data.state === 'draft' ||
+        (data.state === 'retired' &&
+          (!data.effectiveTo || !(Date.parse(data.effectiveTo) > Date.now()))) ||
+        !Array.isArray(data.stops)
+      ) {
+        throw new Error('Published direction unavailable.');
+      }
+      return data;
     },
     [session, patternId, versionId],
-    (tab === 'Stops' || showStops) && !!versionId,
+    !!versionId && !query.error,
   );
-  const orderedStops =
+  const version =
     detail.data &&
     detail.data.id === versionId &&
     detail.data.patternId === patternId &&
-    !detail.error
-      ? [...detail.data.stops].sort((a, b) => a.ordinal - b.ordinal)
+    !detail.error &&
+    !query.error
+      ? detail.data
       : null;
+  const orderedStops = useMemo(
+    () => (version ? [...version.stops].sort((a, b) => a.ordinal - b.ordinal) : null),
+    [version],
+  );
+  const showAll = !pattern || allStopsFor === routeId;
+  const mapVehicles = useMemo(() => {
+    if (!activity.data || activity.error) return null;
+    const routeIds = new Set(
+      catalog?.patterns.filter((p) => p.routeId === routeId).map((p) => p.id),
+    );
+    return projectedRuns(
+      activity.data.filter(
+        (run) => !routeId || (showAll ? routeIds.has(run.patternId) : run.patternId === patternId),
+      ),
+    );
+  }, [activity.data, activity.error, catalog, routeId, patternId, showAll]);
   const currentSchedules = sche.filter(
     (s) =>
       s.effectiveFrom <= day &&
       (!s.effectiveTo || s.effectiveTo >= day) &&
-      published.some((p) => p.publishedVersionId === s.patternVersionId),
+      published.some((p) => p.id === s.patternId && p.publishedVersionId === s.patternVersionId),
   );
   const incidents = useQuery<string[]>(
     async (signal) => {
@@ -193,7 +228,7 @@ export function RouteDirectory({
   const link = (step: string) =>
     '/network?step=' + step + (route ? '&route=' + encodeURIComponent(route.id) : '');
   return (
-    <main className="rk-directory-page">
+    <main className="rk-directory-page rk-route-directory">
       <Metrics
         workspace="network"
         items={[
@@ -254,7 +289,9 @@ export function RouteDirectory({
           },
         ]}
       />
-      <div className="rk-directory-board">
+      <div
+        className={mapExpanded ? 'rk-directory-board rk-route-map-expanded' : 'rk-directory-board'}
+      >
         <DirectoryPanel
           title="Service routes"
           actions={add && <Button onClick={() => add(route ?? null)}>Add route</Button>}
@@ -302,30 +339,27 @@ export function RouteDirectory({
             <Link to={link('stops')}>Stop library</Link>
           </div>
         </DirectoryPanel>
-        <DirectoryMap title="Route network · live">
-          <RoutePlanningMap
-            stops={
-              catalog && !query.error
-                ? catalog.stops
-                    .filter((stop) => !stop.archived)
-                    .map((stop) => ({
-                      id: stop.id,
-                      label: stop.name,
-                      ...stop.location,
-                    }))
-                : null
-            }
-            vehicles={
-              activity.data && !activity.error ? projectedRuns(route ? services : runs) : null
-            }
-          />
-        </DirectoryMap>
+        <PublishedRouteMap
+          name={route?.name}
+          pattern={pattern}
+          published={published}
+          version={version}
+          orderedStops={orderedStops}
+          catalogue={catalog && !query.error ? catalog.stops : null}
+          vehicles={mapVehicles}
+          error={detail.error || query.error}
+          retry={query.error ? query.retry : detail.retry}
+          showAll={showAll}
+          onSelect={chooseDirection}
+          expanded={mapExpanded}
+          toggle={() => setMapExpanded((value) => !value)}
+        />
         <DirectoryPanel
           title={route?.name ?? 'Route inspector'}
-          className={detailed ? 'rk-route-detail' : ''}
-          eyebrow={detailed ? 'Selected route' : undefined}
+          className={detailed ? 'rk-route-summary rk-route-detail' : 'rk-route-summary'}
+          eyebrow={route ? 'Selected route' : undefined}
           actions={
-            detailed && statusLabel ? (
+            route && statusLabel ? (
               <span className="rk-route-status" data-live={statusLabel === 'Live'}>
                 {statusLabel}
               </span>
@@ -342,132 +376,140 @@ export function RouteDirectory({
           />
           {route ? (
             <>
-              <Facts
-                rows={
-                  tab === 'Overview'
-                    ? [
-                        ['Route', route.name],
-                        ['Directional patterns', patterns.length],
-                        ['Published directions', published.length],
-                        [
-                          'Stops in today’s service',
-                          evidence ? (byRoute.get(route.id)?.stopIds.length ?? 0) : null,
-                        ],
-                        ['Recurring departures', sche.length],
-                        ['Runs today', activity.data ? services.length : null],
-                        [
-                          'Assigned vehicles',
-                          activity.data
-                            ? new Set(services.map((s) => s.vehicleId).filter(Boolean)).size
-                            : null,
-                        ],
-                        [
-                          'Missing assignment',
-                          activity.data
-                            ? services.filter(
-                                (s) => s.status === 'scheduled' && (!s.driverId || !s.vehicleId),
-                              ).length
-                            : null,
-                        ],
-                      ]
-                    : tab === 'Schedule'
-                      ? timetableFacts(currentSchedules)
-                      : tab === 'Vehicles'
-                        ? vehicleFacts(
-                            knownServices,
-                            company?.name ?? (partnerKnown ? 'Unknown company' : null),
-                          )
-                        : tab === 'Alerts'
-                          ? [
-                              [
-                                'Active incidents',
-                                knownServices && incidents.data && !incidents.error
-                                  ? incidents.data.filter((id) => tripIds.has(id)).length
-                                  : null,
-                              ],
-                              [
-                                'Route health',
-                                arrivalHealth(
-                                  !serviceDay.error ? byRoute.get(route.id) : undefined,
-                                ),
-                              ],
-                              ['Capacity', capacityStatus(knownServices)],
-                            ]
-                          : [
-                              ['Total stops', orderedStops?.length ?? null],
-                              ['Origin', orderedStops?.[0]?.name ?? null],
-                              ['Destination', orderedStops?.at(-1)?.name ?? null],
-                            ]
-                }
-              />
-              {detailed && (
-                <OpsArtwork
-                  workspace="network"
-                  name="route-van"
-                  format="png"
-                  className="rk-route-detail-van"
+              <div className="rk-route-measures">
+                <Facts
+                  rows={
+                    tab === 'Overview'
+                      ? [
+                          ['Published directions', published.length + ' of ' + patterns.length],
+                          [
+                            'Stops in today’s service',
+                            evidence ? (byRoute.get(route.id)?.stopIds.length ?? 0) : null,
+                          ],
+                          [
+                            'Recurring departures',
+                            new Set(currentSchedules.map((s) => s.departureId ?? s.id)).size,
+                          ],
+                          ['Runs today', activity.data ? services.length : null],
+                          [
+                            'Assigned vehicles',
+                            activity.data
+                              ? new Set(services.map((s) => s.vehicleId).filter(Boolean)).size
+                              : null,
+                          ],
+                          [
+                            'Missing assignment',
+                            activity.data
+                              ? services.filter(
+                                  (s) => s.status === 'scheduled' && (!s.driverId || !s.vehicleId),
+                                ).length
+                              : null,
+                          ],
+                        ]
+                      : tab === 'Schedule'
+                        ? timetableFacts(currentSchedules)
+                        : tab === 'Vehicles'
+                          ? vehicleFacts(
+                              knownServices,
+                              company?.name ?? (partnerKnown ? 'Unknown company' : null),
+                            )
+                          : tab === 'Alerts'
+                            ? [
+                                [
+                                  'Active incidents',
+                                  knownServices && incidents.data && !incidents.error
+                                    ? incidents.data.filter((id) => tripIds.has(id)).length
+                                    : null,
+                                ],
+                                [
+                                  'Route health',
+                                  arrivalHealth(
+                                    !serviceDay.error ? byRoute.get(route.id) : undefined,
+                                  ),
+                                ],
+                                ['Capacity', capacityStatus(knownServices)],
+                              ]
+                            : [
+                                ['Total stops', orderedStops?.length ?? null],
+                                ['Origin', orderedStops?.[0]?.name ?? null],
+                                ['Destination', orderedStops?.at(-1)?.name ?? null],
+                              ]
+                  }
                 />
-              )}
-              {tab === 'Stops' && pattern && (
-                <div className="rk-route-detail-note">
-                  {published.length > 1 ? (
-                    <label>
-                      Direction{' '}
-                      <select value={pattern.id} onChange={(e) => setPatternChoice(e.target.value)}>
-                        {published.map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.direction}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  ) : (
-                    <span>{pattern.direction} stops</span>
-                  )}
-                  {detail.error && (
-                    <button type="button" onClick={detail.retry}>
-                      Retry stop details
-                    </button>
-                  )}
-                </div>
-              )}
-              {tab === 'Stops' && !pattern && (
-                <small className="rk-route-detail-note">No published direction</small>
-              )}
-              {tab === 'Schedule' && (
-                <small
-                  className="rk-route-detail-note"
-                  title="Median gap between distinct scheduled departures within the same direction, weekday and service window."
-                >
-                  Scheduled departures · Accra time
-                </small>
-              )}
-              {tab === 'Vehicles' && (
-                <div className="rk-route-detail-note">
-                  <small>Distinct vehicles on active runs</small>
-                  <Button onClick={() => setContactOpen(true)}>Contact operator</Button>
-                </div>
-              )}
-              {tab === 'Alerts' && (
-                <div className="rk-route-detail-note">
-                  {incidents.error ? (
-                    <button type="button" onClick={incidents.retry}>
-                      Retry incident count
-                    </button>
-                  ) : (
-                    <small>Incidents on today’s route trips</small>
-                  )}
-                </div>
-              )}
+                {detailed && (
+                  <OpsArtwork
+                    workspace="network"
+                    name="route-van"
+                    format="png"
+                    className="rk-route-detail-van"
+                  />
+                )}
+              </div>
+              <div className="rk-route-footer">
+                {tab === 'Stops' && pattern && (
+                  <div className="rk-route-detail-note">
+                    {published.length > 1 ? (
+                      <label>
+                        Direction{' '}
+                        <select
+                          value={pattern.id}
+                          onChange={(e) => chooseDirection(e.target.value)}
+                        >
+                          {published.map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {p.direction}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    ) : (
+                      <span>{pattern.direction} stops</span>
+                    )}
+                    {detail.error && (
+                      <button type="button" onClick={detail.retry}>
+                        Retry stop details
+                      </button>
+                    )}
+                  </div>
+                )}
+                {tab === 'Stops' && !pattern && (
+                  <small className="rk-route-detail-note">No published direction</small>
+                )}
+                {tab === 'Schedule' && (
+                  <small
+                    className="rk-route-detail-note"
+                    title="Median gap between distinct scheduled departures within the same direction, weekday and service window."
+                  >
+                    Scheduled departures · Accra time
+                  </small>
+                )}
+                {tab === 'Vehicles' && (
+                  <div className="rk-route-detail-note">
+                    <small>Distinct vehicles on active runs</small>
+                    <Button onClick={() => setContactOpen(true)}>Contact operator</Button>
+                  </div>
+                )}
+                {tab === 'Alerts' && (
+                  <div className="rk-route-detail-note">
+                    {incidents.error ? (
+                      <button type="button" onClick={incidents.retry}>
+                        Retry incident count
+                      </button>
+                    ) : (
+                      <small>Incidents on today’s route trips</small>
+                    )}
+                  </div>
+                )}
 
-              <div className="rk-actions">
-                <Button onClick={() => setShowStops(true)}>View stops</Button>
+                <div className="rk-actions">
+                  <Button onClick={() => setShowStops(true)}>View stops</Button>
 
-                {edit && <Button onClick={() => edit(route)}>Edit route</Button>}
-                <Link className="rk-route-console-link" to={link('routes')}>
-                  Open route console
-                </Link>
-                <Link to={link('schedules')}>Schedule</Link>
+                  {edit && <Button onClick={() => edit(route)}>Edit route</Button>}
+                  <Link to={link('schedules')}>Manage departures</Link>
+                  <Link className="rk-route-console-link" to={link('routes')}>
+                    Open route console
+                  </Link>
+                </div>
               </div>
             </>
           ) : (
@@ -534,10 +576,13 @@ export function RouteDirectory({
         <RouteStopsDrawer
           routeName={route.name}
           direction={pattern?.direction}
+          directions={published}
+          selectedId={patternId}
+          onDirectionChange={chooseDirection}
           window={timetableFacts(currentSchedules.filter((s) => s.patternId === patternId))[1][1]}
           stops={orderedStops}
-          error={detail.error}
-          retry={detail.retry}
+          error={query.error || detail.error}
+          retry={query.error ? query.retry : detail.retry}
           editUrl={link('patterns') + (pattern ? '&pattern=' + encodeURIComponent(pattern.id) : '')}
           onDismiss={() => setShowStops(false)}
         />
