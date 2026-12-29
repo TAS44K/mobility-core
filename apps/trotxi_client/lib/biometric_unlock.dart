@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:local_auth/local_auth.dart';
 
@@ -31,6 +33,8 @@ class _BiometricUnlockGateState extends State<BiometricUnlockGate>
   bool _enabled = false;
   bool _locked = false;
   bool _busy = false;
+  bool _automaticUnlockPending = false;
+  bool _settingsReadFailed = false;
   String? _error;
   int _revision = 0;
 
@@ -56,6 +60,8 @@ class _BiometricUnlockGateState extends State<BiometricUnlockGate>
     final revision = ++_revision;
     _enabled = false;
     _busy = widget.signedIn;
+    _automaticUnlockPending = false;
+    _settingsReadFailed = false;
     _error = null;
     // A fresh sign-in already supplied the app credential. An app restart
     // restores an existing session without stepping through that screen.
@@ -68,14 +74,23 @@ class _BiometricUnlockGateState extends State<BiometricUnlockGate>
         _enabled = enabled;
         _busy = false;
         _locked = _locked && enabled;
+        _automaticUnlockPending = _locked;
       });
+      _scheduleAutomaticUnlock();
     } catch (_) {
       if (!mounted || revision != _revision) return;
       setState(() {
         _busy = false;
+        _settingsReadFailed = true;
         _error = 'Could not read your device unlock settings.';
       });
     }
+  }
+
+  void _retrySettings() {
+    if (_busy || !widget.signedIn) return;
+    setState(() => _busy = true);
+    unawaited(_sessionChanged());
   }
 
   @override
@@ -83,10 +98,34 @@ class _BiometricUnlockGateState extends State<BiometricUnlockGate>
     if (state == AppLifecycleState.paused &&
         widget.signedIn &&
         _enabled &&
-        !_locked &&
         !_busy) {
-      setState(() => _locked = true);
+      setState(() {
+        _locked = true;
+        _automaticUnlockPending = true;
+      });
+    } else if (state == AppLifecycleState.resumed) {
+      _scheduleAutomaticUnlock();
     }
+  }
+
+  void _scheduleAutomaticUnlock() {
+    if (!_automaticUnlockPending) return;
+    final revision = _revision;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final lifecycle = WidgetsBinding.instance.lifecycleState;
+      if (!mounted ||
+          revision != _revision ||
+          !_automaticUnlockPending ||
+          (lifecycle != null && lifecycle != AppLifecycleState.resumed)) {
+        return;
+      }
+      // Run after the lock screen is mounted. A native biometric dialog can
+      // itself make the app inactive/resumed; consume this attempt first so
+      // cancelling it never opens another prompt automatically.
+      _automaticUnlockPending = false;
+      unawaited(_unlock());
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   Future<bool> _authenticate() async {
@@ -100,7 +139,8 @@ class _BiometricUnlockGateState extends State<BiometricUnlockGate>
   }
 
   Future<void> _unlock() async {
-    if (_busy) return;
+    if (_busy || !widget.signedIn || !_enabled || !_locked) return;
+    _automaticUnlockPending = false;
     final revision = _revision;
     setState(() {
       _busy = true;
@@ -206,8 +246,14 @@ class _BiometricUnlockGateState extends State<BiometricUnlockGate>
                         const SizedBox(height: 16),
                         if (_error != null) Text(_error!),
                         FilledButton(
-                          onPressed: _busy ? null : _unlock,
-                          child: const Text('Use biometrics'),
+                          onPressed: _busy
+                              ? null
+                              : _settingsReadFailed
+                                  ? _retrySettings
+                                  : _unlock,
+                          child: Text(_settingsReadFailed
+                              ? 'Retry unlock settings'
+                              : 'Use biometrics'),
                         ),
                         TextButton(
                           onPressed: _busy ? null : _signOut,
@@ -230,8 +276,8 @@ class BiometricUnlockSetting extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scope = context
-        .dependOnInheritedWidgetOfExactType<_BiometricUnlockScope>();
+    final scope =
+        context.dependOnInheritedWidgetOfExactType<_BiometricUnlockScope>();
     if (scope == null) return const SizedBox.shrink();
     return SwitchListTile(
       secondary: const Icon(Icons.fingerprint),
