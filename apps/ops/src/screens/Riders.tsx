@@ -26,6 +26,19 @@ import { ActionDialog } from '../components/ActionDialog';
 type Rider = components['schemas']['OpsRider'];
 type Summary = components['schemas']['OpsRiderSummary'];
 
+function RiderIdentity({ rider, showId = true }: { rider: Rider; showId?: boolean }) {
+  return (
+    <div style={{ overflowWrap: 'anywhere' }}>
+      <strong>{rider.displayName}</strong>
+      {showId && (
+        <div>
+          Account ID <code>{rider.id}</code>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function Riders() {
   const { session } = useAuth();
   const [search, setSearch] = useDirectorySearch();
@@ -48,6 +61,12 @@ export function Riders() {
   const [eraseKey, setEraseKey] = useState('');
   const [reviewAt, setReviewAt] = useState('');
   const [role, setRole] = useState<'commuter' | 'driver' | 'admin'>('commuter');
+  function changeAction(next: typeof mode) {
+    setReason('');
+    setConfirmAccountId('');
+    setMode(next);
+  }
+
   const query = useQuery<components['schemas']['OpsRiderPage']>(
     async (signal) => {
       const riders = await session.client.GET('/v1/ops/riders', {
@@ -130,21 +149,20 @@ export function Riders() {
       )}
       {selected && (
         <RiderDetail
+          key={selected.id}
           rider={selected}
           onClose={() => setSelected(null)}
           onRestrict={() => {
-            setMode('restrict');
+            changeAction('restrict');
             setReviewAt(new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 16));
           }}
           onRole={() => {
             setRole(selected.role);
-            setMode('role');
+            changeAction('role');
           }}
           onErase={() => {
-            setConfirmAccountId('');
-            setReason('');
             setEraseKey(crypto.randomUUID());
-            setMode('erase');
+            changeAction('erase');
           }}
           onChanged={() => {
             query.retry();
@@ -181,7 +199,7 @@ export function Riders() {
           mode === 'erase' &&
           (confirmAccountId.trim().toLowerCase() !== selected?.id || !reason.trim())
         }
-        onClose={() => setMode(null)}
+        onClose={() => changeAction(null)}
         onConfirm={async () => {
           if (!selected) return;
           const key = crypto.randomUUID();
@@ -214,12 +232,11 @@ export function Riders() {
             if (response.error) throw new Error(response.error.error.message);
           }
           setSelected(null);
-          setReason('');
-          setConfirmAccountId('');
           query.retry();
           summaryQuery.retry();
         }}
       >
+        {selected && <RiderIdentity rider={selected} showId={mode !== 'erase'} />}
         {mode === 'restrict' && (
           <label>
             Review at (Accra time, GMT)
@@ -437,6 +454,7 @@ function RiderDetail({
           onChanged();
         }}
       >
+        <RiderIdentity rider={rider} />
         <label>
           Reason
           <textarea

@@ -9,7 +9,7 @@ import { dispatchDate, dispatchLink } from './dispatch-context';
 const { get, session } = vi.hoisted(() => {
   const get = vi.fn();
   const post = vi.fn();
-  return { get, session: { client: { GET: get, POST: post } } };
+  return { get, session: { client: { GET: get, POST: post, PUT: vi.fn() } } };
 });
 vi.mock('../auth/AuthContext', () => ({ useAuth: () => ({ session }) }));
 vi.mock('../components/LiveMap', () => ({ LiveMap: () => <div>Map</div> }));
@@ -267,6 +267,125 @@ it('opens a linked departure without depending on its map or assignment', async 
   await waitFor(() =>
     expect(screen.queryByRole('region', { name: 'Trip detail' })).not.toBeInTheDocument(),
   );
+});
+
+it.each([
+  { existing: 'driver', assignedDriverId: 'driver', vehicleId: null },
+  { existing: 'vehicle', assignedDriverId: null, vehicleId: 'bus' },
+])(
+  'keeps the existing $existing when completing an assignment from Home',
+  async ({ assignedDriverId, vehicleId }) => {
+    const trip = {
+      id: 'partial',
+      serviceDate: '2026-09-25',
+      scheduledAt: '2026-09-25T06:00:00Z',
+      direction: 'outbound',
+      status: 'scheduled',
+      assignedDriverId,
+      vehicleId,
+      stops: [],
+      editToken: '"trip:1"',
+    };
+    const records: Record<string, unknown> = {
+      '/v1/ops/trips': [trip],
+      '/v1/ops/drivers': [{ id: 'driver', name: 'Driver One' }],
+      '/v1/ops/vehicles': [{ id: 'bus', plate: 'BUS-1', capacity: 15 }],
+      '/v1/ops/trips/{id}/manifest': { riders: [] },
+      '/v1/ops/overview': { trips: [] },
+    };
+    get.mockImplementation(async (path: string) => ({ data: { data: records[path] ?? [] } }));
+    session.client.PUT.mockReset().mockResolvedValue({ data: { data: {} } });
+    show(dispatchLink(trip.serviceDate, trip.id) + '&action=assign');
+    const dialog = within(await screen.findByRole('dialog'));
+    const driver = dialog.getByRole('combobox', { name: 'Driver' });
+    const vehicle = dialog.getByRole('combobox', { name: 'Vehicle' });
+    await dialog.findByRole('option', { name: /BUS-1/ });
+    expect(driver).toHaveValue(assignedDriverId ?? '');
+    expect(vehicle).toHaveValue(vehicleId ?? '');
+    if (!assignedDriverId) fireEvent.change(driver, { target: { value: 'driver' } });
+    if (!vehicleId) fireEvent.change(vehicle, { target: { value: 'bus' } });
+    fireEvent.click(dialog.getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(session.client.PUT).toHaveBeenCalledWith(
+        '/v1/ops/trips/{id}/assignment',
+        expect.objectContaining({
+          params: expect.objectContaining({ path: { id: trip.id } }),
+          body: { driverId: 'driver', vehicleId: 'bus' },
+        }),
+      ),
+    );
+  },
+);
+
+it('excludes confirmed and simultaneous conflicts from the Ready count, queue and manifest picker', async () => {
+  const matched = {
+    serviceDate: '2026-09-25',
+    scheduledAt: '2026-09-25T06:00:00Z',
+    direction: 'outbound',
+    status: 'scheduled',
+    stops: [],
+    scheduleConflict: { driver: false, vehicle: false },
+  };
+  const trips = [
+    {
+      ...matched,
+      id: 'clear',
+      assignedDriverId: 'driver-a',
+      vehicleId: 'a',
+      vehiclePlate: 'CLEAR',
+    },
+    {
+      ...matched,
+      id: 'reported',
+      assignedDriverId: 'driver-b',
+      vehicleId: 'b',
+      vehiclePlate: 'BLOCKED',
+      scheduleConflict: { driver: true, vehicle: false },
+    },
+    {
+      ...matched,
+      id: 'double-1',
+      assignedDriverId: 'driver-c',
+      vehicleId: 'c',
+      vehiclePlate: 'DOUBLE',
+    },
+    {
+      ...matched,
+      id: 'double-2',
+      assignedDriverId: 'driver-d',
+      vehicleId: 'c',
+      vehiclePlate: 'DOUBLE',
+    },
+  ];
+  get.mockImplementation(async (path: string) => ({
+    data: {
+      data: path === '/v1/ops/trips' ? trips : path === '/v1/ops/overview' ? { trips: [] } : [],
+    },
+  }));
+  show('/trips?date=2026-09-25');
+  await screen.findByRole('table');
+  const ready = screen.getByRole('button', { name: 'Show ready to depart' });
+  expect(within(ready).getByText('1')).toBeInTheDocument();
+  fireEvent.click(ready);
+  const queue = within(screen.getByRole('region', { name: 'Ready to depart' }));
+  expect(queue.getByRole('button', { name: /CLEAR/ })).toBeInTheDocument();
+  expect(queue.queryByRole('button', { name: /BLOCKED|DOUBLE/ })).not.toBeInTheDocument();
+  fireEvent.click(queue.getByRole('button', { name: 'Open manifests' }));
+  const manifests = within(screen.getByRole('region', { name: 'Choose a departure manifest' }));
+  expect(manifests.getByRole('button', { name: /CLEAR/ })).toBeInTheDocument();
+  expect(manifests.queryByRole('button', { name: /BLOCKED|DOUBLE/ })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Show schedule conflicts' }));
+  const conflicts = within(screen.getByRole('region', { name: 'Schedule conflicts' }));
+  expect(conflicts.getByRole('button', { name: /BLOCKED/ })).toBeInTheDocument();
+  expect(conflicts.getAllByRole('button', { name: /DOUBLE/ })).toHaveLength(2);
+
+  // Filtering the other departure out of view must not clear the collision.
+  fireEvent.change(screen.getByRole('textbox', { name: 'Search trips' }), {
+    target: { value: 'double-1' },
+  });
+  await waitFor(() => expect(conflicts.getAllByRole('button', { name: /DOUBLE/ })).toHaveLength(1));
+  fireEvent.click(ready);
+  expect(screen.getByText('No departures on this page are ready.')).toBeInTheDocument();
 });
 
 it('uses one board, filters assignment work and paginates with the server cursor', async () => {

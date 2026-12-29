@@ -204,7 +204,7 @@ export function DispatchQueue({
                 ? 'No overlaps confirmed from the available timing records.'
                 : 'No overlapping assignments on this page.'
               : view === 'ready'
-                ? 'No matched departures on this page.'
+                ? 'No departures on this page are ready.'
                 : 'No departures on this page need assignment.'}
           </p>
         ) : (

@@ -67,6 +67,111 @@ const show = () =>
     </FluentProvider>,
   );
 
+async function openAccessActions() {
+  fireEvent.click(await screen.findByRole('button', { name: 'Open rider profile' }));
+  fireEvent.click(await screen.findByText('Account access actions'));
+}
+
+it('discards a cancelled restriction reason when switching riders and identifies the new account', async () => {
+  const second = {
+    ...rider,
+    id: '22222222-2222-4222-8222-222222222222',
+    displayName: 'Second Rider',
+  };
+  const original = client.GET.getMockImplementation()!;
+  client.GET.mockImplementation(async (path: string, options) => {
+    if (path === '/v1/ops/riders')
+      return { data: { data: [rider, second], page: { nextCursor: null } } };
+    if (path === '/v1/ops/riders/{id}' && options.params.path.id === second.id)
+      return {
+        data: {
+          data: {
+            rider: second,
+            membership: null,
+            restrictions: [],
+            purchases: [],
+            reservations: [],
+          },
+        },
+      };
+    return original(path, options);
+  });
+  show();
+  await openAccessActions();
+  fireEvent.click(screen.getByRole('button', { name: 'Restrict account' }));
+  const firstDialog = within(screen.getByRole('dialog'));
+  fireEvent.change(firstDialog.getByLabelText('Reason'), { target: { value: 'First rider only' } });
+  fireEvent.click(firstDialog.getByRole('button', { name: 'Cancel' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+  fireEvent.click(screen.getByRole('button', { name: /Second Rider/ }));
+  await openAccessActions();
+  fireEvent.click(screen.getByRole('button', { name: 'Restrict account' }));
+  const nextDialog = within(screen.getByRole('dialog'));
+  expect(nextDialog.getByLabelText('Reason')).toHaveValue('');
+  expect(nextDialog.getByText(second.displayName)).toBeVisible();
+  expect(nextDialog.getByText(second.id)).toBeVisible();
+  expect(client.POST).not.toHaveBeenCalled();
+});
+
+it('discards cancellation drafts when switching between account actions', async () => {
+  show();
+  await openAccessActions();
+  fireEvent.click(screen.getByRole('button', { name: 'Delete account' }));
+  const deletion = within(screen.getByRole('dialog'));
+  fireEvent.change(deletion.getByLabelText(/Type this account ID/), { target: { value: riderId } });
+  fireEvent.change(deletion.getByLabelText(/Verified request reference/), {
+    target: { value: 'Confidential request reference' },
+  });
+  fireEvent.click(deletion.getByRole('button', { name: 'Cancel' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Change role' }));
+  const role = within(screen.getByRole('dialog'));
+  expect(role.getByLabelText('Reason')).toHaveValue('');
+  expect(role.getByText(rider.displayName)).toBeVisible();
+  expect(role.getByText(rider.id)).toBeVisible();
+  fireEvent.change(role.getByLabelText('Reason'), { target: { value: 'Role change only' } });
+  fireEvent.click(role.getByRole('button', { name: 'Cancel' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Restrict account' }));
+  const restriction = within(screen.getByRole('dialog'));
+  expect(restriction.getByLabelText('Reason')).toHaveValue('');
+  fireEvent.click(restriction.getByRole('button', { name: 'Cancel' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Delete account' }));
+  const retry = within(screen.getByRole('dialog'));
+  expect(retry.getByLabelText(/Type this account ID/)).toHaveValue('');
+  expect(retry.getByLabelText(/Verified request reference/)).toHaveValue('');
+  expect(retry.getByText(rider.displayName)).toBeVisible();
+  expect(retry.getByText(rider.id)).toBeVisible();
+  expect(client.POST).not.toHaveBeenCalled();
+  expect(client.PATCH).not.toHaveBeenCalled();
+});
+
+it('identifies the rider and clears a cancelled restriction release', async () => {
+  const original = client.GET.getMockImplementation()!;
+  client.GET.mockImplementation(async (path: string, options: unknown) => {
+    const response = await original(path, options);
+    if (path === '/v1/ops/riders/{id}')
+      response.data.data.restrictions = [
+        {
+          id: 'restriction',
+          active: true,
+          reason: 'Review required',
+          reviewAt: '2026-10-01T12:00:00Z',
+        },
+      ];
+    return response;
+  });
+  show();
+  fireEvent.click(await screen.findByRole('button', { name: 'Open rider profile' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Release' }));
+  const release = within(screen.getByRole('dialog'));
+  expect(release.getByText(rider.displayName)).toBeVisible();
+  expect(release.getByText(rider.id)).toBeVisible();
+  fireEvent.change(release.getByLabelText('Reason'), { target: { value: 'Draft release' } });
+  fireEvent.click(release.getByRole('button', { name: 'Cancel' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Release' }));
+  expect(within(screen.getByRole('dialog')).getByLabelText('Reason')).toHaveValue('');
+  expect(client.POST).not.toHaveBeenCalled();
+});
+
 it('only offers commuter erasure to a superadmin and requires exact account confirmation', async () => {
   account.isSuperadmin = false;
   const page = show();
