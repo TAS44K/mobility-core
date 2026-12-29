@@ -74,7 +74,7 @@
   inset: 2.42% 1.9% auto;
   z-index: 1;
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: 1fr auto auto;
   align-items: center;
   gap: 12px;
 }
@@ -375,21 +375,25 @@
   .rk-access-header {
     position: static;
     display: flex;
-    justify-content: space-between;
     width: min(100%, 640px);
     padding-bottom: 16px;
     border-bottom: 1px solid var(--access-rim);
   }
   .rk-access-identity {
+    min-width: 0;
     display: flex;
+    flex: 1;
     align-items: center;
+    justify-content: space-between;
     gap: 8px;
   }
   .rk-access-mobile-brand {
     display: block;
+    min-width: 0;
     width: clamp(75px, 22vw, 92px);
   }
   .rk-access-hq {
+    flex-shrink: 0;
     width: 30px;
     border-width: 3px;
     font-size: 12px;

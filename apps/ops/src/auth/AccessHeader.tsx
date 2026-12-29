@@ -16,7 +16,7 @@ const accraTime = new Intl.DateTimeFormat('en-GB', {
   hour12: true,
 });
 
-export function AccessHeader() {
+export function AccessHeader({ firstLaunch = false }: { firstLaunch?: boolean }) {
   const controls = useContext(OpsAppearanceControls);
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -46,6 +46,7 @@ export function AccessHeader() {
         <strong className="rk-access-hq">HQ</strong>
       </div>
       <div className="rk-access-bar">
+        {firstLaunch && <span className="rk-first-launch">First launch</span>}
         <span>Secure access</span>
         {controls && (
           <button

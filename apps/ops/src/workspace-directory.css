@@ -1087,7 +1087,7 @@ button.rk-metric:focus-visible {
   .rk-route-directory > .rk-directory-board {
     height: auto;
     min-height: 0;
-    grid-template-rows: minmax(clamp(178px, 100dvh - 550px, 230px), 1fr) auto;
+    grid-template-rows: minmax(clamp(178px, 100dvh - 550px, 230px), 480fr) minmax(auto, 268fr);
   }
   .rk-route-directory > .rk-route-map-expanded {
     grid-template: minmax(260px, 1fr) / minmax(0, 1fr);

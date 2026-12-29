@@ -12,6 +12,10 @@ if (typeof window !== 'undefined') {
     window.history.replaceState(null, '', window.location.pathname + window.location.search);
   }
 }
+export function hasPendingInvitation() {
+  return invitationToken !== null;
+}
+
 export const opsHeaders = {
   'X-Trotxi-Client': 'ops',
   'X-Trotxi-Build': Number(import.meta.env.VITE_OPS_BUILD ?? '1'),

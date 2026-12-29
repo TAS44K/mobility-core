@@ -120,6 +120,144 @@ async function checkSlowEntry() {
   }
 }
 
+async function checkSignedOutDeepLink() {
+  const page = await browser.newPage();
+  try {
+    const url = actual.url + '/network?step=schedules';
+    await page.goto(url);
+    await page.getByRole('heading', { name: 'Sign in to Routekeeper HQ' }).waitFor();
+    assert.equal(page.url(), url);
+    assert.equal(await page.locator('.rk-welcome').count(), 0);
+    // Opening a staff link must not consume the introduction on the home page.
+    await page.goto(actual.url + '/');
+    await page.getByRole('heading', { name: 'Welcome to Routekeeper HQ' }).waitFor();
+    // The session removes the fragment immediately, before the entry UI renders.
+    await page.goto(url);
+    await page.goto(actual.url + '/#invite=' + 'a'.repeat(43));
+    await page.getByRole('heading', { name: 'Sign in to Routekeeper HQ' }).waitFor();
+    assert.equal(page.url(), actual.url + '/');
+    assert.equal(await page.locator('.rk-welcome').count(), 0);
+  } finally {
+    await page.close();
+  }
+}
+
+async function checkFirstLaunch(page, theme) {
+  const { width, height } = page.viewportSize();
+  await page.getByRole('heading', { name: 'Welcome to Routekeeper HQ' }).waitFor();
+  const welcome = page.locator('.rk-welcome');
+  const result = await welcome.evaluate(async (root) => {
+    await document.fonts.ready;
+    const images = [...root.querySelectorAll('img')].filter((img) => img.getClientRects().length);
+    await Promise.all(images.map((img) => img.decode()));
+    const rect = (selector) => root.querySelector(selector).getBoundingClientRect();
+    const hq = rect('.rk-access-hq');
+    const bar = rect('.rk-access-bar');
+    const header = rect('.rk-access-header');
+    const card = rect('.rk-welcome-card');
+    const button = rect('.rk-access-continue');
+    const canvas = rect('.rk-access-canvas');
+    const arch = rect('.rk-access-story');
+    const skyline = rect('.rk-access-landmarks');
+    const art = getComputedStyle(root.querySelector('.rk-access-landmarks'), '::before');
+    const face = getComputedStyle(root.querySelector('.rk-welcome-card'), '::after');
+    const px = parseFloat;
+    const compact = face.content === 'none';
+    const street = skyline.bottom - px(art.bottom);
+    const van = rect('.rk-access-van');
+    const frame = (box) =>
+      [box.x - canvas.x, box.y - canvas.y, box.width, box.height].map(Math.round);
+    const geometry = compact
+      ? {
+          // The top of the monument is 34% of the source height above the street.
+          clearance: street - px(art.height) * 0.34 - skyline.top,
+          widthDelta: px(art.width) - skyline.width,
+          streetGap: van.bottom - street,
+          vanOffset: (van.left + van.right - skyline.left - skyline.right) / 2,
+        }
+      : {
+          arch: frame(arch),
+          panel: frame(card),
+          inset: [face.left, face.top, face.right, face.bottom].map((v) => Math.round(px(v))),
+          radius: px(face.borderTopLeftRadius),
+          rows: [...root.querySelectorAll('li')].map((li) => {
+            const box = li.getBoundingClientRect();
+            return [Math.round(box.width), Math.round(box.height)];
+          }),
+        };
+    return {
+      compact,
+      geometry,
+      assets: images
+        .filter((img) => img.width && img.height && img.naturalWidth)
+        .map((img) => img.src),
+      hqGap: bar.left - hq.right,
+      hqOffset: (bar.top + bar.bottom - hq.top - hq.bottom) / 2,
+      barInset: header.right - bar.right,
+      headerClear: card.top >= header.bottom - 1,
+      captionFits: rect('.rk-access-trust').bottom <= rect('.rk-access-canvas').bottom,
+      fitsHeight: document.documentElement.scrollHeight <= innerHeight,
+      actionVisible: button.bottom <= innerHeight,
+      overflow:
+        document.documentElement.scrollWidth > innerWidth || root.scrollWidth > root.clientWidth,
+      steps: [...root.querySelectorAll('li strong')].map((el) => el.textContent),
+      metrics: [...root.querySelectorAll('dd')].map((el) => el.getAttribute('aria-label')),
+    };
+  });
+  const detail = JSON.stringify({ width, height, theme, ...result });
+  for (const asset of ['trotxi-wordmark.svg', 'trotxi-van.webp'])
+    assert.ok(
+      result.assets.some((src) => src.endsWith('/access/' + theme + '/' + asset)),
+      detail,
+    );
+  assert.equal(result.overflow, false, detail);
+  assert.ok(Math.abs(result.hqGap - 12) < 1, detail);
+  assert.ok(Math.abs(result.hqOffset) < 1, detail);
+  assert.ok(Math.abs(result.barInset) < 1, detail);
+  assert.ok(result.headerClear, detail);
+  assert.ok(result.captionFits, detail);
+  const { geometry } = result;
+  if (result.compact) {
+    assert.ok(geometry.clearance >= 7, detail);
+    assert.ok(Math.abs(geometry.widthDelta) < 1, detail);
+    assert.ok(Math.abs(geometry.vanOffset) < 1, detail);
+    assert.ok(Math.abs(geometry.streetGap - 4) < 1, detail);
+  } else {
+    const [, , panelWidth, panelHeight] = geometry.panel;
+    assert.ok(Math.abs(panelHeight - (panelWidth * 826) / 809) <= 1, detail);
+    assert.ok(geometry.radius >= panelWidth / 2, detail);
+    assert.ok(geometry.arch[2] < geometry.arch[3], detail);
+    if (width === 1440 && height === 1024) {
+      // Welcome frames 1527:383 and 1527:287, relative to the floating shell.
+      assert.deepEqual(geometry.arch, [42, 266, 622, 832]);
+      assert.deepEqual(geometry.panel, [711, 123, 809, 826]);
+      assert.deepEqual(geometry.inset, [19, 32, 25, 12]);
+      assert.deepEqual(geometry.rows, [
+        [450, 92],
+        [461, 92],
+        [579, 92],
+      ]);
+    }
+  }
+  if (width > 850 && height >= 720) assert.ok(result.fitsHeight, detail);
+  if (height >= 568) assert.ok(result.actionVisible, detail);
+  assert.deepEqual(result.steps, ['Set the network', 'Make decisions', 'Keep everyone moving']);
+  assert.deepEqual(result.metrics, Array(3).fill('Sign in to view'));
+  if (out)
+    await page.screenshot({ path: resolve(out, `welcome-${width}-${theme}.png`), fullPage: true });
+  if (width === 1440) {
+    const other = theme === 'light' ? 'dark' : 'light';
+    await page.getByRole('button', { name: 'Switch to ' + other + ' mode' }).click();
+    await page.getByRole('button', { name: 'Switch to ' + theme + ' mode' }).click();
+  }
+  await page.getByRole('button', { name: 'Continue to HQ', exact: true }).click();
+  await page.getByRole('heading', { name: 'Sign in to Routekeeper HQ' }).waitFor();
+  await page.locator('.rk-access-sign-in h1:focus').waitFor();
+  assert.equal(await welcome.count(), 0);
+  await page.reload({ waitUntil: 'commit' });
+  return result;
+}
+
 async function checkSplash(page, theme) {
   const splash = page.getByRole('status', { name: 'Preparing Routekeeper HQ' });
   await splash.waitFor();
@@ -270,6 +408,7 @@ async function checkRailLogo(page) {
 
 try {
   await checkSlowEntry();
+  await checkSignedOutDeepLink();
   for (const [width, height, device] of [
     [320, 568, 'phone'],
     [394, 896, 'phone'],
@@ -282,6 +421,7 @@ try {
     [851, 900, 'desktop'],
     [1366, 768, 'desktop'],
     [1440, 1024, 'desktop'],
+    [1920, 1080, 'desktop'],
   ]) {
     for (const theme of ['light', 'dark']) {
       // Splash art is still available on its dedicated design review route.
@@ -316,13 +456,23 @@ try {
           if (out && name === 'app')
             await page.screenshot({ path: resolve(out, `loading-${width}-${theme}.png`) });
           resume();
+          const welcome = name === 'app' ? await checkFirstLaunch(page, theme) : null;
           await page.getByRole('heading', { name: 'Sign in to Routekeeper HQ' }).waitFor();
+          assert.equal(await page.locator('.rk-welcome').count(), 0);
           await page.evaluate(() => document.fonts.ready);
           const signedOut = await page.locator('.rk-access').evaluate((el) => {
             const rect = (s) => el.querySelector(s).getBoundingClientRect();
             const story = rect('.rk-access-story');
             const form = rect('.rk-access-form');
             const van = rect('.rk-access-van');
+            const hq = rect('.rk-access-hq');
+            const bar = rect('.rk-access-bar');
+            const header = rect('.rk-access-header');
+            const left = rect(
+              el.querySelector('.rk-access-clock').getClientRects().length
+                ? '.rk-access-date'
+                : '.rk-access-mobile-brand',
+            );
             const storyCopy = rect('.rk-access-story-copy');
             const compact = matchMedia(
               '(max-width: 850px), (max-width: 950px) and (max-height: 480px) and (orientation: landscape)',
@@ -339,6 +489,10 @@ try {
               '::before',
             );
             return {
+              hqGap: bar.left - hq.right,
+              hqOffset: (bar.top + bar.bottom - hq.top - hq.bottom) / 2,
+              barInset: header.right - bar.right,
+              leftClear: left.width > 0 && left.right < hq.left,
               overflow: document.documentElement.scrollWidth > window.innerWidth,
               assets: visibleImages.every((i) => i.complete && i.naturalWidth > 0),
               theme: el.closest('[data-theme]').getAttribute('data-theme'),
@@ -362,6 +516,13 @@ try {
             };
           });
           assert.equal(signedOut.overflow, false);
+          assert.ok(Math.abs(signedOut.hqGap - 12) < 1, JSON.stringify(signedOut));
+          assert.ok(Math.abs(signedOut.hqOffset) < 1);
+          assert.ok(
+            Math.abs(signedOut.barInset) < 1,
+            JSON.stringify({ width, height, inset: signedOut.barInset }),
+          );
+          assert.equal(signedOut.leftClear, true);
           assert.equal(signedOut.assets, true);
           assert.equal(signedOut.theme, theme);
           assert.ok(signedOut.landmarks.includes('/access/' + theme + '/'));
@@ -407,6 +568,7 @@ try {
             device,
             theme,
             loader,
+            welcome,
             splash,
             signedOut,
             alignment,
@@ -457,7 +619,7 @@ try {
       JSON.stringify(measurements, null, 2),
     );
   console.log(
-    'Verified spinner-only loads, splash gallery, sign-in and appearance switching in',
+    'Verified spinner-only loads, first launch, splash gallery, sign-in and appearance switching in',
     measurements.length,
     'layouts.',
   );
