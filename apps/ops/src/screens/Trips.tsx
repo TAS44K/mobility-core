@@ -2,7 +2,7 @@ import { MapLoading } from '../components/MapLoading';
 import { ReliefReview } from './ReliefReview';
 import { Button, Input, Tab, TabList } from '@fluentui/react-components';
 import { AddRegular, ArrowClockwiseRegular } from '@fluentui/react-icons';
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { components } from '../generated/api';
 import { useAuth } from '../auth/AuthContext';
@@ -296,18 +296,27 @@ export function Trips() {
   );
   const selected =
     pageTrip ?? (linkedTripQuery.data?.id === requestedTripId ? linkedTripQuery.data : null);
+  const openAction = useCallback(
+    (kind: 'assign' | 'reschedule' | 'cancel' | 'allocate') => {
+      if (!selected) return;
+      if (kind === 'assign') {
+        setDriverId(selected.assignedDriverId ?? '');
+        setVehicleId(selected.vehicleId ?? '');
+      }
+      setActionTrip(selected);
+      setReason('');
+      setMode(kind);
+    },
+    [selected],
+  );
   useEffect(() => {
     const action = searchParams.get('action');
     if (!selected || action !== 'assign') return;
-    if (selected.status === 'scheduled') {
-      setActionTrip(selected);
-      setReason('');
-      setMode('assign');
-    }
+    if (selected.status === 'scheduled') openAction('assign');
     const next = new URLSearchParams(searchParams);
     next.delete('action');
     setSearchParams(next, { replace: true });
-  }, [selected, searchParams, setSearchParams]);
+  }, [selected, openAction, searchParams, setSearchParams]);
   const manifestQuery = useQuery<Manifest | null>(
     async (signal) => {
       if (!selected) return null;
@@ -356,11 +365,6 @@ export function Trips() {
     next.delete('manual');
     setSearchParams(next, { replace: true });
   };
-  const openAction = (kind: 'assign' | 'reschedule' | 'cancel' | 'allocate') => {
-    setActionTrip(selected);
-    setReason('');
-    setMode(kind);
-  };
   const routeById = new Map(query.data?.routes.map((route) => [route.id, route.name]));
   const routeName = (trip: Trip) =>
     routeById.get(trip.routeId) ??
@@ -394,7 +398,11 @@ export function Trips() {
     (trip) => trip.status === 'scheduled' && (!trip.assignedDriverId || !trip.vehicleId),
   );
   const ready = filtered.filter(
-    (trip) => trip.status === 'scheduled' && trip.assignedDriverId && trip.vehicleId,
+    (trip) =>
+      trip.status === 'scheduled' &&
+      trip.assignedDriverId &&
+      trip.vehicleId &&
+      assignmentConflict(trip, sameStart) !== 'confirmed',
   );
   const conflictsHere = filtered.filter(
     (trip) => assignmentConflict(trip, sameStart) === 'confirmed',
@@ -617,14 +625,7 @@ export function Trips() {
                 Suggest relief match
               </Button>
             )}
-            <Button
-              appearance="primary"
-              onClick={() => {
-                setDriverId(selected.assignedDriverId ?? '');
-                setVehicleId(selected.vehicleId ?? '');
-                openAction('assign');
-              }}
-            >
+            <Button appearance="primary" onClick={() => openAction('assign')}>
               Edit assignment
             </Button>
             <Button

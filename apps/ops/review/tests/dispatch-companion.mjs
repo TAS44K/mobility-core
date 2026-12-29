@@ -30,7 +30,8 @@ db.exec(
   'CREATE TABLE drivers(id TEXT PRIMARY KEY,name TEXT,available INTEGER,archived INTEGER); CREATE TABLE trips(id TEXT PRIMARY KEY,driver TEXT,bus TEXT,route TEXT,start TEXT); CREATE TABLE manifest(trip TEXT,rider TEXT);',
 );
 db.exec(`INSERT INTO drivers VALUES ('east-driver','Fixture East',1,0),('west-driver','Fixture West',1,0),('off-duty','Fixture Off Duty',0,0),('former','Fixture Archived',1,1);
-  INSERT INTO trips VALUES ('west-run','west-driver','bus-1','west','06:00'),('east-run','east-driver','bus-1','east','06:00'),('unmatched',NULL,NULL,'west','06:20');
+  INSERT INTO trips VALUES ('west-run','west-driver','bus-1','west','06:00'),('east-run','east-driver','bus-2','east','06:00'),('unmatched',NULL,NULL,'west','06:20'),
+    ('overlap-1','west-driver','shared','west','10:00'),('overlap-2','east-driver','shared','west','10:00');
   INSERT INTO manifest VALUES ('west-run','West fixture rider'),('east-run','East fixture rider');`);
 const date = '2026-12-03';
 const apiWrites = [];
@@ -56,7 +57,8 @@ function fixture(path, state) {
         serviceDate: date,
         assignedDriverId: r.driver,
         vehicleId: r.bus,
-        vehiclePlate: r.bus && 'FIXTURE-BUS',
+        vehiclePlate: r.bus && (r.bus === 'shared' ? 'SHARED-BUS' : 'FIXTURE-BUS'),
+        scheduleConflict: { driver: false, vehicle: r.bus === 'shared' },
         stops: [],
       }),
     );
@@ -276,7 +278,7 @@ try {
             narrow: frame.clientWidth < 720,
           };
         });
-        assert.equal(layout.count, 3);
+        assert.equal(layout.count, 5);
         assert.equal(layout.clipped, false, 'Departure action outside board at ' + width);
         if (layout.narrow) assert.ok(layout.smallest >= 44);
       }
@@ -337,7 +339,16 @@ try {
           await directory.waitFor({ state: 'hidden' });
         }
         const search = page.getByRole('textbox', { name: 'Search trips' });
+        // The table filters optimistically. Wait for the header to reflect the
+        // committed router state before opening a trip or switching queues.
+        const waitForHeaderSearch = (value) =>
+          page.waitForFunction(
+            (text) => document.querySelector('.rk-workspace-query input')?.value === text,
+            value,
+            { timeout: 5000 },
+          );
         await search.fill('East corridor');
+        await waitForHeaderSearch('East corridor');
         const open = page
           .getByRole('table', { name: 'Departures' })
           .getByRole('button', { name: 'Open' });
@@ -356,9 +367,10 @@ try {
           { timeout: 5000 },
         );
         await search.fill('');
+        await waitForHeaderSearch('');
         await page.waitForURL((url) => !url.searchParams.has('search'), { timeout: 5000 });
         await page.waitForFunction(
-          () => document.querySelectorAll('.rk-departure-table tbody tr').length === 3,
+          () => document.querySelectorAll('.rk-departure-table tbody tr').length === 5,
           undefined,
           { timeout: 5000 },
         );
@@ -404,6 +416,10 @@ try {
       await page.goBack();
       await btn('Show ready to depart').click();
       await expectQueue(labels[1]);
+      if (!reviewUrl) {
+        assert.equal(await queue.locator('.rk-queue-row').count(), 2);
+        assert.equal(await queue.getByText(/SHARED-BUS/).count(), 0);
+      }
       await btn('Open manifests').click();
       await expectQueue('Choose a departure manifest');
       if (!reviewUrl) {
@@ -463,7 +479,7 @@ try {
         await btn('Show ready to depart').click();
         await btn('Open manifests').click();
         if (next === 'empty')
-          await queue.getByText('No matched departures on this page.').waitFor();
+          await queue.getByText('No departures on this page are ready.').waitFor();
         if (next === 'unavailable')
           await queue.getByText('Departure records are unavailable.').waitFor();
       }
@@ -474,13 +490,13 @@ try {
       try {
         db.exec(`WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i<998)
           INSERT INTO drivers SELECT 'load-'||i,'Review driver '||i,1,0 FROM n;
-          WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i<197)
+          WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i<195)
           INSERT INTO trips SELECT 'extra-'||i,NULL,NULL,'east','06:30' FROM n;`);
         state = 'large';
         await page.setViewportSize({ width: 320, height: 568 });
         await page.goto(appUrl);
         await kpi('Available drivers').filter({ hasText: '1000' }).waitFor();
-        assert.deepEqual(await values(), ['198', '2', '1000', '2']);
+        assert.deepEqual(await values(), ['196', '2', '1000', '2']);
         const large = await geometry(page);
         assert.equal(large.maxTextOutsidePx, 0);
         assert.equal(large.maxTextArtOverlapPx, 0);
