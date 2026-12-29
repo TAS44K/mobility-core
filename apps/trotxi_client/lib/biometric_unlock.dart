@@ -34,6 +34,7 @@ class _BiometricUnlockGateState extends State<BiometricUnlockGate>
   bool _locked = false;
   bool _busy = false;
   bool _automaticUnlockPending = false;
+  bool _settingsReadFailed = false;
   String? _error;
   int _revision = 0;
 
@@ -60,6 +61,7 @@ class _BiometricUnlockGateState extends State<BiometricUnlockGate>
     _enabled = false;
     _busy = widget.signedIn;
     _automaticUnlockPending = false;
+    _settingsReadFailed = false;
     _error = null;
     // A fresh sign-in already supplied the app credential. An app restart
     // restores an existing session without stepping through that screen.
@@ -79,9 +81,16 @@ class _BiometricUnlockGateState extends State<BiometricUnlockGate>
       if (!mounted || revision != _revision) return;
       setState(() {
         _busy = false;
+        _settingsReadFailed = true;
         _error = 'Could not read your device unlock settings.';
       });
     }
+  }
+
+  void _retrySettings() {
+    if (_busy || !widget.signedIn) return;
+    setState(() => _busy = true);
+    unawaited(_sessionChanged());
   }
 
   @override
@@ -237,8 +246,14 @@ class _BiometricUnlockGateState extends State<BiometricUnlockGate>
                         const SizedBox(height: 16),
                         if (_error != null) Text(_error!),
                         FilledButton(
-                          onPressed: _busy ? null : _unlock,
-                          child: const Text('Use biometrics'),
+                          onPressed: _busy
+                              ? null
+                              : _settingsReadFailed
+                                  ? _retrySettings
+                                  : _unlock,
+                          child: Text(_settingsReadFailed
+                              ? 'Retry unlock settings'
+                              : 'Use biometrics'),
                         ),
                         TextButton(
                           onPressed: _busy ? null : _signOut,

@@ -7,6 +7,18 @@ import 'package:trotxi_client/scoped_token_store.dart';
 
 import 'replacement_fixture.dart';
 
+class _SettingsReadFailureStorage extends MemoryStorage {
+  bool failSettingsRead = true;
+
+  @override
+  Future<String?> read(String key) async {
+    if (failSettingsRead && key.endsWith('.biometric-unlock')) {
+      throw StateError('Secure storage is temporarily unavailable');
+    }
+    return super.read(key);
+  }
+}
+
 void main() {
   const privateContent = 'Private itinerary';
   const scope = 'test';
@@ -41,6 +53,79 @@ void main() {
   });
 
   for (final application in ['commuter', 'driver']) {
+    testWidgets(
+      '$application: retries settings after a storage failure without bypassing biometrics',
+      (tester) async {
+        final storage = _SettingsReadFailureStorage();
+        final current = storeFor(storage, application);
+        await storage.write(
+          '${current.scope.storageKey}.biometric-unlock',
+          'enabled',
+        );
+        var prompts = 0;
+        var accepted = false;
+        await tester.pumpWidget(
+          app(current, () async {
+            prompts++;
+            return accepted;
+          }),
+        );
+        await tester.pumpAndSettle();
+        expect(prompts, 0);
+        expect(find.text(privateContent), findsNothing);
+        expect(
+          find.text('Could not read your device unlock settings.'),
+          findsOneWidget,
+        );
+
+        await tester.tap(find.text('Retry unlock settings'));
+        await tester.pumpAndSettle();
+        expect(prompts, 0);
+        expect(find.text(privateContent), findsNothing);
+        expect(find.text('Retry unlock settings'), findsOneWidget);
+
+        storage.failSettingsRead = false;
+        await tester.tap(find.text('Retry unlock settings'));
+        await tester.pumpAndSettle();
+        expect(prompts, 1);
+        expect(find.text(privateContent), findsNothing);
+        expect(
+          find.text('Could not unlock. Try again or sign in.'),
+          findsOneWidget,
+        );
+
+        accepted = true;
+        await tester.tap(find.text('Use biometrics'));
+        await tester.pumpAndSettle();
+        expect(prompts, 2);
+        expect(find.text(privateContent), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      '$application: settings retry respects a previously disabled biometric preference',
+      (tester) async {
+        final storage = _SettingsReadFailureStorage();
+        var prompts = 0;
+        await tester.pumpWidget(
+          app(storeFor(storage, application), () async {
+            prompts++;
+            return true;
+          }),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text(privateContent), findsNothing);
+        expect(prompts, 0);
+
+        storage.failSettingsRead = false;
+        await tester.tap(find.text('Retry unlock settings'));
+        await tester.pumpAndSettle();
+        expect(prompts, 0);
+        expect(find.text(privateContent), findsOneWidget);
+        expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+      },
+    );
+
     testWidgets(
       '$application: optional biometrics automatically protect restart and resume',
       (tester) async {
