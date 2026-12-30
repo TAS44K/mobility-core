@@ -454,6 +454,13 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(Route.serializer)
       ..add(RouteEdit.serializer)
       ..add(RouteInput.serializer)
+      ..add(RouteInterest.serializer)
+      ..add(RouteInterestInput.serializer)
+      ..add(RouteInterestInputPlanEnum.serializer)
+      ..add(RouteInterestOfferInput.serializer)
+      ..add(RouteInterestPage.serializer)
+      ..add(RouteInterestResponse.serializer)
+      ..add(RouteInterestStateEnum.serializer)
       ..add(RoutePage.serializer)
       ..add(RouteResponse.serializer)
       ..add(Schedule.serializer)
@@ -564,6 +571,9 @@ Serializers _$serializers = (Serializers().toBuilder()
             const FullType(BootstrapApplicationsInnerFeatureRolloutsInner)
           ]),
           () => ListBuilder<BootstrapApplicationsInnerFeatureRolloutsInner>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(CommuteLeg)]),
+          () => ListBuilder<CommuteLeg>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(CommuteLeg)]),
           () => ListBuilder<CommuteLeg>())
@@ -765,6 +775,9 @@ Serializers _$serializers = (Serializers().toBuilder()
           const FullType(BuiltList, const [const FullType(Route)]),
           () => ListBuilder<Route>())
       ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(RouteInterest)]),
+          () => ListBuilder<RouteInterest>())
+      ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(Schedule)]),
           () => ListBuilder<Schedule>())
       ..addBuilderFactory(
@@ -834,6 +847,9 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(WorkRequest)]),
           () => ListBuilder<WorkRequest>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(int)]),
+          () => ListBuilder<int>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(int)]),
           () => ListBuilder<int>())

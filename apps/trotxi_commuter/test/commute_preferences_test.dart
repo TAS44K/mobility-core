@@ -190,7 +190,7 @@ void main() {
     bool reveal = true,
   }) async {
     if (reveal) {
-      await tester.tap(find.text('Request a new route'));
+      await tester.tap(find.text('Request a commute change'));
       await tester.pumpAndSettle();
     } else {
       await tester.drag(find.byType(ListView), const Offset(0, -240));
@@ -361,7 +361,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(writes.single.path, '/v1/me/commute-requests/request/withdraw');
     expect(find.text('Withdrawn'), findsOneWidget);
-    expect(find.text('Request a new route'), findsOneWidget);
+    expect(find.text('Request a commute change'), findsOneWidget);
   });
 
   testWidgets('shows the current purchase and keeps the form behind a button', (
@@ -395,13 +395,13 @@ void main() {
     expect(find.textContaining('Return · 17:30'), findsOneWidget);
     expect(find.text('Since 1 Sep 2026'), findsOneWidget);
     expect(find.text('Send request to operations'), findsNothing);
-    await tester.tap(find.text('Request a new route'));
+    await tester.tap(find.text('Request a commute change'));
     await tester.pumpAndSettle();
     expect(find.text('Choose route'), findsOneWidget);
     await tester.ensureVisible(find.text('Cancel'));
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
-    expect(find.text('Request a new route'), findsOneWidget);
+    expect(find.text('Request a commute change'), findsOneWidget);
     expect(writes, isEmpty);
   });
 

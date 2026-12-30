@@ -12,6 +12,11 @@ import 'package:built_value/serializer.dart';
 import 'package:built_value/standard_json_plugin.dart';
 import 'package:built_value/iso_8601_date_time_serializer.dart';
 import 'package:trotxi_api_client/src/date_serializer.dart';
+import 'package:trotxi_api_client/src/model/route_interest.dart';
+import 'package:trotxi_api_client/src/model/route_interest_input.dart';
+import 'package:trotxi_api_client/src/model/route_interest_offer_input.dart';
+import 'package:trotxi_api_client/src/model/route_interest_page.dart';
+import 'package:trotxi_api_client/src/model/route_interest_response.dart';
 import 'package:trotxi_api_client/src/model/date.dart';
 
 import 'package:trotxi_api_client/src/model/access_block.dart';
@@ -725,6 +730,11 @@ part 'serializers.g.dart';
   StandbyApplicationPage,
   StandbyApplicationPageRouteDemandInner,
   StandbyApplicationResponse,
+  RouteInterest,
+  RouteInterestInput,
+  RouteInterestOfferInput,
+  RouteInterestPage,
+  RouteInterestResponse,
   StandbyJoinInput,
   StandbyOfferInput,
   StandbyOfferInputCreditsInner,

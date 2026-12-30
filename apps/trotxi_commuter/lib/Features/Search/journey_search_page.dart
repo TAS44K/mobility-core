@@ -8,6 +8,7 @@ import 'package:trotxi_commuter/core/widgets/app_surfaces.dart';
 import '../Home/widgets/Tabs/route_preview_page.dart';
 import '../Home/widgets/Tabs/standby_page.dart';
 import 'journey_search.dart';
+import 'route_interest_page.dart';
 
 class JourneySearchPage extends StatefulWidget {
   const JourneySearchPage({
@@ -153,6 +154,20 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
       });
     return sorted.take(6).toList();
   }
+
+  Widget _requestRoute() => TextButton.icon(
+    onPressed: () => Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => RouteInterestPage(
+          client: widget.client,
+          origin: _from.text.trim(),
+          destination: _to.text.trim(),
+        ),
+      ),
+    ),
+    icon: const Icon(Icons.add_road_rounded),
+    label: const Text('Request a new route'),
+  );
 
   Widget _field({required bool from}) => TextField(
     key: ValueKey(from ? 'journey-from' : 'journey-to'),
@@ -339,6 +354,7 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
                             : 'No direct route found',
                         'Try a suggested stop, swap your journey or choose another travel date.',
                       ),
+                    if (matches.isEmpty && !widget.selectOnly) _requestRoute(),
                     for (final match in matches.take(_limit)) ...[
                       _result(match),
                       const SizedBox(height: 16),
@@ -399,6 +415,9 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
                 ],
                 if (!widget.selectOnly) ...[
                   const SizedBox(height: 24),
+                  if (!widget.selectOnly &&
+                      (!hasQuery || matches.isNotEmpty || _error != null))
+                    _requestRoute(),
                   AppSettingsGroup(
                     children: [
                       AppSettingsRow(
