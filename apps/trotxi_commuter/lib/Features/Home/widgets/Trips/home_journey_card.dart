@@ -399,7 +399,6 @@ class JourneyBoardingReminder extends StatelessWidget {
     );
     return Semantics(
       button: true,
-      enabled: onBoardingPass != null,
       child: Material(
         color: c.surfaceElevated,
         shape: shape,
