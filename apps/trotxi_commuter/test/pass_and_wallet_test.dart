@@ -134,6 +134,49 @@ void main() {
     }
   }
 
+  testWidgets('switching legs changes the pass time and credential together', (
+    tester,
+  ) async {
+    final original = f.reply;
+    f.reply = (r) {
+      final leg = r.path.split('/').last;
+      if (leg != 'outbound' && leg != 'return') return original(r);
+      return jsonResponse({
+        'data': {
+          'reservation': seat(leg, leg),
+          'route': {'id': 'route', 'name': 'Circle'},
+          'pickupStop': null,
+          'dropoffStop': null,
+          'trip': {
+            'id': 'trip-$leg',
+            'status': 'scheduled',
+            'scheduledAt': leg == 'outbound'
+                ? '2026-09-16T06:30:00Z'
+                : '2026-09-16T17:00:00Z',
+          },
+        },
+      });
+    };
+    await pump(tester, PassTab(client: f.api, now: () => now));
+    await select(tester, 'Outbound');
+    expect(find.text('Wed, 16 Sep 2026 · Outbound'), findsOneWidget);
+    expect(find.text('6:30 AM GMT'), findsOneWidget);
+    expect(
+      tester.widget<BoardingQr>(find.byType(BoardingQr)).data,
+      'proof-outbound',
+    );
+    await select(tester, 'Return');
+    expect(find.text('Wed, 16 Sep 2026 · Return'), findsOneWidget);
+    expect(find.text('5:00 PM GMT'), findsOneWidget);
+    expect(find.text('6:30 AM GMT'), findsNothing);
+    expect(
+      tester.widget<BoardingQr>(find.byType(BoardingQr)).data,
+      'proof-return',
+    );
+    await tester.pumpWidget(const SizedBox());
+    f.api.dispose();
+  });
+
   Future<void> finish(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox());
     f.api.dispose();
