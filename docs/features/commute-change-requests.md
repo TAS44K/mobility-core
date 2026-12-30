@@ -65,3 +65,19 @@ directly.
 Code: [membership service](../../services/api-next/src/membership/service.ts),
 [Ops Support](../../apps/ops/src/screens/Support.tsx).
 Tests: [membership decisions](../../services/api-next/tests/membership.pg.test.ts).
+
+## Demand for a new route
+
+In Commuter, choose **Request a new route** from the route search, departures or the new plan form. An unsuccessful search carries the pickup and destination into the form. Use public landmarks, preferred departure times in Ghana, travel days and a preferred plan. Notes are optional. A request leaves existing journeys, coverage and credit unchanged.
+
+A commuter with a complete name and verified phone can have five pending requests, one per directional pickup and destination pair. Withdraw a pending request before replacing it. The form lists pending requests. Offers move to **My waitlist & offers** and the rider inbox.
+
+In Ops, open **Waitlist & offers** and choose **Route demand**.
+
+1. Compare the number of pending riders by corridor. Matching ignores capitalization and extra spaces. Different spellings and reverse journeys remain separate.
+2. Use **Create a route** to set up the service in Network. Publish outbound and return patterns, departures and fares for each stop pair. Check coverage for the intended plan dates.
+3. Select a rider and choose **Match route**. Review the requested times, public landmarks, days and notes. Select the route and both actual stop pairs and departures.
+4. Choose **Review offer** to confirm the price, unused ride credits, dates and reason. **Send offer** creates the normal subscription offer, audit record and rider notification together. The request remains pending if validation fails. An existing open waitlist application or checkout must be resolved first.
+5. Track sent offers in the regular waitlist. The rider reviews the terms and chooses whether to pay. Matching never starts checkout or applies a stored credit.
+
+Apply migration `084_route_interests.sql` and refresh runtime grants before deploying the API. Release Ops and Commuter after the API. Account erasure clears the submitted locations, times and notes.

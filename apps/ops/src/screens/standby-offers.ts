@@ -257,17 +257,27 @@ export async function sendStandbyOffer(
   session: OpsSession,
   applicationId: string,
   attempt: { key: string; body: components['schemas']['StandbyOfferInput'] },
+  match?: StandbyApplication['selection'],
 ) {
   const signal = AbortSignal.timeout(30_000);
   try {
-    const result = await session.client.POST('/v1/ops/standby/{id}/offers', {
-      signal,
-      params: {
-        path: { id: applicationId },
-        header: { ...opsHeaders, 'Idempotency-Key': attempt.key },
-      },
-      body: attempt.body,
-    });
+    const result = match
+      ? await session.client.POST('/v1/ops/route-interests/{id}/offers', {
+          signal,
+          params: {
+            path: { id: applicationId },
+            header: { ...opsHeaders, 'Idempotency-Key': attempt.key },
+          },
+          body: { routeId: match.routeId, legs: match.legs, offer: attempt.body },
+        })
+      : await session.client.POST('/v1/ops/standby/{id}/offers', {
+          signal,
+          params: {
+            path: { id: applicationId },
+            header: { ...opsHeaders, 'Idempotency-Key': attempt.key },
+          },
+          body: attempt.body,
+        });
     // openapi-fetch can return a falsy error for an empty HTTP error body.
     // Only a matching creation receipt (including a replay) confirms this send.
     if (result.error?.error) return result;

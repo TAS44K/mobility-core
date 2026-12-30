@@ -1,0 +1,50 @@
+.rk-route-demand .demand-corridor,
+.rk-route-demand .demand-request {
+  width: 100%;
+  display: grid;
+  gap: 6px;
+  padding: 16px;
+  margin: 10px 0;
+  text-align: left;
+  border: 1px solid var(--board-border);
+  border-radius: 14px;
+  background: var(--board-row);
+  color: var(--board-ink);
+  overflow-wrap: anywhere;
+}
+.rk-route-demand .demand-corridor {
+  font: inherit;
+  cursor: pointer;
+}
+.rk-route-demand .demand-corridor:is(:hover, [aria-pressed='true']) {
+  background: var(--board-selected);
+  border-color: var(--board-muted);
+}
+.rk-route-demand :is(small, .demand-corridor span) {
+  color: var(--board-muted);
+}
+.rk-route-demand p {
+  margin: 4px 0;
+}
+.rk-route-demand .demand-match,
+.rk-route-demand label {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.rk-route-demand :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  background: var(--board-control);
+  color: var(--board-ink);
+  border: 1px solid var(--board-border);
+  border-radius: 8px;
+}
+.rk-route-demand .demand-request > button {
+  justify-self: start;
+}
+.rk-route-demand .rk-actions {
+  margin: 10px 0;
+  flex-wrap: wrap;
+}

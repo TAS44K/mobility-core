@@ -1,3 +1,4 @@
+import { RouteDemand } from './RouteDemand';
 import { Link } from 'react-router-dom';
 import { DirectoryPanel, Facts, Pills } from '../components/WorkspaceDirectory';
 import { useDirectoryActivity } from './directory-activity';
@@ -65,6 +66,8 @@ export function Standby() {
   const [checked, setChecked] = useState<Application[]>([]);
   const [batch, setBatch] = useState<Application[] | null>(null);
   const [bulkOpen, setBulkOpen] = useState(false);
+  const [demand, setDemand] = useState(false);
+  const [demandRevision, refreshDemand] = useState(0);
   const [notice, setNotice] = useState('');
   const [view, setView] = useState<'All requests' | 'Selected request' | 'Offer status'>(
     'All requests',
@@ -199,9 +202,8 @@ export function Standby() {
     setCoverageEnd(suggestedCoverageEnd(start, application.selection.plan));
     setSelected(application);
   };
-  return (
-    <main className="rk-directory-page rk-waitlist">
-      <RiderMetrics summary={summary.data} />
+  function renderWaitlist() {
+    return (
       <div className="rk-two-panels">
         <DirectoryPanel
           ref={directory}
@@ -209,6 +211,15 @@ export function Standby() {
           title="Rider directory"
           subtitle={query.data ? `${rows.length} on this page` : 'Waitlist & offers'}
         >
+          <Button
+            disabled={!!batch}
+            onClick={() => {
+              setDemand(true);
+              setNotice('');
+            }}
+          >
+            Route demand
+          </Button>
           <form
             className="standby-search"
             onSubmit={(event) => {
@@ -629,6 +640,24 @@ export function Standby() {
           )}
         </DirectoryPanel>
       </div>
+    );
+  }
+  return (
+    <main className="rk-directory-page rk-waitlist">
+      <RiderMetrics summary={summary.data} />
+      {demand ? (
+        <RouteDemand
+          key={account?.id + ':' + demandRevision}
+          notice={notice}
+          back={() => {
+            setDemand(false);
+            setNotice('');
+          }}
+          prepare={prepare}
+        />
+      ) : (
+        renderWaitlist()
+      )}
       {batch && (
         <BulkStandbyOffers
           applications={batch}
@@ -694,7 +723,12 @@ export function Standby() {
                   },
                 };
           setOfferAttempt(attempt);
-          const response = await sendStandbyOffer(session, selected.id, attempt);
+          const response = await sendStandbyOffer(
+            session,
+            selected.id,
+            attempt,
+            demand ? selected.selection : undefined,
+          );
           if (response.error) {
             // A refusal on the first attempt unlocks edits. A later refusal
             // cannot establish whether an earlier unanswered write succeeded.
@@ -704,6 +738,12 @@ export function Standby() {
           }
           setOfferAttempt(null);
           setSelected(null);
+          if (demand) {
+            setNotice(
+              'Offer sent to ' + selected.riderName + '. Track it under Offered in the waitlist.',
+            );
+            refreshDemand((value) => value + 1);
+          }
           setChecked((current) => current.filter((application) => application.id !== selected.id));
           setFocusedId('');
           setView('All requests');

@@ -419,3 +419,91 @@ it('keeps the same offer on an empty HTTP error and closes only after its receip
   for (const retry of retries)
     expect(retry).toMatchObject({ params: first.params, body: first.body });
 });
+
+it(
+  'groups new route demand across pages and sends only the reviewed match',
+  { timeout: 20000 },
+  async () => {
+    session.client.POST.mockReset();
+    session.client.POST.mockImplementation(offerReceipt);
+    serve();
+    const original = session.client.GET.getMockImplementation()!;
+    session.client.GET.mockImplementation(async (path: string, options) => {
+      const page = (rows: unknown[], nextCursor: string | null = null) => ({
+        data: { data: rows, page: { nextCursor } },
+      });
+      if (path === '/v1/ops/route-interests') {
+        if (session.client.POST.mock.calls.length) return page([]);
+        const second = !!options.params.query.cursor;
+        return page(
+          [
+            {
+              id: second ? 'second' : 'first',
+              riderName: second ? 'Kojo' : 'Esi',
+              riderId: second ? 'two' : 'one',
+              state: 'pending',
+              createdAt: '2026-12-01T10:00:00Z',
+              preferences: {
+                origin: second ? 'circle' : 'Circle',
+                destination: 'Madina',
+                outboundTime: '06:30',
+                returnTime: '17:00',
+                travelDays: [1, 3, 5],
+                plan: 'monthly',
+              },
+            },
+          ],
+          second ? null : 'next',
+        );
+      }
+      if (path === '/v1/ops/routes')
+        return page([{ id: 'route', name: 'Circle to Madina', archived: false }]);
+      if (path === '/v1/ops/service-schedules')
+        return page(
+          legs.map((leg) => ({
+            id: leg.scheduleId,
+            patternVersionId: leg.patternVersionId,
+            weekdays: [1, 3, 5],
+            effectiveFrom: '2020-01-01',
+            effectiveTo: null,
+            localDeparture: leg.direction === 'return' ? '17:00' : '06:30',
+          })),
+        );
+      return original(path, options);
+    });
+    renderStandby();
+    fireEvent.click(screen.getByRole('button', { name: 'Route demand' }));
+    expect(await screen.findByText('2 riders')).toBeVisible();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Match route' })[0]!);
+    await screen.findByRole('option', { name: 'Circle to Madina' });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Published service' }), {
+      target: { value: 'route' },
+    });
+    for (const name of ['Outbound service', 'Return service']) {
+      const select = await screen.findByRole('combobox', { name });
+      expect(screen.getByRole('button', { name: 'Review offer' })).toBeDisabled();
+      fireEvent.change(select, {
+        target: { value: (select as HTMLSelectElement).options[1]!.value },
+      });
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'Review offer' }));
+    const dialog = within(screen.getByRole('dialog'));
+    await dialog.findByText(/^outbound: \d+ rides/);
+    expect(session.client.POST).not.toHaveBeenCalled();
+    fill(dialog);
+    fireEvent.click(dialog.getByRole('button', { name: 'Send offer', hidden: true }));
+    await screen.findByText(/Offer sent to Esi/);
+    expect(session.client.POST).toHaveBeenCalledTimes(1);
+    expect(session.client.POST.mock.calls[0]).toEqual([
+      '/v1/ops/route-interests/{id}/offers',
+      expect.objectContaining({
+        params: expect.objectContaining({ path: { id: 'first' } }),
+        body: {
+          routeId: 'route',
+          legs,
+          offer: expect.objectContaining({ price: { amountMinor: 7000, currency: 'GHS' } }),
+        },
+      }),
+    ]);
+  },
+);
