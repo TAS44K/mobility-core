@@ -1,0 +1,18 @@
+.live-map .rk-stop-pin {
+  display: grid;
+  min-width: 46px;
+  justify-items: center;
+  cursor: grab;
+  touch-action: none;
+  border-radius: 50%;
+}
+.live-map .rk-stop-pin svg {
+  filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 3px 4px #20163266);
+}
+.live-map .rk-stop-pin:focus-visible {
+  outline: 3px solid #66527c;
+  box-shadow: 0 0 0 6px #fff;
+}
+.live-map .rk-stop-pin:active {
+  cursor: grabbing;
+}

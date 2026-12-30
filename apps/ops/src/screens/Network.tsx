@@ -1,5 +1,7 @@
 import { MapLoading } from '../components/MapLoading';
 import { NewRouteSetup } from './NewRouteSetup';
+import { StopPlacement } from './StopPlacement';
+import { ClearLeg, RoadSuggestion, useRoadSuggestion } from './RoadSuggestion';
 import { RouteStopImport } from './RouteStopImport';
 import { RoutePublicationNotice } from './RoutePublicationNotice';
 import { RouteDraftNotice } from './RouteDraftNotice';
@@ -212,8 +214,7 @@ export function Network() {
   const [description, setDescription] = useState('');
   const [acceptsDriverRequests, setAcceptsDriverRequests] = useState(false);
   const [archived, setArchived] = useState(false);
-  const [latitude, setLatitude] = useState('5.6037');
-  const [longitude, setLongitude] = useState('-0.1870');
+  const [placingStop, setPlacingStop] = useState(false);
   const [routeId, setRouteId] = useState('');
   const [fareJourney, setFareJourney] = useState<FareJourney | null>(null);
   const [direction, setDirection] = useState<'outbound' | 'return'>('outbound');
@@ -585,19 +586,21 @@ export function Network() {
     });
   }
 
-  function addDraftStop(allowRepeat = false) {
-    if (!chosenStop) {
+  function addDraftStop(allowRepeat = false, candidate = chosenStop) {
+    if (!candidate) {
       setStopNotice('required');
       return;
     }
-    setNoticeStopName(chosenStop.name);
-    if (!allowRepeat && versionStops.includes(chosenStop.id)) {
+    setNoticeStopName(candidate.name);
+    if (!allowRepeat && versionStops.includes(candidate.id)) {
+      setNextStopId(candidate.id);
       setStopNotice('duplicate');
       return;
     }
     // Appending a stop only creates a new leg. Existing endpoints are unchanged.
-    setActiveSegment(Math.max(0, versionStops.length - 1));
-    setVersionStops((current) => [...current, chosenStop.id]);
+    if (!waypointLatitude && !waypointLongitude)
+      setActiveSegment(Math.max(0, versionStops.length - 1));
+    setVersionStops((current) => [...current, candidate.id]);
     setStopNames((current) => [...current, null]);
     setNextStopId('');
     setRemovalMessage('');
@@ -629,8 +632,57 @@ export function Network() {
     return points;
   }, [draftStops, routeWaypoints]);
 
+  const addingToDraft = dialog === 'version-create' && placingStop;
+  const editingStop = dialog === 'stop-edit';
+  const showPlacement = addingToDraft || editingStop || dialog === 'stop-create';
+  const canAppend =
+    canDraft && !draftConflict && checkpointState !== 'saving' && versionStops.length < 500;
+  const legPoints = routeWaypoints[activeSegment];
+  const road = useRoadSuggestion(
+    dialog === 'version-create' &&
+      !addingToDraft &&
+      !draftConflict &&
+      draftStops.length === versionStops.length &&
+      !confirmedSegments.includes(activeSegment) &&
+      !legPoints?.length &&
+      !waypointLatitude &&
+      !waypointLongitude,
+    activeSegment,
+    10000 - draftLine.length,
+    draftStops[activeSegment],
+    draftStops[activeSegment + 1],
+  );
+  const previewEdge = road.line
+    ? draftStops
+        .slice(0, activeSegment)
+        .reduce((i, _, index) => i + 1 + (routeWaypoints[index]?.length ?? 0), 0)
+    : undefined;
+  const finishPlacement = (stop?: Stop, reuse = false) => {
+    if (stop && !reuse) {
+      query.setData(
+        (catalog) =>
+          catalog && {
+            ...catalog,
+            stops: catalog.stops.some((s) => s.id === stop.id)
+              ? catalog.stops.map((s) => (s.id === stop.id ? stop : s))
+              : [...catalog.stops, stop],
+          },
+      );
+    }
+    if (addingToDraft) {
+      setPlacingStop(false);
+      if (stop) addDraftStop(false, stop);
+      else setInitialCamera(draftCamera.current);
+    } else {
+      if (stop) setSelectedStop(stop);
+      setDialog(null);
+    }
+  };
+
   const startDialog = (kind: DialogKind, targetRoute = selectedRoute) => {
     editorGeneration.current++;
+    setPlacingStop(false);
+    road.request();
     setTargets({ route: targetRoute, pattern: selectedPattern, version: selectedVersion });
     setDialog(kind);
     setReason('');
@@ -646,16 +698,6 @@ export function Network() {
       setDescription(targetRoute.description ?? '');
       setAcceptsDriverRequests(targetRoute.acceptsDriverRequests);
       setArchived(targetRoute.archived);
-    } else if (kind === 'stop-create') {
-      setName('');
-      setLatitude('5.6037');
-      setLongitude('-0.1870');
-      setArchived(false);
-    } else if (kind === 'stop-edit' && selectedStop) {
-      setName(selectedStop.name);
-      setLatitude(String(selectedStop.location.latitude));
-      setLongitude(String(selectedStop.location.longitude));
-      setArchived(selectedStop.archived);
     } else if (kind === 'pattern-create') {
       setRouteId(workspaceRouteId);
       setDirection('outbound');
@@ -1548,9 +1590,25 @@ export function Network() {
           }
         />
       )}
+      {showPlacement && (
+        <StopPlacement
+          inline={addingToDraft}
+          enabled={
+            !readOnlyPreview &&
+            (addingToDraft ? canAppend : editingStop ? canPublish && !!selectedStop : canDraft)
+          }
+          existing={editingStop ? (selectedStop ?? undefined) : undefined}
+          line={addingToDraft ? draftLine : undefined}
+          stops={query.data?.stops ?? []}
+          close={() => finishPlacement()}
+          saved={(stop) => finishPlacement(stop)}
+          reuse={addingToDraft ? (stop) => finishPlacement(stop, true) : undefined}
+        />
+      )}
       <ActionDialog
         open={
           dialog !== null &&
+          !showPlacement &&
           (dialog !== 'route-create' || newRouteStep !== 'confirm') &&
           (canManagePricing || (dialog !== 'fare-create' && dialog !== 'pricing-edit'))
         }
@@ -1687,44 +1745,6 @@ export function Network() {
             )}
           </>
         )}
-        {(dialog === 'stop-create' || dialog === 'stop-edit') && (
-          <>
-            <label>
-              Name
-              <input required value={name} onChange={(event) => setName(event.target.value)} />
-            </label>
-            <label>
-              Latitude
-              <input
-                type="number"
-                step="any"
-                required
-                value={latitude}
-                onChange={(event) => setLatitude(event.target.value)}
-              />
-            </label>
-            <label>
-              Longitude
-              <input
-                type="number"
-                step="any"
-                required
-                value={longitude}
-                onChange={(event) => setLongitude(event.target.value)}
-              />
-            </label>
-            {dialog === 'stop-edit' && (
-              <label className="check-row">
-                <input
-                  type="checkbox"
-                  checked={archived}
-                  onChange={(event) => setArchived(event.target.checked)}
-                />
-                Archive stop
-              </label>
-            )}
-          </>
-        )}
         {dialog === 'pattern-create' && (
           <>
             <label>
@@ -1822,9 +1842,21 @@ export function Network() {
                     ))}
                   </select>
                 </label>
-                <Button type="button" onClick={() => addDraftStop()}>
-                  Add to route
-                </Button>
+                <div className="rk-stop-actions">
+                  <Button type="button" onClick={() => addDraftStop()}>
+                    Add to route
+                  </Button>
+                  {canDraft && (
+                    <Button
+                      type="button"
+                      icon={<AddRegular />}
+                      disabled={!canAppend}
+                      onClick={() => setPlacingStop(true)}
+                    >
+                      Place new stop
+                    </Button>
+                  )}
+                </div>
                 <Button
                   type="button"
                   disabled={!currentCheckpoint || draftConflict || checkpointState === 'saving'}
@@ -2057,7 +2089,22 @@ export function Network() {
                     >
                       Undo last waypoint
                     </Button>
+                    {!!legPoints?.length && (
+                      <ClearLeg
+                        key={activeSegment}
+                        count={legPoints.length}
+                        disabled={checkpointState === 'saving' || draftConflict}
+                        clear={() => {
+                          road.dismiss();
+                          setRouteWaypoints((current) => ({ ...current, [activeSegment]: [] }));
+                          setConfirmedSegments((current) =>
+                            current.filter((segment) => segment !== activeSegment),
+                          );
+                        }}
+                      />
+                    )}
                     <Button
+                      disabled={!!road.line}
                       appearance={
                         confirmedSegments.includes(activeSegment) ? 'secondary' : 'primary'
                       }
@@ -2077,6 +2124,8 @@ export function Network() {
               <div className="route-draft-map" id="draft-route-map">
                 <SetupRouteMap
                   patternId={targets.pattern?.id}
+                  previewLine={road.line}
+                  previewEdge={previewEdge}
                   mapView={{
                     initial: initialCamera,
                     changed: (camera) => {
@@ -2101,17 +2150,29 @@ export function Network() {
                     );
                   }}
                 />
-                <p className="rk-draft-map-help">
-                  {expandedMap && draftStops[activeSegment + 1] && (
-                    <strong>
-                      {draftStops[activeSegment]?.name} → {draftStops[activeSegment + 1].name}
-                      <br />
-                    </strong>
-                  )}
-                  {draftStops.length < 2
-                    ? 'Add stops in travel order. Then trace the road between each pair.'
-                    : `Trace leg ${activeSegment + 1} on the map or add coordinates. Check the path manually before saving.`}
-                </p>
+                <RoadSuggestion
+                  road={road}
+                  busy={checkpointState === 'saving'}
+                  accept={(points) => {
+                    road.dismiss();
+                    setRouteWaypoints((current) => ({ ...current, [activeSegment]: points }));
+                  }}
+                />
+                {(!road.enabled || road.muted) && (
+                  <p className="rk-draft-map-help">
+                    {expandedMap && draftStops[activeSegment + 1] && (
+                      <strong>
+                        {draftStops[activeSegment]?.name} → {draftStops[activeSegment + 1].name}
+                        <br />
+                      </strong>
+                    )}
+                    {draftStops.length < 2
+                      ? 'Choose a stop or place a new one. Add two stops to plan the first leg.'
+                      : confirmedSegments.includes(activeSegment)
+                        ? 'Leg reviewed. Editing the path will reopen it for review.'
+                        : `Trace leg ${activeSegment + 1} on the map or add coordinates. Check the path manually before saving.`}
+                  </p>
+                )}
               </div>
             </div>
           </div>
@@ -2662,25 +2723,6 @@ export function Network() {
           header: { ...mutation, 'If-Match': targets.route.editToken },
         },
         body: { name, description: description || null, acceptsDriverRequests, archived },
-      });
-      if (response.error) throw new Error(response.error.error.message);
-    } else if (dialog === 'stop-create') {
-      const response = await session.client.POST('/v1/ops/stops', {
-        params: { header: mutation },
-        body: { name, location: { latitude: Number(latitude), longitude: Number(longitude) } },
-      });
-      if (response.error) throw new Error(response.error.error.message);
-    } else if (dialog === 'stop-edit' && selectedStop) {
-      const response = await session.client.PATCH('/v1/ops/stops/{id}', {
-        params: {
-          path: { id: selectedStop.id },
-          header: { ...mutation, 'If-Match': selectedStop.editToken },
-        },
-        body: {
-          name,
-          location: { latitude: Number(latitude), longitude: Number(longitude) },
-          archived,
-        },
       });
       if (response.error) throw new Error(response.error.error.message);
     } else if (dialog === 'pattern-create') {

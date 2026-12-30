@@ -56,6 +56,43 @@ authorize that exact origin in Google Cloud, and configure the API's existing
 Ops/CORS origin setting to the same site. Do not bypass the passkey gate or add
 arbitrary local preview ports to the staging OAuth client just for visual QA.
 
+## Place stops and review a road
+
+In **Directions & stops**, open a draft and choose **Place new stop**. Search by landmark,
+street, neighbourhood or mapped address code, tap the map, or enter latitude and longitude.
+Drag the pin or use its arrow keys to refine the pickup side. Hold Shift for a larger step.
+Use the centre button to check coordinates entered by hand. A street result with an
+unverified number is approximate.
+
+**Use existing stop** reuses a nearby active stop. **Create and add** saves a shared stop
+immediately and adds it to the local draft. Discarding the draft leaves that shared stop in
+the library. Route publishing remains a separate action. Existing stops can also be placed
+or edited in **Stops** with the appropriate permissions.
+
+An empty, unreviewed leg can show a dashed road estimate. Inspect the path and check
+turns, access and bus clearance. The local map can lack connections, restrictions and
+recent changes. Treat the line as a planning aid. Choose **Use suggested road** to copy
+its intermediate points into the draft, or **Draw manually** to trace the road. Confirm
+each leg separately before saving a version. **Clear leg** removes that leg's waypoints
+after confirmation and keeps the other legs intact.
+
+Vite builds two same-origin assets from the driver app's Greater Accra PMTiles archive.
+The search index loads on first search and the road graph on the first eligible leg.
+The browser searches locally and a worker calculates the proposed road. If a lookup
+fails, staff can still place stops by coordinates and draw the path manually.
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under
+ODbL, using [OpenMapTiles](https://openmaptiles.org/). The search and road indexes
+are derived from that data. Keep the map attribution and rebuild both indexes with
+the basemap when updating the archive.
+
+For a local browser check, run these commands from `apps/ops` with `OPS_TEST_CHROME`
+set to a Chromium executable. The test intercepts API requests and uses test records.
+
+```sh
+VITE_API_BASE_URL=http://127.0.0.1:4186 pnpm run build
+node review/tests/stop-placement.mjs
+```
+
 ## Verification
 
 ```sh

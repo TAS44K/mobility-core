@@ -5,6 +5,8 @@ import { Protocol } from 'pmtiles';
 import { accraReferenceStyle, readAccraReference } from './accra-reference';
 import { useEffect, useRef, useState } from 'react';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import { attachStopPin } from './stop-pin';
+import './stop-pin.css';
 import { setMapCreditDefault } from './map-credits';
 import { routePlaceLabels } from './route-place-labels';
 import { MapLoading } from './MapLoading';
@@ -16,6 +18,7 @@ import type { LiveMapProps, MapMarker as Marker, MapPoint as Point } from './map
 
 const sourceId = 'trotxi-live-vehicles';
 const routeSourceId = 'trotxi-route-draft';
+const previewId = 'trotxi-road-preview';
 const emptyLine: Point[] = [];
 const noMarkers: Marker[] = [];
 let protocolReady = false;
@@ -39,7 +42,7 @@ function groupVisits(markers: Marker[]) {
   });
 }
 
-function asGeoJson(markers: Marker[]) {
+function asGeoJson(markers: Marker[]): GeoJSON.FeatureCollection {
   return {
     type: 'FeatureCollection',
     features: groupVisits(markers).map((marker) => ({
@@ -74,7 +77,16 @@ function ensureStopNumbers(instance: MapLibreMap, markers: Marker[]) {
   });
 }
 
-function asLineGeoJson(points: Point[]) {
+function asLineGeoJson(points: Point[], skip?: number): GeoJSON.FeatureCollection {
+  if (skip !== undefined) {
+    return {
+      type: 'FeatureCollection',
+      features: [
+        ...asLineGeoJson(points.slice(0, skip + 1)).features,
+        ...asLineGeoJson(points.slice(skip + 1)).features,
+      ],
+    };
+  }
   return {
     type: 'FeatureCollection',
     features:
@@ -93,19 +105,50 @@ function asLineGeoJson(points: Point[]) {
   };
 }
 
-function frameLine(instance: MapLibreMap, points: Point[]) {
+function frameLine(instance: MapLibreMap, points: Point[], suggestion = false) {
   if (points.length === 1) {
     instance.jumpTo({ center: [points[0].longitude, points[0].latitude], zoom: 14 });
   } else if (points.length > 1) {
     const bounds = new maplibregl.LngLatBounds();
     for (const point of points) bounds.extend([point.longitude, point.latitude]);
-    instance.fitBounds(bounds, { padding: 48, maxZoom: 15, duration: 0 });
+    const narrow = suggestion && instance.getCanvasContainer().clientWidth < 450;
+    instance.fitBounds(bounds, {
+      padding: narrow ? { top: 56, right: 80, bottom: 48, left: 28 } : 48,
+      maxZoom: 15,
+      duration: 0,
+    });
   }
+}
+
+function updatePreview(instance: MapLibreMap, preview: Point[], dark: boolean) {
+  const source = instance.getSource<GeoJSONSource>(previewId);
+  if (source) source.setData(asLineGeoJson(preview));
+  else if (preview.length >= 2) {
+    instance.addSource(previewId, { type: 'geojson', data: asLineGeoJson(preview) });
+    instance.addLayer(
+      {
+        id: previewId,
+        type: 'line',
+        source: previewId,
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: {
+          'line-color': dark ? '#38d5c5' : '#09675d',
+          'line-width': 5,
+          'line-dasharray': [2.2, 1.8],
+        },
+      },
+      sourceId + '-halo',
+    );
+  }
+  if (preview.length >= 2) frameLine(instance, preview, true);
 }
 
 export function LiveMap({
   markers,
   line = emptyLine,
+  previewLine = emptyLine,
+  previewEdge,
+  stopPin,
   framePoints,
   onMapClick,
   positionsAvailable = true,
@@ -118,6 +161,16 @@ export function LiveMap({
     [showLine, setShowLine] = useState(true);
   const visibleMarkers = showMarkers ? markers : noMarkers,
     visibleLine = showLine ? line : emptyLine;
+  const preview = showLine && previewLine.length >= 2 ? previewLine : emptyLine;
+  const skip = preview.length ? previewEdge : undefined;
+  const currentSkip = useRef(skip);
+  currentSkip.current = skip;
+  const currentPreview = useRef(preview);
+  currentPreview.current = preview;
+  const currentPin = useRef(stopPin);
+  currentPin.current = stopPin;
+  const pin = useRef<ReturnType<typeof attachStopPin> | null>(null);
+  const focused = useRef<Point | null>(null);
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibreMap | null>(null);
   const routePopup = useRef<maplibregl.Popup | null>(null);
@@ -228,21 +281,24 @@ export function LiveMap({
       return;
     }
     if (lastCamera.current) framedLine.current = currentLine.current;
-    if (notifyCamera.current) {
-      const recordCamera = () => {
-        const center = instance.getCenter();
-        const view = {
-          center: { latitude: center.lat, longitude: center.wrap().lng },
-          zoom: instance.getZoom(),
-          bearing: instance.getBearing(),
-          pitch: instance.getPitch(),
-        };
-        lastCamera.current = view;
-        notifyCamera.current?.(view);
+    const recordCamera = () => {
+      if (!notifyCamera.current && !currentPin.current) return;
+      const center = instance.getCenter();
+      const view = {
+        center: { latitude: center.lat, longitude: center.wrap().lng },
+        zoom: instance.getZoom(),
+        bearing: instance.getBearing(),
+        pitch: instance.getPitch(),
       };
-      instance.on('moveend', recordCamera);
-      instance.on('idle', recordCamera);
-    }
+      lastCamera.current = view;
+      notifyCamera.current?.(view);
+    };
+    instance.on('resize', () => {
+      if (currentPreview.current.length >= 2 && instance.getLayer(previewId))
+        frameLine(instance, currentPreview.current, true);
+    });
+    instance.on('moveend', recordCamera);
+    instance.on('idle', recordCamera);
     instance.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
     instance.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
     const releaseCredits = setMapCreditDefault(
@@ -261,7 +317,7 @@ export function LiveMap({
       if (instance.getSource(routeSourceId)) return;
       instance.addSource(routeSourceId, {
         type: 'geojson',
-        data: asLineGeoJson(currentLine.current),
+        data: asLineGeoJson(currentLine.current, currentSkip.current),
       });
       instance.addLayer({
         id: routeSourceId,
@@ -302,7 +358,13 @@ export function LiveMap({
         },
       });
       ensureStopNumbers(instance, currentMarkers.current);
-      if (!notifyCamera.current || framedLine.current !== currentLine.current) {
+      if (currentPreview.current.length) {
+        updatePreview(instance, currentPreview.current, appearance === 'dark');
+      } else if (
+        (!currentPin.current ||
+          (!currentPin.current.point && !lastCamera.current && currentFrame.current?.length)) &&
+        (!notifyCamera.current || framedLine.current !== currentLine.current)
+      ) {
         frameLine(
           instance,
           currentFrame.current ?? [...currentLine.current, ...currentMarkers.current],
@@ -311,8 +373,14 @@ export function LiveMap({
       }
     });
     instance.on('click', sourceId, (event: MapLayerMouseEvent) => {
+      if (pin.current?.ownsClick(event.originalEvent)) return;
       const feature = event.features?.[0];
       if (!feature || feature.geometry.type !== 'Point') return;
+      if (currentPin.current?.onExistingStop && feature.properties?.state === 'stop') {
+        const [longitude, latitude] = feature.geometry.coordinates;
+        currentPin.current.onExistingStop({ latitude, longitude });
+        return;
+      }
       const popup = new maplibregl.Popup({ offset: 12 })
         .setLngLat(feature.geometry.coordinates as [number, number])
         .setText(String(feature.properties?.label ?? 'Vehicle'))
@@ -326,15 +394,18 @@ export function LiveMap({
       instance.getCanvas().style.cursor = '';
     });
     instance.on('click', (event) => {
+      if (pin.current?.ownsClick(event.originalEvent)) return;
       if (instance.queryRenderedFeatures(event.point, { layers: [sourceId] }).length) return;
-      clickHandler.current?.({ latitude: event.lngLat.lat, longitude: event.lngLat.lng });
+      clickHandler.current?.({ latitude: event.lngLat.lat, longitude: event.lngLat.wrap().lng });
     });
     instance.on('error', (event) => {
       // A failing basemap must not erase the latest real positions or route.
       if (
         event &&
         'sourceId' in event &&
-        (event.sourceId === sourceId || event.sourceId === routeSourceId)
+        (event.sourceId === sourceId ||
+          event.sourceId === routeSourceId ||
+          event.sourceId === previewId)
       )
         return;
       if (recovered) {
@@ -359,6 +430,8 @@ export function LiveMap({
     return () => {
       releaseCredits();
       resize?.disconnect();
+      pin.current?.remove();
+      pin.current = null;
       instance.remove();
       map.current = null;
     };
@@ -372,19 +445,56 @@ export function LiveMap({
 
   useEffect(() => {
     const source = map.current?.getSource(routeSourceId) as GeoJSONSource | undefined;
-    source?.setData(asLineGeoJson(visibleLine));
-    if (source && map.current && (!notifyCamera.current || framedLine.current !== visibleLine)) {
+    source?.setData(asLineGeoJson(visibleLine, skip));
+    if (
+      source &&
+      map.current &&
+      !currentPin.current &&
+      !currentPreview.current.length &&
+      (!notifyCamera.current || framedLine.current !== visibleLine)
+    ) {
       frameLine(map.current, framePoints ?? [...visibleLine, ...currentMarkers.current]);
       framedLine.current = visibleLine;
     }
-  }, [visibleLine, framePoints]);
+  }, [visibleLine, framePoints, skip]);
+
+  useEffect(() => {
+    const instance = map.current;
+    if (instance?.getLayer(sourceId)) updatePreview(instance, preview, appearance === 'dark');
+  }, [preview, appearance]);
+
+  const latitude = preview.length ? undefined : stopPin?.point?.latitude;
+  const longitude = preview.length ? undefined : stopPin?.point?.longitude;
+  const focus = preview.length ? null : stopPin?.focus;
+  useEffect(() => {
+    const instance = map.current;
+    if (!instance || !ready || latitude === undefined || longitude === undefined) {
+      pin.current?.remove();
+      pin.current = null;
+      if (latitude === undefined || longitude === undefined) focused.current = null;
+      return;
+    }
+    const point = { latitude, longitude };
+    if (!pin.current) {
+      pin.current = attachStopPin(instance, point, (next) => currentPin.current?.onMove(next));
+    } else {
+      pin.current.setPoint(point);
+    }
+    if (focus && focus !== focused.current) {
+      instance.jumpTo({
+        center: [focus.longitude, focus.latitude],
+        zoom: Math.max(15, instance.getZoom()),
+      });
+    }
+    focused.current = focus ?? null;
+  }, [ready, latitude, longitude, focus]);
 
   if (failed) {
     return (
       <MapFallback
         markers={markers}
         available={positionsAvailable}
-        routePlanning={!!layerControl}
+        routePlanning={!!layerControl || !!stopPin}
       />
     );
   }
@@ -428,7 +538,9 @@ export function LiveMap({
         className="live-map"
         inert={!ready}
         ref={container}
-        aria-label={onMapClick ? 'Route drawing map' : 'Live vehicle map'}
+        aria-label={
+          stopPin ? 'Stop placement map' : onMapClick ? 'Route drawing map' : 'Live vehicle map'
+        }
       />
       {!ready && <MapLoading />}
       {ready && usingReference && (

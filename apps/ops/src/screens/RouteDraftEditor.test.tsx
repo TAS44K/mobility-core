@@ -4,6 +4,8 @@ import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { trotxiLight } from '../theme';
 import { Network } from './Network';
+import { suggestRoad } from './suggest-road';
+vi.mock('./suggest-road', () => ({ suggestRoad: vi.fn() }));
 
 const { session } = vi.hoisted(() => ({
   session: Object.assign(new EventTarget(), {
@@ -43,6 +45,9 @@ function authenticate(id: string | null) {
 }
 
 beforeEach(() => {
+  vi.mocked(suggestRoad)
+    .mockReset()
+    .mockResolvedValue([{ latitude: 5.6345, longitude: -0.2432 }]);
   authenticate(null);
   authenticate('operator');
 });
@@ -223,4 +228,131 @@ it('keeps edits protected after a failed save and removes the warning when rever
   expect(canUnload()).toBe(true);
   fireEvent.click(editor.getByText('Cancel'));
   await waitFor(() => expect(screen.queryByText('Create pattern version')).toBeNull());
+});
+
+async function addThirdStop() {
+  const editor = await openEditor();
+  fireEvent.change(editor.getByLabelText('Add stop occurrence'), { target: { value: 'c' } });
+  fireEvent.click(editor.getByText('Add to route'));
+  fireEvent.click(editor.getByText('Return to draft'));
+  return editor;
+}
+
+it('keeps both the route and typed coordinates when placement is cancelled', async () => {
+  const editor = await openEditor();
+  fireEvent.change(editor.getByLabelText('Latitude'), { target: { value: '5.615' } });
+  fireEvent.click(editor.getByText('Place new stop'));
+  const placement = within(
+    await screen.findByRole('dialog', { name: 'Place a stop on this route' }),
+  );
+  fireEvent.click(placement.getByText('Cancel'));
+  const restored = within(await screen.findByRole('dialog', { name: 'Create pattern version' }));
+  expect(restored.getByText('1 of 1 leg reviewed')).toBeVisible();
+  expect(restored.getByLabelText('Latitude')).toHaveValue(5.615);
+  expect(session.client.POST).not.toHaveBeenCalled();
+});
+
+it('retries the identical shared stop and appends it once without touching a reviewed leg', async () => {
+  const editor = await openEditor();
+  fireEvent.click(editor.getByText('Place new stop'));
+  const place = within(await screen.findByRole('dialog', { name: 'Place a stop on this route' }));
+  const input = (label: string, value: string) =>
+    fireEvent.change(place.getByLabelText(label), { target: { value } });
+  input('Name', 'Market');
+  input('Latitude', '95');
+  input('Longitude', '-0.178');
+  expect(place.getByText('Create and add')).toBeDisabled();
+  input('Latitude', '5.66');
+  const body = { name: 'Market', location: { latitude: 5.66, longitude: -0.178 } };
+  session.client.POST.mockRejectedValueOnce(new Error('Offline')).mockResolvedValueOnce({
+    data: { data: { ...body, id: 'market', archived: false, editToken: 't' } },
+  });
+  expect(session.client.POST).not.toHaveBeenCalled();
+  fireEvent.click(place.getByText('Create and add'));
+  fireEvent.click(await place.findByText('Retry save'));
+  fireEvent.click(await screen.findByText('Return to draft'));
+  expect(session.client.POST).toHaveBeenCalledTimes(2);
+  const [first, second] = session.client.POST.mock.calls;
+  expect(first[0]).toBe('/v1/ops/stops');
+  expect(first[1].body).toEqual(body);
+  expect(first[1].params.header['Idempotency-Key']).toBeTruthy();
+  expect(first).toEqual(second);
+  expect(screen.getByLabelText('Draw leg')).toHaveTextContent(
+    'Stop A → Stop B (1 waypoint, confirmed)',
+  );
+  expect(screen.getByLabelText('Draw leg')).toHaveTextContent(
+    'Stop B → Market (0 waypoints, needs review)',
+  );
+});
+
+it('can reuse a nearby stop without creating a shared record', async () => {
+  const editor = await openEditor();
+  fireEvent.click(editor.getByText('Place new stop'));
+  const place = within(await screen.findByRole('dialog', { name: 'Place a stop on this route' }));
+  fireEvent.change(place.getByLabelText('Latitude'), { target: { value: '5.65004' } });
+  fireEvent.change(place.getByLabelText('Longitude'), { target: { value: '-0.25' } });
+  fireEvent.click(place.getByText('Use existing stop'));
+  fireEvent.click(await screen.findByText('Return to draft'));
+  expect(screen.getByLabelText('Draw leg')).toHaveTextContent('Stop B → Stop C');
+  expect(session.client.POST).not.toHaveBeenCalled();
+});
+
+it('excludes a preview from saved drafts, requires separate review and clears only the chosen leg', async () => {
+  const editor = await addThirdStop();
+  const use = await editor.findByText('Use suggested road', {}, { timeout: 2500 });
+  const review = 'Confirm this leg follows the planned road';
+  expect(editor.getByText(review)).toBeDisabled();
+  session.client.POST.mockImplementation(async (_path, { body }) => ({
+    data: { data: { patternId: 'pattern', revision: 5, draft: body.draft } },
+  }));
+  fireEvent.click(editor.getByText('Save draft'));
+  fireEvent.click(await editor.findByText('Continue editing'));
+  expect(session.client.POST.mock.calls[0][1].body.draft.legs).toEqual([
+    ...draft.legs,
+    { waypoints: [], reviewed: false },
+  ]);
+  fireEvent.click(use);
+  const legs = editor.getByLabelText('Draw leg');
+  expect(legs).toHaveTextContent('Stop B → Stop C (1 waypoint, needs review)');
+  fireEvent.click(editor.getByText(review));
+  expect(editor.getByText('2 of 2 legs reviewed')).toBeVisible();
+  fireEvent.click(editor.getByText('Clear leg'));
+  fireEvent.click(editor.getByText('Keep path'));
+  expect(legs).toHaveTextContent('Stop B → Stop C (1 waypoint, confirmed)');
+  fireEvent.click(editor.getByText('Clear leg'));
+  fireEvent.click(editor.getByText('Clear waypoints'));
+  expect(legs).toHaveTextContent('Stop A → Stop B (1 waypoint, confirmed)');
+  expect(legs).toHaveTextContent('Stop B → Stop C (0 waypoints, needs review)');
+  expect(editor.getByText('Suggest road')).toBeEnabled();
+});
+
+it('cancels an unfinished request when the operator starts typing a waypoint', async () => {
+  let finish!: (data: (typeof draft.legs)[0]['waypoints']) => void;
+  vi.mocked(suggestRoad).mockReturnValueOnce(
+    new Promise((resolve) => {
+      finish = resolve;
+    }),
+  );
+  const editor = await addThirdStop();
+  await waitFor(() => expect(suggestRoad).toHaveBeenCalledOnce(), { timeout: 2500 });
+  fireEvent.change(editor.getByLabelText('Latitude'), { target: { value: '5.63' } });
+  expect(vi.mocked(suggestRoad).mock.calls[0][2].aborted).toBe(true);
+  finish(draft.legs[0].waypoints);
+  fireEvent.change(editor.getByLabelText('Longitude'), { target: { value: '-0.26' } });
+  fireEvent.click(editor.getByText('Add waypoint by coordinates'));
+  expect(editor.getByLabelText('Draw leg')).toHaveTextContent(
+    'Stop B → Stop C (1 waypoint, needs review)',
+  );
+  expect(editor.queryByText('Use suggested road')).toBeNull();
+});
+
+it('keeps manual drawing available when no connected road is found', async () => {
+  vi.mocked(suggestRoad).mockRejectedValueOnce(new Error('No connected road found.'));
+  const editor = await addThirdStop();
+  expect(await editor.findByText('No connected road found.', {}, { timeout: 2500 })).toBeVisible();
+  expect(editor.getByLabelText('Draw leg')).toHaveTextContent(
+    'Stop A → Stop B (1 waypoint, confirmed)',
+  );
+  expect(editor.getByLabelText('Latitude')).toBeEnabled();
+  expect(editor.queryByText('Use suggested road')).toBeNull();
 });
