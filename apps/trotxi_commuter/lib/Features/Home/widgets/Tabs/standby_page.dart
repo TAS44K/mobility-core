@@ -12,6 +12,7 @@ import 'wallet_tab.dart';
 import 'commute_picker.dart';
 import 'phone_verification_page.dart';
 import '../../../Search/journey_search.dart';
+import '../../../Search/route_interest_page.dart';
 import '../Payments/purchase_labels.dart';
 
 class StandbyPage extends StatefulWidget {
@@ -701,6 +702,22 @@ class _StandbyPageState extends State<StandbyPage> {
                     _completedCard(completed)
                   else if (eligible && active.isEmpty)
                     _requestForm(),
+                  if (active.isEmpty && completed == null)
+                    TextButton.icon(
+                      onPressed: _busy
+                          ? null
+                          : () async {
+                              await Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) =>
+                                      RouteInterestPage(client: widget.client),
+                                ),
+                              );
+                              if (mounted) await _refresh();
+                            },
+                      icon: const Icon(Icons.add_road_rounded),
+                      label: const Text('Request a new route'),
+                    ),
                   for (final application in active) ...[
                     _applicationCard(application),
                     const SizedBox(height: 12),

@@ -6,6 +6,7 @@ import 'package:trotxi_commuter/core/api/commuter_api.dart';
 import 'package:trotxi_commuter/core/config/theme/app_colors.dart';
 import 'package:trotxi_commuter/core/config/theme/app_typography.dart';
 import 'route_preview_page.dart';
+import '../../../Search/route_interest_page.dart';
 import 'reservation_trips_tab.dart';
 import 'standby_page.dart';
 
@@ -201,6 +202,15 @@ class _RoutesTabState extends State<RoutesTab> {
                 ),
               ),
               const SizedBox(height: 16),
+              TextButton.icon(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => RouteInterestPage(client: widget.client),
+                  ),
+                ),
+                icon: const Icon(Icons.add_road_rounded),
+                label: const Text('Request a new route'),
+              ),
               if (_busy)
                 LinearProgressIndicator(color: colors.actionPrimaryDefault),
               if (_error != null)

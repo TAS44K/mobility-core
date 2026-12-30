@@ -745,6 +745,44 @@ class CommuterDataClient {
               )))
           .data;
 
+  Future<List<RouteInterest>> routeInterests() => _pages(
+      (cursor, extra) => client.getRiderOwnApi().listMyRouteInterests(
+            xTrotxiClient: metadata.app,
+            xTrotxiBuild: metadata.build,
+            xTrotxiPlatform: metadata.platform,
+            cursor: cursor,
+            extra: extra,
+          ),
+      (page) => page.data,
+      (page) => page.page.nextCursor);
+
+  Future<RouteInterest> requestNewRoute(RouteInterestInput selection) async =>
+      (await _command(
+              'requestNewRoute',
+              selection.toString(),
+              (key, extra) => client.getRiderOwnApi().requestNewRoute(
+                    idempotencyKey: key,
+                    xTrotxiClient: metadata.app,
+                    xTrotxiBuild: metadata.build,
+                    xTrotxiPlatform: metadata.platform,
+                    routeInterestInput: selection,
+                    extra: extra,
+                  )))
+          .data;
+
+  Future<RouteInterest> withdrawRouteInterest(String id) async =>
+      (await _command(
+              'withdrawRouteInterest',
+              id,
+              (key, extra) => client.getRiderOwnApi().withdrawRouteInterest(
+                    id: id,
+                    xTrotxiClient: metadata.app,
+                    xTrotxiBuild: metadata.build,
+                    xTrotxiPlatform: metadata.platform,
+                    extra: extra,
+                  )))
+          .data;
+
   Future<List<StandbyApplication>> standbyApplications() => _pages(
       (cursor, extra) => client.getRiderOwnApi().listMyStandby(
             xTrotxiClient: metadata.app,
