@@ -479,8 +479,9 @@ class _SearchPanelState extends State<_SearchPanel> {
   }
 
   Widget _buildEmpty(BuildContext context, String query) {
-    if (!_loading && _failed.isNotEmpty)
+    if (!_loading && _failed.isNotEmpty) {
       return SingleChildScrollView(child: _retryRow());
+    }
     final colors = context.appColors;
     return Padding(
       padding: const EdgeInsets.all(24),
