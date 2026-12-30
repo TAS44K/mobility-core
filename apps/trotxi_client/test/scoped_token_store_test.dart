@@ -85,6 +85,41 @@ void main() {
     expect(() => scope(app: 'ops'), throwsArgumentError);
   });
 
+  test('ten simultaneous reads load one scoped record and reuse rotations',
+      () async {
+    await store.saveTokens(accessToken: 'a', refreshToken: 'r');
+    final reopened = ScopedTokenStore(scope: scope(), storage: storage);
+    final values =
+        await Future.wait(List.generate(10, (_) => reopened.getAccessToken()));
+    expect(values, everyElement('a'));
+    print('PERF secure reads per ten requests: ${storage.reads.length}');
+    expect(storage.reads, hasLength(1));
+    await reopened.saveTokensIfRefreshMatches(
+        expectedRefreshToken: 'r', accessToken: 'b', refreshToken: 's');
+    expect(await reopened.getAccessToken(), 'b');
+    await reopened.clearTokens();
+    expect(await reopened.getAccessToken(), isNull);
+    await reopened.saveTokens(accessToken: 'new', refreshToken: 'other');
+    expect(await reopened.getRefreshToken(), 'other');
+  });
+
+  test('warm cache cannot authorize rotation against a replaced record',
+      () async {
+    await store.saveTokens(accessToken: 'a', refreshToken: 'r');
+    expect(await store.getAccessToken(), 'a');
+    final other = ScopedTokenStore(scope: scope(), storage: storage);
+    await other.saveTokens(accessToken: 'b', refreshToken: 's');
+    expect(
+        await store.saveTokensIfRefreshMatches(
+            expectedRefreshToken: 'r', accessToken: 'bad', refreshToken: 'bad'),
+        isFalse);
+    expect(await store.getAccessToken(), 'b');
+    storage.values[store.scope.storageKey] = 'corrupt';
+    await expectLater(
+        store.clearTokensIfRefreshMatches('s'), throwsFormatException);
+    await expectLater(store.getAccessToken(), throwsFormatException);
+  });
+
   test('never reads or imports the old unscoped token pair', () async {
     storage.values
         .addAll({'access_token': 'legacy-a', 'refresh_token': 'legacy-r'});
