@@ -208,7 +208,18 @@ class AuthInterceptor extends Interceptor {
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
-    final accessToken = await _tokenStore.getAccessToken();
+    final String? accessToken;
+    try {
+      accessToken = await _tokenStore.getAccessToken();
+    } catch (_) {
+      // Never send an unauthenticated request after a failed secure read.
+      return handler.reject(DioException(
+        requestOptions: options,
+        error: const ApiException(0,
+            'Could not access your saved sign-in. Unlock your device and try again.',
+            code: 'session_storage'),
+      ));
+    }
     if (accessToken != null && accessToken.isNotEmpty) {
       options.headers['Authorization'] = 'Bearer $accessToken';
     }
@@ -472,9 +483,7 @@ class ErrorInterceptor extends Interceptor {
       final timedOut = err.type == DioExceptionType.connectionTimeout ||
           err.type == DioExceptionType.sendTimeout ||
           err.type == DioExceptionType.receiveTimeout;
-      if (err.type == DioExceptionType.connectionError ||
-          err.type == DioExceptionType.unknown ||
-          timedOut) {
+      if (err.type == DioExceptionType.connectionError || timedOut) {
         return handler.reject(
           DioException(
             requestOptions: err.requestOptions,
@@ -484,6 +493,14 @@ class ErrorInterceptor extends Interceptor {
                 : const OfflineException(),
           ),
         );
+      }
+      if (err.type == DioExceptionType.unknown) {
+        return handler.reject(DioException(
+          requestOptions: err.requestOptions,
+          error: const ApiException(
+              0, 'Could not complete the request. Please try again.',
+              code: 'request_failed'),
+        ));
       }
       return handler.next(err);
     }

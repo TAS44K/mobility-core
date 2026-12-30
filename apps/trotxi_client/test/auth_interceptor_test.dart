@@ -11,11 +11,13 @@ class _Store implements TokenStore {
   String? refresh = 'old-refresh';
   int clears = 0;
   int saves = 0;
+  bool failRead = false;
   int reads = 0;
   final fourReads = Completer<void>();
 
   @override
   Future<String?> getAccessToken() async {
+    if (failRead) throw StateError('private details');
     if (++reads == 4) fourReads.complete();
     return access;
   }
@@ -110,6 +112,17 @@ void main() {
       return respond(options);
     });
   }
+
+  test('secure access failure does not dispatch a request or expose the cause',
+      () async {
+    store.failRead = true;
+    serve((_) => _json(200));
+    final error = (await _failure(dio.get('/me'))).error;
+    expect(error, isA<ApiException>());
+    expect((error as ApiException).code, 'session_storage');
+    expect(error.message, isNot(contains('private details')));
+    expect(requests, 0);
+  });
 
   setUp(() {
     store = _Store();

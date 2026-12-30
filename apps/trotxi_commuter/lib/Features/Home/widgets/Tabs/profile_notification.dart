@@ -133,21 +133,6 @@ class _ProfileNotificationsPageState extends State<ProfileNotificationsPage> {
                   padding: const EdgeInsets.fromLTRB(24, 20, 24, 40),
                   children: [
                     Text(
-                      'Stay in the loop',
-                      style: AppTypography.heading2.copyWith(
-                        color: colors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Choose how Trotxi keeps you updated.',
-                      style: AppTypography.body.copyWith(
-                        color: colors.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: 32),
-
-                    Text(
                       'Ride updates are always saved in your inbox.',
                       style: AppTypography.bodySmall.copyWith(
                         color: colors.textSecondary,

@@ -175,15 +175,6 @@ class _EmailSecurityPageState extends State<EmailSecurityPage>
                       padding: const EdgeInsets.fromLTRB(24, 20, 24, 40),
                       children: [
                         Text(
-                          widget.section == EmailSecuritySection.email
-                              ? 'A way back in.'
-                              : 'Keep your account yours.',
-                          style: AppTypography.heading2.copyWith(
-                            color: colors.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
                           _enabled
                               ? (widget.section == EmailSecuritySection.email
                                     ? 'Verify your email to recover your account when you need it.'

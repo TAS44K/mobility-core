@@ -165,11 +165,6 @@ class _ProfileSecurityPageState extends State<ProfileSecurityPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const AppPageHeading(
-                    title: 'Keep your account secure.',
-                    subtitle: 'Manage how you sign in and recover access.',
-                  ),
-                  const SizedBox(height: 24),
                   AppSettingsGroup(
                     children: [
                       const BiometricUnlockSetting(),
