@@ -144,14 +144,7 @@ class _RoutesTabState extends State<RoutesTab> {
                   ),
                 ],
               ),
-              const SizedBox(height: 4),
-              Text(
-                'Explore routes and departure times before choosing your commute.',
-                style: AppTypography.bodySmall.copyWith(
-                  color: colors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 8),
               Material(
                 color: colors.surfaceElevated,
                 shape: RoundedRectangleBorder(
@@ -159,43 +152,47 @@ class _RoutesTabState extends State<RoutesTab> {
                   side: BorderSide(color: colors.borderSubtle),
                 ),
                 clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: _busy ? null : _chooseDate,
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.calendar_month_rounded,
-                          color: colors.actionSecondary,
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'SERVICE DATE',
-                                style: AppTypography.caption.copyWith(
-                                  color: colors.textSecondary,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.7,
-                                ),
-                              ),
-                              Text(
-                                DateFormat('EEE, d MMM yyyy').format(_day),
-                                style: AppTypography.buttonAction.copyWith(
-                                  color: colors.textPrimary,
-                                ),
-                              ),
-                            ],
+                child: Semantics(
+                  button: true,
+                  enabled: !_busy,
+                  child: InkWell(
+                    onTap: _busy ? null : _chooseDate,
+                    child: Padding(
+                      padding: const EdgeInsets.all(10),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.calendar_month_rounded,
+                            color: colors.actionSecondary,
                           ),
-                        ),
-                        Icon(
-                          Icons.keyboard_arrow_down_rounded,
-                          color: colors.iconSubtle,
-                        ),
-                      ],
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'SERVICE DATE · GMT',
+                                  style: AppTypography.caption.copyWith(
+                                    color: colors.textSecondary,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 0.7,
+                                  ),
+                                ),
+                                Text(
+                                  DateFormat('EEE, d MMM yyyy').format(_day),
+                                  style: AppTypography.buttonAction.copyWith(
+                                    color: colors.textPrimary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(
+                            Icons.keyboard_arrow_down_rounded,
+                            color: colors.iconSubtle,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -267,7 +264,10 @@ class _RoutesTabState extends State<RoutesTab> {
         ? 'Outbound'
         : 'Return';
     final status = switch (trip.status) {
-      wire.TripStatusEnum.scheduled => 'Scheduled',
+      wire.TripStatusEnum.scheduled =>
+        trip.scheduledAt.isBefore(DateTime.now().toUtc())
+            ? 'Departure time passed'
+            : 'Scheduled',
       wire.TripStatusEnum.active => 'In progress',
       wire.TripStatusEnum.completed => 'Completed',
       wire.TripStatusEnum.cancelled => 'Cancelled',
@@ -282,74 +282,83 @@ class _RoutesTabState extends State<RoutesTab> {
           side: BorderSide(color: colors.borderSubtle),
         ),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => RoutePreviewPage(
-                client: widget.client,
-                trip: trip,
-                routeName: _names[trip.routeId] ?? 'Route preview',
+        child: Semantics(
+          button: true,
+          child: InkWell(
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => RoutePreviewPage(
+                  client: widget.client,
+                  trip: trip,
+                  routeName: _names[trip.routeId] ?? 'Route preview',
+                ),
               ),
             ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                Container(
-                  width: 64,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: colors.actionPrimaryDefault.withValues(alpha: 0.10),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Text(
-                    time,
-                    style: AppTypography.label.copyWith(
-                      color: colors.actionSecondary,
-                      fontWeight: FontWeight.w700,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+              child: Row(
+                children: [
+                  Container(
+                    width: 64,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: colors.actionPrimaryDefault.withValues(
+                        alpha: 0.10,
+                      ),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Text(
+                      time,
+                      style: AppTypography.label.copyWith(
+                        color: colors.actionSecondary,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _names[trip.routeId] ?? 'Route name unavailable',
-                        style: AppTypography.buttonAction.copyWith(
-                          color: colors.textPrimary,
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _names[trip.routeId] ?? 'Route name unavailable',
+                          style: AppTypography.buttonAction.copyWith(
+                            color: colors.textPrimary,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        '$direction · $status',
-                        style: AppTypography.bodySmall.copyWith(
-                          color: trip.status == wire.TripStatusEnum.cancelled
-                              ? colors.error
-                              : colors.textSecondary,
+                        const SizedBox(height: 3),
+                        Text(
+                          '$direction · $status',
+                          style: AppTypography.bodySmall.copyWith(
+                            color: trip.status == wire.TripStatusEnum.cancelled
+                                ? colors.error
+                                : colors.textSecondary,
+                          ),
                         ),
-                      ),
-                      Text(
-                        'Vehicle: ${trip.vehicleLabel ?? 'To be assigned'}',
-                        style: AppTypography.caption.copyWith(
-                          color: colors.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        'Service day $serviceDay · Departs $departure',
-                        style: AppTypography.caption.copyWith(
-                          color: colors.textSecondary,
-                        ),
-                      ),
-                    ],
+                        if (trip.vehicleLabel != null)
+                          Text(
+                            'Vehicle: ${trip.vehicleLabel}',
+                            style: AppTypography.caption.copyWith(
+                              color: colors.textSecondary,
+                            ),
+                          ),
+                        if (!DateUtils.isSameDay(
+                          trip.scheduledAt.toUtc(),
+                          trip.serviceDate.toDateTime(utc: true),
+                        ))
+                          Text(
+                            'Service day $serviceDay · Departs $departure GMT',
+                            style: AppTypography.caption.copyWith(
+                              color: colors.textSecondary,
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
-                ),
-                Icon(Icons.chevron_right_rounded, color: colors.iconSubtle),
-              ],
+                  Icon(Icons.chevron_right_rounded, color: colors.iconSubtle),
+                ],
+              ),
             ),
           ),
         ),

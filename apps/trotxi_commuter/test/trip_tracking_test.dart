@@ -331,6 +331,8 @@ void main() {
     });
     expect(find.text('Route preview'), findsWidgets);
     expect(find.text('Circle'), findsOneWidget);
+    expect(find.text('Plan this commute'), findsOneWidget);
+    expect(find.text('Start'), findsOneWidget);
     expect(
       f.requests.where((request) => request.path.endsWith('/live')),
       isEmpty,
