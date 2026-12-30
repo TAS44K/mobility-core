@@ -7,6 +7,7 @@ import 'package:trotxi_commuter/Features/Home/widgets/Tabs/home_tab.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/pass_tab.dart';
 import 'package:trotxi_commuter/core/config/theme/app_theme.dart';
 import 'package:trotxi_commuter/main.dart' show trotxiClientProvider;
+import 'figma_home_test.dart' show homeFixture, membership;
 import 'replacement_fixture.dart';
 
 class FixedLifecycle extends RideLifecycleNotifier {
@@ -121,7 +122,11 @@ void main() {
   testWidgets('home quick links fit a narrow phone', (tester) async {
     await tester.binding.setSurfaceSize(const Size(360, 640));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    final fixture = Fixture();
+    final fixture = homeFixture(empty: true);
+    final reply = fixture.reply;
+    fixture.reply = (r) => r.path == '/v1/me/membership'
+        ? jsonResponse({'data': membership()})
+        : reply(r);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [

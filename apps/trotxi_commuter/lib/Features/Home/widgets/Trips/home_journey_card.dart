@@ -397,37 +397,40 @@ class JourneyBoardingReminder extends StatelessWidget {
       borderRadius: BorderRadius.circular(ready || approaching ? 18 : 36),
       side: BorderSide(color: c.borderSubtle),
     );
-    return Material(
-      color: c.surfaceElevated,
-      shape: shape,
-      child: InkWell(
-        customBorder: shape,
-        onTap: onBoardingPass,
-        child: Tooltip(
-          message: 'Show boarding pass',
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            child: Row(
-              children: [
-                CircleAvatar(
-                  radius: 15,
-                  backgroundColor: c.backgroundSubtle,
-                  child: Icon(
-                    ready || approaching ? Icons.check : Icons.timer_outlined,
-                    size: 16,
-                    color: c.actionSecondary,
+    return Semantics(
+      button: true,
+      child: Material(
+        color: c.surfaceElevated,
+        shape: shape,
+        child: InkWell(
+          customBorder: shape,
+          onTap: onBoardingPass,
+          child: Tooltip(
+            message: 'Show boarding pass',
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 15,
+                    backgroundColor: c.backgroundSubtle,
+                    child: Icon(
+                      ready || approaching ? Icons.check : Icons.timer_outlined,
+                      size: 16,
+                      color: c.actionSecondary,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(child: copy),
-                if (!approaching) ...[
-                  const SizedBox(width: 8),
-                  FigmaCommuterIcon(
-                    CommuterIcon.boardingCode,
-                    color: c.actionSecondary,
-                  ),
+                  const SizedBox(width: 10),
+                  Expanded(child: copy),
+                  if (!approaching) ...[
+                    const SizedBox(width: 8),
+                    FigmaCommuterIcon(
+                      CommuterIcon.boardingCode,
+                      color: c.actionSecondary,
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),
