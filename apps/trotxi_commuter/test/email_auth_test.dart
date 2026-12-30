@@ -57,12 +57,24 @@ void main() {
             .text,
         'Akua',
       );
+      FilledButton save() => tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'Save changes'),
+      );
+      expect(save().onPressed, isNull);
       await tester.enterText(find.byKey(const ValueKey('First name')), '');
-      await tester.tap(find.text('Save changes'));
       await tester.pump();
+      expect(save().onPressed, isNull);
       expect(find.text('Enter your first and last names.'), findsOneWidget);
       expect(f.requests, isEmpty);
       await tester.enterText(find.byKey(const ValueKey('First name')), 'Afia');
+      await tester.pump();
+      expect(save().onPressed, isNotNull);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Discard name changes?'), findsOneWidget);
+      await tester.tap(find.text('Keep editing'));
+      await tester.pumpAndSettle();
+      expect(f.requests, isEmpty);
       await tester.tap(find.text('Save changes'));
       await tester.pumpAndSettle();
       expect(f.requests, hasLength(1));

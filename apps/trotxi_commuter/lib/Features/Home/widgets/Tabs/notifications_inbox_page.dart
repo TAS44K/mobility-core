@@ -222,11 +222,12 @@ class _NotificationsInboxPageState extends State<NotificationsInboxPage> {
           overflow: TextOverflow.ellipsis,
         ),
         actions: [
-          IconButton(
-            onPressed: _loading ? null : _markAll,
-            tooltip: 'Mark all read',
-            icon: const Icon(Icons.done_all_rounded),
-          ),
+          if (_unreadCount > 0)
+            IconButton(
+              onPressed: _loading ? null : _markAll,
+              tooltip: 'Mark all read',
+              icon: const Icon(Icons.done_all_rounded),
+            ),
         ],
       ),
       body: Center(
@@ -250,20 +251,8 @@ class _NotificationsInboxPageState extends State<NotificationsInboxPage> {
                   },
                 ),
                 const SizedBox(height: 16),
-                Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 12,
-                  children: [
-                    Text('Recent updates', style: AppTypography.label),
-                    TextButton(
-                      onPressed: _loading || _unreadCount == 0
-                          ? null
-                          : _markAll,
-                      child: const Text('Mark all as read'),
-                    ),
-                  ],
-                ),
+                if (_items.isNotEmpty)
+                  Text('Recent updates', style: AppTypography.label),
                 if (_loading)
                   const Padding(
                     padding: EdgeInsets.all(32),

@@ -137,6 +137,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('A place is available'), findsNothing);
+      expect(find.byTooltip('Mark all read'), findsNothing);
+      expect(find.text('Mark all as read'), findsNothing);
       offered = true;
       await alerts.sync();
       await tester.pumpAndSettle();

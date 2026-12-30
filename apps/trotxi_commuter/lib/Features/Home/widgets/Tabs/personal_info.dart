@@ -41,7 +41,44 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
   late final TextEditingController _lastController = TextEditingController(
     text: widget.initialUser.lastName,
   );
+  bool get _dirty =>
+      _firstController.text.trim() != (widget.initialUser.firstName ?? '') ||
+      _lastController.text.trim() != (widget.initialUser.lastName ?? '') ||
+      _otherController.text.trim() != (widget.initialUser.otherNames ?? '');
+  bool get _valid =>
+      _firstController.text.trim().isNotEmpty &&
+      _lastController.text.trim().isNotEmpty;
   bool _saving = false;
+  bool _confirming = false;
+
+  Future<void> _onBack(bool popped, Object? result) async {
+    if (popped || _saving || _confirming || !_dirty) return;
+    _confirming = true;
+    final discard = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Discard name changes?'),
+        content: const Text('Your unsaved name changes will be lost.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Keep editing'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Discard'),
+          ),
+        ],
+      ),
+    );
+    _confirming = false;
+    if (discard == true &&
+        mounted &&
+        ModalRoute.of(context)?.isCurrent == true) {
+      Navigator.pop(context);
+    }
+  }
+
   bool _uploading = false;
 
   /// Set once an upload returns, so the new picture shows without a round trip.
@@ -193,23 +230,10 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
   ).showSnackBar(SnackBar(content: Text(message)));
 
   Future<void> _onSave() async {
-    if (_saving) return;
+    if (_saving || !_dirty || !_valid || _uploading) return;
     final first = _firstController.text.trim();
     final last = _lastController.text.trim();
     final other = _otherController.text.trim();
-    if (first.isEmpty || last.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter your first and last names.')),
-      );
-      return;
-    }
-    if (first == widget.initialUser.firstName &&
-        last == widget.initialUser.lastName &&
-        other == (widget.initialUser.otherNames ?? '')) {
-      Navigator.of(context).pop();
-      return;
-    }
-
     setState(() => _saving = true);
     try {
       await widget.client.saveFullName(
@@ -252,104 +276,113 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
       tabletLandscape: 32.0,
     );
 
-    return Scaffold(
-      backgroundColor: colors.backgroundDefault,
-      appBar: CommuterDetailBar(title: const Text('Personal information')),
-      body: SafeArea(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: maxContentWidth),
-            child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(
-                horizontalPadding,
-                12,
-                horizontalPadding,
-                32,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _buildAvatarSection(context),
-                  const SizedBox(height: 28),
-                  for (final field in [
-                    (
-                      'First name',
-                      _firstController,
-                      60,
-                      AutofillHints.givenName,
-                    ),
-                    (
-                      'Last name',
-                      _lastController,
-                      60,
-                      AutofillHints.familyName,
-                    ),
-                    (
-                      'Other names (optional)',
-                      _otherController,
-                      80,
-                      AutofillHints.middleName,
-                    ),
-                  ]) ...[
-                    TextField(
-                      key: ValueKey(field.$1),
-                      controller: field.$2,
-                      enabled: !_saving,
-                      maxLength: field.$3,
-                      buildCounter:
-                          (
-                            context, {
-                            required currentLength,
-                            required isFocused,
-                            maxLength,
-                          }) => null,
-                      autofillHints: [field.$4],
-                      textCapitalization: TextCapitalization.words,
-                      style: AppTypography.bodySmall.copyWith(
-                        color: colors.textPrimary,
+    return PopScope<Object?>(
+      canPop: !_dirty && !_saving,
+      onPopInvokedWithResult: _onBack,
+      child: Scaffold(
+        backgroundColor: colors.backgroundDefault,
+        appBar: CommuterDetailBar(title: const Text('Personal information')),
+        body: SafeArea(
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: maxContentWidth),
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  horizontalPadding,
+                  12,
+                  horizontalPadding,
+                  32,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _buildAvatarSection(context),
+                    if (_dirty && !_valid)
+                      const Text('Enter your first and last names.'),
+                    const SizedBox(height: 28),
+                    for (final field in [
+                      (
+                        'First name',
+                        _firstController,
+                        60,
+                        AutofillHints.givenName,
                       ),
-                      decoration: InputDecoration(
-                        labelText: field.$1,
-                        counterText: '',
+                      (
+                        'Last name',
+                        _lastController,
+                        60,
+                        AutofillHints.familyName,
                       ),
-                    ),
-                    const SizedBox(height: 20),
+                      (
+                        'Other names (optional)',
+                        _otherController,
+                        80,
+                        AutofillHints.middleName,
+                      ),
+                    ]) ...[
+                      TextField(
+                        key: ValueKey(field.$1),
+                        controller: field.$2,
+                        onChanged: (_) => setState(() {}),
+                        enabled: !_saving,
+                        maxLength: field.$3,
+                        buildCounter:
+                            (
+                              context, {
+                              required currentLength,
+                              required isFocused,
+                              maxLength,
+                            }) => null,
+                        autofillHints: [field.$4],
+                        textCapitalization: TextCapitalization.words,
+                        style: AppTypography.bodySmall.copyWith(
+                          color: colors.textPrimary,
+                        ),
+                        decoration: InputDecoration(
+                          labelText: field.$1,
+                          counterText: '',
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),
         ),
-      ),
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            horizontalPadding,
-            8,
-            horizontalPadding,
-            16,
-          ),
-          child: Align(
-            heightFactor: 1,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: maxContentWidth),
-              child: SizedBox(
-                width: double.infinity,
+        bottomNavigationBar: SafeArea(
+          top: false,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              horizontalPadding,
+              8,
+              horizontalPadding,
+              16,
+            ),
+            child: Align(
+              heightFactor: 1,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: maxContentWidth),
+                child: SizedBox(
+                  width: double.infinity,
 
-                child: FilledButton(
-                  onPressed: _saving ? null : _onSave,
-                  child: _saving
-                      ? SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.5,
-                            color: colors.actionOnPrimary,
-                          ),
-                        )
-                      : const Text('Save changes'),
+                  child: FilledButton(
+                    onPressed: _saving || _uploading || !_dirty || !_valid
+                        ? null
+                        : _onSave,
+                    child: _saving
+                        ? SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              color: colors.actionOnPrimary,
+                            ),
+                          )
+                        : const Text('Save changes'),
+                  ),
                 ),
               ),
             ),

@@ -34,12 +34,12 @@ void main() {
               data: {'error': error})));
     }
 
-    expect(
-        signIn({'code': 'driver_suspended', 'message': 'Suspended.'}),
+    expect(signIn({'code': 'driver_suspended', 'message': 'Suspended.'}),
         isA<AccountSuspendedException>());
     final expired = signIn({
       'code': 'temporary_pin_expired',
-      'message': 'Your temporary PIN has expired. Ask Trotxi operations for a new one.'
+      'message':
+          'Your temporary PIN has expired. Ask Trotxi operations for a new one.'
     });
     expect(expired, isA<ApiException>());
     expect((expired as ApiException).code, 'temporary_pin_expired');
@@ -51,12 +51,9 @@ void main() {
       final request = RequestOptions(path: '/v1/auth/driver/pin');
       return runOnError(DioException(
           requestOptions: request,
-          response: Response(
-              requestOptions: request,
-              statusCode: 401,
-              data: {
-                'error': {'code': code, 'message': 'Current PIN is incorrect.'}
-              })));
+          response: Response(requestOptions: request, statusCode: 401, data: {
+            'error': {'code': code, 'message': 'Current PIN is incorrect.'}
+          })));
     }
 
     expect(change('invalid_driver_credentials'),
@@ -146,7 +143,8 @@ void main() {
     DioExceptionType.sendTimeout,
     DioExceptionType.receiveTimeout,
   ]) {
-    test('$type reports a timeout without claiming the internet is offline', () {
+    test('$type reports a timeout without claiming the internet is offline',
+        () {
       final error = runOnError(DioException(
         requestOptions: options(),
         type: type,
@@ -255,7 +253,8 @@ void main() {
           data: {
             'error': {
               'code': 'invalid_otp',
-              'message': 'This code is invalid, expired or already used. Request a new code.',
+              'message':
+                  'This code is invalid, expired or already used. Request a new code.',
             },
           },
         ),
@@ -318,14 +317,16 @@ void main() {
     expect(error, isA<OfflineException>());
   });
 
-  test('maps unknown type with no response to OfflineException', () {
+  test('unknown failures are not evidence of lost connectivity', () {
     final err = DioException(
       requestOptions: options(),
       type: DioExceptionType.unknown,
+      error: StateError('private details'),
     );
-
     final error = runOnError(err);
-    expect(error, isA<OfflineException>());
+    expect(error, isA<ApiException>());
+    expect((error as ApiException).code, 'request_failed');
+    expect(error.message, isNot(contains('private details')));
   });
 
   test('maps other status codes (e.g. 500) to ApiException', () {
