@@ -734,6 +734,26 @@ test('PUSH-11 only the latest departure change is sent when edits queue up', asy
   assert.equal(sends, 1);
 });
 
+for (const queued of [false, true]) {
+  test(`PUSH-13 saving the same departure again keeps the ${queued ? 'queued' : 'unsent'} alert`, async (t) => {
+    let sends = 0;
+    const f = await committedRider(t, {
+      send: async () => {
+        if (++sends === 1 && queued) throw new PushSendError(true);
+        return 'accepted';
+      },
+    });
+    await f.move(30);
+    if (queued) assert.equal((await f.push.drain()).retried, 1);
+    await f.move(0);
+    await f.retryNow();
+    const drained = await f.push.drain();
+    assert.equal(drained.accepted, 1);
+    assert.equal(drained.cancelled, 0);
+    assert.equal(sends, queued ? 2 : 1);
+  });
+}
+
 for (const [reason, after] of [
   ['the rider declines', 'decline'],
   ['the rider has read it', 'read'],

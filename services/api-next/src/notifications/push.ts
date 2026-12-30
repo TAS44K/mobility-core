@@ -27,7 +27,7 @@ const availableOffer = `
 // The inbox records every trip edit, including driver and vehicle swaps. Only a
 // moved or cancelled departure changes what a rider must do, so only those
 // alert a phone. The newest such edit wins: an earlier one still queued is out
-// of date. Apply the same test on retries, when the rider may have declined.
+// of date. Saving the same time again is not such an edit and must not silence it. Apply the same test on retries, when the rider may have declined.
 const departureChange = `
   FROM app.rider_notifications n
   JOIN app.trip_events e ON e.id=n.source_id
@@ -44,7 +44,8 @@ const departureChange = `
       OR (e.operation='cancel' AND t.status='cancelled'
         AND r.status IN ('pending','operator_cancelled')))
     AND NOT EXISTS (SELECT 1 FROM app.trip_events later WHERE later.trip_id=e.trip_id
-      AND later.operation IN ('reschedule','cancel')
+      AND (later.operation='cancel' OR (later.operation='reschedule'
+        AND later.before_state->>'scheduledAt' IS DISTINCT FROM later.after_state->>'scheduledAt'))
       AND (later.created_at,later.id)>(e.created_at,e.id))`;
 
 /** Durable prompt fanout, bounded retries. Provider acceptance is not delivery. */

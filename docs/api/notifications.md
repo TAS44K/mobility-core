@@ -101,7 +101,8 @@ setting does not govern these alerts.
 
 The worker considers unread entries from the last 24 hours and active devices
 registered by the time of the notice. If staff edit the departure again before
-an alert is sent, only the latest change goes out. Eligibility is rechecked
+an alert is sent, only the latest change goes out. Saving the same time again
+does not count as a change. Eligibility is rechecked
 before each attempt: declining the journey, reading the entry, or a later
 change stops pending delivery. A rescheduled trip that has already left is not
 announced.
@@ -112,7 +113,7 @@ how, and carries no route, time or trip ID. Its data uses the existing
 provider holds it until the departure, for at most 24 hours, so a phone that
 was offline for a while still receives it.
 
-See `PUSH-09` to `PUSH-12` in the
+See `PUSH-09` to `PUSH-13` in the
 [delivery tests](../../services/api-next/tests/push.pg.test.ts).
 
 ## Bounded push delivery
