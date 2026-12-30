@@ -1,5 +1,6 @@
 import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'dart:async';
+import '../../../Search/journey_search_page.dart';
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -98,6 +99,8 @@ class _RoutePreviewPageState extends State<RoutePreviewPage> {
   @override
   Widget build(BuildContext context) {
     final version = _version;
+    final ordered = [...?version?.stops]
+      ..sort((a, b) => a.ordinal.compareTo(b.ordinal));
     final colors = context.appColors;
     final tiles = widget.client.configuration?.mapTiles;
     String? clean(String? value) =>
@@ -142,6 +145,23 @@ class _RoutePreviewPageState extends State<RoutePreviewPage> {
                 TextButton(onPressed: _load, child: const Text('Try again')),
               ],
               if (version != null) ...[
+                if (ordered.isNotEmpty)
+                  FilledButton.icon(
+                    icon: const Icon(Icons.route_outlined),
+                    label: const Text('Plan this commute'),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => JourneySearchPage(
+                          client: widget.client,
+                          initialRouteId: widget.trip.routeId,
+                          initialDay: widget.trip.serviceDate.toDateTime(),
+                          from: ordered.first.name,
+                          to: ordered.length > 1 ? ordered.last.name : null,
+                        ),
+                      ),
+                    ),
+                  ),
+                const SizedBox(height: 12),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(20),
                   child: RouteStopsMap(
@@ -337,6 +357,14 @@ Widget _stopsList(BuildContext context, List<wire.StopOccurrence> stops) {
                 ),
               ),
               const SizedBox(width: 12),
+              if (index == 0 || index == stops.length - 1)
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: Text(
+                    index == 0 ? 'Start' : 'End',
+                    style: AppTypography.label,
+                  ),
+                ),
               Expanded(
                 child: Text(
                   stops[index].name,
@@ -413,15 +441,23 @@ class _RoutePreviewMapState extends State<RouteStopsMap> {
         );
       }
       if (!current()) return;
-      for (final stop in widget.version.stops) {
+      final ordered = widget.version.stops.toList()
+        ..sort((a, b) => a.ordinal.compareTo(b.ordinal));
+      for (final stop in ordered) {
         await controller.addCircle(
           CircleOptions(
             geometry: LatLng(
               stop.location.latitude.toDouble(),
               stop.location.longitude.toDouble(),
             ),
-            circleRadius: 7,
-            circleColor: '#FFFFFF',
+            circleRadius: stop == ordered.first || stop == ordered.last
+                ? 10
+                : 6,
+            circleColor: stop == ordered.first
+                ? '#058740'
+                : stop == ordered.last
+                ? '#061421'
+                : '#FFFFFF',
             circleStrokeColor: '#058740',
             circleStrokeWidth: 2,
           ),

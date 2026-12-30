@@ -15,9 +15,15 @@ class JourneySearchPage extends StatefulWidget {
     required this.client,
     this.selectOnly = false,
     this.onAppSearch,
+    this.initialRouteId,
+    this.initialDay,
+    this.from,
+    this.to,
   });
   final CommuterApi client;
   final bool selectOnly;
+  final String? initialRouteId, from, to;
+  final DateTime? initialDay;
   final VoidCallback? onAppSearch;
 
   @override
@@ -36,6 +42,10 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
   @override
   void initState() {
     super.initState();
+    _from.text = widget.from ?? '';
+    _to.text = widget.to ?? '';
+    final day = widget.initialDay;
+    if (day != null && !day.isBefore(_day)) _day = day;
     _fromFocus.addListener(_changed);
     _toFocus.addListener(_changed);
     _load();
@@ -183,6 +193,13 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
       to: _to.text,
       day: _day,
     );
+    if (widget.initialRouteId != null && matches.isNotEmpty) {
+      final preferred = matches
+          .where((m) => m.choice.route.id == widget.initialRouteId)
+          .toList();
+      matches.removeWhere((m) => m.choice.route.id == widget.initialRouteId);
+      matches.insertAll(0, preferred);
+    }
     final editing = _fromFocus.hasFocus || _toFocus.hasFocus;
     final suggestions = editing
         ? _suggestions(choices, _fromFocus.hasFocus)
@@ -197,7 +214,12 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
       }
     }
     final browse = routes.values.toList()
-      ..sort((a, b) => a.route.name.compareTo(b.route.name));
+      ..sort((a, b) {
+        final rank = (a.route.id == widget.initialRouteId ? 0 : 1).compareTo(
+          b.route.id == widget.initialRouteId ? 0 : 1,
+        );
+        return rank != 0 ? rank : a.route.name.compareTo(b.route.name);
+      });
     return Scaffold(
       backgroundColor: colors.backgroundDefault,
       appBar: AppBar(title: const Text('Find your commute')),
@@ -209,11 +231,16 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
               padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               children: [
-                const AppPageHeading(
-                  title: 'A better way there.',
-                  subtitle: 'Find a route between your pickup and destination.',
-                ),
-                const SizedBox(height: 24),
+                if (!widget.selectOnly && widget.onAppSearch != null)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      icon: const Icon(Icons.manage_search_rounded),
+                      label: const Text('Search the app'),
+                      onPressed: widget.onAppSearch,
+                    ),
+                  ),
+                const SizedBox(height: 8),
                 AppSurface(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -384,13 +411,6 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
                           ),
                         ),
                       ),
-                      if (widget.onAppSearch != null)
-                        AppSettingsRow(
-                          icon: Icons.manage_search_rounded,
-                          title: 'Search the app',
-                          subtitle: 'Trips, payments and settings',
-                          onTap: widget.onAppSearch,
-                        ),
                     ],
                   ),
                 ],

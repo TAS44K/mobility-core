@@ -4,6 +4,7 @@ import 'package:trotxi_commuter/core/widgets/app_surfaces.dart';
 import 'package:intl/intl.dart';
 import 'package:trotxi_client/trotxi_client.dart' as wire;
 import 'commute_picker.dart';
+import '../../../Search/journey_search_page.dart';
 import 'package:trotxi_commuter/core/api/commuter_api.dart';
 import 'package:trotxi_commuter/core/config/layout/responsive_layout.dart';
 import 'package:trotxi_commuter/core/config/theme/app_colors.dart';
@@ -29,6 +30,7 @@ class _CommutePreferencesPageState extends State<CommutePreferencesPage> {
   String? _error;
   List<CommuteRequest> _requests = [];
   wire.MembershipCommute? _currentCommute;
+  bool _needsPlan = false;
   bool _currentCommuteUnavailable = false;
   DateTime _requestedDate = DateTime.now().toUtc();
   final _note = TextEditingController();
@@ -74,7 +76,15 @@ class _CommutePreferencesPageState extends State<CommutePreferencesPage> {
       );
       if (!mounted) return;
       setState(() {
-        _currentCommute = response.data?.data.commute;
+        final plan = response.data?.data;
+        _currentCommute = plan?.commute;
+        _needsPlan =
+            plan != null &&
+            plan.membership == null &&
+            plan.coverage == null &&
+            plan.upcomingCoverage == null &&
+            plan.commute == null;
+        if (_needsPlan) _editing = false;
         _currentCommuteUnavailable = false;
       });
     } catch (_) {
@@ -206,11 +216,12 @@ class _CommutePreferencesPageState extends State<CommutePreferencesPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const AppPageHeading(
-                    title: 'Your daily routine.',
-                    subtitle:
-                        'Manage where and when you travel. Your current commute stays in place until a change is approved.',
-                  ),
+                  if (!_needsPlan)
+                    const AppPageHeading(
+                      title: 'Your daily routine.',
+                      subtitle:
+                          'Manage where and when you travel. Your current commute stays in place until a change is approved.',
+                    ),
                   const SizedBox(height: 8),
                   TextButton(
                     onPressed: _busy || _loading ? null : _refresh,
@@ -282,7 +293,17 @@ class _CommutePreferencesPageState extends State<CommutePreferencesPage> {
                     const Text(
                       'Your request is with operations. Refresh here for the decision; your current route stays assigned until the change is applied.',
                     ),
-                  if (!_hasOpen && !_editing) ...[
+                  if (!_hasOpen && _needsPlan)
+                    FilledButton(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              JourneySearchPage(client: widget.client),
+                        ),
+                      ),
+                      child: const Text('Find my commute'),
+                    )
+                  else if (!_hasOpen && !_editing) ...[
                     const SizedBox(height: 24),
                     SizedBox(
                       width: double.infinity,
@@ -431,7 +452,7 @@ class _CommutePreferencesPageState extends State<CommutePreferencesPage> {
                   ? 'Loading your commute…'
                   : _currentCommuteUnavailable
                   ? "Couldn't load your current commute. Pull to refresh or try again."
-                  : "You don't have a paid commute yet. Subscribe from the Wallet tab.",
+                  : "Choose a route and request an offer to start a commute plan.",
               style: AppTypography.bodySmall.copyWith(
                 color: colors.textSecondary,
               ),

@@ -138,7 +138,33 @@ class _SearchPanelState extends State<_SearchPanel> {
   List<wire.Route> _routes = const [];
   List<wire.Purchase> _purchases = const [];
   int _pendingLoads = 3;
-  bool _lookupFailed = false;
+  final _failed = <Future<void> Function()>{};
+
+  void _retry() {
+    if (_loading || _failed.isEmpty) return;
+    final tasks = _failed.toList();
+    setState(() {
+      _pendingLoads = tasks.length;
+      _failed.clear();
+    });
+    for (final task in tasks) {
+      _load(task);
+    }
+  }
+
+  Widget _retryRow() => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+    child: Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        const Text('Some results couldn’t load.'),
+        TextButton(
+          onPressed: _loading ? null : _retry,
+          child: const Text('Retry'),
+        ),
+      ],
+    ),
+  );
 
   bool get _loading => _pendingLoads > 0;
 
@@ -162,7 +188,7 @@ class _SearchPanelState extends State<_SearchPanel> {
     try {
       await fetch();
     } catch (_) {
-      _lookupFailed = true;
+      _failed.add(fetch);
     } finally {
       if (mounted) setState(() => _pendingLoads--);
     }
@@ -234,7 +260,7 @@ class _SearchPanelState extends State<_SearchPanel> {
         CommuterDestination.home,
         'Home',
         Icons.home_outlined,
-        'today ride reservation eta boarding pass',
+        'today ride reservation eta boarding pass qr code ticket',
       ),
       tab(
         CommuterDestination.trips,
@@ -453,14 +479,15 @@ class _SearchPanelState extends State<_SearchPanel> {
   }
 
   Widget _buildEmpty(BuildContext context, String query) {
+    if (!_loading && _failed.isNotEmpty) {
+      return SingleChildScrollView(child: _retryRow());
+    }
     final colors = context.appColors;
     return Padding(
       padding: const EdgeInsets.all(24),
       child: Text(
         _loading
             ? 'Searching…'
-            : _lookupFailed
-            ? 'Some results couldn’t load. Close search and try again.'
             : 'No results for “$query”. Try a screen, route, date or payment.',
         textAlign: TextAlign.center,
         style: AppTypography.bodySmall.copyWith(color: colors.textSecondary),
@@ -519,16 +546,7 @@ class _SearchPanelState extends State<_SearchPanel> {
     if (_loading && !shortcuts) {
       children.add(const LinearProgressIndicator(minHeight: 2));
     }
-    if (_lookupFailed && !shortcuts) {
-      children.add(
-        const Padding(
-          padding: EdgeInsets.all(16),
-          child: Text(
-            'Some results couldn’t load. Close search and try again.',
-          ),
-        ),
-      );
-    }
+    if (_failed.isNotEmpty && !shortcuts) children.add(_retryRow());
     return ListView(
       shrinkWrap: true,
       padding: const EdgeInsets.only(bottom: 8),

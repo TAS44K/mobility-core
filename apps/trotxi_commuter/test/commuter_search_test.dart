@@ -96,6 +96,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Some results couldn’t load'), findsOneWidget);
 
+    fixture.reply = (request) => jsonResponse(page([]));
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('No results for “nothing like this”'),
+      findsOneWidget,
+    );
+    expect(
+      fixture.requests.where((r) => r.path == '/v1/me/reservations'),
+      hasLength(1),
+    );
+    await tester.enterText(find.byType(TextField), 'QR code');
+    await tester.pumpAndSettle();
+    expect(find.text('Home'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'money');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Wallet'));
