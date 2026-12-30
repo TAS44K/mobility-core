@@ -8,7 +8,8 @@ import 'package:url_launcher/url_launcher.dart';
 import 'checkout_page.dart';
 
 class HelpSupportPage extends StatelessWidget {
-  const HelpSupportPage({super.key, required this.client});
+  const HelpSupportPage({super.key, required this.client, this.tripSummary});
+  final String? tripSummary;
 
   final CommuterApi client;
 
@@ -67,10 +68,14 @@ class HelpSupportPage extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                'Help with your trip, payment or account.',
+                'For trip help, include the route and departure time. Never send a boarding code, PIN or password.',
                 style: AppTypography.body.copyWith(color: colors.textSecondary),
               ),
-              const SizedBox(height: 28),
+              if (tripSummary != null) ...[
+                const SizedBox(height: 12),
+                SelectableText(tripSummary!),
+              ],
+              const SizedBox(height: 16),
               Text(
                 'Quick help',
                 style: AppTypography.title.copyWith(color: colors.textPrimary),
@@ -115,7 +120,16 @@ class HelpSupportPage extends StatelessWidget {
                 icon: Icons.email_outlined,
                 title: 'Email support',
                 subtitle: email,
-                onTap: () => _open(context, Uri(scheme: 'mailto', path: email)),
+                onTap: () => _open(
+                  context,
+                  Uri(
+                    scheme: 'mailto',
+                    path: email,
+                    query: tripSummary == null
+                        ? null
+                        : 'subject=Trotxi%20trip%20help&body=${Uri.encodeComponent(tripSummary!)}',
+                  ),
+                ),
               ),
               if (hours?.isNotEmpty ?? false) ...[
                 const SizedBox(height: 4),

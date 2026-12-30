@@ -91,8 +91,8 @@ class _ProfileSecurityPageState extends State<ProfileSecurityPage> {
       builder: (dialogContext) => AlertDialog(
         title: const Text('Delete account'),
         content: const Text(
-          'This erases your account profile and revokes its sessions. Private-file '
-          'cleanup may finish later; required accounting records are retained. '
+          'This deletes your profile and signs you out everywhere. '
+          'Your files may take longer to remove. Legally required accounting records are retained. '
           'This cannot be undone.',
         ),
         actions: [
@@ -102,6 +102,9 @@ class _ProfileSecurityPageState extends State<ProfileSecurityPage> {
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(dialogContext).colorScheme.error,
+            ),
             child: const Text('Delete account'),
           ),
         ],
@@ -259,7 +262,11 @@ class _SessionsListPageState extends State<_SessionsListPage> {
       final sessions = await widget.client.sessions();
       if (!mounted) return;
       setState(() {
-        _sessions = sessions;
+        _sessions = [...sessions]
+          ..sort((a, b) {
+            if (a.current != b.current) return a.current ? -1 : 1;
+            return b.createdAt.compareTo(a.createdAt);
+          });
         _loading = false;
       });
     } catch (e) {
@@ -277,10 +284,15 @@ class _SessionsListPageState extends State<_SessionsListPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Revoke session'),
-        content: const Text(
-          "This signs that device out immediately. If it's the device "
-          "you're using now, you'll be signed out too.",
+        title: Text(
+          session.current
+              ? 'Sign out on this device?'
+              : 'Sign out the other session?',
+        ),
+        content: Text(
+          session.current
+              ? 'You’ll need to sign in here again.'
+              : 'This ends the sign-in from ${_formatSessionDate(session.createdAt)}. You’ll stay signed in here.',
         ),
         actions: [
           TextButton(
@@ -289,7 +301,7 @@ class _SessionsListPageState extends State<_SessionsListPage> {
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Revoke'),
+            child: const Text('Sign out'),
           ),
         ],
       ),
@@ -347,7 +359,7 @@ class _SessionsListPageState extends State<_SessionsListPage> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Sign-ins are listed by date. Remove access from any session you don’t recognise.',
+                    'Your current sign-in appears first. Sign out any sessions you don’t recognise. Times are local.',
                     style: AppTypography.bodySmall.copyWith(
                       color: colors.textSecondary,
                     ),
@@ -414,6 +426,21 @@ class _SessionsListPageState extends State<_SessionsListPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
+                      session.current ? 'This device' : 'Other sign-in',
+                      style: AppTypography.label.copyWith(
+                        color: session.current
+                            ? colors.actionSecondary
+                            : colors.textPrimary,
+                      ),
+                    ),
+                    if (session.current)
+                      Text(
+                        widget.client.metadata.platform == 'ios'
+                            ? 'iOS'
+                            : 'Android',
+                        style: AppTypography.caption,
+                      ),
+                    Text(
                       'Signed in ${_formatSessionDate(session.createdAt)}',
                       style: AppTypography.label.copyWith(
                         color: colors.textPrimary,
@@ -444,7 +471,7 @@ class _SessionsListPageState extends State<_SessionsListPage> {
                       style: TextButton.styleFrom(
                         foregroundColor: colors.error,
                       ),
-                      child: const Text('Revoke'),
+                      child: const Text('Sign out'),
                     ),
             ],
           ),
