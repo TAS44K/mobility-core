@@ -1,0 +1,42 @@
+/* Use the same layout for native fullscreen and browsers limited to the viewport. */
+.live-map-shell:is(:fullscreen, .maplibregl-pseudo-fullscreen) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--rk-panel, var(--ops-surface, #1b1a1d));
+}
+.live-map-shell:is(:fullscreen, .maplibregl-pseudo-fullscreen),
+.live-map-shell:is(:fullscreen, .maplibregl-pseudo-fullscreen) > .live-map {
+  border-radius: 0;
+}
+.live-map-shell:is(:fullscreen, .maplibregl-pseudo-fullscreen) > .live-map {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
+.live-map-shell:is(:fullscreen, .maplibregl-pseudo-fullscreen) > .map-meta {
+  color: var(--rk-ink, var(--ops-text, inherit));
+}
+/* The sticky draft map otherwise sits below the editor toolbar and search field. */
+.route-draft-map:has(.maplibregl-pseudo-fullscreen) {
+  z-index: 7;
+}
+/* On shallow maps, keep the control beside Layers and clear of the credits. */
+.live-map:has(.maplibregl-ctrl-fullscreen) {
+  container: hq-map / size;
+}
+@container hq-map (max-height: 180px) {
+  .maplibregl-ctrl-top-right > .maplibregl-ctrl:has(.maplibregl-ctrl-fullscreen) {
+    position: absolute;
+    top: 12px;
+    right: 106px;
+    margin: 0;
+  }
+}
+@media (pointer: coarse) {
+  .live-map .maplibregl-ctrl-group button:is(.maplibregl-ctrl-fullscreen, .maplibregl-ctrl-shrink) {
+    width: 44px;
+    height: 44px;
+  }
+}

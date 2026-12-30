@@ -795,8 +795,23 @@ button.rk-metric:focus-visible {
     grid-template-rows: minmax(220px, 452fr) minmax(180px, 296fr);
   }
   .rk-profile-content:has(> .rk-directory-panel:nth-child(2)) {
+    /* Let wrapped fields grow both rows together and scroll with the page. */
     display: grid;
-    grid-template-rows: minmax(240px, 480fr) minmax(170px, 268fr);
+    grid-auto-rows: 1fr;
+    align-self: start;
+    min-height: 100%;
+  }
+  .rk-profile-content > .rk-directory-panel:not(:only-child) {
+    /* Tighten whitespace on short laptops without shrinking text or buttons. */
+    --profile-gap: clamp(6px, 5dvh - 33px, 14px);
+    gap: var(--profile-gap);
+    padding-block: calc(var(--profile-gap) + 4px);
+  }
+  .rk-profile-content > .rk-directory-panel:not(:only-child) .rk-directory-facts {
+    row-gap: min(12px, var(--profile-gap));
+  }
+  .rk-profile-content > .rk-directory-panel:not(:only-child) .rk-directory-facts div {
+    padding-block: min(10px, var(--profile-gap) - 3px);
   }
   .rk-report-page .rk-two-panels > .rk-directory-panel:nth-child(2) {
     margin-right: 16px;

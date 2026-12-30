@@ -318,6 +318,7 @@ export function Overview() {
             </div>
             <Suspense fallback={<MapLoading />}>
               <LiveMap
+                fullscreen
                 markers={liveMarkers}
                 line={selectedLine?.points ?? emptyLine}
                 positionsAvailable={Boolean(query.data)}
