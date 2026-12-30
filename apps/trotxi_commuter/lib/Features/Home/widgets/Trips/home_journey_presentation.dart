@@ -101,12 +101,46 @@ class _DepartureCountdownState extends State<DepartureCountdown>
   );
 }
 
-/// An ETA of zero, a missing ETA, or a last-reached stop alone cannot prove
-/// boarding readiness. Require recorded arrival plus a fresh nearby fix.
-bool boardingReady(
+enum PickupPhase { unavailable, stale, approaching, arrived, boarded, ended }
+
+PickupPhase pickupPhase(
   CommuterTripSnapshot? snapshot,
   wire.ReservationDetail? detail,
 ) {
+  if (snapshot == null) return PickupPhase.unavailable;
+  final live = snapshot.live;
+  if (live.state == wire.LiveTripStateEnum.ended) return PickupPhase.ended;
+  if (snapshot.trip.status != wire.TripStatusEnum.active ||
+      (detail != null &&
+          (detail.reservation.tripId != snapshot.trip.id ||
+              detail.trip?.id != snapshot.trip.id)))
+    return PickupPhase.unavailable;
+  if (detail?.reservation.status == wire.ReservationStatusEnum.boarded)
+    return PickupPhase.boarded;
+  if (!snapshot.fresh)
+    return snapshot.hasPosition ? PickupPhase.stale : PickupPhase.unavailable;
+  final pickup = live.riderPickupOccurrenceId;
+  if (pickup == null ||
+      (detail != null && detail.pickupStop?.occurrenceId != pickup))
+    return PickupPhase.unavailable;
+  if (live.lastReachedStopOccurrenceId == pickup) {
+    return _atPickup(snapshot, detail)
+        ? PickupPhase.arrived
+        : PickupPhase.unavailable;
+  }
+  return snapshot.pickupEta == null
+      ? PickupPhase.unavailable
+      : PickupPhase.approaching;
+}
+
+bool boardingReady(
+  CommuterTripSnapshot? snapshot,
+  wire.ReservationDetail? detail,
+) => pickupPhase(snapshot, detail) == PickupPhase.arrived;
+
+/// An ETA of zero, a missing ETA, or a last-reached stop alone cannot prove
+/// boarding readiness. Require recorded arrival plus a fresh nearby fix.
+bool _atPickup(CommuterTripSnapshot? snapshot, wire.ReservationDetail? detail) {
   if (snapshot == null ||
       !snapshot.fresh ||
       snapshot.trip.status != wire.TripStatusEnum.active ||

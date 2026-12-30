@@ -11,6 +11,7 @@ import 'package:trotxi_client/trotxi_client.dart' as wire;
 import 'package:trotxi_commuter/core/api/commuter_api.dart';
 import 'package:trotxi_map/trotxi_map.dart';
 import 'trip_map_canvas.dart';
+import '../Trips/home_journey_presentation.dart';
 
 typedef TripMapBuilder =
     Widget Function(CommuterTripSnapshot snapshot, TrotxiMapStyle style);
@@ -57,11 +58,13 @@ class TripTrackingPage extends StatefulWidget {
     this.mapBuilder = buildTripMap,
     this.pollInterval = const Duration(seconds: 15),
     this.contentBuilder,
+    this.detail,
     this.isActive = true,
     this.onTripEnded,
   });
   final CommuterApi client;
   final String tripId;
+  final wire.ReservationDetail? detail;
   final TripMapBuilder mapBuilder;
   final TripTrackingContentBuilder? contentBuilder;
   final bool isActive;
@@ -264,6 +267,7 @@ class _TripTrackingPageState extends State<TripTrackingPage>
   @override
   Widget build(BuildContext context) {
     final snapshot = _snapshot;
+    final phase = pickupPhase(snapshot, widget.detail);
     final tiles = widget.client.configuration?.mapTiles;
     String? clean(String? s) => s == null || s.trim().isEmpty ? null : s.trim();
     final style = TrotxiMapStyle(
@@ -353,7 +357,12 @@ class _TripTrackingPageState extends State<TripTrackingPage>
                                   : colors.warning,
                             ),
                             const SizedBox(height: 16),
-                            if (snapshot.pickupEta != null) ...[
+                            if (phase == PickupPhase.arrived)
+                              Text(
+                                'Your van is here',
+                                style: AppTypography.heading2,
+                              )
+                            else if (phase == PickupPhase.approaching) ...[
                               Text(
                                 '~${(snapshot.pickupEta!.durationSeconds / 60).ceil()} min',
                                 style: AppTypography.heading1.copyWith(
@@ -366,9 +375,12 @@ class _TripTrackingPageState extends State<TripTrackingPage>
                                   color: colors.textSecondary,
                                 ),
                               ),
-                            ] else
+                            ] else if (phase == PickupPhase.unavailable ||
+                                phase == PickupPhase.stale)
                               Text(
-                                'No current pickup prediction. This does not mean the bus has arrived.',
+                                phase == PickupPhase.stale
+                                    ? 'Waiting for a fresh location update.'
+                                    : 'No current pickup prediction.',
                                 style: AppTypography.bodySmall.copyWith(
                                   color: colors.textSecondary,
                                 ),
@@ -431,7 +443,7 @@ class _TripTrackingPageState extends State<TripTrackingPage>
                       );
                     },
                   ),
-                  if (snapshot.etas.isNotEmpty) ...[
+                  if (snapshot.fresh && snapshot.etas.isNotEmpty) ...[
                     const SizedBox(height: 28),
                     Text(
                       'Along your route',
@@ -442,7 +454,12 @@ class _TripTrackingPageState extends State<TripTrackingPage>
                     const SizedBox(height: 12),
                     AppSettingsGroup(
                       children: [
-                        for (final eta in snapshot.etas)
+                        for (final eta in snapshot.etas.where(
+                          (eta) =>
+                              eta.stopOccurrenceId !=
+                                  snapshot.live.riderPickupOccurrenceId ||
+                              phase == PickupPhase.approaching,
+                        ))
                           ListTile(
                             title: Text(
                               snapshot.stopName(eta.stopOccurrenceId),

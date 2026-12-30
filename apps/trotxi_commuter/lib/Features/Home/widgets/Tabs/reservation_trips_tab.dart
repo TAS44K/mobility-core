@@ -10,6 +10,7 @@ import 'package:trotxi_commuter/core/config/theme/app_typography.dart';
 import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'notifications_inbox_page.dart';
 import 'trip_tracking_page.dart';
+import '../Trips/home_journey_presentation.dart';
 import '../Trips/commute_calendar_page.dart';
 
 enum _TripsSegment { upcoming, history }
@@ -462,8 +463,12 @@ class _ReservationTripsTabState extends State<ReservationTripsTab> {
           tripId: next.tripId!,
           mapBuilder: widget.mapBuilder,
           contentBuilder: (snapshot, map, error, loading) {
+            final detail = _nextDetail?.reservation.id == next.id
+                ? _nextDetail
+                : null;
+            final phase = pickupPhase(snapshot, detail);
             final eta =
-                snapshot?.fresh == true &&
+                phase == PickupPhase.approaching &&
                     next.status != ReservationStatusEnum.boarded
                 ? snapshot?.pickupEta
                 : null;
@@ -490,7 +495,11 @@ class _ReservationTripsTabState extends State<ReservationTripsTab> {
                           child: Padding(
                             padding: const EdgeInsets.all(8),
                             child: Text(
-                              eta != null
+                              phase == PickupPhase.arrived &&
+                                      next.status !=
+                                          ReservationStatusEnum.boarded
+                                  ? "Your van is here"
+                                  : eta != null
                                   ? '~${(eta.durationSeconds / 60).ceil()} min to pickup'
                                   : snapshot.live.state ==
                                         LiveTripStateEnum.ended
@@ -515,6 +524,7 @@ class _ReservationTripsTabState extends State<ReservationTripsTab> {
                             builder: (_) => TripTrackingPage(
                               client: widget.client,
                               tripId: next.tripId!,
+                              detail: detail,
                               mapBuilder: widget.mapBuilder,
                             ),
                           ),
