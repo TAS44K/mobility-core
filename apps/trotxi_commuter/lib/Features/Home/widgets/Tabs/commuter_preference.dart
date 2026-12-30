@@ -224,7 +224,7 @@ class _CommutePreferencesPageState extends State<CommutePreferencesPage> {
                   _buildCurrentCommuteCard(context),
                   if (_requests.isNotEmpty) ...[
                     const SizedBox(height: 24),
-                    _buildSectionTitle(context, 'Requested routes'),
+                    _buildSectionTitle(context, 'Change requests'),
                     const SizedBox(height: 4),
                   ],
                   for (final request in _requests)
@@ -295,7 +295,7 @@ class _CommutePreferencesPageState extends State<CommutePreferencesPage> {
                           padding: const EdgeInsets.symmetric(vertical: 16),
                         ),
                         child: Text(
-                          'Request a new route',
+                          'Request a commute change',
                           style: AppTypography.buttonAction.copyWith(
                             color: colors.actionOnPrimary,
                           ),
@@ -305,7 +305,7 @@ class _CommutePreferencesPageState extends State<CommutePreferencesPage> {
                   ],
                   if (!_hasOpen && _editing) ...[
                     const SizedBox(height: 24),
-                    _buildSectionTitle(context, 'New route request'),
+                    _buildSectionTitle(context, 'Change your commute'),
                     const SizedBox(height: 12),
                     _buildRouteCard(context),
                     const SizedBox(height: 28),
