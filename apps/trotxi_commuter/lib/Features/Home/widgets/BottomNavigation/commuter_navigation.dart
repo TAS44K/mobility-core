@@ -71,6 +71,7 @@ class CommuterNavigation extends StatelessWidget {
                               label: labels[i],
                               child: Tooltip(
                                 message: labels[i],
+                                excludeFromSemantics: true,
                                 child: Material(
                                   color: active
                                       ? selectedFill

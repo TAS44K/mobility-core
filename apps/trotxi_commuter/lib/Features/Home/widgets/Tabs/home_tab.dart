@@ -678,41 +678,46 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                   : 'Your commute at a glance.',
           };
 
+    final heading = ready
+        ? 'Your van is here'
+        : state is RideCompleted
+        ? "You've arrived, $_firstName"
+        : state is RideBoarded
+        ? 'Trip in progress'
+        : '$_greeting, $_firstName';
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  ready
-                      ? 'Your van is here'
-                      : state is RideCompleted
-                      ? "You've arrived, $_firstName"
-                      : state is RideBoarded
-                      ? 'Trip in progress'
-                      : '$_greeting, $_firstName',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.heading1.copyWith(
-                    fontFamily: 'Poppins',
-                    fontSize: 20,
-                    letterSpacing: -.4,
-                    color: colors.textPrimary,
+            child: Semantics(
+              excludeSemantics: true,
+              label: '$heading. $subtitle',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    heading,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.heading1.copyWith(
+                      fontFamily: 'Poppins',
+                      fontSize: 20,
+                      letterSpacing: -.4,
+                      color: colors.textPrimary,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  subtitle,
-                  style: AppTypography.caption.copyWith(
-                    fontFamily: 'Poppins',
-                    color: colors.textSecondary,
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle,
+                    style: AppTypography.caption.copyWith(
+                      fontFamily: 'Poppins',
+                      color: colors.textSecondary,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           ...commuterHeaderActions(context, onNotifications: _showInbox),

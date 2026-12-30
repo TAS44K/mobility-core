@@ -593,47 +593,56 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
         clipBehavior: Clip.antiAlias,
         child: Column(
           children: [
-            InkWell(
+            Semantics(
+              button: true,
+              excludeSemantics: true,
+              label: '$title. $subtitle',
               onTap: onTap,
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: colors.actionPrimaryDefault.withValues(
-                          alpha: 0.10,
+              child: InkWell(
+                onTap: onTap,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: colors.actionPrimaryDefault.withValues(
+                            alpha: 0.10,
+                          ),
+                          borderRadius: BorderRadius.circular(14),
                         ),
-                        borderRadius: BorderRadius.circular(14),
+                        child: Icon(icon, color: colors.actionSecondary),
                       ),
-                      child: Icon(icon, color: colors.actionSecondary),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            title,
-                            style: AppTypography.buttonAction.copyWith(
-                              color: colors.textPrimary,
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              title,
+                              style: AppTypography.buttonAction.copyWith(
+                                color: colors.textPrimary,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            subtitle,
-                            style: AppTypography.bodySmall.copyWith(
-                              color: colors.textSecondary,
+                            const SizedBox(height: 3),
+                            Text(
+                              subtitle,
+                              style: AppTypography.bodySmall.copyWith(
+                                color: colors.textSecondary,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 6),
-                    Icon(Icons.chevron_right_rounded, color: colors.iconSubtle),
-                  ],
+                      const SizedBox(width: 6),
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        color: colors.iconSubtle,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
