@@ -51,8 +51,9 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
       if (mounted &&
           _loadingDetailFor == seat &&
           _selectedId == seat.id &&
-          _matches(detail, seat))
+          _matches(detail, seat)) {
         setState(() => _detail = detail);
+      }
     } on Object {
       // Optional context must never prevent a valid boarding credential.
     }
