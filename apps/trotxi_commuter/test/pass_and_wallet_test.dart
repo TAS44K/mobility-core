@@ -88,6 +88,36 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets(
+    'one return pass identifies service day, direction and Ghana departure',
+    (tester) async {
+      final original = f.reply;
+      final row = seat('return', 'return');
+      f.reply = (r) => switch (r.path) {
+        '/v1/me/reservations' => jsonResponse(page([row])),
+        '/v1/me/reservations/return' => jsonResponse({
+          'data': {
+            'reservation': row,
+            'route': null,
+            'pickupStop': null,
+            'dropoffStop': null,
+            'trip': {
+              'id': 'trip-return',
+              'status': 'scheduled',
+              'scheduledAt': '2026-09-16T17:00:00Z',
+            },
+          },
+        }),
+        _ => original(r),
+      };
+      await pump(tester, PassTab(client: f.api, now: () => now));
+      expect(find.text('Wed, 16 Sep 2026 · Return'), findsOneWidget);
+      expect(find.text('5:00 PM GMT'), findsOneWidget);
+      expect(find.byType(QrImageView), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
   Future<void> select(
     WidgetTester tester,
     String direction, {

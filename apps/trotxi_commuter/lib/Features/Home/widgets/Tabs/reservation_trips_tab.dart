@@ -24,6 +24,7 @@ enum _HistoryFilter {
   all('All trips'),
   completed('Completed'),
   missed('Missed'),
+  declined('Not travelling'),
   cancelled('Cancelled'),
   unseated('Unseated');
 
@@ -40,9 +41,8 @@ enum _HistoryFilter {
       _HistoryFilter.all => true,
       _HistoryFilter.completed => outcome == TripOutcome.completed,
       _HistoryFilter.missed => outcome == TripOutcome.missed,
-      _HistoryFilter.cancelled =>
-        outcome == TripOutcome.declined ||
-            outcome == TripOutcome.operatorCancelled,
+      _HistoryFilter.declined => outcome == TripOutcome.declined,
+      _HistoryFilter.cancelled => outcome == TripOutcome.operatorCancelled,
       _HistoryFilter.unseated => outcome == TripOutcome.unseated,
     };
   }

@@ -47,7 +47,7 @@ String tripOutcomeLabel(TripOutcome outcome) => switch (outcome) {
   TripOutcome.boarded => 'On board',
   TripOutcome.completed => 'Completed',
   TripOutcome.missed => 'Missed',
-  TripOutcome.declined => 'Cancelled',
+  TripOutcome.declined => 'Not travelling',
   TripOutcome.operatorCancelled => 'Cancelled by operator',
   TripOutcome.unseated => 'Unseated',
 };
@@ -83,12 +83,9 @@ String tripOutcomeExplanation(TripOutcome outcome) => switch (outcome) {
   TripOutcome.missed =>
     "Boarding wasn't recorded for this trip before it ended, so it's "
         'marked as missed.',
-  TripOutcome.declined =>
-    "Your reservation request wasn't approved for "
-        'this trip.',
+  TripOutcome.declined => 'You marked this journey as not travelling.',
   TripOutcome.operatorCancelled => 'This trip was cancelled by the operator.',
-  TripOutcome.unseated =>
-    "Your seat wasn't confirmed in time and was released.",
+  TripOutcome.unseated => "No seat was assigned for this journey.",
   TripOutcome.pending ||
   TripOutcome.confirmed ||
   TripOutcome.boarded ||

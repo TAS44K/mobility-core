@@ -174,6 +174,15 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
       if (!isHappyPath) ...[
         const SizedBox(height: 16),
         _buildExplanationCard(context, outcome),
+        TextButton.icon(
+          onPressed: () => Navigator.of(context).push<void>(
+            MaterialPageRoute(
+              builder: (_) => CommutePreferencesPage(client: widget.client),
+            ),
+          ),
+          icon: const Icon(Icons.route_outlined),
+          label: const Text('Check my commute'),
+        ),
       ],
       if (detail.reservation.status != ReservationStatusEnum.pending &&
           (detail.trip?.vehicleLabel != null ||
@@ -383,14 +392,18 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
             ),
           ),
           const SizedBox(height: 14),
-          _buildSummaryRow(
-            context,
-            'Scheduled departure',
-            scheduledAt != null ? _formatTime(scheduledAt) : '—',
-          ),
-          const Divider(height: 24),
-          _buildSummaryRow(context, 'Pickup', pickup?.name ?? '—'),
-          const Divider(height: 24),
+          if (scheduledAt != null) ...[
+            _buildSummaryRow(
+              context,
+              'Scheduled departure',
+              _formatTime(scheduledAt),
+            ),
+            const Divider(height: 24),
+          ],
+          if (pickup != null) ...[
+            _buildSummaryRow(context, 'Pickup', pickup.name),
+            const Divider(height: 24),
+          ],
           _buildSummaryRow(
             context,
             'Trip status',
