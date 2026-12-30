@@ -325,6 +325,26 @@ Future<void> mountParity(
 }
 
 void main() {
+  testWidgets('tracking recognises the same fresh arrival as Home', (
+    tester,
+  ) async {
+    final f = parityFixture('ready');
+    addTearDown(f.api.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: TripDetailsPage(client: f.api, reservationId: 'seat'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Track trip'));
+    await tester.tap(find.text('Track trip'));
+    await tester.pumpAndSettle();
+    expect(find.text('Your van is here'), findsOneWidget);
+    expect(find.textContaining('No current pickup'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets(
     'next-day boarding shows the in-trip map rather than a later confirmation',
     (tester) async {
@@ -465,6 +485,49 @@ void main() {
             elapsed: () => Duration.zero,
           );
       expect(boardingReady(snapshot(parityLive('ready')), detail), isTrue);
+      expect(
+        pickupPhase(
+          snapshot(parityLive('in-trip')),
+          detail.rebuild(
+            (b) => b.reservation.status = wire.ReservationStatusEnum.boarded,
+          ),
+        ),
+        PickupPhase.boarded,
+      );
+      expect(
+        pickupPhase(
+          snapshot({
+            ...parityLive('ready'),
+            'state': 'ended',
+            'position': null,
+          }),
+          detail,
+        ),
+        PickupPhase.ended,
+      );
+      expect(
+        pickupPhase(
+          snapshot(parityLive('approaching', reached: 'pickup', far: true)),
+          detail,
+        ),
+        PickupPhase.unavailable,
+      );
+      expect(
+        pickupPhase(snapshot(parityLive('ready', age: 30)), detail),
+        PickupPhase.arrived,
+      );
+      expect(
+        pickupPhase(snapshot(parityLive('ready', age: 31)), detail),
+        PickupPhase.stale,
+      );
+      expect(
+        pickupPhase(snapshot(parityLive('approaching')), detail),
+        PickupPhase.approaching,
+      );
+      expect(
+        pickupPhase(snapshot(parityLive('ready', omitReached: true)), detail),
+        PickupPhase.unavailable,
+      );
       expect(
         boardingReady(
           snapshot({

@@ -655,7 +655,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
         ? 'Board now at ${_lastDetail?.pickupStop?.name ?? 'your pickup'}.'
         : switch (state) {
             RideReserved() =>
-              snapshot?.fresh == true && snapshot?.pickupEta != null
+              pickupPhase(snapshot, _lastDetail) == PickupPhase.approaching
                   ? 'Your van is approaching ${_lastDetail?.pickupStop?.name ?? 'your pickup'}.'
                   : tomorrow
                   ? 'Your journey is confirmed for tomorrow.'
@@ -1102,7 +1102,12 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                     ),
                   ),
             onExpand: () => _openRidePage(
-              TripTrackingPage(client: widget.client, tripId: tripId),
+              TripTrackingPage(
+                client: widget.client,
+                tripId: tripId,
+                detail: detail,
+                mapBuilder: widget.mapBuilder,
+              ),
             ),
             onBoardingPass: () => _openRidePage(
               PassTab(

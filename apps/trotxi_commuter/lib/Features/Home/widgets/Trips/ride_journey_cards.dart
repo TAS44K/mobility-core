@@ -194,8 +194,9 @@ class LiveRideJourney extends StatelessWidget {
     final c = context.appColors;
     final live = snapshot;
     final ended = live?.live.state == wire.LiveTripStateEnum.ended;
-    final pickupEta = live?.fresh == true ? live?.pickupEta : null;
-    final ready = !boarded && !ended && boardingReady(live, detail);
+    final phase = pickupPhase(live, detail);
+    final pickupEta = phase == PickupPhase.approaching ? live?.pickupEta : null;
+    final ready = !boarded && phase == PickupPhase.arrived;
     final approaching = !boarded && !ready && pickupEta != null && !ended;
     final destination = detail?.dropoffStop?.occurrenceId;
     final destinationEta = live?.fresh == true

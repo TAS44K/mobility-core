@@ -630,8 +630,11 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
           icon: const Icon(Icons.near_me_outlined),
           onPressed: () => Navigator.of(context).push(
             MaterialPageRoute(
-              builder: (_) =>
-                  TripTrackingPage(client: widget.client, tripId: trip.id),
+              builder: (_) => TripTrackingPage(
+                client: widget.client,
+                tripId: trip.id,
+                detail: detail,
+              ),
             ),
           ),
           label: const Text('Track trip'),
