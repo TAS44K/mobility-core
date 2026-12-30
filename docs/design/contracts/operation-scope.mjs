@@ -2,6 +2,18 @@
 // Deferred operations remain documented proposals, not stage-3 commitments.
 export const operationScope = [
   ...[
+    'listMyRouteInterests',
+    'requestNewRoute',
+    'withdrawRouteInterest',
+    'listOpsRouteInterests',
+    'offerNewRoute',
+  ].map((name) => [
+    name,
+    'post-cutover',
+    'A commuter proposes an unserved corridor. Ops groups interested riders and can send a priced offer after both services are published.',
+    'Existing waitlist and commute changes require actual route, schedule and stop identifiers before submission.',
+  ]),
+  ...[
     'getOpsAccessOptions',
     'listOpsAccessReviews',
     'getOpsAccessReview',

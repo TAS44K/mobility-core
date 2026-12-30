@@ -740,6 +740,29 @@ named(
   }),
 );
 named(
+  'RouteInterestInput',
+  obj({
+    origin: text(100),
+    destination: text(100),
+    outboundTime: time,
+    returnTime: time,
+    travelDays: z.array(z.int().min(1).max(7)).min(1).max(7),
+    plan: availablePlan,
+    notes: z.string().max(400).optional(),
+  }),
+);
+named(
+  'RouteInterest',
+  obj({
+    id,
+    riderId: id,
+    riderName: text(),
+    preferences: schemas.RouteInterestInput,
+    createdAt: instant,
+    state: z.enum(['pending', 'withdrawn', 'offered']),
+  }),
+);
+named(
   'StandbyJoinInput',
   obj({
     selection: schemas.PurchaseInput,
@@ -2805,6 +2828,31 @@ post(
     retry: 'credential',
     sensitive: true,
   },
+);
+named(
+  'RouteInterestOfferInput',
+  obj({
+    routeId: id,
+    legs: z.array(schemas.CommuteLeg).length(2),
+    offer: schemas.StandbyOfferInput,
+  }),
+);
+list('/v1/me/route-interests', 'listMyRouteInterests', 'RouteInterest', { access: 'rider_own' });
+post('/v1/me/route-interests', 'requestNewRoute', 'RouteInterestInput', 'RouteInterest', {
+  access: 'rider_own',
+  status: 201,
+});
+post('/v1/me/route-interests/{id}/withdraw', 'withdrawRouteInterest', null, 'RouteInterest', {
+  access: 'rider_own',
+  retry: 'idempotent_state',
+});
+list('/v1/ops/route-interests', 'listOpsRouteInterests', 'RouteInterest');
+post(
+  '/v1/ops/route-interests/{id}/offers',
+  'offerNewRoute',
+  'RouteInterestOfferInput',
+  'StandbyApplication',
+  { status: 201 },
 );
 list('/v1/me/standby', 'listMyStandby', 'StandbyApplication', { access: 'rider_own' });
 post('/v1/me/standby', 'joinStandby', 'StandbyJoinInput', 'StandbyApplication', {

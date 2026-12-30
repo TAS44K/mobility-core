@@ -74,7 +74,7 @@ const evidence = {
   config_events: ['changeRole', 'setMinimumVersion'],
   payment_comparison_decisions: ['recordPaymentComparison'],
   payment_review_commands: ['resolvePaymentReview'],
-  standby_events: ['offerStandby'],
+  standby_events: ['offerStandby', 'offerNewRoute'],
   gps_events: ['createTraceHold', 'releaseTraceHold'],
   maintenance_run_starts: [
     'runPersonalPauseResumes',

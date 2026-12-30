@@ -8,6 +8,11 @@ export 'package:trotxi_api_client/src/auth/basic_auth.dart';
 export 'package:trotxi_api_client/src/auth/bearer_auth.dart';
 export 'package:trotxi_api_client/src/auth/oauth.dart';
 export 'package:trotxi_api_client/src/serializers.dart';
+export 'package:trotxi_api_client/src/model/route_interest.dart';
+export 'package:trotxi_api_client/src/model/route_interest_input.dart';
+export 'package:trotxi_api_client/src/model/route_interest_offer_input.dart';
+export 'package:trotxi_api_client/src/model/route_interest_page.dart';
+export 'package:trotxi_api_client/src/model/route_interest_response.dart';
 export 'package:trotxi_api_client/src/model/date.dart';
 
 export 'package:trotxi_api_client/src/api/driver_assigned_or_own_api.dart';

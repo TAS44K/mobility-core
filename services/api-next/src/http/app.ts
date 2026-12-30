@@ -927,10 +927,12 @@ export async function createTransportApp(options: AppOptions) {
           } else if (standbyEndpoint) {
             const query = request.query as Record<string, string | undefined>;
             const listing = name === 'listMyStandby' || name === 'listOpsStandby';
+            const demandListing =
+              name === 'listMyRouteInterests' || name === 'listOpsRouteInterests';
             if (
               Object.entries(query).some(
                 ([k, v]) =>
-                  !listing ||
+                  (!listing && !demandListing) ||
                   !(
                     name === 'listOpsStandby'
                       ? ['cursor', 'limit', 'routeId', 'state', 'plan', 'day', 'q']
@@ -942,17 +944,36 @@ export async function createTransportApp(options: AppOptions) {
             )
               fail(400, 'invalid_query', 'Unsupported query parameters.');
             const target = (request.params as { id?: string }).id;
-            if (listing)
+            if (demandListing)
+              result = await options.standby!.interests(
+                actor,
+                name === 'listOpsRouteInterests',
+                query,
+              );
+            else if (name === 'requestNewRoute') {
+              const key = request.headers['idempotency-key'];
+              if (typeof key !== 'string' || !key || key.length > 128)
+                fail(400, 'idempotency_key_required', 'Supply an Idempotency-Key.');
+              result = await options.standby!.requestRoute(actor, request.body as Body, key);
+            } else if (name === 'withdrawRouteInterest')
+              result = await options.standby!.withdrawRoute(actor, target!);
+            else if (listing)
               result = await options.standby!.list(actor, name === 'listOpsStandby', query);
             else if (name === 'joinStandby')
               result = await options.standby!.join(actor, request.body as Body);
             else if (name === 'withdrawStandby')
               result = await options.standby!.withdraw(actor, target!);
-            else if (name === 'offerStandby') {
+            else if (name === 'offerStandby' || name === 'offerNewRoute') {
               const key = request.headers['idempotency-key'];
               if (typeof key !== 'string' || !key || key.length > 128)
                 fail(400, 'idempotency_key_required', 'Supply an Idempotency-Key.');
-              result = await options.standby!.offer(actor, target!, request.body as Body, key);
+              result = await options.standby!.offer(
+                actor,
+                target!,
+                request.body as Body,
+                key,
+                name === 'offerNewRoute',
+              );
             } else {
               const key = request.headers['idempotency-key'];
               if (typeof key !== 'string' || !key || key.length > 128)

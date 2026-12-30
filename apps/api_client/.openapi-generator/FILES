@@ -317,6 +317,11 @@ doc/Root.md
 doc/Route.md
 doc/RouteEdit.md
 doc/RouteInput.md
+doc/RouteInterest.md
+doc/RouteInterestInput.md
+doc/RouteInterestOfferInput.md
+doc/RouteInterestPage.md
+doc/RouteInterestResponse.md
 doc/RoutePage.md
 doc/RouteResponse.md
 doc/Schedule.md
@@ -717,6 +722,11 @@ lib/src/model/root.dart
 lib/src/model/route.dart
 lib/src/model/route_edit.dart
 lib/src/model/route_input.dart
+lib/src/model/route_interest.dart
+lib/src/model/route_interest_input.dart
+lib/src/model/route_interest_offer_input.dart
+lib/src/model/route_interest_page.dart
+lib/src/model/route_interest_response.dart
 lib/src/model/route_page.dart
 lib/src/model/route_response.dart
 lib/src/model/schedule.dart

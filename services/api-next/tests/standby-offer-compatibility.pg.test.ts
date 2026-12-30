@@ -278,3 +278,98 @@ for (const withDevice of [true, false]) {
     );
   });
 }
+
+const routePrefs = {
+  origin: '  Okponglo ',
+  destination: 'Circle   Overhead',
+  plan: 'monthly',
+  travelDays: [5, 3, 1],
+  outboundTime: '07:00',
+  returnTime: '17:00',
+  notes: 'Near the station',
+};
+const interestUrl = '/v1/me/route-interests';
+const opsInterestUrl = '/v1/ops/route-interests';
+
+test('Route interest is owner scoped, deduplicated, withdrawable and erased with the account', async (t) => {
+  const f = await offeredFixture(t);
+  const key = randomUUID();
+  const submit = (payload = routePrefs) => f.call('POST', interestUrl, { key, payload });
+  assert.equal((await submit()).statusCode, 409);
+  await f.verify();
+  assert.equal((await submit({ ...routePrefs, destination: 'okponglo' })).statusCode, 400);
+  assert.equal((await submit({ ...routePrefs, travelDays: [1, 1] })).statusCode, 400);
+  const first = await submit();
+  assert.equal(first.statusCode, 201, first.body);
+  const request = first.json().data;
+  assert.deepEqual(request.preferences.travelDays, [1, 3, 5]);
+  assert.equal(request.preferences.destination, 'Circle Overhead');
+  assert.equal((await submit()).json().data.id, request.id);
+  assert.equal((await submit({ ...routePrefs, destination: 'Osu' })).statusCode, 409);
+  assert.equal(
+    (await f.call('POST', interestUrl, { payload: { ...routePrefs, origin: 'OKPONGLO' } }))
+      .statusCode,
+    409,
+  );
+  assert.equal((await f.call('GET', interestUrl)).json().data.length, 1);
+  assert.equal((await f.call('GET', interestUrl, { who: 'other' })).json().data.length, 0);
+  assert.notEqual((await f.call('GET', opsInterestUrl)).statusCode, 200);
+  const withdraw = interestUrl + '/' + request.id + '/withdraw';
+  assert.equal((await f.call('POST', withdraw, { who: 'other' })).statusCode, 404);
+  assert.equal((await f.call('POST', withdraw)).json().data.state, 'withdrawn');
+  assert.equal((await f.call('POST', withdraw)).statusCode, 200);
+  assert.deepEqual((await f.call('GET', opsInterestUrl, { who: 'ops' })).json().data, []);
+  await f.owner.query('UPDATE app.users SET deleted_at=now() WHERE id=$1', [f.actor.userId]);
+  assert.deepEqual(
+    (await f.owner.query('SELECT preferences FROM app.route_interests WHERE id=$1', [request.id]))
+      .rows[0].preferences,
+    {},
+  );
+});
+
+test('Route demand becomes an ordinary priced offer atomically without charging the rider', async (t) => {
+  const f = await offeredFixture(t);
+  await f.verify();
+  const response = await f.call('POST', interestUrl, { payload: routePrefs });
+  assert.equal(response.statusCode, 201, response.body);
+  const id = response.json().data.id;
+  const list = () => f.call('GET', opsInterestUrl, { who: 'ops' });
+  assert.equal((await list()).json().data[0].id, id);
+  const key = randomUUID();
+  const payload = {
+    routeId: f.input.routeId,
+    legs: f.input.legs,
+    offer: { ...f.offerInput, reason: 'Route requested by rider' },
+  };
+  const send = (body = payload) =>
+    f.call('POST', opsInterestUrl + '/' + id + '/offers', { who: 'ops', key, payload: body });
+  assert.equal((await send({ ...payload, routeId: randomUUID() })).statusCode, 409);
+  assert.equal(
+    (await send({ ...payload, offer: { ...payload.offer, coverageEnd: f.start } })).statusCode,
+    400,
+  );
+  assert.equal((await list()).json().data.length, 1);
+  assert.deepEqual((await f.call('GET', '/v1/me/standby')).json().data, []);
+  const sent = await send();
+  assert.equal(sent.statusCode, 201, sent.body);
+  assert.equal(sent.json().data.state, 'offered');
+  assert.equal(sent.json().data.selection.useCredit, false);
+  assert.equal(sent.json().data.id, id);
+  assert.deepEqual((await send()).json().data, sent.json().data);
+  assert.equal((await send({ ...payload, routeId: randomUUID() })).statusCode, 409);
+  assert.equal((await f.call('POST', interestUrl + '/' + id + '/withdraw')).statusCode, 409);
+  assert.equal((await list()).json().data.length, 0);
+  assert.equal((await f.call('GET', '/v1/me/standby')).json().data[0].id, id);
+  assert.equal(
+    (
+      await f.owner.query(
+        "SELECT 1 FROM app.rider_notifications WHERE target_id=$1 AND kind='standby_offered'",
+        [id],
+      )
+    ).rowCount,
+    1,
+  );
+  assert.equal(f.initialized(), 0);
+  const accepted = await f.accept(id);
+  assert.equal(accepted.statusCode, 201, accepted.body);
+});

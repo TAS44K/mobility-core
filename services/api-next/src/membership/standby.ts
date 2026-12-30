@@ -1,3 +1,9 @@
+import {
+  listInterests,
+  createInterest,
+  withdrawInterest,
+  matchInterest,
+} from './route-interests.js';
 import { createHash } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
 import { fail, requireReason, TransportError } from '../transport/errors.js';
@@ -11,6 +17,11 @@ import { expireUnpaidOffers } from '../payments/offer-expiry.js';
 import { isAvailablePlan } from '../payments/terms.js';
 
 export const standbyOperations = [
+  'listMyRouteInterests',
+  'requestNewRoute',
+  'withdrawRouteInterest',
+  'listOpsRouteInterests',
+  'offerNewRoute',
   'listMyStandby',
   'joinStandby',
   'withdrawStandby',
@@ -221,6 +232,59 @@ export class StandbyService {
       };
     });
   }
+  private async validateLegs(c: PoolClient, routeId: string, raw: unknown) {
+    const legs = raw as Body[];
+    if (
+      !Array.isArray(legs) ||
+      legs.length !== 2 ||
+      new Set(legs.map((leg) => leg.direction)).size !== 2
+    )
+      fail(400, 'invalid_selection', 'Select outbound and return service legs.');
+    for (const leg of legs) {
+      const valid = (
+        await c.query(
+          `SELECT 1 FROM app.service_schedules s
+           JOIN app.route_pattern_versions v ON v.id=s.pattern_version_id
+           JOIN app.route_patterns p ON p.id=v.pattern_id
+           JOIN app.routes r ON r.id=p.route_id
+           JOIN app.route_pattern_stops a ON a.id=$4 AND a.pattern_version_id=v.id
+           JOIN app.route_pattern_stops b ON b.id=$5 AND b.pattern_version_id=v.id
+           WHERE s.id=$1 AND v.id=$2 AND p.route_id=$3 AND p.direction=$6
+             AND a.ordinal<b.ordinal AND r.archived_at IS NULL AND v.state='published'
+             AND (v.effective_to IS NULL OR v.effective_to>clock_timestamp())
+             AND (s.effective_to IS NULL OR s.effective_to>=(clock_timestamp() AT TIME ZONE 'Africa/Accra')::date)`,
+          [
+            identifier(leg.scheduleId),
+            identifier(leg.patternVersionId),
+            routeId,
+            identifier(leg.pickupOccurrenceId),
+            identifier(leg.dropoffOccurrenceId),
+            leg.direction,
+          ],
+        )
+      ).rowCount;
+      if (!valid) fail(409, 'invalid_selection', 'Select current ordered service stops.');
+    }
+  }
+  async interests(actor: Actor, admin: boolean, query: Record<string, string | undefined>) {
+    return this.tx(async (c) => {
+      await this.authorize(c, actor, admin);
+      return listInterests(c, this.options.cursorSecret, actor.userId, admin, query);
+    });
+  }
+  async requestRoute(actor: Actor, input: Body, key: string) {
+    return this.tx(async (c) => {
+      await c.query('SELECT id FROM app.users WHERE id=$1 FOR UPDATE', [actor.userId]);
+      await this.eligible(c, actor);
+      return createInterest(c, actor.userId, input, key);
+    });
+  }
+  async withdrawRoute(actor: Actor, id: string) {
+    return this.tx(async (c) => {
+      await this.authorize(c, actor);
+      return withdrawInterest(c, actor.userId, identifier(id));
+    });
+  }
   async join(actor: Actor, input: Body): Promise<Outcome> {
     return this.tx(async (c) => {
       // A user-level lock serializes concurrent applications for the same account.
@@ -255,38 +319,7 @@ export class StandbyService {
         };
       }
       // Paid members can request a non-overlapping prepaid renewal.
-      const legs = selection.legs as Body[];
-      if (
-        !Array.isArray(legs) ||
-        legs.length !== 2 ||
-        new Set(legs.map((leg) => leg.direction)).size !== 2
-      )
-        fail(400, 'invalid_selection', 'Select outbound and return service legs.');
-      for (const leg of legs) {
-        const valid = (
-          await c.query(
-            `SELECT 1 FROM app.service_schedules s
-           JOIN app.route_pattern_versions v ON v.id=s.pattern_version_id
-           JOIN app.route_patterns p ON p.id=v.pattern_id
-           JOIN app.routes r ON r.id=p.route_id
-           JOIN app.route_pattern_stops a ON a.id=$4 AND a.pattern_version_id=v.id
-           JOIN app.route_pattern_stops b ON b.id=$5 AND b.pattern_version_id=v.id
-           WHERE s.id=$1 AND v.id=$2 AND p.route_id=$3 AND p.direction=$6
-             AND a.ordinal<b.ordinal AND r.archived_at IS NULL AND v.state='published'
-             AND (v.effective_to IS NULL OR v.effective_to>clock_timestamp())
-             AND (s.effective_to IS NULL OR s.effective_to>=(clock_timestamp() AT TIME ZONE 'Africa/Accra')::date)`,
-            [
-              identifier(leg.scheduleId),
-              identifier(leg.patternVersionId),
-              routeId,
-              identifier(leg.pickupOccurrenceId),
-              identifier(leg.dropoffOccurrenceId),
-              leg.direction,
-            ],
-          )
-        ).rowCount;
-        if (!valid) fail(409, 'invalid_selection', 'Select current ordered service stops.');
-      }
+      await this.validateLegs(c, routeId, selection.legs);
       const id = (
         await c.query(
           `INSERT INTO app.standby_applications(user_id,route_id,selection,travel_days)
@@ -331,11 +364,23 @@ export class StandbyService {
       };
     });
   }
-  async offer(actor: Actor, id: string, input: Body, key: string): Promise<Outcome> {
+  async offer(
+    actor: Actor,
+    id: string,
+    payload: Body,
+    key: string,
+    fromInterest = false,
+  ): Promise<Outcome> {
+    const input = fromInterest ? (payload.offer as Body) : payload;
     const keyHash = createHash('sha256').update(key).digest('hex');
-    const inputHash = createHash('sha256').update(canonical(input)).digest('hex');
+    const inputHash = createHash('sha256').update(canonical(payload)).digest('hex');
     return this.tx(async (c) => {
       await this.authorize(c, actor, true);
+      if (fromInterest) {
+        await matchInterest(c, identifier(id), payload, (routeId, legs) =>
+          this.validateLegs(c, identifier(routeId), legs),
+        );
+      }
       const row = await this.row(c, id, undefined, true);
       if (!row) fail(404, 'not_found', 'Resource not found.');
       const expiry = new Date(String(input.expiresAt));
