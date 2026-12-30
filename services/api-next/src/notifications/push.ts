@@ -24,6 +24,29 @@ const availableOffer = `
     AND NOT EXISTS (SELECT 1 FROM app.standby_offers prior
       WHERE prior.application_id=a.id AND prior.id<>o.id)`;
 
+// The inbox records every trip edit, including driver and vehicle swaps. Only a
+// moved or cancelled departure changes what a rider must do, so only those
+// alert a phone. The newest such edit wins: an earlier one still queued is out
+// of date. Apply the same test on retries, when the rider may have declined.
+const departureChange = `
+  FROM app.rider_notifications n
+  JOIN app.trip_events e ON e.id=n.source_id
+  JOIN app.trips t ON t.id=e.trip_id
+  JOIN app.reservations r ON r.id=n.target_id AND r.user_id=n.user_id AND r.trip_id=t.id
+  JOIN app.users u ON u.id=n.user_id AND u.role='commuter' AND u.deleted_at IS NULL
+  JOIN app.push_devices d ON d.user_id=n.user_id AND d.revoked_at IS NULL
+    AND d.token_ciphertext IS NOT NULL AND d.created_at<=n.created_at
+  WHERE n.kind IN ('trip_changed','trip_cancelled') AND n.target_type='reservation'
+    AND n.read_at IS NULL AND n.created_at>clock_timestamp()-interval '24 hours'
+    AND ((e.operation='reschedule' AND t.status='scheduled' AND t.scheduled_at>clock_timestamp()
+        AND e.before_state->>'scheduledAt' IS DISTINCT FROM e.after_state->>'scheduledAt'
+        AND r.status IN ('pending','reserved'))
+      OR (e.operation='cancel' AND t.status='cancelled'
+        AND r.status IN ('pending','operator_cancelled')))
+    AND NOT EXISTS (SELECT 1 FROM app.trip_events later WHERE later.trip_id=e.trip_id
+      AND later.operation IN ('reschedule','cancel')
+      AND (later.created_at,later.id)>(e.created_at,e.id))`;
+
 /** Durable prompt fanout, bounded retries. Provider acceptance is not delivery. */
 export class PushNotifications {
   constructor(private options: { pool: Pool; deviceKey: Buffer; sender: PushSender }) {}
@@ -70,6 +93,14 @@ export class PushNotifications {
     await pool.query(
       `INSERT INTO app.push_deliveries(rider_notification_id,device_id,user_id)
        SELECT n.id,d.id,n.user_id ${availableOffer}
+         AND NOT EXISTS (SELECT 1 FROM app.push_deliveries p
+           WHERE p.rider_notification_id=n.id AND p.device_id=d.id AND p.user_id=n.user_id)
+       ORDER BY n.created_at,n.id,d.id LIMIT $1 ON CONFLICT DO NOTHING`,
+      [limit],
+    );
+    await pool.query(
+      `INSERT INTO app.push_deliveries(rider_notification_id,device_id,user_id)
+       SELECT n.id,d.id,n.user_id ${departureChange}
          AND NOT EXISTS (SELECT 1 FROM app.push_deliveries p
            WHERE p.rider_notification_id=n.id AND p.device_id=d.id AND p.user_id=n.user_id)
        ORDER BY n.created_at,n.id,d.id LIMIT $1 ON CONFLICT DO NOTHING`,
@@ -123,8 +154,21 @@ export class PushNotifications {
               )
             ).rows[0]
           : undefined;
+        // Takes no lock: the alert carries no trip details, so losing a race with
+        // another edit is harmless, and Ops must not wait on the push provider.
+        const change =
+          row.rider_notification_id && !offer
+            ? (
+                await c.query<{ expires_at: Date }>(
+                  `SELECT greatest(t.scheduled_at,clock_timestamp()+interval '5 minutes') AS expires_at
+                  ${departureChange} AND n.id=$1 AND n.user_id=$2 AND d.id=$3`,
+                  [row.rider_notification_id, row.user_id, row.device_id],
+                )
+              ).rows[0]
+            : undefined;
         const eligible = row.rider_notification_id
           ? offer ||
+            change ||
             (
               await c.query(
                 `SELECT n.id FROM app.rider_notifications n
@@ -196,24 +240,19 @@ export class PushNotifications {
               cipher.update(bytes.subarray(28)),
               cipher.final(),
             ]).toString('utf8');
-            providerId = offer
-              ? await this.options.sender.send(
-                  token,
-                  row.id,
-                  row.rider_notification_id,
-                  'inbox_update',
-                  offer.expires_at,
-                )
-              : await this.options.sender.send(
-                  token,
-                  row.id,
-                  row.reservation_id ?? row.trip_event_id ?? row.rider_notification_id,
-                  row.rider_notification_id
-                    ? 'inbox_update'
-                    : row.trip_event_id
-                      ? 'driver_assignment'
-                      : 'reservation_prompt',
-                );
+            providerId = await this.options.sender.send(
+              token,
+              row.id,
+              row.reservation_id ?? row.trip_event_id ?? row.rider_notification_id,
+              change
+                ? 'trip_update'
+                : row.rider_notification_id
+                  ? 'inbox_update'
+                  : row.trip_event_id
+                    ? 'driver_assignment'
+                    : 'reservation_prompt',
+              (offer ?? change)?.expires_at,
+            );
           } catch (error) {
             if (error instanceof PushExpiredError) {
               await c.query(

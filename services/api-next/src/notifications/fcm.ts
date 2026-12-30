@@ -13,13 +13,14 @@ export class PushExpiredError extends PushSendError {
     super(false);
   }
 }
+export type PushKind = 'reservation_prompt' | 'driver_assignment' | 'inbox_update' | 'trip_update';
 export interface PushSender {
   send(
     token: string,
     notificationId: string,
     resourceId: string,
-    kind?: 'reservation_prompt' | 'driver_assignment' | 'inbox_update',
-    offerExpiresAt?: Date,
+    kind?: PushKind,
+    expiresAt?: Date,
   ): Promise<string>;
 }
 /** Fixed Google endpoints; service-account token_uri is never used as a URL. */
@@ -117,16 +118,19 @@ export class FcmSender implements PushSender {
     token: string,
     notificationId: string,
     reservationId: string,
-    kind: 'reservation_prompt' | 'driver_assignment' | 'inbox_update' = 'reservation_prompt',
-    offerExpiresAt?: Date,
+    kind: PushKind = 'reservation_prompt',
+    expiresAt?: Date,
   ): Promise<string> {
     try {
       const access = await this.access();
       // OAuth may have taken the last seconds of an offer. Never enqueue an
       // expired hint or let the provider keep it past the response deadline.
       const now = Date.now();
-      const ttl = offerExpiresAt
-        ? Math.min(300, Math.floor((offerExpiresAt.getTime() - now) / 1000))
+      // A moved departure still matters to a phone that was offline for longer
+      // than the usual five minutes, so hold that alert until the trip leaves.
+      const longest = kind === 'trip_update' ? 86400 : 300;
+      const ttl = expiresAt
+        ? Math.min(longest, Math.floor((expiresAt.getTime() - now) / 1000))
         : 300;
       if (!Number.isFinite(ttl) || ttl < 1) throw new PushExpiredError();
       const res = await this.request(
@@ -141,24 +145,30 @@ export class FcmSender implements PushSender {
               token,
               notification: {
                 title:
-                  kind === 'inbox_update'
-                    ? 'Your Trotxi inbox has an update'
-                    : kind === 'driver_assignment'
-                      ? 'Your schedule changed'
-                      : 'Confirm your commute',
+                  kind === 'trip_update'
+                    ? 'Your trip has changed'
+                    : kind === 'inbox_update'
+                      ? 'Your Trotxi inbox has an update'
+                      : kind === 'driver_assignment'
+                        ? 'Your schedule changed'
+                        : 'Confirm your commute',
                 body:
-                  kind === 'inbox_update'
-                    ? offerExpiresAt
-                      ? 'Open Trotxi to review your commute offer.'
-                      : 'Open Trotxi to review your trip-sharing update.'
-                    : kind === 'driver_assignment'
-                      ? 'Open Trotxi Driver to refresh your assignments.'
-                      : 'Open Trotxi to confirm or decline your upcoming trip.',
+                  kind === 'trip_update'
+                    ? 'Open Trotxi to check your trip before you travel.'
+                    : kind === 'inbox_update'
+                      ? expiresAt
+                        ? 'Open Trotxi to review your commute offer.'
+                        : 'Open Trotxi to review your trip-sharing update.'
+                      : kind === 'driver_assignment'
+                        ? 'Open Trotxi Driver to refresh your assignments.'
+                        : 'Open Trotxi to confirm or decline your upcoming trip.',
               },
+              // Installed apps ignore types they do not know. A trip update opens
+              // the inbox, so it travels under the type they already handle.
               data:
-                kind !== 'reservation_prompt'
-                  ? { type: kind, notificationId }
-                  : { type: kind, notificationId, reservationId },
+                kind === 'reservation_prompt'
+                  ? { type: kind, notificationId, reservationId }
+                  : { type: kind === 'trip_update' ? 'inbox_update' : kind, notificationId },
               android: { ttl: `${ttl}s`, collapse_key: notificationId },
               apns: {
                 headers: {

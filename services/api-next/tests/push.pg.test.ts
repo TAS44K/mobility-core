@@ -6,7 +6,7 @@ import pg from 'pg';
 import { setup } from './helpers/financial-fixture.js';
 import { FinancialFoundation } from '../src/payments/foundation.js';
 import { MembershipService } from '../src/membership/service.js';
-import { TransportService } from '../src/transport/service.js';
+import { TransportService, tripEditToken } from '../src/transport/service.js';
 import { AccountService } from '../src/account/service.js';
 import { PushNotifications } from '../src/notifications/push.js';
 import { PushSendError } from '../src/notifications/fcm.js';
@@ -230,7 +230,11 @@ async function fixture(t: Parameters<typeof setup>[0], sender: PushSender) {
     day = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
   const purchase = await financial.checkout(f.actor, f.input, randomUUID(), now);
   await financial.fulfill(f.settle(purchase, now));
-  const transport = new TransportService({ ...f.dependencies, cursorSecret: Buffer.alloc(32, 9) });
+  const transport = new TransportService({
+    ...f.dependencies,
+    cursorSecret: Buffer.alloc(32, 9),
+    coordinateReservations: membership.coordinateReservations,
+  });
   await transport.generateTrips(admin, { serviceDate: day });
   const asked = await membership.maintenance(admin, 'runAskDispatch', {
     travelDate: day,
@@ -258,6 +262,8 @@ async function fixture(t: Parameters<typeof setup>[0], sender: PushSender) {
     account,
     push,
     membership,
+    transport,
+    admin,
     day,
     reservation,
     deviceId: (device.body as any).data.id,
@@ -625,3 +631,141 @@ test('PUSH-08 database failure waits for started sends and stops claiming additi
     { state: 'pending', n: 2 },
   ]);
 });
+
+/** A rider who has answered the ask, on a phone that receives alerts. */
+async function committedRider(t: Parameters<typeof setup>[0], sender: PushSender) {
+  const f = await fixture(t, sender);
+  await f.membership.command(
+    f.actor,
+    'decideReservation',
+    undefined,
+    { travelDate: f.day, direction: 'outbound', decision: 'confirm' },
+    randomUUID(),
+  );
+  const trip = async () =>
+    (
+      await f.owner.query(
+        'SELECT t.* FROM app.trips t JOIN app.reservations r ON r.trip_id=t.id WHERE r.id=$1',
+        [f.reservation],
+      )
+    ).rows[0];
+  const edit = async (operation: 'rescheduleTrip' | 'cancelTrip' | 'assignTrip', input: object) => {
+    const current = await trip();
+    await f.transport.command(
+      f.admin,
+      operation,
+      current.id,
+      input as never,
+      randomUUID(),
+      tripEditToken(current),
+    );
+  };
+  const move = async (minutes: number) =>
+    edit('rescheduleTrip', {
+      scheduledAt: new Date((await trip()).scheduled_at.getTime() + minutes * 60000).toISOString(),
+    });
+  const inbox = async () =>
+    (
+      await f.owner.query(
+        "SELECT kind FROM app.rider_notifications WHERE user_id=$1 AND kind LIKE 'trip_%' ORDER BY created_at",
+        [f.actor.userId],
+      )
+    ).rows.map((row) => row.kind);
+  const retryNow = () =>
+    f.owner.query(
+      "UPDATE app.push_deliveries SET next_attempt_at=clock_timestamp()-interval '1 second' WHERE state='pending'",
+    );
+  return { ...f, trip, edit, move, inbox, retryNow };
+}
+
+test('PUSH-09 a moved or cancelled departure alerts the rider once across workers', async (t) => {
+  const sent: { token: string; kind?: string; expiresAt?: Date }[] = [];
+  const f = await committedRider(t, {
+    send: async (token, _, __, kind, expiresAt) => {
+      sent.push({ token, kind, expiresAt });
+      return 'accepted';
+    },
+  });
+  await f.move(30);
+  await Promise.all([f.push.drain(), f.push.drain()]);
+  await f.push.drain();
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0]!.token, 'test-token');
+  assert.equal(sent[0]!.kind, 'trip_update');
+  assert.equal(sent[0]!.expiresAt?.getTime(), (await f.trip()).scheduled_at.getTime());
+  await f.edit('cancelTrip', { reason: 'Vehicle broke down' });
+  await Promise.all([f.push.drain(), f.push.drain()]);
+  await f.push.drain();
+  assert.equal(sent.length, 2);
+  assert.equal(sent[1]!.kind, 'trip_update');
+  assert.deepEqual(await f.inbox(), ['trip_changed', 'trip_cancelled']);
+});
+
+test('PUSH-10 a driver or vehicle swap stays in the inbox without alerting the phone', async (t) => {
+  let sends = 0;
+  const f = await committedRider(t, {
+    send: async () => {
+      sends++;
+      return 'accepted';
+    },
+  });
+  const vehicle = (
+    await f.owner.query(
+      "INSERT INTO app.vehicles(plate,capacity) VALUES ('SWAP-1',20) RETURNING id",
+    )
+  ).rows[0].id;
+  await f.edit('assignTrip', { driverId: null, vehicleId: vehicle });
+  await f.push.drain();
+  assert.deepEqual(await f.inbox(), ['trip_changed']);
+  assert.equal(sends, 0);
+});
+
+test('PUSH-11 only the latest departure change is sent when edits queue up', async (t) => {
+  let sends = 0;
+  const f = await committedRider(t, {
+    send: async () => {
+      sends++;
+      return 'accepted';
+    },
+  });
+  await f.move(30);
+  await f.move(15);
+  assert.equal((await f.push.drain()).accepted, 1);
+  assert.equal(sends, 1);
+});
+
+for (const [reason, after] of [
+  ['the rider declines', 'decline'],
+  ['the rider has read it', 'read'],
+  ['a newer change replaces it', 'move'],
+] as const) {
+  test(`PUSH-12 a queued departure alert is not retried once ${reason}`, async (t) => {
+    let sends = 0;
+    const f = await committedRider(t, {
+      send: async () => {
+        if (++sends === 1) throw new PushSendError(true);
+        return 'accepted';
+      },
+    });
+    await f.move(30);
+    assert.equal((await f.push.drain()).retried, 1);
+    if (after === 'decline')
+      await f.membership.command(
+        f.actor,
+        'decideReservation',
+        undefined,
+        { travelDate: f.day, direction: 'outbound', decision: 'decline' },
+        randomUUID(),
+      );
+    else if (after === 'read')
+      await f.owner.query(
+        "UPDATE app.rider_notifications SET read_at=clock_timestamp() WHERE kind='trip_changed'",
+      );
+    else await f.move(15);
+    await f.retryNow();
+    const drained = await f.push.drain();
+    assert.equal(drained.cancelled, 1);
+    assert.equal(drained.accepted, after === 'move' ? 1 : 0);
+    assert.equal(sends, after === 'move' ? 2 : 1);
+  });
+}
