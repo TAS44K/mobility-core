@@ -268,6 +268,11 @@ class _TripTrackingPageState extends State<TripTrackingPage>
   Widget build(BuildContext context) {
     final snapshot = _snapshot;
     final phase = pickupPhase(snapshot, widget.detail);
+    final routeEtas = snapshot?.etas.where(
+      (eta) =>
+          eta.stopOccurrenceId != snapshot.live.riderPickupOccurrenceId ||
+          phase == PickupPhase.approaching,
+    );
     final tiles = widget.client.configuration?.mapTiles;
     String? clean(String? s) => s == null || s.trim().isEmpty ? null : s.trim();
     final style = TrotxiMapStyle(
@@ -443,7 +448,9 @@ class _TripTrackingPageState extends State<TripTrackingPage>
                       );
                     },
                   ),
-                  if (snapshot.fresh && snapshot.etas.isNotEmpty) ...[
+                  if (snapshot.fresh &&
+                      routeEtas != null &&
+                      routeEtas.isNotEmpty) ...[
                     const SizedBox(height: 28),
                     Text(
                       'Along your route',
@@ -454,12 +461,7 @@ class _TripTrackingPageState extends State<TripTrackingPage>
                     const SizedBox(height: 12),
                     AppSettingsGroup(
                       children: [
-                        for (final eta in snapshot.etas.where(
-                          (eta) =>
-                              eta.stopOccurrenceId !=
-                                  snapshot.live.riderPickupOccurrenceId ||
-                              phase == PickupPhase.approaching,
-                        ))
+                        for (final eta in routeEtas)
                           ListTile(
                             title: Text(
                               snapshot.stopName(eta.stopOccurrenceId),

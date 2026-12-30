@@ -486,6 +486,33 @@ void main() {
           );
       expect(boardingReady(snapshot(parityLive('ready')), detail), isTrue);
       expect(
+        pickupPhase(
+          snapshot(parityLive('in-trip')),
+          detail.rebuild(
+            (b) => b.reservation.status = wire.ReservationStatusEnum.boarded,
+          ),
+        ),
+        PickupPhase.boarded,
+      );
+      expect(
+        pickupPhase(
+          snapshot({
+            ...parityLive('ready'),
+            'state': 'ended',
+            'position': null,
+          }),
+          detail,
+        ),
+        PickupPhase.ended,
+      );
+      expect(
+        pickupPhase(
+          snapshot(parityLive('approaching', reached: 'pickup', far: true)),
+          detail,
+        ),
+        PickupPhase.unavailable,
+      );
+      expect(
         pickupPhase(snapshot(parityLive('ready', age: 30)), detail),
         PickupPhase.arrived,
       );
