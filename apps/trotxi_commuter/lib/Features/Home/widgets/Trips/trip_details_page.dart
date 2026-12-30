@@ -198,6 +198,8 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
                 ).format(detail.reservation.travelDate.toDateTime(utc: true)),
                 if (detail.trip != null)
                   '${_formatTime(detail.trip!.scheduledAt)} GMT',
+                if (detail.receipt != null)
+                  'Receipt ${detail.receipt!.reference}',
               ].join(' · '),
             ),
           ),
