@@ -158,10 +158,12 @@ class _ProfileNotificationsPageState extends State<ProfileNotificationsPage> {
                                     color: colors.actionSecondary,
                                   ),
                                   const SizedBox(width: 10),
-                                  Text(
-                                    'Ride alerts',
-                                    style: AppTypography.label.copyWith(
-                                      color: colors.textPrimary,
+                                  Expanded(
+                                    child: Text(
+                                      'Ride alerts',
+                                      style: AppTypography.label.copyWith(
+                                        color: colors.textPrimary,
+                                      ),
                                     ),
                                   ),
                                 ],

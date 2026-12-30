@@ -72,8 +72,11 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
       ),
     );
     _confirming = false;
-    if (discard == true && mounted && ModalRoute.of(context)?.isCurrent == true)
+    if (discard == true &&
+        mounted &&
+        ModalRoute.of(context)?.isCurrent == true) {
       Navigator.pop(context);
+    }
   }
 
   bool _uploading = false;
