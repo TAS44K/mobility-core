@@ -9,6 +9,7 @@ import 'package:trotxi_commuter/Features/Home/widgets/Tabs/trip_tracking_page.da
 import 'package:trotxi_commuter/core/config/theme/app_colors.dart';
 import 'package:trotxi_commuter/core/config/theme/app_typography.dart';
 import '../Tabs/commuter_preference.dart';
+import '../Tabs/help_support_page.dart';
 import 'ride_rating_card.dart';
 import 'confirm_ride_page.dart';
 import 'trip_receipt_page.dart';
@@ -184,6 +185,26 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
         _buildVehicleCard(context, detail.trip!),
       ],
       ..._buildActions(context, detail, outcome),
+      TextButton.icon(
+        onPressed: () => Navigator.of(context).push<void>(
+          MaterialPageRoute(
+            builder: (_) => HelpSupportPage(
+              client: widget.client,
+              tripSummary: [
+                if (detail.route != null) detail.route!.name,
+                directionLabel(detail.reservation.direction),
+                DateFormat(
+                  'd MMM y',
+                ).format(detail.reservation.travelDate.toDateTime(utc: true)),
+                if (detail.trip != null)
+                  '${_formatTime(detail.trip!.scheduledAt)} GMT',
+              ].join(' · '),
+            ),
+          ),
+        ),
+        icon: const Icon(Icons.help_outline),
+        label: const Text('Get help with this trip'),
+      ),
       if (outcome == TripOutcome.completed) ...[
         const SizedBox(height: 24),
         RideRatingCard(

@@ -21,6 +21,7 @@ void main() {
       ),
     );
 
+    expect(find.textContaining('boarding code'), findsWidgets);
     expect(find.text('Payment history'), findsOneWidget);
     expect(find.text('info@trotxi.com'), findsOneWidget);
     expect(find.text('Terms and Conditions'), findsOneWidget);
