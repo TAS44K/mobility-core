@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import '../Payments/payment_time.dart';
 import 'package:trotxi_client/trotxi_client.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Payments/purchase_labels.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Payments/purchase_details_sheet.dart';
@@ -23,7 +24,7 @@ String _formatDay(DateTime date) => DateFormat('d MMM y').format(date.toUtc());
 String _lastCoveredDay(DateTime end) =>
     _formatDay(end.toUtc().subtract(const Duration(microseconds: 1)));
 
-String _formatDate(Date date) => _formatDay(date.toDateTime());
+String _formatDate(Date date) => _formatDay(date.toDateTime(utc: true));
 
 String _blockLabel(AccessBlock block) => switch (block.kind) {
   AccessBlockKindEnum.paused => 'Your plan is paused.',
@@ -274,7 +275,7 @@ class _WalletTabState extends State<WalletTab> {
               title:
                   '${purchasePlanLabel(purchase.plan)} · ${purchaseStateLabel(purchase.state, collectionState: purchase.collectionState)}',
               subtitle:
-                  '${purchase.cashDue.formatted} · ${_formatDay(purchase.createdAt)}',
+                  '${purchase.cashDue.formatted} · ${paymentTime(purchase.createdAt)}',
               onTap: () async {
                 final latest = await showPurchaseDetailsSheet(
                   context,

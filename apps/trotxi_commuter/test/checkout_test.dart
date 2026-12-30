@@ -108,6 +108,7 @@ void main() {
     (tester) async {
       await pump(tester);
       expect(find.text('Monthly plan'), findsOneWidget);
+      expect(find.text('1 Jan 2025 GMT'), findsOneWidget);
       expect(find.textContaining('old-purchase'), findsNothing);
       expect(find.text('View payment details'), findsOneWidget);
       expect(find.text('Prepare checkout'), findsNothing);
@@ -244,6 +245,7 @@ void main() {
       until: find.text('Payment reference for support'),
     );
     expect(find.text('Payment received'), findsWidgets);
+    expect(find.text('1 Jan 2025, 00:00 GMT'), findsOneWidget);
     await tester.ensureVisible(find.text('Close'));
     await drain(tester, () => tester.tap(find.text('Close')));
     expect(find.text('Payment received'), findsOneWidget);
