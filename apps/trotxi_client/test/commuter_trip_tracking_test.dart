@@ -11,53 +11,53 @@ import 'commute_selection_test.dart' show choice;
 import 'commuter_data_client_test.dart' show page;
 
 Map<String, Object?> tripJson({String id = 'trip'}) => {
-  'id': id,
-  'departureId': 'departure',
-  'patternId': 'outbound',
-  'serviceDate': '2026-09-16',
-  'runNumber': 1,
-  'routeId': 'corridor',
-  'patternVersionId': 'operated-outbound',
-  'direction': 'outbound',
-  'scheduledAt': '2026-09-17T00:15:00Z',
-  'status': 'active',
-  'vehicleLabel': 'Bus A',
-};
+      'id': id,
+      'departureId': 'departure',
+      'patternId': 'outbound',
+      'serviceDate': '2026-09-16',
+      'runNumber': 1,
+      'routeId': 'corridor',
+      'patternVersionId': 'operated-outbound',
+      'direction': 'outbound',
+      'scheduledAt': '2026-09-17T00:15:00Z',
+      'status': 'active',
+      'vehicleLabel': 'Bus A',
+    };
 Map<String, Object?> liveJson({String state = 'live', int age = 20}) => {
-  'trip': tripJson(),
-  'tripId': 'trip',
-  'patternVersionId': 'operated-outbound',
-  'geometryId': 'geometry',
-  'riderPickupOccurrenceId': 'outbound-visit-2',
-  'state': state,
-  'position': {
-    'location': {'latitude': 5.6, 'longitude': -.1},
-    'capturedAt': '2001-01-01T00:00:00Z',
-    'receivedAt': '2001-01-01T00:00:01Z',
-    'ageSeconds': age,
-  },
-  'etas': [
-    for (final i in [1, 2])
-      {
-        'stopOccurrenceId': 'outbound-visit-$i',
-        'durationSeconds': i * 180,
-        'distanceMeters': i * 1200,
-        'basis': i == 1 ? 'observed' : 'fallback',
+      'trip': tripJson(),
+      'tripId': 'trip',
+      'patternVersionId': 'operated-outbound',
+      'geometryId': 'geometry',
+      'riderPickupOccurrenceId': 'outbound-visit-2',
+      'state': state,
+      'position': {
+        'location': {'latitude': 5.6, 'longitude': -.1},
+        'capturedAt': '2001-01-01T00:00:00Z',
+        'receivedAt': '2001-01-01T00:00:01Z',
+        'ageSeconds': age,
       },
-  ],
-  'serverTime': '2001-01-01T00:00:20Z',
-};
+      'etas': [
+        for (final i in [1, 2])
+          {
+            'stopOccurrenceId': 'outbound-visit-$i',
+            'durationSeconds': i * 180,
+            'distanceMeters': i * 1200,
+            'basis': i == 1 ? 'observed' : 'fallback',
+          },
+      ],
+      'serverTime': '2001-01-01T00:00:20Z',
+    };
 Map<String, Object?> geometryJson() => {
-  'id': 'geometry',
-  'patternVersionId': 'operated-outbound',
-  'points': [
-    {'latitude': 5.6, 'longitude': -.1},
-    {'latitude': 5.7, 'longitude': -.2},
-  ],
-  'stopDistances': [],
-  'source': 'configured',
-  'createdAt': '2026-01-01T00:00:00Z',
-};
+      'id': 'geometry',
+      'patternVersionId': 'operated-outbound',
+      'points': [
+        {'latitude': 5.6, 'longitude': -.1},
+        {'latitude': 5.7, 'longitude': -.2},
+      ],
+      'stopDistances': [],
+      'source': 'configured',
+      'createdAt': '2026-01-01T00:00:00Z',
+    };
 
 void main() {
   late ScopedTokenStore store;
@@ -120,6 +120,13 @@ void main() {
     data.dispose();
   });
 
+  test('request budget for the first live tracking snapshot', () async {
+    await tracking.load();
+    expect(requests.first.path, endsWith('/live'));
+    expect(requests.length, inInclusiveRange(1, 5));
+    print('PERF tracking ${requests.map((o) => o.path).toList()}');
+  });
+
   test(
     'immutable geometry shares a pending read, is bounded and resets with account',
     () async {
@@ -138,8 +145,8 @@ void main() {
       await data.geometry('geometry');
       expect(requests.length, 1);
       reply = (o) => json(200, {
-        'data': {...geometryJson(), 'id': o.path.split('/').last},
-      });
+            'data': {...geometryJson(), 'id': o.path.split('/').last},
+          });
       for (var i = 0; i < 64; i++) {
         await data.geometry('geometry-$i');
       }
@@ -157,8 +164,8 @@ void main() {
 
   test('failed geometry reads are not retained for retry', () async {
     reply = (_) => json(503, {
-      'error': {'code': 'offline', 'message': 'Unavailable'},
-    });
+          'error': {'code': 'offline', 'message': 'Unavailable'},
+        });
     await expectLater(data.geometry('geometry'), throwsA(isA<ApiException>()));
     reply = normal;
     expect((await data.geometry('geometry')).id, 'geometry');
@@ -169,11 +176,11 @@ void main() {
     'trip pagination preserves the chosen service dates and route filter',
     () async {
       reply = (o) => json(
-        200,
-        page([
-          tripJson(id: o.queryParameters['cursor'] == null ? 'one' : 'two'),
-        ], o.queryParameters['cursor'] == null ? 'next' : null),
-      );
+            200,
+            page([
+              tripJson(id: o.queryParameters['cursor'] == null ? 'one' : 'two'),
+            ], o.queryParameters['cursor'] == null ? 'next' : null),
+          );
       final trips = await data.trips(
         from: Date(2026, 9, 16),
         to: Date(2026, 9, 17),
@@ -213,8 +220,8 @@ void main() {
       await tracking.load();
       requests.clear();
       reply = (_) => json(404, {
-        'error': {'code': 'not_found', 'message': 'Not found'},
-      });
+            'error': {'code': 'not_found', 'message': 'Not found'},
+          });
       await expectLater(
         tracking.load(),
         throwsA(isA<ApiException>().having((e) => e.statusCode, 'status', 404)),
@@ -256,9 +263,9 @@ void main() {
     () async {
       await tracking.load();
       reply = (o) => throw DioException(
-        requestOptions: o,
-        type: DioExceptionType.connectionError,
-      );
+            requestOptions: o,
+            type: DioExceptionType.connectionError,
+          );
       await expectLater(tracking.load(), throwsA(isA<OfflineException>()));
     },
   );
@@ -311,10 +318,10 @@ void main() {
     () async {
       reply = (o) =>
           o.path.contains('/versions/') || o.path == '/v1/route-patterns/return'
-          ? json(404, {
-              'error': {'code': 'not_found', 'message': 'Not found'},
-            })
-          : normal(o);
+              ? json(404, {
+                  'error': {'code': 'not_found', 'message': 'Not found'},
+                })
+              : normal(o);
       final s = await tracking.load();
       expect(s.stops, isEmpty);
       expect(s.pickupEta!.stopOccurrenceId, 'outbound-visit-2');
