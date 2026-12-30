@@ -267,6 +267,38 @@ test('Offer hints keep inbox IDs private and provider lifetimes within the offer
   assert.equal(sharing.android.ttl, '300s');
 });
 
+test('Trip updates stay generic, open the inbox on installed apps and outlast a short outage', async (t) => {
+  const now = Date.now();
+  t.mock.method(Date, 'now', () => now);
+  const sent: any[] = [];
+  const sender = new FcmSender(credentials, async (url, init) => {
+    if (String(url).includes('oauth2'))
+      return Response.json({ access_token: 'test', expires_in: 3600 });
+    sent.push(JSON.parse(String(init?.body)).message);
+    return Response.json({ name: 'receipt' });
+  });
+  for (const [deadline, ttl] of [
+    [5400, 5400],
+    [7 * 86400, 86400],
+  ] as const) {
+    await sender.send(
+      'device',
+      'delivery',
+      'private-inbox-id',
+      'trip_update',
+      new Date(now + deadline * 1000),
+    );
+    const message = sent.pop();
+    // Released apps only open the inbox for types they already know.
+    assert.deepEqual(message.data, { type: 'inbox_update', notificationId: 'delivery' });
+    assert.equal(message.notification.title, 'Your trip has changed');
+    assert.ok(!/sharing|offer/i.test(message.notification.body));
+    assert.ok(!JSON.stringify(message).includes('private-inbox-id'));
+    assert.equal(message.android.ttl, ttl + 's');
+    assert.equal(message.apns.headers['apns-expiration'], String(Math.floor(now / 1000) + ttl));
+  }
+});
+
 test('FCM does not submit a message when the offer expires during authorization', async (t) => {
   let now = Date.now();
   t.mock.method(Date, 'now', () => now);

@@ -91,6 +91,31 @@ seat prompts. Provider acceptance alone cannot confirm handset display.
 See the [offer delivery tests](../../services/api-next/tests/standby-offer-compatibility.pg.test.ts)
 and [provider tests](../../services/api-next/tests/push.test.ts).
 
+## Departure change alerts
+
+A database trigger records `trip_changed` or `trip_cancelled` in the inbox of
+every rider on a trip when staff edit it. That includes driver and vehicle
+swaps. Only a changed departure time or a cancellation also alerts the phone,
+because only those change what the rider has to do. The news and promotions
+setting does not govern these alerts.
+
+The worker considers unread entries from the last 24 hours and active devices
+registered by the time of the notice. If staff edit the departure again before
+an alert is sent, only the latest change goes out. Saving the same time again
+does not count as a change. Eligibility is rechecked
+before each attempt: declining the journey, reading the entry, or a later
+change stops pending delivery. A rescheduled trip that has already left is not
+announced.
+
+The alert says the trip changed and asks the rider to check it. It does not say
+how, and carries no route, time or trip ID. Its data uses the existing
+`inbox_update` type, because released apps ignore types they do not know. The
+provider holds it until the departure, for at most 24 hours, so a phone that
+was offline for a while still receives it.
+
+See `PUSH-09` to `PUSH-13` in the
+[delivery tests](../../services/api-next/tests/push.pg.test.ts).
+
 ## Bounded push delivery
 
 `PushNotifications.drain(limit)` considers at most 100 queued deliveries per
