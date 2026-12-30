@@ -105,63 +105,66 @@ class HomePlanSummary extends ConsumerWidget {
         borderRadius: BorderRadius.circular(24),
         side: BorderSide(color: colors.borderSubtle),
       ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(24),
-        onTap: value.hasError
-            ? () => ref.invalidate(homeMembershipProvider(client))
-            : onOpen,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 11,
-                backgroundColor: colors.backgroundSubtle,
-                child: Icon(
-                  active && !blocked
-                      ? Icons.check_rounded
-                      : Icons.directions_bus_outlined,
-                  size: 14,
-                  color: colors.actionSecondary,
+      child: Semantics(
+        button: true,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(24),
+          onTap: value.hasError
+              ? () => ref.invalidate(homeMembershipProvider(client))
+              : onOpen,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 11,
+                  backgroundColor: colors.backgroundSubtle,
+                  child: Icon(
+                    active && !blocked
+                        ? Icons.check_rounded
+                        : Icons.directions_bus_outlined,
+                    size: 14,
+                    color: colors.actionSecondary,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: AppTypography.label.copyWith(
-                        fontFamily: 'Poppins',
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: AppTypography.label.copyWith(
+                          fontFamily: 'Poppins',
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      subtitle,
-                      style: AppTypography.caption.copyWith(
-                        fontFamily: 'Poppins',
-                        fontSize: 10,
-                        color: colors.textSecondary,
+                      const SizedBox(height: 3),
+                      Text(
+                        subtitle,
+                        style: AppTypography.caption.copyWith(
+                          fontFamily: 'Poppins',
+                          fontSize: 10,
+                          color: colors.textSecondary,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                value.hasError ? 'Retry' : 'View plan',
-                textAlign: TextAlign.right,
-                style: TextStyle(
-                  fontFamily: 'Poppins',
-                  fontSize: 10,
-                  color: colors.actionSecondary,
-                  fontWeight: FontWeight.w600,
+                const SizedBox(width: 6),
+                Text(
+                  value.hasError ? 'Retry' : 'View plan',
+                  textAlign: TextAlign.right,
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 10,
+                    color: colors.actionSecondary,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -268,124 +271,127 @@ class HomeUpcoming extends ConsumerWidget {
             borderRadius: BorderRadius.circular(18),
             side: BorderSide(color: colors.borderSubtle),
           ),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(18),
-            onTap: upcoming.hasError
-                ? () => ref.invalidate(homeUpcomingProvider(client))
-                : reservation == null
-                ? onSeeAll
-                : () async {
-                    await Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => pending && !cancelled
-                            ? ConfirmRidePage(
-                                client: client,
-                                reservationId: reservation.id,
-                              )
-                            : TripDetailsPage(
-                                client: client,
-                                reservationId: reservation.id,
+          child: Semantics(
+            button: true,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(18),
+              onTap: upcoming.hasError
+                  ? () => ref.invalidate(homeUpcomingProvider(client))
+                  : reservation == null
+                  ? onSeeAll
+                  : () async {
+                      await Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => pending && !cancelled
+                              ? ConfirmRidePage(
+                                  client: client,
+                                  reservationId: reservation.id,
+                                )
+                              : TripDetailsPage(
+                                  client: client,
+                                  reservationId: reservation.id,
+                                ),
+                        ),
+                      );
+                      if (context.mounted) refreshHomeOverview(ref, client);
+                    },
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    if (date != null) ...[
+                      Container(
+                        width: 52,
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        decoration: BoxDecoration(
+                          color: colors.backgroundSubtle,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Column(
+                          children: [
+                            Text(
+                              DateFormat('EEE').format(date).toUpperCase(),
+                              style: AppTypography.caption.copyWith(
+                                fontSize: 10,
+                                color: colors.actionSecondary,
                               ),
+                            ),
+                            Text(
+                              DateFormat('d').format(date),
+                              style: AppTypography.title.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    );
-                    if (context.mounted) refreshHomeOverview(ref, client);
-                  },
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  if (date != null) ...[
-                    Container(
-                      width: 52,
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      decoration: BoxDecoration(
-                        color: colors.backgroundSubtle,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
+                      const SizedBox(width: 14),
+                    ],
+                    Expanded(
                       child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            DateFormat('EEE').format(date).toUpperCase(),
-                            style: AppTypography.caption.copyWith(
-                              fontSize: 10,
-                              color: colors.actionSecondary,
+                            (detail?.pickupStop != null &&
+                                        detail?.dropoffStop != null
+                                    ? '${detail!.pickupStop!.name} → ${detail.dropoffStop!.name}'
+                                    : detail?.route?.name) ??
+                                (reservation == null
+                                    ? upcoming.isLoading
+                                          ? 'Finding your next trip'
+                                          : upcoming.hasError
+                                          ? 'Trips unavailable'
+                                          : 'No trip to show yet'
+                                    : reservation.direction ==
+                                          wire.ReservationDirectionEnum.outbound
+                                    ? 'Outbound commute'
+                                    : 'Return commute'),
+                            style: AppTypography.label.copyWith(
+                              fontWeight: FontWeight.w600,
+                              fontFamilyFallback: const ['Inter'],
                             ),
                           ),
+                          const SizedBox(height: 4),
                           Text(
-                            DateFormat('d').format(date),
-                            style: AppTypography.title.copyWith(
-                              fontWeight: FontWeight.w700,
+                            [
+                              if (held)
+                                'Seat held'
+                              else if (!confirmed || scheduled == null)
+                                subtitle,
+                              if (scheduled != null)
+                                'Departs ${DateFormat('h:mm a').format(scheduled)}',
+                            ].join(' · '),
+                            style: AppTypography.caption.copyWith(
+                              color: cancelled
+                                  ? colors.error
+                                  : colors.textSecondary,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(width: 14),
-                  ],
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    const SizedBox(width: 8),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Text(
-                          (detail?.pickupStop != null &&
-                                      detail?.dropoffStop != null
-                                  ? '${detail!.pickupStop!.name} → ${detail.dropoffStop!.name}'
-                                  : detail?.route?.name) ??
-                              (reservation == null
-                                  ? upcoming.isLoading
-                                        ? 'Finding your next trip'
-                                        : upcoming.hasError
-                                        ? 'Trips unavailable'
-                                        : 'No trip to show yet'
-                                  : reservation.direction ==
-                                        wire.ReservationDirectionEnum.outbound
-                                  ? 'Outbound commute'
-                                  : 'Return commute'),
-                          style: AppTypography.label.copyWith(
-                            fontWeight: FontWeight.w600,
-                            fontFamilyFallback: const ['Inter'],
+                        if (confirmed)
+                          Text(
+                            'Confirmed',
+                            style: AppTypography.caption.copyWith(
+                              fontSize: 10,
+                              color: colors.actionSecondary,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          [
-                            if (held)
-                              'Seat held'
-                            else if (!confirmed || scheduled == null)
-                              subtitle,
-                            if (scheduled != null)
-                              'Departs ${DateFormat('h:mm a').format(scheduled)}',
-                          ].join(' · '),
-                          style: AppTypography.caption.copyWith(
-                            color: cancelled
-                                ? colors.error
-                                : colors.textSecondary,
-                          ),
+                        Icon(
+                          upcoming.hasError
+                              ? Icons.refresh_rounded
+                              : Icons.chevron_right_rounded,
+                          size: 20,
                         ),
                       ],
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      if (confirmed)
-                        Text(
-                          'Confirmed',
-                          style: AppTypography.caption.copyWith(
-                            fontSize: 10,
-                            color: colors.actionSecondary,
-                          ),
-                        ),
-                      Icon(
-                        upcoming.hasError
-                            ? Icons.refresh_rounded
-                            : Icons.chevron_right_rounded,
-                        size: 20,
-                      ),
-                    ],
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

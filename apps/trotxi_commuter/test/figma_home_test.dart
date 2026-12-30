@@ -268,7 +268,8 @@ void main() {
     await mountHome(tester, f);
     expect(find.text('Plan your commute'), findsOneWidget);
     expect(find.text('Commute plan active'), findsNothing);
-    expect(find.text('Pickup info'), findsOneWidget);
+    expect(find.text('Pickup info'), findsNothing);
+    expect(find.text('Find my commute'), findsOneWidget);
     expect(
       find.text('Your next reservation will appear here.'),
       findsOneWidget,

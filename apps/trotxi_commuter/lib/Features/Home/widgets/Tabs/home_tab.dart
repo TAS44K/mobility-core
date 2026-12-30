@@ -23,6 +23,7 @@ import 'package:trotxi_client/commuter_trip_tracking.dart';
 import '../Trips/trip_receipt_page.dart';
 import 'trip_tracking_page.dart';
 import 'pass_tab.dart';
+import 'standby_page.dart';
 
 // ---------------------------------------------------------------------
 // Models
@@ -80,6 +81,7 @@ class HomeTab extends ConsumerStatefulWidget {
 
 class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
   Timer? _statusRefresh;
+  Timer? _decline;
   bool _foreground = true;
   bool _covered = false;
   DateTime _lastPassiveRefresh = DateTime.now();
@@ -228,6 +230,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
   @override
   void dispose() {
     widget.client.membershipRevision.removeListener(_membershipChanged);
+    _decline?.cancel();
     _statusRefresh?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
@@ -445,14 +448,45 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
   }
 
   Future<void> _onEveningPromptResponse(bool travelingHome) async {
-    if (_deciding) return;
-    setState(() => _deciding = true);
+    if (_deciding || _decline != null) return;
     final direction = ref.read(selectedDirectionProvider);
+    final day = wire.Date.now(utc: true);
+    if (!travelingHome) {
+      final generation = widget.client.sessionGeneration;
+      final client = widget.client;
+      setState(() {
+        _decline = Timer(const Duration(seconds: 6), () {
+          setState(() => _decline = null);
+          if (client != widget.client ||
+              client.sessionGeneration != generation ||
+              _lastRide != null ||
+              ref.read(selectedDirectionProvider) != direction ||
+              wire.Date.now(utc: true) != day ||
+              ref.read(rideLifecycleProvider).asData == null ||
+              ref.read(homeUpcomingProvider(client)).asData == null ||
+              ref.read(homeUpcomingProvider(client)).asData?.value != null) {
+            _actionMessage('Your journey changed. Please check it again.');
+            return;
+          }
+          unawaited(_saveDecision(false, day, direction));
+        });
+      });
+      return;
+    }
+    await _saveDecision(true, day, direction);
+  }
+
+  Future<void> _saveDecision(
+    bool travelingHome,
+    wire.Date day,
+    CommuteDirection direction,
+  ) async {
+    setState(() => _deciding = true);
     try {
       await widget.client.decideReservation(
         wire.ReservationDecision(
           (b) => b
-            ..travelDate = wire.Date.now(utc: true)
+            ..travelDate = day
             ..direction = direction == CommuteDirection.outbound
                 ? wire.ReservationDecisionDirectionEnum.outbound
                 : wire.ReservationDecisionDirectionEnum.return_
@@ -514,6 +548,21 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
         ? ref.watch(homeUpcomingProvider(widget.client)).asData?.value
         : null;
     final detail = _lastDetail ?? _matchingUpcomingDetail(next);
+    ref.listen(homeMembershipProvider(widget.client), (before, after) {
+      if (after.isLoading && before?.hasValue == true) {
+        ref.invalidate(_planRequests(widget.client));
+      }
+    });
+    final needsPlan =
+        _lastRide == null &&
+        next == null &&
+        ref
+                .watch(homeMembershipProvider(widget.client))
+                .asData
+                ?.value
+                .access
+                .canReserve !=
+            true;
 
     return Scaffold(
       backgroundColor: context.appColors.backgroundDefault,
@@ -566,7 +615,8 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                     ),
                     const SizedBox(height: 16),
                   ],
-                  if (_lastRide is! RideCompleted &&
+                  if (!needsPlan &&
+                      _lastRide is! RideCompleted &&
                       !_usesLiveJourney(_lastRide)) ...[
                     _buildQuickActionsRow(detail),
                     const SizedBox(height: 16),
@@ -580,7 +630,8 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                           ? 'Next commute'
                           : 'Upcoming',
                     ),
-                  if (_lastRide is! RidePending &&
+                  if (!needsPlan &&
+                      _lastRide is! RidePending &&
                       !_usesLiveJourney(_lastRide) &&
                       _lastRide is! RideCompleted &&
                       _lastRide is! RideBoarded) ...[
@@ -764,10 +815,22 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
       RideDeclined() => [
         _buildStatusCard(
           icon: Icons.event_busy_rounded,
-          title: 'Reservation declined',
-          message: "This trip wasn't confirmed. Try reserving another slot.",
+          title: 'Not travelling',
+          message:
+              'Changed your mind? You can request this journey again before departure if your plan covers it.',
           accentColor: colors.actionSecondary,
         ),
+        if (ref
+                .watch(homeMembershipProvider(widget.client))
+                .asData
+                ?.value
+                .access
+                .canReserve ==
+            true)
+          TextButton(
+            onPressed: _deciding ? null : () => _onEveningPromptResponse(true),
+            child: const Text("I'm travelling after all"),
+          ),
       ],
 
       RideUnseated() => [
@@ -892,6 +955,36 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
       );
     }
     final colors = context.appColors;
+    final plan = ref.watch(homeMembershipProvider(widget.client)).asData?.value;
+    if (plan == null || !plan.access.canReserve) {
+      if (plan == null ||
+          plan.coverage != null ||
+          plan.upcomingCoverage != null) {
+        return HomePlanSummary(
+          client: widget.client,
+          onOpen: widget.onShowWallet,
+        );
+      }
+      return _PlanStart(
+        client: widget.client,
+        onOpen: () => _openRidePage(StandbyPage(client: widget.client)),
+      );
+    }
+    if (_decline != null) {
+      return Card(
+        child: ListTile(
+          title: const Text('Not travelling today'),
+          subtitle: const Text('Saving in a few seconds…'),
+          trailing: TextButton(
+            onPressed: () {
+              _decline?.cancel();
+              setState(() => _decline = null);
+            },
+            child: const Text('Undo'),
+          ),
+        ),
+      );
+    }
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isReturn =
         ref.watch(selectedDirectionProvider) == CommuteDirection.returning;
@@ -916,8 +1009,8 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
         children: [
           Text(
             isReturn
-                ? 'Traveling on your return leg today?'
-                : 'Traveling outbound today?',
+                ? 'Travelling on your return leg today?'
+                : 'Travelling outbound today?',
             style: TextStyle(
               color: colors.textPrimary,
               fontSize: 17,
@@ -928,7 +1021,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
           ),
           const SizedBox(height: 4),
           Text(
-            'Request a seat for today. We will confirm availability.',
+            'Confirm your journey. Bus details can follow later.',
             style: TextStyle(
               color: colors.textSecondary,
               fontSize: 14,
@@ -1253,23 +1346,27 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
     required VoidCallback onTap,
   }) {
     final colors = context.appColors;
-    return Material(
-      color: filled ? colors.actionPrimaryDefault : colors.borderSubtle,
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
+    return Semantics(
+      button: true,
+      enabled: !_deciding,
+      child: Material(
+        color: filled ? colors.actionPrimaryDefault : Colors.transparent,
         borderRadius: BorderRadius.circular(14),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: filled ? colors.actionOnPrimary : colors.textPrimary,
-              fontSize: 16,
-              fontFamily: AppTypography.fontFamily,
-              fontWeight: FontWeight.w600,
-              height: 1.3,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: _deciding ? null : onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: filled ? colors.actionOnPrimary : colors.textPrimary,
+                fontSize: 16,
+                fontFamily: AppTypography.fontFamily,
+                fontWeight: FontWeight.w600,
+                height: 1.3,
+              ),
             ),
           ),
         ),
@@ -1324,46 +1421,115 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
 
   Widget _buildQuickActionButton(QuickAction action) {
     final colors = context.appColors;
-    return Material(
-      color: colors.surfaceElevated,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: colors.borderSubtle),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: action.onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 76),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (action.figmaIcon case final icon?)
-                  FigmaCommuterIcon(icon, color: colors.iconDefault)
-                else
-                  Icon(
-                    action.icon,
-                    color: action.icon == Icons.phone_outlined
-                        ? colors.actionSecondary
-                        : colors.iconDefault,
-                    size: 24,
+    return Semantics(
+      button: true,
+      enabled: action.onTap != null,
+      child: Material(
+        color: colors.surfaceElevated,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: colors.borderSubtle),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: action.onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 76),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (action.figmaIcon case final icon?)
+                    FigmaCommuterIcon(icon, color: colors.iconDefault)
+                  else
+                    Icon(
+                      action.icon,
+                      color: action.icon == Icons.phone_outlined
+                          ? colors.actionSecondary
+                          : colors.iconDefault,
+                      size: 24,
+                    ),
+                  const SizedBox(height: 8),
+                  Text(
+                    action.label,
+                    textAlign: TextAlign.center,
+                    style: AppTypography.label.copyWith(
+                      fontFamily: 'Poppins',
+                      fontSize: 10,
+                      color: colors.textPrimary,
+                    ),
                   ),
-                const SizedBox(height: 8),
-                Text(
-                  action.label,
-                  textAlign: TextAlign.center,
-                  style: AppTypography.label.copyWith(
-                    fontFamily: 'Poppins',
-                    fontSize: 10,
-                    color: colors.textPrimary,
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+final _planRequests = FutureProvider.autoDispose
+    .family<List<wire.StandbyApplication>, CommuterApi>((ref, client) async {
+      final generation = client.sessionGeneration;
+      final requests = await client.standbyApplications();
+      client.ensureSession(generation);
+      return requests;
+    }, retry: noHomeRetry);
+
+class _PlanStart extends ConsumerWidget {
+  const _PlanStart({required this.client, required this.onOpen});
+  final CommuterApi client;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final requests = ref.watch(_planRequests(client));
+    final states =
+        requests.asData?.value.map((r) => r.state).toSet() ??
+        <wire.StandbyApplicationStateEnum>{};
+    final (
+      title,
+      description,
+      action,
+    ) = states.contains(wire.StandbyApplicationStateEnum.checkoutOpen)
+        ? (
+            'Payment pending',
+            'Check payment status before trying again.',
+            'View payment',
+          )
+        : states.contains(wire.StandbyApplicationStateEnum.offered)
+        ? ('Offer ready', 'Check your route, fare and dates.', 'Review offer')
+        : states.contains(wire.StandbyApplicationStateEnum.submitted)
+        ? (
+            'Request sent',
+            'We’ll notify you when your offer is ready.',
+            'View request',
+          )
+        : (
+            'Plan your commute',
+            'Choose a route, request an offer and pay to start travelling.',
+            'Find my commute',
+          );
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(title, style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 8),
+            Text(description),
+            if (requests.hasError)
+              TextButton(
+                onPressed: () => ref.invalidate(_planRequests(client)),
+                child: const Text('Retry checking offers'),
+              ),
+            const SizedBox(height: 12),
+            FilledButton(onPressed: onOpen, child: Text(action)),
+          ],
         ),
       ),
     );
