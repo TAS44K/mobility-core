@@ -51,7 +51,33 @@ class CommuterApi extends CommuterDataClient {
   final stage = ValueNotifier(CommuterStage.loading);
   final identityRevision = ValueNotifier(0);
   final membershipRevision = ValueNotifier(0);
-  wire.Account? currentAccount;
+  wire.Account? _account;
+  int? _accountGeneration;
+  wire.Account? get currentAccount =>
+      _accountGeneration == store.generation ? _account : null;
+  set currentAccount(wire.Account? value) {
+    _accountGeneration = store.generation;
+    _account = value;
+  }
+
+  // Only share simultaneous reads, never retain a settled booking across edits.
+  final _homeReads = <(int, wire.Date), Future<List<wire.Reservation>>>{};
+  Future<List<wire.Reservation>> homeReservations(wire.Date today) {
+    final generation = sessionGeneration;
+    final key = (generation, today);
+    return _homeReads.putIfAbsent(key, () {
+      final day = today.toDateTime(utc: true);
+      // The server permits 31 inclusive days. Keep yesterday for overnight rides.
+      final read = reservations(
+        from: day.subtract(const Duration(days: 1)).toDate(),
+        to: day.add(const Duration(days: 29)).toDate(),
+      );
+      return read.whenComplete(() {
+        _homeReads.remove(key);
+      });
+    });
+  }
+
   String? authNotice;
   wire.TrotxiException? startupError;
   wire.Bootstrap? configuration;

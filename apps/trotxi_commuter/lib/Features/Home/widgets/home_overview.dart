@@ -30,12 +30,9 @@ final homeUpcomingProvider = FutureProvider.autoDispose
     .family<wire.Reservation?, CommuterApi>((ref, client) async {
       final generation = client.sessionGeneration;
       final today = ref.watch(homeServiceDayProvider).toDateTime(utc: true);
-      final rows = await client.reservations(
-        from: today.toDate(),
-        to: today.add(const Duration(days: 30)).toDate(),
-      );
+      final rows = await client.homeReservations(today.toDate());
       client.ensureSession(generation);
-      final active =
+      List<wire.Reservation> candidates(List<wire.Reservation> rows) =>
           rows
               .where(
                 (r) =>
@@ -50,7 +47,14 @@ final homeUpcomingProvider = FutureProvider.autoDispose
                   ? date
                   : a.direction.name.compareTo(b.direction.name);
             });
-      return active.isEmpty ? null : active.first;
+      final active = candidates(rows);
+      if (active.isNotEmpty) return active.first;
+      // Only a missing earlier candidate makes the final look-ahead day relevant.
+      final last = today.add(const Duration(days: 30)).toDate();
+      final tail = await client.reservations(from: last, to: last);
+      client.ensureSession(generation);
+      final remaining = candidates(tail);
+      return remaining.isEmpty ? null : remaining.first;
     }, retry: noHomeRetry);
 
 final homeUpcomingDetailProvider = FutureProvider.autoDispose

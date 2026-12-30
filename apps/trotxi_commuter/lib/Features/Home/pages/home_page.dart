@@ -97,7 +97,7 @@ class HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
-    _fetchCurrentUser();
+    _fetchCurrentUser(restored: widget.client.currentAccount);
   }
 
   /// Safely extracts custom [TrotxiException] from Dio wrappers
@@ -111,14 +111,16 @@ class HomePageState extends State<HomePage> {
     return const ApiException(0, 'Could not load your account. Please retry.');
   }
 
-  Future<void> _fetchCurrentUser() async {
+  Future<void> _fetchCurrentUser({Account? restored}) async {
     setState(() {
       _loadingUser = true;
       _activeError = null;
     });
 
     try {
-      final account = await widget.client.account();
+      final generation = widget.client.sessionGeneration;
+      final account = restored ?? await widget.client.account();
+      widget.client.ensureSession(generation);
 
       if (!mounted) return;
       setState(() {

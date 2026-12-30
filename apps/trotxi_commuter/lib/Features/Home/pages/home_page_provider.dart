@@ -114,7 +114,13 @@ abstract class ReservationRepository {
 }
 
 class DioReservationRepository implements ReservationRepository {
-  DioReservationRepository(this.client, this.direction, this.today);
+  DioReservationRepository(
+    this.client,
+    this.direction,
+    this.today, {
+    this.shareWindow = false,
+  });
+  final bool shareWindow;
   final CommuterApi client;
   final CommuteDirection direction;
   final wire.Date today;
@@ -122,16 +128,22 @@ class DioReservationRepository implements ReservationRepository {
   Future<ReservationDto?> fetchTodayReservation() async {
     // Service calendars are Africa/Accra (UTC), regardless of phone timezone.
     final day = today.toDateTime(utc: true);
-    final rows = await client.reservations(
-      from: day.subtract(const Duration(days: 1)).toDate(),
-      to: day.add(const Duration(days: 1)).toDate(),
-    );
+    final rows = shareWindow
+        ? await client.homeReservations(today)
+        : await client.reservations(
+            from: day.subtract(const Duration(days: 1)).toDate(),
+            to: day.add(const Duration(days: 1)).toDate(),
+          );
     final selectedDirection = direction == CommuteDirection.outbound
         ? wire.ReservationDirectionEnum.outbound
         : wire.ReservationDirectionEnum.return_;
     final active = rows
         .where(
           (r) =>
+              r.travelDate.compareTo(
+                    day.add(const Duration(days: 1)).toDate(),
+                  ) <=
+                  0 &&
               r.tripId != null &&
               r.tripStatus == wire.ReservationTripStatusEnum.active &&
               (r.status == wire.ReservationStatusEnum.boarded ||
@@ -173,6 +185,7 @@ final reservationRepositoryProvider = Provider<ReservationRepository>(
     ref.watch(trotxiClientProvider),
     ref.watch(selectedDirectionProvider),
     ref.watch(homeServiceDayProvider),
+    shareWindow: true,
   ),
 );
 
