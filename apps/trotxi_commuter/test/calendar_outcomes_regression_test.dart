@@ -52,7 +52,7 @@ void main() {
       'On board',
       'Completed',
       'Missed',
-      'Cancelled',
+      'Not travelling',
       'Cancelled by operator',
       'Unseated',
     ]) {

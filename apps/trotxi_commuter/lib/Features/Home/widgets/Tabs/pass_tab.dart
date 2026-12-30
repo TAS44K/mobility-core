@@ -34,11 +34,48 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
   Timer? _refreshTimer, _tickTimer;
   Duration _remaining = Duration.zero;
   int _attempt = 0;
+  wire.ReservationDetail? _detail;
+  wire.Reservation? _loadingDetailFor;
+
+  /// An explicit reservation refresh invalidates cached trip context without
+  /// discarding it. An operator reschedule changes the trip's departure while
+  /// leaving the reservation's id, version and trip id untouched, so [_matches]
+  /// still holds and would otherwise skip the refetch forever. The stale copy
+  /// stays on screen until a fresh one lands: context must never blank out a
+  /// boarding credential that is still valid.
+  bool _detailStale = false;
+
+  bool _matches(wire.ReservationDetail? detail, wire.Reservation seat) =>
+      detail != null &&
+      detail.reservation.id == seat.id &&
+      detail.reservation.version == seat.version &&
+      detail.trip?.id == seat.tripId;
+
+  Future<void> _loadDetail(wire.Reservation seat) async {
+    if ((_matches(_detail, seat) && !_detailStale) ||
+        _loadingDetailFor == seat) {
+      return;
+    }
+    _loadingDetailFor = seat;
+    try {
+      final detail = await widget.client.reservationDetail(seat.id);
+      if (mounted &&
+          _loadingDetailFor == seat &&
+          _selectedId == seat.id &&
+          _matches(detail, seat)) {
+        _detailStale = false;
+        setState(() => _detail = detail);
+      }
+    } on Object {
+      // Optional context must never prevent a valid boarding credential.
+    }
+  }
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _detail = widget.initialDetail;
     _loadSeats();
   }
 
@@ -88,6 +125,8 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
   Future<void> _loadSeats() async {
     if (!_visible) return;
     final attempt = ++_attempt;
+    _loadingDetailFor = null;
+    _detailStale = true;
     _refreshTimer?.cancel();
     _tickTimer?.cancel();
     setState(() {
@@ -110,6 +149,10 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
       final requested = widget.initialReservationId;
       if (requested != null && !rows.any((row) => row.id == requested)) {
         final detail = await widget.client.reservationDetail(requested);
+        if (mounted && attempt == _attempt) {
+          _detail = detail;
+          _detailStale = false;
+        }
         rows.add(detail.reservation);
       }
       if (!mounted || attempt != _attempt) return;
@@ -160,6 +203,7 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
       _error = null;
     });
     try {
+      if (seat != null) unawaited(_loadDetail(seat));
       final pass = await widget.client.issuePass(id);
       if (!mounted || attempt != _attempt || id != _selectedId || !_visible) {
         return;
@@ -273,16 +317,12 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
                 boardingCode: _boardingCode,
                 expiresAt: _expiresAt,
                 remaining: _remaining,
+                seat: _seats.firstWhere((s) => s.id == _selectedId),
                 detail:
-                    widget.initialDetail?.reservation.id == _selectedId &&
-                        _seats.any(
-                          (s) =>
-                              s.id == _selectedId &&
-                              s.tripId == widget.initialDetail?.trip?.id &&
-                              s.version ==
-                                  widget.initialDetail?.reservation.version,
-                        )
-                    ? widget.initialDetail
+                    _seats.any(
+                      (s) => s.id == _selectedId && _matches(_detail, s),
+                    )
+                    ? _detail
                     : null,
                 allocationPending: _seats.any(
                   (seat) =>
@@ -326,6 +366,7 @@ class _PassCard extends StatelessWidget {
     required this.boardingCode,
     required this.expiresAt,
     required this.remaining,
+    required this.seat,
     required this.allocationPending,
     required this.detail,
     required this.onRetry,
@@ -335,6 +376,7 @@ class _PassCard extends StatelessWidget {
   final String? passUrl, boardingCode;
   final DateTime? expiresAt;
   final Duration remaining;
+  final wire.Reservation seat;
   final bool allocationPending;
   final wire.ReservationDetail? detail;
   final VoidCallback onRetry;
@@ -388,6 +430,17 @@ class _PassCard extends StatelessWidget {
               label: const Text('Try Again'),
             ),
           ] else ...[
+            Text(
+              "${DateFormat('EEE, d MMM y').format(seat.travelDate.toDateTime(utc: true))} · ${seat.direction == wire.ReservationDirectionEnum.outbound ? 'Outbound' : 'Return'}",
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            Text(
+              detail?.trip == null
+                  ? 'Departure time unavailable'
+                  : "${DateFormat('h:mm a').format(detail!.trip!.scheduledAt.toUtc())} GMT",
+            ),
+            const SizedBox(height: 6),
             Text(
               detail?.pickupStop != null && detail?.dropoffStop != null
                   ? '${detail!.pickupStop!.name} → ${detail!.dropoffStop!.name}'

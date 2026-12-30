@@ -88,6 +88,82 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets(
+    'one return pass identifies service day, direction and Ghana departure',
+    (tester) async {
+      final original = f.reply;
+      final row = seat('return', 'return');
+      f.reply = (r) => switch (r.path) {
+        '/v1/me/reservations' => jsonResponse(page([row])),
+        '/v1/me/reservations/return' => jsonResponse({
+          'data': {
+            'reservation': row,
+            'route': null,
+            'pickupStop': null,
+            'dropoffStop': null,
+            'trip': {
+              'id': 'trip-return',
+              'status': 'scheduled',
+              'scheduledAt': '2026-09-16T17:00:00Z',
+            },
+          },
+        }),
+        _ => original(r),
+      };
+      await pump(tester, PassTab(client: f.api, now: () => now));
+      expect(find.text('Wed, 16 Sep 2026 · Return'), findsOneWidget);
+      expect(find.text('5:00 PM GMT'), findsOneWidget);
+      expect(find.byType(QrImageView), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets(
+    'refreshing reservations picks up an operator reschedule',
+    (tester) async {
+      // rescheduleTrip updates app.trips.scheduled_at and leaves the
+      // reservation's id, version and trip id untouched, so the cache guard
+      // still matched and the pass kept showing the old departure. The pass
+      // exists to identify the right service; a departure it can show wrongly
+      // is worse than one it does not show at all.
+      final original = f.reply;
+      final row = seat('return', 'return');
+      var departure = '2026-09-16T17:00:00Z';
+      f.reply = (r) => switch (r.path) {
+        '/v1/me/reservations' => jsonResponse(page([row])),
+        '/v1/me/reservations/return' => jsonResponse({
+          'data': {
+            'reservation': row,
+            'route': null,
+            'pickupStop': null,
+            'dropoffStop': null,
+            'trip': {
+              'id': 'trip-return',
+              'status': 'scheduled',
+              'scheduledAt': departure,
+            },
+          },
+        }),
+        _ => original(r),
+      };
+      await pump(tester, PassTab(client: f.api, now: () => now));
+      expect(find.text('5:00 PM GMT'), findsOneWidget);
+
+      // Operations moves the departure. The reservation row is unchanged.
+      departure = '2026-09-16T18:30:00Z';
+      await tester.tap(find.text('Refresh reservations'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('6:30 PM GMT'),
+        findsOneWidget,
+        reason: 'an explicit refresh must revalidate cached trip context',
+      );
+      expect(find.text('5:00 PM GMT'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
   Future<void> select(
     WidgetTester tester,
     String direction, {
@@ -103,6 +179,49 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
     }
   }
+
+  testWidgets('switching legs changes the pass time and credential together', (
+    tester,
+  ) async {
+    final original = f.reply;
+    f.reply = (r) {
+      final leg = r.path.split('/').last;
+      if (leg != 'outbound' && leg != 'return') return original(r);
+      return jsonResponse({
+        'data': {
+          'reservation': seat(leg, leg),
+          'route': {'id': 'route', 'name': 'Circle'},
+          'pickupStop': null,
+          'dropoffStop': null,
+          'trip': {
+            'id': 'trip-$leg',
+            'status': 'scheduled',
+            'scheduledAt': leg == 'outbound'
+                ? '2026-09-16T06:30:00Z'
+                : '2026-09-16T17:00:00Z',
+          },
+        },
+      });
+    };
+    await pump(tester, PassTab(client: f.api, now: () => now));
+    await select(tester, 'Outbound');
+    expect(find.text('Wed, 16 Sep 2026 · Outbound'), findsOneWidget);
+    expect(find.text('6:30 AM GMT'), findsOneWidget);
+    expect(
+      tester.widget<BoardingQr>(find.byType(BoardingQr)).data,
+      'proof-outbound',
+    );
+    await select(tester, 'Return');
+    expect(find.text('Wed, 16 Sep 2026 · Return'), findsOneWidget);
+    expect(find.text('5:00 PM GMT'), findsOneWidget);
+    expect(find.text('6:30 AM GMT'), findsNothing);
+    expect(
+      tester.widget<BoardingQr>(find.byType(BoardingQr)).data,
+      'proof-return',
+    );
+    await tester.pumpWidget(const SizedBox());
+    f.api.dispose();
+  });
 
   Future<void> finish(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox());
