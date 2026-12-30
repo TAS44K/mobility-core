@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:trotxi_commuter/core/widgets/app_surfaces.dart';
 import 'package:intl/intl.dart';
+import '../Payments/payment_time.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:trotxi_client/commuter_checkout.dart';
 import 'package:trotxi_client/trotxi_client.dart' as wire;
@@ -391,13 +392,13 @@ class _CheckoutPageState extends State<CheckoutPage>
                   Text(
                     DateFormat(
                       'MMM',
-                    ).format(purchase.createdAt.toLocal()).toUpperCase(),
+                    ).format(purchase.createdAt.toUtc()).toUpperCase(),
                     style: AppTypography.caption.copyWith(
                       color: colors.textSecondary,
                     ),
                   ),
                   Text(
-                    DateFormat('d').format(purchase.createdAt.toLocal()),
+                    DateFormat('d').format(purchase.createdAt.toUtc()),
                     style: AppTypography.title.copyWith(
                       color: colors.textPrimary,
                     ),
@@ -418,11 +419,11 @@ class _CheckoutPageState extends State<CheckoutPage>
                   ),
                   const SizedBox(height: 5),
                   Text(
-                    terms != null && terms.legs.isNotEmpty
-                        ? '${terms.legs.first.pickupName} → ${terms.legs.first.dropoffName}'
-                        : DateFormat(
-                            'd MMM y',
-                          ).format(purchase.createdAt.toLocal()),
+                    [
+                      if (terms != null && terms.legs.isNotEmpty)
+                        '${terms.legs.first.pickupName} → ${terms.legs.first.dropoffName}',
+                      paymentTime(purchase.createdAt),
+                    ].join('\n'),
                     style: AppTypography.caption.copyWith(
                       color: colors.textSecondary,
                     ),

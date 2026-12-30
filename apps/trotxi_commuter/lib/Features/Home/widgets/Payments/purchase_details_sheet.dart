@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:trotxi_commuter/core/widgets/app_surfaces.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import 'payment_time.dart';
 import 'package:trotxi_client/trotxi_client.dart';
 import 'package:trotxi_commuter/core/api/commuter_api.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Payments/purchase_labels.dart';
@@ -466,5 +467,4 @@ class _PurchaseDetailsSheetState extends State<_PurchaseDetailsSheet> {
   }
 }
 
-String _formatMoment(DateTime at) =>
-    DateFormat('d MMM y, HH:mm').format(at.toLocal());
+String _formatMoment(DateTime at) => paymentTime(at, withTime: true);

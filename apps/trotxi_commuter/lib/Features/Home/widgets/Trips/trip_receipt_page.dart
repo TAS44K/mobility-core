@@ -125,27 +125,23 @@ class _TripReceiptPageState extends State<TripReceiptPage> {
                     ),
                   )
                 else ...[
+                  Text('Commute plan usage', style: AppTypography.label),
+                  const SizedBox(height: 10),
                   AppSurface(
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(
-                          Icons.check_circle_rounded,
-                          color: c.actionSecondary,
-                          size: 28,
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          'Covered by your ${commutePlanLabel(receipt.plan.name).toLowerCase()} plan',
-                          style: AppTypography.title,
-                        ),
-                        const SizedBox(height: 8),
-                        const Text(
-                          'This receipt records plan usage. No separate trip fare is collected here.',
-                          style: AppTypography.bodySmall,
+                        _row('Rides deducted', '${receipt.ridesUsed}'),
+                        _row(
+                          'Remaining after deduction',
+                          '${receipt.ridesRemainingAfter} rides',
                         ),
                       ],
                     ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    'Covered by your ${commutePlanLabel(receipt.plan.name).toLowerCase()} plan. No separate trip fare.',
+                    style: AppTypography.bodySmall,
                   ),
                   const SizedBox(height: 24),
                   Text('Trip details', style: AppTypography.label),
@@ -170,20 +166,6 @@ class _TripReceiptPageState extends State<TripReceiptPage> {
                         _row('Trip completed', _time(receipt.tripCompletedAt)),
                         if (detail.trip?.vehiclePlate != null)
                           _row('Vehicle', detail.trip!.vehiclePlate!),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  Text('Commute plan usage', style: AppTypography.label),
-                  const SizedBox(height: 10),
-                  AppSurface(
-                    child: Column(
-                      children: [
-                        _row('Rides deducted', '${receipt.ridesUsed}'),
-                        _row(
-                          'Remaining after deduction',
-                          '${receipt.ridesRemainingAfter} rides',
-                        ),
                       ],
                     ),
                   ),

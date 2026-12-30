@@ -306,6 +306,10 @@ void main() {
         tester,
         TripReceiptPage(client: f.api, reservationId: 'seat'),
       );
+      expect(
+        tester.getTopLeft(find.text('Rides deducted')).dy,
+        lessThan(tester.getTopLeft(find.text('Trip details')).dy),
+      );
       await tester.scrollUntilVisible(find.text('11 rides'), 180);
       expect(find.text('11 rides'), findsOneWidget);
       await tester.scrollUntilVisible(find.byType(SelectableText), 180);
