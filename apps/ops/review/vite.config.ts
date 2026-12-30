@@ -1,3 +1,4 @@
+import { planningIndexes } from '../planning-index-plugin';
 import { openingScreen } from '../opening-plugin';
 import { accraReference } from '../accra-reference-plugin';
 import { defineConfig, type Plugin } from 'vite';
@@ -43,7 +44,7 @@ export default defineConfig({
   root,
   base: './',
   publicDir: false,
-  plugins: [openingScreen(), react(), accraReference(), reviewResources],
+  plugins: [openingScreen(), react(), accraReference(), planningIndexes(), reviewResources],
   define: {
     'import.meta.env.VITE_OPS_REVIEW_REVISION': JSON.stringify(revision),
     'import.meta.env.VITE_API_BASE_URL': JSON.stringify(''),

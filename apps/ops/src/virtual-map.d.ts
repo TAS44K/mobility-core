@@ -5,3 +5,7 @@ declare module 'virtual:accra-reference/glyphs' {
   const glyphs: Record<string, string>;
   export default glyphs;
 }
+declare module 'virtual:accra-planning/*' {
+  const url: string;
+  export default url;
+}
