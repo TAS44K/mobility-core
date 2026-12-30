@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:trotxi_commuter/Features/Home/pages/home_page.dart';
+import 'package:trotxi_commuter/Features/Home/widgets/home_overview.dart';
 import 'figma_home_test.dart' show homeFixture, mountHome, membership;
 import 'replacement_fixture.dart';
 
@@ -41,6 +44,48 @@ void main() {
       },
     );
   }
+  testWidgets('Undo survives a membership refetch inside the undo window', (
+    t,
+  ) async {
+    // The decline timer keeps running whatever else refetches. While the plan
+    // gate sat above the pending-decline card, a membership response in flight
+    // rebuilt Home into a different card and took Undo with it, leaving the
+    // rider no way to stop a decline that still committed.
+    final f = homeFixture(empty: true);
+    addTearDown(f.api.dispose);
+    final reply = f.reply;
+    var membershipFails = false;
+    f.reply = (r) => r.path == '/v1/me/membership'
+        ? (membershipFails
+              ? jsonResponse({'error': 'upstream'}, 500)
+              : jsonResponse({'data': membership()}))
+        : reply(r);
+    await mountHome(t, f);
+
+    await t.tap(find.text('Not travelling'));
+    await t.pumpAndSettle();
+    expect(find.text('Undo'), findsOneWidget);
+
+    // A refetch that FAILS mid-window. Riverpod keeps the previous value while
+    // merely refreshing, so only an error empties asData and trips the plan
+    // gate. A pull-to-refresh on a flaky connection does exactly this.
+    membershipFails = true;
+    ProviderScope.containerOf(
+      t.element(find.byType(HomePage)),
+    ).invalidate(homeMembershipProvider(f.api));
+    await t.pumpAndSettle();
+
+    expect(
+      find.text('Undo'),
+      findsOneWidget,
+      reason: 'Undo must outlive a membership refetch inside the window',
+    );
+    await t.tap(find.text('Undo'));
+    await t.pump(const Duration(seconds: 8));
+    await t.pumpAndSettle();
+    expect(f.requests.where((r) => r.method == 'POST'), isEmpty);
+  });
+
   testWidgets('Undo returns to undecided without writing a confirmation', (
     t,
   ) async {

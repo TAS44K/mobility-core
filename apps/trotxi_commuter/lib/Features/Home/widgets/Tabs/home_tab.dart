@@ -933,6 +933,26 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
   }
 
   Widget _buildNoReservationCard() {
+    // Before every other gate. The rider has made a choice that is still in
+    // flight, and the control to reverse it must outlive a membership or
+    // reservation refetch landing inside the undo window: the timer keeps
+    // running regardless, so losing Undo here would commit a decline the
+    // rider can no longer take back.
+    if (_decline != null) {
+      return Card(
+        child: ListTile(
+          title: const Text('Not travelling today'),
+          subtitle: const Text('Saving in a few seconds…'),
+          trailing: TextButton(
+            onPressed: () {
+              _decline?.cancel();
+              setState(() => _decline = null);
+            },
+            child: const Text('Undo'),
+          ),
+        ),
+      );
+    }
     final upcoming = ref
         .watch(homeUpcomingProvider(widget.client))
         .asData
@@ -968,21 +988,6 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
       return _PlanStart(
         client: widget.client,
         onOpen: () => _openRidePage(StandbyPage(client: widget.client)),
-      );
-    }
-    if (_decline != null) {
-      return Card(
-        child: ListTile(
-          title: const Text('Not travelling today'),
-          subtitle: const Text('Saving in a few seconds…'),
-          trailing: TextButton(
-            onPressed: () {
-              _decline?.cancel();
-              setState(() => _decline = null);
-            },
-            child: const Text('Undo'),
-          ),
-        ),
       );
     }
     final isDark = Theme.of(context).brightness == Brightness.dark;
