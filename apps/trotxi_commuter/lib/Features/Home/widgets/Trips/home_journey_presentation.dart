@@ -113,16 +113,20 @@ PickupPhase pickupPhase(
   if (snapshot.trip.status != wire.TripStatusEnum.active ||
       (detail != null &&
           (detail.reservation.tripId != snapshot.trip.id ||
-              detail.trip?.id != snapshot.trip.id)))
+              detail.trip?.id != snapshot.trip.id))) {
     return PickupPhase.unavailable;
-  if (detail?.reservation.status == wire.ReservationStatusEnum.boarded)
+  }
+  if (detail?.reservation.status == wire.ReservationStatusEnum.boarded) {
     return PickupPhase.boarded;
-  if (!snapshot.fresh)
+  }
+  if (!snapshot.fresh) {
     return snapshot.hasPosition ? PickupPhase.stale : PickupPhase.unavailable;
+  }
   final pickup = live.riderPickupOccurrenceId;
   if (pickup == null ||
-      (detail != null && detail.pickupStop?.occurrenceId != pickup))
+      (detail != null && detail.pickupStop?.occurrenceId != pickup)) {
     return PickupPhase.unavailable;
+  }
   if (live.lastReachedStopOccurrenceId == pickup) {
     return _atPickup(snapshot, detail)
         ? PickupPhase.arrived
