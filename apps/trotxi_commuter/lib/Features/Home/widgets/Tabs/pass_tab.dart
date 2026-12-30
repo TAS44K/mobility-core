@@ -37,6 +37,14 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
   wire.ReservationDetail? _detail;
   wire.Reservation? _loadingDetailFor;
 
+  /// An explicit reservation refresh invalidates cached trip context without
+  /// discarding it. An operator reschedule changes the trip's departure while
+  /// leaving the reservation's id, version and trip id untouched, so [_matches]
+  /// still holds and would otherwise skip the refetch forever. The stale copy
+  /// stays on screen until a fresh one lands: context must never blank out a
+  /// boarding credential that is still valid.
+  bool _detailStale = false;
+
   bool _matches(wire.ReservationDetail? detail, wire.Reservation seat) =>
       detail != null &&
       detail.reservation.id == seat.id &&
@@ -44,7 +52,10 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
       detail.trip?.id == seat.tripId;
 
   Future<void> _loadDetail(wire.Reservation seat) async {
-    if (_matches(_detail, seat) || _loadingDetailFor == seat) return;
+    if ((_matches(_detail, seat) && !_detailStale) ||
+        _loadingDetailFor == seat) {
+      return;
+    }
     _loadingDetailFor = seat;
     try {
       final detail = await widget.client.reservationDetail(seat.id);
@@ -52,6 +63,7 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
           _loadingDetailFor == seat &&
           _selectedId == seat.id &&
           _matches(detail, seat)) {
+        _detailStale = false;
         setState(() => _detail = detail);
       }
     } on Object {
@@ -114,6 +126,7 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
     if (!_visible) return;
     final attempt = ++_attempt;
     _loadingDetailFor = null;
+    _detailStale = true;
     _refreshTimer?.cancel();
     _tickTimer?.cancel();
     setState(() {
@@ -136,7 +149,10 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
       final requested = widget.initialReservationId;
       if (requested != null && !rows.any((row) => row.id == requested)) {
         final detail = await widget.client.reservationDetail(requested);
-        if (mounted && attempt == _attempt) _detail = detail;
+        if (mounted && attempt == _attempt) {
+          _detail = detail;
+          _detailStale = false;
+        }
         rows.add(detail.reservation);
       }
       if (!mounted || attempt != _attempt) return;

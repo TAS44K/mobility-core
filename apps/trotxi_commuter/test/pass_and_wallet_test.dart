@@ -118,6 +118,52 @@ void main() {
     },
   );
 
+  testWidgets(
+    'refreshing reservations picks up an operator reschedule',
+    (tester) async {
+      // rescheduleTrip updates app.trips.scheduled_at and leaves the
+      // reservation's id, version and trip id untouched, so the cache guard
+      // still matched and the pass kept showing the old departure. The pass
+      // exists to identify the right service; a departure it can show wrongly
+      // is worse than one it does not show at all.
+      final original = f.reply;
+      final row = seat('return', 'return');
+      var departure = '2026-09-16T17:00:00Z';
+      f.reply = (r) => switch (r.path) {
+        '/v1/me/reservations' => jsonResponse(page([row])),
+        '/v1/me/reservations/return' => jsonResponse({
+          'data': {
+            'reservation': row,
+            'route': null,
+            'pickupStop': null,
+            'dropoffStop': null,
+            'trip': {
+              'id': 'trip-return',
+              'status': 'scheduled',
+              'scheduledAt': departure,
+            },
+          },
+        }),
+        _ => original(r),
+      };
+      await pump(tester, PassTab(client: f.api, now: () => now));
+      expect(find.text('5:00 PM GMT'), findsOneWidget);
+
+      // Operations moves the departure. The reservation row is unchanged.
+      departure = '2026-09-16T18:30:00Z';
+      await tester.tap(find.text('Refresh reservations'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('6:30 PM GMT'),
+        findsOneWidget,
+        reason: 'an explicit refresh must revalidate cached trip context',
+      );
+      expect(find.text('5:00 PM GMT'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
   Future<void> select(
     WidgetTester tester,
     String direction, {
