@@ -21,6 +21,7 @@ export const publicCatalogReads = [
   'getPatternVersion',
   'getGeometry',
   'listRouteSchedules',
+  'listRouteCatalog',
 ] as const;
 export const catalogReads = [
   ...publicCatalogReads,
@@ -49,6 +50,11 @@ const currentRoute = (
   alias: 'r' | 'x',
 ) => `${alias}.archived_at IS NULL AND EXISTS (SELECT 1 FROM app.route_patterns p
   JOIN app.route_pattern_versions v ON v.pattern_id=p.id WHERE p.route_id=${alias}.id AND ${activeVersion('v')})`;
+// One rule for the departures a rider may choose, shared by the per-route list
+// and the combined catalogue so neither can drift into showing a draft.
+const openDeparture = `v.state<>'draft'
+  AND (v.effective_to IS NULL OR v.effective_to>transaction_timestamp())
+  AND (x.effective_to IS NULL OR x.effective_to>=CURRENT_DATE)`;
 const iso = (date: Date | null) => date?.toISOString() ?? null;
 const editToken = (kind: Kind, row: QueryResultRow) => `"${kind}:${row.id}:${row.version}"`;
 const notFound = () => fail(404, 'not_found', 'Resource not found.');
@@ -567,6 +573,43 @@ export class Catalog {
     return ids.map((id) => mapped.find((r) => r.id === id)!);
   }
 
+  /** Each route with its open departures and the exact patterns and versions they
+   * name, future and retired ones included. The number of queries is fixed, so
+   * the cost of a page does not grow with a request per route on the phone. */
+  private async withDepartures(client: PoolClient, routes: Body[]): Promise<Body[]> {
+    const departures = (
+      await client.query(
+        `SELECT x.id FROM app.service_schedules x
+        JOIN app.route_pattern_versions v ON v.id=x.pattern_version_id
+        JOIN app.route_patterns p ON p.id=v.pattern_id
+        WHERE p.route_id=ANY($1::uuid[]) AND ${openDeparture}
+        ORDER BY x.created_at DESC,x.id DESC`,
+        [routes.map((r) => r.id)],
+      )
+    ).rows;
+    const schedules = await this.load(
+      client,
+      'schedule',
+      departures.map((d) => d.id),
+      true,
+    );
+    const named = (key: 'patternId' | 'patternVersionId') => [
+      ...new Set(schedules.map((s) => String(s[key]))),
+    ];
+    const patterns = await this.load(client, 'pattern', named('patternId'), true);
+    const versions = await this.load(client, 'version', named('patternVersionId'), true);
+    return routes.map((route) => {
+      const own = patterns.filter((p) => p.routeId === route.id);
+      const ids = new Set(own.map((p) => p.id));
+      return {
+        route,
+        patterns: own,
+        versions: versions.filter((v) => ids.has(v.patternId)),
+        schedules: schedules.filter((s) => ids.has(s.patternId)),
+      };
+    });
+  }
+
   async read(
     client: PoolClient,
     operation: CatalogRead,
@@ -631,7 +674,7 @@ export class Catalog {
         },
       };
     }
-    if (['listRoutes', 'getRoute', 'listOpsRoutes'].includes(operation)) {
+    if (['listRoutes', 'listRouteCatalog', 'getRoute', 'listOpsRoutes'].includes(operation)) {
       kind = 'route';
       where = publicRead ? currentRoute('x') : 'true';
     } else if (operation === 'listOpsStops') kind = 'stop';
@@ -657,9 +700,7 @@ export class Catalog {
         fail(400, 'invalid_filter', 'Route filter must match the requested corridor.');
       values = [target];
       where = `EXISTS (SELECT 1 FROM app.route_pattern_versions v JOIN app.route_patterns p ON p.id=v.pattern_id
-        WHERE v.id=x.pattern_version_id AND p.route_id=$1 AND v.state<>'draft'
-        AND (v.effective_to IS NULL OR v.effective_to>transaction_timestamp()))
-        AND (x.effective_to IS NULL OR x.effective_to>=CURRENT_DATE)`;
+        WHERE v.id=x.pattern_version_id AND p.route_id=$1 AND ${openDeparture})`;
     } else {
       kind = 'version';
       values = [target];
@@ -710,15 +751,16 @@ export class Catalog {
     ).rows;
     const page = rows.slice(0, limit),
       last = page.at(-1);
+    const data = await this.load(
+      client,
+      kind,
+      page.map((r) => r.id),
+      publicRead,
+    );
     return {
       status: 200,
       body: {
-        data: await this.load(
-          client,
-          kind,
-          page.map((r) => r.id),
-          publicRead,
-        ),
+        data: operation === 'listRouteCatalog' ? await this.withDepartures(client, data) : data,
         page: {
           nextCursor:
             rows.length > limit && last

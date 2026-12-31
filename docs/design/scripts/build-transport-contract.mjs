@@ -181,6 +181,7 @@ const selected = new Set([
   'getPatternVersion',
   'getGeometry',
   'listRouteSchedules',
+  'listRouteCatalog',
   'listTrips',
   'getTrip',
   'getLiveTrip',

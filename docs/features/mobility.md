@@ -91,6 +91,12 @@ Public catalog operations use `/v1/routes`, route schedules, pattern/version
 and geometry resources. Ops mutation routes use `/v1/ops`. Driver lifecycle
 uses `/v1/driver/trips/{id}` start, arrivals and complete commands.
 
+`GET /v1/route-catalog` returns the same public data in one read: each current
+route with its open departures and exactly the patterns and versions they name.
+It is paged by route and costs the same number of database queries however many
+routes a page holds. Use it to list or search journeys. The per-route reads
+remain for older apps and single lookups, and both share one visibility rule.
+
 Sources: `services/api-next/src/transport/`, migrations 001 through 006,
 `apps/ops/src/screens/{Network,Trips,Fleet}.tsx`.
 See [Ops workflows](ops-console.md) and [live positions](live-positions.md).

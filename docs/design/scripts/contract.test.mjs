@@ -447,13 +447,13 @@ test('every retained current operation maps to an explicitly defined replacement
     assert.ok(spec.paths[path]?.[method.toLowerCase()], row.current);
   }
 });
-test('all 181 predecessor-free operations have a requirement, scope decision and existing-endpoint assessment', () => {
+test('all 182 predecessor-free operations have a requirement, scope decision and existing-endpoint assessment', () => {
   const predecessors = new Set(inventory.map((r) => r.target));
   const additions = operations.filter(
     (o) => !predecessors.has(`${o.method.toUpperCase()} ${o.path}`),
   );
-  assert.equal(additions.length, 181);
-  assert.equal(operationScope.length, 181);
+  assert.equal(additions.length, 182);
+  assert.equal(operationScope.length, 182);
   for (const o of additions) {
     const api = spec.paths[o.path][o.method];
     // post-cutover is work added after the replacement shipped, and is kept
@@ -743,7 +743,7 @@ test('runtime subset implements only selected cutover operations and contains no
       assert.deepEqual(withoutCapturedExamples, spec.paths[path][method]);
       assert.notEqual(operation['x-delivery-stage'], 'deferred');
     }
-  assert.equal(count, 267);
+  assert.equal(count, 268);
   assert.equal(
     runtime.paths['/v1/ops/audit/access-summary'].get.operationId,
     'getOpsAccessSummary',
