@@ -41,3 +41,16 @@ test('manual release jobs check enforceable approvals before secrets or build re
     }
   }
 });
+
+test('mNotify setup covers Render egress changes before a live send', async () => {
+  const text = await readFile(
+    new URL('../docs/operations/mnotify-phone-sign-in.md', import.meta.url),
+    'utf8',
+  );
+  const setup = text.split('## Enable delivery')[1].split('## API sequence')[0];
+  assert.match(setup, /Connect\s*>\s*Outbound/i);
+  assert.match(setup, /allowlist/i);
+  assert.match(setup, /CIDR/i);
+  assert.match(setup, /restart|redeploy/i);
+  assert.match(setup, /403/);
+});

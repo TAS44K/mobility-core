@@ -17,6 +17,22 @@ contain at most 11 characters. Every message this service sends is OTP content,
 so a sender ID without it is refused. Fund the SMS account before enabling
 the app flow. No new encryption secret, cron job or deployment service is needed.
 
+### Allow outbound traffic from Render
+
+Open the API service in Render and select **Connect > Outbound**. Add every
+listed outbound IP range in CIDR notation to the allowlist for that service's
+mNotify API key. The Frankfurt example from [#559](https://github.com/TAS44K/mobility-core/pull/559)
+used `74.220.51.0/24` and `74.220.59.0/24`. Check the current service list
+before making changes. [Render's outbound ranges](https://render.com/docs/outbound-ip-addresses)
+can change and may be shared with other services. Keep the API key private.
+
+A restart or redeploy can change the source address. If mNotify returns 403
+afterwards, compare its allowlist with the full list in Render before sending
+another code. Allowing just the last successful address can break the next
+signup. Retain ranges needed by any other service using the same key.
+
+### Check delivery
+
 With no key, requests fail safely with `503 phone_signin_unavailable` and make
 no provider call. Adding a key permits charged SMS requests; mock tests do not
 establish real provider delivery. mNotify does not offer a Paystack-style TEST
