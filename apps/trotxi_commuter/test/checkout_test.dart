@@ -110,7 +110,7 @@ void main() {
       expect(find.text('Monthly plan'), findsOneWidget);
       expect(find.text('1 Jan 2025 GMT'), findsOneWidget);
       expect(find.textContaining('old-purchase'), findsNothing);
-      expect(find.text('View payment details'), findsOneWidget);
+      expect(find.text('View payment'), findsOneWidget);
       expect(find.text('Prepare checkout'), findsNothing);
       expect(f.requests.last.queryParameters.containsKey('fromDate'), isFalse);
       await pay(tester);
@@ -238,10 +238,10 @@ void main() {
         ? jsonResponse({'data': purchase()})
         : previousReply(request);
     collection = 'successful';
-    await tester.ensureVisible(find.text('View payment details'));
+    await tester.ensureVisible(find.text('View payment'));
     await drain(
       tester,
-      () => tester.tap(find.text('View payment details')),
+      () => tester.tap(find.text('View payment')),
       until: find.text('Payment reference for support'),
     );
     expect(find.text('Payment received'), findsWidgets);
@@ -289,10 +289,10 @@ void main() {
         ? jsonResponse({'data': purchase()})
         : previousReply(request);
     await drain(tester, () => tester.tap(find.text('Refresh payment status')));
-    await tester.ensureVisible(find.text('View payment details'));
+    await tester.ensureVisible(find.text('View payment'));
     await drain(
       tester,
-      () => tester.tap(find.text('View payment details')),
+      () => tester.tap(find.text('View payment')),
       until: find.text('Payment reference for support'),
     );
     expect(find.text('Payment reference for support'), findsOneWidget);

@@ -1,3 +1,4 @@
+import 'package:trotxi_client/mobile_design.dart';
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:trotxi_commuter/core/config/theme/app_colors.dart';
@@ -17,31 +18,17 @@ class AppTheme {
         .apply(fontFamily: AppTypography.fontFamily)
         .merge(AppTypography.textTheme)
         .apply(bodyColor: colors.textPrimary, displayColor: colors.textPrimary);
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(14),
-    );
+    const minimum = Size(48, MobileDesign.commuterTarget);
     final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(MobileDesign.fieldRadius),
       borderSide: BorderSide(color: colors.borderSubtle),
     );
-    final button = ButtonStyle(
-      minimumSize: const WidgetStatePropertyAll(Size(48, 52)),
-      padding: const WidgetStatePropertyAll(
-        EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-      ),
-      shape: WidgetStatePropertyAll(shape),
-      textStyle: const WidgetStatePropertyAll(AppTypography.buttonAction),
-      elevation: const WidgetStatePropertyAll(0),
-      backgroundColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.disabled)
-            ? colors.actionPrimaryDisabled
-            : colors.actionPrimaryDefault,
-      ),
-      foregroundColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.disabled)
-            ? colors.actionOnDisabled
-            : colors.actionOnPrimary,
-      ),
+    final button = MobileDesign.primary(
+      fill: colors.actionPrimaryDefault,
+      foreground: colors.actionOnPrimary,
+      disabledFill: colors.actionPrimaryDisabled,
+      disabledForeground: colors.actionOnDisabled,
+      minimum: minimum,
     );
     return ThemeData(
       useMaterial3: true,
@@ -88,15 +75,9 @@ class AppTheme {
           color: colors.textPrimary,
         ),
       ),
-      cardTheme: CardThemeData(
-        color: colors.surfaceElevated,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: colors.borderSubtle),
-        ),
+      cardTheme: MobileDesign.cardTheme(
+        colors.surfaceElevated,
+        colors.borderSubtle,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -125,13 +106,10 @@ class AppTheme {
       filledButtonTheme: FilledButtonThemeData(style: button),
       elevatedButtonTheme: ElevatedButtonThemeData(style: button),
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: colors.textPrimary,
-          minimumSize: const Size(48, 52),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-          shape: shape,
-          side: BorderSide(color: colors.borderSubtle),
-          textStyle: AppTypography.buttonAction,
+        style: MobileDesign.secondary(
+          foreground: colors.textPrimary,
+          border: colors.borderSubtle,
+          minimum: minimum,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
@@ -171,7 +149,7 @@ class AppTheme {
         contentTextStyle: AppTypography.bodySmall.copyWith(
           color: colors.backgroundDefault,
         ),
-        shape: shape,
+        shape: MobileDesign.buttonShape,
       ),
     );
   }

@@ -411,6 +411,25 @@ Widget _screen(String name, Fixture f) => switch (name) {
 };
 
 void main() {
+  testWidgets(
+    'view payment opens only the linked purchase without starting checkout',
+    (tester) async {
+      final f = _fixture('checkout_open', purchaseState: 'review_required');
+      addTearDown(f.api.dispose);
+      await mountHome(tester, f);
+      await tester.tap(find.text('View payment'));
+      await tester.pumpAndSettle();
+      expect(find.text('Payment reference for support'), findsOneWidget);
+      expect(find.text('Waitlist & offers'), findsNothing);
+      expect(find.textContaining('Please do not pay again'), findsWidgets);
+      expect(find.text('Continue to payment'), findsNothing);
+      expect(
+        f.requests.where((r) => r.path == '/v1/me/purchases/purchase'),
+        hasLength(2),
+      );
+      expect(f.requests.every((r) => r.method == 'GET'), isTrue);
+    },
+  );
   for (final dark in [false, true]) {
     for (final scale in [1.0, 2.0]) {
       for (final name in _pages) {
@@ -481,6 +500,42 @@ void main() {
     },
   );
 
+  Future<void> openWaitlist(WidgetTester tester, Fixture f) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: StandbyPage(client: f.api),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a mismatched payment details read never offers checkout', (
+    tester,
+  ) async {
+    final f = _fixture(
+      'checkout_open',
+      purchaseState: 'awaiting_payment',
+      collection: 'pending',
+      linkReady: true,
+    );
+    final other = _fixture(
+      'checkout_open',
+      purchaseId: 'different',
+      purchaseState: 'awaiting_payment',
+      collection: 'pending',
+      linkReady: true,
+    );
+    addTearDown(f.api.dispose);
+    addTearDown(other.api.dispose);
+    await mountHome(tester, f);
+    f.reply = other.reply;
+    await tester.tap(find.text('View payment'));
+    await tester.pumpAndSettle();
+    expect(find.text('Try again'), findsOneWidget);
+    expect(find.textContaining('Continue to Paystack'), findsNothing);
+    expect(f.requests.every((r) => r.method == 'GET'), isTrue);
+  });
   for (final (state, collection, id, expected) in [
     ('awaiting_payment', 'successful', 'purchase', 'Payment received'),
     ('processing', 'successful', 'purchase', 'Payment received'),
@@ -529,8 +584,15 @@ void main() {
 
         await mountHome(tester, f);
         checkStatus();
-        await tester.tap(find.text('View payment'));
-        await tester.pumpAndSettle();
+        expect(
+          find.text(
+            expected == 'Payment status unavailable'
+                ? 'View payments'
+                : 'View payment',
+          ),
+          findsOneWidget,
+        );
+        await openWaitlist(tester, f);
         checkStatus();
         expect(
           find.text('Continue to payment'),
@@ -564,12 +626,9 @@ void main() {
     await mountHome(tester, f);
     await tester.tap(find.text('View payment'));
     await tester.pumpAndSettle();
-    expect(find.text('Continue to payment'), findsOneWidget);
+    expect(find.textContaining('Continue to Paystack'), findsOneWidget);
     f.reply = paid.reply;
-    await tester.tap(find.byTooltip('Refresh waitlist'));
-    await tester.pumpAndSettle();
-    expect(find.text('Continue to payment'), findsNothing);
-    await tester.pageBack();
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.text('Payment received · Under review'), findsOneWidget);
   });
@@ -584,9 +643,7 @@ void main() {
         linkReady: true,
       );
       addTearDown(f.api.dispose);
-      await mountHome(tester, f);
-      await tester.tap(find.text('View payment'));
-      await tester.pumpAndSettle();
+      await openWaitlist(tester, f);
       expect(find.text('Continue to payment'), findsOneWidget);
       final original = f.reply;
       f.reply = (r) => r.path == '/v1/me/standby'

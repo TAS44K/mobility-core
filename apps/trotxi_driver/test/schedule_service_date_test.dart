@@ -36,7 +36,49 @@ class MidnightTrips extends TripsRepository {
   }
 }
 
+class RecoveringTrips extends MidnightTrips {
+  bool failed = false;
+
+  @override
+  Future<List<DriverRun>> myRuns({
+    String? date,
+    String? from,
+    String? to,
+  }) async {
+    if (!failed) {
+      failed = true;
+      throw StateError('offline');
+    }
+    return super.myRuns(date: date, from: from, to: to);
+  }
+}
+
 void main() {
+  testWidgets(
+    'unavailable schedule gives a retry instead of claiming no assignment',
+    (t) async {
+      await t.pumpWidget(
+        Provider<TripsRepository>.value(
+          value: RecoveringTrips(),
+          child: MaterialApp(
+            theme: AppTheme.darkTheme,
+            home: const Scaffold(body: SchedulePage()),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(t.getTopLeft(find.text('Schedule')).dx, 16);
+      expect(find.text('Nothing assigned on this day.'), findsNothing);
+      final retry = find.text('Try again');
+      await t.ensureVisible(retry);
+      await t.pumpAndSettle();
+      await t.tap(retry);
+      await t.pumpAndSettle();
+      expect(find.text('Delayed evening run'), findsOneWidget);
+      expect(retry, findsNothing);
+    },
+  );
+
   for (final theme in [AppTheme.lightTheme, AppTheme.darkTheme]) {
     testWidgets('navigation owns one Schedule heading in ${theme.brightness}', (
       tester,

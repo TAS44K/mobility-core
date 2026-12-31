@@ -1,3 +1,4 @@
+import 'package:trotxi_client/mobile_design.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -5,7 +6,6 @@ import 'package:trotxi_driver/core/api/driver_api.dart';
 import 'package:trotxi_driver/core/config/corridor_time.dart';
 import 'package:trotxi_driver/core/config/theme/app_colors.dart';
 import 'package:trotxi_driver/core/config/theme/app_radii.dart';
-import 'package:trotxi_driver/core/config/theme/app_spacing.dart';
 import 'package:trotxi_driver/core/config/theme/app_typography.dart';
 import 'package:trotxi_driver/core/state/today_controller.dart';
 import 'package:trotxi_driver/core/widgets/driver_chip.dart';
@@ -52,7 +52,7 @@ class _WorkRequestsPageState extends State<WorkRequestsPage> {
       onRefresh: () async => _reload(),
       child: ListView(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.space24,
+          horizontal: AppSpacing.phoneEdge,
           vertical: AppSpacing.space20,
         ),
         children: [

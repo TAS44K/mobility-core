@@ -1,3 +1,4 @@
+import 'package:trotxi_client/mobile_design.dart';
 import 'package:flutter/material.dart';
 import 'package:trotxi_commuter/core/widgets/app_surfaces.dart';
 
@@ -113,7 +114,7 @@ class _ProfileTabState extends State<ProfileTab> {
       tabletLandscape: 960.0,
     );
     final horizontalPadding = layout.select(
-      phone: 24.0,
+      phone: AppSpacing.phoneEdge,
       tabletPortrait: 24.0,
       tabletLandscape: 32.0,
     );
@@ -136,7 +137,7 @@ class _ProfileTabState extends State<ProfileTab> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _buildHeader(context),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppSpacing.sectionGap),
                   if (_loading && _user == null)
                     const _ProfileHeaderLoading()
                   else if (_error != null && _user == null)
@@ -149,7 +150,7 @@ class _ProfileTabState extends State<ProfileTab> {
                       avatarUrl: _user?.avatarUrl,
                       onEdit: _openPersonalInfo,
                     ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppSpacing.sectionGap),
                   Text(
                     'Account',
                     style: AppTypography.label.copyWith(
@@ -236,7 +237,7 @@ class _ProfileTabState extends State<ProfileTab> {
                       ),
                     ),
                   ]),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppSpacing.sectionGap),
                   Center(
                     child: Text(
                       _version == null
@@ -260,7 +261,7 @@ class _ProfileTabState extends State<ProfileTab> {
   Widget _settingsRows(List<Widget> rows) => Column(
     children: [
       for (var i = 0; i < rows.length; i++) ...[
-        if (i > 0) const SizedBox(height: 8),
+        if (i > 0) const SizedBox(height: AppSpacing.cardGap),
         AppSettingsGroup(children: [rows[i]]),
       ],
     ],
@@ -319,7 +320,7 @@ class _ProfileHeader extends StatelessWidget {
     return Material(
       color: colors.surfaceElevated,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(MobileDesign.cardRadius),
         side: BorderSide(color: colors.borderSubtle),
       ),
       clipBehavior: Clip.antiAlias,
@@ -418,7 +419,7 @@ class _ProfileHeaderLoading extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.surfaceElevated,
         border: Border.all(color: colors.borderSubtle),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(MobileDesign.cardRadius),
       ),
       child: CircularProgressIndicator(color: colors.actionPrimaryDefault),
     );
@@ -437,7 +438,7 @@ class _ProfileHeaderError extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.surfaceElevated,
         border: Border.all(color: colors.borderSubtle),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(MobileDesign.cardRadius),
       ),
       child: Row(
         children: [
@@ -516,7 +517,7 @@ class _AppearanceSheet extends StatelessWidget {
     final selected = controller.themeMode == mode;
     return InkWell(
       onTap: () => controller.setThemeMode(mode),
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(MobileDesign.cardRadius),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 12),
         child: Row(

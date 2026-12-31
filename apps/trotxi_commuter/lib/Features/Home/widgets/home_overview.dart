@@ -1,3 +1,4 @@
+import 'package:trotxi_client/mobile_design.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -120,14 +121,11 @@ class HomePlanSummary extends ConsumerWidget {
         : 'Choose a route and request an offer';
     return Material(
       color: colors.surfaceElevated,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
-        side: BorderSide(color: colors.borderSubtle),
-      ),
+      shape: MobileDesign.cardShape(colors.borderSubtle),
       child: Semantics(
         button: true,
         child: InkWell(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(MobileDesign.cardRadius),
           onTap: value.hasError
               ? () => ref.invalidate(homeMembershipProvider(client))
               : onOpen,
@@ -291,14 +289,11 @@ class HomeUpcoming extends ConsumerWidget {
         const SizedBox(height: 4),
         Material(
           color: colors.surfaceElevated,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-            side: BorderSide(color: colors.borderSubtle),
-          ),
+          shape: MobileDesign.cardShape(colors.borderSubtle),
           child: Semantics(
             button: true,
             child: InkWell(
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(MobileDesign.cardRadius),
               onTap: upcoming.hasError
                   ? () => ref.invalidate(homeJourneyWindowProvider(client))
                   : reservation == null

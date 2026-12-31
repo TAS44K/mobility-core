@@ -1,7 +1,8 @@
+import 'package:trotxi_client/mobile_design.dart';
 import 'package:flutter/material.dart';
 
 abstract final class AppTypography {
-  static const String fontFamily = 'Poppins';
+  static const String fontFamily = MobileDesign.fontFamily;
 
   static const display = TextStyle(
     fontFamily: fontFamily,
@@ -56,13 +57,7 @@ abstract final class AppTypography {
     height: 24 / 16,
   );
 
-  static const bodySmall = TextStyle(
-    fontFamily: fontFamily,
-    fontSize: 14,
-    fontWeight: FontWeight.w400,
-    height: 20 / 14,
-    letterSpacing: 0.1,
-  );
+  static const bodySmall = MobileDesign.bodySmall;
 
   static const label = TextStyle(
     fontFamily: fontFamily,
@@ -80,13 +75,7 @@ abstract final class AppTypography {
     letterSpacing: 0.2,
   );
 
-  static const buttonAction = TextStyle(
-    fontFamily: fontFamily,
-    fontSize: 16,
-    fontWeight: FontWeight.w600,
-    height: 20 / 16,
-    letterSpacing: 0.1,
-  );
+  static const buttonAction = MobileDesign.action;
 
   static const textTheme = TextTheme(
     displayLarge: display,

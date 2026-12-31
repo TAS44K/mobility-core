@@ -10,6 +10,27 @@ import 'package:trotxi_driver/core/config/theme/app_theme.dart';
 import 'package:trotxi_driver/core/config/theme/app_theme_controller.dart';
 
 void main() {
+  test('shared mobile controls keep a single shape and a safe target', () {
+    for (final theme in [AppTheme.lightTheme, AppTheme.darkTheme]) {
+      for (final style in [
+        theme.filledButtonTheme.style!,
+        theme.elevatedButtonTheme.style!,
+        theme.outlinedButtonTheme.style!,
+      ]) {
+        final shape = style.shape!.resolve({})! as RoundedRectangleBorder;
+        expect(shape.borderRadius, BorderRadius.circular(14));
+        expect(
+          style.minimumSize!.resolve({})!.height,
+          greaterThanOrEqualTo(56),
+        );
+        expect(style.textStyle!.resolve({})!.fontWeight, FontWeight.w600);
+      }
+      final field = theme.inputDecorationTheme.border! as OutlineInputBorder;
+      expect(field.borderRadius, BorderRadius.circular(16));
+      final card = theme.cardTheme.shape! as RoundedRectangleBorder;
+      expect(card.borderRadius, BorderRadius.circular(20));
+    }
+  });
   group('AppTheme', () {
     testWidgets('every Poppins face is available from the app bundle', (
       tester,

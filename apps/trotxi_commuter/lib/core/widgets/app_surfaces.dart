@@ -1,3 +1,4 @@
+import 'package:trotxi_client/mobile_design.dart';
 import 'package:flutter/material.dart';
 import 'package:trotxi_commuter/core/config/theme/app_colors.dart';
 import 'package:trotxi_commuter/core/config/theme/app_typography.dart';
@@ -50,7 +51,7 @@ class AppSurface extends StatelessWidget {
     decoration: BoxDecoration(
       color: context.appColors.surfaceElevated,
       border: Border.all(color: context.appColors.borderSubtle),
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(MobileDesign.cardRadius),
     ),
     child: child,
   );
@@ -64,7 +65,7 @@ class AppSettingsGroup extends StatelessWidget {
   Widget build(BuildContext context) => Material(
     color: context.appColors.surfaceElevated,
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(MobileDesign.cardRadius),
       side: BorderSide(color: context.appColors.borderSubtle),
     ),
     clipBehavior: Clip.antiAlias,

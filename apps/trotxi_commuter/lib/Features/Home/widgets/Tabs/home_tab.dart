@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math';
+import 'package:trotxi_client/mobile_design.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../Trips/trip_sharing_page.dart';
 import 'package:flutter/material.dart';
@@ -25,6 +26,9 @@ import '../Trips/trip_receipt_page.dart';
 import 'trip_tracking_page.dart';
 import 'pass_tab.dart';
 import 'standby_page.dart';
+import 'checkout_page.dart';
+import '../Payments/purchase_details_sheet.dart';
+import '../Trips/ride_actions.dart';
 import '../Payments/standby_payment.dart';
 
 // ---------------------------------------------------------------------
@@ -304,11 +308,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
     ).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  Future<void> _callDriver(wire.ReservationDetail? detail) async {
-    if (detail == null) {
-      _actionMessage('Confirm your journey first.');
-      return;
-    }
+  Future<void> _callDriver(wire.ReservationDetail detail) async {
     final generation = widget.client.sessionGeneration;
     try {
       final contact = await widget.client.driverContact(detail.reservation.id);
@@ -362,72 +362,32 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
     }
   }
 
-  List<QuickAction> _quickActions(
-    wire.ReservationDetail? detail, {
-    bool ready = false,
-    RideBoarded? boarded,
-  }) {
-    final reservationId = boarded?.reservationId ?? detail?.reservation.id;
-    return [
-      QuickAction(
-        icon: Icons.info_outline,
-        figmaIcon: CommuterIcon.info,
-        label: boarded != null ? 'Trip details' : 'Pickup info',
-        onTap: () => reservationId == null
-            ? _actionMessage(
-                boarded == null
-                    ? 'Confirm your journey to see pickup details.'
-                    : 'Trip details are unavailable. Try refreshing Home.',
-              )
-            : _openRidePage(
-                TripDetailsPage(
-                  client: widget.client,
-                  reservationId: reservationId,
-                ),
-              ),
-      ),
-      if (ready && detail != null)
-        QuickAction(
-          icon: Icons.qr_code,
-          figmaIcon: CommuterIcon.boardingCode,
-          label: 'Trip code',
-          onTap: () => _openRidePage(
-            PassTab(
-              client: widget.client,
-              initialReservationId: detail.reservation.id,
-              initialDetail: detail,
-            ),
-            refreshOnReturn: false,
-          ),
-        )
-      else
-        QuickAction(
-          icon: Icons.phone_outlined,
-          label: 'Call driver',
-          onTap: () => _callDriver(detail),
-        ),
-      QuickAction(
-        icon: Icons.share_outlined,
-        label: 'Share trip',
-        onTap: () => detail == null
-            ? _actionMessage('Confirm your journey before sharing it.')
-            : _openRidePage(
-                TripSharingPage(
-                  client: widget.client,
-                  reservationId: detail.reservation.id,
-                ),
-                refreshOnReturn: false,
-              ),
-      ),
-      QuickAction(
-        icon: Icons.help_outline_rounded,
-        label: 'Support',
-        onTap: widget.onShowSupport,
-      ),
-    ];
-  }
-
   bool _deciding = false;
+
+  Future<void> _viewPayment(String? purchaseId) async {
+    if (purchaseId == null) {
+      await _openRidePage(CheckoutPage(client: widget.client));
+      return;
+    }
+    final generation = widget.client.sessionGeneration;
+    await showPurchaseDetailsSheet(
+      context,
+      client: widget.client,
+      purchaseId: purchaseId,
+      onContinue: (purchase) async {
+        if (!mounted || generation != widget.client.sessionGeneration) return;
+        // Checkout revalidates the same purchase and amount before launching.
+        await _openRidePage(
+          CheckoutPage(client: widget.client, initialPurchase: purchase),
+          refreshOnReturn: false,
+        );
+      },
+    );
+    if (mounted && generation == widget.client.sessionGeneration) {
+      refreshHomeOverview(ref, widget.client);
+      ref.invalidate(_planRequests(widget.client));
+    }
+  }
 
   Future<void> _showInbox() async {
     await Navigator.of(context).push(
@@ -723,7 +683,12 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
               onRefresh: _refresh,
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.phoneEdge,
+                  12,
+                  AppSpacing.phoneEdge,
+                  AppSpacing.sectionGap,
+                ),
                 children: [
                   if (!_usesLiveJourney(shown)) ...[
                     _buildGreetingHeader(
@@ -780,7 +745,11 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                   if (!needsPlan &&
                       shown is! RideCompleted &&
                       !_usesLiveJourney(shown)) ...[
-                    _buildQuickActionsRow(detail),
+                    _buildQuickActionsRow(
+                      detail,
+                      needsConfirmation:
+                          journey != null || shown is RidePending,
+                    ),
                     const SizedBox(height: 16),
                   ],
                   if (showUpcoming) ...[
@@ -792,7 +761,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                           ? 'Next commute'
                           : 'Upcoming',
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpacing.cardGap),
                   ],
                   if (!needsPlan &&
                       shown is! RidePending &&
@@ -1213,6 +1182,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
       return _PlanStart(
         client: widget.client,
         onOpen: () => _openRidePage(StandbyPage(client: widget.client)),
+        onViewPayment: _viewPayment,
       );
     }
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -1281,7 +1251,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
             children: [
               Expanded(
                 child: _pillButton(
-                  label: 'Request seat',
+                  label: RideActions.confirm,
                   filled: true,
                   onTap: () => _decideJourney(journey, true),
                 ),
@@ -1407,7 +1377,6 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
             boarded: state is RideBoarded,
             quickActions: _buildQuickActionsRow(
               detail,
-              ready: state is! RideBoarded && boardingReady(snapshot, detail),
               boarded: state is RideBoarded ? state : null,
             ),
             boardingCodeTile:
@@ -1596,33 +1565,22 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
     required bool filled,
     required VoidCallback onTap,
   }) {
-    final colors = context.appColors;
-    return Semantics(
-      button: true,
-      enabled: !_deciding,
-      child: Material(
-        color: filled ? colors.actionPrimaryDefault : Colors.transparent,
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: _deciding ? null : onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            child: Text(
-              label,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: filled ? colors.actionOnPrimary : colors.textPrimary,
-                fontSize: 16,
-                fontFamily: AppTypography.fontFamily,
-                fontWeight: FontWeight.w600,
-                height: 1.3,
-              ),
-            ),
-          ),
-        ),
+    final style = ButtonStyle(
+      padding: const WidgetStatePropertyAll(
+        EdgeInsets.symmetric(horizontal: 6, vertical: 14),
       ),
+      minimumSize: const WidgetStatePropertyAll(
+        Size(48, MobileDesign.commuterTarget),
+      ),
+      foregroundColor: filled
+          ? null
+          : WidgetStatePropertyAll(context.appColors.textPrimary),
     );
+    final action = _deciding ? null : onTap;
+    final child = Text(label, textAlign: TextAlign.center);
+    return filled
+        ? FilledButton(onPressed: action, style: style, child: child)
+        : TextButton(onPressed: action, style: style, child: child);
   }
 
   // ---------------------------------------------------------------------
@@ -1630,11 +1588,72 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
   // ---------------------------------------------------------------------
   Widget _buildQuickActionsRow(
     wire.ReservationDetail? detail, {
-    bool ready = false,
+    bool needsConfirmation = false,
     RideBoarded? boarded,
   }) {
     final colors = context.appColors;
-    final actions = _quickActions(detail, ready: ready, boarded: boarded);
+    final row = detail?.reservation;
+    final confirmed =
+        boarded != null ||
+        row?.status == wire.ReservationStatusEnum.reserved ||
+        row?.status == wire.ReservationStatusEnum.boarded ||
+        row?.journeyConfirmed == true;
+    final id = confirmed ? boarded?.reservationId ?? row?.id : null;
+    final trip = detail?.trip;
+    final assignedTrip =
+        id != null &&
+        trip != null &&
+        trip.id == row?.tripId &&
+        (trip.status == wire.ReservationDetailTripStatusEnum.active ||
+            trip.status == wire.ReservationDetailTripStatusEnum.scheduled);
+    // Driver assignment is independent of vehicle assignment. Only look up
+    // the private contact details after a tap, inside the contact window.
+    final tooEarly =
+        trip != null &&
+        trip.scheduledAt.isAfter(
+          widget.now().toUtc().add(const Duration(hours: 48)),
+        );
+    final actions = [
+      QuickAction(
+        icon: Icons.info_outline,
+        figmaIcon: CommuterIcon.info,
+        label: boarded != null ? 'Trip details' : 'Pickup info',
+        onTap: id == null
+            ? null
+            : () => _openRidePage(
+                TripDetailsPage(client: widget.client, reservationId: id),
+              ),
+      ),
+      QuickAction(
+        icon: Icons.phone_outlined,
+        label: 'Call driver',
+        onTap: !assignedTrip || tooEarly ? null : () => _callDriver(detail!),
+      ),
+      QuickAction(
+        icon: Icons.share_outlined,
+        label: 'Share trip',
+        onTap: !assignedTrip
+            ? null
+            : () => _openRidePage(
+                TripSharingPage(client: widget.client, reservationId: id),
+                refreshOnReturn: false,
+              ),
+      ),
+      QuickAction(
+        icon: Icons.help_outline_rounded,
+        label: 'Support',
+        onTap: widget.onShowSupport,
+      ),
+    ];
+    final hint = needsConfirmation || row != null && !confirmed
+        ? 'Confirm your ride to see pickup details, contact your driver and share your trip.'
+        : detail == null
+        ? 'Pickup, calling and sharing need a confirmed ride with trip details.'
+        : !assignedTrip
+        ? 'Calling and sharing will be available once your trip is assigned.'
+        : tooEarly
+        ? 'You can call your driver within 48 hours of departure.'
+        : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1646,7 +1665,16 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
             color: colors.textPrimary,
           ),
         ),
-        const SizedBox(height: 12),
+        if (hint != null) ...[
+          const SizedBox(height: 4),
+          Text(
+            hint,
+            style: AppTypography.bodySmall.copyWith(
+              color: colors.textSecondary,
+            ),
+          ),
+        ],
+        const SizedBox(height: AppSpacing.cardGap),
         LayoutBuilder(
           builder: (context, constraints) {
             final columns = MediaQuery.textScalerOf(context).scale(12) > 18
@@ -1672,11 +1700,17 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
 
   Widget _buildQuickActionButton(QuickAction action) {
     final colors = context.appColors;
+    final enabled = action.onTap != null;
+    final iconColor = !enabled
+        ? colors.textTertiary
+        : action.icon == Icons.phone_outlined
+        ? colors.actionSecondary
+        : colors.iconDefault;
     return Semantics(
       button: true,
-      enabled: action.onTap != null,
+      enabled: enabled,
       child: Material(
-        color: colors.surfaceElevated,
+        color: enabled ? colors.surfaceElevated : colors.backgroundDefault,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(color: colors.borderSubtle),
@@ -1693,23 +1727,18 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   if (action.figmaIcon case final icon?)
-                    FigmaCommuterIcon(icon, color: colors.iconDefault)
+                    FigmaCommuterIcon(icon, color: iconColor)
                   else
-                    Icon(
-                      action.icon,
-                      color: action.icon == Icons.phone_outlined
-                          ? colors.actionSecondary
-                          : colors.iconDefault,
-                      size: 24,
-                    ),
+                    Icon(action.icon, color: iconColor, size: 24),
                   const SizedBox(height: 8),
                   Text(
                     action.label,
                     textAlign: TextAlign.center,
                     style: AppTypography.label.copyWith(
-                      fontFamily: 'Poppins',
-                      fontSize: 10,
-                      color: colors.textPrimary,
+                      fontSize: 11,
+                      color: enabled
+                          ? colors.textPrimary
+                          : colors.textSecondary,
                     ),
                   ),
                 ],
@@ -1724,7 +1753,11 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
 
 final _planRequests = FutureProvider.autoDispose
     .family<
-      ({Set<wire.StandbyApplicationStateEnum> states, StandbyPayment? payment}),
+      ({
+        Set<wire.StandbyApplicationStateEnum> states,
+        StandbyPayment? payment,
+        String? purchaseId,
+      }),
       CommuterApi
     >((ref, client) async {
       final generation = client.sessionGeneration;
@@ -1740,11 +1773,17 @@ final _planRequests = FutureProvider.autoDispose
       return (
         states: requests.map((r) => r.state).toSet(),
         payment: checkout == null ? null : standbyPayment(purchase),
+        purchaseId: purchase?.id,
       );
     }, retry: noHomeRetry);
 
 class _PlanStart extends ConsumerWidget {
-  const _PlanStart({required this.client, required this.onOpen});
+  const _PlanStart({
+    required this.client,
+    required this.onOpen,
+    required this.onViewPayment,
+  });
+  final ValueChanged<String?> onViewPayment;
   final CommuterApi client;
   final VoidCallback onOpen;
 
@@ -1754,8 +1793,13 @@ class _PlanStart extends ConsumerWidget {
     final states =
         requests.value?.states ?? <wire.StandbyApplicationStateEnum>{};
     final payment = requests.value?.payment;
+    final purchaseId = requests.value?.purchaseId;
     final (title, description, action) = payment != null
-        ? (payment.title, payment.message, 'View payment')
+        ? (
+            payment.title,
+            payment.message,
+            purchaseId == null ? 'View payments' : 'View payment',
+          )
         : states.contains(wire.StandbyApplicationStateEnum.offered)
         ? ('Offer ready', 'Check your route, fare and dates.', 'Review offer')
         : states.contains(wire.StandbyApplicationStateEnum.submitted)
@@ -1784,7 +1828,12 @@ class _PlanStart extends ConsumerWidget {
                 child: const Text('Retry checking offers'),
               ),
             const SizedBox(height: 12),
-            FilledButton(onPressed: onOpen, child: Text(action)),
+            FilledButton(
+              onPressed: payment == null
+                  ? onOpen
+                  : () => onViewPayment(purchaseId),
+              child: Text(action),
+            ),
           ],
         ),
       ),
