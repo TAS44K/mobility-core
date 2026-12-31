@@ -529,6 +529,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
         // A real plan/commute change can change journey eligibility. Merely
         // returning to Home need not refetch every reservation and its details.
         ref.invalidate(homeDetailProvider);
+        widget.client.invalidateHomeReservations();
         ref.invalidate(homeUpcomingProvider(widget.client));
         ref.invalidate(rideLifecycleProvider);
       }

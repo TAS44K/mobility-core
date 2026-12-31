@@ -62,6 +62,17 @@ class CommuterApi extends CommuterDataClient {
 
   // Only share simultaneous reads, never retain a settled booking across edits.
   final _homeReads = <(int, wire.Date), Future<List<wire.Reservation>>>{};
+  void invalidateHomeReservations() => _homeReads.clear();
+
+  @override
+  Future<wire.ReservationDecisionResult> decideReservation(
+    wire.ReservationDecision input,
+  ) async {
+    final result = await super.decideReservation(input);
+    invalidateHomeReservations();
+    return result;
+  }
+
   Future<List<wire.Reservation>> homeReservations(wire.Date today) {
     final generation = sessionGeneration;
     final key = (generation, today);
@@ -72,9 +83,12 @@ class CommuterApi extends CommuterDataClient {
         from: day.subtract(const Duration(days: 1)).toDate(),
         to: day.add(const Duration(days: 29)).toDate(),
       );
-      return read.whenComplete(() {
-        _homeReads.remove(key);
+      late final Future<List<wire.Reservation>> pending;
+      pending = read.whenComplete(() {
+        // An earlier request can complete after a post-confirmation refresh.
+        if (identical(_homeReads[key], pending)) _homeReads.remove(key);
       });
+      return pending;
     });
   }
 
@@ -98,6 +112,7 @@ class CommuterApi extends CommuterDataClient {
     wire.Date resume,
   ) async {
     final result = await super.createPause(start, resume);
+    invalidateHomeReservations();
     membershipRevision.value++;
     return result;
   }
@@ -105,6 +120,7 @@ class CommuterApi extends CommuterDataClient {
   @override
   Future<wire.PersonalPause> resumePause(String id, wire.Date resume) async {
     final result = await super.resumePause(id, resume);
+    invalidateHomeReservations();
     membershipRevision.value++;
     return result;
   }

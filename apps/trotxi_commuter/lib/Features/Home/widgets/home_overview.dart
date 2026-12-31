@@ -10,6 +10,7 @@ import 'Trips/confirm_ride_page.dart';
 import '../pages/home_page_provider.dart';
 
 void refreshHomeOverview(WidgetRef ref, CommuterApi client) {
+  client.invalidateHomeReservations();
   ref.invalidate(homeDetailProvider);
   ref.invalidate(homeMembershipProvider(client));
   ref.invalidate(homeUpcomingProvider(client));

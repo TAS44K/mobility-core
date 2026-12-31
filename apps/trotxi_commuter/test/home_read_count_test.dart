@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,6 +36,67 @@ void main() {
     });
     f.api.dispose();
   });
+
+  test(
+    'a confirm and provider invalidation detach the earlier reservation read',
+    () async {
+      final f = homeFixture();
+      addTearDown(f.api.dispose);
+      final today = wire.Date(2026, 12, 2);
+      final c = ProviderContainer(
+        overrides: [homeServiceDayProvider.overrideWithValue(today)],
+      );
+      addTearDown(c.dispose);
+      final started = Completer<void>(),
+          old = Completer<void>(),
+          fresh = Completer<void>();
+      var confirmed = false;
+      var reads = 0;
+      final row = {...reservation(), 'travelDate': '2026-12-02'};
+      f.reply = (r) async {
+        if (r.method == 'POST') {
+          confirmed = true;
+          return jsonResponse({
+            'data': {'reservation': row, 'pass': null},
+          });
+        }
+        final snapshot = confirmed ? row : {...row, 'status': 'pending'};
+        reads++;
+        if (reads == 1) {
+          started.complete();
+          await old.future;
+        } else {
+          await fresh.future;
+        }
+        return jsonResponse(page([snapshot]));
+      };
+      final provider = homeUpcomingProvider(f.api);
+      final original = f.api.homeReservations(today);
+      c.listen(provider, (_, _) {}, fireImmediately: true);
+      await started.future;
+      await f.api.decideReservation(
+        wire.ReservationDecision(
+          (b) => b
+            ..travelDate = today
+            ..direction = wire.ReservationDecisionDirectionEnum.outbound
+            ..decision = wire.ReservationDecisionDecisionEnum.confirm,
+        ),
+      );
+      c.invalidate(provider);
+      final next = c.read(provider.future);
+      final beforeRelease = f.api.homeReservations(today);
+      old.complete();
+      await original;
+      final joined = f.api.homeReservations(today);
+      fresh.complete();
+      final result = await next;
+      await joined;
+      expect(beforeRelease, isNot(same(original)));
+      expect(joined, same(beforeRelease));
+      expect(result?.status, wire.ReservationStatusEnum.reserved);
+      expect(reads, 2, reason: 'the old response must not evict the new read');
+    },
+  );
 
   test('day thirty still appears when there is no earlier ride', () async {
     final f = homeFixture();
