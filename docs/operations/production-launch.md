@@ -263,16 +263,18 @@ checks do not substitute for these full main checks.
 
 For the first deployment only, explicitly select `initialize_journal` after
 approving that private R2 write. Every deployment requires the read-only database
-and journal check before starting Render. Later routine deployments can explicitly
+and journal check on Render before deploying the API. Later routine deployments can explicitly
 select `active_production`, equivalent to CLI `--mode active`, to validate already
 activated scheduler/live-payment settings. This preserves the server's separate
 live-money consent checks and never enables a schedule or charges a card itself.
 The default `prepare` mode continues to require test payments and disabled jobs.
 
-Its protected `production` inputs are variable `PRODUCTION_MANIFEST_JSON` and
-secrets `PRODUCTION_RUNTIME_JSON`, `PRODUCTION_MIGRATION_DATABASE_URL`,
-`PRODUCTION_WORKER_DATABASE_URL`, `RENDER_API_KEY`. **Do not populate these on the
-current unsupported private-repository approval setup.**
+Follow the [dedicated Render database release runbook](render-database-release.md)
+before enabling automated deployment. GitHub validates the approved inputs and
+the API settings. Only the Render task opens database connections during this
+workflow. Keep owner and worker credentials out of GitHub and the API.
+**Keep automated deployment disabled until GitHub enforces the approval policy
+and the separate workflow has been rehearsed.**
 
 For the controlled manual path, the owner uses the same checks and installer
 from a clean checkout of the reviewed main commit, verifies full CI, and deploys

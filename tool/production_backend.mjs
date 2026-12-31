@@ -59,6 +59,8 @@ export async function privateEnvironment(path) {
         'DATABASE_URL',
         'JWT_SECRET',
         'PRODUCTION_WORKER_DATABASE_URL',
+        'PRODUCTION_DATABASE_JSON',
+        'RELEASE_ACTIONS_READ_TOKEN',
       ].some((key) => key in values),
     );
     return values;
@@ -239,6 +241,31 @@ export async function checkDatabase(pool, config, journal = productionJournal(co
   await assertErasureRuntime(pool, journal, config.keys.device);
 }
 
+export async function initializeJournal(manifest, config, ownerUrl) {
+  const pool = new Pool(databaseConnection(ownerUrl, manifest, manifest.database.ownerRole));
+  try {
+    const identity = (await pool.query('SELECT current_database() AS name, current_user AS login'))
+      .rows[0];
+    fail(
+      identity.name === manifest.database.name && identity.login === manifest.database.ownerRole,
+    );
+    await new ErasureRecovery(pool, productionJournal(config), config.keys.device).initialize();
+  } finally {
+    await pool.end();
+  }
+}
+
+export async function verifyDatabase(manifest, config, values) {
+  const pool = new Pool(
+    databaseConnection(values.RUNTIME_DATABASE_URL, manifest, manifest.database.runtimeRole),
+  );
+  try {
+    await checkDatabase(pool, config);
+  } finally {
+    await pool.end();
+  }
+}
+
 async function main() {
   const { values: args } = parseArgs({
     options: {
@@ -342,34 +369,14 @@ async function main() {
   }
   if (args['initialize-erasure-journal']) {
     fail(args['confirm-database'] === manifest.database.name);
-    const pool = new Pool(
-      databaseConnection(process.env.MIGRATION_DATABASE_URL, manifest, manifest.database.ownerRole),
-    );
-    try {
-      const identity = (
-        await pool.query('SELECT current_database() AS name, current_user AS login')
-      ).rows[0];
-      fail(
-        identity.name === manifest.database.name && identity.login === manifest.database.ownerRole,
-      );
-      await new ErasureRecovery(pool, productionJournal(config), config.keys.device).initialize();
-      result.status = 'erasure_journal_initialized';
-      result.networkUsed = true;
-    } finally {
-      await pool.end();
-    }
+    await initializeJournal(manifest, config, process.env.MIGRATION_DATABASE_URL);
+    result.status = 'erasure_journal_initialized';
+    result.networkUsed = true;
   }
   if (args['check-database']) {
-    const pool = new Pool(
-      databaseConnection(values.RUNTIME_DATABASE_URL, manifest, manifest.database.runtimeRole),
-    );
-    try {
-      await checkDatabase(pool, config);
-      result.status = 'database_and_journal_checked';
-      result.networkUsed = true;
-    } finally {
-      await pool.end();
-    }
+    await verifyDatabase(manifest, config, values);
+    result.status = 'database_and_journal_checked';
+    result.networkUsed = true;
   }
   console.log(JSON.stringify(result));
 }

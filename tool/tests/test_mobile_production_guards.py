@@ -132,7 +132,11 @@ class GuardTests(unittest.TestCase):
                        {"branch": "feature"}, {"repo": "https://github.com/example/mobility-core"}]:
             with self.assertRaises(ValueError):
                 render.validate_services(values, runtime, dict(api, **change), runtime)
-        for actual in [dict(runtime, MIGRATION_DATABASE_URL="owner"), dict(runtime, SCHEDULER_ENABLED="true"), {}]:
+        for actual in [dict(runtime, MIGRATION_DATABASE_URL="owner"),
+                       dict(runtime, PRODUCTION_WORKER_DATABASE_URL="worker"),
+                       dict(runtime, RELEASE_ACTIONS_READ_TOKEN="read"),
+                       dict(runtime, PRODUCTION_DATABASE_JSON="database"),
+                       dict(runtime, SCHEDULER_ENABLED="true"), {}]:
             with self.assertRaises(ValueError):
                 render.validate_services(values, runtime, api, actual)
         targets = {values["render"]["apiServiceId"]}

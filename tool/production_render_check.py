@@ -21,7 +21,8 @@ def validate_services(manifest, runtime, api, api_values):
     for key, expected in runtime.items():
         if not isinstance(expected, str) or api_values.get(key) != expected:
             raise ValueError("Runtime settings differ from the private approved file.")
-    forbidden = {"MIGRATION_DATABASE_URL", "DATABASE_URL", "JWT_SECRET", "PRODUCTION_WORKER_DATABASE_URL", "RENDER_API_KEY"}
+    forbidden = {"MIGRATION_DATABASE_URL", "DATABASE_URL", "JWT_SECRET", "PRODUCTION_WORKER_DATABASE_URL",
+                 "RENDER_API_KEY", "PRODUCTION_DATABASE_JSON", "RELEASE_ACTIONS_READ_TOKEN"}
     if forbidden.intersection(api_values) or any(key.startswith("REPLACEMENT_") for key in api_values):
         raise ValueError("Installer or legacy credentials are present on the API.")
 
