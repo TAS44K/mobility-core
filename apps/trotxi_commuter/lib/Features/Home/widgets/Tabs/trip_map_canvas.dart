@@ -19,6 +19,7 @@ class TripMapCanvas extends StatefulWidget {
 class _TripMapCanvasState extends State<TripMapCanvas> {
   MapLibreMapController? _controller;
   bool _ready = false, _framed = false, _failed = false;
+  bool _framedRoute = false;
   int _revision = 0;
   int? _drawnRoute;
   Future<void> _draws = Future.value();
@@ -60,6 +61,12 @@ class _TripMapCanvasState extends State<TripMapCanvas> {
     super.didUpdateWidget(oldWidget);
     // The existing local age clock can change freshness without a new snapshot.
     _acceptPosition();
+    if (oldWidget.snapshot.trip.id != widget.snapshot.trip.id ||
+        oldWidget.snapshot.trip.patternVersionId !=
+            widget.snapshot.trip.patternVersionId) {
+      _framed = false;
+      _framedRoute = false;
+    }
     if (oldWidget.snapshot != widget.snapshot) {
       _draw();
     }
@@ -164,7 +171,10 @@ class _TripMapCanvasState extends State<TripMapCanvas> {
             _drawnRoute = signature;
           }
           final position = snapshot.hasPosition ? snapshot.live.position : null;
-          if (!_framed) {
+          // A vehicle-only frame is provisional. Once a route or stops
+          // arrive, fit them once and preserve the rider's later pan/zoom.
+          final hasRoute = points.isNotEmpty || snapshot.stops.isNotEmpty;
+          if (!_framed || (!_framedRoute && hasRoute)) {
             final route = [
               ...points,
               for (final stop in snapshot.stops)
@@ -200,6 +210,7 @@ class _TripMapCanvasState extends State<TripMapCanvas> {
               );
               if (!current()) return;
               _framed = true;
+              _framedRoute = hasRoute;
             }
           }
           if (current() && _failed) setState(() => _failed = false);
@@ -232,6 +243,7 @@ class _TripMapCanvasState extends State<TripMapCanvas> {
               _controller = controller;
               _ready = false;
               _framed = false;
+              _framedRoute = false;
               _drawnRoute = null;
             },
             onStyleReloaded: (controller) {

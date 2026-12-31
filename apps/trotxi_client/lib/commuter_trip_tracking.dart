@@ -55,13 +55,14 @@ class CommuterTripSnapshot {
 /// latest revision, a straight-line ETA, or a reason to guess stop identity.
 class CommuterTripTracking {
   CommuterTripTracking(this.data, this.tripId)
-    : generation = data.sessionGeneration;
+      : generation = data.sessionGeneration;
   final CommuterDataClient data;
   final String tripId;
   final int generation;
   Geometry? _geometry;
   List<StopOccurrence>? _stops;
   String? _versionId, _routeName;
+  String? _mapWarning, _warningGeometryId;
   bool _disposed = false;
   int _revision = 0;
   void invalidate() {
@@ -79,7 +80,8 @@ class CommuterTripTracking {
     if (_disposed) throw const UnauthorizedException();
   }
 
-  Future<CommuterTripSnapshot> load() async {
+  Future<CommuterTripSnapshot> load(
+      {void Function(CommuterTripSnapshot)? onPosition}) async {
     final revision = _revision;
     void check() {
       _check();
@@ -104,89 +106,91 @@ class CommuterTripTracking {
       _geometry = null;
       _stops = null;
       _routeName = null;
+      _mapWarning = null;
     }
-    String? warning;
-    // Geometry failure must not hide an authorized textual position/ETA, but
-    // authorization/upgrade failures must still clear the entire live view.
-    try {
-      if (live.geometryId == null) {
-        _geometry = null;
-      } else if (_geometry?.id != live.geometryId) {
-        final geometry = await data.geometry(live.geometryId!);
-        check();
-        if (geometry.id != live.geometryId ||
-            geometry.patternVersionId != trip.patternVersionId) {
-          throw const ApiException(
-            502,
-            'Route geometry does not belong to this trip.',
-          );
-        }
-        _geometry = geometry;
-      }
-    } on TrotxiException catch (e) {
-      check();
-      if (e is UnauthorizedException ||
-          e is UpgradeRequiredException ||
-          e is RateLimitException ||
-          e is ApiException && e.statusCode == 403)
-        rethrow;
-      _geometry = null;
-      warning = 'Route line unavailable; no substitute route is drawn.';
-    }
-    try {
-      if (_stops == null) {
-        final pattern = await data.pattern(trip.patternId);
-        check();
-        if (pattern.id != trip.patternId ||
-            pattern.routeId != trip.routeId ||
-            pattern.direction.name != trip.direction.name) {
-          throw const ApiException(502, 'Pattern identity mismatch.');
-        }
-        final version = await data.patternVersion(
-          trip.patternId,
-          trip.patternVersionId,
+    if (_geometry?.id != live.geometryId) _geometry = null;
+    String? warning = _warningGeometryId == live.geometryId ? _mapWarning : null;
+    CommuterTripSnapshot snapshot() => CommuterTripSnapshot(
+          trip: trip,
+          live: live,
+          elapsed: () => watch.elapsed,
+          geometry: _geometry,
+          stops: _stops ?? const [],
+          routeName: _routeName,
+          mapWarning: warning,
         );
-        check();
-        if (version.id != trip.patternVersionId ||
-            version.patternId != trip.patternId) {
-          throw const ApiException(502, 'Stop version identity mismatch.');
-        }
-        _stops = List.unmodifiable(
-          version.stops.toList()
-            ..sort((a, b) => a.ordinal.compareTo(b.ordinal)),
-        );
-        // Route is a current-time catalogue projection, not the authority for
-        // a trip's historical/future stops. Its optional label may be absent.
-        try {
-          final route = await data.route(trip.routeId);
-          check();
-          if (route.id != trip.routeId)
-            throw const ApiException(502, 'Route identity mismatch.');
-          _routeName = route.name;
-        } on ApiException catch (e) {
-          check();
-          if (e.statusCode != 404) rethrow;
-        }
-      }
-    } on TrotxiException catch (e) {
+
+    final needGeometry = live.geometryId != null && _geometry == null;
+    final needStops = _stops == null;
+    if ((needGeometry || needStops) && onPosition != null) {
+      final first = snapshot();
+      if (first.hasPosition) onPosition(first);
       check();
-      if (e is UnauthorizedException ||
-          e is UpgradeRequiredException ||
-          e is RateLimitException ||
-          e is ApiException && e.statusCode == 403)
-        rethrow;
-      warning ??=
-          'Stop details unavailable. Live access is checked separately.';
     }
+
+    // Clear the old warning only when publishing a completed snapshot.
+    warning = null;
+    // Keep optional failures local. Access failures must win even when a
+    // different lookup failed first or is still pending.
+    Future<void> optional(Future<void> Function() read) async {
+      try {
+        await read();
+      } on TrotxiException catch (e) {
+        check();
+        if (e is UnauthorizedException ||
+            e is UpgradeRequiredException ||
+            e is RateLimitException ||
+            e is ApiException && e.statusCode == 403) rethrow;
+      }
+    }
+
+    Geometry? line;
+    Pattern? pattern;
+    PatternVersion? version;
+    Route? route;
+    await Future.wait<void>([
+      if (needGeometry)
+        optional(() async {
+          line = await data.geometry(live.geometryId!);
+        }),
+      if (needStops) ...[
+        optional(() async {
+          pattern = await data.pattern(trip.patternId);
+        }),
+        optional(() async {
+          version =
+              await data.patternVersion(trip.patternId, trip.patternVersionId);
+        }),
+        optional(() async {
+          route = await data.route(trip.routeId);
+        }),
+      ],
+    ], eagerError: true);
     check();
-    return CommuterTripSnapshot(
-      trip: trip,
-      live: live,
-      elapsed: () => watch.elapsed,
-      geometry: _geometry,
-      stops: _stops ?? const [],
-      routeName: _routeName,
-      mapWarning: warning,
-    );
+    if (needGeometry) {
+      if (line?.id == live.geometryId &&
+          line?.patternVersionId == trip.patternVersionId) {
+        _geometry = line;
+      } else {
+        warning = 'Route line unavailable; no substitute route is drawn.';
+      }
+    }
+    if (needStops) {
+      if (pattern?.id == trip.patternId &&
+          pattern?.routeId == trip.routeId &&
+          pattern?.direction.name == trip.direction.name &&
+          version?.id == trip.patternVersionId &&
+          version?.patternId == trip.patternId) {
+        _stops = List.unmodifiable(version!.stops.toList()
+          ..sort((a, b) => a.ordinal.compareTo(b.ordinal)));
+        if (route?.id == trip.routeId) _routeName = route?.name;
+      } else {
+        warning ??=
+            'Stop details unavailable. Live access is checked separately.';
+      }
+    }
+    _mapWarning = warning;
+    _warningGeometryId = live.geometryId;
+    return snapshot();
   }
 }
