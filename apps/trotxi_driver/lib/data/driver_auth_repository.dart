@@ -11,6 +11,7 @@ class DriverSession {
     required this.fullName,
     required this.mustChangePin,
     this.driverCode,
+    this.rememberDevice = false,
     this.accountId,
     this.avatarUrl,
   });
@@ -22,9 +23,12 @@ class DriverSession {
 
   /// The operator-facing code that was authenticated for this session.
   ///
-  /// `/v1/me` does not return it, so restored sessions leave this null
-  /// rather than showing the internal user UUID as if it were a driver code.
+  /// Available on restore only when the fleet read succeeded.
   final String? driverCode;
+
+  /// Preserve the explicit choice through PIN setup. A restored session has
+  /// no such choice in memory and defaults to a shared device.
+  final bool rememberDevice;
 
   /// Credential metadata from sign-in, unknown after account-only restore.
   /// Operator-managed recovery remains the UI; this is not an admission gate.
@@ -68,7 +72,32 @@ class DriverAuthRepository {
       pin: pin,
       ownDevice: rememberDevice,
     ),
+    rememberDevice: rememberDevice,
   );
+
+  Future<DriverSession> signInWithNewPin(
+    DriverSession previous,
+    String pin,
+  ) async {
+    final code = previous.driverCode;
+    if (code == null ||
+        code.isEmpty ||
+        previous.accountId == null ||
+        previous.driverId == null) {
+      throw const ApiException(0, 'Please sign in again with your new PIN.');
+    }
+    return _view(
+      await _session.signIn(
+        code: code,
+        pin: pin,
+        ownDevice: previous.rememberDevice,
+        expectedAccountId: previous.accountId,
+        expectedDriverId: previous.driverId,
+      ),
+      rememberDevice: previous.rememberDevice,
+    );
+  }
+
   Future<void> changePin({
     required String currentPin,
     required String newPin,
@@ -82,12 +111,14 @@ class DriverAuthRepository {
     await _session.signOut();
   }
 
-  DriverSession _view(DriverIdentity identity) => DriverSession(
-    accountId: identity.accountId,
-    avatarUrl: identity.avatarUrl,
-    driverId: identity.fleetDriverId,
-    fullName: identity.name,
-    driverCode: identity.code,
-    mustChangePin: identity.mustChangePin,
-  );
+  DriverSession _view(DriverIdentity identity, {bool rememberDevice = false}) =>
+      DriverSession(
+        rememberDevice: rememberDevice,
+        accountId: identity.accountId,
+        avatarUrl: identity.avatarUrl,
+        driverId: identity.fleetDriverId,
+        fullName: identity.name,
+        driverCode: identity.code,
+        mustChangePin: identity.mustChangePin,
+      );
 }

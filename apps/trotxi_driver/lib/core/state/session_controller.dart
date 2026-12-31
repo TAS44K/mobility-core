@@ -158,11 +158,37 @@ class SessionController extends ChangeNotifier {
     );
   }
 
-  /// The new PIN is set. The server signs out every session when a PIN
-  /// changes, this one included, so the app clears its copy and asks the
-  /// driver to sign in with the PIN they just chose.
-  Future<void> onPinChanged() =>
-      _endSetup('PIN changed. Sign in with your driver code and your new PIN.');
+  /// A confirmed PIN change revoked the temporary session on every device.
+  /// Sign in once using the PIN still in memory. The client replaces the
+  /// revoked tokens only after checking the returned account and driver.
+  Future<void> onPinChanged(String newPin) async {
+    final previous = _session;
+    if (_disposed ||
+        _busy ||
+        _stage != SessionStage.pinSetup ||
+        previous == null) {
+      return;
+    }
+    final revision = ++_revision;
+    final confirmed = _temporaryPin != null;
+    _temporaryPin = null;
+    final DriverSession fresh;
+    try {
+      fresh = await _auth.signInWithNewPin(previous, newPin);
+    } catch (_) {
+      if (revision != _revision) return;
+      // Only sign-in failed. Never offer to submit the PIN change again.
+      await _endSetup(
+        'Your new PIN was saved. Sign in with your driver code and new PIN.',
+      );
+      return;
+    }
+    if (revision != _revision) return;
+    _session = fresh;
+    _notice = null;
+    // On restore the driver has not confirmed this account in this launch.
+    _set(confirmed ? SessionStage.linked : SessionStage.confirming);
+  }
 
   /// A change may have gone through without the answer arriving, and the
   /// session was then refused: the driver cannot know which PIN works now.
@@ -172,18 +198,23 @@ class SessionController extends ChangeNotifier {
   );
 
   Future<void> _endSetup(String notice) async {
-    _revision++;
+    final revision = ++_revision;
     _temporaryPin = null;
+    // The token store can notify us synchronously during sign-out.
+    _notice = notice;
+    if (_stage == SessionStage.signedOut) {
+      notifyListeners();
+      return;
+    }
     try {
       await _auth.signOut();
     } catch (_) {
       // The server has already revoked the session; a local clear that failed
       // still leaves nothing usable behind, and the next request says so.
     }
+    if (revision != _revision) return;
     _session = null;
-    _notice = notice;
     _set(SessionStage.signedOut);
-    notifyListeners();
   }
 
   /// Finish the link acknowledgement and review device readiness.

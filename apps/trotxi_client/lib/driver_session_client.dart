@@ -69,6 +69,8 @@ class DriverSessionClient {
     required String code,
     required String pin,
     required bool ownDevice,
+    String? expectedAccountId,
+    String? expectedDriverId,
   }) async {
     final attempt = ++_attempt;
     final generation = await _local(() async {
@@ -93,6 +95,15 @@ class DriverSessionClient {
           tokens.refreshToken.isEmpty) {
         throw const ApiException(
             200, 'Sign-in returned an invalid driver session.');
+      }
+      // After PIN setup only the confirmed driver may continue. Validate
+      // before writing anything that a later app launch could restore.
+      if ((expectedAccountId != null || expectedDriverId != null) &&
+          (tokens.account.id != expectedAccountId ||
+              tokens.driver.id != expectedDriverId ||
+              tokens.mustChangePin != false)) {
+        throw const ApiException(
+            200, 'Please sign in again with your new PIN.');
       }
       return await _local(() async {
         if (attempt != _attempt ||

@@ -17,6 +17,8 @@ class _Auth implements DriverAuthRepository {
   final bool operatorIssued;
   int signInCalls = 0;
   int pinChangeCalls = 0;
+  String? lastPin;
+  String? lastCode;
 
   @override
   Future<bool> hasStoredSession() async => false;
@@ -28,13 +30,24 @@ class _Auth implements DriverAuthRepository {
     required bool rememberDevice,
   }) async {
     signInCalls++;
+    lastPin = pin;
+    lastCode = driverCode;
     return DriverSession(
       driverId: 'test-driver',
       fullName: 'TEST Driver',
-      mustChangePin: operatorIssued,
+      mustChangePin: operatorIssued && pinChangeCalls == 0,
+      accountId: 'test-account',
       driverCode: driverCode,
     );
   }
+
+  @override
+  Future<DriverSession> signInWithNewPin(DriverSession previous, String pin) =>
+      signIn(
+        driverCode: previous.driverCode!,
+        pin: pin,
+        rememberDevice: previous.rememberDevice,
+      );
 
   @override
   Future<void> changePin({
@@ -169,7 +182,16 @@ void main() {
           // A temporary PIN goes to setup; the server refuses work until then.
           expect(find.text('Choose your PIN'), findsOneWidget);
           expect(find.text('Today test destination'), findsNothing);
-          return;
+          await tester.enterText(find.byType(TextField).first, '483920');
+          await tester.enterText(find.byType(TextField).last, '483920');
+          await tester.ensureVisible(find.text('Save PIN'));
+          await tester.tap(find.text('Save PIN'));
+          await tester.pumpAndSettle();
+          expect(auth.pinChangeCalls, 1);
+          expect(auth.signInCalls, 2);
+          expect(auth.lastCode, 'DR-TEST');
+          expect(auth.lastPin, '483920');
+          expect(find.text('Confirm your account'), findsNothing);
         }
         expect(find.text('Account linked'), findsOneWidget);
         await tester.scrollUntilVisible(
@@ -193,7 +215,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Today test destination'), findsOneWidget);
         expect(find.text('Choose your PIN'), findsNothing);
-        expect(auth.pinChangeCalls, 0);
+        expect(auth.pinChangeCalls, operatorIssued ? 1 : 0);
       },
     );
   }

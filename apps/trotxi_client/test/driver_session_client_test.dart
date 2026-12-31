@@ -167,6 +167,28 @@ void main() {
     expect(bodyOf(requests.single)['ownDevice'], isTrue);
   });
 
+  for (final mismatch in ['account', 'driver', 'temporary PIN']) {
+    test('a $mismatch mismatch after setup cannot install new tokens',
+        () async {
+      final data = tokens();
+      if (mismatch == 'temporary PIN') data['mustChangePin'] = true;
+      respond = (_) => json(200, {'data': data});
+      await expectLater(
+        sessions.signIn(
+          code: 'DR-TEST',
+          pin: '938751',
+          ownDevice: false,
+          expectedAccountId: mismatch == 'account' ? 'account-2' : 'account-1',
+          expectedDriverId: mismatch == 'driver' ? 'fleet-2' : 'fleet-1',
+        ),
+        throwsA(isA<ApiException>()),
+      );
+      expect(requests, hasLength(1));
+      expect(await store.getAccessToken(), isNull);
+      expect(await store.getRefreshToken(), isNull);
+    });
+  }
+
   test('session client refuses a different app or endpoint', () {
     final wrongStore =
         ScopedTokenStore(scope: scope(url: 'https://other.test'));

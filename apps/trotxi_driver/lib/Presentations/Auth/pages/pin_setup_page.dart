@@ -54,7 +54,7 @@ class PinSetupPage extends StatefulWidget {
     required String idempotencyKey,
   })
   changePin;
-  final Future<void> Function() onChanged;
+  final Future<void> Function(String newPin) onChanged;
   final Future<void> Function() onUncertain;
   final Future<void> Function() onSignOut;
 
@@ -67,6 +67,7 @@ class _PinSetupPageState extends State<PinSetupPage> {
   final _next = TextEditingController();
   final _confirm = TextEditingController();
   bool _working = false;
+  bool _saved = false;
   String? _error;
   bool _expired = false;
   String? _key;
@@ -125,14 +126,20 @@ class _PinSetupPageState extends State<PinSetupPage> {
       _working = true;
       _error = null;
     });
+    final newPin = _next.text;
     try {
       await widget.changePin(
         currentPin: _currentPin,
-        newPin: _next.text,
+        newPin: newPin,
         idempotencyKey: _key!,
       );
       if (!mounted) return;
-      await widget.onChanged();
+      setState(() => _saved = true);
+      _keyFor = null;
+      _current.clear();
+      _next.clear();
+      _confirm.clear();
+      await widget.onChanged(newPin);
     } on OfflineException {
       _uncertain = true;
       _fail(
@@ -199,9 +206,8 @@ class _PinSetupPageState extends State<PinSetupPage> {
     return AuthLayout(
       title: 'Choose your PIN',
       subtitle:
-          'You signed in with a temporary PIN from operations. Choose your own '
-          'six-digit PIN before you start work. Operations will not be able to '
-          'see it.',
+          'Choose a private six-digit PIN to replace your temporary PIN. '
+          'Operations cannot see it.',
       trailing: TextButton(
         onPressed: _working ? null : widget.onSignOut,
         child: Text(
@@ -219,7 +225,7 @@ class _PinSetupPageState extends State<PinSetupPage> {
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
                   color: colors.onAction,
-                  semanticsLabel: 'Saving your PIN',
+                  semanticsLabel: _saved ? 'Signing you in' : 'Saving your PIN',
                 ),
               )
             : AuthButtonLabel(_locked ? 'Retry saving this PIN' : 'Save PIN'),
@@ -228,9 +234,8 @@ class _PinSetupPageState extends State<PinSetupPage> {
         const DriverNote(
           title: 'After you save',
           body:
-              'Every device signed in to your account is signed out, this one '
-              'too. Sign in again with your driver code and the PIN you just '
-              'chose.',
+              'We’ll sign you in on this device with your new PIN and sign '
+              'you out on all other devices.',
         ),
       ],
       children: [
