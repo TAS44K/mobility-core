@@ -25,6 +25,7 @@ import '../Trips/trip_receipt_page.dart';
 import 'trip_tracking_page.dart';
 import 'pass_tab.dart';
 import 'standby_page.dart';
+import '../Payments/standby_payment.dart';
 
 // ---------------------------------------------------------------------
 // Models
@@ -1722,11 +1723,24 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
 }
 
 final _planRequests = FutureProvider.autoDispose
-    .family<List<wire.StandbyApplication>, CommuterApi>((ref, client) async {
+    .family<
+      ({Set<wire.StandbyApplicationStateEnum> states, StandbyPayment? payment}),
+      CommuterApi
+    >((ref, client) async {
       final generation = client.sessionGeneration;
       final requests = await client.standbyApplications();
       client.ensureSession(generation);
-      return requests;
+      final checkout = requests
+          .where(
+            (r) => r.state == wire.StandbyApplicationStateEnum.checkoutOpen,
+          )
+          .firstOrNull;
+      final purchase = await linkedPurchase(client, checkout);
+      client.ensureSession(generation);
+      return (
+        states: requests.map((r) => r.state).toSet(),
+        payment: checkout == null ? null : standbyPayment(purchase),
+      );
     }, retry: noHomeRetry);
 
 class _PlanStart extends ConsumerWidget {
@@ -1738,18 +1752,10 @@ class _PlanStart extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final requests = ref.watch(_planRequests(client));
     final states =
-        requests.asData?.value.map((r) => r.state).toSet() ??
-        <wire.StandbyApplicationStateEnum>{};
-    final (
-      title,
-      description,
-      action,
-    ) = states.contains(wire.StandbyApplicationStateEnum.checkoutOpen)
-        ? (
-            'Payment pending',
-            'Check payment status before trying again.',
-            'View payment',
-          )
+        requests.value?.states ?? <wire.StandbyApplicationStateEnum>{};
+    final payment = requests.value?.payment;
+    final (title, description, action) = payment != null
+        ? (payment.title, payment.message, 'View payment')
         : states.contains(wire.StandbyApplicationStateEnum.offered)
         ? ('Offer ready', 'Check your route, fare and dates.', 'Review offer')
         : states.contains(wire.StandbyApplicationStateEnum.submitted)
