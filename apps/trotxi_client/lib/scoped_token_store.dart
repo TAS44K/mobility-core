@@ -107,7 +107,12 @@ class ScopedTokenStore
     return result;
   }
 
-  Future<SessionTokens?> _read() async {
+  // Only ordinary reads may use the cache. Conditional rotation, deletion
+  // and logout must consult the durable record inside the same queue.
+  SessionTokens? _cached;
+  Future<SessionTokens?> _read({bool fresh = false}) async {
+    if (!fresh && _cached != null) return _cached;
+    _cached = null;
     final value = await storage.read(scope.storageKey);
     if (value == null) return null;
     try {
@@ -118,7 +123,8 @@ class ScopedTokenStore
           (json['accessToken'] as String).isNotEmpty &&
           json['refreshToken'] is String &&
           (json['refreshToken'] as String).isNotEmpty) {
-        return SessionTokens(json['accessToken'], json['refreshToken']);
+        return _cached =
+            SessionTokens(json['accessToken'], json['refreshToken']);
       }
     } on FormatException {
       // An incomplete/corrupt record is not a usable session. Never fall back
@@ -127,17 +133,24 @@ class ScopedTokenStore
     throw const FormatException('Stored session is invalid');
   }
 
-  Future<void> _save(String access, String refresh) {
+  Future<void> _save(String access, String refresh) async {
     if (access.isEmpty || refresh.isEmpty) {
       throw ArgumentError('Both session credentials are required');
     }
-    return storage.write(
+    _cached = null;
+    await storage.write(
         scope.storageKey,
         jsonEncode({
           'format': 1,
           'accessToken': access,
           'refreshToken': refresh,
         }));
+    _cached = SessionTokens(access, refresh);
+  }
+
+  Future<void> _delete() {
+    _cached = null;
+    return storage.delete(scope.storageKey);
   }
 
   @override
@@ -175,7 +188,8 @@ class ScopedTokenStore
     required String refreshToken,
   }) =>
       _exclusive(() async {
-        if ((await _read())?.refreshToken != expectedRefreshToken) return false;
+        if ((await _read(fresh: true))?.refreshToken != expectedRefreshToken)
+          return false;
         await _save(accessToken, refreshToken);
         return true;
       });
@@ -183,8 +197,9 @@ class ScopedTokenStore
   @override
   Future<bool> clearTokensIfRefreshMatches(String expectedRefreshToken) =>
       _exclusive(() async {
-        if ((await _read())?.refreshToken != expectedRefreshToken) return false;
-        await storage.delete(scope.storageKey);
+        if ((await _read(fresh: true))?.refreshToken != expectedRefreshToken)
+          return false;
+        await _delete();
         _generation++;
         onCleared?.call();
         return true;
@@ -194,10 +209,10 @@ class ScopedTokenStore
   /// network call. A delayed logout response cannot clear the next login.
   Future<SessionTokens?> takeSession() => _exclusive(() async {
         try {
-          return await _read();
+          return await _read(fresh: true);
         } finally {
           // Even an unreadable record must be discardable on a shared phone.
-          await storage.delete(scope.storageKey);
+          await _delete();
           _generation++;
           onCleared?.call();
         }
@@ -208,7 +223,7 @@ class ScopedTokenStore
   Future<bool> clearTokensIfGenerationMatches(int expectedGeneration) =>
       _exclusive(() async {
         if (_generation != expectedGeneration) return false;
-        await storage.delete(scope.storageKey);
+        await _delete();
         _generation++;
         onCleared?.call();
         return true;
@@ -216,7 +231,7 @@ class ScopedTokenStore
 
   @override
   Future<void> clearTokens() => _exclusive(() async {
-        await storage.delete(scope.storageKey);
+        await _delete();
         _generation++;
         onCleared?.call();
       });
