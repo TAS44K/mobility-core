@@ -1588,6 +1588,36 @@ for (const access of ['booking', 'read', 'default'] as const) {
   });
 }
 
+test('JOURNEY-NEXT: a stale prompt without a trip ID cannot silently confirm a later departure', async (t) => {
+  const f = await fixture(t);
+  await f.buy();
+  const first = await f.trip();
+  const day = { travelDate: '2026-01-02', direction: 'outbound' };
+  const ask = await f.membership.maintenance(f.admin, 'runAskDispatch', { ...day, limit: 1 });
+  assert.equal(data(ask).succeeded, 1);
+  const later = (
+    await f.owner.query(
+      `INSERT INTO app.trips(schedule_id,departure_id,pattern_version_id,service_date,scheduled_at,run_number)
+       SELECT schedule_id,departure_id,pattern_version_id,service_date,scheduled_at+interval '1 hour',2 FROM app.trips WHERE id=$1 RETURNING id`,
+      [first.id],
+    )
+  ).rows[0];
+  f.setNow(first.scheduled_at.toISOString());
+  await assert.rejects(
+    f.reserve(),
+    (e: unknown) => e instanceof TransportError && e.status === 409 && e.code === 'service_started',
+  );
+  const [prompt] = data(await f.membership.read(f.actor, 'listReservations'));
+  assert.equal(prompt.tripId, first.id);
+  assert.equal(prompt.journeyConfirmed, false);
+  const chosen = await f.command('decideReservation', {
+    ...day,
+    decision: 'confirm',
+    tripId: later.id,
+  });
+  assert.equal(chosen.reservation.tripId, later.id);
+});
+
 test('JOURNEY-NEXT: skip a scheduled run at cutoff and confirm the next run without a bus', async (t) => {
   const f = await fixture(t);
   await f.buy();
@@ -1687,6 +1717,18 @@ test('JOURNEY-NEXT: after outbound, offer the return before tomorrow and respect
     decision: 'decline',
   });
   assert.equal((await next()).tripId, tomorrow.id);
+  const [skipped] = data(await f.membership.read(f.actor, 'listReservations'));
+  assert.equal(skipped.status, 'declined');
+  assert.equal(skipped.tripId, back.id);
+  assert.equal(skipped.tripScheduledAt, journey.scheduledAt);
+  const reversed = await f.command('decideReservation', {
+    travelDate: skipped.travelDate,
+    direction: skipped.direction,
+    tripId: skipped.tripId,
+    decision: 'confirm',
+  });
+  assert.equal(reversed.reservation.tripId, back.id);
+  assert.equal(reversed.reservation.journeyConfirmed, true);
 });
 
 test('JOURNEY-NEXT: automatic overflow can confirm manually and a stale decline cannot undo it', async (t) => {

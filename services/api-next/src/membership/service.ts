@@ -1040,9 +1040,12 @@ export class MembershipService {
       now = this.now();
     if (day < date(now)) fail(409, 'service_day_past', 'Cannot change a past service day.');
     await this.expireUnallocatedJourneys(c, actor.userId);
-    // Period before trip locks for acquisition. Decline needs no funding lock.
+    // A Home decline names a specific offered departure. Retain its full leg
+    // so the rider can reverse it after a reload. A date-only decline still
+    // needs no coverage. For targeted writes lock the period before the trip.
+    const decline = input.decision === 'decline';
     const funding =
-      input.decision === 'decline'
+      decline && !input.tripId
         ? null
         : await this.periodForDeparture(
             c,
@@ -1091,12 +1094,12 @@ export class MembershipService {
         fail(409, 'departure_unavailable', departureChanged);
       }
     }
-    // A prompt or an unsuccessful automatic allocation doesn't pin a rider
-    // to a particular bus. A later run on the same service day can still work.
+    // Without an explicit choice the rider is answering the original prompt.
+    // Never reinterpret that tap as consent to travel at a different time.
     const chooseRun =
       mode === 'confirmation' &&
-      (input.decision === 'confirm' || !!input.tripId) &&
-      (old?.status === 'unseated' || (old?.status === 'pending' && !old.journey_confirmed));
+      ((old?.status === 'unseated' && (!decline || !!input.tripId)) ||
+        (!!input.tripId && old?.status === 'pending' && !old.journey_confirmed));
     if (
       old?.trip_id &&
       !chooseRun &&
@@ -1108,7 +1111,7 @@ export class MembershipService {
       if (trip.status !== 'scheduled' || trip.scheduled_at <= now)
         fail(409, 'service_started', departureChanged);
     }
-    if (input.decision === 'decline') {
+    if (decline && !input.tripId) {
       if (old) {
         await c.query(
           "UPDATE app.reservations SET status='declined',source='confirmation',journey_confirmed=false WHERE id=$1",
@@ -1204,7 +1207,7 @@ export class MembershipService {
       leg.pattern_version_id,
       leg.pickup_occurrence_id,
       leg.dropoff_occurrence_id,
-      mode === 'ask' ? 'pending' : 'reserved',
+      decline ? 'declined' : mode === 'ask' ? 'pending' : 'reserved',
       mode === 'ask'
         ? 'default'
         : mode === 'allocation'
@@ -1212,7 +1215,7 @@ export class MembershipService {
           : mode === 'confirmation'
             ? 'confirmation'
             : 'default',
-      mode !== 'ask',
+      mode !== 'ask' && !decline,
     ];
     const write = async () => {
       if (old) {
@@ -1229,7 +1232,7 @@ export class MembershipService {
         )
       ).rows[0].id;
     };
-    if (mode === 'ask' || mode === 'allocation' || mode === 'default') return write();
+    if (decline || mode !== 'confirmation') return write();
     // A full or unassigned bus defers seat allocation, never the rider's confirmation.
     await c.query('SAVEPOINT journey_seat');
     try {
