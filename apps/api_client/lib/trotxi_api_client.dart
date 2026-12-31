@@ -147,6 +147,7 @@ export 'package:trotxi_api_client/src/model/membership_commute.dart';
 export 'package:trotxi_api_client/src/model/membership_coverage.dart';
 export 'package:trotxi_api_client/src/model/membership_entitlements.dart';
 export 'package:trotxi_api_client/src/model/membership_membership.dart';
+export 'package:trotxi_api_client/src/model/membership_next_journey.dart';
 export 'package:trotxi_api_client/src/model/membership_response.dart';
 export 'package:trotxi_api_client/src/model/minimum_version.dart';
 export 'package:trotxi_api_client/src/model/minimum_version_edit.dart';

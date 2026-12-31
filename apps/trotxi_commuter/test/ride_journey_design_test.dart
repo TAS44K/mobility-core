@@ -189,10 +189,13 @@ void main() {
       expect(bodyOf(post)['travelDate'], reservation(days: 1)['travelDate']);
       expect(bodyOf(post)['decision'], 'confirm');
       expect(
-        find.text('This departure is no longer changeable.'),
+        find.text(
+          'This journey is no longer available. Check Home for your next journey.',
+        ),
         findsOneWidget,
       );
-      expect(find.text('Confirm ride'), findsOneWidget);
+      expect(find.text('Confirm ride'), findsNothing);
+      expect(bodyOf(post)['tripId'], 'trip');
     },
   );
 

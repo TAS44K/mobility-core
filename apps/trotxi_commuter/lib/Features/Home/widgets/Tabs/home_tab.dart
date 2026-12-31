@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:url_launcher/url_launcher.dart';
 import '../Trips/trip_sharing_page.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trotxi_client/trotxi_client.dart' as wire;
 import 'package:trotxi_commuter/core/api/commuter_api.dart';
@@ -82,6 +83,8 @@ class HomeTab extends ConsumerStatefulWidget {
 class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
   Timer? _statusRefresh;
   Timer? _decline;
+  Timer? _departureTimer;
+  DateTime? _departureAt;
   bool _foreground = true;
   bool _covered = false;
   DateTime _lastPassiveRefresh = DateTime.now();
@@ -161,9 +164,36 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
     }
   }
 
+  // Refresh once at the next change in eligibility. No polling for a bus.
+  void _watchDeparture(DateTime? departure) {
+    if (_departureAt == departure) return;
+    _departureTimer?.cancel();
+    _departureAt = departure;
+    if (departure == null) return;
+    final delay = departure.difference(widget.now().toUtc());
+    if (delay <= Duration.zero) return;
+    // Timer truncates to milliseconds. Avoid firing just before the cutoff
+    // and keeping the old snapshot with no future wake-up.
+    _departureTimer = Timer(delay + const Duration(milliseconds: 1), () {
+      if (mounted && _foreground && widget.isActive && !_covered) {
+        refreshHomeOverview(ref, widget.client);
+      }
+    });
+  }
+
   void _refreshIfStale() {
-    if (DateTime.now().difference(_lastPassiveRefresh) <
-        const Duration(minutes: 1)) {
+    final waiting = ref
+        .read(homeJourneyWindowProvider(widget.client))
+        .value
+        ?.next;
+    final awaitingVehicle =
+        waiting?.status == wire.ReservationStatusEnum.pending &&
+        waiting?.journeyConfirmed == true;
+    final departed = _departureAt?.isAfter(widget.now().toUtc()) == false;
+    if (!awaitingVehicle &&
+        !departed &&
+        DateTime.now().difference(_lastPassiveRefresh) <
+            const Duration(minutes: 1)) {
       return;
     }
     if (ref.read(rideLifecycleProvider).isLoading) return;
@@ -231,6 +261,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
   void dispose() {
     widget.client.membershipRevision.removeListener(_membershipChanged);
     _decline?.cancel();
+    _departureTimer?.cancel();
     _statusRefresh?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
@@ -246,6 +277,9 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
     if (refreshOnReturn) {
       _lastPassiveRefresh = DateTime.now();
       refreshHomeOverview(ref, widget.client);
+    } else if (_departureAt?.isAfter(widget.now().toUtc()) == false) {
+      // The cutoff timer deliberately does no work under a boarding pass.
+      _refreshIfStale();
     }
   }
 
@@ -447,50 +481,104 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
     _openRidePage(PassTab(client: widget.client), refreshOnReturn: false);
   }
 
-  Future<void> _onEveningPromptResponse(bool travelingHome) async {
+  Future<void> _decideJourney(
+    wire.MembershipNextJourney journey,
+    bool confirm,
+  ) async {
     if (_deciding || _decline != null) return;
-    final direction = ref.read(selectedDirectionProvider);
-    final day = wire.Date.now(utc: true);
-    if (!travelingHome) {
-      final generation = widget.client.sessionGeneration;
-      final client = widget.client;
-      setState(() {
-        _decline = Timer(const Duration(seconds: 6), () {
-          setState(() => _decline = null);
-          if (client != widget.client ||
-              client.sessionGeneration != generation ||
-              _lastRide != null ||
-              ref.read(selectedDirectionProvider) != direction ||
-              wire.Date.now(utc: true) != day ||
-              ref.read(rideLifecycleProvider).asData == null ||
-              ref.read(homeUpcomingProvider(client)).asData == null ||
-              ref.read(homeUpcomingProvider(client)).asData?.value != null) {
-            _actionMessage('Your journey changed. Please check it again.');
-            return;
-          }
-          unawaited(_saveDecision(false, day, direction));
-        });
-      });
+    final today = wire.Date.now(utc: true);
+    final direction =
+        journey.direction == wire.MembershipNextJourneyDirectionEnum.outbound
+        ? CommuteDirection.outbound
+        : CommuteDirection.returning;
+    if (!journey.scheduledAt.isAfter(widget.now().toUtc())) {
+      refreshHomeOverview(ref, widget.client);
+      _actionMessage('That departure has passed. Checking your next journey.');
       return;
     }
-    await _saveDecision(true, day, direction);
+    if (confirm) {
+      await _saveDecision(
+        true,
+        journey.travelDate,
+        direction,
+        tripId: journey.tripId,
+      );
+      return;
+    }
+
+    final generation = widget.client.sessionGeneration;
+    final client = widget.client;
+    setState(() {
+      _decline = Timer(const Duration(seconds: 6), () {
+        setState(() => _decline = null);
+        if (client != widget.client || client.sessionGeneration != generation) {
+          return;
+        }
+        final upcoming = ref.read(homeJourneyWindowProvider(client)).asData;
+        final ride = ref.read(rideLifecycleProvider).asData;
+        if (wire.Date.now(utc: true) != today ||
+            !journey.scheduledAt.isAfter(widget.now().toUtc()) ||
+            ref
+                    .read(homeMembershipProvider(client))
+                    .asData
+                    ?.value
+                    .nextJourney !=
+                journey ||
+            ride == null ||
+            _usesLiveJourney(ride.value) ||
+            upcoming == null ||
+            !_canOffer(journey, upcoming.value.next)) {
+          _actionMessage('Your journey changed. Please check it again.');
+          return;
+        }
+        unawaited(
+          _saveDecision(
+            false,
+            journey.travelDate,
+            direction,
+            tripId: journey.tripId,
+          ),
+        );
+      });
+    });
+  }
+
+  bool _waitingForBus(wire.Reservation row, DateTime now) =>
+      isLateJourney(row, now) || awaitingReallocation(row);
+
+  bool _canOffer(wire.MembershipNextJourney journey, wire.Reservation? row) =>
+      _beforeReservation(journey, row) ||
+      row != null && _waitingForBus(row, widget.now().toUtc());
+
+  bool _beforeReservation(
+    wire.MembershipNextJourney journey,
+    wire.Reservation? row,
+  ) {
+    if (row == null) return true;
+    if (journey.travelDate != row.travelDate) {
+      return journey.travelDate.compareTo(row.travelDate) < 0;
+    }
+    final scheduled = row.tripScheduledAt;
+    return scheduled != null && journey.scheduledAt.isBefore(scheduled);
   }
 
   Future<void> _saveDecision(
-    bool travelingHome,
+    bool confirm,
     wire.Date day,
-    CommuteDirection direction,
-  ) async {
+    CommuteDirection direction, {
+    String? tripId,
+  }) async {
     setState(() => _deciding = true);
     try {
       await widget.client.decideReservation(
         wire.ReservationDecision(
           (b) => b
             ..travelDate = day
+            ..tripId = tripId
             ..direction = direction == CommuteDirection.outbound
                 ? wire.ReservationDecisionDirectionEnum.outbound
                 : wire.ReservationDecisionDirectionEnum.return_
-            ..decision = travelingHome
+            ..decision = confirm
                 ? wire.ReservationDecisionDecisionEnum.confirm
                 : wire.ReservationDecisionDecisionEnum.decline,
         ),
@@ -500,15 +588,18 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              e is TrotxiException
-                  ? e.message
-                  : 'Could not update your reservation.',
-            ),
-          ),
-        );
+        if (departureChanged(e)) {
+          refreshHomeOverview(ref, widget.client);
+          _actionMessage(
+            'That journey is no longer available. Checking your next journey.',
+          );
+        } else {
+          _actionMessage(
+            e is TrotxiException
+                ? e.message
+                : 'Could not update your reservation.',
+          );
+        }
       }
     } finally {
       if (mounted) setState(() => _deciding = false);
@@ -530,7 +621,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
         // returning to Home need not refetch every reservation and its details.
         ref.invalidate(homeDetailProvider);
         widget.client.invalidateHomeReservations();
-        ref.invalidate(homeUpcomingProvider(widget.client));
+        ref.invalidate(homeJourneyWindowProvider(widget.client));
         ref.invalidate(rideLifecycleProvider);
       }
     });
@@ -545,25 +636,77 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
     final lifecycleAsync = ref.watch(rideLifecycleProvider);
     final detailAsync = ref.watch(homeReservationDetailProvider);
     _rememberRide(lifecycleAsync, detailAsync);
-    final next = _lastRide == null && _hasRide
-        ? ref.watch(homeUpcomingProvider(widget.client)).asData?.value
+    final upcoming = ref.watch(homeJourneyWindowProvider(widget.client));
+    final next = upcoming.asData?.value.next;
+    final now = widget.now().toUtc();
+    final declined =
+        upcoming.asData?.value.declined.where(
+          (row) => row.tripScheduledAt!.isAfter(now),
+        ) ??
+        const <wire.Reservation>[];
+    final plan = ref.watch(homeMembershipProvider(widget.client)).asData?.value;
+    final offered = plan?.nextJourney;
+    final ride = _lastRide;
+    final live =
+        _usesLiveJourney(ride) ||
+        ride is RideReserved &&
+            ride.tripStatus == wire.ReservationTripStatusEnum.active;
+    // Compare by departure, not the order of the tabs or the date the
+    // reservation was created. An active journey always owns Home.
+    final waiting = !live && next != null && _waitingForBus(next, now);
+    final offer =
+        !live &&
+            upcoming.asData != null &&
+            offered != null &&
+            offered.scheduledAt.isAfter(now) &&
+            _canOffer(offered, next)
+        ? offered
         : null;
-    final detail = _lastDetail ?? _matchingUpcomingDetail(next);
+    final journey = waiting ? null : offer;
+    // Wake once for the next real change. At the scheduled time refresh the
+    // trip status, then allow a delayed confirmed ride its two-hour window.
+    final boundaries = [
+      if (offer != null) offer.scheduledAt,
+      if (!live && !waiting && next?.tripScheduledAt?.isAfter(now) == true)
+        next!.tripScheduledAt!,
+      if (waiting) ?lateJourneyCutoff(next),
+      if (ride is RideBoarded) ?ride.overnightCutoff,
+      if (declined.isNotEmpty) declined.first.tripScheduledAt!,
+    ]..sort();
+    _watchDeparture(boundaries.firstOrNull);
+    final terminal =
+        ride != null &&
+        ride is! RidePending &&
+        ride is! RideReserved &&
+        ride is! RideBoarded;
+    final showNext =
+        !live &&
+        (journey != null ||
+            (terminal && next != null) ||
+            (_decline != null && !waiting));
+    final shown = showNext ? null : ride;
+    final detail = journey != null
+        ? null
+        : shown == null
+        ? _matchingUpcomingDetail(next)
+        : _lastDetail;
     ref.listen(homeMembershipProvider(widget.client), (before, after) {
       if (after.isLoading && before?.hasValue == true) {
         ref.invalidate(_planRequests(widget.client));
       }
     });
+    // The main card already covers the undecided and empty-plan states.
+    final showUpcoming =
+        !waiting &&
+        !_usesLiveJourney(shown) &&
+        (next != null ||
+            upcoming.asData == null ||
+            (journey == null && plan?.access.canReserve != true));
     final needsPlan =
-        _lastRide == null &&
+        shown == null &&
         next == null &&
-        ref
-                .watch(homeMembershipProvider(widget.client))
-                .asData
-                ?.value
-                .access
-                .canReserve !=
-            true;
+        journey == null &&
+        plan?.access.canReserve != true;
 
     return Scaffold(
       backgroundColor: context.appColors.backgroundDefault,
@@ -581,20 +724,37 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
                 children: [
-                  if (!_usesLiveJourney(_lastRide)) ...[
-                    _buildGreetingHeader(_lastRide),
+                  if (!_usesLiveJourney(shown)) ...[
+                    _buildGreetingHeader(
+                      shown,
+                      hideReservation: journey != null,
+                    ),
                     const SizedBox(height: 20),
                   ],
                   ...(_hasRide
-                      ? _buildLifecycleSection(_lastRide)
+                      ? _buildLifecycleSection(
+                          shown,
+                          journey: journey,
+                          hasSkippedJourney: declined.isNotEmpty,
+                        )
                       : lifecycleAsync.when(
                           data: (state) => _buildLifecycleSection(state),
                           loading: () => [_buildLoadingCard()],
                           error: (err, st) => [_buildErrorCard()],
                         )),
+                  if (waiting && (offer != null || _decline != null)) ...[
+                    const SizedBox(height: 16),
+                    _buildNoReservationCard(offer),
+                  ],
+                  for (final skipped in declined) ...[
+                    const SizedBox(height: 12),
+                    _buildSkippedJourney(skipped),
+                  ],
+                  if (showNext && ride is RideCompleted)
+                    ..._buildCompletedSection(ride.reservationId),
                   if (_hasRide &&
                       (lifecycleAsync.hasError ||
-                          _lastRide != null && detailAsync.hasError))
+                          shown != null && detailAsync.hasError))
                     Row(
                       children: [
                         const Expanded(
@@ -609,7 +769,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                       ],
                     ),
                   const SizedBox(height: 16),
-                  if (_lastRide is RidePending) ...[
+                  if (shown is RidePending) ...[
                     HomePlanSummary(
                       client: widget.client,
                       onOpen: widget.onShowWallet,
@@ -617,25 +777,27 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                     const SizedBox(height: 16),
                   ],
                   if (!needsPlan &&
-                      _lastRide is! RideCompleted &&
-                      !_usesLiveJourney(_lastRide)) ...[
+                      shown is! RideCompleted &&
+                      !_usesLiveJourney(shown)) ...[
                     _buildQuickActionsRow(detail),
                     const SizedBox(height: 16),
                   ],
-                  if (!_usesLiveJourney(_lastRide))
+                  if (showUpcoming) ...[
                     HomeUpcoming(
                       client: widget.client,
                       now: widget.now,
                       onSeeAll: widget.onShowTrips,
-                      title: _lastRide is RideCompleted
+                      title: shown is RideCompleted
                           ? 'Next commute'
                           : 'Upcoming',
                     ),
+                    const SizedBox(height: 12),
+                  ],
                   if (!needsPlan &&
-                      _lastRide is! RidePending &&
-                      !_usesLiveJourney(_lastRide) &&
-                      _lastRide is! RideCompleted &&
-                      _lastRide is! RideBoarded) ...[
+                      shown is! RidePending &&
+                      !_usesLiveJourney(shown) &&
+                      shown is! RideCompleted &&
+                      shown is! RideBoarded) ...[
                     HomePlanSummary(
                       client: widget.client,
                       onOpen: widget.onShowWallet,
@@ -643,7 +805,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                     const SizedBox(height: 16),
                   ],
                   const SizedBox(height: 12),
-                  if (!_usesLiveJourney(_lastRide))
+                  if (!_usesLiveJourney(shown))
                     Wrap(
                       spacing: 12,
                       children: [
@@ -685,14 +847,15 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
   Widget _buildGreetingHeader(
     RideLifecycleState? state, {
     CommuterTripSnapshot? snapshot,
+    bool hideReservation = false,
   }) {
     final colors = context.appColors;
     final ready = state is! RideBoarded && boardingReady(snapshot, _lastDetail);
-    final nextValue = state == null && _hasRide
-        ? ref.watch(homeUpcomingProvider(widget.client))
+    final nextValue = !hideReservation && state == null && _hasRide
+        ? ref.watch(homeJourneyWindowProvider(widget.client))
         : null;
     final next = nextValue != null && canRetainHomeData(nextValue)
-        ? nextValue.value
+        ? nextValue.value?.next
         : null;
     final nextConfirmed =
         next?.status == wire.ReservationStatusEnum.reserved ||
@@ -787,11 +950,14 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
   // and the stats row.
   // ---------------------------------------------------------------------
 
-  List<Widget> _buildLifecycleSection(RideLifecycleState? state) {
+  List<Widget> _buildLifecycleSection(
+    RideLifecycleState? state, {
+    wire.MembershipNextJourney? journey,
+    bool hasSkippedJourney = false,
+  }) {
     final colors = context.appColors;
     return switch (state) {
-      // No reservation exists yet for today's direction.
-      null => [_buildNoReservationCard()],
+      null => [_buildNoReservationCard(journey)],
 
       RidePending(:final reservationId) => [
         if (reservationId == null)
@@ -819,31 +985,20 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
       ),
 
       RideDeclined() => [
-        _buildStatusCard(
-          icon: Icons.event_busy_rounded,
-          title: 'Not travelling',
-          message:
-              'Changed your mind? You can request this journey again before departure if your plan covers it.',
-          accentColor: colors.actionSecondary,
-        ),
-        if (ref
-                .watch(homeMembershipProvider(widget.client))
-                .asData
-                ?.value
-                .access
-                .canReserve ==
-            true)
-          TextButton(
-            onPressed: _deciding ? null : () => _onEveningPromptResponse(true),
-            child: const Text("I'm travelling after all"),
+        if (!hasSkippedJourney)
+          _buildStatusCard(
+            icon: Icons.event_busy_rounded,
+            title: 'Not travelling',
+            message: 'Check Trips for your upcoming journeys.',
+            accentColor: colors.actionSecondary,
           ),
       ],
 
       RideUnseated() => [
         _buildStatusCard(
           icon: Icons.airline_seat_recline_normal_rounded,
-          title: 'No seat available',
-          message: 'All seats were taken before your request was confirmed.',
+          title: 'Journey not confirmed',
+          message: 'Check Trips for your upcoming journeys.',
           accentColor: colors.warning,
         ),
       ],
@@ -914,17 +1069,12 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
             ),
           ),
           const SizedBox(height: 8),
-          TextButton(
-            onPressed: () => ref.invalidate(rideLifecycleProvider),
-            child: const Text('Try again'),
-          ),
+          TextButton(onPressed: _refresh, child: const Text('Try again')),
         ],
       ),
     );
   }
 
-  /// No reservation exists yet for today's direction — invites the user
-  /// to reserve a seat. This replaces the old hardcoded "evening prompt".
   wire.ReservationDetail? _matchingUpcomingDetail(wire.Reservation? row) {
     if (row == null) return null;
     final value = ref.watch(homeUpcomingDetailProvider(widget.client));
@@ -938,7 +1088,65 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
         : null;
   }
 
-  Widget _buildNoReservationCard() {
+  // A paid upcoming plan can have different stops from the current one.
+  wire.CommuteLegView? _currentLeg(
+    wire.Membership? plan,
+    wire.MembershipNextJourney journey,
+  ) {
+    final commute = plan?.commute;
+    final day = journey.travelDate;
+    if (commute == null ||
+        plan?.coverage?.endsAt?.isAfter(journey.scheduledAt) != true ||
+        day.compareTo(commute.effectiveFrom) < 0 ||
+        (commute.effectiveTo != null &&
+            day.compareTo(commute.effectiveTo!) >= 0)) {
+      return null;
+    }
+    final direction =
+        journey.direction == wire.MembershipNextJourneyDirectionEnum.return_
+        ? wire.CommuteLegViewDirectionEnum.return_
+        : wire.CommuteLegViewDirectionEnum.outbound;
+    return commute.legs.where((leg) => leg.direction == direction).firstOrNull;
+  }
+
+  Widget _buildSkippedJourney(wire.Reservation row) {
+    final outbound = row.direction == wire.ReservationDirectionEnum.outbound;
+    final departure = row.tripScheduledAt!.toUtc();
+    final when = DateFormat('EEE, d MMM · h:mm a').format(departure);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text("Skipped ${outbound ? 'outbound' : 'return'} · $when"),
+            TextButton(
+              onPressed: _deciding || _decline != null
+                  ? null
+                  : () {
+                      if (!departure.isAfter(widget.now().toUtc())) {
+                        refreshHomeOverview(ref, widget.client);
+                        _actionMessage('That departure has passed.');
+                        return;
+                      }
+                      _saveDecision(
+                        true,
+                        row.travelDate,
+                        outbound
+                            ? CommuteDirection.outbound
+                            : CommuteDirection.returning,
+                        tripId: row.tripId,
+                      );
+                    },
+              child: const Text("I'm travelling after all"),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNoReservationCard(wire.MembershipNextJourney? journey) {
     // Before every other gate. The rider has made a choice that is still in
     // flight, and the control to reverse it must outlive a membership or
     // reservation refetch landing inside the undo window: the timer keeps
@@ -947,7 +1155,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
     if (_decline != null) {
       return Card(
         child: ListTile(
-          title: const Text('Not travelling today'),
+          title: const Text('Skipping this journey'),
           subtitle: const Text('Saving in a few seconds…'),
           trailing: TextButton(
             onPressed: () {
@@ -959,10 +1167,8 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
         ),
       );
     }
-    final upcoming = ref
-        .watch(homeUpcomingProvider(widget.client))
-        .asData
-        ?.value;
+    final upcomingState = ref.watch(homeJourneyWindowProvider(widget.client));
+    final upcoming = journey == null ? upcomingState.asData?.value.next : null;
     if (upcoming != null &&
         upcoming.status == wire.ReservationStatusEnum.pending &&
         upcoming.journeyConfirmed != true) {
@@ -982,7 +1188,19 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
     }
     final colors = context.appColors;
     final plan = ref.watch(homeMembershipProvider(widget.client)).asData?.value;
-    if (plan == null || !plan.access.canReserve) {
+    if (journey == null &&
+        plan != null &&
+        (plan.access.canReserve || plan.upcomingCoverage != null)) {
+      if (upcomingState.isLoading) return _buildLoadingCard();
+      if (upcomingState.hasError) return _buildErrorCard();
+      return _buildStatusCard(
+        icon: Icons.event_available_rounded,
+        title: 'No upcoming departures',
+        message: 'Your next journey will appear here when it’s scheduled.',
+        accentColor: colors.actionSecondary,
+      );
+    }
+    if (journey == null) {
       if (plan == null ||
           plan.coverage != null ||
           plan.upcomingCoverage != null) {
@@ -997,8 +1215,19 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
       );
     }
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final isReturn =
-        ref.watch(selectedDirectionProvider) == CommuteDirection.returning;
+    final today = ref.watch(homeServiceDayProvider).toDateTime(utc: true);
+    final day = journey.travelDate.toDateTime(utc: true);
+    final when = switch (day.difference(today).inDays) {
+      0 => 'today',
+      1 => 'tomorrow',
+      _ => 'on ${DateFormat('EEE, d MMM').format(day)}',
+    };
+    final leg =
+        journey.direction == wire.MembershipNextJourneyDirectionEnum.return_
+        ? 'Return'
+        : 'Outbound';
+    final time = DateFormat('h:mm a').format(journey.scheduledAt.toUtc());
+    final stops = _currentLeg(plan, journey);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -1019,9 +1248,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            isReturn
-                ? 'Travelling on your return leg today?'
-                : 'Travelling outbound today?',
+            '$leg $when · $time',
             style: TextStyle(
               color: colors.textPrimary,
               fontSize: 17,
@@ -1030,9 +1257,16 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
               height: 1.4,
             ),
           ),
+          if (stops != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              '${stops.pickupName} to ${stops.dropoffName}',
+              style: AppTypography.label,
+            ),
+          ],
           const SizedBox(height: 4),
           Text(
-            'Confirm your journey. Bus details can follow later.',
+            'Confirm now. Your bus details will appear here once assigned.',
             style: TextStyle(
               color: colors.textSecondary,
               fontSize: 14,
@@ -1048,7 +1282,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                 child: _pillButton(
                   label: 'Request seat',
                   filled: true,
-                  onTap: () => _onEveningPromptResponse(true),
+                  onTap: () => _decideJourney(journey, true),
                 ),
               ),
               const SizedBox(width: 12),
@@ -1056,7 +1290,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                 child: _pillButton(
                   label: 'Not travelling',
                   filled: false,
-                  onTap: () => _onEveningPromptResponse(false),
+                  onTap: () => _decideJourney(journey, false),
                 ),
               ),
             ],

@@ -138,6 +138,7 @@ import 'package:trotxi_api_client/src/model/membership_commute.dart';
 import 'package:trotxi_api_client/src/model/membership_coverage.dart';
 import 'package:trotxi_api_client/src/model/membership_entitlements.dart';
 import 'package:trotxi_api_client/src/model/membership_membership.dart';
+import 'package:trotxi_api_client/src/model/membership_next_journey.dart';
 import 'package:trotxi_api_client/src/model/membership_response.dart';
 import 'package:trotxi_api_client/src/model/minimum_version.dart';
 import 'package:trotxi_api_client/src/model/minimum_version_edit.dart';
@@ -523,6 +524,7 @@ part 'serializers.g.dart';
   MembershipCoverage,
   MembershipEntitlements,
   MembershipMembership,
+  MembershipNextJourney,
   MembershipResponse,
   MinimumVersion,
   MinimumVersionEdit,

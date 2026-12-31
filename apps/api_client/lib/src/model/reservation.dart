@@ -17,6 +17,7 @@ part 'reservation.g.dart';
 /// * [tripId]
 /// * [travelDate]
 /// * [tripStatus]
+/// * [tripScheduledAt]
 /// * [direction]
 /// * [status]
 /// * [pickupOccurrenceId]
@@ -40,6 +41,9 @@ abstract class Reservation implements Built<Reservation, ReservationBuilder> {
   @BuiltValueField(wireName: r'tripStatus')
   ReservationTripStatusEnum? get tripStatus;
   // enum tripStatusEnum {  scheduled,  active,  completed,  cancelled,  };
+
+  @BuiltValueField(wireName: r'tripScheduledAt')
+  DateTime? get tripScheduledAt;
 
   @BuiltValueField(wireName: r'direction')
   ReservationDirectionEnum get direction;
@@ -117,6 +121,13 @@ class _$ReservationSerializer implements PrimitiveSerializer<Reservation> {
       yield serializers.serialize(
         object.tripStatus,
         specifiedType: const FullType.nullable(ReservationTripStatusEnum),
+      );
+    }
+    if (object.tripScheduledAt != null) {
+      yield r'tripScheduledAt';
+      yield serializers.serialize(
+        object.tripScheduledAt,
+        specifiedType: const FullType.nullable(DateTime),
       );
     }
     yield r'direction';
@@ -224,6 +235,14 @@ class _$ReservationSerializer implements PrimitiveSerializer<Reservation> {
           ) as ReservationTripStatusEnum?;
           if (valueDes == null) continue;
           result.tripStatus = valueDes;
+          break;
+        case r'tripScheduledAt':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(DateTime),
+          ) as DateTime?;
+          if (valueDes == null) continue;
+          result.tripScheduledAt = valueDes;
           break;
         case r'direction':
           final valueDes = serializers.deserialize(

@@ -693,6 +693,10 @@ named(
     membership: obj({ id, lifecycle: z.enum(['open', 'ended']) }).nullable(),
     coverage: schemas.Coverage.nullable(),
     upcomingCoverage: schemas.Coverage.nullable().optional(),
+    nextJourney: obj({ tripId: id, travelDate: date, direction, scheduledAt: instant })
+      .nullable()
+      .optional()
+      .describe('Next undecided journey covered by the plan, including runs awaiting a vehicle.'),
     lastCoverageEndedAt: instant.nullable(),
     access: obj({ canReserve: z.boolean(), blocks: z.array(schemas.AccessBlock) }),
     commute: schemas.CommuteAssignment.nullable(),
@@ -973,6 +977,7 @@ named(
     tripId: id.nullable(),
     travelDate: date,
     tripStatus: tripState.nullable().optional(),
+    tripScheduledAt: instant.nullable().optional(),
     direction,
     status: z.enum([
       'pending',

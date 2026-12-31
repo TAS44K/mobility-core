@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trotxi_client/trotxi_client.dart' as wire;
 import 'package:trotxi_commuter/Features/Home/pages/home_page.dart';
+import 'package:trotxi_commuter/Features/Home/pages/home_page_provider.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/home_tab.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/home_overview.dart';
 import 'package:trotxi_commuter/core/config/theme/app_colors.dart';
@@ -108,6 +109,7 @@ Future<void> mountHome(
   bool dark = false,
   double scale = 1,
   Size size = const Size(390, 844),
+  DateTime Function() now = DateTime.now,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
@@ -121,7 +123,10 @@ Future<void> mountHome(
   addTearDown(controller.dispose);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [trotxiClientProvider.overrideWithValue(f.api)],
+      overrides: [
+        trotxiClientProvider.overrideWithValue(f.api),
+        homeClockProvider.overrideWithValue(now),
+      ],
       child: AppThemeControllerScope(
         controller: controller,
         child: ListenableBuilder(
@@ -138,7 +143,7 @@ Future<void> mountHome(
             ),
             home: RepaintBoundary(
               key: const ValueKey('figma-home-render'),
-              child: HomePage(client: f.api),
+              child: HomePage(client: f.api, now: now),
             ),
           ),
         ),
@@ -371,7 +376,9 @@ void main() {
       final container = ProviderContainer();
       addTearDown(container.dispose);
       expect(
-        (await container.read(homeUpcomingProvider(f.api).future))?.id,
+        (await container.read(
+          homeJourneyWindowProvider(f.api).future,
+        )).next?.id,
         'next',
       );
     },

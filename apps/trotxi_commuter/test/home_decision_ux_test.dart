@@ -4,7 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trotxi_commuter/Features/Home/pages/home_page.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/home_overview.dart';
-import 'figma_home_test.dart' show homeFixture, mountHome, membership;
+import 'figma_home_test.dart'
+    show homeFixture, mountHome, membership, reservation;
 import 'replacement_fixture.dart';
 
 void dumpTree(WidgetTester tester) {
@@ -15,7 +16,314 @@ void dumpTree(WidgetTester tester) {
   debugPrint(node.toStringDeep());
 }
 
+Map<String, Object?> journey({int days = 0, String direction = 'outbound'}) {
+  final day = reservation(days: days)['travelDate'];
+  return {
+    'tripId': 'run-$direction',
+    'travelDate': day,
+    'direction': direction,
+    'scheduledAt': days == 0 ? '${day}T23:59:59.999Z' : '${day}T06:30:00Z',
+  };
+}
+
+Map<String, Object?> plan() => {...membership(), 'nextJourney': journey()};
+
+Fixture withReservations(
+  List<Map<String, Object?>> rows, {
+  Map<String, Object?>? offer,
+}) {
+  final f = homeFixture();
+  addTearDown(f.api.dispose);
+  final original = f.reply;
+  f.reply = (r) {
+    if (r.path == '/v1/me/membership') {
+      return jsonResponse({
+        'data': {...membership(), 'nextJourney': offer},
+      });
+    }
+    if (r.path == '/v1/me/reservations') {
+      return jsonResponse(page(rows));
+    }
+    for (final row in rows) {
+      if (r.path == '/v1/me/reservations/${row['id']}') {
+        return jsonResponse({
+          'data': {
+            'reservation': row,
+            'trip': {
+              'id': row['tripId'],
+              'scheduledAt': row['tripScheduledAt'],
+              'status': row['tripStatus'],
+              'vehicleLabel': 'Vehicle ${row['id']}',
+            },
+            'route': null,
+            'pickupStop': null,
+            'dropoffStop': null,
+          },
+        });
+      }
+    }
+    return original(r);
+  };
+  return f;
+}
+
 void main() {
+  for (final status in ['reserved', 'pending']) {
+    testWidgets(
+      'late scheduled $status keeps the pass above a usable offer for two hours',
+      (t) async {
+        // An allocated trip can run across midnight. Unallocated intent
+        // settles at the service-day boundary, so exercise it during the day.
+        final at = status == 'reserved'
+            ? DateTime.utc(2026, 11, 28, 23, 15)
+            : DateTime.utc(2026, 11, 29, 8);
+        var now = at.add(const Duration(minutes: 119));
+        final row = {
+          ...reservation(status: status),
+          'journeyConfirmed': true,
+          'tripStatus': 'scheduled',
+          'tripScheduledAt': at.toIso8601String(),
+          'travelDate': at.toIso8601String().substring(0, 10),
+        };
+        final offer = {
+          ...journey(direction: 'return'),
+          'travelDate': '2026-11-29',
+          'scheduledAt': '2026-11-29T17:00:00Z',
+        };
+        final f = withReservations([row], offer: offer);
+        await mountHome(t, f, size: const Size(430, 1550), now: () => now);
+        final pass = find.byTooltip('Show boarding pass');
+        expect(pass, findsOneWidget);
+        expect(
+          find.text(
+            status == 'reserved' ? 'Awaiting departure' : 'Awaiting a bus',
+          ),
+          findsOneWidget,
+        );
+        expect(find.textContaining('10 minutes early'), findsNothing);
+        expect(find.text('Request seat'), findsOneWidget);
+        expect(
+          t.getTopLeft(pass).dy,
+          lessThan(t.getTopLeft(find.text('Request seat')).dy),
+        );
+        await t.tap(find.text('Not travelling'));
+        await t.pumpAndSettle();
+        expect(find.text('Undo'), findsOneWidget);
+        expect(pass, findsOneWidget);
+        await t.tap(find.text('Undo'));
+        await t.pumpAndSettle();
+        expect(find.text('Request seat'), findsOneWidget);
+        // The cutoff refresh must run even with no new assignment or notification.
+        final reads = f.requests.where((r) => r.path == '/v1/me/membership');
+        final before = reads.length;
+        now = at.add(const Duration(hours: 2));
+        await t.pump(const Duration(minutes: 1, seconds: 1));
+        await t.pumpAndSettle();
+        expect(reads.length, greaterThan(before));
+        expect(pass, findsNothing);
+        expect(find.text('Request seat'), findsOneWidget);
+        await t.pumpWidget(const SizedBox());
+      },
+    );
+  }
+
+  for (final status in ['pending', 'declined']) {
+    testWidgets('$status expires exactly at departure, with no write', (
+      t,
+    ) async {
+      final at = DateTime.utc(2026, 11, 29, 7);
+      var now = at.subtract(const Duration(seconds: 20));
+      final f = withReservations(
+        [
+          {
+            ...reservation(status: status),
+            'travelDate': '2026-11-29',
+            'tripScheduledAt': at.toIso8601String(),
+            'tripStatus': 'scheduled',
+            'journeyConfirmed': false,
+          },
+        ],
+        offer: {
+          ...journey(direction: 'return'),
+          'travelDate': '2026-11-29',
+          'scheduledAt': '2026-11-29T17:00:00Z',
+        },
+      );
+      await mountHome(t, f, size: const Size(430, 1450), now: () => now);
+      final action = find.text(
+        status == 'declined' ? "I'm travelling after all" : 'Review ride',
+      );
+      expect(action, findsOneWidget);
+      now = at;
+      await t.pump(const Duration(seconds: 21));
+      await t.pumpAndSettle();
+      expect(action, findsNothing);
+      expect(find.text('Request seat'), findsOneWidget);
+      expect(f.requests.where((r) => r.method == 'POST'), isEmpty);
+      await t.pumpWidget(const SizedBox());
+    });
+  }
+
+  Fixture overnightBoarding() => withReservations([
+    {
+      ...reservation(id: 'yesterday', status: 'boarded'),
+      'tripId': 'last-night',
+      'direction': 'return',
+      'travelDate': '2026-11-28',
+      'tripScheduledAt': '2026-11-28T23:15:00Z',
+      'tripStatus': 'scheduled',
+    },
+    {
+      ...reservation(id: 'today'),
+      'tripId': 'this-morning',
+      'travelDate': '2026-11-29',
+      'tripScheduledAt': '2026-11-29T08:00:00Z',
+      'tripStatus': 'scheduled',
+    },
+  ]);
+
+  testWidgets("yesterday's unstarted boarding cannot hide today's pass", (
+    t,
+  ) async {
+    await mountHome(
+      t,
+      overnightBoarding(),
+      now: () => DateTime.utc(2026, 11, 29, 7),
+    );
+    expect(find.byTooltip('Show boarding pass'), findsOneWidget);
+    expect(find.text('Vehicle today'), findsOneWidget);
+    expect(find.text('ON BOARD'), findsNothing);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('overnight boarding hands Home back at the two-hour cutoff', (
+    t,
+  ) async {
+    var now = DateTime.utc(2026, 11, 29, 1, 14, 55);
+    await mountHome(t, overnightBoarding(), now: () => now);
+    expect(find.text('ON BOARD'), findsOneWidget);
+    expect(find.byTooltip('Show boarding pass'), findsNothing);
+
+    now = DateTime.utc(2026, 11, 29, 1, 15);
+    await t.pump(const Duration(seconds: 5, milliseconds: 1));
+    await t.pumpAndSettle();
+    expect(find.byTooltip('Show boarding pass'), findsOneWidget);
+    expect(find.text('Vehicle today'), findsOneWidget);
+    expect(find.text('ON BOARD'), findsNothing);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets(
+    'a boarded scheduled outbound takes priority over a booked return',
+    (t) async {
+      final f = withReservations([
+        {
+          ...reservation(id: 'later'),
+          'tripId': 'back',
+          'direction': 'return',
+          'tripScheduledAt': journey()['scheduledAt'],
+          'tripStatus': 'scheduled',
+        },
+        {
+          ...reservation(status: 'boarded'),
+          'tripScheduledAt': DateTime.now().toUtc().toIso8601String(),
+          'tripStatus': 'scheduled',
+        },
+      ]);
+      await mountHome(t, f);
+      expect(find.text('ON BOARD'), findsOneWidget);
+      expect(find.byTooltip('Show boarding pass'), findsNothing);
+      await t.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets('a cancelled bus keeps confirmed intent while Ops reallocates', (
+    t,
+  ) async {
+    final f = withReservations([
+      {
+        ...reservation(status: 'pending'),
+        'journeyConfirmed': true,
+        'tripScheduledAt': journey()['scheduledAt'],
+        'tripStatus': 'cancelled',
+      },
+    ], offer: journey(days: 1));
+    await mountHome(t, f);
+    expect(find.text('RIDE CONFIRMED'), findsOneWidget);
+    expect(find.text('Awaiting a bus'), findsOneWidget);
+    expect(find.textContaining('Route departure'), findsNothing);
+    expect(find.textContaining('Departs '), findsNothing);
+    expect(find.text('Request seat'), findsOneWidget);
+    expect(find.textContaining('10 minutes early'), findsNothing);
+    expect(find.textContaining('Bus details will follow'), findsOneWidget);
+    expect(find.textContaining('Vehicle seat'), findsNothing);
+    expect(find.text('Trip cancelled'), findsNothing);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  for (final (days, direction) in [
+    (0, 'return'),
+    (1, 'outbound'),
+    (1, 'return'),
+  ]) {
+    testWidgets(
+      'saved day +$days $direction decline can be reversed alongside another offer',
+      (t) async {
+        final skipped = journey(days: days, direction: direction);
+        final f = homeFixture(empty: true);
+        addTearDown(f.api.dispose);
+        final original = f.reply;
+        var declined = false;
+        final row = {
+          ...reservation(days: days, status: 'declined'),
+          'direction': direction,
+          'tripId': skipped['tripId'],
+          'tripScheduledAt': skipped['scheduledAt'],
+          'tripStatus': 'scheduled',
+        };
+        f.reply = (r) {
+          if (r.method == 'POST') {
+            declined = true;
+            return jsonResponse({
+              'data': {'reservation': row, 'pass': null},
+            });
+          }
+          if (r.path == '/v1/me/membership') {
+            return jsonResponse({
+              'data': {
+                ...membership(),
+                'nextJourney': declined ? journey(days: 2) : skipped,
+              },
+            });
+          }
+          if (r.path == '/v1/me/reservations') {
+            return jsonResponse(page(declined ? [row] : []));
+          }
+          return original(r);
+        };
+        await mountHome(t, f, size: const Size(430, 1450));
+        await t.tap(find.text('Not travelling'));
+        await t.pump(const Duration(seconds: 7));
+        await t.pumpAndSettle();
+        expect(declined, isTrue);
+        expect(find.text('Request seat'), findsOneWidget);
+        final reverse = find.text("I'm travelling after all");
+        expect(reverse, findsOneWidget);
+        await t.tap(reverse);
+        await t.pumpAndSettle();
+        final posts = f.requests.where((r) => r.method == 'POST');
+        expect(posts, hasLength(2));
+        expect(bodyOf(posts.last), {
+          'decision': 'confirm',
+          'tripId': skipped['tripId'],
+          'travelDate': skipped['travelDate'],
+          'direction': direction,
+        });
+        await t.pumpWidget(const SizedBox());
+      },
+    );
+  }
+
   for (final active in [true, false]) {
     testWidgets(
       'Home actions have one tappable button per label, plan=$active',
@@ -58,7 +366,7 @@ void main() {
     f.reply = (r) => r.path == '/v1/me/membership'
         ? (membershipFails
               ? jsonResponse({'error': 'upstream'}, 500)
-              : jsonResponse({'data': membership()}))
+              : jsonResponse({'data': plan()}))
         : reply(r);
     await mountHome(t, f);
 
@@ -93,7 +401,7 @@ void main() {
     addTearDown(f.api.dispose);
     final reply = f.reply;
     f.reply = (r) => r.path == '/v1/me/membership'
-        ? jsonResponse({'data': membership()})
+        ? jsonResponse({'data': plan()})
         : reply(r);
     await mountHome(t, f);
     if (const bool.fromEnvironment('DUMP_UX')) dumpTree(t);
@@ -115,10 +423,241 @@ void main() {
     await t.pumpAndSettle();
     final write = f.requests.singleWhere((r) => r.method == 'POST');
     expect(bodyOf(write)['decision'], 'decline');
+    expect(bodyOf(write)['tripId'], 'run-outbound');
     expect(
       bodyOf(write)['travelDate'],
       DateTime.now().toUtc().toIso8601String().substring(0, 10),
     );
     await t.pumpWidget(const SizedBox());
   });
+
+  for (final (days, direction, label) in [
+    (0, 'return', 'Return today'),
+    (1, 'outbound', 'Outbound tomorrow · 6:30 AM'),
+  ]) {
+    testWidgets(
+      'Home confirms the displayed $label without needing a vehicle',
+      (t) async {
+        final f = homeFixture(empty: true);
+        addTearDown(f.api.dispose);
+        final original = f.reply;
+        final target = journey(days: days, direction: direction);
+        var booked = false;
+        var allocated = false;
+        Map<String, Object?> row() => {
+          ...reservation(
+            days: days,
+            status: allocated ? 'reserved' : 'pending',
+          ),
+          'direction': direction,
+          'tripScheduledAt': target['scheduledAt'],
+          'tripStatus': 'scheduled',
+          'journeyConfirmed': true,
+          'tripId': allocated ? 'ops-bus' : target['tripId'],
+        };
+        f.reply = (r) {
+          if (r.method == 'POST') {
+            booked = true;
+            return jsonResponse({
+              'data': {'reservation': row(), 'pass': null},
+            });
+          }
+          if (r.path == '/v1/me/membership') {
+            return jsonResponse({
+              'data': {
+                ...membership(),
+                'nextJourney': booked ? null : target,
+                'commute': {
+                  'id': 'commute',
+                  'routeId': 'route',
+                  'routeName': 'Corridor',
+                  'effectiveFrom': reservation()['travelDate'],
+                  'effectiveTo': reservation(days: 1)['travelDate'],
+                  'legs': [
+                    {
+                      'direction': direction,
+                      'scheduleId': 'schedule',
+                      'patternVersionId': 'version',
+                      'pickupOccurrenceId': 'a',
+                      'dropoffOccurrenceId': 'b',
+                      'localDeparture': '17:00',
+                      'timeZone': 'Africa/Accra',
+                      'pickupName': 'Circle',
+                      'dropoffName': 'Okponglo',
+                    },
+                  ],
+                },
+              },
+            });
+          }
+          if (r.path == '/v1/me/reservations') {
+            return jsonResponse(
+              page([
+                {
+                  ...reservation(id: 'old'),
+                  'tripStatus': 'completed',
+                  'tripScheduledAt': "${reservation()['travelDate']}T00:00:00Z",
+                },
+                if (booked) row(),
+              ]),
+            );
+          }
+          if (r.path == '/v1/me/reservations/seat') {
+            return jsonResponse({
+              'data': {
+                'reservation': row(),
+                'route': null,
+                'pickupStop': null,
+                'dropoffStop': null,
+                'trip': {
+                  'id': row()['tripId'],
+                  'scheduledAt': target['scheduledAt'],
+                  'status': 'scheduled',
+                  'vehicleLabel': 'Hiace',
+                  'vehiclePlate': allocated ? 'GT 1111' : 'WRONG BUS',
+                },
+              },
+            });
+          }
+          return original(r);
+        };
+        await mountHome(t, f);
+        expect(find.textContaining(label), findsOneWidget);
+        expect(find.text('No trip to show yet'), findsNothing);
+        expect(
+          find.text('Circle to Okponglo'),
+          days == 0 ? findsOneWidget : findsNothing,
+        );
+        await t.tap(find.text('Request seat'));
+        await t.pumpAndSettle();
+        expect(bodyOf(f.requests.singleWhere((r) => r.method == 'POST')), {
+          'decision': 'confirm',
+          'tripId': target['tripId'],
+          'travelDate': target['travelDate'],
+          'direction': direction,
+        });
+        expect(find.textContaining('Bus details will follow'), findsOneWidget);
+        expect(find.textContaining('WRONG BUS'), findsNothing);
+        expect(find.byTooltip('Show boarding pass'), findsOneWidget);
+        allocated = true;
+        if (days == 0) {
+          // A foreground ride notice prompts a new server read.
+          f.api.membershipRevision.value++;
+        } else {
+          t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+          t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        }
+        await t.pumpAndSettle();
+        expect(find.textContaining('GT 1111'), findsOneWidget);
+        expect(find.textContaining('Bus details will follow'), findsNothing);
+        await t.pumpWidget(const SizedBox());
+      },
+    );
+  }
+
+  testWidgets(
+    'Home refreshes after a stale request without booking a replacement',
+    (t) async {
+      final f = homeFixture(empty: true);
+      addTearDown(f.api.dispose);
+      final original = f.reply;
+      var expired = false;
+      f.reply = (r) {
+        if (r.method == 'POST') {
+          expired = true;
+          return jsonResponse({
+            'error': {
+              'code': 'departure_unavailable',
+              'message': 'A funded upcoming departure is required.',
+            },
+          }, 409);
+        }
+        if (r.path == '/v1/me/membership') {
+          return jsonResponse({
+            'data': {
+              ...membership(),
+              'nextJourney': expired ? null : journey(),
+            },
+          });
+        }
+        return original(r);
+      };
+      await mountHome(t, f);
+      await t.tap(find.text('Request seat'));
+      await t.pumpAndSettle();
+      expect(find.textContaining('funded'), findsNothing);
+      expect(find.textContaining('Checking your next journey'), findsOneWidget);
+      expect(find.text('No upcoming departures'), findsOneWidget);
+      expect(find.text('Request seat'), findsNothing);
+      expect(f.requests.where((r) => r.method == 'POST'), hasLength(1));
+      await t.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets(
+    'an earlier return takes priority over a later reservation, then advances at departure',
+    (t) async {
+      final f = homeFixture(empty: true);
+      addTearDown(f.api.dispose);
+      final original = f.reply;
+      final deadline = DateTime.now().toUtc().add(const Duration(minutes: 2));
+      var after = false;
+      f.reply = (r) {
+        if (r.path == '/v1/me/membership') {
+          return jsonResponse({
+            'data': {
+              ...membership(),
+              'nextJourney': after
+                  ? null
+                  : {
+                      ...journey(direction: 'return'),
+                      'travelDate': deadline.toIso8601String().substring(0, 10),
+                      'scheduledAt': deadline.toIso8601String(),
+                    },
+            },
+          });
+        }
+        if (r.path == '/v1/me/reservations') {
+          return jsonResponse(
+            page([
+              {
+                ...reservation(days: 1),
+                'tripScheduledAt': journey(days: 1)['scheduledAt'],
+                'tripStatus': 'scheduled',
+              },
+            ]),
+          );
+        }
+        if (r.path == '/v1/me/reservations/seat') {
+          return jsonResponse({
+            'data': {
+              'reservation': reservation(days: 1),
+              'trip': {
+                'id': 'trip',
+                'scheduledAt': journey(days: 1)['scheduledAt'],
+                'status': 'scheduled',
+              },
+              'route': null,
+              'pickupStop': null,
+              'dropoffStop': null,
+            },
+          });
+        }
+        return original(r);
+      };
+      await mountHome(t, f);
+      expect(find.text('Request seat'), findsOneWidget);
+      expect(
+        find.textContaining('Your journey is confirmed for tomorrow'),
+        findsNothing,
+      );
+      after = true;
+      await t.pump(const Duration(minutes: 2, seconds: 1));
+      await t.pumpAndSettle();
+      expect(find.text('Request seat'), findsNothing);
+      expect(find.byTooltip('Show boarding pass'), findsOneWidget);
+      expect(f.requests.where((r) => r.method == 'POST'), isEmpty);
+      await t.pumpWidget(const SizedBox());
+    },
+  );
 }

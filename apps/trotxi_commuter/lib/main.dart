@@ -236,6 +236,9 @@ class _TrotxiCommuterAppState extends State<TrotxiCommuterApp>
     if (messenger == null || widget.client.stage.value != CommuterStage.ready) {
       return;
     }
+    // Ops allocation sends a ride alert. Refresh from the signed-in account,
+    // never from the message payload.
+    widget.client.membershipRevision.value++;
     messenger.showSnackBar(
       SnackBar(
         content: const Text('You have a new Trotxi update.'),

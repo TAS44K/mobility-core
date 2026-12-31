@@ -12,6 +12,7 @@ Name | Type | Description | Notes
 **tripId** | **String** |  |
 **travelDate** | [**Date**](Date.md) |  |
 **tripStatus** | **String** |  | [optional]
+**tripScheduledAt** | [**DateTime**](DateTime.md) |  | [optional]
 **direction** | **String** |  |
 **status** | **String** |  |
 **pickupOccurrenceId** | **String** |  |

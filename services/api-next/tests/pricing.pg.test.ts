@@ -66,6 +66,12 @@ test('JOURNEY-OFFER: expired unallocated journeys release directional allowances
       )
     ).body as any;
   f.setMembershipClock(new Date(f.start));
+  const nextOutbound = async () => {
+    const result = await f.membership.read(f.actor, 'getMembership');
+    return (result.body as { data: { nextJourney: { travelDate: string } | null } }).data
+      .nextJourney;
+  };
+  assert.equal((await nextOutbound())?.travelDate, days[0]);
   const waiting = [];
   for (const day of days) waiting.push((await confirm(day)).data.reservation);
   assert.ok(waiting.every((r) => r.status === 'pending' && r.journeyConfirmed));
@@ -77,6 +83,7 @@ test('JOURNEY-OFFER: expired unallocated journeys release directional allowances
       )
     ).rows[0];
   assert.deepEqual(await balance(), { granted: days.length, charged: 0, held: days.length });
+  assert.equal(await nextOutbound(), null, 'Home must not offer a ride already held');
   await assert.rejects(confirm(extra), /No rides remain for this direction/);
   f.setMembershipClock(new Date(Date.parse(days[0]!) + 86400000));
   assert.equal((await confirm(extra)).data.reservation.journeyConfirmed, true);
@@ -791,8 +798,12 @@ test('RENEW-02 day-ahead booking, prompts and defaults fund the departure from p
     [1, 1],
   );
   await trip(end, 'outbound');
-  await assert.rejects(confirm(end, 'outbound'), /Paid coverage for this departure/);
-  await assert.rejects(confirm(end, 'outbound', outbound), /Paid coverage for this departure/);
+  const outsideCoverage = (e: unknown) =>
+    e instanceof TransportError &&
+    e.code === 'coverage_required' &&
+    /unavailable on your plan/.test(e.message);
+  await assert.rejects(confirm(end, 'outbound'), outsideCoverage);
+  await assert.rejects(confirm(end, 'outbound', outbound), outsideCoverage);
 });
 
 test('OFFER-04 calendar allowances count real dates, not four weeks or 44 rides', () => {

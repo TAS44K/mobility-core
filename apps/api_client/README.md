@@ -395,6 +395,7 @@ Class | Method | HTTP request | Description
  - [MembershipCoverage](doc/MembershipCoverage.md)
  - [MembershipEntitlements](doc/MembershipEntitlements.md)
  - [MembershipMembership](doc/MembershipMembership.md)
+ - [MembershipNextJourney](doc/MembershipNextJourney.md)
  - [MembershipResponse](doc/MembershipResponse.md)
  - [MinimumVersion](doc/MinimumVersion.md)
  - [MinimumVersionEdit](doc/MinimumVersionEdit.md)

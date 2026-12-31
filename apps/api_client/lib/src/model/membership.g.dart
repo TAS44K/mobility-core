@@ -14,6 +14,8 @@ class _$Membership extends Membership {
   @override
   final MembershipCoverage? upcomingCoverage;
   @override
+  final MembershipNextJourney? nextJourney;
+  @override
   final DateTime? lastCoverageEndedAt;
   @override
   final MembershipAccess access;
@@ -29,6 +31,7 @@ class _$Membership extends Membership {
       {this.membership,
       this.coverage,
       this.upcomingCoverage,
+      this.nextJourney,
       this.lastCoverageEndedAt,
       required this.access,
       this.commute,
@@ -48,6 +51,7 @@ class _$Membership extends Membership {
         membership == other.membership &&
         coverage == other.coverage &&
         upcomingCoverage == other.upcomingCoverage &&
+        nextJourney == other.nextJourney &&
         lastCoverageEndedAt == other.lastCoverageEndedAt &&
         access == other.access &&
         commute == other.commute &&
@@ -60,6 +64,7 @@ class _$Membership extends Membership {
     _$hash = $jc(_$hash, membership.hashCode);
     _$hash = $jc(_$hash, coverage.hashCode);
     _$hash = $jc(_$hash, upcomingCoverage.hashCode);
+    _$hash = $jc(_$hash, nextJourney.hashCode);
     _$hash = $jc(_$hash, lastCoverageEndedAt.hashCode);
     _$hash = $jc(_$hash, access.hashCode);
     _$hash = $jc(_$hash, commute.hashCode);
@@ -74,6 +79,7 @@ class _$Membership extends Membership {
           ..add('membership', membership)
           ..add('coverage', coverage)
           ..add('upcomingCoverage', upcomingCoverage)
+          ..add('nextJourney', nextJourney)
           ..add('lastCoverageEndedAt', lastCoverageEndedAt)
           ..add('access', access)
           ..add('commute', commute)
@@ -102,6 +108,12 @@ class MembershipBuilder implements Builder<Membership, MembershipBuilder> {
       _$this._upcomingCoverage ??= MembershipCoverageBuilder();
   set upcomingCoverage(MembershipCoverageBuilder? upcomingCoverage) =>
       _$this._upcomingCoverage = upcomingCoverage;
+
+  MembershipNextJourneyBuilder? _nextJourney;
+  MembershipNextJourneyBuilder get nextJourney =>
+      _$this._nextJourney ??= MembershipNextJourneyBuilder();
+  set nextJourney(MembershipNextJourneyBuilder? nextJourney) =>
+      _$this._nextJourney = nextJourney;
 
   DateTime? _lastCoverageEndedAt;
   DateTime? get lastCoverageEndedAt => _$this._lastCoverageEndedAt;
@@ -134,6 +146,7 @@ class MembershipBuilder implements Builder<Membership, MembershipBuilder> {
       _membership = $v.membership?.toBuilder();
       _coverage = $v.coverage?.toBuilder();
       _upcomingCoverage = $v.upcomingCoverage?.toBuilder();
+      _nextJourney = $v.nextJourney?.toBuilder();
       _lastCoverageEndedAt = $v.lastCoverageEndedAt;
       _access = $v.access.toBuilder();
       _commute = $v.commute?.toBuilder();
@@ -164,6 +177,7 @@ class MembershipBuilder implements Builder<Membership, MembershipBuilder> {
             membership: _membership?.build(),
             coverage: _coverage?.build(),
             upcomingCoverage: _upcomingCoverage?.build(),
+            nextJourney: _nextJourney?.build(),
             lastCoverageEndedAt: lastCoverageEndedAt,
             access: access.build(),
             commute: _commute?.build(),
@@ -178,6 +192,8 @@ class MembershipBuilder implements Builder<Membership, MembershipBuilder> {
         _coverage?.build();
         _$failedField = 'upcomingCoverage';
         _upcomingCoverage?.build();
+        _$failedField = 'nextJourney';
+        _nextJourney?.build();
 
         _$failedField = 'access';
         access.build();
