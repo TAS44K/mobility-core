@@ -126,14 +126,13 @@ void main() {
         expect(
           f.requests.map((r) => r.path),
           unorderedEquals([
+            if (changed) '/v1/me/reservations',
+            if (changed) '/v1/me/reservations/return',
             '/v1/me/reservations/return',
             '/v1/me/reservations/return/pass',
           ]),
         );
-        expect(
-          find.byType(BoardingQr),
-          changed ? findsNothing : findsOneWidget,
-        );
+        expect(find.byType(BoardingQr), findsOneWidget);
         await tester.pumpWidget(const SizedBox());
       },
     );
@@ -169,51 +168,50 @@ void main() {
     },
   );
 
-  testWidgets(
-    'refreshing reservations picks up an operator reschedule',
-    (tester) async {
-      // rescheduleTrip updates app.trips.scheduled_at and leaves the
-      // reservation's id, version and trip id untouched, so the cache guard
-      // still matched and the pass kept showing the old departure. The pass
-      // exists to identify the right service; a departure it can show wrongly
-      // is worse than one it does not show at all.
-      final original = f.reply;
-      final row = seat('return', 'return');
-      var departure = '2026-09-16T17:00:00Z';
-      f.reply = (r) => switch (r.path) {
-        '/v1/me/reservations' => jsonResponse(page([row])),
-        '/v1/me/reservations/return' => jsonResponse({
-          'data': {
-            'reservation': row,
-            'route': null,
-            'pickupStop': null,
-            'dropoffStop': null,
-            'trip': {
-              'id': 'trip-return',
-              'status': 'scheduled',
-              'scheduledAt': departure,
-            },
+  testWidgets('refreshing reservations picks up an operator reschedule', (
+    tester,
+  ) async {
+    // rescheduleTrip updates app.trips.scheduled_at and leaves the
+    // reservation's id, version and trip id untouched, so the cache guard
+    // still matched and the pass kept showing the old departure. The pass
+    // exists to identify the right service; a departure it can show wrongly
+    // is worse than one it does not show at all.
+    final original = f.reply;
+    final row = seat('return', 'return');
+    var departure = '2026-09-16T17:00:00Z';
+    f.reply = (r) => switch (r.path) {
+      '/v1/me/reservations' => jsonResponse(page([row])),
+      '/v1/me/reservations/return' => jsonResponse({
+        'data': {
+          'reservation': row,
+          'route': null,
+          'pickupStop': null,
+          'dropoffStop': null,
+          'trip': {
+            'id': 'trip-return',
+            'status': 'scheduled',
+            'scheduledAt': departure,
           },
-        }),
-        _ => original(r),
-      };
-      await pump(tester, PassTab(client: f.api, now: () => now));
-      expect(find.text('5:00 PM GMT'), findsOneWidget);
+        },
+      }),
+      _ => original(r),
+    };
+    await pump(tester, PassTab(client: f.api, now: () => now));
+    expect(find.text('5:00 PM GMT'), findsOneWidget);
 
-      // Operations moves the departure. The reservation row is unchanged.
-      departure = '2026-09-16T18:30:00Z';
-      await tester.tap(find.text('Refresh reservations'));
-      await tester.pumpAndSettle();
+    // Operations moves the departure. The reservation row is unchanged.
+    departure = '2026-09-16T18:30:00Z';
+    await tester.tap(find.text('Refresh reservations'));
+    await tester.pumpAndSettle();
 
-      expect(
-        find.text('6:30 PM GMT'),
-        findsOneWidget,
-        reason: 'an explicit refresh must revalidate cached trip context',
-      );
-      expect(find.text('5:00 PM GMT'), findsNothing);
-      await tester.pumpWidget(const SizedBox());
-    },
-  );
+    expect(
+      find.text('6:30 PM GMT'),
+      findsOneWidget,
+      reason: 'an explicit refresh must revalidate cached trip context',
+    );
+    expect(find.text('5:00 PM GMT'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
 
   Future<void> select(
     WidgetTester tester,
@@ -278,6 +276,175 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     f.api.dispose();
   }
+
+  for (final status in [401, 403, 404, 429, 500, 503, 0]) {
+    testWidgets(
+      'linked detail failure $status only falls back for recoverable errors',
+      (tester) async {
+        final original = f.reply;
+        f.reply = (r) {
+          if (r.path != '/v1/me/reservations/return') return original(r);
+          if (status == 0) {
+            throw DioException(
+              requestOptions: r,
+              type: DioExceptionType.receiveTimeout,
+            );
+          }
+          return jsonResponse({
+            'error': {'code': 'failure', 'message': 'Unavailable'},
+          }, status);
+        };
+        await pump(
+          tester,
+          PassTab(
+            client: f.api,
+            now: () => now,
+            initialReservationId: 'return',
+          ),
+        );
+        // A 429 blocks all requests locally, including a list fallback.
+        final recoverable = ![401, 403, 429].contains(status);
+        if (status == 429) {
+          expect(find.textContaining('Too many requests'), findsOneWidget);
+        }
+        expect(
+          f.requests.where((r) => r.path == '/v1/me/reservations'),
+          hasLength(recoverable ? 1 : 0),
+        );
+        expect(
+          find.byType(BoardingQr),
+          recoverable ? findsOneWidget : findsNothing,
+        );
+        expect(
+          f.requests.where((r) => r.method == 'POST'),
+          hasLength(recoverable ? 1 : 0),
+        );
+        if (recoverable) {
+          expect(find.byType(DropdownButton<String>), findsOneWidget);
+        }
+        await finish(tester);
+      },
+    );
+  }
+
+  for (final missingTrip in [true, false]) {
+    testWidgets(
+      'unusable preload recovers from list, missing trip=$missingTrip',
+      (tester) async {
+        final original = f.reply;
+        f.reply = (r) => jsonResponse({
+          'data': {
+            'reservation': {
+              ...seat('return', 'return'),
+              if (missingTrip) 'tripId': null,
+              if (!missingTrip) 'status': 'declined',
+            },
+            'route': null,
+            'pickupStop': null,
+            'dropoffStop': null,
+            'trip': missingTrip
+                ? null
+                : {
+                    'id': 'trip-return',
+                    'status': 'scheduled',
+                    'scheduledAt': '2026-09-16T17:00:00Z',
+                  },
+          },
+        });
+        final initial = (await tester.runAsync(
+          () => f.api.reservationDetail('return'),
+        ))!;
+        f.requests.clear();
+        f.reply = original;
+        await pump(
+          tester,
+          PassTab(
+            client: f.api,
+            now: () => now,
+            initialReservationId: 'return',
+            initialDetail: initial,
+          ),
+        );
+        expect(f.requests.first.path, '/v1/me/reservations');
+        expect(find.byType(BoardingQr), findsOneWidget);
+        await select(tester, 'Outbound');
+        expect(
+          tester.widget<BoardingQr>(find.byType(BoardingQr)).data,
+          'proof-outbound',
+        );
+        await finish(tester);
+      },
+    );
+  }
+
+  testWidgets(
+    'Try Again recovers only when the fresh list agrees with the issued trip',
+    (tester) async {
+      final original = f.reply;
+      var reassigned = false;
+      final stale = {...seat('return', 'return'), 'tripId': 'previous'};
+      f.reply = (r) {
+        if (r.path == '/v1/me/reservations/return') {
+          return jsonResponse({
+            'data': {
+              'reservation': stale,
+              'route': null,
+              'pickupStop': null,
+              'dropoffStop': null,
+              'trip': null,
+            },
+          });
+        }
+        if (!reassigned && r.path == '/v1/me/reservations') {
+          return jsonResponse(page([stale]));
+        }
+        return original(r);
+      };
+      await pump(
+        tester,
+        PassTab(client: f.api, now: () => now, initialReservationId: 'return'),
+      );
+      expect(find.byType(BoardingQr), findsNothing);
+      reassigned = true;
+      await tester.tap(find.text('Try Again'));
+      await tester.pumpAndSettle();
+      expect(find.byType(BoardingQr), findsOneWidget);
+      expect(f.requests.where((r) => r.method == 'POST'), hasLength(2));
+      await finish(tester);
+    },
+  );
+
+  testWidgets('a linked pass keeps the leg picker available on demand', (
+    tester,
+  ) async {
+    final original = f.reply;
+    f.reply = (r) => r.path == '/v1/me/reservations/return'
+        ? jsonResponse({
+            'data': {
+              'reservation': seat('return', 'return'),
+              'route': null,
+              'pickupStop': null,
+              'dropoffStop': null,
+              'trip': null,
+            },
+          })
+        : original(r);
+    await pump(
+      tester,
+      PassTab(client: f.api, now: () => now, initialReservationId: 'return'),
+    );
+    expect(find.byType(BoardingQr), findsOneWidget);
+    expect(f.requests, hasLength(2));
+    await tester.tap(find.text('Choose another journey'));
+    await tester.pumpAndSettle();
+    await select(tester, 'Outbound');
+    expect(
+      tester.widget<BoardingQr>(find.byType(BoardingQr)).data,
+      'proof-outbound',
+    );
+    expect(f.requests.where((r) => r.method == 'POST'), hasLength(2));
+    await finish(tester);
+  });
 
   testWidgets(
     'pass waits for an explicit seat and shows its real QR and code',

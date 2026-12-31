@@ -49,6 +49,7 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
       detail != null &&
       detail.reservation.id == seat.id &&
       detail.reservation.version == seat.version &&
+      detail.reservation.tripId == seat.tripId &&
       detail.trip?.id == seat.tripId;
 
   Future<void> _loadDetail(wire.Reservation seat) async {
@@ -56,6 +57,7 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
         _loadingDetailFor == seat) {
       return;
     }
+    final attempt = _attempt;
     _loadingDetailFor = seat;
     try {
       final detail = await widget.client.reservationDetail(seat.id);
@@ -66,8 +68,24 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
         _detailStale = false;
         setState(() => _detail = detail);
       }
-    } on Object {
-      // Optional context must never prevent a valid boarding credential.
+    } on TrotxiException catch (e) {
+      // A refusal must also invalidate a concurrent or already issued pass.
+      if (mounted &&
+          attempt == _attempt &&
+          _selectedId == seat.id &&
+          (e is wire.UnauthorizedException ||
+              e is ApiException &&
+                  (e.statusCode == 401 || e.statusCode == 403))) {
+        _attempt++;
+        _refreshTimer?.cancel();
+        _tickTimer?.cancel();
+        setState(() {
+          _error = e;
+          _loading = false;
+          _passUrl = null;
+          _boardingCode = null;
+        });
+      }
     }
   }
 
@@ -134,27 +152,39 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
     ];
   }
 
+  bool _eligible(wire.Reservation row) =>
+      row.tripId != null &&
+      (row.status == wire.ReservationStatusEnum.reserved ||
+          (row.status == wire.ReservationStatusEnum.pending &&
+              row.journeyConfirmed == true));
+
+  bool _recoverable(TrotxiException e) =>
+      e is wire.OfflineException ||
+      e is wire.RateLimitException ||
+      e is ApiException &&
+          (const [404, 408, 409, 429].contains(e.statusCode) ||
+              e.statusCode >= 500);
+
   Future<List<wire.Reservation>> _linkedRows(String id, int attempt) async {
-    // Home has already loaded the reservation. Issue immediately and refresh
-    // its departure in parallel. Subsequent explicit refreshes recheck eligibility.
     final initial = widget.initialDetail;
-    if (attempt == 1 &&
-        initial != null &&
-        initial.reservation.id == id &&
-        _matches(initial, initial.reservation)) {
+    if (attempt == 1 && initial != null && initial.reservation.id == id) {
+      if (!_eligible(initial.reservation) ||
+          !_matches(initial, initial.reservation)) {
+        return _pickerRows();
+      }
       return [initial.reservation];
     }
     final wire.ReservationDetail detail;
     try {
       detail = await widget.client.reservationDetail(id);
-    } on ApiException catch (e) {
-      if (e.statusCode != 404 || !mounted || attempt != _attempt) rethrow;
-      // Some eligible reservations have no detail projection yet.
+    } on TrotxiException catch (e) {
+      if (!_recoverable(e) || !mounted || attempt != _attempt) rethrow;
       final rows = await _pickerRows();
-      if (!rows.any((r) => r.id == id)) rethrow;
-      final seat = rows.firstWhere((r) => r.id == id);
-      if (mounted && attempt == _attempt) _loadingDetailFor = seat;
-      return [seat];
+      if (mounted && attempt == _attempt) {
+        // Do not repeat a detail read that has just failed.
+        _loadingDetailFor = rows.where((r) => r.id == id).firstOrNull;
+      }
+      return rows;
     }
     if (!mounted || attempt != _attempt) return [];
     if (detail.reservation.id != id ||
@@ -164,13 +194,43 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
         'Your journey has changed. Refresh your reservations.',
       );
     }
+    if (!_eligible(detail.reservation)) return _pickerRows();
     _detail = detail;
     _detailStale = false;
     _loadingDetailFor = detail.reservation;
     return [detail.reservation];
   }
 
-  Future<void> _loadSeats() async {
+  // Fetch alternate legs only when requested. A valid pass stays visible
+  // while the picker loads, including for a link beyond the picker window.
+  Future<void> _chooseJourney() async {
+    final attempt = _attempt;
+    final selected = _seats.where((s) => s.id == _selectedId).firstOrNull;
+    if (selected == null) return;
+    try {
+      final rows = await _pickerRows();
+      if (!mounted || attempt != _attempt || !_visible) return;
+      setState(() {
+        _seats = [
+          selected,
+          ...rows.where((r) => r.id != selected.id && _eligible(r)),
+        ];
+      });
+      if (_seats.length == 1) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('No other confirmed journeys.')),
+        );
+      }
+    } on TrotxiException catch (e) {
+      if (mounted && attempt == _attempt) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.message)));
+      }
+    }
+  }
+
+  Future<void> _loadSeats({bool forceList = false}) async {
     if (!_visible) return;
     final attempt = ++_attempt;
     _loadingDetailFor = null;
@@ -184,21 +244,13 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
       _boardingCode = null;
     });
     try {
-      final requested = widget.initialReservationId;
-      final rows = requested == null
+      final requested = _selectedId ?? widget.initialReservationId;
+      final rows = requested == null || forceList || _seats.length > 1
           ? await _pickerRows()
           : await _linkedRows(requested, attempt);
       if (!mounted || attempt != _attempt) return;
       setState(() {
-        _seats = rows
-            .where(
-              (r) =>
-                  (r.status == wire.ReservationStatusEnum.reserved ||
-                      (r.status == wire.ReservationStatusEnum.pending &&
-                          r.journeyConfirmed == true)) &&
-                  r.tripId != null,
-            )
-            .toList();
+        _seats = rows.where(_eligible).toList();
         if (_selectedId == null &&
             widget.initialReservationId != null &&
             _seats.any((r) => r.id == widget.initialReservationId)) {
@@ -242,10 +294,29 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
         return;
       }
       if (pass.tripId != seat?.tripId) {
-        throw const ApiException(
-          409,
-          'Your journey has changed. Refresh your reservations.',
-        );
+        // A reassignment can race a preloaded Home snapshot. Validate the
+        // already issued pass against a fresh list. Never replay the POST.
+        final rows = (await _pickerRows()).where(_eligible).toList();
+        if (!mounted || attempt != _attempt || id != _selectedId || !_visible) {
+          return;
+        }
+        final updated = rows
+            .where((r) => r.id == id && r.tripId == pass.tripId)
+            .firstOrNull;
+        if (updated == null) {
+          throw const ApiException(
+            409,
+            'Your journey has changed. Refresh your reservations.',
+          );
+        }
+        _seats = rows;
+        _loadingDetailFor = null;
+        _detailStale = true;
+        if (_matches(_detail, updated)) {
+          _detailStale = false;
+        } else {
+          unawaited(_loadDetail(updated));
+        }
       }
       if (!pass.expiresAt.isAfter(widget.now())) {
         throw const ApiException(
@@ -362,12 +433,23 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
                       seat.id == _selectedId &&
                       seat.status == wire.ReservationStatusEnum.pending,
                 ),
-                onRetry: _fetchPass,
+                onRetry:
+                    _error is ApiException &&
+                        (_error as ApiException).statusCode == 409
+                    ? () => _loadSeats(forceList: true)
+                    : _fetchPass,
               )
             else if (_loading)
               const CircularProgressIndicator()
             else if (_seats.isEmpty)
               const Text('Confirm a journey to see your boarding pass here.'),
+            if (_passUrl != null &&
+                widget.initialReservationId != null &&
+                _seats.length == 1)
+              TextButton(
+                onPressed: _chooseJourney,
+                child: const Text('Choose another journey'),
+              ),
             if (_passUrl != null && Navigator.canPop(context))
               Padding(
                 padding: const EdgeInsets.only(top: 20),
