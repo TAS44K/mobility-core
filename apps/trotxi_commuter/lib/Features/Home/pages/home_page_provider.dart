@@ -84,7 +84,12 @@ class RideReserved extends RideLifecycleState {
 class RideBoarded extends RideLifecycleState {
   final String tripId;
   final String? reservationId;
-  const RideBoarded({required this.tripId, this.reservationId});
+  final DateTime? overnightCutoff;
+  const RideBoarded({
+    required this.tripId,
+    this.reservationId,
+    this.overnightCutoff,
+  });
 }
 
 class RideCompleted extends RideLifecycleState {
@@ -123,6 +128,7 @@ bool awaitingReallocation(wire.Reservation row) =>
 DateTime? lateJourneyCutoff(wire.Reservation row) =>
     row.tripStatus == wire.ReservationTripStatusEnum.scheduled &&
         (row.status == wire.ReservationStatusEnum.reserved ||
+            row.status == wire.ReservationStatusEnum.boarded ||
             row.status == wire.ReservationStatusEnum.pending &&
                 row.journeyConfirmed == true)
     ? row.tripScheduledAt?.add(const Duration(hours: 2))
@@ -222,14 +228,18 @@ class DioReservationRepository implements ReservationRepository {
     // the calendar date, including a midnight crossing or accepted early start.
     if (boarded.isNotEmpty) return boarded.single;
     // A scan can settle boarding before dispatch marks the run active.
-    // Keep it ahead of booked legs, even when the other direction is selected.
+    // After midnight an unstarted scan only wins during the late-journey window.
+    final instant = now().toUtc();
     final boarding =
         rows
             .where(
               (r) =>
                   r.status == wire.ReservationStatusEnum.boarded &&
                   r.tripStatus == wire.ReservationTripStatusEnum.scheduled &&
-                  r.tripId != null,
+                  r.tripId != null &&
+                  (r.travelDate == today ||
+                      r.travelDate.compareTo(today) < 0 &&
+                          isLateJourney(r, instant)),
             )
             .toList()
           ..sort(compareHomeJourneys);
@@ -240,7 +250,7 @@ class DioReservationRepository implements ReservationRepository {
     if (selectedActive.length == 1) return selectedActive.single;
     if (active.length == 1) return active.single;
     if (shareWindow) {
-      final upcoming = upcomingReservations(rows, today, now().toUtc());
+      final upcoming = upcomingReservations(rows, today, instant);
       if (upcoming.isNotEmpty &&
           upcoming.first.travelDate.compareTo(today) <= 0) {
         // Older reservation lists lack times. Only use the selected direction
@@ -300,6 +310,7 @@ final reservationRepositoryProvider = Provider<ReservationRepository>(
 class RideLifecycleNotifier extends AsyncNotifier<RideLifecycleState?> {
   @override
   FutureOr<RideLifecycleState?> build() async {
+    final today = ref.watch(homeServiceDayProvider);
     final r = await ref
         .watch(reservationRepositoryProvider)
         .fetchTodayReservation();
@@ -331,7 +342,13 @@ class RideLifecycleNotifier extends AsyncNotifier<RideLifecycleState?> {
       if (r.tripStatus == wire.ReservationTripStatusEnum.cancelled) {
         return const RideOperatorCancelled();
       }
-      return RideBoarded(tripId: r.tripId!, reservationId: r.id);
+      return RideBoarded(
+        tripId: r.tripId!,
+        reservationId: r.id,
+        overnightCutoff: r.travelDate.compareTo(today) < 0
+            ? lateJourneyCutoff(r)
+            : null,
+      );
     }
     if (r.status == wire.ReservationStatusEnum.declined) {
       return const RideDeclined();

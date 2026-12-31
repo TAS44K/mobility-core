@@ -670,6 +670,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
       if (!live && !waiting && next?.tripScheduledAt?.isAfter(now) == true)
         next!.tripScheduledAt!,
       if (waiting) ?lateJourneyCutoff(next),
+      if (ride is RideBoarded) ?ride.overnightCutoff,
       if (declined.isNotEmpty) declined.first.tripScheduledAt!,
     ]..sort();
     _watchDeparture(boundaries.firstOrNull);

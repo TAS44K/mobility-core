@@ -164,6 +164,55 @@ void main() {
     });
   }
 
+  Fixture overnightBoarding() => withReservations([
+    {
+      ...reservation(id: 'yesterday', status: 'boarded'),
+      'tripId': 'last-night',
+      'direction': 'return',
+      'travelDate': '2026-11-28',
+      'tripScheduledAt': '2026-11-28T23:15:00Z',
+      'tripStatus': 'scheduled',
+    },
+    {
+      ...reservation(id: 'today'),
+      'tripId': 'this-morning',
+      'travelDate': '2026-11-29',
+      'tripScheduledAt': '2026-11-29T08:00:00Z',
+      'tripStatus': 'scheduled',
+    },
+  ]);
+
+  testWidgets("yesterday's unstarted boarding cannot hide today's pass", (
+    t,
+  ) async {
+    await mountHome(
+      t,
+      overnightBoarding(),
+      now: () => DateTime.utc(2026, 11, 29, 7),
+    );
+    expect(find.byTooltip('Show boarding pass'), findsOneWidget);
+    expect(find.text('Vehicle today'), findsOneWidget);
+    expect(find.text('ON BOARD'), findsNothing);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('overnight boarding hands Home back at the two-hour cutoff', (
+    t,
+  ) async {
+    var now = DateTime.utc(2026, 11, 29, 1, 14, 55);
+    await mountHome(t, overnightBoarding(), now: () => now);
+    expect(find.text('ON BOARD'), findsOneWidget);
+    expect(find.byTooltip('Show boarding pass'), findsNothing);
+
+    now = DateTime.utc(2026, 11, 29, 1, 15);
+    await t.pump(const Duration(seconds: 5, milliseconds: 1));
+    await t.pumpAndSettle();
+    expect(find.byTooltip('Show boarding pass'), findsOneWidget);
+    expect(find.text('Vehicle today'), findsOneWidget);
+    expect(find.text('ON BOARD'), findsNothing);
+    await t.pumpWidget(const SizedBox());
+  });
+
   testWidgets(
     'a boarded scheduled outbound takes priority over a booked return',
     (t) async {
