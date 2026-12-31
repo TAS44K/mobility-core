@@ -74,3 +74,25 @@ Color purchaseStateColor(
     _ => colors.warning,
   };
 }
+
+/// Keep payment instructions identical on Home, the waitlist and Payments.
+String? purchaseGuidance(Purchase purchase) {
+  final collected =
+      purchase.collectionState == PurchaseCollectionStateEnum.successful;
+  if (purchase.state == PurchaseStateEnum.fulfilled) {
+    return 'Payment confirmed. Check Wallet for your coverage.';
+  }
+  if (purchase.state == PurchaseStateEnum.reviewRequired ||
+      (purchase.state == PurchaseStateEnum.failed && collected)) {
+    return collected
+        ? 'We received your payment and are reviewing it. Please do not pay again.'
+        : 'We are reviewing your payment. Please do not pay again.';
+  }
+  if (purchaseActivating(purchase.state, purchase.collectionState)) {
+    return 'Activating your plan. Please do not pay again.';
+  }
+  if (purchase.state == PurchaseStateEnum.processing) {
+    return 'We are confirming your payment. Please do not pay again.';
+  }
+  return null;
+}

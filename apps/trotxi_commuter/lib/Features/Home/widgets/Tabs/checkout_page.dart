@@ -364,11 +364,7 @@ class _CheckoutPageState extends State<CheckoutPage>
     );
     final terms = purchase.offerTerms;
     final payable = paystackCheckoutUri(purchase, DateTime.now()) != null;
-    final needsReview =
-        purchase.state == wire.PurchaseStateEnum.reviewRequired ||
-        (purchase.state == wire.PurchaseStateEnum.failed &&
-            purchase.collectionState ==
-                wire.PurchaseCollectionStateEnum.successful);
+    final guidance = purchaseGuidance(purchase);
     final activating = purchaseActivating(
       purchase.state,
       purchase.collectionState,
@@ -456,18 +452,10 @@ class _CheckoutPageState extends State<CheckoutPage>
           ),
           color: stateColor,
         ),
-        if (purchase.state == wire.PurchaseStateEnum.fulfilled ||
-            needsReview ||
-            confirming) ...[
+        if (guidance != null) ...[
           const SizedBox(height: 12),
           Text(
-            purchase.state == wire.PurchaseStateEnum.fulfilled
-                ? 'Payment confirmed. Check Wallet for your coverage.'
-                : needsReview
-                ? 'We received your payment and are reviewing it. Please do not pay again.'
-                : activating
-                ? 'Activating your plan. Please do not pay again.'
-                : 'We are confirming your payment. Please do not pay again.',
+            guidance,
             style: AppTypography.bodySmall.copyWith(
               color: colors.textSecondary,
             ),

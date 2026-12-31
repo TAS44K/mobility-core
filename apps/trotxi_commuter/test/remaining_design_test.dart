@@ -24,6 +24,7 @@ import 'package:trotxi_commuter/Features/Home/widgets/Tabs/routes_tab.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/standby_page.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/wallet_tab.dart';
 import 'package:trotxi_commuter/core/config/theme/app_theme.dart';
+import 'figma_home_test.dart' show mountHome;
 import 'replacement_fixture.dart';
 
 const _pages = [
@@ -101,7 +102,8 @@ Map<String, Object?> _application(String state) => {
         },
     ],
   },
-  'offer': state == 'offered' || state == 'completed'
+  'offer':
+      state == 'offered' || state == 'completed' || state == 'checkout_open'
       ? {
           'id': 'offer',
           'state': state == 'offered' ? 'offered' : 'checkout_open',
@@ -117,6 +119,7 @@ Fixture _fixture(
   String purchaseState = 'fulfilled',
   String collection = 'successful',
   String purchaseId = 'purchase',
+  bool linkReady = false,
   String? failureCode,
 }) {
   final fixture = Fixture();
@@ -299,7 +302,7 @@ Fixture _fixture(
           'price': _money(126000),
           'appliedCredit': _money(0),
           'cashDue': _money(126000),
-          'checkout': acceptAttempts < 2
+          'checkout': !linkReady && acceptAttempts < 2
               ? null
               : {
                   'url': 'https://checkout.paystack.com/test',
@@ -345,8 +348,8 @@ Fixture _fixture(
               ? [_application('submitted')]
               : pageName == 'offer'
               ? [_application('offered')]
-              : pageName == 'completed'
-              ? [_application('completed')]
+              : pageName == 'completed' || pageName == 'checkout_open'
+              ? [_application(pageName)]
               : [],
         ),
       );
@@ -475,6 +478,126 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(TextField), findsOneWidget);
       expect(f.requests.every((r) => r.method == 'GET'), isTrue);
+    },
+  );
+
+  for (final (state, collection, id, expected) in [
+    ('awaiting_payment', 'successful', 'purchase', 'Payment received'),
+    ('processing', 'successful', 'purchase', 'Payment received'),
+    (
+      'review_required',
+      'successful',
+      'purchase',
+      'Payment received · Under review',
+    ),
+    ('review_required', 'pending', 'purchase', 'Under review'),
+    ('awaiting_payment', 'pending', 'purchase', 'Awaiting payment'),
+    ('fulfilled', 'successful', 'unrelated', 'Payment status unavailable'),
+    ('awaiting_payment', 'pending', 'offline', 'Payment status unavailable'),
+  ]) {
+    testWidgets(
+      'open checkout $state / $collection / $id agrees on Home and waitlist',
+      (tester) async {
+        final f = _fixture(
+          'checkout_open',
+          purchaseState: state,
+          collection: collection,
+          purchaseId: id,
+          linkReady: true,
+        );
+        addTearDown(f.api.dispose);
+        if (id == 'offline') {
+          final reply = f.reply;
+          f.reply = (r) => r.path == '/v1/me/purchases/purchase'
+              ? jsonResponse({
+                  'error': {'code': 'unavailable', 'message': 'Try later'},
+                }, 503)
+              : reply(r);
+        }
+        final payable = expected == 'Awaiting payment';
+        void checkStatus() {
+          expect(find.text(expected), findsOneWidget);
+          expect(find.text('Payment pending'), findsNothing);
+          expect(find.text('Your payment is ready'), findsNothing);
+          if (expected.startsWith('Payment received')) {
+            expect(
+              find.textContaining('Please do not pay again'),
+              findsOneWidget,
+            );
+          }
+        }
+
+        await mountHome(tester, f);
+        checkStatus();
+        await tester.tap(find.text('View payment'));
+        await tester.pumpAndSettle();
+        checkStatus();
+        expect(
+          find.text('Continue to payment'),
+          payable ? findsOneWidget : findsNothing,
+        );
+        expect(
+          find.text('View payments'),
+          payable ? findsNothing : findsOneWidget,
+        );
+        expect(
+          f.requests.where((r) => r.path == '/v1/me/purchases/purchase'),
+          hasLength(2),
+        );
+        expect(f.requests.every((r) => r.method == 'GET'), isTrue);
+      },
+    );
+  }
+
+  testWidgets('returning to Home picks up collection during an open checkout', (
+    tester,
+  ) async {
+    final f = _fixture(
+      'checkout_open',
+      purchaseState: 'awaiting_payment',
+      collection: 'pending',
+      linkReady: true,
+    );
+    final paid = _fixture('checkout_open', purchaseState: 'review_required');
+    addTearDown(f.api.dispose);
+    addTearDown(paid.api.dispose);
+    await mountHome(tester, f);
+    await tester.tap(find.text('View payment'));
+    await tester.pumpAndSettle();
+    expect(find.text('Continue to payment'), findsOneWidget);
+    f.reply = paid.reply;
+    await tester.tap(find.byTooltip('Refresh waitlist'));
+    await tester.pumpAndSettle();
+    expect(find.text('Continue to payment'), findsNothing);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Payment received · Under review'), findsOneWidget);
+  });
+
+  testWidgets(
+    'open checkout cannot suggest paying on a failed application refresh',
+    (tester) async {
+      final f = _fixture(
+        'checkout_open',
+        purchaseState: 'awaiting_payment',
+        collection: 'pending',
+        linkReady: true,
+      );
+      addTearDown(f.api.dispose);
+      await mountHome(tester, f);
+      await tester.tap(find.text('View payment'));
+      await tester.pumpAndSettle();
+      expect(find.text('Continue to payment'), findsOneWidget);
+      final original = f.reply;
+      f.reply = (r) => r.path == '/v1/me/standby'
+          ? jsonResponse({
+              'error': {'code': 'unavailable', 'message': 'Try later'},
+            }, 503)
+          : original(r);
+      await tester.tap(find.byTooltip('Refresh waitlist'));
+      await tester.pumpAndSettle();
+      expect(find.text('Continue to payment'), findsNothing);
+      expect(find.text('Payment status unavailable'), findsOneWidget);
     },
   );
 
