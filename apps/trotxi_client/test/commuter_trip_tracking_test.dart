@@ -181,6 +181,20 @@ void main() {
     expect(snapshot.geometry, isNotNull);
   });
 
+  test('a map warning stays visible during the next poll until geometry recovers', () async {
+    reply = (r) => r.path.contains('geometries')
+        ? json(404, {'error': {'code':'not_found','message':'Unavailable'}})
+        : normal(r);
+    final previous = await tracking.load();
+    expect(previous.mapWarning, isNotNull);
+    reply = normal;
+    CommuterTripSnapshot? early;
+    final complete = await tracking.load(onPosition: (s) => early = s);
+    expect(early?.mapWarning, previous.mapWarning);
+    expect(complete.mapWarning, isNull);
+    expect(complete.geometry, isNotNull);
+  });
+
   test('failed geometry reads are not retained for retry', () async {
     reply = (_) => json(503, {
       'error': {'code': 'offline', 'message': 'Unavailable'},

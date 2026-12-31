@@ -62,6 +62,7 @@ class CommuterTripTracking {
   Geometry? _geometry;
   List<StopOccurrence>? _stops;
   String? _versionId, _routeName;
+  String? _mapWarning, _warningGeometryId;
   bool _disposed = false;
   int _revision = 0;
   void invalidate() {
@@ -105,9 +106,10 @@ class CommuterTripTracking {
       _geometry = null;
       _stops = null;
       _routeName = null;
+      _mapWarning = null;
     }
     if (_geometry?.id != live.geometryId) _geometry = null;
-    String? warning;
+    String? warning = _warningGeometryId == live.geometryId ? _mapWarning : null;
     CommuterTripSnapshot snapshot() => CommuterTripSnapshot(
           trip: trip,
           live: live,
@@ -126,6 +128,8 @@ class CommuterTripTracking {
       check();
     }
 
+    // Clear the old warning only when publishing a completed snapshot.
+    warning = null;
     // Keep optional failures local. Access failures must win even when a
     // different lookup failed first or is still pending.
     Future<void> optional(Future<void> Function() read) async {
@@ -185,6 +189,8 @@ class CommuterTripTracking {
             'Stop details unavailable. Live access is checked separately.';
       }
     }
+    _mapWarning = warning;
+    _warningGeometryId = live.geometryId;
     return snapshot();
   }
 }
