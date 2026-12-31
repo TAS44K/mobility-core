@@ -67,7 +67,9 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
   SelectedCommuteLeg? _suggestedReturn;
   JourneyMatch? _seedJourney;
   String? _selectionNotice;
-  String _routeQuery = '';
+  // Owned here because the field leaves the screen after the first step. Its
+  // text must always be the filter in use.
+  final _routeSearch = TextEditingController();
   bool get _returning => _outbound != null;
 
   @override
@@ -84,10 +86,12 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
   @override
   void dispose() {
     _attempt++;
+    _routeSearch.dispose();
     super.dispose();
   }
 
-  Future<void> _loadRoutes() async {
+  /// [refresh] is the rider asking again, which a recent copy cannot answer.
+  Future<void> _loadRoutes({bool refresh = false}) async {
     final attempt = ++_attempt;
     setState(() {
       _loading = true;
@@ -110,7 +114,7 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
         });
       }
       try {
-        final catalog = await store.load(widget.client);
+        final catalog = await store.load(widget.client, refresh: refresh);
         if (mounted && attempt == _attempt) {
           setState(() => _showRoutes(catalog));
         }
@@ -156,13 +160,16 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
       if (catalog.unreadable.contains(route.id)) {
         throw const ApiException(502, 'This route could not be loaded.');
       }
-      if (!catalog.routes.any((r) => r.id == route.id)) {
+      final current = catalog.routes.where((r) => r.id == route.id).firstOrNull;
+      if (current == null) {
         if (mounted && attempt == _attempt) {
           setState(() {
             _showRoutes(catalog);
             _step = _Step.route;
             _route = null;
             _seedJourney = null;
+            // The search that found it would hide the routes still running.
+            _routeSearch.clear();
             _selectionNotice =
                 '${route.name} is no longer running. Choose another route.';
           });
@@ -180,6 +187,7 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
       if (mounted && attempt == _attempt) {
         setState(() {
           _showRoutes(catalog);
+          _route = current;
           _choices = choices;
           _step = _Step.departure;
           // Re-resolve against fresh schedule data, never submit a cached
@@ -328,8 +336,9 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
         : _pickup == null
         ? <wire.StopOccurrence>[]
         : _choice!.dropoffsAfter(_pickup!.id);
+    final query = _routeSearch.text.trim().toLowerCase();
     final routes = _routes
-        .where((route) => route.name.toLowerCase().contains(_routeQuery))
+        .where((route) => route.name.toLowerCase().contains(query))
         .toList();
     return Scaffold(
       backgroundColor: colors.backgroundDefault,
@@ -438,7 +447,7 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
                     message: commuteError(_error!),
                     action: 'Try again',
                     onAction: _route == null
-                        ? _loadRoutes
+                        ? () => _loadRoutes(refresh: true)
                         : () => _selectRoute(_route!, initial: _seedJourney),
                   )
                 else if (_step == _Step.route) ...[
@@ -456,7 +465,7 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
                           'These routes were last updated '
                           '${DateFormat('d MMM, HH:mm').format(_routesLoadedAt!.toUtc())}.',
                       action: 'Try again',
-                      onAction: _loadRoutes,
+                      onAction: () => _loadRoutes(refresh: true),
                     ),
                     const SizedBox(height: 16),
                   ],
@@ -480,9 +489,8 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
                   ),
                   const SizedBox(height: 16),
                   TextField(
-                    onChanged: (value) => setState(
-                      () => _routeQuery = value.trim().toLowerCase(),
-                    ),
+                    controller: _routeSearch,
+                    onChanged: (_) => setState(() {}),
                     decoration: const InputDecoration(
                       labelText: 'Search routes',
                       prefixIcon: Icon(Icons.search_rounded),

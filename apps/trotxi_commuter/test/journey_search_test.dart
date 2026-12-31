@@ -504,6 +504,89 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Open picker'), findsOneWidget);
     });
+    testWidgets('departures show the route name the server just sent', (
+      tester,
+    ) async {
+      final response = Completer<ResponseBody>();
+      fixture.reply = (_) => response.future;
+      await open(tester, await savedYesterday());
+      await tester.tap(find.text('Circle to Madina'));
+      await tester.pump();
+      final renamed = catalogEntry();
+      renamed['route'] = {...routeData('route'), 'name': 'Circle to Adenta'};
+      response.complete(jsonResponse(page([renamed])));
+      await settleRequests(tester);
+      expect(find.text('06:30'), findsOneWidget);
+      expect(find.text('Circle to Adenta'), findsOneWidget);
+      expect(find.text('Circle to Madina'), findsNothing);
+    });
+    testWidgets('a withdrawn route clears the search that found it', (
+      tester,
+    ) async {
+      fixture.reply = (_) => jsonResponse(page([catalogEntry()]));
+      await open(tester, await savedYesterday());
+      await settleRequests(tester);
+      final search = find.widgetWithText(TextField, 'Search routes');
+      await tester.enterText(search, 'madina');
+      await tester.pumpAndSettle();
+      final other = catalogEntry(id: 'other');
+      other['route'] = {...routeData('other'), 'name': 'Tema to Accra'};
+      fixture.reply = (_) => jsonResponse(page([other]));
+      await tester.tap(find.text('Circle to Madina'));
+      await settleRequests(tester);
+      expect(find.textContaining('is no longer running'), findsOneWidget);
+      expect(find.text('Tema to Accra'), findsOneWidget);
+      expect(find.text('No matching routes'), findsNothing);
+      expect(tester.widget<TextField>(search).controller?.text, isEmpty);
+    });
+    testWidgets('Back keeps the route search visible while it still filters', (
+      tester,
+    ) async {
+      final other = catalogEntry(id: 'other');
+      other['route'] = {...routeData('other'), 'name': 'Tema to Accra'};
+      fixture.reply = (_) => jsonResponse(page([catalogEntry(), other]));
+      await open(tester, await savedYesterday());
+      await settleRequests(tester);
+      final search = find.widgetWithText(TextField, 'Search routes');
+      await tester.enterText(search, 'Madina');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Circle to Madina'));
+      await settleRequests(tester);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(find.text('Tema to Accra'), findsNothing);
+      expect(
+        find.descendant(of: search, matching: find.text('Madina')),
+        findsOneWidget,
+      );
+    });
+    testWidgets('Try again asks the server even when the copy is recent', (
+      tester,
+    ) async {
+      fixture.reply = (_) => jsonResponse(page([catalogEntry()]));
+      await open(tester, await savedYesterday());
+      await settleRequests(tester);
+      // The list is now seconds old. Opening a route fails and Back says so.
+      fixture.reply = (_) => unavailable();
+      await tester.tap(find.text('Circle to Madina'));
+      await settleRequests(tester);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(find.text('Couldn’t check for changes'), findsOneWidget);
+      final before = fixture.requests.length;
+      await tester.tap(find.text('Try again'));
+      await settleRequests(tester);
+      expect(fixture.requests.length, greaterThan(before));
+      expect(find.text('Couldn’t check for changes'), findsOneWidget);
+      expect(find.text('Circle to Madina'), findsOneWidget);
+      final other = catalogEntry(id: 'other');
+      other['route'] = {...routeData('other'), 'name': 'Tema to Accra'};
+      fixture.reply = (_) => jsonResponse(page([other]));
+      await tester.tap(find.text('Try again'));
+      await settleRequests(tester);
+      expect(find.text('Couldn’t check for changes'), findsNothing);
+      expect(find.text('Tema to Accra'), findsOneWidget);
+    });
     testWidgets('an empty saved copy never hides a failed load', (
       tester,
     ) async {
