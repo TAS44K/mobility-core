@@ -9,9 +9,12 @@ typedef ReservationDto = wire.Reservation;
 
 enum CommuteDirection { outbound, returning }
 
+// Use one clock for service days and eligibility across both Home reads.
+final homeClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
 // Change the service day once at midnight, rather than polling for a new day.
 final homeServiceDayProvider = Provider<wire.Date>((ref) {
-  final now = DateTime.now().toUtc();
+  final now = ref.watch(homeClockProvider)().toUtc();
   final midnight = DateTime.utc(now.year, now.month, now.day + 1);
   final timer = Timer(midnight.difference(now), ref.invalidateSelf);
   ref.onDispose(timer.cancel);
@@ -109,37 +112,59 @@ class RideOperatorCancelled extends RideLifecycleState {
   const RideOperatorCancelled();
 }
 
+// A scheduled bus can run late. Only a prompt expires at the planned time.
+// Active trips and confirmations waiting for a replacement bus are governed
+// by their status, not by the cancelled bus's original departure.
+bool awaitingReallocation(wire.Reservation row) =>
+    row.status == wire.ReservationStatusEnum.pending &&
+    row.journeyConfirmed == true &&
+    row.tripStatus == wire.ReservationTripStatusEnum.cancelled;
+
+DateTime? lateJourneyCutoff(wire.Reservation row) =>
+    row.tripStatus == wire.ReservationTripStatusEnum.scheduled &&
+        (row.status == wire.ReservationStatusEnum.reserved ||
+            row.status == wire.ReservationStatusEnum.pending &&
+                row.journeyConfirmed == true)
+    ? row.tripScheduledAt?.add(const Duration(hours: 2))
+    : null;
+
+bool isLateJourney(wire.Reservation row, DateTime now) =>
+    lateJourneyCutoff(row)?.isAfter(now) == true &&
+    !row.tripScheduledAt!.isAfter(now);
+
+int compareHomeJourneys(wire.Reservation a, wire.Reservation b) {
+  final day = a.travelDate.compareTo(b.travelDate);
+  if (day != 0) return day;
+  final at = a.tripScheduledAt, bt = b.tripScheduledAt;
+  if (at != null && bt != null) {
+    final time = at.compareTo(bt);
+    if (time != 0) return time;
+  }
+  return a.direction.name.compareTo(b.direction.name);
+}
+
 // Both Home surfaces use the same ordering and Ghana service-day boundary.
-// Live trips are handled first, including those that cross midnight.
 List<wire.Reservation> upcomingReservations(
   List<wire.Reservation> rows,
   wire.Date today,
   DateTime now,
-) =>
-    rows.where((r) {
-      if (r.travelDate.compareTo(today) < 0 ||
-          (r.status != wire.ReservationStatusEnum.reserved &&
-              r.status != wire.ReservationStatusEnum.pending)) {
-        return false;
-      }
-      if (r.tripStatus == wire.ReservationTripStatusEnum.active) {
-        return r.status == wire.ReservationStatusEnum.reserved;
-      }
-      if (r.tripStatus == wire.ReservationTripStatusEnum.completed ||
-          r.tripStatus == wire.ReservationTripStatusEnum.cancelled) {
-        return false;
-      }
-      return r.tripScheduledAt?.isAfter(now) ?? true;
-    }).toList()..sort((a, b) {
-      final day = a.travelDate.compareTo(b.travelDate);
-      if (day != 0) return day;
-      final at = a.tripScheduledAt, bt = b.tripScheduledAt;
-      if (at != null && bt != null) {
-        final time = at.compareTo(bt);
-        if (time != 0) return time;
-      }
-      return a.direction.name.compareTo(b.direction.name);
-    });
+) => rows.where((r) {
+  if (r.status != wire.ReservationStatusEnum.reserved &&
+      r.status != wire.ReservationStatusEnum.pending) {
+    return false;
+  }
+  // A late scheduled departure can cross midnight.
+  if (isLateJourney(r, now)) return true;
+  if (r.travelDate.compareTo(today) < 0) return false;
+  if (r.tripStatus == wire.ReservationTripStatusEnum.active) {
+    return r.status == wire.ReservationStatusEnum.reserved;
+  }
+  if (r.tripStatus == wire.ReservationTripStatusEnum.completed) return false;
+  if (r.tripStatus == wire.ReservationTripStatusEnum.cancelled) {
+    return awaitingReallocation(r);
+  }
+  return r.tripScheduledAt?.isAfter(now) ?? true;
+}).toList()..sort(compareHomeJourneys);
 
 abstract class ReservationRepository {
   Future<ReservationDto?> fetchTodayReservation();
@@ -151,8 +176,10 @@ class DioReservationRepository implements ReservationRepository {
     this.direction,
     this.today, {
     this.shareWindow = false,
+    this.now = DateTime.now,
   });
   final bool shareWindow;
+  final DateTime Function() now;
   final CommuterApi client;
   final CommuteDirection direction;
   final wire.Date today;
@@ -194,18 +221,28 @@ class DioReservationRepository implements ReservationRepository {
     // The journey actually under way takes precedence over a direction tab or
     // the calendar date, including a midnight crossing or accepted early start.
     if (boarded.isNotEmpty) return boarded.single;
+    // A scan can settle boarding before dispatch marks the run active.
+    // Keep it ahead of booked legs, even when the other direction is selected.
+    final boarding =
+        rows
+            .where(
+              (r) =>
+                  r.status == wire.ReservationStatusEnum.boarded &&
+                  r.tripStatus == wire.ReservationTripStatusEnum.scheduled &&
+                  r.tripId != null,
+            )
+            .toList()
+          ..sort(compareHomeJourneys);
+    if (boarding.isNotEmpty) return boarding.last;
     final selectedActive = active
         .where((r) => r.direction == selectedDirection)
         .toList();
     if (selectedActive.length == 1) return selectedActive.single;
     if (active.length == 1) return active.single;
     if (shareWindow) {
-      final upcoming = upcomingReservations(
-        rows,
-        today,
-        DateTime.now().toUtc(),
-      );
-      if (upcoming.isNotEmpty && upcoming.first.travelDate == today) {
+      final upcoming = upcomingReservations(rows, today, now().toUtc());
+      if (upcoming.isNotEmpty &&
+          upcoming.first.travelDate.compareTo(today) <= 0) {
         // Older reservation lists lack times. Only use the selected direction
         // to break ties when the server cannot give a chronological order.
         if (upcoming.first.tripScheduledAt == null) {
@@ -256,6 +293,7 @@ final reservationRepositoryProvider = Provider<ReservationRepository>(
     ref.watch(selectedDirectionProvider),
     ref.watch(homeServiceDayProvider),
     shareWindow: true,
+    now: ref.watch(homeClockProvider),
   ),
 );
 

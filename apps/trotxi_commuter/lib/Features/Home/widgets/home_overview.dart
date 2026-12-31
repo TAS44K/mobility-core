@@ -13,7 +13,7 @@ void refreshHomeOverview(WidgetRef ref, CommuterApi client) {
   client.invalidateHomeReservations();
   ref.invalidate(homeDetailProvider);
   ref.invalidate(homeMembershipProvider(client));
-  ref.invalidate(homeUpcomingProvider(client));
+  ref.invalidate(homeJourneyWindowProvider(client));
   ref.invalidate(rideLifecycleProvider);
 }
 
@@ -28,34 +28,54 @@ final homeMembershipProvider = FutureProvider.autoDispose
       return result;
     }, retry: noHomeRetry);
 
-final homeUpcomingProvider = FutureProvider.autoDispose
-    .family<wire.Reservation?, CommuterApi>((ref, client) async {
+// Keep reversible decisions with the upcoming ride, from the same snapshot.
+// A later offer must not hide the rider's earlier decision.
+typedef HomeJourneyWindow = ({
+  wire.Reservation? next,
+  List<wire.Reservation> declined,
+});
+
+final homeJourneyWindowProvider = FutureProvider.autoDispose
+    .family<HomeJourneyWindow, CommuterApi>((ref, client) async {
       final generation = client.sessionGeneration;
-      final today = ref.watch(homeServiceDayProvider).toDateTime(utc: true);
-      final rows = await client.homeReservations(today.toDate());
+      final today = ref.watch(homeServiceDayProvider);
+      final clock = ref.watch(homeClockProvider);
+      final rows = await client.homeReservations(today);
       client.ensureSession(generation);
-      final active = upcomingReservations(
-        rows,
-        today.toDate(),
-        DateTime.now().toUtc(),
-      );
-      if (active.isNotEmpty) return active.first;
-      // Only a missing earlier candidate makes the final look-ahead day relevant.
-      final last = today.add(const Duration(days: 30)).toDate();
-      final tail = await client.reservations(from: last, to: last);
-      client.ensureSession(generation);
-      final remaining = upcomingReservations(
-        tail,
-        today.toDate(),
-        DateTime.now().toUtc(),
-      );
-      return remaining.isEmpty ? null : remaining.first;
+      final now = clock().toUtc();
+      var next = upcomingReservations(rows, today, now).firstOrNull;
+      var all = rows;
+      if (next == null) {
+        // Only a missing earlier candidate makes the final look-ahead day relevant.
+        final last = today
+            .toDateTime(utc: true)
+            .add(const Duration(days: 30))
+            .toDate();
+        final tail = await client.reservations(from: last, to: last);
+        client.ensureSession(generation);
+        next = upcomingReservations(tail, today, now).firstOrNull;
+        all = [...rows, ...tail.where((r) => r.travelDate == last)];
+      }
+      final declined =
+          all
+              .where(
+                (r) =>
+                    r.status == wire.ReservationStatusEnum.declined &&
+                    r.tripStatus == wire.ReservationTripStatusEnum.scheduled &&
+                    r.tripId != null &&
+                    r.tripScheduledAt?.isAfter(now) == true,
+              )
+              .toList()
+            ..sort(compareHomeJourneys);
+      return (next: next, declined: declined);
     }, retry: noHomeRetry);
 
 final homeUpcomingDetailProvider = FutureProvider.autoDispose
     .family<wire.ReservationDetail?, CommuterApi>((ref, client) async {
       final generation = client.sessionGeneration;
-      final reservation = await ref.watch(homeUpcomingProvider(client).future);
+      final reservation = (await ref.watch(
+        homeJourneyWindowProvider(client).future,
+      )).next;
       if (reservation == null) return null;
       final detail = await ref.watch(
         homeDetailProvider((client, reservation.id)).future,
@@ -192,10 +212,10 @@ class HomeUpcoming extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.appColors;
-    final upcoming = ref.watch(homeUpcomingProvider(client));
+    final upcoming = ref.watch(homeJourneyWindowProvider(client));
     final hasValue = upcoming.hasValue && canRetainHomeData(upcoming);
     final today = ref.watch(homeServiceDayProvider);
-    final previous = hasValue ? upcoming.value : null;
+    final previous = hasValue ? upcoming.value?.next : null;
     final reservation =
         previous != null && previous.travelDate.compareTo(today) >= 0
         ? previous
@@ -280,7 +300,7 @@ class HomeUpcoming extends ConsumerWidget {
             child: InkWell(
               borderRadius: BorderRadius.circular(18),
               onTap: upcoming.hasError
-                  ? () => ref.invalidate(homeUpcomingProvider(client))
+                  ? () => ref.invalidate(homeJourneyWindowProvider(client))
                   : reservation == null
                   ? onSeeAll
                   : () async {

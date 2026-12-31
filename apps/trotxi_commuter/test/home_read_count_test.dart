@@ -70,7 +70,7 @@ void main() {
         }
         return jsonResponse(page([snapshot]));
       };
-      final provider = homeUpcomingProvider(f.api);
+      final provider = homeJourneyWindowProvider(f.api);
       final original = f.api.homeReservations(today);
       c.listen(provider, (_, _) {}, fireImmediately: true);
       await started.future;
@@ -93,7 +93,7 @@ void main() {
       await joined;
       expect(beforeRelease, isNot(same(original)));
       expect(joined, same(beforeRelease));
-      expect(result?.status, wire.ReservationStatusEnum.reserved);
+      expect(result.next?.status, wire.ReservationStatusEnum.reserved);
       expect(reads, 2, reason: 'the old response must not evict the new read');
     },
   );
@@ -116,8 +116,8 @@ void main() {
             : [],
       ),
     );
-    final seat = await c.read(homeUpcomingProvider(f.api).future);
-    expect(seat?.id, 'seat');
+    final seat = await c.read(homeJourneyWindowProvider(f.api).future);
+    expect(seat.next?.id, 'seat');
     expect(f.requests.map((o) => o.queryParameters['toDate']), [
       '2026-12-31',
       '2027-01-01',

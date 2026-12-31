@@ -35,7 +35,19 @@ class HomeJourneyCard extends StatelessWidget {
     final utc = now().toUtc();
     final tomorrow =
         day != null && day == DateTime(utc.year, utc.month, utc.day + 1);
-    final scheduled = detail?.trip?.scheduledAt.toUtc();
+    final trip = detail?.trip;
+    // A cancelled run's clock no longer describes the replacement bus.
+    final reallocating =
+        confirmed &&
+        !seatAllocated &&
+        trip?.status == wire.ReservationDetailTripStatusEnum.cancelled;
+    final scheduled = reallocating ? null : trip?.scheduledAt.toUtc();
+    final waiting =
+        reallocating ||
+        confirmed &&
+            trip?.status == wire.ReservationDetailTripStatusEnum.scheduled &&
+            scheduled != null &&
+            !scheduled.isAfter(utc);
     final time = scheduled == null
         ? departure
         : DateFormat('h:mm a').format(scheduled);
@@ -51,7 +63,7 @@ class HomeJourneyCard extends StatelessWidget {
     final stops = JourneyStops(
       pickup: detail?.pickupStop?.name ?? pickup,
       dropoff: detail?.dropoffStop?.name ?? dropoff,
-      pickupNote: !confirmed
+      pickupNote: !confirmed || waiting
           ? null
           : scheduled != null && detail?.pickupStop?.ordinal == 0
           ? 'Report by ${DateFormat('h:mm a').format(scheduled.subtract(const Duration(minutes: 10)))}'
@@ -62,7 +74,12 @@ class HomeJourneyCard extends StatelessWidget {
       fontWeight: FontWeight.w700,
       color: c.onSurfaceStrong,
     );
-    Widget title() => confirmed && scheduled != null
+    Widget title() => waiting
+        ? Text(
+            seatAllocated ? 'Awaiting departure' : 'Awaiting a bus',
+            style: titleStyle,
+          )
+        : confirmed && scheduled != null
         ? DepartureCountdown(
             scheduledAt: scheduled,
             style: titleStyle,
@@ -204,7 +221,7 @@ class HomeJourneyCard extends StatelessWidget {
         ),
         if (confirmed) ...[
           const SizedBox(height: 12),
-          JourneyBoardingReminder(onBoardingPass: onAction),
+          JourneyBoardingReminder(onBoardingPass: onAction, waiting: waiting),
         ],
       ],
     );
@@ -365,9 +382,10 @@ class JourneyBoardingReminder extends StatelessWidget {
     required this.onBoardingPass,
     this.ready = false,
     this.approaching = false,
+    this.waiting = false,
   });
   final VoidCallback onBoardingPass;
-  final bool ready, approaching;
+  final bool ready, approaching, waiting;
   @override
   Widget build(BuildContext context) {
     final c = context.appColors;
@@ -391,6 +409,8 @@ class JourneyBoardingReminder extends StatelessWidget {
               ? 'Code is valid for this trip only.'
               : approaching
               ? 'Your van is close. Keep your boarding pass ready.'
+              : waiting
+              ? 'Keep your boarding pass ready.'
               : 'Be at your pickup point 10 minutes early.',
           style: AppTypography.caption.copyWith(
             fontSize: 10,
