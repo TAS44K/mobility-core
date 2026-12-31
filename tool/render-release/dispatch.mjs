@@ -18,6 +18,27 @@ function id(value) {
   return value;
 }
 
+class PermanentReadFailure extends Error {}
+class PhaseFailure extends Error {}
+
+export function failureMessage(error) {
+  if (error instanceof PhaseFailure)
+    return 'Database release failed at phase ' + error.message + '.';
+  return 'Database release blocked. Check the pinned Render workflow, approval and run status before starting a new release.';
+}
+
+function checkTaskFailure(run) {
+  if (run.status !== 'failed') return;
+  // Render can wrap the task error. Never log its text, even on a partial match.
+  for (const detail of [run.error, run.attempts?.[0]?.error]) {
+    if (typeof detail !== 'string') continue;
+    const match = /\bdatabase_release_failed:(approval|install|journal|verify)(?![\w-])/.exec(
+      detail,
+    );
+    if (match) throw new PhaseFailure(match[1]);
+  }
+}
+
 async function render(path, body) {
   const key = process.env.RENDER_API_KEY;
   requireRelease(key);
@@ -28,23 +49,44 @@ async function render(path, body) {
     redirect: 'error',
     signal: AbortSignal.timeout(20000),
   });
+  if (
+    !body &&
+    response.status >= 400 &&
+    response.status < 500 &&
+    ![408, 429].includes(response.status)
+  ) {
+    throw new PermanentReadFailure();
+  }
   requireRelease(response.ok);
   return response.json();
 }
 
 // Bound waits within the release job. Mutating requests are never repeated.
-async function waitUntilSettled(initial, pending, read, minutes) {
+async function waitUntilSettled(initial, pending, read, minutes, pause) {
   const end = Date.now() + minutes * 60000;
+  let failures = 0;
   let current = initial;
-  while (pending.includes(current.status)) {
+  // The version POST gives us the first status. The task needs an immediate GET.
+  while (current === undefined || pending.includes(current.status)) {
+    if (current !== undefined || failures > 0) await pause(5000);
     requireRelease(Date.now() < end);
-    await delay(5000);
-    current = await read();
+    try {
+      current = await read();
+    } catch (error) {
+      if (error instanceof PermanentReadFailure || ++failures > 3) throw error;
+      continue;
+    }
+    requireRelease(typeof current?.status === 'string');
+    failures = 0;
   }
   return current;
 }
 
-export async function start({ workflowId, manifest, runtime, request }, api = render) {
+export async function start(
+  { workflowId, manifest, runtime, request },
+  api = render,
+  pause = delay,
+) {
   validateRequest(request);
   const workflow = await api('workflows/' + id(workflowId));
   const service = await api('services/' + id(manifest.render.apiServiceId));
@@ -72,6 +114,7 @@ export async function start({ workflowId, manifest, runtime, request }, api = re
     ['created', 'building', 'registering'],
     () => api('workflowversions/' + versionId),
     10,
+    pause,
   );
   requireRelease(
     version.id === versionId &&
@@ -86,6 +129,7 @@ export async function start({ workflowId, manifest, runtime, request }, api = re
     idempotencyKey: 'production-db-' + request.runId,
   });
   const runId = id(run.id);
+  checkTaskFailure(run);
   const task = await api('tasks/' + id(run.taskId));
   // A task can start before this read. It has no authority until the following
   // GitHub step publishes a marker for this exact run and these inputs.
@@ -106,14 +150,14 @@ export async function start({ workflowId, manifest, runtime, request }, api = re
   };
 }
 
-export async function finish({ runId, taskId, approval }, api = render) {
+export async function finish({ runId, taskId, approval }, api = render, pause = delay) {
   const read = () => api('task-runs/' + id(runId));
-  const run = await waitUntilSettled(await read(), ['pending', 'running'], read, 12);
+  const run = await waitUntilSettled(undefined, ['pending', 'running'], read, 12, pause);
+  requireRelease(run.id === runId && run.taskId === taskId);
+  checkTaskFailure(run);
   const success = ['completed', 'succeeded'];
   requireRelease(
-    run.id === runId &&
-      run.taskId === taskId &&
-      !run.parentTaskRunId &&
+    !run.parentTaskRunId &&
       (!run.rootTaskRunId || run.rootTaskRunId === runId) &&
       success.includes(run.status) &&
       !run.error &&
@@ -163,10 +207,8 @@ async function main(action, env) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  main(process.argv[2], process.env).catch(() => {
-    console.error(
-      'Database release blocked. Check the pinned Render workflow, approval and run status before starting a new release.',
-    );
+  main(process.argv[2], process.env).catch((error) => {
+    console.error(failureMessage(error));
     process.exitCode = 1;
   });
 }

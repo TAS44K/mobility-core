@@ -41,9 +41,9 @@ missing or cannot prove success, deployment stops.
 | Render workflow, identical to the validated API runtime | `RUNTIME_DATABASE_URL`, `MAINTENANCE_USER_ID`, `DEVICE_KEY`, `ERASURE_JOURNAL_ACCOUNT_ID`, `ERASURE_JOURNAL_ACCESS_KEY_ID`, `ERASURE_JOURNAL_SECRET_ACCESS_KEY`, `ERASURE_JOURNAL_BUCKET`, `ERASURE_JOURNAL_NAMESPACE`, `ERASURE_JOURNAL_KEY` |
 
 The task reads [run and artifact metadata](https://docs.github.com/en/rest/actions/artifacts#list-workflow-run-artifacts).
-For private access or authenticated rate limits, configure `RELEASE_ACTIONS_READ_TOKEN`
-on the workflow alone with Actions read access to this repository only. A missing
-permission or exhausted quota blocks the release.
+**`RELEASE_ACTIONS_READ_TOKEN` is required** on the Render workflow even for a
+public repository. Grant Actions read access to this repository only. A missing
+token, missing permission or exhausted quota blocks the release.
 
 All three database URLs must match the approved **public** hostname, database,
 role and `sslmode=verify-full`. The installer verifies the server certificate
@@ -72,6 +72,12 @@ backup and operator access separately.
    in their original order.
 
 ## If a release stops
+
+GitHub reports the failed phase when Render supplies it. The only labels are
+`approval`, `install`, `journal` and `verify`. Provider errors stay out of logs.
+While waiting for a version or task, up to three consecutive transient status
+read failures are tolerated within the original deadline. A successful read
+resets the count. The dispatcher never repeats a POST.
 
 Do not rerun a database task from the dashboard. A failed, interrupted or timed
 out GitHub release can leave work running on Render. Check the task, migration

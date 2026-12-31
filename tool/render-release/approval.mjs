@@ -43,10 +43,9 @@ export function approvalName(taskRunId, request, database, runtime) {
 }
 
 async function github(path) {
-  const headers = { Accept: 'application/vnd.github+json' };
-  if (process.env.RELEASE_ACTIONS_READ_TOKEN) {
-    headers.Authorization = 'Bearer ' + process.env.RELEASE_ACTIONS_READ_TOKEN;
-  }
+  const token = process.env.RELEASE_ACTIONS_READ_TOKEN?.trim();
+  requireRelease(token);
+  const headers = { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + token };
   const response = await fetch(
     'https://api.github.com/repos/' + repository + '/actions/runs/' + path,
     { headers, redirect: 'error', signal: AbortSignal.timeout(10000) },

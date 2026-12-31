@@ -9,7 +9,7 @@ import {
   runCommand,
   taskName,
 } from './approval.mjs';
-import { start, finish } from './dispatch.mjs';
+import { start, finish, failureMessage } from './dispatch.mjs';
 import { releaseDatabase } from './workflow.mjs';
 import { installDatabase } from '../production_backend.mjs';
 
@@ -107,6 +107,75 @@ test('pin exact workflow version, send only release metadata and require the mat
   await finish(actual, api);
 });
 
+const noWait = async () => {};
+
+test('both status reads recover after a failed GET, with one POST per operation', async () => {
+  const writes = [];
+  let versions = 0,
+    runs = 0;
+  const api = async (path, body) => {
+    if (body) writes.push(path);
+    if (path === 'workflowversions') return { ...version, status: 'building' };
+    if (path === 'workflowversions/' + version.id) {
+      if (++versions === 1) throw new Error('temporary read failure');
+      return version;
+    }
+    if (path === 'task-runs/' + run.id && ++runs === 1) throw new Error('temporary read failure');
+    return endpoints[path];
+  };
+  const result = await start(input, api, noWait);
+  await finish(result, api, noWait);
+  assert.deepEqual([versions, runs], [2, 2]);
+  assert.deepEqual(writes, ['workflowversions', 'task-runs']);
+});
+
+test('a valid pending response resets the failure budget and outages are bounded', async () => {
+  let reads = 0;
+  await finish(
+    ticket,
+    async () => {
+      reads++;
+      if (reads === 4) return run;
+      if (reads === 8) return success;
+      throw new Error('outage');
+    },
+    noWait,
+  );
+  assert.equal(reads, 8);
+  reads = 0;
+  await assert.rejects(
+    finish(
+      ticket,
+      async () => {
+        reads++;
+        throw new Error('outage');
+      },
+      noWait,
+    ),
+  );
+  assert.equal(reads, 4);
+});
+
+test('a failed POST is never repeated', async () => {
+  for (const operation of ['workflowversions', 'task-runs']) {
+    let writes = 0;
+    await assert.rejects(
+      start(
+        input,
+        async (path, body) => {
+          if (path === operation && body) {
+            writes++;
+            throw new Error('unknown write outcome');
+          }
+          return endpoints[path];
+        },
+        noWait,
+      ),
+    );
+    assert.equal(writes, 1);
+  }
+});
+
 test('reject missing configuration, changed workflow, incorrect build or task before authorizing', async () => {
   const never = () => assert.fail('unexpected provider call');
   await assert.rejects(start({ ...input, workflowId: '' }, never), /refused/);
@@ -182,6 +251,17 @@ const github =
     assert.equal(path, request.runId + '/artifacts?name=' + ticket.approval);
     return { total_count: 1, artifacts: [marker] };
   };
+
+test('missing Actions read token blocks approval before any anonymous GitHub request', async (t) => {
+  const previous = process.env.RELEASE_ACTIONS_READ_TOKEN;
+  delete process.env.RELEASE_ACTIONS_READ_TOKEN;
+  t.after(() => {
+    if (previous !== undefined) process.env.RELEASE_ACTIONS_READ_TOKEN = previous;
+  });
+  const http = t.mock.method(globalThis, 'fetch', async () => assert.fail('unexpected request'));
+  await assert.rejects(requireApproval(request, ticket.approval), /refused/);
+  assert.equal(http.mock.callCount(), 0);
+});
 
 test('require a live original protected release and one unexpired task-specific marker', async () => {
   await requireApproval(request, ticket.approval, github());
@@ -272,15 +352,44 @@ test('run the installer, optionally initialize once, then require readiness with
   }
 });
 
+test('only fixed failure phases reach the GitHub log', async () => {
+  for (const phase of ['approval', 'install', 'journal', 'verify']) {
+    const marker = 'database_release_failed:' + phase;
+    for (const details of [
+      { error: 'Error: ' + marker + ' private details' },
+      { attempts: [{ attempt: 0, status: 'failed', error: marker }] },
+    ]) {
+      await assert.rejects(
+        finish(ticket, async () => ({ ...run, status: 'failed', ...details })),
+        (error) => failureMessage(error) === 'Database release failed at phase ' + phase + '.',
+      );
+    }
+  }
+  for (const error of [
+    'private details',
+    'database_release_failed:unknown',
+    'database_release_failed:installExtra',
+  ]) {
+    await assert.rejects(
+      finish(ticket, async () => ({ ...run, status: 'failed', error })),
+      (e) => failureMessage(e) === failureMessage(new Error('unknown')),
+    );
+  }
+});
+
 test('no writes for an unapproved run and no successful receipt after any failed phase', async () => {
   for (const [meta, settings] of [
     [{ ...metadata, parentTaskRunId: 'parent' }, env],
     [{ ...metadata, rootTaskRunId: 'other' }, env],
     [metadata, { ...env, RENDER_GIT_COMMIT: 'wrong' }],
   ]) {
-    await assert.rejects(releaseDatabase(meta, request, settings, {}), /refused/);
+    await assert.rejects(
+      releaseDatabase(meta, request, settings, {}),
+      /^Error: database_release_failed:approval$/,
+    );
   }
   const steps = ['requireApproval', 'installDatabase', 'initializeJournal', 'verifyDatabase'];
+  const phases = ['approval', 'install', 'journal', 'verify'];
   for (const stop of steps) {
     const called = [];
     const ops = Object.fromEntries(
@@ -292,19 +401,24 @@ test('no writes for an unapproved run and no successful receipt after any failed
         },
       ]),
     );
-    await assert.rejects(
-      releaseDatabase(metadata, { ...request, initialize: true }, env, ops),
-      /blocked/,
-    );
+    await assert.rejects(releaseDatabase(metadata, { ...request, initialize: true }, env, ops), {
+      message: 'database_release_failed:' + phases[steps.indexOf(stop)],
+    });
     assert.deepEqual(called, steps.slice(0, steps.indexOf(stop) + 1));
   }
 });
 
 test('all three Render logins require the same verified public target before creating even one pool', async () => {
+  let opened = false;
   const ops = {
     requireApproval: async () => {},
     installDatabase: (...args) =>
-      installDatabase(...args, { createPool: () => assert.fail('unexpected connection') }),
+      installDatabase(...args, {
+        createPool: () => {
+          opened = true;
+          assert.fail('unexpected connection');
+        },
+      }),
   };
   for (const k of [
     'RUNTIME_DATABASE_URL',
@@ -316,10 +430,10 @@ test('all three Render logins require the same verified public target before cre
       env[k].replace(database.host, 'internal'),
       env[k] + '&sslmode=disable',
     ]) {
-      await assert.rejects(
-        releaseDatabase(metadata, request, { ...env, [k]: raw }, ops),
-        /production_preflight_refused/,
-      );
+      await assert.rejects(releaseDatabase(metadata, request, { ...env, [k]: raw }, ops), {
+        message: 'database_release_failed:install',
+      });
+      assert.equal(opened, false);
     }
   }
 });
