@@ -1,3 +1,4 @@
+import { Client } from 'pg';
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -129,6 +130,41 @@ test('RES-08: owned detail serves archived history beyond the list window withou
     (await f.get('/v1/me/reservations/not-a-uuid', f.rider, 404)).error.code,
     'not_found',
   );
+});
+
+test('membership lists keep a constant query budget across page sizes', async (t) => {
+  const f = await httpFixture(t);
+  await f.buy();
+  for (let i = 0; i < 8; i++) {
+    const request = await f.request();
+    await f.decide(request.id, { action: 'reject' });
+    await f.slot();
+  }
+  const query = t.mock.method(Client.prototype, 'query');
+  const samples: number[][] = [];
+  for (const [path, headers] of [
+    ['/v1/ops/commute-requests', f.adminHeaders],
+    ['/v1/me/commute-requests', f.rider],
+    ['/v1/ops/commute-slots', f.adminHeaders],
+  ] as const) {
+    const counts = [];
+    for (const limit of [1, 8]) {
+      query.mock.resetCalls();
+      const { data: page } = await f.get(path + '?limit=' + limit, headers);
+      counts.push(query.mock.calls.length);
+      assert.equal(page.length, limit);
+      for (const row of page) {
+        assert.equal((row.requested ?? row).routeId, f.input.routeId);
+        assert.ok((row.requested ?? row).legs.length);
+        if (path.includes('/me/')) assert.ok(!('riderName' in row));
+        if (path.endsWith('requests')) assert.equal(row.paused, false);
+      }
+    }
+    t.diagnostic(path + ' ' + counts.join(','));
+    assert.ok(counts[0]! > 0);
+    samples.push(counts);
+  }
+  for (const [one, eight] of samples) assert.equal(one, eight);
 });
 
 test('COM-18: HTTP request status and slot route filters narrow results and bind normalized cursors', async (t) => {
