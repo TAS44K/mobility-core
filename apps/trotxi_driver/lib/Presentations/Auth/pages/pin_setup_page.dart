@@ -91,6 +91,8 @@ class _PinSetupPageState extends State<PinSetupPage> {
   bool get _locked => _uncertain;
 
   Future<void> _submit() async {
+    if (_working || _expired) return;
+    FocusScope.of(context).unfocus();
     if (_locked) return _send();
     final problem = widget.temporaryPin == null && _current.text.length != 6
         ? 'Enter the six-digit temporary PIN from operations.'
@@ -119,7 +121,6 @@ class _PinSetupPageState extends State<PinSetupPage> {
   void _settled() => _uncertain = false;
 
   Future<void> _send() async {
-    FocusScope.of(context).unfocus();
     setState(() {
       _working = true;
       _error = null;
@@ -201,31 +202,29 @@ class _PinSetupPageState extends State<PinSetupPage> {
           'You signed in with a temporary PIN from operations. Choose your own '
           'six-digit PIN before you start work. Operations will not be able to '
           'see it.',
+      trailing: TextButton(
+        onPressed: _working ? null : widget.onSignOut,
+        child: Text(
+          'Sign out',
+          style: AppTypography.fieldLabel.copyWith(color: colors.textPrimary),
+        ),
+      ),
+      pinnedAction: FilledButton(
+        onPressed: _working || _expired ? null : _submit,
+        style: authPrimaryButton(colors),
+        child: _working
+            ? SizedBox(
+                height: 20,
+                width: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: colors.onAction,
+                  semanticsLabel: 'Saving your PIN',
+                ),
+              )
+            : AuthButtonLabel(_locked ? 'Retry saving this PIN' : 'Save PIN'),
+      ),
       footer: [
-        FilledButton(
-          onPressed: _working || _expired ? null : _submit,
-          style: authPrimaryButton(colors),
-          child: _working
-              ? SizedBox(
-                  height: 20,
-                  width: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: colors.onAction,
-                    semanticsLabel: 'Saving your PIN',
-                  ),
-                )
-              : AuthButtonLabel(_locked ? 'Retry saving this PIN' : 'Save PIN'),
-        ),
-        const SizedBox(height: AppSpacing.space8),
-        TextButton(
-          onPressed: _working ? null : widget.onSignOut,
-          child: Text(
-            'Sign out',
-            style: AppTypography.fieldLabel.copyWith(color: colors.textPrimary),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.space8),
         const DriverNote(
           title: 'After you save',
           body:
@@ -308,6 +307,7 @@ class _PinFieldState extends State<_PinField> {
             enabled: widget.enabled,
             obscureText: !_visible,
             keyboardType: TextInputType.number,
+            onTapOutside: (_) => FocusScope.of(context).unfocus(),
             autocorrect: false,
             enableSuggestions: false,
             onSubmitted: widget.onSubmitted,

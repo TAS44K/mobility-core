@@ -83,6 +83,25 @@ Future<void> _tapSignIn(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('tapping outside the sign-in fields hides the keyboard', (
+    tester,
+  ) async {
+    final auth = _StubAuth();
+    await _pump(tester, auth);
+    for (final field in [
+      find.byType(TextField).first,
+      find.byType(TextField).last,
+    ]) {
+      await tester.showKeyboard(field);
+      await tester.pumpAndSettle();
+      expect(tester.testTextInput.isVisible, isTrue);
+      await tester.tapAt(const Offset(12, 112));
+      await tester.pumpAndSettle();
+      expect(tester.testTextInput.isVisible, isFalse);
+    }
+    expect(auth.signInCalls, 0);
+  });
+
   testWidgets('signs in and hands the session back', (tester) async {
     DriverSession? received;
     final auth = _StubAuth();

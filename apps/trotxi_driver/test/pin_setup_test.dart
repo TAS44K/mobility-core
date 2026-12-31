@@ -147,6 +147,68 @@ void main() {
   });
 
   group('PIN setup screen', () {
+    testWidgets(
+      'touching outside dismisses the PIN keypad',
+      (tester) async {
+        final auth = _Auth();
+        await _setup(tester, auth, temporaryPin: null);
+        for (final label in ['Temporary PIN', 'New PIN', 'Confirm new PIN']) {
+          await _type(tester, label, '483920');
+          expect(tester.testTextInput.isVisible, isTrue);
+          await tester.tapAt(const Offset(12, 112));
+          await tester.pumpAndSettle();
+          expect(tester.testTextInput.isVisible, isFalse);
+          expect(
+            tester
+                .widget<TextField>(find.byKey(ValueKey('pin-field:$label')))
+                .controller!
+                .text,
+            '483920',
+          );
+        }
+        expect(auth.changes, isEmpty);
+      },
+      variant: const TargetPlatformVariant({
+        TargetPlatform.android,
+        TargetPlatform.iOS,
+      }),
+    );
+
+    testWidgets('Save PIN works with the number pad still open', (
+      tester,
+    ) async {
+      final auth = _Auth();
+      await _setup(tester, auth);
+      tester.view.physicalSize = const Size(375, 667);
+      await _type(tester, 'New PIN', '483920');
+      tester.view.viewInsets = const FakeViewPadding(bottom: 291);
+      await tester.pumpAndSettle();
+      await _type(tester, 'Confirm new PIN', '483920');
+      await tester.pumpAndSettle();
+      expect(auth.changes, isEmpty);
+      expect(tester.testTextInput.isVisible, isTrue);
+      final save = find.widgetWithText(FilledButton, 'Save PIN');
+      expect(tester.getBottomLeft(save).dy, lessThanOrEqualTo(667 - 291));
+      expect(save.hitTestable(), findsOneWidget);
+      await tester.tap(save);
+      await tester.pump();
+      expect(auth.changes, hasLength(1));
+    });
+
+    testWidgets('a short landscape viewport can scroll to Save PIN', (
+      tester,
+    ) async {
+      await _setup(tester, _Auth());
+      tester.view.physicalSize = const Size(667, 375);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 210);
+      await tester.pumpAndSettle();
+      final save = find.widgetWithText(FilledButton, 'Save PIN');
+      await tester.ensureVisible(save);
+      await tester.pumpAndSettle();
+      expect(save.hitTestable(), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('drivers can reveal and hide the PIN they are choosing', (
       tester,
     ) async {
