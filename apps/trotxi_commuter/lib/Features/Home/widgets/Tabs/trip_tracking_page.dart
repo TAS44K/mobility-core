@@ -180,6 +180,15 @@ class _TripTrackingPageState extends State<TripTrackingPage>
     }
   }
 
+  void _watchAge(CommuterTripSnapshot snapshot) {
+    _age?.cancel();
+    if (snapshot.hasPosition) {
+      _age = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (mounted && _visible && _snapshot != null) setState(() {});
+      });
+    }
+  }
+
   Future<void> _refresh({bool userInitiated = false}) async {
     if (!_visible || _inFlight) return;
     _poll?.cancel();
@@ -195,7 +204,16 @@ class _TripTrackingPageState extends State<TripTrackingPage>
     var again = true;
     var retryNotBefore = false;
     try {
-      final snapshot = await _tracking.load();
+      final snapshot = await _tracking.load(
+        onPosition: (first) {
+          if (!mounted || epoch != _epoch || !_visible) return;
+          setState(() {
+            _snapshot = first;
+            _error = null;
+          });
+          _watchAge(first);
+        },
+      );
       if (!mounted || epoch != _epoch || !_visible) return;
       final nextPoll = tripTrackingPollDelay(
         snapshot.live.state,
@@ -210,12 +228,7 @@ class _TripTrackingPageState extends State<TripTrackingPage>
       if (snapshot.live.state == wire.LiveTripStateEnum.ended) {
         widget.onTripEnded?.call();
       }
-      _age?.cancel();
-      if (snapshot.hasPosition) {
-        _age = Timer.periodic(const Duration(seconds: 1), (_) {
-          if (mounted && _visible && _snapshot != null) setState(() {});
-        });
-      }
+      _watchAge(snapshot);
     } catch (e) {
       if (!mounted || epoch != _epoch || !_visible) return;
       _age?.cancel();

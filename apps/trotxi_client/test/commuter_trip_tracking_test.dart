@@ -155,6 +155,32 @@ void main() {
     },
   );
 
+  test('all map reads start while geometry is pending', () async {
+    final geometry = Completer<ResponseBody>();
+    final started = Completer<void>();
+    reply = (o) {
+      if (o.path.contains('/route-geometries/')) {
+        started.complete();
+        return geometry.future;
+      }
+      return normal(o);
+    };
+    CommuterTripSnapshot? early;
+    final result = tracking.load(onPosition: (s) => early = s);
+    await started.future;
+    await Future<void>.delayed(Duration.zero);
+    final count = requests.length;
+    final first = early;
+    geometry.complete(json(200, {'data': geometryJson()}));
+    final snapshot = await result;
+    expect(count, 5);
+    expect(first?.hasPosition, isTrue);
+    expect(first?.geometry, isNull);
+    expect(first?.pickupEta?.durationSeconds, 360);
+    expect(requests, hasLength(5));
+    expect(snapshot.geometry, isNotNull);
+  });
+
   test('failed geometry reads are not retained for retry', () async {
     reply = (_) => json(503, {
       'error': {'code': 'offline', 'message': 'Unavailable'},
