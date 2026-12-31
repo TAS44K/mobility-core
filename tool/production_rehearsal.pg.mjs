@@ -4,6 +4,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
 import { installDatabase, productionJournal, checkDatabase } from './production_backend.mjs';
+import { releaseDatabase } from './render-release/workflow.mjs';
 import { ErasureRecovery } from '../services/api-next/src/account/erasure-recovery.ts';
 import { createFirstOperator, completeFirstOperator } from './production_operator.mjs';
 
@@ -99,10 +100,45 @@ test('fresh production install, restricted grants and repeat install preserve da
     } finally {
       await readiness.end();
     }
-    assert.deepEqual(await installDatabase(manifest, config, values, installer, { createPool }), {
-      installedMigrations: 0,
-      inventoryMigrations: installed.inventoryMigrations,
-    });
+    // Repeat through the Render entry point. Replace only the GitHub handshake,
+    // network endpoints and object store with disposable local equivalents.
+    const receipt = await releaseDatabase(
+      { taskRunId: 'tr-rehearsal' },
+      { sha: 'a'.repeat(40), runId: '1', mode: 'prepare', initialize: false },
+      {
+        ...values,
+        ...installer,
+        PRODUCTION_DATABASE_JSON: JSON.stringify(manifest.database),
+        MAINTENANCE_USER_ID: config.maintenanceUserId,
+        DEVICE_KEY: config.keys.device.toString('hex'),
+        ERASURE_JOURNAL_ACCOUNT_ID: 'local',
+        ERASURE_JOURNAL_ACCESS_KEY_ID: 'local',
+        ERASURE_JOURNAL_SECRET_ACCESS_KEY: randomBytes(32).toString('hex'),
+        ERASURE_JOURNAL_BUCKET: 'local',
+        ERASURE_JOURNAL_NAMESPACE: config.erasureJournal.namespace,
+        ERASURE_JOURNAL_KEY: config.erasureJournal.key.toString('base64'),
+      },
+      {
+        requireApproval: async () => {},
+        installDatabase: async (...args) => {
+          assert.deepEqual(await installDatabase(...args, { createPool }), {
+            installedMigrations: 0,
+            inventoryMigrations: installed.inventoryMigrations,
+          });
+        },
+        initializeJournal: () => assert.fail('repeat release must not reinitialize the journal'),
+        verifyDatabase: async (target, settings, runtime) => {
+          const pool = createPool({ connectionString: runtime.RUNTIME_DATABASE_URL });
+          try {
+            await checkDatabase(pool, settings, journal);
+          } finally {
+            await pool.end();
+          }
+        },
+      },
+    );
+    assert.match(receipt, /^database-approval-[0-9a-f]{64}$/);
+    assert.equal(writes, 1);
     assert.equal((await owner.query('SELECT count(*)::int AS n FROM app.users')).rows[0].n, 1);
     for (const table of ['routes', 'trips', 'drivers', 'vehicles', 'route_patterns', 'stops'])
       assert.equal((await owner.query(`SELECT count(*)::int AS n FROM app.${table}`)).rows[0].n, 0);

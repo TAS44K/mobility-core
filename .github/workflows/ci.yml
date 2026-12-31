@@ -126,7 +126,7 @@ jobs:
           node --test ops/grafana/apply.test.mjs
           node --test tool/production_templates.test.mjs
           python3 -m unittest discover -s tool/tests -p 'test_ops_pages.py' -v
-          (cd services/api-next && node --import tsx --test ../../tool/production_backend.test.mjs)
+          (cd services/api-next && node --import tsx --test ../../tool/production_backend.test.mjs ../../tool/render-release/release.test.mjs)
           git diff --exit-code -- docs/design/contracts/target.openapi.json docs/design/contracts/replacement.openapi.json docs/design/contracts/examples.json docs/design/contracts/endpoint-inventory.json docs/design/stage-1-invariants.md docs/design/stage-1-endpoints.md docs/design/stage-2-operation-scope.md services/api-next/src/http/contract.json
 
   format:

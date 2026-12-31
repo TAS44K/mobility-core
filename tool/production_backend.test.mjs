@@ -152,8 +152,15 @@ test('private runtime inputs refuse broad permissions, symlinks and owner creden
   await symlink(file, join(directory, 'link.json'));
   await assert.rejects(privateEnvironment(join(directory, 'public.json')));
   await assert.rejects(privateEnvironment(join(directory, 'link.json')));
-  await writeFile(file, JSON.stringify({ ...environment(), MIGRATION_DATABASE_URL: 'installer' }));
-  await assert.rejects(privateEnvironment(file));
+  for (const key of [
+    'MIGRATION_DATABASE_URL',
+    'PRODUCTION_WORKER_DATABASE_URL',
+    'PRODUCTION_DATABASE_JSON',
+    'RELEASE_ACTIONS_READ_TOKEN',
+  ]) {
+    await writeFile(file, JSON.stringify({ ...environment(), [key]: 'installer' }));
+    await assert.rejects(privateEnvironment(file));
+  }
 });
 
 test('unsafe restricted roles are rejected before migrations or any data mutation', async () => {

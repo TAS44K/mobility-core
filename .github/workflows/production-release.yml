@@ -82,30 +82,30 @@ jobs:
           RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
           RELEASE_SHA: ${{ github.sha }}
         run: python3 tool/production_render_check.py --manifest "$RUNNER_TEMP/trotxi-production/manifest.json" --runtime-file "$RUNNER_TEMP/trotxi-production/runtime.json"
-      - name: Install the reviewed migration inventory
+      - name: Start the dedicated Render database task at the approved commit
         if: inputs.deploy
+        id: database
         env:
           PRODUCTION_DEPLOY_ENABLED: ${{ vars.PRODUCTION_DEPLOY_ENABLED }}
-          MIGRATION_DATABASE_URL: ${{ secrets.PRODUCTION_MIGRATION_DATABASE_URL }}
-          PRODUCTION_WORKER_DATABASE_URL: ${{ secrets.PRODUCTION_WORKER_DATABASE_URL }}
-        run: |
-          test "$PRODUCTION_DEPLOY_ENABLED" = true
-          database=$(python3 -c 'import json,os; print(json.load(open(os.environ["RUNNER_TEMP"]+"/trotxi-production/manifest.json"))["database"]["name"])')
-          cd services/api-next
-          node --import tsx ../../tool/production_backend.mjs --manifest "$RUNNER_TEMP/trotxi-production/manifest.json" --runtime-file "$RUNNER_TEMP/trotxi-production/runtime.json" --install-database --confirm-database "$database" --mode "$PRODUCTION_VALIDATION_MODE"
-      - name: Initialize the private erasure journal on explicit first-deploy approval
-        if: inputs.deploy && inputs.initialize_journal
-        env:
-          MIGRATION_DATABASE_URL: ${{ secrets.PRODUCTION_MIGRATION_DATABASE_URL }}
-        run: |
-          database=$(python3 -c 'import json,os; print(json.load(open(os.environ["RUNNER_TEMP"]+"/trotxi-production/manifest.json"))["database"]["name"])')
-          cd services/api-next
-          node --import tsx ../../tool/production_backend.mjs --manifest "$RUNNER_TEMP/trotxi-production/manifest.json" --runtime-file "$RUNNER_TEMP/trotxi-production/runtime.json" --initialize-erasure-journal --confirm-database "$database" --mode "$PRODUCTION_VALIDATION_MODE"
-      - name: Require runtime-role, migration and journal readiness before deployment
+          RENDER_DATABASE_WORKFLOW_ID: ${{ vars.RENDER_DATABASE_WORKFLOW_ID }}
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          INITIALIZE_JOURNAL: ${{ inputs.initialize_journal }}
+        run: node tool/render-release/dispatch.mjs start
+      # Only publish the SHA. The marker's name binds the approved settings,
+      # first-deploy choice and exact Render execution. Never upload the directory.
+      - name: Authorize this Render task only
         if: inputs.deploy
-        run: |
-          cd services/api-next
-          node --import tsx ../../tool/production_backend.mjs --manifest "$RUNNER_TEMP/trotxi-production/manifest.json" --runtime-file "$RUNNER_TEMP/trotxi-production/runtime.json" --check-database --mode "$PRODUCTION_VALIDATION_MODE"
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ${{ steps.database.outputs.approval }}
+          path: ${{ runner.temp }}/trotxi-production/approved-sha.txt
+          if-no-files-found: error
+          retention-days: 1
+      - name: Require migration, runtime and journal checks to succeed on Render
+        if: inputs.deploy
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+        run: node tool/render-release/dispatch.mjs finish
       - name: Deploy the approved API commit
         if: inputs.deploy
         env:

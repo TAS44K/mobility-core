@@ -54,3 +54,42 @@ test('mNotify setup covers Render egress changes before a live send', async () =
   assert.match(setup, /restart|redeploy/i);
   assert.match(setup, /403/);
 });
+
+test('only the approved Render task can unblock API deployment', async () => {
+  const workflow = YAML.parse(
+    await readFile(new URL('../.github/workflows/production-release.yml', import.meta.url), 'utf8'),
+  );
+  const job = workflow.jobs.prepare;
+  assert.equal(job.environment, 'production');
+  assert.equal(workflow.concurrency['cancel-in-progress'], false);
+  assert.match(job.if, /github.run_attempt == 1/);
+  const sequence = [
+    'production_environment_check.py',
+    'production_ci_gate.py',
+    'production_backend.mjs',
+    'production_render_check.py',
+    'dispatch.mjs start',
+    'actions/upload-artifact@',
+    'dispatch.mjs finish',
+    'render-deploy.sh',
+    'production_smoke.py',
+  ];
+  let prior = -1;
+  for (const item of sequence) {
+    const index = job.steps.findIndex((step) => (step.run ?? step.uses ?? '').includes(item));
+    assert.ok(index > prior, item);
+    if (sequence.indexOf(item) >= 3) assert.equal(job.steps[index].if, 'inputs.deploy');
+    prior = index;
+  }
+  assert.doesNotMatch(
+    JSON.stringify(job),
+    /MIGRATION_DATABASE_URL|WORKER_DATABASE_URL|--install-database|--initialize-erasure-journal|--check-database/,
+  );
+  const start = job.steps.find((s) => s.run?.includes('dispatch.mjs start'));
+  assert.match(start.env.PRODUCTION_DEPLOY_ENABLED, /vars.PRODUCTION_DEPLOY_ENABLED/);
+  assert.match(start.env.INITIALIZE_JOURNAL, /inputs.initialize_journal/);
+  const approval = job.steps.find((s) => s.uses?.includes('upload-artifact'));
+  assert.equal(approval.with.path, '${{ runner.temp }}/trotxi-production/approved-sha.txt');
+  assert.equal(approval.with['if-no-files-found'], 'error');
+  assert.equal(job.steps.at(-1).if, 'always()');
+});
