@@ -122,6 +122,54 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
     }
   }
 
+  Future<List<wire.Reservation>> _pickerRows() async {
+    final now = widget.now().toUtc(),
+        yesterday = now.subtract(const Duration(days: 1)),
+        upcoming = now.add(const Duration(days: 7));
+    return [
+      ...await widget.client.reservations(
+        from: wire.Date(yesterday.year, yesterday.month, yesterday.day),
+        to: wire.Date(upcoming.year, upcoming.month, upcoming.day),
+      ),
+    ];
+  }
+
+  Future<List<wire.Reservation>> _linkedRows(String id, int attempt) async {
+    // Home has already loaded the reservation. Issue immediately and refresh
+    // its departure in parallel. Subsequent explicit refreshes recheck eligibility.
+    final initial = widget.initialDetail;
+    if (attempt == 1 &&
+        initial != null &&
+        initial.reservation.id == id &&
+        _matches(initial, initial.reservation)) {
+      return [initial.reservation];
+    }
+    final wire.ReservationDetail detail;
+    try {
+      detail = await widget.client.reservationDetail(id);
+    } on ApiException catch (e) {
+      if (e.statusCode != 404 || !mounted || attempt != _attempt) rethrow;
+      // Some eligible reservations have no detail projection yet.
+      final rows = await _pickerRows();
+      if (!rows.any((r) => r.id == id)) rethrow;
+      final seat = rows.firstWhere((r) => r.id == id);
+      if (mounted && attempt == _attempt) _loadingDetailFor = seat;
+      return [seat];
+    }
+    if (!mounted || attempt != _attempt) return [];
+    if (detail.reservation.id != id ||
+        (detail.trip != null && detail.trip!.id != detail.reservation.tripId)) {
+      throw const ApiException(
+        409,
+        'Your journey has changed. Refresh your reservations.',
+      );
+    }
+    _detail = detail;
+    _detailStale = false;
+    _loadingDetailFor = detail.reservation;
+    return [detail.reservation];
+  }
+
   Future<void> _loadSeats() async {
     if (!_visible) return;
     final attempt = ++_attempt;
@@ -136,25 +184,10 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
       _boardingCode = null;
     });
     try {
-      final now = widget.now().toUtc(),
-          yesterday = now.subtract(const Duration(days: 1)),
-          upcoming = now.add(const Duration(days: 7));
-      final rows = [
-        ...await widget.client.reservations(
-          from: wire.Date(yesterday.year, yesterday.month, yesterday.day),
-          to: wire.Date(upcoming.year, upcoming.month, upcoming.day),
-        ),
-      ];
-      // A journey-specific link must also work beyond the picker window.
       final requested = widget.initialReservationId;
-      if (requested != null && !rows.any((row) => row.id == requested)) {
-        final detail = await widget.client.reservationDetail(requested);
-        if (mounted && attempt == _attempt) {
-          _detail = detail;
-          _detailStale = false;
-        }
-        rows.add(detail.reservation);
-      }
+      final rows = requested == null
+          ? await _pickerRows()
+          : await _linkedRows(requested, attempt);
       if (!mounted || attempt != _attempt) return;
       setState(() {
         _seats = rows

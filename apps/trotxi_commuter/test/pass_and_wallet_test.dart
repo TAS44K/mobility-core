@@ -88,6 +88,57 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  for (final changed in [false, true]) {
+    testWidgets(
+      'known journey skips picker, rechecks departure and protects trip identity changed=$changed',
+      (tester) async {
+        final original = f.reply;
+        final row = seat('return', 'return');
+        if (changed) row['tripId'] = 'another-trip';
+        f.reply = (r) => r.path == '/v1/me/reservations/return'
+            ? jsonResponse({
+                'data': {
+                  'reservation': row,
+                  'route': null,
+                  'pickupStop': null,
+                  'dropoffStop': null,
+                  'trip': {
+                    'id': row['tripId'],
+                    'status': 'scheduled',
+                    'scheduledAt': '2026-09-16T17:00:00Z',
+                  },
+                },
+              })
+            : original(r);
+        final initial = (await tester.runAsync(
+          () => f.api.reservationDetail('return'),
+        ))!;
+        f.requests.clear();
+        await pump(
+          tester,
+          PassTab(
+            client: f.api,
+            now: () => now,
+            initialReservationId: 'return',
+            initialDetail: initial,
+          ),
+        );
+        expect(
+          f.requests.map((r) => r.path),
+          unorderedEquals([
+            '/v1/me/reservations/return',
+            '/v1/me/reservations/return/pass',
+          ]),
+        );
+        expect(
+          find.byType(BoardingQr),
+          changed ? findsNothing : findsOneWidget,
+        );
+        await tester.pumpWidget(const SizedBox());
+      },
+    );
+  }
+
   testWidgets(
     'one return pass identifies service day, direction and Ghana departure',
     (tester) async {
@@ -349,6 +400,7 @@ void main() {
         tester.widget<BoardingQr>(find.byType(BoardingQr)).data,
         'proof-return',
       );
+      expect(f.requests, hasLength(2));
       await finish(tester);
     },
   );
