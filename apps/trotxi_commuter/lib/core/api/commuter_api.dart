@@ -5,6 +5,7 @@ import 'package:trotxi_client/commuter_checkout.dart';
 import 'package:trotxi_client/commuter_session_client.dart';
 import 'package:trotxi_client/scoped_token_store.dart';
 import 'package:trotxi_client/trotxi_client.dart' as wire;
+import 'package:trotxi_commuter/core/cache/public_cache.dart';
 
 export 'package:trotxi_client/trotxi_client.dart'
     show
@@ -25,13 +26,16 @@ class CommuterApi extends CommuterDataClient {
     required wire.TrotxiApiClient client,
     required ScopedTokenStore store,
     required wire.ClientMetadata metadata,
-  }) => CommuterApi._(client, store, metadata, ValueNotifier(false));
+    PublicCache? publicCache,
+  }) =>
+      CommuterApi._(client, store, metadata, ValueNotifier(false), publicCache);
 
   CommuterApi._(
     wire.TrotxiApiClient transport,
     ScopedTokenStore tokens,
     wire.ClientMetadata metadata,
     this.upgradeRequired,
+    this.publicCache,
   ) : auth = CommuterSessionClient(
         client: transport,
         store: tokens,
@@ -47,6 +51,9 @@ class CommuterApi extends CommuterDataClient {
   }
 
   final CommuterSessionClient auth;
+
+  /// Absent in tests and wherever the phone offers no cache directory.
+  final PublicCache? publicCache;
   final ValueNotifier<bool> upgradeRequired;
   final stage = ValueNotifier(CommuterStage.loading);
   final identityRevision = ValueNotifier(0);

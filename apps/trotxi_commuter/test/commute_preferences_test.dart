@@ -146,26 +146,28 @@ void main() {
       }
       if (o.path == '/v1/me/membership') return jsonResponse(membership());
       if (o.path == '/v1/routes') return jsonResponse(page([route()]));
-      if (o.path == '/v1/routes/route/schedules') {
-        return jsonResponse(page([schedule('outbound'), schedule('return')]));
-      }
-      for (final dir in ['outbound', 'return']) {
-        if (o.path == '/v1/route-patterns/$dir') {
-          return jsonResponse({
-            'data': {
-              'id': dir,
-              'routeId': 'route',
-              'direction': dir,
-              'publishedVersionId': 'newer-$dir',
-              'createdAt': timestamp,
-              'updatedAt': timestamp,
-              'version': 1,
+      if (o.path == '/v1/route-catalog') {
+        return jsonResponse(
+          page([
+            {
+              'route': route(),
+              'patterns': [
+                for (final dir in ['outbound', 'return'])
+                  {
+                    'id': dir,
+                    'routeId': 'route',
+                    'direction': dir,
+                    'publishedVersionId': 'newer-$dir',
+                    'createdAt': timestamp,
+                    'updatedAt': timestamp,
+                    'version': 1,
+                  },
+              ],
+              'versions': [version('outbound'), version('return')],
+              'schedules': [schedule('outbound'), schedule('return')],
             },
-          });
-        }
-        if (o.path == '/v1/route-patterns/$dir/versions/version-$dir') {
-          return jsonResponse({'data': version(dir)});
-        }
+          ]),
+        );
       }
       return jsonResponse({
         'error': {'code': 'not_found', 'message': 'No such version'},

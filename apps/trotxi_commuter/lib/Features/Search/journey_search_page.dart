@@ -73,10 +73,15 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
       _loading = true;
       _error = null;
     });
+    final store = JourneyCatalogStore.forClient(widget.client);
     try {
-      final catalog = await JourneyCatalogStore.forClient(
-        widget.client,
-      ).load(widget.client, refresh: refresh);
+      if (_catalog == null) {
+        // Show the last copy at once, then replace it with the current one.
+        final saved = await store.saved(widget.client);
+        if (!mounted || generation != widget.client.sessionGeneration) return;
+        if (saved != null) setState(() => _catalog = saved);
+      }
+      final catalog = await store.load(widget.client, refresh: refresh);
       if (mounted && generation == widget.client.sessionGeneration) {
         setState(() => _catalog = catalog);
       }
@@ -316,14 +321,23 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
                   ),
                 ],
                 const SizedBox(height: 24),
-                if (_loading)
+                if (_loading && _catalog == null)
                   const Padding(
                     padding: EdgeInsets.all(24),
                     child: Center(child: CircularProgressIndicator()),
                   )
-                else if (_error != null)
+                else if (_error != null && _catalog == null)
                   _message('Routes unavailable', _error!, retry: true)
                 else ...[
+                  if (_error != null) ...[
+                    _message(
+                      'Showing saved routes',
+                      'We couldn’t check for changes. Last updated '
+                          '${DateFormat('d MMM, HH:mm').format(_catalog!.loadedAt.toUtc())}.',
+                      retry: true,
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                   if ((_catalog?.failedRoutes ?? 0) > 0) ...[
                     _message(
                       'Some routes couldn’t load',
@@ -416,7 +430,9 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
                 if (!widget.selectOnly) ...[
                   const SizedBox(height: 24),
                   if (!widget.selectOnly &&
-                      (!hasQuery || matches.isNotEmpty || _error != null))
+                      (!hasQuery ||
+                          matches.isNotEmpty ||
+                          (_error != null && _catalog == null)))
                     _requestRoute(),
                   AppSettingsGroup(
                     children: [

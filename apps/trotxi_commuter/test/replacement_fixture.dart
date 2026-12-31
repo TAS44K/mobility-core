@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:trotxi_client/scoped_token_store.dart';
 import 'package:trotxi_client/trotxi_client.dart' as wire;
 import 'package:trotxi_commuter/core/api/commuter_api.dart';
+import 'package:trotxi_commuter/core/cache/public_cache.dart';
 
 class MemoryStorage implements SessionStorage {
   final values = <String, String>{};
@@ -21,6 +22,17 @@ class MemoryStorage implements SessionStorage {
     if (failDelete) throw StateError('Storage unavailable');
     values.remove(key);
   }
+}
+
+/// Keeps the JSON a real cache would write, without the disk.
+class MemoryCache extends PublicCache {
+  MemoryCache() : super(scope: 'http://localhost:3001');
+  final values = <String, CachedValue>{};
+  @override
+  Future<CachedValue?> read(String key) async => values[key];
+  @override
+  Future<void> write(String key, Object value) async =>
+      values[key] = CachedValue(jsonDecode(jsonEncode(value)), DateTime.now());
 }
 
 class TestAdapter implements HttpClientAdapter {
@@ -94,7 +106,7 @@ Map<String, Object?> tokens([String name = 'Ama']) => {
 };
 
 class Fixture {
-  Fixture() {
+  Fixture({this.publicCache}) {
     transport = wire.TrotxiClientFactory.create(
       baseUrl: store.scope.baseUrl,
       tokenStore: store,
@@ -104,13 +116,19 @@ class Fixture {
       requests.add(o);
       return reply(o);
     });
-    api = CommuterApi(client: transport, store: store, metadata: metadata);
+    api = CommuterApi(
+      client: transport,
+      store: store,
+      metadata: metadata,
+      publicCache: publicCache,
+    );
   }
   static const metadata = wire.ClientMetadata(
     app: 'commuter',
     build: 31,
     platform: 'ios',
   );
+  final PublicCache? publicCache;
   final storage = MemoryStorage();
   late final store = ScopedTokenStore(
     scope: SessionScope(

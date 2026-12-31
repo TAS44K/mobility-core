@@ -1000,6 +1000,17 @@ class CommuterDataClient {
       (page) => page.data,
       (page) => page.page.nextCursor);
 
+  /// Every current route with its open departures, in one read per page.
+  Future<List<RouteCatalogEntry>> routeCatalog() => _pages(
+      (cursor, extra) => client.getPublicApi().listRouteCatalog(
+          xTrotxiClient: metadata.app,
+          xTrotxiBuild: metadata.build,
+          limit: 100,
+          cursor: cursor,
+          extra: extra),
+      (page) => page.data,
+      (page) => page.page.nextCursor);
+
   Future<List<Schedule>> schedules(String routeId) => _pages(
       (cursor, extra) => client.getPublicApi().listRouteSchedules(
           id: routeId,

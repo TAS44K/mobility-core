@@ -97,8 +97,23 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
       _selectionNotice = null;
     });
     try {
-      final routes = await widget.client.routes();
-      if (mounted && attempt == _attempt) setState(() => _routes = routes);
+      final store = JourneyCatalogStore.forClient(widget.client);
+      final saved = await store.saved(widget.client);
+      if (mounted && attempt == _attempt && saved != null) {
+        setState(() {
+          _routes = saved.routes;
+          _loading = false;
+        });
+      }
+      try {
+        final catalog = await store.load(widget.client);
+        if (mounted && attempt == _attempt) {
+          setState(() => _routes = catalog.routes);
+        }
+      } catch (_) {
+        // Choosing a saved route still loads its current departures.
+        if (saved == null) rethrow;
+      }
     } catch (e) {
       if (mounted && attempt == _attempt) setState(() => _error = e);
     } finally {
@@ -119,33 +134,25 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
       _suggestedReturn = null;
     });
     try {
-      final schedules = await widget.client.schedules(route.id);
-      final patterns = <wire.Pattern>[];
-      for (final id in schedules.map((s) => s.patternId).toSet()) {
-        widget.client.ensureSession(generation);
-        patterns.add(await widget.client.pattern(id));
-      }
-      // The schedule names its exact parent and version. Current route links
-      // need not contain a future or retired pattern used by this departure.
-      final versions = <String, wire.PatternVersion>{};
-      for (final schedule in schedules) {
-        if (versions.containsKey(schedule.patternVersionId)) continue;
-        widget.client.ensureSession(generation);
-        versions[schedule.patternVersionId] = await widget.client
-            .patternVersion(schedule.patternId, schedule.patternVersionId);
-      }
+      // Always the server's current departures, never a saved copy: the picker's
+      // result can be submitted, and a search result may be days old.
+      final catalog = await JourneyCatalogStore.forClient(
+        widget.client,
+      ).load(widget.client, refresh: true);
       widget.client.ensureSession(generation);
+      if (catalog.unreadable.contains(route.id)) {
+        throw const ApiException(502, 'This route could not be loaded.');
+      }
+      if (!catalog.routes.any((r) => r.id == route.id)) {
+        throw const ApiException(
+          404,
+          'This route is no longer running. Choose another route.',
+        );
+      }
       final choices =
           [
-            for (final schedule in schedules)
-              CommuteLegChoice(
-                route: route,
-                pattern: patterns.singleWhere(
-                  (p) => p.id == versions[schedule.patternVersionId]!.patternId,
-                ),
-                version: versions[schedule.patternVersionId]!,
-                schedule: schedule,
-              ),
+            for (final choice in catalog.choices)
+              if (choice.route.id == route.id) choice,
           ]..sort(
             (a, b) =>
                 a.schedule.localDeparture.compareTo(b.schedule.localDeparture),

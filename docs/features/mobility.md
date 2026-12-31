@@ -58,9 +58,15 @@ verify their phone, choose travel days and review both legs before submitting.
 Existing requests and offers remain visible; search never submits a request
 or reserves a seat automatically. The commute picker also exposes this search.
 
-Only public catalogue data is loaded for journey search. It is cached in memory
-for five minutes per API instance/session, with at most three route loaders in
-parallel. Failed route loads are explicitly marked as incomplete and can be
+Only public catalogue data is loaded for journey search, in one
+`GET /v1/route-catalog` request. The last complete copy is kept in the phone's
+cache directory (`PublicCache`), so search opens with saved routes and replaces
+them when the current ones arrive. A copy older than seven days, from another API
+or from another format is ignored. If the refresh fails, the page keeps the saved
+routes and says when they were last updated. The commute picker always reloads
+from the server before a journey can be used, so a saved departure is never
+submitted. Never put rider, trip, pass or payment data in `PublicCache`: its files
+survive sign-out. Inconsistent routes are explicitly marked as incomplete and can be
 retried. **Search the app** remains a secondary entry for trips, payments and
 settings; private data is loaded only when that separate search opens.
 

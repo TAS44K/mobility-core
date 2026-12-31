@@ -8,6 +8,7 @@ import 'package:trotxi_commuter/Features/Search/journey_search.dart';
 import 'package:trotxi_commuter/Features/Search/journey_search_page.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/commute_picker.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/profile_tab.dart';
+import 'package:trotxi_commuter/core/cache/public_cache.dart';
 import 'package:trotxi_commuter/core/config/theme/app_theme.dart';
 import 'replacement_fixture.dart';
 
@@ -103,30 +104,34 @@ CommuteLegChoice changed(
   schedule: schedule ?? c.schedule,
 );
 
+/// [failSchedule] leaves the return departure without its stops, as an
+/// inconsistent route would look. The app must report it, not hide it.
+Map<String, Object?> catalogEntry({
+  String id = 'route',
+  bool failSchedule = false,
+  List<Map<String, Object?>>? schedules,
+}) => {
+  'route': routeData(id),
+  'patterns': [
+    for (final direction in ['outbound', 'return'])
+      {...patternData(direction), 'routeId': id},
+  ],
+  'versions': [
+    versionData('outbound'),
+    if (!failSchedule) versionData('return'),
+  ],
+  'schedules': schedules ?? [scheduleData('outbound'), scheduleData('return')],
+};
+
 void catalogReplies(Fixture fixture, {bool failSchedule = false}) {
-  fixture.reply = (request) {
-    if (request.path == '/v1/routes') {
-      return jsonResponse(page([routeData('route')]));
-    }
-    if (request.path == '/v1/routes/route/schedules' && !failSchedule) {
-      return jsonResponse(
-        page([scheduleData('outbound'), scheduleData('return')]),
-      );
-    }
-    for (final direction in ['outbound', 'return']) {
-      if (request.path == '/v1/route-patterns/$direction') {
-        return jsonResponse({'data': patternData(direction)});
-      }
-      if (request.path ==
-          '/v1/route-patterns/$direction/versions/v-$direction') {
-        return jsonResponse({'data': versionData(direction)});
-      }
-    }
-    return jsonResponse({
-      'error': {'code': 'unavailable', 'message': 'Unavailable'},
-    }, 503);
-  };
+  fixture.reply = (request) => request.path == '/v1/route-catalog'
+      ? jsonResponse(page([catalogEntry(failSchedule: failSchedule)]))
+      : unavailable();
 }
+
+ResponseBody unavailable() => jsonResponse({
+  'error': {'code': 'unavailable', 'message': 'Unavailable'},
+}, 503);
 
 Future<void> settleRequests(WidgetTester tester) async {
   await tester.runAsync(
@@ -262,6 +267,177 @@ void main() {
     expect(fixture.requests.any((r) => r.path.contains('/me/')), isFalse);
     fixture.api.dispose();
   });
+  test('one request loads every route, however many there are', () async {
+    final fixture = Fixture();
+    await fixture.signedIn();
+    fixture.reply = (_) => jsonResponse(
+      page([for (var i = 0; i < 12; i++) catalogEntry(id: 'route-$i')]),
+    );
+    final catalog = await JourneyCatalogStore.forClient(
+      fixture.api,
+    ).load(fixture.api);
+    expect(catalog.routes, hasLength(12));
+    expect(catalog.choices, hasLength(24));
+    expect(fixture.requests.map((r) => r.path), ['/v1/route-catalog']);
+    fixture.api.dispose();
+  });
+  test('a saved catalogue survives a restart and matches the server', () async {
+    final cache = MemoryCache();
+    final first = Fixture(publicCache: cache);
+    await first.signedIn();
+    catalogReplies(first);
+    final live = await JourneyCatalogStore.forClient(first.api).load(first.api);
+    first.api.dispose();
+
+    final second = Fixture(publicCache: cache);
+    await second.signedIn();
+    final saved = await JourneyCatalogStore.forClient(
+      second.api,
+    ).saved(second.api);
+    expect(second.requests, isEmpty);
+    expect(saved!.routes, live.routes);
+    expect(
+      saved.choices.map((c) => (c.schedule, c.version, c.pattern)),
+      live.choices.map((c) => (c.schedule, c.version, c.pattern)),
+    );
+    second.api.dispose();
+  });
+  test('an incomplete or unknown catalogue is never saved or shown', () async {
+    final cache = MemoryCache();
+    final fixture = Fixture(publicCache: cache);
+    await fixture.signedIn();
+    catalogReplies(fixture, failSchedule: true);
+    final store = JourneyCatalogStore.forClient(fixture.api);
+    await store.load(fixture.api);
+    expect(cache.values, isEmpty);
+    cache.values[JourneyCatalogStore.cacheKey] = CachedValue([
+      {'shape': 'from another app version'},
+    ], DateTime.now());
+    expect(await store.saved(fixture.api), isNull);
+    fixture.api.dispose();
+  });
+  testWidgets('saved routes show at once, then the current ones replace them', (
+    tester,
+  ) async {
+    final cache = MemoryCache();
+    await cache.write(JourneyCatalogStore.cacheKey, [catalogEntry()]);
+    final fixture = Fixture(publicCache: cache);
+    await fixture.signedIn();
+    // Old enough to need a refresh.
+    cache.values[JourneyCatalogStore.cacheKey] = CachedValue(
+      cache.values[JourneyCatalogStore.cacheKey]!.value,
+      DateTime.now().subtract(const Duration(days: 1)),
+    );
+    final response = Completer<ResponseBody>();
+    fixture.reply = (_) => response.future;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: JourneySearchPage(client: fixture.api),
+      ),
+    );
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.text('Circle to Madina'), findsWidgets);
+    final renamed = catalogEntry();
+    renamed['route'] = {...routeData('route'), 'name': 'Circle to Adenta'};
+    response.complete(jsonResponse(page([renamed])));
+    await settleRequests(tester);
+    expect(find.text('Circle to Adenta'), findsWidgets);
+    expect(find.text('Circle to Madina'), findsNothing);
+    fixture.api.dispose();
+  });
+  testWidgets('a failed refresh keeps the saved routes and says so', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(430, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final cache = MemoryCache();
+    await cache.write(JourneyCatalogStore.cacheKey, [catalogEntry()]);
+    cache.values[JourneyCatalogStore.cacheKey] = CachedValue(
+      cache.values[JourneyCatalogStore.cacheKey]!.value,
+      DateTime.now().subtract(const Duration(days: 1)),
+    );
+    final fixture = Fixture(publicCache: cache);
+    await fixture.signedIn();
+    fixture.reply = (_) => unavailable();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: JourneySearchPage(client: fixture.api),
+      ),
+    );
+    await settleRequests(tester);
+    expect(find.text('Showing saved routes'), findsOneWidget);
+    expect(find.text('Routes unavailable'), findsNothing);
+    expect(find.text('Circle to Madina'), findsWidgets);
+    await tester.enterText(find.widgetWithText(TextField, 'From'), 'Tema');
+    await tester.enterText(find.widgetWithText(TextField, 'To'), 'Kasoa');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    expect(find.text('No direct route found'), findsOneWidget);
+    expect(find.text('Request a new route'), findsOneWidget);
+    fixture.api.dispose();
+  });
+  for (final (name, reply, message) in [
+    ('offline', unavailable, null),
+    (
+      'a withdrawn route',
+      () => jsonResponse(page([])),
+      'This route is no longer running. Choose another route.',
+    ),
+    (
+      'a changed departure',
+      () => jsonResponse(
+        page([
+          catalogEntry(
+            schedules: [
+              {...scheduleData('outbound'), 'id': 'replacement'},
+            ],
+          ),
+        ]),
+      ),
+      'That journey has changed. Please choose your departure and stops again.',
+    ),
+  ]) {
+    testWidgets('a saved journey cannot be planned with $name', (tester) async {
+      final cache = MemoryCache();
+      await cache.write(JourneyCatalogStore.cacheKey, [catalogEntry()]);
+      final fixture = Fixture(publicCache: cache);
+      await fixture.signedIn();
+      // Even a copy saved seconds ago must be checked with the server.
+      final saved = await JourneyCatalogStore.forClient(
+        fixture.api,
+      ).saved(fixture.api);
+      fixture.reply = (_) => reply();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: CommutePickerPage(
+            client: fixture.api,
+            initialJourney: findJourneys(
+              saved!.choices,
+              from: 'circle',
+              to: 'madina',
+              day: _day,
+            ).single,
+          ),
+        ),
+      );
+      await settleRequests(tester);
+      expect(
+        fixture.requests.where((r) => r.path == '/v1/route-catalog'),
+        isNotEmpty,
+      );
+      expect(find.textContaining('Outbound: Circle → Madina'), findsNothing);
+      if (message != null) expect(find.text(message), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      fixture.api.dispose();
+    });
+  }
   testWidgets(
     'stop search, swapping and selected-journey navigation work on a small screen',
     (tester) async {
@@ -410,21 +586,22 @@ void main() {
     final fixture = Fixture();
     await fixture.signedIn();
     catalogReplies(fixture);
-    final original = fixture.reply;
-    fixture.reply = (request) => request.path.endsWith('/schedules')
-        ? jsonResponse(
-            page([
-              scheduleData('return'),
-              scheduleData('outbound'),
-              {
-                ...scheduleData('outbound'),
-                'id': 'incompatible',
-                'serviceWindow': 'evening',
-                'localDeparture': '18:45',
-              },
-            ]),
-          )
-        : original(request);
+    fixture.reply = (_) => jsonResponse(
+      page([
+        catalogEntry(
+          schedules: [
+            scheduleData('return'),
+            scheduleData('outbound'),
+            {
+              ...scheduleData('outbound'),
+              'id': 'incompatible',
+              'serviceWindow': 'evening',
+              'localDeparture': '18:45',
+            },
+          ],
+        ),
+      ]),
+    );
     final selected = findJourneys(
       [choice('return')],
       from: 'madina',
