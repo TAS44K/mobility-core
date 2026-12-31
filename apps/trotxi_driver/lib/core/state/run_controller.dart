@@ -112,6 +112,35 @@ class RunController extends ChangeNotifier {
   bool _transitioning = false;
   bool get isTransitioning => _transitioning;
 
+  // Capture before requesting the roster. A boarding, transition or newer
+  // direct refresh wins over a slower board response.
+  int _manifestReads = 0;
+  void Function(DriverRun, Loadable<RunDetail>)? captureBoardRefresh() {
+    if (_disposed ||
+        _transitioning ||
+        _manifestReads > 0 ||
+        _detail.isLoading) {
+      return null;
+    }
+    final revision = _revision;
+    return (run, detail) {
+      if (_disposed ||
+          _transitioning ||
+          revision != _revision ||
+          run.id != _run.id) {
+        return;
+      }
+      _revision++;
+      _run = run;
+      _detail = detail;
+      notifyListeners();
+    };
+  }
+
+  Future<void>? _opening;
+  Future<void> open() =>
+      _opening ??= load().whenComplete(() => _opening = null);
+
   /// Load or reload the run and its manifest.
   Future<void> load() async {
     if (_disposed || _transitioning) return;
@@ -127,8 +156,11 @@ class RunController extends ChangeNotifier {
   Future<void> refreshManifest() async {
     final current = _detail.valueOrNull;
     if (current == null) return load();
+    final revision = ++_revision;
+    _manifestReads++;
     try {
       final riders = await _trips.manifest(_run.id);
+      if (_disposed || revision != _revision) return;
       _detail = Loadable.data(
         RunDetail(
           run: current.run,
@@ -139,7 +171,10 @@ class RunController extends ChangeNotifier {
         ),
       );
     } on TrotxiException catch (err) {
+      if (_disposed || revision != _revision) return;
       _detail = Loadable.failure(err.message, previous: current);
+    } finally {
+      _manifestReads--;
     }
     notifyListeners();
   }

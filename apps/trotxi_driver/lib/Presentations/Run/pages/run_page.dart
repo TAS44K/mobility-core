@@ -70,7 +70,7 @@ class _RunPageState extends State<RunPage> {
     );
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
-      await context.read<RunController>().load();
+      await context.read<RunController>().open();
       if (mounted) await _loadFix();
     });
   }

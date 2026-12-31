@@ -12,10 +12,12 @@ class DriverSession {
     required this.mustChangePin,
     this.driverCode,
     this.accountId,
+    this.avatarUrl,
   });
 
   final String? driverId;
   final String? accountId;
+  final String? avatarUrl;
   final String fullName;
 
   /// The operator-facing code that was authenticated for this session.
@@ -82,6 +84,7 @@ class DriverAuthRepository {
 
   DriverSession _view(DriverIdentity identity) => DriverSession(
     accountId: identity.accountId,
+    avatarUrl: identity.avatarUrl,
     driverId: identity.fleetDriverId,
     fullName: identity.name,
     driverCode: identity.code,
