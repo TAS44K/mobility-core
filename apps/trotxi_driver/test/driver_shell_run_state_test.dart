@@ -8,6 +8,7 @@ import 'package:trotxi_driver/Presentations/Shell/widgets/driver_nav.dart';
 import 'package:trotxi_driver/core/state/config_controller.dart';
 import 'package:trotxi_driver/core/config/theme/app_theme.dart';
 import 'package:trotxi_driver/core/config/theme/app_theme_controller.dart';
+import 'package:trotxi_driver/core/state/loadable.dart';
 import 'package:trotxi_driver/core/state/run_controller.dart';
 import 'package:trotxi_driver/core/state/session_controller.dart';
 import 'package:trotxi_driver/core/state/today_controller.dart';
@@ -53,7 +54,11 @@ class _Maps implements RouteMapRepository {
 
 class _Trips implements TripsRepository {
   int reads = 0;
-  final DriverRun run = DriverRun(
+  int manifests = 0;
+  int details = 0;
+  bool assigned = true;
+  TrotxiException? failure;
+  DriverRun run = DriverRun(
     id: 'trip-1',
     routeId: 'route-1',
     routeName: 'Circle → Madina',
@@ -68,11 +73,15 @@ class _Trips implements TripsRepository {
     String? to,
   }) async {
     reads++;
-    return [run];
+    return assigned ? [run] : [];
   }
 
   @override
-  Future<List<ManifestRider>> manifest(String runId) async => [];
+  Future<List<ManifestRider>> manifest(String runId) async {
+    manifests++;
+    if (failure case final error?) throw error;
+    return [];
+  }
 
   @override
   Future<List<DriverStop>> stopsFor(String routeId) async => const [
@@ -81,8 +90,10 @@ class _Trips implements TripsRepository {
   ];
 
   @override
-  Future<TripDetail> detail(String runId) async =>
-      const TripDetail(stopCount: 2, vehicleRegistration: 'GT 4821-22');
+  Future<TripDetail> detail(String runId) async {
+    details++;
+    return const TripDetail(stopCount: 2, vehicleRegistration: 'GT 4821-22');
+  }
 
   @override
   Future<DriverRun> start(String runId) async {
@@ -167,6 +178,96 @@ void main() {
       expect(nav.tripHasAlert, isTrue);
       expect(tester.takeException(), isNull);
 
+      trips.run = runController.currentRun;
+      final before = (trips.reads, trips.manifests, trips.details);
+      await tester.pump(const Duration(seconds: 37));
+      await tester.pumpAndSettle();
+      final cycles = trips.reads - before.$1;
+      expect(cycles, greaterThan(0));
+      debugPrint(
+        'PERF foreground cycles=$cycles manifests=${trips.manifests - before.$2} details=${trips.details - before.$3}',
+      );
+      expect(
+        (trips.manifests - before.$2, trips.details - before.$3),
+        (cycles, 0),
+      );
+      expect(tester.widget<DriverNav>(find.byType(DriverNav)).canScan, isTrue);
+
+      final preResume = (trips.reads, trips.manifests, trips.details);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump(const Duration(minutes: 1));
+      expect((trips.reads, trips.manifests, trips.details), preResume);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(
+        (
+          trips.reads - preResume.$1,
+          trips.manifests - preResume.$2,
+          trips.details - preResume.$3,
+        ),
+        (1, 1, 0),
+      );
+
+      // An older roster cannot overwrite an explicit boarding refresh.
+      final publish = runController.captureBoardRefresh()!;
+      await runController.refreshManifest();
+      final current = runController.detail;
+      publish(trips.run, const Loadable.failure('late'));
+      expect(runController.detail, same(current));
+
+      await tester.binding.setSurfaceSize(const Size(430, 1700));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpAndSettle();
+      final visible = runController.detail.valueOrNull!;
+      for (final error in const [
+        ApiException(500, 'Server unavailable'),
+        RateLimitException(Duration(seconds: 30)),
+        ApiException(408, 'Request timed out'),
+        OfflineException(),
+      ]) {
+        trips.failure = error;
+        await today.load();
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Mark arrived'),
+          findsOneWidget,
+          reason: error.message,
+        );
+        expect(find.text('End trip'), findsOneWidget, reason: error.message);
+        expect(runController.detail, isA<Failure<RunDetail>>());
+        expect(runController.detail.valueOrNull, same(visible));
+      }
+
+      for (final error in const [
+        UnauthorizedException(),
+        ApiException(403, 'Forbidden'),
+        ApiException(404, 'Run unavailable'),
+      ]) {
+        trips.failure = error;
+        await today.load();
+        expect(runController.detail.valueOrNull, isNull);
+        expect(today.board.valueOrNull?.headline, isNull);
+        trips.failure = null;
+        await today.load();
+        expect(runController.detail.valueOrNull, isNotNull);
+      }
+
+      trips.run = DriverRun(
+        id: trips.run.id,
+        routeId: trips.run.routeId,
+        routeName: trips.run.routeName,
+        scheduledAt: trips.run.scheduledAt,
+        status: trips.run.status,
+        assignmentChangedAt: DateTime.utc(2026, 9, 13, 7),
+      );
+      trips.failure = const ApiException(500, 'Server unavailable');
+      await today.load();
+      expect(runController.detail.valueOrNull, isNull);
+      expect(today.board.valueOrNull?.headline, isNull);
+      trips.failure = null;
+      await today.load();
+      expect(runController.detail.valueOrNull, isNotNull);
+
       Navigator.of(runContext).push(
         MaterialPageRoute<void>(
           builder: (_) => const Scaffold(body: Text('Covered screen')),
@@ -179,6 +280,18 @@ void main() {
         trips.reads,
         coveredReads,
         reason: 'Covered pages must not refresh the day or manifest',
+      );
+      Navigator.of(runContext).pop();
+      await tester.pumpAndSettle();
+      trips.assigned = false;
+      final previous = trips.manifests;
+      await tester.pump(const Duration(seconds: 37));
+      await tester.pumpAndSettle();
+      expect(find.byType(RunPage), findsNothing);
+      expect(
+        trips.manifests,
+        previous,
+        reason: 'Never reload the previous trip after unassignment',
       );
       await tester.pumpWidget(const SizedBox());
     },

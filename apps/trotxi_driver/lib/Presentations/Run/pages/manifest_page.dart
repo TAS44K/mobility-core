@@ -7,6 +7,7 @@ import 'package:trotxi_driver/core/config/theme/app_colors.dart';
 import 'package:trotxi_driver/core/config/theme/app_radii.dart';
 import 'package:trotxi_driver/core/config/theme/app_spacing.dart';
 import 'package:trotxi_driver/core/config/theme/app_typography.dart';
+import 'package:trotxi_driver/core/state/loadable.dart';
 import 'package:trotxi_driver/core/state/run_controller.dart';
 import 'package:trotxi_driver/data/trips_repository.dart';
 
@@ -43,7 +44,23 @@ class _ManifestPageState extends State<ManifestPage> {
     final controller = context.watch<RunController>();
     final data = controller.detail.valueOrNull;
 
-    if (data == null) return const Center(child: CircularProgressIndicator());
+    if (data == null) {
+      if (controller.detail case Failure<RunDetail>(:final message)) {
+        return Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(message),
+              TextButton(
+                onPressed: controller.load,
+                child: const Text('Try again'),
+              ),
+            ],
+          ),
+        );
+      }
+      return const Center(child: CircularProgressIndicator());
+    }
 
     final riders = _filter(data.riders, _query);
 

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:trotxi_driver/core/api/driver_api.dart';
 import 'package:trotxi_driver/core/config/corridor_time.dart';
 import 'package:trotxi_driver/core/state/loadable.dart';
+import 'package:trotxi_driver/core/state/run_controller.dart';
 import 'package:trotxi_driver/data/trips_repository.dart';
 
 /// The driver's day, arranged the way Today draws it.
@@ -86,7 +87,10 @@ class TodayController extends ChangeNotifier {
   Loadable<TodayBoard> get board => _board;
   int _revision = 0;
   int _fetchId = 0;
+  RunController? _visibleRun;
+  void bindRun(RunController? run) => _visibleRun = run;
   void reset() {
+    _visibleRun = null;
     _revision++;
     _busyRunId = null;
     _board = const Loadable.idle();
@@ -151,6 +155,9 @@ class TodayController extends ChangeNotifier {
   Future<void> _fetch() async {
     final revision = _revision;
     final fetchId = ++_fetchId;
+    final publish = _visibleRun?.captureBoardRefresh();
+    DriverRun? leading;
+    Loadable<RunDetail>? result;
     Loadable<TodayBoard> next;
     try {
       final now = _now().toUtc();
@@ -173,10 +180,22 @@ class TodayController extends ChangeNotifier {
           .toList();
       final completed = runs.where((r) => r.isFinished).toList();
 
-      final leading = active ?? upcoming.firstOrNull;
+      leading = active ?? upcoming.firstOrNull;
+      if (revision != _revision || fetchId != _fetchId) return;
+      if (leading != null) result = await _leadingDetail(leading);
+      final detail = result?.valueOrNull;
       next = Loadable.data(
         TodayBoard(
-          headline: leading == null ? null : await _headlineFor(leading),
+          headline: detail == null
+              ? null
+              : RunHeadline(
+                  riders: detail.riders.length,
+                  morning: detail.riders
+                      .where((r) => r.direction == 'morning')
+                      .length,
+                  standby: detail.standby,
+                  stops: detail.stops.length,
+                ),
           active: active,
           // Nothing is "next" while a run is under way: the driver's next action
           // is to finish the one they are on, and offering another start button
@@ -196,6 +215,7 @@ class TodayController extends ChangeNotifier {
     }
     if (revision != _revision || fetchId != _fetchId) return;
     _board = next;
+    if (leading != null && result != null) publish?.call(leading, result);
     notifyListeners();
   }
 
@@ -207,27 +227,40 @@ class TodayController extends ChangeNotifier {
 
   /// Riders and stops for the run the board leads with.
   ///
-  /// Failure is swallowed and the card simply omits the numbers: a driver
-  /// needs to see the assignment far more than they need to see its headcount,
-  /// and a manifest that will not load must not take Today down with it.
-  ///
-  /// @param run - the leading run.
-  /// @returns its counts, or null when they could not be read.
-  Future<RunHeadline?> _headlineFor(DriverRun run) async {
+  /// Preserve the current trip controls during a temporary outage. Never
+  /// carry riders into a different assignment or past an access failure.
+  Future<Loadable<RunDetail>> _leadingDetail(DriverRun run) async {
     try {
       final results = await Future.wait([
         _trips.manifest(run.id),
         _trips.stopsFor(run.id),
       ]);
-      final riders = results[0] as List<ManifestRider>;
-      return RunHeadline(
-        riders: riders.length,
-        morning: riders.where((r) => r.direction == 'morning').length,
-        standby: riders.where((r) => r.isStandby).length,
-        stops: (results[1] as List<DriverStop>).length,
+      return Loadable.data(
+        RunDetail(
+          run: run,
+          riders: results[0] as List<ManifestRider>,
+          stops: results[1] as List<DriverStop>,
+          vehicleRegistration: run.vehicleRegistration,
+        ),
       );
-    } on TrotxiException {
-      return null;
+    } on TrotxiException catch (error) {
+      final previous = _visibleRun?.detail.valueOrNull;
+      final transient =
+          error is OfflineException ||
+          error is RateLimitException ||
+          (error is ApiException &&
+              (error.statusCode == 408 ||
+                  error.statusCode == 429 ||
+                  (error.statusCode >= 500 && error.statusCode < 600)));
+      return Loadable.failure(
+        error.message,
+        previous:
+            transient &&
+                previous?.run.id == run.id &&
+                previous?.run.assignmentChangedAt == run.assignmentChangedAt
+            ? previous
+            : null,
+      );
     }
   }
 

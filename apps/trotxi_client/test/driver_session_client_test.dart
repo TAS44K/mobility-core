@@ -68,7 +68,7 @@ Map<String, Object?> account(
       'role': role,
       'displayName': 'Test driver',
       'phone': null,
-      'avatarUrl': null,
+      'avatarUrl': 'https://example.com/avatar',
       'createdAt': '2026-01-01T00:00:00Z',
     };
 Map<String, Object?> tokens({String suffix = '1', String role = 'driver'}) => {
@@ -231,6 +231,7 @@ void main() {
     expect(requests.map((r) => r.path),
         contains('/v1/driver/me'), reason: 'the account read has no fleet');
     expect(restored?.accountId, 'account-1');
+    expect(restored?.avatarUrl,'https://example.com/avatar');
     expect(restored?.fleetDriverId, 'fleet-1');
     expect(restored?.code, 'DR-7Q4M');
     expect(restored?.mustChangePin, isTrue);

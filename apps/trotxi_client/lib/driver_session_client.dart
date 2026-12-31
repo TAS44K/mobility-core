@@ -14,10 +14,12 @@ class DriverIdentity {
     required this.name,
     required this.mustChangePin,
     this.fleetDriverId,
+    this.avatarUrl,
     this.code,
   });
   final String accountId;
   final String? fleetDriverId;
+  final String? avatarUrl;
   final String name;
   final String? code;
 
@@ -109,6 +111,7 @@ class DriverSessionClient {
         }
         return DriverIdentity(
           accountId: tokens.account.id,
+          avatarUrl: tokens.account.avatarUrl,
           fleetDriverId: tokens.driver.id,
           name: tokens.driver.name,
           code: code.trim().toUpperCase(),
@@ -146,6 +149,7 @@ class DriverSessionClient {
       if (attempt != _attempt || generation != store.generation) return null;
       return DriverIdentity(
         accountId: account.id,
+        avatarUrl: account.avatarUrl,
         fleetDriverId: self?.id,
         name: self?.name ?? account.displayName,
         code: self?.credential?.driverCode,

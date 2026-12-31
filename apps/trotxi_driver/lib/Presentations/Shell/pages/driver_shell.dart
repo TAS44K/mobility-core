@@ -12,15 +12,12 @@ import 'package:trotxi_driver/core/config/theme/app_colors.dart';
 import 'package:trotxi_driver/core/state/run_controller.dart';
 import 'package:trotxi_driver/core/state/today_controller.dart';
 import 'package:trotxi_driver/data/trips_repository.dart';
-import 'package:trotxi_driver/core/api/driver_api.dart';
 import 'package:trotxi_driver/core/state/session_controller.dart';
-import 'package:trotxi_driver/data/profile_repository.dart';
 
 /// The app's frame: identity header on top, the five-tab bar underneath.
 ///
-/// The tabs are kept alive across switches rather than rebuilt. A driver moves
-/// between Trip, Scan and Manifest repeatedly at a single stop, and rebuilding
-/// each one would re-fetch a manifest they were reading a second ago.
+/// The run controller survives tab switches. Only the visible tab is mounted
+/// so leaving Scan releases its camera.
 class DriverShell extends StatefulWidget {
   const DriverShell({super.key});
 
@@ -32,29 +29,15 @@ class _DriverShellState extends State<DriverShell> {
   String? _photoUrl;
   Object? _photoOwner;
   int _photoRevision = 0;
-
+  TodayController? _boundBoard;
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final owner = context.watch<SessionController>().session;
     if (!identical(owner, _photoOwner)) {
       _photoOwner = owner;
-      _photoUrl = null;
-      final revision = ++_photoRevision;
-      if (owner != null) _readPhoto(revision);
-    }
-  }
-
-  Future<void> _readPhoto(int revision) async {
-    try {
-      final account = await DriverProfileRepository(
-        context.read<DriverApi>(),
-      ).account();
-      if (mounted && revision == _photoRevision) {
-        setState(() => _photoUrl = account.avatarUrl);
-      }
-    } on TrotxiException {
-      // Offline or no usable photo: retain the identity initials.
+      _photoRevision++;
+      _photoUrl = owner?.avatarUrl;
     }
   }
 
@@ -66,7 +49,6 @@ class _DriverShellState extends State<DriverShell> {
       () async {
         if (!mounted) return;
         await context.read<TodayController>().load();
-        if (mounted) await _run?.load();
       },
       interval: const Duration(seconds: 30),
       shouldRefresh: () =>
@@ -93,6 +75,8 @@ class _DriverShellState extends State<DriverShell> {
   }
 
   void _disposeRun() {
+    _boundBoard?.bindRun(null);
+    _boundBoard = null;
     _run?.removeListener(_onRunChanged);
     _run?.dispose();
     _run = null;
@@ -118,7 +102,8 @@ class _DriverShellState extends State<DriverShell> {
       // subscribing so creating the controller during build cannot schedule a
       // setState inside that same build; later results and lifecycle changes
       // still rebuild the shell.
-      controller.load();
+      _boundBoard = context.read<TodayController>()..bindRun(controller);
+      controller.open();
       controller.addListener(_onRunChanged);
       _run = controller;
       _runId = run.id;
@@ -140,6 +125,7 @@ class _DriverShellState extends State<DriverShell> {
     // Trip and Manifest follow whichever run the day leads with, started or
     // not. Scan needs one actually under way.
     final leading = board?.active ?? board?.next;
+    if (_runId != null && _runId != leading?.id) _disposeRun();
     // RunController owns the latest accepted start/complete response. Today is
     // a separate cached roster and can still say "scheduled" for a frame (or
     // until its next refresh), which previously left Scan disabled after the
