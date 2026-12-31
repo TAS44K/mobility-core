@@ -57,7 +57,7 @@ class _Trips implements TripsRepository {
   int manifests = 0;
   int details = 0;
   bool assigned = true;
-  bool denied = false;
+  TrotxiException? failure;
   DriverRun run = DriverRun(
     id: 'trip-1',
     routeId: 'route-1',
@@ -79,7 +79,7 @@ class _Trips implements TripsRepository {
   @override
   Future<List<ManifestRider>> manifest(String runId) async {
     manifests++;
-    if (denied) throw const ApiException(403, 'Run access removed');
+    if (failure case final error?) throw error;
     return [];
   }
 
@@ -215,11 +215,56 @@ void main() {
       publish(trips.run, const Loadable.failure('late'));
       expect(runController.detail, same(current));
 
-      trips.denied = true;
+      await tester.binding.setSurfaceSize(const Size(430, 1700));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpAndSettle();
+      final visible = runController.detail.valueOrNull!;
+      for (final error in const [
+        ApiException(500, 'Server unavailable'),
+        RateLimitException(Duration(seconds: 30)),
+        ApiException(408, 'Request timed out'),
+        OfflineException(),
+      ]) {
+        trips.failure = error;
+        await today.load();
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Mark arrived'),
+          findsOneWidget,
+          reason: error.message,
+        );
+        expect(find.text('End trip'), findsOneWidget, reason: error.message);
+        expect(runController.detail, isA<Failure<RunDetail>>());
+        expect(runController.detail.valueOrNull, same(visible));
+      }
+
+      for (final error in const [
+        UnauthorizedException(),
+        ApiException(403, 'Forbidden'),
+        ApiException(404, 'Run unavailable'),
+      ]) {
+        trips.failure = error;
+        await today.load();
+        expect(runController.detail.valueOrNull, isNull);
+        expect(today.board.valueOrNull?.headline, isNull);
+        trips.failure = null;
+        await today.load();
+        expect(runController.detail.valueOrNull, isNotNull);
+      }
+
+      trips.run = DriverRun(
+        id: trips.run.id,
+        routeId: trips.run.routeId,
+        routeName: trips.run.routeName,
+        scheduledAt: trips.run.scheduledAt,
+        status: trips.run.status,
+        assignmentChangedAt: DateTime.utc(2026, 9, 13, 7),
+      );
+      trips.failure = const ApiException(500, 'Server unavailable');
       await today.load();
       expect(runController.detail.valueOrNull, isNull);
       expect(today.board.valueOrNull?.headline, isNull);
-      trips.denied = false;
+      trips.failure = null;
       await today.load();
       expect(runController.detail.valueOrNull, isNotNull);
 

@@ -227,8 +227,8 @@ class TodayController extends ChangeNotifier {
 
   /// Riders and stops for the run the board leads with.
   ///
-  /// A failed manifest removes the counters from Today and reports the
-  /// error to the open trip. Never pass old riders to a new assignment.
+  /// Preserve the current trip controls during a temporary outage. Never
+  /// carry riders into a different assignment or past an access failure.
   Future<Loadable<RunDetail>> _leadingDetail(DriverRun run) async {
     try {
       final results = await Future.wait([
@@ -245,10 +245,17 @@ class TodayController extends ChangeNotifier {
       );
     } on TrotxiException catch (error) {
       final previous = _visibleRun?.detail.valueOrNull;
+      final transient =
+          error is OfflineException ||
+          error is RateLimitException ||
+          (error is ApiException &&
+              (error.statusCode == 408 ||
+                  error.statusCode == 429 ||
+                  (error.statusCode >= 500 && error.statusCode < 600)));
       return Loadable.failure(
         error.message,
         previous:
-            error is OfflineException &&
+            transient &&
                 previous?.run.id == run.id &&
                 previous?.run.assignmentChangedAt == run.assignmentChangedAt
             ? previous
