@@ -1598,6 +1598,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/route-catalog': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** list Route Catalog */
+    get: operations['listRouteCatalog'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/v1/route-patterns/{id}': {
     parameters: {
       query?: never;
@@ -6913,6 +6930,19 @@ export interface components {
       /** Format: date-time */
       updatedAt: string;
       version: number;
+    };
+    /** @description A current route with its open departures and exactly the patterns and versions those departures name. */
+    RouteCatalogEntry: {
+      route: components['schemas']['Route'];
+      patterns: components['schemas']['Pattern'][];
+      versions: components['schemas']['PatternVersion'][];
+      schedules: components['schemas']['Schedule'][];
+    };
+    RouteCatalogEntryPage: {
+      data: components['schemas']['RouteCatalogEntry'][];
+      page: {
+        nextCursor: string | null;
+      };
     };
     RouteDraftCheckpoint: {
       patternId: string;
@@ -13006,6 +13036,54 @@ export interface operations {
       };
       400: components['responses']['Error400'];
       404: components['responses']['Error404'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  listRouteCatalog: {
+    parameters: {
+      query?: {
+        /** @description Opaque cursor bound to caller, sort and filters. */
+        cursor?: string;
+        /** @description Page size. No silent truncation. */
+        limit?: number;
+      };
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example commuter
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /**
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
+         * @example ios
+         */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          /** @description Opaque resource version; required on protected edits. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RouteCatalogEntryPage'];
+        };
+      };
+      400: components['responses']['Error400'];
       426: components['responses']['Error426'];
       429: components['responses']['Error429'];
       500: components['responses']['Error500'];

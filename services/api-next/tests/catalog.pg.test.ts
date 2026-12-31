@@ -687,6 +687,176 @@ test('CAT-03 public catalog excludes drafts/archives, nested reads enforce owner
     assert.equal(expectStatus(await c.request('GET', '/v1/ops/routes'), 200)[0].archived, true);
   }));
 
+/** What the app did before the combined read: a request per route, pattern and version. */
+async function composed(c: Case): Promise<any> {
+  const read = async (path: string) =>
+    expectStatus(await c.request('GET', path, undefined, { public: true }), 200);
+  const entries = [];
+  for (const route of await read('/v1/routes')) {
+    const schedules = await read(`/v1/routes/${route.id}/schedules`);
+    const patterns = new Map<string, unknown>(),
+      versions = new Map<string, unknown>();
+    for (const s of schedules) {
+      patterns.set(s.patternId, await read(`/v1/route-patterns/${s.patternId}`));
+      versions.set(
+        s.patternVersionId,
+        await read(`/v1/route-patterns/${s.patternId}/versions/${s.patternVersionId}`),
+      );
+    }
+    entries.push({
+      route,
+      patterns: [...patterns.values()],
+      versions: [...versions.values()],
+      schedules,
+    });
+  }
+  return entries;
+}
+
+test('CAT-19 the combined catalogue is exactly the per-route reads, with future and retiring service but no drafts, ended service or archives', () =>
+  withCase(async (c) => {
+    const combined = async (query = '') => {
+      const response = await c.request('GET', `/v1/route-catalog${query}`, undefined, {
+        public: true,
+      });
+      return { data: expectStatus(response, 200), page: response.json().page, response };
+    };
+    assert.deepEqual((await combined()).data, []);
+
+    // Outbound operates now. Its return starts in five days, so the route's own
+    // current links do not name it. A second draft revision stays private.
+    const first = await c.catalog();
+    expectStatus(await c.publish(first), 200);
+    const outbound = await c.schedule(first.version.id);
+    const ended = expectStatus(
+      await c.request('POST', '/v1/ops/service-schedules', {
+        departure: { kind: 'new' },
+        patternVersionId: first.version.id,
+        serviceWindow: 'morning',
+        localDeparture: '07:15',
+        timeZone: 'Africa/Accra',
+        weekdays: [1, 2, 3, 4, 5],
+        effectiveFrom: day(-10).slice(0, 10),
+        effectiveTo: day(-1).slice(0, 10),
+      }),
+      201,
+    );
+    const pattern = expectStatus(
+      await c.request('POST', '/v1/ops/route-patterns', {
+        routeId: first.route.id,
+        direction: 'return',
+      }),
+      201,
+    );
+    const versions = `/v1/ops/route-patterns/${pattern.id}/versions`;
+    const future = expectStatus(await c.request('POST', versions, first.input), 201);
+    expectStatus(await c.publish({ ...first, pattern, version: future }, day(5)), 200);
+    const returning = await c.schedule(future.id);
+    const draft = expectStatus(await c.request('POST', versions, first.input), 201);
+
+    // Published with no departures yet, archived, and never published.
+    const empty = await c.catalog();
+    expectStatus(await c.publish(empty), 200);
+    const archived = await c.catalog();
+    expectStatus(await c.publish(archived), 200);
+    await c.schedule(archived.version.id);
+    expectStatus(
+      await c.request(
+        'PATCH',
+        `/v1/ops/routes/${archived.route.id}`,
+        { archived: true },
+        { token: archived.route.editToken },
+      ),
+      200,
+    );
+    const unpublished = await c.catalog();
+
+    let { data, response } = await combined();
+    assert.deepEqual(data, await composed(c));
+    assert.equal(response.headers['cache-control'], 'no-store');
+    assert.deepEqual(
+      data.map((e: { route: { id: string } }) => e.route.id),
+      [empty.route.id, first.route.id],
+    );
+    assert.deepEqual(data[0].schedules, []);
+    assert.deepEqual(
+      data[1].schedules.map((s: { id: string }) => s.id),
+      [returning.id, outbound.id],
+    );
+    for (const hidden of [draft.id, ended.id, archived.route.id, unpublished.route.id])
+      assert.ok(!response.body.includes(hidden));
+
+    // A retiring version stays choosable until its last moment, then goes. The
+    // database allows each published version to be closed only once.
+    const gone = await c.catalog();
+    expectStatus(await c.publish(gone), 200);
+    await c.schedule(gone.version.id);
+    for (const [id, end] of [
+      [first.version.id, day(3)],
+      [gone.version.id, day(-1)],
+    ])
+      await c.owner.query(
+        "UPDATE app.route_pattern_versions SET state='retired',effective_to=$2 WHERE id=$1",
+        [id, end],
+      );
+    ({ data, response } = await combined());
+    assert.deepEqual(data, await composed(c));
+    assert.ok(!response.body.includes(gone.route.id));
+    assert.deepEqual(
+      data[1].versions.map((v: { state: string }) => v.state),
+      ['published', 'retired'],
+    );
+
+    // Paging by route never splits or repeats an entry.
+    await c.owner.query('UPDATE app.route_pattern_versions SET effective_to=$2 WHERE id=$1', [
+      first.version.id,
+      day(3),
+    ]);
+    const all = (await combined()).data;
+    const one = await combined('?limit=1');
+    const two = await combined(`?limit=1&cursor=${encodeURIComponent(one.page.nextCursor)}`);
+    assert.deepEqual([...one.data, ...two.data], all);
+    assert.equal(two.page.nextCursor, null);
+    const foreign = await c.request(
+      'GET',
+      `/v1/routes?limit=1&cursor=${encodeURIComponent(one.page.nextCursor)}`,
+      undefined,
+      { public: true },
+    );
+    assert.equal(foreign.statusCode, 400);
+  }));
+
+test('CAT-20 the combined catalogue costs the same number of queries for one route or six', () =>
+  withCase(async (c) => {
+    const add = async () => {
+      const f = await c.catalog();
+      expectStatus(await c.publish(f), 200);
+      await c.schedule(f.version.id);
+    };
+    const original = pg.Client.prototype.query;
+    const measure = async () => {
+      let queries = 0;
+      pg.Client.prototype.query = function (this: pg.Client, ...args: unknown[]) {
+        queries++;
+        return (original as (...a: unknown[]) => unknown).apply(this, args);
+      } as typeof original;
+      try {
+        const response = await c.request('GET', '/v1/route-catalog', undefined, { public: true });
+        return { queries, routes: expectStatus(response, 200).length };
+      } finally {
+        pg.Client.prototype.query = original;
+      }
+    };
+    await add();
+    const one = await measure();
+    for (let i = 0; i < 5; i++) await add();
+    const six = await measure();
+    assert.deepEqual([one.routes, six.routes], [1, 6]);
+    assert.ok(one.queries > 0);
+    assert.equal(six.queries, one.queries);
+    evidence.push({ test: 'combined catalogue query count', queries: six.queries });
+  }));
+
 test('CAT-04 geometry shape, cardinality, order and bounds are enforced with no partial draft or occupied key', () =>
   withCase(async (c) => {
     const f = await c.catalog(),

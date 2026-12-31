@@ -379,6 +379,12 @@ export const operationScope = [
     'Route identity alone cannot identify an outbound/return departure when purchasing a commute.',
   ],
   [
+    'listRouteCatalog',
+    'post-cutover',
+    'Rider route search: every route with its departures and stops in one read',
+    'Composing it from listRoutes, listRouteSchedules, getPattern and getPatternVersion costs one request per route, direction and version: 24 requests for five routes in production.',
+  ],
+  [
     'getPattern',
     'cutover',
     'VER-01/02: published directional catalog',

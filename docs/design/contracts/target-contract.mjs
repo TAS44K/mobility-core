@@ -544,6 +544,17 @@ named(
   }),
 );
 named(
+  'RouteCatalogEntry',
+  obj({
+    route: schemas.Route,
+    patterns: z.array(schemas.Pattern),
+    versions: z.array(schemas.PatternVersion),
+    schedules: z.array(schemas.Schedule),
+  }).describe(
+    'A current route with its open departures and exactly the patterns and versions those departures name.',
+  ),
+);
+named(
   'ScheduleInput',
   obj({
     departure: z.discriminatedUnion('kind', [
@@ -3051,6 +3062,7 @@ post('/v1/me/reservations/{id}/pass', 'issuePass', null, 'Pass', {
 list('/v1/routes', 'listRoutes', 'Route');
 get('/v1/routes/{id}', 'getRoute', 'Route');
 list('/v1/routes/{id}/schedules', 'listRouteSchedules', 'Schedule');
+list('/v1/route-catalog', 'listRouteCatalog', 'RouteCatalogEntry');
 get('/v1/route-patterns/{id}', 'getPattern', 'Pattern');
 get('/v1/route-patterns/{id}/versions/{versionId}', 'getPatternVersion', 'PatternVersion');
 get('/v1/route-geometries/{id}', 'getGeometry', 'Geometry');
