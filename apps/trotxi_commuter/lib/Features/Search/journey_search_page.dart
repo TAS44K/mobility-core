@@ -329,16 +329,22 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
                 else if (_error != null && _catalog == null)
                   _message('Routes unavailable', _error!, retry: true)
                 else ...[
-                  if (_error != null) ...[
-                    _message(
-                      'Showing saved routes',
-                      'We couldn’t check for changes. Last updated '
-                          '${DateFormat('d MMM, HH:mm').format(_catalog!.loadedAt.toUtc())}.',
-                      retry: true,
+                  if (_loading) ...[
+                    const LinearProgressIndicator(
+                      semanticsLabel: 'Checking for current routes',
                     ),
                     const SizedBox(height: 16),
                   ],
-                  if ((_catalog?.failedRoutes ?? 0) > 0) ...[
+                  if (_error != null) ...[
+                    _message(
+                      'Couldn’t check for changes',
+                      'These routes were last updated '
+                          '${DateFormat('d MMM, HH:mm').format(_catalog!.loadedAt.toUtc())}.'
+                          '${_catalog!.failedRoutes > 0 ? ' Some may be missing.' : ''}',
+                      retry: true,
+                    ),
+                    const SizedBox(height: 16),
+                  ] else if ((_catalog?.failedRoutes ?? 0) > 0) ...[
                     _message(
                       'Some routes couldn’t load',
                       'These results may be incomplete. Try again to check all routes.',
@@ -361,14 +367,21 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    if (matches.isEmpty)
+                    // A saved copy cannot say a route does not exist.
+                    if (matches.isEmpty && _loading)
                       _message(
-                        (_catalog?.failedRoutes ?? 0) > 0
+                        'Checking for current routes',
+                        'Nothing in your saved routes matches yet.',
+                      )
+                    else if (matches.isEmpty) ...[
+                      _message(
+                        (_catalog?.failedRoutes ?? 0) > 0 || _error != null
                             ? 'No matches in loaded routes'
                             : 'No direct route found',
                         'Try a suggested stop, swap your journey or choose another travel date.',
                       ),
-                    if (matches.isEmpty && !widget.selectOnly) _requestRoute(),
+                      if (!widget.selectOnly) _requestRoute(),
+                    ],
                     for (final match in matches.take(_limit)) ...[
                       _result(match),
                       const SizedBox(height: 16),

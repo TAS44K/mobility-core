@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:trotxi_client/commute_selection.dart';
 import 'package:trotxi_client/trotxi_client.dart' as wire;
 import 'package:trotxi_commuter/core/api/commuter_api.dart';
@@ -56,6 +57,8 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
   Object? _error;
   int _attempt = 0;
   List<wire.Route> _routes = [];
+  DateTime? _routesLoadedAt;
+  bool _refreshFailed = false;
   List<CommuteLegChoice> _choices = [];
   wire.Route? _route;
   CommuteLegChoice? _choice;
@@ -99,26 +102,36 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
     try {
       final store = JourneyCatalogStore.forClient(widget.client);
       final saved = await store.saved(widget.client);
-      if (mounted && attempt == _attempt && saved != null) {
+      final usable = saved != null && saved.routes.isNotEmpty;
+      if (mounted && attempt == _attempt && usable) {
         setState(() {
-          _routes = saved.routes;
+          _showRoutes(saved);
           _loading = false;
         });
       }
       try {
         final catalog = await store.load(widget.client);
         if (mounted && attempt == _attempt) {
-          setState(() => _routes = catalog.routes);
+          setState(() => _showRoutes(catalog));
         }
       } catch (_) {
+        if (!usable) rethrow;
         // Choosing a saved route still loads its current departures.
-        if (saved == null) rethrow;
+        if (mounted && attempt == _attempt) {
+          setState(() => _refreshFailed = true);
+        }
       }
     } catch (e) {
       if (mounted && attempt == _attempt) setState(() => _error = e);
     } finally {
       if (mounted && attempt == _attempt) setState(() => _loading = false);
     }
+  }
+
+  void _showRoutes(JourneyCatalog catalog) {
+    _routes = catalog.routes;
+    _routesLoadedAt = catalog.loadedAt;
+    _refreshFailed = false;
   }
 
   Future<void> _selectRoute(wire.Route route, {JourneyMatch? initial}) async {
@@ -144,10 +157,17 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
         throw const ApiException(502, 'This route could not be loaded.');
       }
       if (!catalog.routes.any((r) => r.id == route.id)) {
-        throw const ApiException(
-          404,
-          'This route is no longer running. Choose another route.',
-        );
+        if (mounted && attempt == _attempt) {
+          setState(() {
+            _showRoutes(catalog);
+            _step = _Step.route;
+            _route = null;
+            _seedJourney = null;
+            _selectionNotice =
+                '${route.name} is no longer running. Choose another route.';
+          });
+        }
+        return;
       }
       final choices =
           [
@@ -159,6 +179,7 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
           );
       if (mounted && attempt == _attempt) {
         setState(() {
+          _showRoutes(catalog);
           _choices = choices;
           _step = _Step.departure;
           // Re-resolve against fresh schedule data, never submit a cached
@@ -204,7 +225,12 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
         });
       }
     } catch (e) {
-      if (mounted && attempt == _attempt) setState(() => _error = e);
+      if (mounted && attempt == _attempt) {
+        setState(() {
+          _error = e;
+          _refreshFailed = _routes.isNotEmpty;
+        });
+      }
     } finally {
       if (mounted && attempt == _attempt) setState(() => _loading = false);
     }
@@ -217,9 +243,14 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
         Navigator.pop(context);
         return;
       }
+      // The interrupted load may still finish: join it, not an older list.
+      _loadRoutes();
+      return;
+    }
+    if (_error != null && _route != null && _routes.isNotEmpty) {
       setState(() {
-        _loading = false;
         _error = null;
+        _route = null;
         _step = _Step.route;
       });
       return;
@@ -238,6 +269,7 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
             _outbound = null;
           } else {
             _step = _Step.route;
+            _selectionNotice = null;
           }
         case _Step.pickup:
           _step = _Step.departure;
@@ -410,6 +442,24 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
                         : () => _selectRoute(_route!, initial: _seedJourney),
                   )
                 else if (_step == _Step.route) ...[
+                  if (_selectionNotice != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: Text(_selectionNotice!),
+                    ),
+                  if (_refreshFailed) ...[
+                    _messageCard(
+                      context,
+                      icon: Icons.wifi_off_rounded,
+                      title: 'Couldn’t check for changes',
+                      message:
+                          'These routes were last updated '
+                          '${DateFormat('d MMM, HH:mm').format(_routesLoadedAt!.toUtc())}.',
+                      action: 'Try again',
+                      onAction: _loadRoutes,
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                   OutlinedButton.icon(
                     icon: const Icon(Icons.travel_explore_rounded),
                     label: const Text('Search by pickup and destination'),

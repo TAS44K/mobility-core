@@ -129,6 +129,19 @@ void catalogReplies(Fixture fixture, {bool failSchedule = false}) {
       : unavailable();
 }
 
+/// A copy old enough that every screen must check for a newer one.
+Future<MemoryCache> savedYesterday([
+  List<Map<String, Object?>>? entries,
+]) async {
+  final cache = MemoryCache();
+  await cache.write(JourneyCatalogStore.cacheKey, entries ?? [catalogEntry()]);
+  cache.values[JourneyCatalogStore.cacheKey] = CachedValue(
+    cache.values[JourneyCatalogStore.cacheKey]!.value,
+    DateTime.now().subtract(const Duration(days: 1)),
+  );
+  return cache;
+}
+
 ResponseBody unavailable() => jsonResponse({
   'error': {'code': 'unavailable', 'message': 'Unavailable'},
 }, 503);
@@ -319,15 +332,9 @@ void main() {
   testWidgets('saved routes show at once, then the current ones replace them', (
     tester,
   ) async {
-    final cache = MemoryCache();
-    await cache.write(JourneyCatalogStore.cacheKey, [catalogEntry()]);
+    final cache = await savedYesterday();
     final fixture = Fixture(publicCache: cache);
     await fixture.signedIn();
-    // Old enough to need a refresh.
-    cache.values[JourneyCatalogStore.cacheKey] = CachedValue(
-      cache.values[JourneyCatalogStore.cacheKey]!.value,
-      DateTime.now().subtract(const Duration(days: 1)),
-    );
     final response = Completer<ResponseBody>();
     fixture.reply = (_) => response.future;
     await tester.pumpWidget(
@@ -350,17 +357,169 @@ void main() {
     expect(find.text('Circle to Madina'), findsNothing);
     fixture.api.dispose();
   });
+  testWidgets('saved routes never claim that a journey does not exist', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(430, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final fixture = Fixture(publicCache: await savedYesterday());
+    await fixture.signedIn();
+    final response = Completer<ResponseBody>();
+    fixture.reply = (_) => response.future;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: JourneySearchPage(
+          client: fixture.api,
+          from: 'Madina',
+          to: 'Adenta',
+        ),
+      ),
+    );
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pump();
+    expect(find.text('Checking for current routes'), findsOneWidget);
+    expect(find.text('No direct route found'), findsNothing);
+    expect(find.text('Request a new route'), findsNothing);
+    response.complete(jsonResponse(page([catalogEntry()])));
+    await settleRequests(tester);
+    expect(find.text('No direct route found'), findsOneWidget);
+    expect(find.text('Request a new route'), findsOneWidget);
+    fixture.api.dispose();
+  });
+  testWidgets('a partial catalogue whose retry fails shows one message', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(430, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final fixture = Fixture();
+    await fixture.signedIn();
+    catalogReplies(fixture, failSchedule: true);
+    await tester.pumpWidget(
+      MaterialApp(home: JourneySearchPage(client: fixture.api)),
+    );
+    await settleRequests(tester);
+    fixture.reply = (_) => unavailable();
+    await tester.tap(find.text('Try again'));
+    await settleRequests(tester);
+    expect(find.text('Couldn’t check for changes'), findsOneWidget);
+    expect(find.textContaining('Some may be missing.'), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
+    fixture.api.dispose();
+  });
+  group('commute picker list', () {
+    late Fixture fixture;
+    Future<void> open(WidgetTester tester, PublicCache cache) async {
+      await tester.binding.setSurfaceSize(const Size(430, 2400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final reply = fixture.reply;
+      fixture = Fixture(publicCache: cache)..reply = reply;
+      await fixture.signedIn();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                child: const Text('Open picker'),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => CommutePickerPage(client: fixture.api),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open picker'));
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+
+    setUp(() => fixture = Fixture());
+    tearDown(() => fixture.api.dispose());
+
+    testWidgets('a route chosen mid-refresh leaves the current list behind', (
+      tester,
+    ) async {
+      final response = Completer<ResponseBody>();
+      fixture.reply = (_) => response.future;
+      await open(tester, await savedYesterday());
+      await tester.tap(find.text('Circle to Madina'));
+      await tester.pump();
+      final renamed = catalogEntry();
+      renamed['route'] = {...routeData('route'), 'name': 'Circle to Adenta'};
+      final added = catalogEntry(id: 'added');
+      added['route'] = {...routeData('added'), 'name': 'Tema to Accra'};
+      response.complete(jsonResponse(page([renamed, added])));
+      await settleRequests(tester);
+      expect(find.text('06:30'), findsOneWidget);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(find.text('Circle to Madina'), findsNothing);
+      expect(find.text('Circle to Adenta'), findsOneWidget);
+      expect(find.text('Tema to Accra'), findsOneWidget);
+      expect(fixture.requests, hasLength(1));
+    });
+    testWidgets('a withdrawn route returns to the routes still running', (
+      tester,
+    ) async {
+      final response = Completer<ResponseBody>();
+      fixture.reply = (_) => response.future;
+      await open(tester, await savedYesterday());
+      await tester.tap(find.text('Circle to Madina'));
+      await tester.pump();
+      final other = catalogEntry(id: 'other');
+      other['route'] = {...routeData('other'), 'name': 'Tema to Accra'};
+      response.complete(jsonResponse(page([other])));
+      await settleRequests(tester);
+      expect(
+        find.text(
+          'Circle to Madina is no longer running. Choose another route.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Circle to Madina'), findsNothing);
+      expect(find.text('Tema to Accra'), findsOneWidget);
+    });
+    testWidgets('offline, saved routes say so and Back returns to them', (
+      tester,
+    ) async {
+      fixture.reply = (_) => unavailable();
+      await open(tester, await savedYesterday());
+      await settleRequests(tester);
+      expect(find.text('Couldn’t check for changes'), findsOneWidget);
+      await tester.tap(find.text('Circle to Madina'));
+      await settleRequests(tester);
+      expect(find.text('Could not load choices'), findsOneWidget);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(find.text('Circle to Madina'), findsOneWidget);
+      expect(find.text('Couldn’t check for changes'), findsOneWidget);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(find.text('Open picker'), findsOneWidget);
+    });
+    testWidgets('an empty saved copy never hides a failed load', (
+      tester,
+    ) async {
+      fixture.reply = (_) => unavailable();
+      await open(tester, await savedYesterday([]));
+      await settleRequests(tester);
+      expect(find.text('Could not load choices'), findsOneWidget);
+      expect(find.text('No routes yet'), findsNothing);
+    });
+  });
   testWidgets('a failed refresh keeps the saved routes and says so', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(430, 2400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    final cache = MemoryCache();
-    await cache.write(JourneyCatalogStore.cacheKey, [catalogEntry()]);
-    cache.values[JourneyCatalogStore.cacheKey] = CachedValue(
-      cache.values[JourneyCatalogStore.cacheKey]!.value,
-      DateTime.now().subtract(const Duration(days: 1)),
-    );
+    final cache = await savedYesterday();
     final fixture = Fixture(publicCache: cache);
     await fixture.signedIn();
     fixture.reply = (_) => unavailable();
@@ -371,14 +530,14 @@ void main() {
       ),
     );
     await settleRequests(tester);
-    expect(find.text('Showing saved routes'), findsOneWidget);
+    expect(find.text('Couldn’t check for changes'), findsOneWidget);
     expect(find.text('Routes unavailable'), findsNothing);
     expect(find.text('Circle to Madina'), findsWidgets);
     await tester.enterText(find.widgetWithText(TextField, 'From'), 'Tema');
     await tester.enterText(find.widgetWithText(TextField, 'To'), 'Kasoa');
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
-    expect(find.text('No direct route found'), findsOneWidget);
+    expect(find.text('No matches in loaded routes'), findsOneWidget);
     expect(find.text('Request a new route'), findsOneWidget);
     fixture.api.dispose();
   });
@@ -387,7 +546,7 @@ void main() {
     (
       'a withdrawn route',
       () => jsonResponse(page([])),
-      'This route is no longer running. Choose another route.',
+      'Circle to Madina is no longer running. Choose another route.',
     ),
     (
       'a changed departure',
