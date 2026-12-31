@@ -325,6 +325,8 @@ import 'package:trotxi_api_client/src/model/rider_notification_target.dart';
 import 'package:trotxi_api_client/src/model/role_edit.dart';
 import 'package:trotxi_api_client/src/model/root.dart';
 import 'package:trotxi_api_client/src/model/route.dart';
+import 'package:trotxi_api_client/src/model/route_catalog_entry.dart';
+import 'package:trotxi_api_client/src/model/route_catalog_entry_page.dart';
 import 'package:trotxi_api_client/src/model/route_edit.dart';
 import 'package:trotxi_api_client/src/model/route_input.dart';
 import 'package:trotxi_api_client/src/model/route_page.dart';
@@ -708,6 +710,8 @@ part 'serializers.g.dart';
   RoleEdit,
   Root,
   Route,
+  RouteCatalogEntry,
+  RouteCatalogEntryPage,
   RouteEdit,
   RouteInput,
   RoutePage,

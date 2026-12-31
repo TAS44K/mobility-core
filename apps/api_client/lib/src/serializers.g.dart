@@ -452,6 +452,8 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(RoleEditRoleEnum.serializer)
       ..add(Root.serializer)
       ..add(Route.serializer)
+      ..add(RouteCatalogEntry.serializer)
+      ..add(RouteCatalogEntryPage.serializer)
       ..add(RouteEdit.serializer)
       ..add(RouteInput.serializer)
       ..add(RouteInterest.serializer)
@@ -724,6 +726,15 @@ Serializers _$serializers = (Serializers().toBuilder()
           const FullType(BuiltList, const [const FullType(Pattern)]),
           () => ListBuilder<Pattern>())
       ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(Pattern)]),
+          () => ListBuilder<Pattern>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(PatternVersion)]),
+          () => ListBuilder<PatternVersion>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(Schedule)]),
+          () => ListBuilder<Schedule>())
+      ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(PatternVersion)]),
           () => ListBuilder<PatternVersion>())
       ..addBuilderFactory(
@@ -774,6 +785,9 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(Route)]),
           () => ListBuilder<Route>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(RouteCatalogEntry)]),
+          () => ListBuilder<RouteCatalogEntry>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(RouteInterest)]),
           () => ListBuilder<RouteInterest>())
