@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:dio/dio.dart';
 import 'package:trotxi_api_client/trotxi_api_client.dart';
@@ -485,6 +486,12 @@ class ErrorInterceptor extends Interceptor {
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     _sync();
+    // Authentication may have awaited secure storage during an account switch.
+    if (options.extra[_ReadPolicy._retried] == true &&
+        options.extra[_ReadPolicy._epoch] != _epoch) {
+      return handler.reject(
+          DioException(requestOptions: options, type: DioExceptionType.cancel));
+    }
     options.extra['trotxi.rateEpoch'] = _epoch;
     final remaining = _retryAt?.difference(_now()) ?? Duration.zero;
     // Local logout still clears credentials even while the server is busy.
@@ -675,6 +682,66 @@ class ErrorInterceptor extends Interceptor {
   }
 }
 
+/// Only repeat side-effect-free reads. A new endpoint must opt in explicitly.
+/// The existing cooldown and 401 handlers retain ownership of their responses.
+class _ReadPolicy extends Interceptor {
+  _ReadPolicy(this.dio, this.store);
+  final Dio dio;
+  final TokenStore store;
+  final _random = Random();
+  static const _retried = 'trotxi.read.retried';
+  static const _epoch = 'trotxi.read.epoch';
+  static final _safe = RegExp(
+    r'^/(bootstrap|v1/(me(/(reservations(/[^/]+)?|membership|notifications(/unread-count)?|route-interests|commute-requests))?|driver/(me|trips(/[^/]+/(manifest|summary))?|available-routes)|trips(/[^/]+(/live)?)?|routes(/[^/]+(/schedules)?)?|route-patterns/[^/]+(/versions/[^/]+)?|route-geometries/[^/]+))$',
+  );
+
+  int? get generation => store is SessionGenerationStore
+      ? (store as SessionGenerationStore).generation
+      : null;
+
+  @override
+  void onRequest(RequestOptions o, RequestInterceptorHandler handler) {
+    if (o.method == 'GET') {
+      if (o.receiveTimeout == const Duration(seconds: 3)) {
+        o.receiveTimeout = const Duration(seconds: 10);
+      }
+      o.extra.putIfAbsent(_epoch, () => generation);
+    }
+    handler.next(o);
+  }
+
+  @override
+  Future<void> onError(DioException e, ErrorInterceptorHandler handler) async {
+    final o = e.requestOptions;
+    final transient = e.type == DioExceptionType.connectionTimeout ||
+        e.type == DioExceptionType.receiveTimeout ||
+        const [502, 504].contains(e.response?.statusCode);
+    if (!transient ||
+        o.method != 'GET' ||
+        o.data != null ||
+        !_safe.hasMatch(o.uri.path) ||
+        o.extra[_retried] == true ||
+        o.extra[AuthInterceptor._retried] == true ||
+        e.error is TrotxiException ||
+        e.response?.headers['retry-after'] != null ||
+        generation == null ||
+        generation != o.extra[_epoch]) {
+      return handler.next(e);
+    }
+    await Future<void>.delayed(
+        Duration(milliseconds: 200 + _random.nextInt(401)));
+    if (o.cancelToken?.isCancelled == true || generation != o.extra[_epoch]) {
+      return handler.next(e);
+    }
+    try {
+      handler.resolve(
+          await dio.fetch(o.copyWith(extra: {...o.extra, _retried: true})));
+    } on DioException catch (failure) {
+      handler.next(failure);
+    }
+  }
+}
+
 /// 3. Factory: Assembles the client with correct interceptor order
 class TrotxiClientFactory {
   static TrotxiApiClient create({
@@ -689,6 +756,8 @@ class TrotxiClientFactory {
     // Metadata first: the server validates it before it authorizes anything,
     // so a request that reaches auth without it has already been refused.
     client.dio.interceptors.add(MetadataInterceptor(metadata));
+
+    client.dio.interceptors.add(_ReadPolicy(client.dio, tokenStore));
 
     // CRITICAL: AuthInterceptor MUST come BEFORE ErrorInterceptor.
     // Otherwise ErrorInterceptor transforms 401s to UnauthorizedException
@@ -709,9 +778,7 @@ class TrotxiClientFactory {
     // A photo upload carries an image body to a distant region over a mobile
     // uplink. The client default (3s receive, no send budget) aborts it while
     // the server is still storing the object and about to answer 200, which
-    // the rider sees as a failed upload even though the photo was saved. Give
-    // the avatar upload room; every other request keeps the tight default so a
-    // dead read still fails fast.
+    // the rider sees as a failed upload even though the photo was saved.
     client.dio.interceptors.add(InterceptorsWrapper(
       onRequest: (options, handler) {
         if (options.method == 'PUT' && options.path.endsWith('/me/avatar')) {

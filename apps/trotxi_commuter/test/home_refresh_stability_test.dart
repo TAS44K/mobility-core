@@ -103,21 +103,32 @@ void main() {
           return original(r);
         };
         await mountHome(tester, f);
+        // Exhaust the one bounded transport retry before measuring the
+        // separate Home refresh interval. A 503 has no transport retry.
+        final mountedAt = tester.binding.clock.now();
+        if (failure == 'timeout') {
+          await tester.pump(const Duration(milliseconds: 601));
+          await settle(tester);
+        }
         expect(find.byType(TripTrackingPage), findsNothing);
         final initialDetails = f.requests
             .where((r) => r.path == '/v1/me/reservations/seat')
             .length;
+        expect(initialDetails, failure == 'timeout' ? 2 : 1);
         final initialStatus = f.requests
             .where((r) => r.path == '/v1/me/reservations')
             .length;
         failing = false;
-        await tester.pump(const Duration(seconds: 29));
+        await tester.pump(
+          const Duration(seconds: 29) -
+              tester.binding.clock.now().difference(mountedAt),
+        );
         await settle(tester);
         expect(
           f.requests.where((r) => r.path == '/v1/me/reservations/seat'),
           hasLength(initialDetails),
         );
-        await tester.pump(const Duration(seconds: 7));
+        await tester.pump(const Duration(seconds: 8));
         await settle(tester);
         expect(
           f.requests.where((r) => r.path == '/v1/me/reservations/seat'),
@@ -290,7 +301,7 @@ void main() {
   );
 
   testWidgets(
-    'failed refresh keeps the last journey, shows a notice, and does not retry by itself',
+    'exhausted refresh keeps the last journey, shows a notice and stops retrying',
     (tester) async {
       final f = homeFixture();
       addTearDown(f.api.dispose);
@@ -308,6 +319,9 @@ void main() {
       final refresh = tester
           .widget<RefreshIndicator>(find.byType(RefreshIndicator))
           .onRefresh();
+      await settle(tester);
+      // Advance the fake clock through the GET backoff before awaiting it.
+      await tester.pump(const Duration(milliseconds: 601));
       await settle(tester);
       await refresh;
       expect(find.byKey(const ValueKey('home-journey-status')), findsOneWidget);
