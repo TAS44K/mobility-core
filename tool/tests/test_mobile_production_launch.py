@@ -27,6 +27,22 @@ def manifest():
 
 
 class LaunchTests(unittest.TestCase):
+    def test_only_matching_render_private_runtime_host_is_allowed(self):
+        values = manifest()
+        db = values['database']
+        private = 'dpg-' + 'a' * 20 + '-a'
+        db['host'] = private + '.frankfurt-postgres.render.com'
+        db['runtimeHost'] = private
+        launch.validate(values)
+        for wrong in [private + 'b', 'localhost', '127.0.0.1', None, db['host']]:
+            db['runtimeHost'] = wrong
+            with self.assertRaises(ValueError):
+                launch.validate(values)
+        db['runtimeHost'] = private
+        values['render']['region'] = 'oregon'
+        with self.assertRaises(ValueError):
+            launch.validate(values)
+
     def test_unfilled_template_refuses_production(self):
         with self.assertRaises(ValueError):
             launch.validate(launch.load(launch.TEMPLATE))

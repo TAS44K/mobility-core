@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import {
   databaseConnection,
+  checkRuntimeHost,
   checkRuntime,
   privateEnvironment,
   installDatabase,
@@ -123,6 +124,70 @@ test('preparation refuses live money, active jobs, mismatched providers and owne
     { FIREBASE_SERVICE_ACCOUNT: JSON.stringify({ project_id: 'trotxi-501218' }) },
   ])
     assert.throws(() => checkRuntime(manifest, { ...valid, ...change }));
+});
+
+test('a reviewed private runtime host pins only the API login and keeps full TLS', () => {
+  const runtimeHost = 'dpg-' + 'a'.repeat(20) + '-a';
+  const host = runtimeHost + '.frankfurt-postgres.render.com';
+  const review = {
+    ...manifest,
+    render: { ...manifest.render, region: 'frankfurt' },
+    database: { ...manifest.database, host, runtimeHost },
+  };
+  const { runtimeRole, workerRole, ownerRole } = review.database;
+  const url = (role, target) => connection(role).replace(manifest.database.host, target);
+  const read = (target, role = runtimeRole) => databaseConnection(url(role, target), review, role);
+  const accepted = read(runtimeHost);
+  assert.equal(new URL(accepted.connectionString).hostname, runtimeHost);
+  assert.equal(accepted.ssl.rejectUnauthorized, true);
+  assert.throws(() => read(host));
+  for (const role of [ownerRole, workerRole]) {
+    assert.throws(() => read(runtimeHost, role));
+    assert.equal(read(host, role).ssl.rejectUnauthorized, true);
+  }
+  for (const target of ['other', runtimeHost + 'x', '127.0.0.1']) {
+    const malformed = { ...review, database: { ...review.database, runtimeHost: target } };
+    assert.throws(() => databaseConnection(url(runtimeRole, target), malformed, runtimeRole));
+  }
+  assert.throws(() =>
+    databaseConnection(
+      url(runtimeRole, runtimeHost).replace('verify-full', 'require'),
+      review,
+      runtimeRole,
+    ),
+  );
+});
+
+test('hostname check uses one read, closes the pool and never falls back on failure', async () => {
+  const valid = { name: manifest.database.name, login: manifest.database.runtimeRole, ssl: true };
+  for (const identity of [
+    valid,
+    { ...valid, ssl: false },
+    { ...valid, name: 'other' },
+    { ...valid, login: 'other' },
+    null,
+  ]) {
+    let queries = 0,
+      closed = 0;
+    const result = checkRuntimeHost(manifest, connection(valid.login), (settings) => {
+      assert.equal(settings.ssl.rejectUnauthorized, true);
+      return {
+        async query(sql) {
+          queries++;
+          assert.match(sql, /^SELECT .*pg_stat_ssl/);
+          if (!identity) throw new Error('certificate mismatch');
+          return { rows: [identity] };
+        },
+        async end() {
+          closed++;
+        },
+      };
+    });
+    if (identity === valid) assert.equal((await result).status, 'runtime_host_verified');
+    else await assert.rejects(result);
+    assert.equal(queries, 1);
+    assert.equal(closed, 1);
+  }
 });
 
 test('database TLS and exact target cannot be changed through URL options', () => {

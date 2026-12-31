@@ -149,10 +149,42 @@ before connecting real users.
 Provision independent owner, API and worker database logins. Runtime logins
 must have no owner-role membership, schema creation, replication, database/role
 creation or row-security bypass. URL credentials stay private; all three URLs
-must use the manifest's hostname/database and `sslmode=verify-full`. No insecure
+must use their pinned manifest hostname, database and `sslmode=verify-full`. No insecure
 TLS override is supported. Configure production API settings directly on its Render
 service, without linked environment groups, so the preflight can inspect the
 complete configuration. Keep automatic deploys off.
+
+#### Optional private API connection
+
+By default every role uses `database.host`. Keep that public name for the owner
+and worker. If the API and database are in the same Render region, a candidate
+manifest may also set `database.runtimeHost` to the exact short database ID
+shown by Render. Its public name must be that ID followed by
+`.<region>-postgres.render.com`. This is an explicit choice for the API login.
+The tooling will reject a different host, including the public one when the
+private name is pinned.
+
+Before changing the service, run this check in an isolated process in the same
+Render network with locked dependencies. Use the current manifest and existing
+runtime connection first. Then use the candidate manifest and its matching
+`RUNTIME_DATABASE_URL` supplied privately to that process only. Never put a
+connection URL in a command argument.
+
+```sh
+cd services/api-next
+node --import tsx ../../tool/production_backend.mjs --manifest /absolute/private/manifest.json --check-runtime-host
+```
+
+The check opens one verified connection and reads its TLS state, database and
+login. It reports connect and read time together. A successful offline manifest
+check cannot establish that the server certificate covers the private name.
+If DNS, TLS or identity checks fail, keep the original configuration. Never
+disable certificate checks or substitute an unrelated server name. Only roll
+out the manifest and matching runtime URL together after review. Revert both
+together if needed. Run any installer using the private API connection from
+within that network too.
+
+#### Offline server check
 
 Install locked dependencies, then run the offline server check:
 

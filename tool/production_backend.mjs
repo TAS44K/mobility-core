@@ -67,12 +67,21 @@ export async function privateEnvironment(path) {
   }
 }
 
-/** Pin the same public target for all three logins. URL options cannot weaken TLS. */
+/** Only the API may use a separately pinned private name for this same database. */
 export function databaseConnection(raw, manifest, role) {
   const url = new URL(raw);
+  const { host, runtimeHost, runtimeRole } = manifest.database;
+  if (runtimeHost !== undefined) {
+    fail(
+      typeof runtimeHost === 'string' &&
+        /^dpg-[a-z0-9]{16,32}-[a-z]$/.test(runtimeHost) &&
+        host === `${runtimeHost}.${manifest.render.region}-postgres.render.com`,
+    );
+  }
+  const pinnedHost = role === runtimeRole && runtimeHost ? runtimeHost : host;
   fail(
     ['postgres:', 'postgresql:'].includes(url.protocol) &&
-      url.hostname === manifest.database.host &&
+      url.hostname === pinnedHost &&
       decodeURIComponent(url.pathname.slice(1)) === manifest.database.name &&
       decodeURIComponent(url.username) === role &&
       url.password &&
@@ -90,6 +99,38 @@ export function databaseConnection(raw, manifest, role) {
     statement_timeout: 120_000,
     query_timeout: 125_000,
   };
+}
+
+// Execute only on explicit request inside the deployment network. No fallback,
+// migrations, journal access, or application queries.
+export async function checkRuntimeHost(
+  manifest,
+  raw,
+  createPool = (settings) => new Pool(settings),
+) {
+  const settings = databaseConnection(raw, manifest, manifest.database.runtimeRole);
+  const pool = createPool(settings);
+  try {
+    const start = performance.now();
+    const {
+      rows: [identity],
+    } = await pool.query(
+      'SELECT current_database() AS name, current_user AS login, ssl FROM pg_stat_ssl WHERE pid=pg_backend_pid()',
+    );
+    fail(
+      identity?.ssl === true &&
+        identity.name === manifest.database.name &&
+        identity.login === manifest.database.runtimeRole,
+    );
+    return {
+      status: 'runtime_host_verified',
+      networkUsed: true,
+      privateHost: manifest.database.runtimeHost !== undefined,
+      connectAndReadMs: Math.round(performance.now() - start),
+    };
+  } finally {
+    await pool.end();
+  }
 }
 
 export function checkRuntime(manifest, values, { activeProduction = false } = {}) {
@@ -252,11 +293,12 @@ async function main() {
       'operator-file': { type: 'string' },
       'invitation-file': { type: 'string' },
       'initialize-erasure-journal': { type: 'boolean', default: false },
+      'check-runtime-host': { type: 'boolean', default: false },
       'check-database': { type: 'boolean', default: false },
       mode: { type: 'string', default: 'prepare' },
     },
   });
-  fail(args.manifest && args['runtime-file']);
+  fail(args.manifest && (args['runtime-file'] || args['check-runtime-host']));
   fail(['prepare', 'active'].includes(args.mode));
   fail(
     [
@@ -265,6 +307,7 @@ async function main() {
       args['reissue-first-operator'],
       args['complete-first-operator'],
       args['initialize-erasure-journal'],
+      args['check-runtime-host'],
       args['check-database'],
     ].filter(Boolean).length <= 1,
   );
@@ -276,6 +319,11 @@ async function main() {
   );
   fail(validation.status === 0);
   const manifest = JSON.parse(await readFile(args.manifest, 'utf8'));
+  if (args['check-runtime-host']) {
+    fail(!args['runtime-file'] && process.env.RUNTIME_DATABASE_URL);
+    console.log(JSON.stringify(await checkRuntimeHost(manifest, process.env.RUNTIME_DATABASE_URL)));
+    return;
+  }
   const values = await privateEnvironment(args['runtime-file']);
   const config = checkRuntime(manifest, values, { activeProduction: args.mode === 'active' });
   const result = {

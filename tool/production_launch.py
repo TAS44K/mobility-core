@@ -70,7 +70,11 @@ def origin(value):
 
 
 def validate(manifest):
-    shape(manifest, load(TEMPLATE))
+    template = load(TEMPLATE)
+    if (isinstance(manifest, dict) and isinstance(manifest.get("database"), dict)
+            and "runtimeHost" in manifest["database"]):
+        template["database"]["runtimeHost"] = None
+    shape(manifest, template)
     for field in ["apiOrigin", "opsOrigin", "publicSiteOrigin"]:
         origin(manifest[field])
     require(len({manifest[field] for field in ["apiOrigin", "opsOrigin", "publicSiteOrigin"]}) == 3,
@@ -90,6 +94,11 @@ def validate(manifest):
     require(render["apiPlan"] in {"starter", "standard", "pro"}, "Choose an always-on API plan.")
     db = manifest["database"]
     hostname(db["host"])
+    if "runtimeHost" in db:
+        private = db["runtimeHost"]
+        require(re.fullmatch(r"dpg-[a-z0-9]{16,32}-[a-z]", private) and
+                db["host"] == f"{private}.{render['region']}-postgres.render.com",
+                "Runtime host must match the approved regional Render database.")
     require(re.fullmatch(r"[a-z][a-z0-9_]{0,62}", db["name"]), "Invalid database name.")
     require(re.fullmatch(r"[a-z][a-z0-9_]{0,62}", db["ownerRole"]), "Invalid database owner role.")
     require(len({db[key] for key in ["ownerRole", "runtimeRole", "workerRole"]}) == 3,
