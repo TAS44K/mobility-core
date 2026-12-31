@@ -186,6 +186,10 @@ class AuthInterceptor extends Interceptor {
   final TokenStore _tokenStore;
   final ClientMetadata _metadata;
   static const _retried = 'trotxi.auth.retried';
+  static const _singleAttemptTimeout = Duration(seconds: 10);
+  static final _passPath = RegExp(r'^/v1/me/reservations/[^/]+/pass$');
+  static bool _issuesPass(RequestOptions request) =>
+      request.method == 'POST' && _passPath.hasMatch(request.uri.path);
 
   /// The "whiteboard": null when no refresh is in progress. The first 401
   /// to arrive starts a refresh and writes its Future here; any 401 that
@@ -208,6 +212,10 @@ class AuthInterceptor extends Interceptor {
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
+    if (_issuesPass(options) ||
+        (options.method == 'POST' && options.uri.path == '/v1/auth/refresh')) {
+      options.receiveTimeout = _singleAttemptTimeout;
+    }
     final String? accessToken;
     try {
       accessToken = await _tokenStore.getAccessToken();
@@ -308,6 +316,18 @@ class AuthInterceptor extends Interceptor {
       );
     }
 
+    // Session recovery may refresh credentials, but issuing a boarding
+    // proof again must be an explicit action by the rider.
+    if (_issuesPass(err.requestOptions)) {
+      return handler.next(DioException(
+        requestOptions: err.requestOptions,
+        error: const ApiException(
+          0,
+          'Session refreshed. Please try your boarding pass again.',
+          code: 'pass_retry_required',
+        ),
+      ));
+    }
     final retry = err.requestOptions.copyWith(
       headers: {
         ...err.requestOptions.headers,
@@ -361,11 +381,13 @@ class AuthInterceptor extends Interceptor {
         throw StateError('No refresh token available');
       }
 
-      // Instantiate a isolated client for the refresh call
+      // This isolated client skips onRequest. Give token rotation the same
+      // receive budget without changing the shared transport's defaults.
       final refreshClient = TrotxiApiClient(
-        // Keep configured transport/TLS/timeouts, but do not recurse through
-        // auth or map away the refresh endpoint's HTTP status.
-        dio: _dio.clone(interceptors: Interceptors()),
+        dio: _dio.clone(
+          options: _dio.options.copyWith(receiveTimeout: _singleAttemptTimeout),
+          interceptors: Interceptors(),
+        ),
         interceptors: [],
       );
 

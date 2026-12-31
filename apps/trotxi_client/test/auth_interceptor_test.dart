@@ -113,6 +113,54 @@ void main() {
     });
   }
 
+  const pass = '/v1/me/reservations/seat/pass';
+  const refresh = '/v1/auth/refresh';
+  for (final path in [pass, refresh]) {
+    test('$path allows ten seconds and never repeats a timed out POST',
+        () async {
+      final attempts = <Duration?>[];
+      serve((o) {
+        attempts.add(o.receiveTimeout);
+        throw DioException(
+            requestOptions: o, type: DioExceptionType.receiveTimeout);
+      });
+      expect((await _failure(dio.post(path))).error, isA<OfflineException>());
+      expect(attempts, [const Duration(seconds: 10)]);
+    });
+  }
+
+  test(
+      'isolated token rotation gets ten seconds once and leaves other POSTs alone',
+      () async {
+    final attempts = <RequestOptions>[];
+    serve((o) {
+      attempts.add(o);
+      if (o.path == refresh) {
+        throw DioException(
+            requestOptions: o, type: DioExceptionType.receiveTimeout);
+      }
+      return _json(o.path == '/me' ? 401 : 200);
+    });
+    expect((await _failure(dio.get('/me'))).error, isA<OfflineException>());
+    await dio.post('/v1/me/reservations/seat/confirm');
+    expect(attempts.map((o) => o.path),
+        ['/me', refresh, '/v1/me/reservations/seat/confirm']);
+    expect(attempts[1].receiveTimeout, const Duration(seconds: 10));
+    expect(attempts[2].receiveTimeout, const Duration(seconds: 3));
+    expect(store.clears, 0);
+  });
+
+  test(
+      'a rejected pass can refresh credentials but only the rider can reissue it',
+      () async {
+    serve((o) => o.path == refresh ? _rotated() : _json(401));
+    final error = (await _failure(dio.post(pass))).error;
+    expect(requests, 1);
+    expect(refreshes, 1);
+    expect(store.access, 'new-access');
+    expect(error, isA<ApiException>());
+  });
+
   test('secure access failure does not dispatch a request or expose the cause',
       () async {
     store.failRead = true;
