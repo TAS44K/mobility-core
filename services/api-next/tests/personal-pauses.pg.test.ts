@@ -311,3 +311,13 @@ test('PAUSE-06 a restriction imposed during a break survives resume and time can
     1,
   );
 });
+
+test('Home skips departures inside a planned break before the pause starts', async (t) => {
+  const f = await fixture(t);
+  const transport = new TransportService({ ...f.dependencies, cursorSecret: Buffer.alloc(32, 9) });
+  await transport.generateTrips(f.admin, { serviceDate: f.day(8) });
+  await f.post('/v1/me/membership/pauses', f.input, randomUUID(), 201);
+  const result = await f.membership.read(f.actor, 'getMembership');
+  const body = result.body as { data: { nextJourney: { travelDate: string } } };
+  assert.equal(body.data.nextJourney.travelDate, f.day(8));
+});

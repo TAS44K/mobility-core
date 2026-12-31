@@ -276,6 +276,8 @@ class _$Reservation extends Reservation {
   @override
   final ReservationTripStatusEnum? tripStatus;
   @override
+  final DateTime? tripScheduledAt;
+  @override
   final ReservationDirectionEnum direction;
   @override
   final ReservationStatusEnum status;
@@ -302,6 +304,7 @@ class _$Reservation extends Reservation {
       this.tripId,
       required this.travelDate,
       this.tripStatus,
+      this.tripScheduledAt,
       required this.direction,
       required this.status,
       this.pickupOccurrenceId,
@@ -327,6 +330,7 @@ class _$Reservation extends Reservation {
         tripId == other.tripId &&
         travelDate == other.travelDate &&
         tripStatus == other.tripStatus &&
+        tripScheduledAt == other.tripScheduledAt &&
         direction == other.direction &&
         status == other.status &&
         pickupOccurrenceId == other.pickupOccurrenceId &&
@@ -345,6 +349,7 @@ class _$Reservation extends Reservation {
     _$hash = $jc(_$hash, tripId.hashCode);
     _$hash = $jc(_$hash, travelDate.hashCode);
     _$hash = $jc(_$hash, tripStatus.hashCode);
+    _$hash = $jc(_$hash, tripScheduledAt.hashCode);
     _$hash = $jc(_$hash, direction.hashCode);
     _$hash = $jc(_$hash, status.hashCode);
     _$hash = $jc(_$hash, pickupOccurrenceId.hashCode);
@@ -365,6 +370,7 @@ class _$Reservation extends Reservation {
           ..add('tripId', tripId)
           ..add('travelDate', travelDate)
           ..add('tripStatus', tripStatus)
+          ..add('tripScheduledAt', tripScheduledAt)
           ..add('direction', direction)
           ..add('status', status)
           ..add('pickupOccurrenceId', pickupOccurrenceId)
@@ -397,6 +403,11 @@ class ReservationBuilder implements Builder<Reservation, ReservationBuilder> {
   ReservationTripStatusEnum? get tripStatus => _$this._tripStatus;
   set tripStatus(ReservationTripStatusEnum? tripStatus) =>
       _$this._tripStatus = tripStatus;
+
+  DateTime? _tripScheduledAt;
+  DateTime? get tripScheduledAt => _$this._tripScheduledAt;
+  set tripScheduledAt(DateTime? tripScheduledAt) =>
+      _$this._tripScheduledAt = tripScheduledAt;
 
   ReservationDirectionEnum? _direction;
   ReservationDirectionEnum? get direction => _$this._direction;
@@ -449,6 +460,7 @@ class ReservationBuilder implements Builder<Reservation, ReservationBuilder> {
       _tripId = $v.tripId;
       _travelDate = $v.travelDate;
       _tripStatus = $v.tripStatus;
+      _tripScheduledAt = $v.tripScheduledAt;
       _direction = $v.direction;
       _status = $v.status;
       _pickupOccurrenceId = $v.pickupOccurrenceId;
@@ -484,6 +496,7 @@ class ReservationBuilder implements Builder<Reservation, ReservationBuilder> {
           travelDate: BuiltValueNullFieldError.checkNotNull(
               travelDate, r'Reservation', 'travelDate'),
           tripStatus: tripStatus,
+          tripScheduledAt: tripScheduledAt,
           direction: BuiltValueNullFieldError.checkNotNull(
               direction, r'Reservation', 'direction'),
           status: BuiltValueNullFieldError.checkNotNull(

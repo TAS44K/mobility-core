@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:trotxi_api_client/src/model/membership_access.dart';
+import 'package:trotxi_api_client/src/model/membership_next_journey.dart';
 import 'package:trotxi_api_client/src/model/membership_membership.dart';
 import 'package:trotxi_api_client/src/model/membership_entitlements.dart';
 import 'package:trotxi_api_client/src/model/membership_commute.dart';
@@ -19,6 +20,7 @@ part 'membership.g.dart';
 /// * [membership]
 /// * [coverage]
 /// * [upcomingCoverage]
+/// * [nextJourney]
 /// * [lastCoverageEndedAt]
 /// * [access]
 /// * [commute]
@@ -33,6 +35,9 @@ abstract class Membership implements Built<Membership, MembershipBuilder> {
 
   @BuiltValueField(wireName: r'upcomingCoverage')
   MembershipCoverage? get upcomingCoverage;
+
+  @BuiltValueField(wireName: r'nextJourney')
+  MembershipNextJourney? get nextJourney;
 
   @BuiltValueField(wireName: r'lastCoverageEndedAt')
   DateTime? get lastCoverageEndedAt;
@@ -88,6 +93,13 @@ class _$MembershipSerializer implements PrimitiveSerializer<Membership> {
       yield serializers.serialize(
         object.upcomingCoverage,
         specifiedType: const FullType.nullable(MembershipCoverage),
+      );
+    }
+    if (object.nextJourney != null) {
+      yield r'nextJourney';
+      yield serializers.serialize(
+        object.nextJourney,
+        specifiedType: const FullType.nullable(MembershipNextJourney),
       );
     }
     yield r'lastCoverageEndedAt';
@@ -162,6 +174,14 @@ class _$MembershipSerializer implements PrimitiveSerializer<Membership> {
           ) as MembershipCoverage?;
           if (valueDes == null) continue;
           result.upcomingCoverage.replace(valueDes);
+          break;
+        case r'nextJourney':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(MembershipNextJourney),
+          ) as MembershipNextJourney?;
+          if (valueDes == null) continue;
+          result.nextJourney.replace(valueDes);
           break;
         case r'lastCoverageEndedAt':
           final valueDes = serializers.deserialize(

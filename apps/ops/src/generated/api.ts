@@ -4887,6 +4887,16 @@ export interface components {
         /** @enum {string} */
         renewalMode: 'manual' | 'automatic';
       } | null;
+      /** @description Next undecided journey covered by the plan, including runs awaiting a vehicle. */
+      nextJourney?: {
+        tripId: string;
+        /** Format: date */
+        travelDate: string;
+        /** @enum {string} */
+        direction: 'outbound' | 'return';
+        /** Format: date-time */
+        scheduledAt: string;
+      } | null;
       /** Format: date-time */
       lastCoverageEndedAt: string | null;
       access: {
@@ -6691,6 +6701,8 @@ export interface components {
       travelDate: string;
       /** @enum {string|null} */
       tripStatus?: 'scheduled' | 'active' | 'completed' | 'cancelled' | null;
+      /** Format: date-time */
+      tripScheduledAt?: string | null;
       /** @enum {string} */
       direction: 'outbound' | 'return';
       /** @enum {string} */
