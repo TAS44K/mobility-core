@@ -14,6 +14,7 @@ void main() {
   late List<Map<String, Object?>> requests;
   late List<RequestOptions> writes;
   bool failed = false;
+  late Map<String, List<int>> serviceDays;
   Map<String, Object?>? commute;
   Map<String, Object?> membership() => {
     'data': {
@@ -51,7 +52,7 @@ void main() {
     'serviceWindow': dir == 'outbound' ? 'morning' : 'evening',
     'localDeparture': dir == 'outbound' ? '06:30' : '17:30',
     'timeZone': 'Africa/Accra',
-    'weekdays': [1, 2, 3, 4, 5],
+    'weekdays': serviceDays[dir] ?? [1, 2, 3, 4, 5],
     'effectiveFrom': '2026-01-01',
     'effectiveTo': null,
     'createdAt': timestamp,
@@ -118,6 +119,7 @@ void main() {
     // These widget cases exercise the real generated contract, not the OS
     // session queue across fake clocks. Root/session tests retain real auth.
     f.transport.dio.interceptors.removeWhere((i) => i is wire.AuthInterceptor);
+    serviceDays = {};
     requests = [];
     writes = [];
     failed = false;
@@ -224,54 +226,175 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Map<String, dynamic>? submitted;
+  Future<void> waitlist(
+    WidgetTester tester, {
+    bool failFirst = false,
+    bool saved = false,
+    Size size = const Size(430, 932),
+  }) async {
+    final transportReply = f.reply;
+    submitted = null;
+    f.reply = (o) {
+      if (o.path == '/v1/me/verification') {
+        return jsonResponse({
+          'data': {
+            'phone': {
+              'status': 'verified',
+              'maskedNumber': null,
+              'verifiedAt': timestamp,
+            },
+            'standbyEligible': true,
+            'missing': <String>[],
+          },
+        });
+      }
+      if (o.path == '/v1/me/standby') {
+        if (o.method == 'POST') {
+          writes.add(o);
+          if (failFirst && writes.length == 1) {
+            if (saved) submitted = bodyOf(o);
+            return jsonResponse({
+              'error': {
+                'code': 'unavailable',
+                'message': 'Service unavailable.',
+              },
+            }, 503);
+          }
+          submitted = bodyOf(o);
+        }
+        final application = {
+          'id': 'application',
+          'riderId': 'rider',
+          'riderName': 'Ama',
+          'routeName': 'New corridor',
+          'state': 'submitted',
+          'createdAt': timestamp,
+          'selection': submitted?['selection'],
+          'travelDays': submitted?['travelDays'],
+          'offer': null,
+        };
+        return o.method == 'POST'
+            ? jsonResponse({'data': application}, 201)
+            : jsonResponse(page(submitted == null ? [] : [application]));
+      }
+      return transportReply(o);
+    };
+    await tester.binding.setSurfaceSize(size);
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: StandbyPage(client: f.api),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tap(WidgetTester tester, String label) async {
+    final target = find.text(label);
+    await tester.ensureVisible(target);
+    await tester.pumpAndSettle();
+    await tester.tap(target);
+    await tester.pumpAndSettle();
+  }
+
+  for (final direction in ['outbound', 'return']) {
+    testWidgets(
+      'waitlist filters $direction departures with no matching days',
+      (tester) async {
+        serviceDays[direction] = [6];
+        await waitlist(tester);
+        addTearDown(f.api.dispose);
+        await tap(tester, 'Choose a route');
+        await tap(tester, 'New corridor');
+        if (direction == 'return') {
+          await tap(tester, '06:30');
+          await tap(tester, 'Home');
+          await tap(tester, 'Office');
+        }
+        expect(
+          find.text(direction == 'return' ? '17:30' : '06:30'),
+          findsNothing,
+        );
+        expect(find.textContaining('on your travel days'), findsOneWidget);
+        expect(writes, isEmpty);
+      },
+    );
+  }
+
+  for (final saved in [false, true]) {
+    testWidgets(
+      'failed send after scrolling reloads applications and preserves the draft (saved: $saved)',
+      (tester) async {
+        await waitlist(
+          tester,
+          failFirst: true,
+          saved: saved,
+          size: const Size(360, 640),
+        );
+        addTearDown(f.api.dispose);
+        await choose(tester, button: 'Choose a route', reveal: false);
+        await tap(tester, 'Send my request');
+        expect(writes, hasLength(1));
+        expect(
+          f.requests.where(
+            (r) => r.path == '/v1/me/standby' && r.method == 'GET',
+          ),
+          hasLength(2),
+        );
+        if (saved) {
+          expect(find.text('On the waitlist'), findsOneWidget);
+          expect(find.textContaining('Service unavailable'), findsNothing);
+          expect(find.text('Review request'), findsNothing);
+          return;
+        }
+        final error = find.textContaining('Service unavailable');
+        final action = find.text('Review request');
+        expect(error, findsOneWidget);
+        expect(tester.getTopLeft(error).dy, greaterThan(0));
+        expect(
+          tester.getBottomRight(error).dy,
+          lessThan(tester.getTopLeft(action).dy),
+        );
+        expect(tester.getBottomRight(action).dy, lessThanOrEqualTo(640));
+        await tap(tester, 'Review request');
+        expect(find.text('06:30'), findsOneWidget);
+        expect(find.text('17:30'), findsOneWidget);
+        await tap(tester, 'Send my request');
+        expect(writes, hasLength(2));
+        expect(bodyOf(writes.first), bodyOf(writes.last));
+        expect(find.text('On the waitlist'), findsOneWidget);
+      },
+    );
+  }
+
+  testWidgets(
+    'dismissed review keeps route choices but rechecks changed days',
+    (tester) async {
+      await waitlist(tester);
+      addTearDown(f.api.dispose);
+      serviceDays['return'] = [5];
+      await choose(tester, button: 'Choose a route', reveal: false);
+      await tap(tester, 'Not now');
+      expect(find.text('Review request'), findsOneWidget);
+      await tap(tester, 'Fri');
+      await tap(tester, 'Review request');
+      expect(find.text('Send my request'), findsNothing);
+      expect(find.textContaining('return service'), findsOneWidget);
+      expect(writes, isEmpty);
+      await tap(tester, 'Fri');
+      await tap(tester, 'Review request');
+      await tap(tester, 'Send my request');
+      expect(writes, hasLength(1));
+    },
+  );
+
   for (final plan in ['weekly', 'biweekly', 'monthly']) {
     testWidgets('waitlist submits the selected $plan plan with travel days', (
       tester,
     ) async {
-      final transportReply = f.reply;
-      Map<String, dynamic>? submitted;
-      f.reply = (o) {
-        if (o.path == '/v1/me/verification') {
-          return jsonResponse({
-            'data': {
-              'phone': {
-                'status': 'verified',
-                'maskedNumber': null,
-                'verifiedAt': timestamp,
-              },
-              'standbyEligible': true,
-              'missing': <String>[],
-            },
-          });
-        }
-        if (o.path == '/v1/me/standby') {
-          if (o.method == 'POST') submitted = bodyOf(o);
-          final application = {
-            'id': 'application',
-            'riderId': 'rider',
-            'riderName': 'Ama',
-            'routeName': 'New corridor',
-            'state': 'submitted',
-            'createdAt': timestamp,
-            'selection': submitted?['selection'],
-            'travelDays': submitted?['travelDays'],
-            'offer': null,
-          };
-          return o.method == 'POST'
-              ? jsonResponse({'data': application}, 201)
-              : jsonResponse(page(submitted == null ? [] : [application]));
-        }
-        return transportReply(o);
-      };
-      await tester.binding.setSurfaceSize(const Size(430, 932));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.lightTheme,
-          home: StandbyPage(client: f.api),
-        ),
-      );
-      await tester.pumpAndSettle();
+      await waitlist(tester);
       expect(find.text('Waitlist & offers'), findsOneWidget);
       expect(
         find.textContaining('Tell us when and where you travel'),

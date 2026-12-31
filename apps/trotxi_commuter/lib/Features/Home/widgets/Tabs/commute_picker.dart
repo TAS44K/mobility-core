@@ -44,9 +44,11 @@ class CommutePickerPage extends StatefulWidget {
     super.key,
     required this.client,
     this.initialJourney,
+    this.travelDays,
   });
   final CommuterApi client;
   final JourneyMatch? initialJourney;
+  final Set<int>? travelDays;
   @override
   State<CommutePickerPage> createState() => _CommutePickerPageState();
 }
@@ -138,6 +140,15 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
     _refreshFailed = false;
   }
 
+  // Keep the exact search date while the rider still wants that weekday.
+  // If they removed it, use their revised recurring days for both legs.
+  bool _matchesSearchDate(CommuteLegChoice choice) {
+    final day = _seedJourney?.serviceDate;
+    return day == null ||
+        widget.travelDays?.contains(day.weekday) == false ||
+        operatesOn(choice, day);
+  }
+
   Future<void> _selectRoute(wire.Route route, {JourneyMatch? initial}) async {
     final attempt = ++_attempt;
     final generation = widget.client.sessionGeneration;
@@ -179,7 +190,12 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
       final choices =
           [
             for (final choice in catalog.choices)
-              if (choice.route.id == route.id) choice,
+              if (choice.route.id == route.id &&
+                  (widget.travelDays == null ||
+                      choice.schedule.weekdays.any(
+                        widget.travelDays!.contains,
+                      )))
+                choice,
           ]..sort(
             (a, b) =>
                 a.schedule.localDeparture.compareTo(b.schedule.localDeparture),
@@ -197,8 +213,7 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
               (c) =>
                   c.schedule.id == initial.choice.schedule.id &&
                   c.version.id == initial.choice.version.id &&
-                  (initial.serviceDate == null ||
-                      operatesOn(c, initial.serviceDate!)),
+                  _matchesSearchDate(c),
             );
             if (matching.isNotEmpty) {
               final choice = matching.first;
@@ -325,8 +340,7 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
                   _suggestedReturn == null ||
                   c.schedule.serviceWindow !=
                       _suggestedReturn!.choice.schedule.serviceWindow) &&
-              (_seedJourney?.serviceDate == null ||
-                  operatesOn(c, _seedJourney!.serviceDate!)),
+              _matchesSearchDate(c),
         )
         .toList();
     final stops = _choice == null
@@ -529,7 +543,9 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
                       context,
                       icon: Icons.schedule_rounded,
                       title: 'No departures available',
-                      message: 'Go back and choose another route.',
+                      message: widget.travelDays == null
+                          ? 'Go back and choose another route.'
+                          : 'No matching service on your travel days. Change days or choose another route.',
                     ),
                   for (final choice in departures)
                     _choiceCard(

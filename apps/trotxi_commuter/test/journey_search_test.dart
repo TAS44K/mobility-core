@@ -10,6 +10,7 @@ import 'package:trotxi_commuter/Features/Home/widgets/Tabs/commute_picker.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/profile_tab.dart';
 import 'package:trotxi_commuter/core/cache/public_cache.dart';
 import 'package:trotxi_commuter/core/config/theme/app_theme.dart';
+import 'package:trotxi_commuter/Features/Home/widgets/Tabs/standby_page.dart';
 import 'replacement_fixture.dart';
 
 final _serializers = wire.TrotxiApiClient().serializers;
@@ -753,6 +754,86 @@ void main() {
     expect(find.text('Some routes couldn’t load'), findsNothing);
     expect(tester.takeException(), isNull);
     fixture.api.dispose();
+  });
+  testWidgets('Plan this commute starts on the searched Saturday only', (
+    tester,
+  ) async {
+    final f = Fixture();
+    addTearDown(f.api.dispose);
+    f.transport.dio.interceptors.removeWhere((i) => i is wire.AuthInterceptor);
+    f.reply = (o) => o.path == '/v1/me/verification'
+        ? jsonResponse({
+            'data': {
+              'phone': {
+                'status': 'verified',
+                'maskedNumber': null,
+                'verifiedAt': timestamp,
+              },
+              'standbyEligible': true,
+              'missing': <String>[],
+            },
+          })
+        : jsonResponse(page([]));
+    final selected = findJourneys(
+      [choice()],
+      from: 'circle',
+      to: 'madina',
+      day: DateTime.utc(2026, 10, 17),
+    ).single;
+    await tester.binding.setSurfaceSize(const Size(430, 1100));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: StandbyPage(client: f.api, initialJourney: selected),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final chips = tester.widgetList<FilterChip>(find.byType(FilterChip));
+    expect(chips.where((c) => c.selected).map((c) => (c.label as Text).data), [
+      'Sat',
+    ]);
+  });
+  testWidgets('changing the requested day releases the original search date', (
+    tester,
+  ) async {
+    final f = Fixture();
+    addTearDown(f.api.dispose);
+    await f.signedIn();
+    f.reply = (request) => request.path == '/v1/route-catalog'
+        ? jsonResponse(
+            page([
+              catalogEntry(
+                schedules: [
+                  scheduleData('outbound'),
+                  {
+                    ...scheduleData('return'),
+                    'weekdays': [1],
+                  },
+                ],
+              ),
+            ]),
+          )
+        : unavailable();
+    final selected = findJourneys(
+      [choice()],
+      from: 'circle',
+      to: 'madina',
+      day: DateTime.utc(2026, 10, 17),
+    ).single;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: CommutePickerPage(
+          client: f.api,
+          initialJourney: selected,
+          travelDays: const {1},
+        ),
+      ),
+    );
+    await settleRequests(tester);
+    expect(find.textContaining('Outbound: Circle → Madina'), findsOneWidget);
+    expect(find.text('17:30'), findsOneWidget);
   });
   testWidgets('selected outbound is preserved and return choices are shown', (
     tester,
