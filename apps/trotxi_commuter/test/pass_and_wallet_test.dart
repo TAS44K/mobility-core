@@ -38,17 +38,20 @@ void main() {
     'updatedAt': timestamp,
     'version': 1,
   };
-  ResponseBody proof(String id, {String code = 'A3BC'}) => jsonResponse({
-    'data': {
-      'reservationId': id,
-      'tripId': 'trip-$id',
-      'qrToken': const String.fromEnvironment('BOARDING_SAMPLE_QR').isNotEmpty
-          ? const String.fromEnvironment('BOARDING_SAMPLE_QR')
-          : 'proof-$id',
-      'expiresAt': now.add(const Duration(seconds: 10)).toIso8601String(),
-      'boardingCode': code,
-    },
-  });
+  ResponseBody proof(String id, {String code = 'A3BC', String? qrToken}) =>
+      jsonResponse({
+        'data': {
+          'reservationId': id,
+          'tripId': 'trip-$id',
+          'qrToken':
+              qrToken ??
+              (const String.fromEnvironment('BOARDING_SAMPLE_QR').isNotEmpty
+                  ? const String.fromEnvironment('BOARDING_SAMPLE_QR')
+                  : 'proof-$id'),
+          'expiresAt': now.add(const Duration(seconds: 10)).toIso8601String(),
+          'boardingCode': code,
+        },
+      });
   setUp(() {
     f = Fixture();
     // Widget timing/selection tests use the real wire serializer, errors and
@@ -629,6 +632,64 @@ void main() {
       );
       expect(find.byType(BoardingQr), findsNothing);
       expect(f.requests.where((r) => r.method == 'POST'), isEmpty);
+      await finish(tester);
+    },
+  );
+
+  testWidgets(
+    'a pass renewal 401 keeps the valid QR visible through token rotation',
+    (tester) async {
+      // Use the complete interceptor chain for this renewal.
+      final fallback = f.reply;
+      f.api.dispose();
+      f = Fixture();
+      await f.signedIn();
+      const path = '/v1/me/reservations/outbound/pass';
+      const refresh = '/v1/auth/refresh';
+      final rotation = Completer<ResponseBody>();
+      final passes = <RequestOptions>[];
+      f.reply = (request) {
+        if (request.path == refresh) return rotation.future;
+        if (request.path != path) return fallback(request);
+        passes.add(request);
+        if (passes.length == 1) return proof('outbound', qrToken: 'first');
+        if (request.headers['Authorization'] != 'Bearer access-Rotated') {
+          return jsonResponse({
+            'error': {'code': 'unauthorized', 'message': 'expired'},
+          }, 401);
+        }
+        return proof('outbound', qrToken: 'renewed');
+      };
+
+      await pump(
+        tester,
+        PassTab(
+          client: f.api,
+          now: () => now,
+          initialReservationId: 'outbound',
+        ),
+      );
+      String shownQr() =>
+          tester.widget<BoardingQr>(find.byType(BoardingQr)).data;
+      expect(shownQr(), 'first');
+      // The pass has ten seconds of life and renews three seconds before expiry.
+      now = now.add(const Duration(seconds: 7));
+      await tester.pump(const Duration(seconds: 7));
+      await tester.pump();
+      expect(f.requests.where((o) => o.path == refresh), hasLength(1));
+      expect(shownQr(), 'first');
+      rotation.complete(jsonResponse(tokens('Rotated')));
+      await tester.pumpAndSettle();
+      expect(find.byType(QrImageView), findsOneWidget);
+      expect(shownQr(), 'renewed');
+      expect(find.text('Try Again'), findsNothing);
+      expect(f.requests.where((o) => o.path == refresh), hasLength(1));
+      expect(passes, hasLength(3));
+      expect(passes[1].headers['Idempotency-Key'], isNotEmpty);
+      expect(
+        passes[2].headers['Idempotency-Key'],
+        passes[1].headers['Idempotency-Key'],
+      );
       await finish(tester);
     },
   );

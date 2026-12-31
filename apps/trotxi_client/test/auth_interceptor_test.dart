@@ -151,14 +151,48 @@ void main() {
   });
 
   test(
-      'a rejected pass can refresh credentials but only the rider can reissue it',
+      'a pass 401 refreshes once and resends the same intent with the new token',
       () async {
+    final attempts = <RequestOptions>[];
+    serve((o) {
+      attempts.add(o);
+      if (o.path == refresh) return _rotated();
+      return o.headers['Authorization'] == 'Bearer new-access'
+          ? _json(200, {'qrToken': 'renewed'})
+          : _json(401);
+    });
+    final response = await dio.post(pass,
+        options: Options(headers: {'Idempotency-Key': 'renewal'}));
+    expect(response.data['qrToken'], 'renewed');
+    expect(attempts.map((o) => o.path), [pass, refresh, pass]);
+    expect(attempts.map((o) => o.method), everyElement('POST'));
+    expect(attempts.map((o) => o.receiveTimeout),
+        everyElement(const Duration(seconds: 10)));
+    expect(attempts.first.headers['Authorization'], 'Bearer old-access');
+    expect(attempts.last.headers['Authorization'], 'Bearer new-access');
+    expect(attempts.last.headers['Idempotency-Key'], 'renewal');
+    expect(store.saves, 1);
+  });
+
+  test('a second pass 401 stops after one refresh and one resend', () async {
     serve((o) => o.path == refresh ? _rotated() : _json(401));
-    final error = (await _failure(dio.post(pass))).error;
-    expect(requests, 1);
+    expect(
+        (await _failure(dio.post(pass))).error, isA<UnauthorizedException>());
+    expect(requests, 2);
     expect(refreshes, 1);
-    expect(store.access, 'new-access');
-    expect(error, isA<ApiException>());
+  });
+
+  test('a pass timeout after a 401 resend cannot cause another delivery',
+      () async {
+    serve((o) {
+      if (o.path == refresh) return _rotated();
+      if (requests == 1) return _json(401);
+      throw DioException(
+          requestOptions: o, type: DioExceptionType.receiveTimeout);
+    });
+    expect((await _failure(dio.post(pass))).error, isA<OfflineException>());
+    expect(requests, 2);
+    expect(refreshes, 1);
   });
 
   test('secure access failure does not dispatch a request or expose the cause',

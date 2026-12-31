@@ -317,18 +317,6 @@ class AuthInterceptor extends Interceptor {
       );
     }
 
-    // Session recovery may refresh credentials, but issuing a boarding
-    // proof again must be an explicit action by the rider.
-    if (_issuesPass(err.requestOptions)) {
-      return handler.next(DioException(
-        requestOptions: err.requestOptions,
-        error: const ApiException(
-          0,
-          'Session refreshed. Please try your boarding pass again.',
-          code: 'pass_retry_required',
-        ),
-      ));
-    }
     final retry = err.requestOptions.copyWith(
       headers: {
         ...err.requestOptions.headers,
