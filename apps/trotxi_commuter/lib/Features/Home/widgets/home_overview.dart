@@ -22,6 +22,7 @@ void refreshHomeOverview(WidgetRef ref, CommuterApi client) {
 final homeMembershipProvider = FutureProvider.autoDispose
     .family<wire.Membership, CommuterApi>((ref, client) async {
       final generation = client.sessionGeneration;
+      ref.watch(homeServiceDayProvider);
       final result = await client.membership();
       client.ensureSession(generation);
       return result;
@@ -33,28 +34,21 @@ final homeUpcomingProvider = FutureProvider.autoDispose
       final today = ref.watch(homeServiceDayProvider).toDateTime(utc: true);
       final rows = await client.homeReservations(today.toDate());
       client.ensureSession(generation);
-      List<wire.Reservation> candidates(List<wire.Reservation> rows) =>
-          rows
-              .where(
-                (r) =>
-                    r.travelDate.compareTo(today.toDate()) >= 0 &&
-                    (r.status == wire.ReservationStatusEnum.reserved ||
-                        r.status == wire.ReservationStatusEnum.pending),
-              )
-              .toList()
-            ..sort((a, b) {
-              final date = a.travelDate.compareTo(b.travelDate);
-              return date != 0
-                  ? date
-                  : a.direction.name.compareTo(b.direction.name);
-            });
-      final active = candidates(rows);
+      final active = upcomingReservations(
+        rows,
+        today.toDate(),
+        DateTime.now().toUtc(),
+      );
       if (active.isNotEmpty) return active.first;
       // Only a missing earlier candidate makes the final look-ahead day relevant.
       final last = today.add(const Duration(days: 30)).toDate();
       final tail = await client.reservations(from: last, to: last);
       client.ensureSession(generation);
-      final remaining = candidates(tail);
+      final remaining = upcomingReservations(
+        tail,
+        today.toDate(),
+        DateTime.now().toUtc(),
+      );
       return remaining.isEmpty ? null : remaining.first;
     }, retry: noHomeRetry);
 

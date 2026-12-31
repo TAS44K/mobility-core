@@ -9,6 +9,19 @@ import 'package:trotxi_commuter/core/config/theme/app_typography.dart';
 import 'package:trotxi_commuter/core/widgets/app_surfaces.dart';
 import 'ride_journey_cards.dart';
 
+bool departureChanged(Object error) =>
+    error is ApiException &&
+    const {
+      'departure_unavailable',
+      'service_started',
+      'service_day_past',
+      'coverage_required',
+      'commute_unavailable',
+      'travel_day_not_covered',
+      'journey_rides_exhausted',
+      'rides_unavailable',
+    }.contains(error.code);
+
 /// Figma 2444:694. Reviewing is read-only. A seat is requested only after the
 /// explicit confirm action, for the reservation's date and direction.
 class ConfirmRidePage extends StatefulWidget {
@@ -26,7 +39,7 @@ class ConfirmRidePage extends StatefulWidget {
 class _ConfirmRidePageState extends State<ConfirmRidePage> {
   wire.ReservationDetail? _detail;
   String? _error;
-  bool _loading = true, _saving = false;
+  bool _loading = true, _saving = false, _changed = false;
   late final int _generation = widget.client.sessionGeneration;
   bool get _current =>
       mounted && _generation == widget.client.sessionGeneration;
@@ -79,6 +92,7 @@ class _ConfirmRidePageState extends State<ConfirmRidePage> {
         wire.ReservationDecision(
           (b) => b
             ..travelDate = detail.reservation.travelDate
+            ..tripId = detail.reservation.tripId
             ..direction =
                 detail.reservation.direction ==
                     wire.ReservationDirectionEnum.outbound
@@ -103,11 +117,14 @@ class _ConfirmRidePageState extends State<ConfirmRidePage> {
       }
     } catch (e) {
       if (_current) {
-        setState(
-          () => _error = e is TrotxiException
+        setState(() {
+          _changed = departureChanged(e);
+          _error = _changed
+              ? 'This journey is no longer available. Check Home for your next journey.'
+              : e is TrotxiException
               ? e.message
-              : 'Could not confirm this ride. Please retry.',
-        );
+              : 'Could not confirm this ride. Please retry.';
+        });
       }
     } finally {
       if (_current) setState(() => _saving = false);
@@ -115,6 +132,7 @@ class _ConfirmRidePageState extends State<ConfirmRidePage> {
   }
 
   bool _canConfirm(wire.ReservationDetail detail) =>
+      !_changed &&
       detail.reservation.status == wire.ReservationStatusEnum.pending &&
       detail.reservation.journeyConfirmed != true &&
       detail.trip?.status != wire.ReservationDetailTripStatusEnum.cancelled &&
@@ -188,7 +206,10 @@ class _ConfirmRidePageState extends State<ConfirmRidePage> {
                   if (_loading)
                     const Center(child: CircularProgressIndicator()),
                   if (!_loading && detail != null) ...[
-                    if (!_canConfirm(detail)) ...[
+                    if (_changed) ...[
+                      _field('Journey updated', _error!),
+                      const SizedBox(height: 16),
+                    ] else if (!_canConfirm(detail)) ...[
                       _field(
                         'Journey updated',
                         detail.reservation.journeyConfirmed == true ||
@@ -290,18 +311,16 @@ class _ConfirmRidePageState extends State<ConfirmRidePage> {
                     ),
                     const SizedBox(height: 24),
                   ],
-                  if (_error != null &&
-                      (detail == null || !_canConfirm(detail))) ...[
+                  if (_error != null && detail == null) ...[
                     const SizedBox(height: 16),
                     Text(
                       _error!,
                       style: AppTypography.bodySmall.copyWith(color: c.error),
                     ),
-                    if (detail == null)
-                      TextButton(
-                        onPressed: _load,
-                        child: const Text('Try again'),
-                      ),
+                    TextButton(
+                      onPressed: _load,
+                      child: const Text('Try again'),
+                    ),
                   ],
                 ],
               ),

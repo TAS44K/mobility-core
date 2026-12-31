@@ -109,6 +109,38 @@ class RideOperatorCancelled extends RideLifecycleState {
   const RideOperatorCancelled();
 }
 
+// Both Home surfaces use the same ordering and Ghana service-day boundary.
+// Live trips are handled first, including those that cross midnight.
+List<wire.Reservation> upcomingReservations(
+  List<wire.Reservation> rows,
+  wire.Date today,
+  DateTime now,
+) =>
+    rows.where((r) {
+      if (r.travelDate.compareTo(today) < 0 ||
+          (r.status != wire.ReservationStatusEnum.reserved &&
+              r.status != wire.ReservationStatusEnum.pending)) {
+        return false;
+      }
+      if (r.tripStatus == wire.ReservationTripStatusEnum.active) {
+        return r.status == wire.ReservationStatusEnum.reserved;
+      }
+      if (r.tripStatus == wire.ReservationTripStatusEnum.completed ||
+          r.tripStatus == wire.ReservationTripStatusEnum.cancelled) {
+        return false;
+      }
+      return r.tripScheduledAt?.isAfter(now) ?? true;
+    }).toList()..sort((a, b) {
+      final day = a.travelDate.compareTo(b.travelDate);
+      if (day != 0) return day;
+      final at = a.tripScheduledAt, bt = b.tripScheduledAt;
+      if (at != null && bt != null) {
+        final time = at.compareTo(bt);
+        if (time != 0) return time;
+      }
+      return a.direction.name.compareTo(b.direction.name);
+    });
+
 abstract class ReservationRepository {
   Future<ReservationDto?> fetchTodayReservation();
 }
@@ -167,9 +199,47 @@ class DioReservationRepository implements ReservationRepository {
         .toList();
     if (selectedActive.length == 1) return selectedActive.single;
     if (active.length == 1) return active.single;
+    if (shareWindow) {
+      final upcoming = upcomingReservations(
+        rows,
+        today,
+        DateTime.now().toUtc(),
+      );
+      if (upcoming.isNotEmpty && upcoming.first.travelDate == today) {
+        // Older reservation lists lack times. Only use the selected direction
+        // to break ties when the server cannot give a chronological order.
+        if (upcoming.first.tripScheduledAt == null) {
+          return upcoming
+                  .where(
+                    (r) =>
+                        r.travelDate == today &&
+                        r.direction == selectedDirection,
+                  )
+                  .firstOrNull ??
+              upcoming.first;
+        }
+        return upcoming.first;
+      }
+    }
     final matching = rows
         .where((r) => r.travelDate == today && r.direction == selectedDirection)
         .toList();
+    // An Ops cancellation can leave history alongside the replacement.
+    if (matching.length > 1) {
+      final cancelled = matching.first;
+      matching.removeWhere(
+        (r) => r.status == wire.ReservationStatusEnum.operatorCancelled,
+      );
+      if (matching.isEmpty) return cancelled;
+    }
+    if (shareWindow) {
+      // Scheduled decisions were handled above. Don't resurrect expired trips.
+      matching.removeWhere(
+        (r) =>
+            r.status == wire.ReservationStatusEnum.reserved ||
+            r.status == wire.ReservationStatusEnum.pending,
+      );
+    }
     if (matching.length > 1) {
       throw const ApiException(
         502,

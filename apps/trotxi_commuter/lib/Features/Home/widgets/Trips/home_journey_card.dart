@@ -43,6 +43,10 @@ class HomeJourneyCard extends StatelessWidget {
         seatAllocated &&
         detail?.reservation.status == wire.ReservationStatusEnum.reserved &&
         detail?.trip?.status != wire.ReservationDetailTripStatusEnum.cancelled;
+    final vehicle = [
+      detail?.trip?.vehicleLabel,
+      detail?.trip?.vehiclePlate,
+    ].whereType<String>().where((s) => s.trim().isNotEmpty).toSet().join(' · ');
     final name = detail?.route?.name ?? route;
     final stops = JourneyStops(
       pickup: detail?.pickupStop?.name ?? pickup,
@@ -183,10 +187,12 @@ class HomeJourneyCard extends StatelessWidget {
                   );
                 },
               ),
-              if (confirmed && !reserved) ...[
+              if (confirmed) ...[
                 const SizedBox(height: 12),
                 Text(
-                  'Your journey is confirmed. Bus details will follow.',
+                  reserved && vehicle.isNotEmpty
+                      ? vehicle
+                      : 'Your journey is confirmed. Bus details will follow.',
                   style: AppTypography.caption.copyWith(
                     fontSize: 11,
                     color: c.onSurfaceStrong.withValues(alpha: .8),
