@@ -174,6 +174,7 @@ class _SignInPageState extends State<SignInPage> {
         _FieldLabel('Driver code'),
         const SizedBox(height: AppSpacing.space8),
         TextField(
+          onTapOutside: (_) => FocusScope.of(context).unfocus(),
           controller: _codeController,
           enabled: editable,
           textCapitalization: TextCapitalization.characters,
@@ -201,6 +202,7 @@ class _SignInPageState extends State<SignInPage> {
         _FieldLabel('$_pinDigits-digit PIN'),
         const SizedBox(height: AppSpacing.space8),
         TextField(
+          onTapOutside: (_) => FocusScope.of(context).unfocus(),
           controller: _pinController,
           enabled: editable,
           obscureText: !_pinVisible,

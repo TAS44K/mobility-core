@@ -54,7 +54,7 @@ class PinSetupPage extends StatefulWidget {
     required String idempotencyKey,
   })
   changePin;
-  final Future<void> Function() onChanged;
+  final Future<void> Function(String newPin) onChanged;
   final Future<void> Function() onUncertain;
   final Future<void> Function() onSignOut;
 
@@ -67,6 +67,7 @@ class _PinSetupPageState extends State<PinSetupPage> {
   final _next = TextEditingController();
   final _confirm = TextEditingController();
   bool _working = false;
+  bool _saved = false;
   String? _error;
   bool _expired = false;
   String? _key;
@@ -91,6 +92,8 @@ class _PinSetupPageState extends State<PinSetupPage> {
   bool get _locked => _uncertain;
 
   Future<void> _submit() async {
+    if (_working || _expired) return;
+    FocusScope.of(context).unfocus();
     if (_locked) return _send();
     final problem = widget.temporaryPin == null && _current.text.length != 6
         ? 'Enter the six-digit temporary PIN from operations.'
@@ -119,19 +122,24 @@ class _PinSetupPageState extends State<PinSetupPage> {
   void _settled() => _uncertain = false;
 
   Future<void> _send() async {
-    FocusScope.of(context).unfocus();
     setState(() {
       _working = true;
       _error = null;
     });
+    final newPin = _next.text;
     try {
       await widget.changePin(
         currentPin: _currentPin,
-        newPin: _next.text,
+        newPin: newPin,
         idempotencyKey: _key!,
       );
       if (!mounted) return;
-      await widget.onChanged();
+      setState(() => _saved = true);
+      _keyFor = null;
+      _current.clear();
+      _next.clear();
+      _confirm.clear();
+      await widget.onChanged(newPin);
     } on OfflineException {
       _uncertain = true;
       _fail(
@@ -198,40 +206,36 @@ class _PinSetupPageState extends State<PinSetupPage> {
     return AuthLayout(
       title: 'Choose your PIN',
       subtitle:
-          'You signed in with a temporary PIN from operations. Choose your own '
-          'six-digit PIN before you start work. Operations will not be able to '
-          'see it.',
+          'Choose a private six-digit PIN to replace your temporary PIN. '
+          'Operations cannot see it.',
+      trailing: TextButton(
+        onPressed: _working ? null : widget.onSignOut,
+        child: Text(
+          'Sign out',
+          style: AppTypography.fieldLabel.copyWith(color: colors.textPrimary),
+        ),
+      ),
+      pinnedAction: FilledButton(
+        onPressed: _working || _expired ? null : _submit,
+        style: authPrimaryButton(colors),
+        child: _working
+            ? SizedBox(
+                height: 20,
+                width: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: colors.onAction,
+                  semanticsLabel: _saved ? 'Signing you in' : 'Saving your PIN',
+                ),
+              )
+            : AuthButtonLabel(_locked ? 'Retry saving this PIN' : 'Save PIN'),
+      ),
       footer: [
-        FilledButton(
-          onPressed: _working || _expired ? null : _submit,
-          style: authPrimaryButton(colors),
-          child: _working
-              ? SizedBox(
-                  height: 20,
-                  width: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: colors.onAction,
-                    semanticsLabel: 'Saving your PIN',
-                  ),
-                )
-              : AuthButtonLabel(_locked ? 'Retry saving this PIN' : 'Save PIN'),
-        ),
-        const SizedBox(height: AppSpacing.space8),
-        TextButton(
-          onPressed: _working ? null : widget.onSignOut,
-          child: Text(
-            'Sign out',
-            style: AppTypography.fieldLabel.copyWith(color: colors.textPrimary),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.space8),
         const DriverNote(
           title: 'After you save',
           body:
-              'Every device signed in to your account is signed out, this one '
-              'too. Sign in again with your driver code and the PIN you just '
-              'chose.',
+              'We’ll sign you in on this device with your new PIN and sign '
+              'you out on all other devices.',
         ),
       ],
       children: [
@@ -308,6 +312,7 @@ class _PinFieldState extends State<_PinField> {
             enabled: widget.enabled,
             obscureText: !_visible,
             keyboardType: TextInputType.number,
+            onTapOutside: (_) => FocusScope.of(context).unfocus(),
             autocorrect: false,
             enableSuggestions: false,
             onSubmitted: widget.onSubmitted,

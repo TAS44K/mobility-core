@@ -18,6 +18,7 @@ class AuthLayout extends StatelessWidget {
     this.trailing,
     this.children = const [],
     this.footer = const [],
+    this.pinnedAction,
   });
 
   final String title;
@@ -36,6 +37,9 @@ class AuthLayout extends StatelessWidget {
 
   /// Actions and the small print under them.
   final List<Widget> footer;
+
+  /// A primary action that stays above the keypad while the form scrolls.
+  final Widget? pinnedAction;
 
   @override
   Widget build(BuildContext context) {
@@ -63,47 +67,75 @@ class AuthLayout extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
             child: LayoutBuilder(
-              builder: (context, box) => SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: (box.maxHeight - 56).clamp(0, double.infinity),
-                  ),
-                  child: IntrinsicHeight(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (hero != null) ...[
-                          Align(alignment: Alignment.centerLeft, child: hero!),
-                          const SizedBox(height: 24),
-                        ],
-                        Text(
-                          title,
-                          style: AppTypography.screenTitle.copyWith(
-                            color: colors.textPrimary,
-                          ),
-                        ),
-                        if (subtitle != null) ...[
-                          const SizedBox(height: 10),
-                          Text(
-                            subtitle!,
-                            style: AppTypography.body.copyWith(
-                              color: colors.textSecondary,
-                            ),
-                          ),
-                        ],
-                        const SizedBox(height: 32),
-                        ...children,
-                        const Spacer(),
-                        if (footer.isNotEmpty) ...[
-                          const SizedBox(height: 24),
-                          ...footer,
-                        ],
-                      ],
+              builder: (context, box) {
+                final action = pinnedAction;
+                // In landscape the keyboard can leave too little room for
+                // even one field. Let the action scroll with the form then.
+                if (action == null) return _form(colors);
+                final pin = box.maxHeight >= 180;
+                return Column(
+                  children: [
+                    Expanded(
+                      child: _form(colors, inlineAction: pin ? null : action),
                     ),
+                    if (pin)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+                        child: action,
+                      ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _form(AppColors colors, {Widget? inlineAction}) {
+    return LayoutBuilder(
+      builder: (context, box) => SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: (box.maxHeight - 56).clamp(0, double.infinity),
+          ),
+          child: IntrinsicHeight(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (hero != null) ...[
+                  Align(alignment: Alignment.centerLeft, child: hero!),
+                  const SizedBox(height: 24),
+                ],
+                Text(
+                  title,
+                  style: AppTypography.screenTitle.copyWith(
+                    color: colors.textPrimary,
                   ),
                 ),
-              ),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    subtitle!,
+                    style: AppTypography.body.copyWith(
+                      color: colors.textSecondary,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 32),
+                ...children,
+                const Spacer(),
+                if (footer.isNotEmpty) ...[
+                  const SizedBox(height: 24),
+                  ...footer,
+                ],
+                if (inlineAction != null) ...[
+                  const SizedBox(height: 16),
+                  inlineAction,
+                ],
+              ],
             ),
           ),
         ),

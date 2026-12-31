@@ -287,7 +287,7 @@ Future<_Trips> _show(
             required newPin,
             required idempotencyKey,
           }) async {},
-      onChanged: () async {},
+      onChanged: (_) async {},
       onUncertain: () async {},
       onSignOut: () async {},
     ),

@@ -1,5 +1,7 @@
 // Temporary-PIN setup and "Forgot PIN?" (driver email onboarding).
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -15,8 +17,17 @@ import 'package:trotxi_driver/data/driver_auth_repository.dart';
 
 const _temporary = DriverSession(
   driverId: 'driver-1',
+  accountId: 'account-1',
   fullName: 'Ama Mensah',
   mustChangePin: true,
+  driverCode: 'DR-7K9Q',
+);
+
+const _private = DriverSession(
+  driverId: 'driver-1',
+  accountId: 'account-1',
+  fullName: 'Ama Mensah',
+  mustChangePin: false,
   driverCode: 'DR-7K9Q',
 );
 
@@ -24,6 +35,18 @@ class _Auth implements DriverAuthRepository {
   _Auth({this.restored});
   DriverSession? restored;
   int signOutCalls = 0;
+  int newPinSignIns = 0;
+  Future<DriverSession> Function()? resume;
+
+  @override
+  Future<DriverSession> signInWithNewPin(
+    DriverSession previous,
+    String pin,
+  ) async {
+    newPinSignIns++;
+    return resume == null ? _private : await resume!();
+  }
+
   final changes = <({String current, String next, String key})>[];
   final List<Object> failures = [];
 
@@ -69,7 +92,7 @@ Future<void> _setup(
   WidgetTester tester,
   _Auth auth, {
   String? temporaryPin = '481205',
-  Future<void> Function()? onChanged,
+  Future<void> Function(String)? onChanged,
   Future<void> Function()? onUncertain,
 }) {
   // The phone size the frames are drawn at, so the actions at the foot of the
@@ -83,7 +106,7 @@ Future<void> _setup(
       home: PinSetupPage(
         temporaryPin: temporaryPin,
         changePin: auth.changePin,
-        onChanged: onChanged ?? () async {},
+        onChanged: onChanged ?? (_) async {},
         onUncertain: onUncertain ?? () async {},
         onSignOut: () async {},
       ),
@@ -107,7 +130,7 @@ void main() {
 
   group('session stages', () {
     test(
-      'a temporary PIN goes to setup after confirmation, then sign-in',
+      'a confirmed driver continues on the fresh session after saving',
       () async {
         final auth = _Auth();
         final session = SessionController(auth: auth);
@@ -118,35 +141,131 @@ void main() {
         expect(session.stage, SessionStage.pinSetup);
         expect(session.temporaryPin, '481205');
 
-        await session.onPinChanged();
-        // The server revoked every session, this one too: clear and sign in.
-        expect(auth.signOutCalls, 1);
-        expect(session.stage, SessionStage.signedOut);
-        expect(session.temporaryPin, isNull);
-        expect(session.notice, contains('new PIN'));
-        session.onSignedIn(
-          const DriverSession(
-            driverId: 'driver-1',
-            fullName: 'Ama',
-            mustChangePin: false,
-          ),
-        );
-        expect(session.notice, isNull);
-        session.confirm();
+        await session.onPinChanged('483920');
+        expect(auth.newPinSignIns, 1);
+        expect(auth.signOutCalls, 0);
+        expect(session.session, same(_private));
         expect(session.stage, SessionStage.linked);
+        expect(session.temporaryPin, isNull);
+        expect(session.notice, isNull);
       },
     );
+
+    test(
+      'a revoked session cannot return when automatic sign-in finishes',
+      () async {
+        final reply = Completer<DriverSession>();
+        final auth = _Auth()..resume = () => reply.future;
+        final session = SessionController(auth: auth)
+          ..onSignedIn(_temporary)
+          ..confirm();
+        final pending = session.onPinChanged('483920');
+        session.onSessionRevoked();
+        reply.complete(_private);
+        await pending;
+        expect(session.stage, SessionStage.signedOut);
+        expect(session.session, isNull);
+      },
+    );
+
+    testWidgets('failed automatic sign-in never retries a saved PIN', (
+      tester,
+    ) async {
+      final auth = _Auth()..resume = () async => throw const OfflineException();
+      final session = SessionController(auth: auth)
+        ..holdTemporaryPin('481205')
+        ..onSignedIn(_temporary)
+        ..confirm();
+      await _setup(tester, auth, onChanged: session.onPinChanged);
+      await _type(tester, 'New PIN', '483920');
+      await _type(tester, 'Confirm new PIN', '483920');
+      await tester.tap(find.text('Save PIN'));
+      await tester.pump();
+      expect(auth.changes, hasLength(1));
+      expect(auth.newPinSignIns, 1);
+      expect(auth.signOutCalls, 1);
+      expect(session.stage, SessionStage.signedOut);
+      expect(session.temporaryPin, isNull);
+      expect(session.notice, contains('new PIN was saved'));
+      expect(find.text('Retry saving this PIN'), findsNothing);
+    });
 
     test('a restored temporary-PIN session cannot skip setup', () async {
       final session = SessionController(auth: _Auth(restored: _temporary));
       await session.restore();
       expect(session.stage, SessionStage.pinSetup);
-      // Restored: the app never had the PIN, so setup asks for it.
+      // No identity confirmation yet on this launch.
       expect(session.temporaryPin, isNull);
+      await session.onPinChanged('483920');
+      expect(session.stage, SessionStage.confirming);
+      session.confirm();
+      expect(session.stage, SessionStage.linked);
     });
   });
 
   group('PIN setup screen', () {
+    testWidgets(
+      'touching outside dismisses the PIN keypad',
+      (tester) async {
+        final auth = _Auth();
+        await _setup(tester, auth, temporaryPin: null);
+        for (final label in ['Temporary PIN', 'New PIN', 'Confirm new PIN']) {
+          await _type(tester, label, '483920');
+          expect(tester.testTextInput.isVisible, isTrue);
+          await tester.tapAt(const Offset(12, 112));
+          await tester.pumpAndSettle();
+          expect(tester.testTextInput.isVisible, isFalse);
+          expect(
+            tester
+                .widget<TextField>(find.byKey(ValueKey('pin-field:$label')))
+                .controller!
+                .text,
+            '483920',
+          );
+        }
+        expect(auth.changes, isEmpty);
+      },
+      variant: const TargetPlatformVariant({
+        TargetPlatform.android,
+        TargetPlatform.iOS,
+      }),
+    );
+
+    testWidgets('Save PIN works with the number pad still open', (
+      tester,
+    ) async {
+      final auth = _Auth();
+      await _setup(tester, auth);
+      tester.view.physicalSize = const Size(375, 667);
+      await _type(tester, 'New PIN', '483920');
+      tester.view.viewInsets = const FakeViewPadding(bottom: 291);
+      await tester.pumpAndSettle();
+      await _type(tester, 'Confirm new PIN', '483920');
+      await tester.pumpAndSettle();
+      expect(auth.changes, isEmpty);
+      expect(tester.testTextInput.isVisible, isTrue);
+      final save = find.widgetWithText(FilledButton, 'Save PIN');
+      expect(tester.getBottomLeft(save).dy, lessThanOrEqualTo(667 - 291));
+      expect(save.hitTestable(), findsOneWidget);
+      await tester.tap(save);
+      await tester.pump();
+      expect(auth.changes, hasLength(1));
+    });
+
+    testWidgets('a short landscape viewport can scroll to Save PIN', (
+      tester,
+    ) async {
+      await _setup(tester, _Auth());
+      tester.view.physicalSize = const Size(667, 375);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 210);
+      await tester.pumpAndSettle();
+      final save = find.widgetWithText(FilledButton, 'Save PIN');
+      await tester.ensureVisible(save);
+      await tester.pumpAndSettle();
+      expect(save.hitTestable(), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('drivers can reveal and hide the PIN they are choosing', (
       tester,
     ) async {
@@ -198,7 +317,7 @@ void main() {
     ) async {
       final auth = _Auth()..failures.add(const OfflineException());
       var changed = 0;
-      await _setup(tester, auth, onChanged: () async => changed++);
+      await _setup(tester, auth, onChanged: (_) async => changed++);
       await _type(tester, 'New PIN', '483920');
       await _type(tester, 'Confirm new PIN', '483920');
       await tester.tap(find.text('Save PIN'));
@@ -237,7 +356,7 @@ void main() {
             tester,
             auth,
             temporaryPin: null,
-            onChanged: () async => changed++,
+            onChanged: (_) async => changed++,
           );
           await _type(tester, 'Temporary PIN', '481205');
           await _type(tester, 'New PIN', '483920');

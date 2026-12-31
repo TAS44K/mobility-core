@@ -28,7 +28,8 @@ sequenceDiagram
   API-->>D: session, mustChangePin: true
   D->>API: POST /v1/auth/driver/pin {currentPin, newPin}
   API->>DB: private PIN hash, clear expiry, revoke every session,<br/>cancel any credential email still waiting
-  D->>API: sign in again with the new PIN, mustChangePin: false
+  D->>API: automatic sign-in with driver code and new PIN
+  API-->>D: fresh session, mustChangePin: false
 ```
 
 1. **Create.** In Ops, Drivers > Add driver. Name is required. A phone supports
@@ -45,8 +46,13 @@ sequenceDiagram
 3. **Sign in.** The driver signs in with the code and temporary PIN, confirms
    the account is theirs, and is taken to **Choose your PIN**.
 4. **Private PIN.** Six digits, not one digit repeated, not a run up or down
-   (the server's rule, checked in the app first). Saving signs out every
-   device, this one included, and the driver signs in with the new PIN.
+   (the server's rule, checked in the app first). Saving revokes all sessions.
+   Once the API confirms the change, the app signs in once with the new PIN
+   held in memory. It checks the account and driver before saving fresh tokens.
+   The device choice carries over from sign-in. After an app restart the
+   session defaults to a shared device and the driver confirms their identity.
+   If automatic sign-in fails, sign in manually with the new PIN. Do not
+   repeat a confirmed PIN change.
 
 ## Staging setup
 

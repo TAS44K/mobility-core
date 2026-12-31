@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:trotxi_client/trotxi_client.dart' as wire;
 import 'package:trotxi_driver/core/api/driver_api.dart';
 import 'package:trotxi_driver/core/state/config_controller.dart';
+import 'package:trotxi_driver/core/state/session_controller.dart';
+import 'package:trotxi_driver/data/driver_auth_repository.dart';
 import 'package:trotxi_driver/data/trips_repository.dart';
 import 'package:trotxi_driver/data/route_map_repository.dart';
 import 'package:trotxi_driver/data/incidents_repository.dart';
@@ -156,6 +158,73 @@ void seedTrip(
 }
 
 void main() {
+  for (final remember in [false, true]) {
+    test(
+      'PIN setup replaces the revoked session and preserves rememberDevice=$remember',
+      () async {
+        var temporary = true;
+        final adapter = Adapter((request) {
+          if (request.path == '/v1/auth/driver/pin') {
+            temporary = false;
+            return (204, null);
+          }
+          final state = temporary ? 'temporary' : 'private';
+          return (
+            200,
+            {
+              'data': {
+                'accessToken': 'access-$state',
+                'refreshToken': 'refresh-$state',
+                'accessExpiresAt': at,
+                'refreshExpiresAt': at,
+                'account': {
+                  'id': 'account-1',
+                  'role': 'driver',
+                  'displayName': 'Test driver',
+                  'createdAt': at,
+                },
+                'driver': {'id': 'driver-1', 'name': 'Test driver'},
+                'mustChangePin': temporary,
+              },
+            },
+          );
+        });
+        final api = withAdapter(adapter);
+        final auth = DriverAuthRepository(client: api, tokenStore: api.store);
+        final session = SessionController(auth: auth);
+        api.store.onCleared = session.onSessionRevoked;
+        final driver = await auth.signIn(
+          driverCode: 'DR-TEST',
+          pin: '481205',
+          rememberDevice: remember,
+        );
+        session
+          ..holdTemporaryPin('481205')
+          ..onSignedIn(driver)
+          ..confirm();
+        await auth.changePin(
+          currentPin: session.temporaryPin!,
+          newPin: '483920',
+          idempotencyKey: 'setup',
+        );
+        await session.onPinChanged('483920');
+        expect(adapter.requests.map((r) => r.path), [
+          '/v1/auth/driver',
+          '/v1/auth/driver/pin',
+          '/v1/auth/driver',
+        ]);
+        expect(adapter.requests.last.data, {
+          'code': 'DR-TEST',
+          'pin': '483920',
+          'ownDevice': remember,
+        });
+        expect(session.stage, SessionStage.linked);
+        expect(await api.store.getAccessToken(), 'access-private');
+        expect(await api.store.getRefreshToken(), 'refresh-private');
+      },
+    );
+  }
+
   test(
     'driver rows expose the actual plate and assignment change time',
     () async {
