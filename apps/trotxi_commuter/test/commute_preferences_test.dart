@@ -231,10 +231,12 @@ void main() {
     WidgetTester tester, {
     bool failFirst = false,
     bool saved = false,
+    bool lostRefresh = false,
     Size size = const Size(430, 932),
   }) async {
     final transportReply = f.reply;
     submitted = null;
+    var readFails = false;
     f.reply = (o) {
       if (o.path == '/v1/me/verification') {
         return jsonResponse({
@@ -254,6 +256,7 @@ void main() {
           writes.add(o);
           if (failFirst && writes.length == 1) {
             if (saved) submitted = bodyOf(o);
+            readFails = lostRefresh;
             return jsonResponse({
               'error': {
                 'code': 'unavailable',
@@ -261,7 +264,20 @@ void main() {
               },
             }, 503);
           }
+          if (submitted != null) {
+            return jsonResponse({
+              'error': {
+                'code': 'standby_already_joined',
+                'message': 'Withdraw your existing standby application first.',
+              },
+            }, 409);
+          }
           submitted = bodyOf(o);
+        } else if (readFails) {
+          readFails = false;
+          return jsonResponse({
+            'error': {'code': 'unavailable', 'message': 'Service unavailable.'},
+          }, 503);
         }
         final application = {
           'id': 'application',
@@ -368,6 +384,40 @@ void main() {
       },
     );
   }
+
+  testWidgets('changes made after a lost send are reported as not sent', (
+    tester,
+  ) async {
+    await waitlist(tester, failFirst: true, saved: true, lostRefresh: true);
+    addTearDown(f.api.dispose);
+    await choose(tester, button: 'Choose a route', reveal: false);
+    await tap(tester, 'Send my request');
+    await tap(tester, 'Fri');
+    await tap(tester, 'Review request');
+    await tap(tester, 'Send my request');
+    expect(writes, hasLength(2));
+    expect(bodyOf(writes.last)['travelDays'], [1, 2, 3, 4]);
+    expect(find.text('Mon, Tue, Wed, Thu, Fri'), findsOneWidget);
+    expect(
+      find.textContaining('your latest changes were not sent'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('route and days are saved'), findsNothing);
+  });
+
+  testWidgets('request review names the days each journey does not cover', (
+    tester,
+  ) async {
+    serviceDays['return'] = [1, 2, 3, 4];
+    await waitlist(tester);
+    addTearDown(f.api.dispose);
+    await tap(tester, 'Sat');
+    await choose(tester, button: 'Choose a route', reveal: false);
+    expect(find.text('Outbound does not cover Sat.'), findsOneWidget);
+    expect(find.text('Return does not cover Fri, Sat.'), findsOneWidget);
+    await tap(tester, 'Send my request');
+    expect(bodyOf(writes.single)['travelDays'], [1, 2, 3, 4, 5, 6]);
+  });
 
   testWidgets(
     'dismissed review keeps route choices but rechecks changed days',

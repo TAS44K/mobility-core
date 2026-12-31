@@ -43,6 +43,8 @@ class _StandbyPageState extends State<StandbyPage> {
   late final Set<int> _travelDays;
   CommuteRouteSelection? _draft;
   String? _sendError;
+  // The server kept an earlier request instead of the one just sent.
+  bool _changesNotSent = false;
   bool _useCredit = false;
   bool _requestAnother = false;
   wire.PurchaseInputPlanEnum _plan = wire.PurchaseInputPlanEnum.monthly;
@@ -62,9 +64,28 @@ class _StandbyPageState extends State<StandbyPage> {
   @override
   void initState() {
     super.initState();
-    final searchedDay = widget.initialJourney?.serviceDate;
-    _travelDays = searchedDay == null ? {1, 2, 3, 4, 5} : {searchedDay.weekday};
+    // Search opens on today's date, so a weekday there does not mean the rider
+    // commutes on that day only. Mon to Fri would leave out a weekend date.
+    final searchedDay = widget.initialJourney?.serviceDate?.weekday;
+    _travelDays = searchedDay == null || searchedDay <= DateTime.friday
+        ? {1, 2, 3, 4, 5}
+        : {searchedDay};
     _refresh();
+  }
+
+  /// Names the requested days a journey does not run on, or null if none.
+  String? _uncoveredDays(
+    String direction,
+    Iterable<int> requested,
+    Iterable<int> covered,
+  ) {
+    final missing =
+        (requested.toSet().difference(covered.toSet()).toList()..sort()).map(
+          (day) => _dayNames[day - 1],
+        );
+    return missing.isEmpty
+        ? null
+        : '$direction does not cover ${missing.join(', ')}.';
   }
 
   wire.StandbyApplication? _completedNotification(
@@ -93,6 +114,8 @@ class _StandbyPageState extends State<StandbyPage> {
       if (applications.any(_isActive)) {
         _draft = null;
         _sendError = null;
+      } else {
+        _changesNotSent = false;
       }
       // Completed closes the waitlist entry even when payment failed or was
       // cancelled. Only the purchase linked to this notification can prove it.
@@ -157,6 +180,18 @@ class _StandbyPageState extends State<StandbyPage> {
         return;
       }
     }
+    final gaps = [
+      _uncoveredDays(
+        'Outbound',
+        _travelDays,
+        selection.outbound.choice.schedule.weekdays,
+      ),
+      _uncoveredDays(
+        'Return',
+        _travelDays,
+        selection.returning.choice.schedule.weekdays,
+      ),
+    ].nonNulls;
     final confirmed = await showModalBottomSheet<bool>(
       context: context,
       showDragHandle: true,
@@ -214,6 +249,11 @@ class _StandbyPageState extends State<StandbyPage> {
                   ),
                 ),
                 const SizedBox(height: 20),
+                for (final gap in gaps)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Text(gap, style: AppTypography.label),
+                  ),
                 const Text(
                   'Joining is free and does not reserve a seat. You’ll review the price and dates before paying.',
                   style: AppTypography.bodySmall,
@@ -264,7 +304,12 @@ class _StandbyPageState extends State<StandbyPage> {
       });
     } on wire.TrotxiException catch (error) {
       if (!mounted || generation != widget.client.sessionGeneration) return;
-      setState(() => _sendError = error.message);
+      setState(() {
+        _sendError = error.message;
+        _changesNotSent =
+            error is wire.ApiException &&
+            error.code == 'standby_already_joined';
+      });
     }
     // A lost response may hide a successful join. Re-read the list before
     // enabling a manual retry. Never repeat the POST automatically.
@@ -397,15 +442,14 @@ class _StandbyPageState extends State<StandbyPage> {
     Iterable<int> requestedDays,
   ) {
     final colors = sheetContext.appColors;
-    final gaps = <String>[];
-    for (final leg in terms.legs) {
-      final missing = requestedDays
-          .where((day) => !leg.travelDays.contains(day))
-          .map((day) => _dayNames[day - 1]);
-      if (missing.isEmpty) continue;
-      final direction = leg.direction.name == 'return_' ? 'Return' : 'Outbound';
-      gaps.add("$direction does not cover ${missing.join(', ')}.");
-    }
+    final gaps = [
+      for (final leg in terms.legs)
+        _uncoveredDays(
+          leg.direction.name == 'return_' ? 'Return' : 'Outbound',
+          requestedDays,
+          leg.travelDays,
+        ),
+    ].nonNulls;
     final price = 'GHS ${(terms.price.amountMinor / 100).toStringAsFixed(2)}';
     return SafeArea(
       child: SizedBox(
@@ -727,6 +771,20 @@ class _StandbyPageState extends State<StandbyPage> {
                     _notice(colors.error, Icons.error_outline, _error!),
                     const SizedBox(height: 16),
                   ],
+                  if (_changesNotSent && active.isNotEmpty) ...[
+                    _notice(
+                      colors.actionSecondary,
+                      Icons.info_outline,
+                      active.any(
+                            (a) =>
+                                a.state ==
+                                wire.StandbyApplicationStateEnum.checkoutOpen,
+                          )
+                          ? 'You already have a request, so your latest changes were not sent.'
+                          : 'You already have a request, so your latest changes were not sent. To change it, withdraw it and send a new one.',
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                   if (!eligible && _verification != null) ...[
                     _notice(
                       colors.actionSecondary,
@@ -974,7 +1032,9 @@ class _StandbyPageState extends State<StandbyPage> {
     children: [
       _nextStep(
         Icons.check_circle_outline,
-        'Request received. Your route and days are saved.',
+        _changesNotSent
+            ? 'Your earlier request is still in place.'
+            : 'Request received. Your route and days are saved.',
       ),
       _nextStep(
         Icons.search_rounded,

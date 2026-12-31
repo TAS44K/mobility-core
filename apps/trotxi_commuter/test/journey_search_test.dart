@@ -755,45 +755,57 @@ void main() {
     expect(tester.takeException(), isNull);
     fixture.api.dispose();
   });
-  testWidgets('Plan this commute starts on the searched Saturday only', (
-    tester,
-  ) async {
-    final f = Fixture();
-    addTearDown(f.api.dispose);
-    f.transport.dio.interceptors.removeWhere((i) => i is wire.AuthInterceptor);
-    f.reply = (o) => o.path == '/v1/me/verification'
-        ? jsonResponse({
-            'data': {
-              'phone': {
-                'status': 'verified',
-                'maskedNumber': null,
-                'verifiedAt': timestamp,
+  for (final (searched, date, expected) in [
+    (
+      'weekday',
+      DateTime.utc(2026, 10, 15),
+      ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+    ),
+    ('Saturday', DateTime.utc(2026, 10, 17), ['Sat']),
+  ]) {
+    testWidgets('Plan this commute preselects days for a searched $searched', (
+      tester,
+    ) async {
+      final f = Fixture();
+      addTearDown(f.api.dispose);
+      f.transport.dio.interceptors.removeWhere(
+        (i) => i is wire.AuthInterceptor,
+      );
+      f.reply = (o) => o.path == '/v1/me/verification'
+          ? jsonResponse({
+              'data': {
+                'phone': {
+                  'status': 'verified',
+                  'maskedNumber': null,
+                  'verifiedAt': timestamp,
+                },
+                'standbyEligible': true,
+                'missing': <String>[],
               },
-              'standbyEligible': true,
-              'missing': <String>[],
-            },
-          })
-        : jsonResponse(page([]));
-    final selected = findJourneys(
-      [choice()],
-      from: 'circle',
-      to: 'madina',
-      day: DateTime.utc(2026, 10, 17),
-    ).single;
-    await tester.binding.setSurfaceSize(const Size(430, 1100));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.lightTheme,
-        home: StandbyPage(client: f.api, initialJourney: selected),
-      ),
-    );
-    await tester.pumpAndSettle();
-    final chips = tester.widgetList<FilterChip>(find.byType(FilterChip));
-    expect(chips.where((c) => c.selected).map((c) => (c.label as Text).data), [
-      'Sat',
-    ]);
-  });
+            })
+          : jsonResponse(page([]));
+      final selected = findJourneys(
+        [choice()],
+        from: 'circle',
+        to: 'madina',
+        day: date,
+      ).single;
+      await tester.binding.setSurfaceSize(const Size(430, 1100));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: StandbyPage(client: f.api, initialJourney: selected),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final chips = tester.widgetList<FilterChip>(find.byType(FilterChip));
+      expect(
+        chips.where((c) => c.selected).map((c) => (c.label as Text).data),
+        expected,
+      );
+    });
+  }
   testWidgets('changing the requested day releases the original search date', (
     tester,
   ) async {
