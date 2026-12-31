@@ -73,10 +73,15 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
       _loading = true;
       _error = null;
     });
+    final store = JourneyCatalogStore.forClient(widget.client);
     try {
-      final catalog = await JourneyCatalogStore.forClient(
-        widget.client,
-      ).load(widget.client, refresh: refresh);
+      if (_catalog == null) {
+        // Show the last copy at once, then replace it with the current one.
+        final saved = await store.saved(widget.client);
+        if (!mounted || generation != widget.client.sessionGeneration) return;
+        if (saved != null) setState(() => _catalog = saved);
+      }
+      final catalog = await store.load(widget.client, refresh: refresh);
       if (mounted && generation == widget.client.sessionGeneration) {
         setState(() => _catalog = catalog);
       }
@@ -316,15 +321,30 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
                   ),
                 ],
                 const SizedBox(height: 24),
-                if (_loading)
+                if (_loading && _catalog == null)
                   const Padding(
                     padding: EdgeInsets.all(24),
                     child: Center(child: CircularProgressIndicator()),
                   )
-                else if (_error != null)
+                else if (_error != null && _catalog == null)
                   _message('Routes unavailable', _error!, retry: true)
                 else ...[
-                  if ((_catalog?.failedRoutes ?? 0) > 0) ...[
+                  if (_loading) ...[
+                    const LinearProgressIndicator(
+                      semanticsLabel: 'Checking for current routes',
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  if (_error != null) ...[
+                    _message(
+                      'Couldn’t check for changes',
+                      'These routes were last updated '
+                          '${DateFormat('d MMM, HH:mm').format(_catalog!.loadedAt.toUtc())}.'
+                          '${_catalog!.failedRoutes > 0 ? ' Some may be missing.' : ''}',
+                      retry: true,
+                    ),
+                    const SizedBox(height: 16),
+                  ] else if ((_catalog?.failedRoutes ?? 0) > 0) ...[
                     _message(
                       'Some routes couldn’t load',
                       'These results may be incomplete. Try again to check all routes.',
@@ -347,14 +367,21 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    if (matches.isEmpty)
+                    // A saved copy cannot say a route does not exist.
+                    if (matches.isEmpty && _loading)
                       _message(
-                        (_catalog?.failedRoutes ?? 0) > 0
+                        'Checking for current routes',
+                        'Nothing in your saved routes matches yet.',
+                      )
+                    else if (matches.isEmpty) ...[
+                      _message(
+                        (_catalog?.failedRoutes ?? 0) > 0 || _error != null
                             ? 'No matches in loaded routes'
                             : 'No direct route found',
                         'Try a suggested stop, swap your journey or choose another travel date.',
                       ),
-                    if (matches.isEmpty && !widget.selectOnly) _requestRoute(),
+                      if (!widget.selectOnly) _requestRoute(),
+                    ],
                     for (final match in matches.take(_limit)) ...[
                       _result(match),
                       const SizedBox(height: 16),
@@ -416,7 +443,9 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
                 if (!widget.selectOnly) ...[
                   const SizedBox(height: 24),
                   if (!widget.selectOnly &&
-                      (!hasQuery || matches.isNotEmpty || _error != null))
+                      (!hasQuery ||
+                          matches.isNotEmpty ||
+                          (_error != null && _catalog == null)))
                     _requestRoute(),
                   AppSettingsGroup(
                     children: [

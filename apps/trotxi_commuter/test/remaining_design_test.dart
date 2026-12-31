@@ -356,6 +356,7 @@ Fixture _fixture(
       '/v1/me/reservations',
       '/v1/me/commute-requests',
       '/v1/routes',
+      '/v1/route-catalog',
       '/v1/trips',
       '/v1/me/notifications',
     ].contains(r.path)) {

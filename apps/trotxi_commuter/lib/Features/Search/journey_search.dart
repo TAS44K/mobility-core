@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:trotxi_client/commute_selection.dart';
 import 'package:trotxi_client/trotxi_client.dart' as wire;
 import 'package:trotxi_commuter/core/api/commuter_api.dart';
@@ -126,96 +128,138 @@ List<JourneyMatch> findJourneys(
 }
 
 class JourneyCatalog {
-  const JourneyCatalog(this.choices, this.failedRoutes);
+  const JourneyCatalog(
+    this.routes,
+    this.choices,
+    this.unreadable,
+    this.loadedAt,
+  );
+
+  factory JourneyCatalog.from(
+    Iterable<wire.RouteCatalogEntry> entries,
+    DateTime loadedAt,
+  ) {
+    final routes = <wire.Route>[];
+    final choices = <CommuteLegChoice>[];
+    final unreadable = <String>{};
+    for (final entry in entries) {
+      if (entry.route.archived) continue;
+      routes.add(entry.route);
+      final patterns = {for (final p in entry.patterns) p.id: p};
+      final versions = {for (final v in entry.versions) v.id: v};
+      try {
+        choices.addAll([
+          for (final schedule in entry.schedules)
+            CommuteLegChoice(
+              route: entry.route,
+              pattern: patterns[schedule.patternId]!,
+              version: versions[schedule.patternVersionId]!,
+              schedule: schedule,
+            ),
+        ]);
+      } catch (_) {
+        // One inconsistent route must not hide every other route.
+        unreadable.add(entry.route.id);
+      }
+    }
+    return JourneyCatalog(
+      List.unmodifiable(routes),
+      List.unmodifiable(choices),
+      Set.unmodifiable(unreadable),
+      loadedAt,
+    );
+  }
+
+  final List<wire.Route> routes;
   final List<CommuteLegChoice> choices;
-  final int failedRoutes;
+  final Set<String> unreadable;
+  final DateTime loadedAt;
+  int get failedRoutes => unreadable.length;
 }
 
-/// Cache only the public catalogue, never riders, trips or payments. Scoped
-/// to the API instance and session, bounded to five minutes, with explicit retry.
+/// The public catalogue, never riders, trips or payments. One request loads it.
+/// The last complete copy is kept on the phone so search can open at once, and
+/// anything older than five minutes is refreshed behind it. A saved journey is
+/// only ever a suggestion: the commute picker reloads it before it can be used.
 class JourneyCatalogStore {
   static final _stores = Expando<JourneyCatalogStore>();
   static JourneyCatalogStore forClient(CommuterApi client) =>
       _stores[client] ??= JourneyCatalogStore();
+  static const cacheKey = 'route-catalog';
+  static const _freshFor = Duration(minutes: 5);
   JourneyCatalog? _value;
-  DateTime? _loadedAt;
   int? _generation;
   Future<JourneyCatalog>? _pending;
 
+  void _scope(int generation) {
+    if (_generation == generation) return;
+    _value = null;
+    _pending = null;
+    _generation = generation;
+  }
+
+  /// The last complete catalogue, however old, without using the network.
+  Future<JourneyCatalog?> saved(CommuterApi client) async {
+    final generation = client.sessionGeneration;
+    _scope(generation);
+    if (_value != null) return _value;
+    final copy = await client.publicCache?.read(cacheKey);
+    if (_generation != generation) return null;
+    // A load that finished while the file was being read is newer.
+    if (copy == null || _value != null) return _value;
+    try {
+      final catalog = JourneyCatalog.from([
+        for (final entry in copy.value as List)
+          client.client.serializers.deserializeWith(
+            wire.RouteCatalogEntry.serializer,
+            entry,
+          )!,
+      ], copy.savedAt);
+      return catalog.failedRoutes == 0 ? _value = catalog : null;
+    } catch (_) {
+      // Written by an app version with a different shape.
+      return null;
+    }
+  }
+
+  /// A catalogue at most five minutes old, or straight from the server when
+  /// [refresh] is set. A failed load leaves the previous copy in place.
   Future<JourneyCatalog> load(CommuterApi client, {bool refresh = false}) {
     final generation = client.sessionGeneration;
-    if (_generation != generation) {
-      _value = null;
-      _pending = null;
-      _generation = generation;
-    }
+    _scope(generation);
     if (_pending != null) return _pending!;
-    if (refresh) _value = null;
-    if (!refresh &&
-        _value != null &&
-        DateTime.now().difference(_loadedAt!) < const Duration(minutes: 5)) {
-      return Future.value(_value);
+    final value = _value;
+    if (!refresh && value != null) {
+      final age = DateTime.now().difference(value.loadedAt);
+      if (!age.isNegative && age < _freshFor) return Future.value(value);
     }
     late final Future<JourneyCatalog> pending;
-    pending = _fetch(client, generation)
-        .then((value) {
-          client.ensureSession(generation);
-          if (value.failedRoutes == 0) {
-            _value = value;
-            _loadedAt = DateTime.now();
-          }
-          return value;
-        })
-        .whenComplete(() {
-          if (identical(_pending, pending)) _pending = null;
-        });
+    pending = _fetch(client, generation).whenComplete(() {
+      if (identical(_pending, pending)) _pending = null;
+    });
     _pending = pending;
     return pending;
   }
 
   Future<JourneyCatalog> _fetch(CommuterApi client, int generation) async {
-    final routes = (await client.routes()).where((r) => !r.archived).toList();
-    final choices = <CommuteLegChoice>[];
-    var failures = 0, next = 0;
-    Future<void> worker() async {
-      while (next < routes.length) {
-        final route = routes[next++];
-        client.ensureSession(generation);
-        try {
-          final schedules = await client.schedules(route.id);
-          final patterns = <String, wire.Pattern>{};
-          final versions = <String, wire.PatternVersion>{};
-          final routeChoices = <CommuteLegChoice>[];
-          for (final schedule in schedules) {
-            client.ensureSession(generation);
-            final pattern = patterns[schedule.patternId] ??= await client
-                .pattern(schedule.patternId);
-            final version = versions[schedule.patternVersionId] ??= await client
-                .patternVersion(schedule.patternId, schedule.patternVersionId);
-            routeChoices.add(
-              CommuteLegChoice(
-                route: route,
-                pattern: pattern,
-                version: version,
-                schedule: schedule,
+    final entries = await client.routeCatalog();
+    client.ensureSession(generation);
+    final catalog = JourneyCatalog.from(entries, DateTime.now());
+    if (catalog.failedRoutes == 0) {
+      _value = catalog;
+      final cache = client.publicCache;
+      if (cache != null) {
+        unawaited(
+          cache.write(cacheKey, [
+            for (final entry in entries)
+              client.client.serializers.serializeWith(
+                wire.RouteCatalogEntry.serializer,
+                entry,
               ),
-            );
-          }
-          client.ensureSession(generation);
-          choices.addAll(routeChoices);
-        } catch (error) {
-          client.ensureSession(generation);
-          if (error is UnauthorizedException ||
-              error is UpgradeRequiredException) {
-            rethrow;
-          }
-          failures++;
-        }
+          ]),
+        );
       }
     }
-
-    // Bound catalogue fan-out even when many corridors have been published.
-    await Future.wait([worker(), worker(), worker()]);
-    return JourneyCatalog(List.unmodifiable(choices), failures);
+    return catalog;
   }
 }

@@ -24,6 +24,7 @@ import 'package:trotxi_commuter/core/Tokens/token_storage.dart';
 import 'package:trotxi_commuter/core/config/theme/app_theme.dart';
 import 'package:trotxi_commuter/core/config/theme/app_theme_controller.dart';
 import 'package:trotxi_commuter/core/api/commuter_api.dart';
+import 'package:trotxi_commuter/core/cache/public_cache.dart';
 import 'package:trotxi_commuter/core/notifications/commuter_notifications.dart';
 import 'package:trotxi_commuter/firebase_options.dart';
 
@@ -110,6 +111,7 @@ Future<void> main() async {
         client: transport,
         store: tokens,
         metadata: metadata,
+        publicCache: PublicCache(scope: _apiBaseUrl),
       );
       runApp(TrotxiCommuterApp(client: client));
       launched = true;

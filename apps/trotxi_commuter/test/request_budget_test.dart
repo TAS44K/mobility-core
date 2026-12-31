@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/pass_tab.dart';
+import 'package:trotxi_commuter/Features/Search/journey_search_page.dart';
 import 'figma_home_test.dart' show homeFixture, mountHome;
+import 'journey_search_test.dart' show catalogEntry, settleRequests;
 import 'replacement_fixture.dart';
 
 void main() {
@@ -26,6 +28,20 @@ void main() {
       calls.where((p) => p == '/v1/me/reservations').length,
       inInclusiveRange(1, 2),
     );
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('request budget from Home search to every route', (t) async {
+    final f = Fixture();
+    await f.signedIn();
+    f.reply = (_) => jsonResponse(
+      page([for (var i = 0; i < 12; i++) catalogEntry(id: 'route-$i')]),
+    );
+    await t.pumpWidget(MaterialApp(home: JourneySearchPage(client: f.api)));
+    await settleRequests(t);
+    final calls = f.requests.map((o) => o.path).toList();
+    debugPrint('PERF search $calls');
+    expect(calls, ['/v1/route-catalog']);
     await t.pumpWidget(const SizedBox());
   });
 

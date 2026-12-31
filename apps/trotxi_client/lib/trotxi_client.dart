@@ -680,7 +680,7 @@ class _ReadPolicy extends Interceptor {
   static const _retried = 'trotxi.read.retried';
   static const _epoch = 'trotxi.read.epoch';
   static final _safe = RegExp(
-    r'^/(bootstrap|v1/(me(/(reservations(/[^/]+)?|membership|notifications(/unread-count)?|route-interests|commute-requests))?|driver/(me|trips(/[^/]+/(manifest|summary))?|available-routes)|trips(/[^/]+(/live)?)?|routes(/[^/]+(/schedules)?)?|route-patterns/[^/]+(/versions/[^/]+)?|route-geometries/[^/]+))$',
+    r'^/(bootstrap|v1/(me(/(reservations(/[^/]+)?|membership|notifications(/unread-count)?|route-interests|commute-requests))?|driver/(me|trips(/[^/]+/(manifest|summary))?|available-routes)|trips(/[^/]+(/live)?)?|routes(/[^/]+(/schedules)?)?|route-catalog|route-patterns/[^/]+(/versions/[^/]+)?|route-geometries/[^/]+))$',
   );
 
   int? get generation => store is SessionGenerationStore

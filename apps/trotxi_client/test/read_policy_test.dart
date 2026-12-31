@@ -40,6 +40,14 @@ void main() {
     expect(calls.last.uri, calls.first.uri);
     expect(calls.first.receiveTimeout, const Duration(seconds: 10));
   });
+  test('the whole route catalogue recovers from one gateway timeout', () async {
+    dio.httpClientAdapter = Adapter((o) {
+      calls.add(o);
+      return calls.length == 1 ? json(504, {}) : json(200, {});
+    });
+    await dio.get('/v1/route-catalog', queryParameters: {'limit': 100});
+    expect(calls, hasLength(2));
+  });
   test('a failed retry ends at two attempts', () async {
     dio.httpClientAdapter = Adapter((o) {
       calls.add(o);
