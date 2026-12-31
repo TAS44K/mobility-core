@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import './trace.mjs';
@@ -28,4 +29,10 @@ test('trace counts isolated database calls and never prints concrete URLs', asyn
     assert.equal(row.status, 200);
     assert.equal(row.bytes, 11);
   }
+});
+
+test('public baseline omits deployed infrastructure sizing', async () => {
+  const guide = await readFile(new URL('./README.md', import.meta.url), 'utf8');
+  const sizing = /\d+(?:\.\d+)?\s*(?:v?cpu|[mg]i?b)\b|pool (?:size|limit)(?: was| is|:|=)/i;
+  assert.equal(sizing.test(guide), false);
 });

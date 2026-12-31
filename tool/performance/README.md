@@ -20,5 +20,3 @@ Run `node --test tool/performance/trace.test.mjs` from the root to check isolati
 | Ops commute requests, three rejected |        1 |             20 |  3358 |
 | Rider commute requests, two rejected |        1 |             13 |  1777 |
 | Reservation detail, assigned trip    |        1 |              7 |  1035 |
-
-The production configuration observed on 30 December was one 0.5 CPU / 512 MB API instance and a 0.1 CPU / 256 MB database in Frankfurt. The application pool limit was eight. No production measurements or upgrades are part of this baseline.
