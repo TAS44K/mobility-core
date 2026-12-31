@@ -269,35 +269,52 @@ export class MembershipService {
     return s as string;
   }
   private async selectionView(c: PoolClient, selectionId: string, view = false) {
-    const s = (
+    return (await this.selectionViews(c, [selectionId], view)).get(selectionId)!;
+  }
+  private async selectionViews(c: PoolClient, ids: string[], view = false) {
+    const selections = (
       await c.query(
-        'SELECT s.route_id,r.name FROM app.commute_selections s JOIN app.routes r ON r.id=s.route_id WHERE s.id=$1',
-        [selectionId],
-      )
-    ).rows[0];
-    const legs = (
-      await c.query(
-        `SELECT l.direction,l.schedule_id AS "scheduleId",l.pattern_version_id AS "patternVersionId",l.pickup_occurrence_id AS "pickupOccurrenceId",l.dropoff_occurrence_id AS "dropoffOccurrenceId",
-      to_char(d.local_departure,'HH24:MI') AS "localDeparture",d.time_zone AS "timeZone",a.name AS "pickupName",b.name AS "dropoffName"
-      FROM app.commute_selection_legs l JOIN app.service_schedules d ON d.id=l.schedule_id JOIN app.route_pattern_stops a ON a.id=l.pickup_occurrence_id JOIN app.route_pattern_stops b ON b.id=l.dropoff_occurrence_id WHERE selection_id=$1 ORDER BY direction`,
-        [selectionId],
+        'SELECT s.id,s.route_id,r.name FROM app.commute_selections s JOIN app.routes r ON r.id=s.route_id WHERE s.id=ANY($1::uuid[])',
+        [ids],
       )
     ).rows;
-    return {
-      routeId: s.route_id,
-      routeName: s.name,
-      legs: legs.map((l) =>
-        view
-          ? l
-          : {
-              direction: l.direction,
-              scheduleId: l.scheduleId,
-              patternVersionId: l.patternVersionId,
-              pickupOccurrenceId: l.pickupOccurrenceId,
-              dropoffOccurrenceId: l.dropoffOccurrenceId,
+    const legs = (
+      await c.query(
+        `SELECT l.selection_id, l.direction,l.schedule_id AS "scheduleId",l.pattern_version_id AS "patternVersionId",l.pickup_occurrence_id AS "pickupOccurrenceId",l.dropoff_occurrence_id AS "dropoffOccurrenceId",
+      to_char(d.local_departure,'HH24:MI') AS "localDeparture",d.time_zone AS "timeZone",a.name AS "pickupName",b.name AS "dropoffName"
+      FROM app.commute_selection_legs l JOIN app.service_schedules d ON d.id=l.schedule_id JOIN app.route_pattern_stops a ON a.id=l.pickup_occurrence_id JOIN app.route_pattern_stops b ON b.id=l.dropoff_occurrence_id WHERE l.selection_id=ANY($1::uuid[]) ORDER BY l.selection_id,l.direction`,
+        [ids],
+      )
+    ).rows;
+    const bySelection = new Map<string, Row[]>();
+    for (const { selection_id, ...leg } of legs) {
+      const group = bySelection.get(selection_id) ?? [];
+      group.push(leg);
+      bySelection.set(selection_id, group);
+    }
+    return new Map(
+      selections.map(
+        (s) =>
+          [
+            s.id,
+            {
+              routeId: s.route_id,
+              routeName: s.name,
+              legs: (bySelection.get(s.id) ?? []).map((l) =>
+                view
+                  ? l
+                  : {
+                      direction: l.direction,
+                      scheduleId: l.scheduleId,
+                      patternVersionId: l.patternVersionId,
+                      pickupOccurrenceId: l.pickupOccurrenceId,
+                      dropoffOccurrenceId: l.dropoffOccurrenceId,
+                    },
+              ),
             },
+          ] as const,
       ),
-    };
+    );
   }
   materializeAssignment: NonNullable<FinancialDependencies['materializeAssignment']> = async (
     c,
@@ -419,55 +436,70 @@ export class MembershipService {
         );
     }
   };
-  private async requestView(c: PoolClient, r: Row, admin: boolean) {
-    const s = await this.selectionView(c, r.selection_id);
-    const paused = !!(
-      await c.query(
-        'SELECT 1 FROM app.membership_pauses WHERE request_id=$1 AND ended_at IS NULL',
-        [r.id],
-      )
-    ).rowCount;
-    return {
-      id: r.id,
-      status: r.status,
-      requested: {
+  private async requestViews(c: PoolClient, rows: Row[], admin: boolean) {
+    if (!rows.length) return [];
+    const selections = await this.selectionViews(
+      c,
+      rows.map((r) => r.selection_id),
+    );
+    // Only expand rows from the authorized page. Never read names for riders.
+    const extras = await c.query(
+      `SELECT r.id, EXISTS(SELECT 1 FROM app.membership_pauses p WHERE p.request_id=r.id AND p.ended_at IS NULL) AS paused
+        ${admin ? ',u.display_name AS rider_name' : ''}
+        FROM app.commute_requests r
+        ${admin ? 'LEFT JOIN app.users u ON u.id=r.user_id AND u.deleted_at IS NULL' : ''}
+        WHERE r.id=ANY($1::uuid[])`,
+      [rows.map((r) => r.id)],
+    );
+    const byId = new Map(extras.rows.map((row) => [row.id, row]));
+    return rows.map((r) => {
+      const s = selections.get(r.selection_id)!;
+      const extra = byId.get(r.id)!;
+      return {
+        id: r.id,
+        status: r.status,
+        requested: {
+          routeId: s.routeId,
+          legs: s.legs,
+          requestedDate: dayString(r.requested_date),
+          pauseIfWaitlisted: r.pause_consent,
+          ...(r.note ? { note: r.note } : {}),
+        },
+        effectiveDate: r.effective_date ? dayString(r.effective_date) : null,
+        paused: extra.paused,
+        decisionNote: r.decision_note,
+        ...audit(r),
+        ...(admin
+          ? {
+              riderId: r.user_id,
+              riderName: extra.rider_name ?? null,
+              routeName: s.routeName,
+              slotId: r.slot_id,
+              decidedBy: r.decided_by,
+              editToken: token(r),
+            }
+          : {}),
+      };
+    });
+  }
+  private async slotViews(c: PoolClient, rows: Row[]) {
+    if (!rows.length) return [];
+    const selections = await this.selectionViews(
+      c,
+      rows.map((r) => r.selection_id),
+    );
+    return rows.map((r) => {
+      const s = selections.get(r.selection_id)!;
+      return {
+        id: r.id,
         routeId: s.routeId,
         legs: s.legs,
-        requestedDate: dayString(r.requested_date),
-        pauseIfWaitlisted: r.pause_consent,
-        ...(r.note ? { note: r.note } : {}),
-      },
-      effectiveDate: r.effective_date ? dayString(r.effective_date) : null,
-      paused,
-      decisionNote: r.decision_note,
-      ...audit(r),
-      ...(admin
-        ? {
-            riderId: r.user_id,
-            riderName:
-              (await c.query('SELECT display_name FROM app.users WHERE id=$1', [r.user_id])).rows[0]
-                ?.display_name ?? null,
-            routeName:
-              (await c.query('SELECT name FROM app.routes WHERE id=$1', [s.routeId])).rows[0]
-                ?.name ?? null,
-            slotId: r.slot_id,
-            decidedBy: r.decided_by,
-            editToken: token(r),
-          }
-        : {}),
-    };
-  }
-  private async slotView(c: PoolClient, r: Row) {
-    const s = await this.selectionView(c, r.selection_id);
-    return {
-      id: r.id,
-      routeId: s.routeId,
-      legs: s.legs,
-      availableFrom: dayString(r.available_from),
-      state: r.state,
-      editToken: token(r),
-      ...audit(r),
-    };
+        availableFrom: dayString(r.available_from),
+        state: r.state,
+        editToken: token(r),
+        ...audit(r),
+      };
+    });
   }
   private reservationView(r: Row) {
     return {
@@ -509,10 +541,12 @@ export class MembershipService {
     if (op === 'createPersonalPause' || op === 'resumePersonalPause')
       return this.personalPauseView(c, resource);
     if (op.includes('CommuteSlot'))
-      return this.slotView(
-        c,
-        (await c.query('SELECT * FROM app.commute_slots WHERE id=$1', [resource])).rows[0],
-      );
+      return (
+        await this.slotViews(
+          c,
+          (await c.query('SELECT * FROM app.commute_slots WHERE id=$1', [resource])).rows,
+        )
+      )[0]!;
     if (op.includes('Restriction'))
       return this.restrictionView(
         (await c.query('SELECT * FROM app.account_restrictions WHERE id=$1', [resource])).rows[0],
@@ -524,11 +558,13 @@ export class MembershipService {
         ),
         pass: null,
       };
-    return this.requestView(
-      c,
-      (await c.query('SELECT * FROM app.commute_requests WHERE id=$1', [resource])).rows[0],
-      admin,
-    );
+    return (
+      await this.requestViews(
+        c,
+        (await c.query('SELECT * FROM app.commute_requests WHERE id=$1', [resource])).rows,
+        admin,
+      )
+    )[0]!;
   }
   private match(r: Row, supplied?: string) {
     if (!supplied) fail(428, 'precondition_required', 'Supply the current edit token.');
@@ -1583,17 +1619,17 @@ export class MembershipService {
           args,
         )
       ).rows;
-      const data = [];
-      for (const r of rows.slice(0, limit))
-        data.push(
-          table === 'commute_slots'
-            ? await this.slotView(c, r)
-            : table === 'reservations'
-              ? this.reservationView(r)
-              : table === 'membership_events'
-                ? { id: r.id, action: r.action, note: r.reason, occurredAt: iso(r.occurred_at) }
-                : await this.requestView(c, r, ops(op)),
-        );
+      const page = rows.slice(0, limit);
+      const data =
+        table === 'commute_slots'
+          ? await this.slotViews(c, page)
+          : table === 'commute_requests'
+            ? await this.requestViews(c, page, ops(op))
+            : page.map((r) =>
+                table === 'reservations'
+                  ? this.reservationView(r)
+                  : { id: r.id, action: r.action, note: r.reason, occurredAt: iso(r.occurred_at) },
+              );
       const last = rows[limit - 1];
       return {
         status: 200,
