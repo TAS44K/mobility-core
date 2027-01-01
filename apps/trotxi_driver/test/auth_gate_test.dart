@@ -38,6 +38,7 @@ class _Auth implements DriverAuthRepository {
       mustChangePin: operatorIssued && pinChangeCalls == 0,
       accountId: 'test-account',
       driverCode: driverCode,
+      rememberDevice: rememberDevice,
     );
   }
 
@@ -165,13 +166,18 @@ void main() {
         final auth = _Auth(operatorIssued);
         await _pump(tester, auth);
         expect(find.text('Today test destination'), findsNothing);
+        if (operatorIssued) {
+          await tester.ensureVisible(find.text('Remember this device'));
+          await tester.tap(find.text('Remember this device'));
+          await tester.pumpAndSettle();
+        }
         await tester.enterText(find.byType(TextField).first, 'DR-TEST');
         await tester.enterText(find.byType(TextField).last, '482913');
         await tester.pump();
-        await tester.ensureVisible(
-          find.widgetWithText(FilledButton, 'Sign in'),
-        );
-        await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+        final submit = find.widgetWithText(FilledButton, 'Sign in');
+        await tester.ensureVisible(submit);
+        await tester.pumpAndSettle();
+        await tester.tap(submit);
         await tester.pumpAndSettle();
         expect(auth.signInCalls, 1);
         expect(find.text('Confirm your account'), findsOneWidget);
@@ -182,11 +188,27 @@ void main() {
           // A temporary PIN goes to setup; the server refuses work until then.
           expect(find.text('Choose your PIN'), findsOneWidget);
           expect(find.text('Today test destination'), findsNothing);
-          await tester.enterText(find.byType(TextField).first, '483920');
-          await tester.enterText(find.byType(TextField).last, '483920');
+          expect(find.text('DR-TEST'), findsOneWidget);
+          await tester.enterText(
+            find.byKey(const ValueKey('pin-field:New PIN')),
+            '483920',
+          );
+          await tester.enterText(
+            find.byKey(const ValueKey('pin-field:Confirm new PIN')),
+            '483920',
+          );
           await tester.ensureVisible(find.text('Save PIN'));
+          await tester.pumpAndSettle();
           await tester.tap(find.text('Save PIN'));
           await tester.pumpAndSettle();
+          expect(
+            tester.testTextInput.log.where(
+              (call) =>
+                  call.method == 'TextInput.finishAutofillContext' &&
+                  call.arguments == true,
+            ),
+            hasLength(1),
+          );
           expect(auth.pinChangeCalls, 1);
           expect(auth.signInCalls, 2);
           expect(auth.lastCode, 'DR-TEST');

@@ -102,6 +102,50 @@ void main() {
     expect(auth.signInCalls, 0);
   });
 
+  testWidgets('a personal phone receives a single code and PIN save request', (
+    tester,
+  ) async {
+    final auth = _StubAuth();
+    await _pump(tester, auth);
+    await tester.showKeyboard(find.byType(TextField).first);
+    final fields = tester.testTextInput.setClientArgs!['fields'] as List;
+    expect(
+      fields.map((field) => field['autofill']['hints'].single),
+      unorderedEquals(['username', 'password']),
+    );
+    final scope = tester.state<AutofillGroupState>(find.byType(AutofillGroup));
+    for (final field in fields) {
+      final config = field['autofill'];
+      scope
+          .getAutofillClient(config['uniqueIdentifier'])!
+          .autofill(
+            TextEditingValue(
+              text: config['hints'].single == 'username' ? 'DR-B7K9' : '048291',
+            ),
+          );
+    }
+    await tester.pump();
+    expect(auth.signInCalls, 0);
+    await tester.ensureVisible(find.text('Remember this device'));
+    await tester.tap(find.text('Remember this device'));
+    await tester.pump();
+    expect(
+      tester.testTextInput.log.where(
+        (e) => e.method == 'TextInput.finishAutofillContext',
+      ),
+      isEmpty,
+    );
+    await _tapSignIn(tester);
+    expect(auth.lastDriverCode, 'DR-B7K9');
+    expect(auth.lastRememberDevice, isTrue);
+    expect(
+      tester.testTextInput.log
+          .where((e) => e.method == 'TextInput.finishAutofillContext')
+          .map((e) => e.arguments),
+      [true],
+    );
+  });
+
   testWidgets('signs in and hands the session back', (tester) async {
     DriverSession? received;
     final auth = _StubAuth();
@@ -152,6 +196,12 @@ void main() {
     await _tapSignIn(tester);
     await tester.pump();
     expect(auth.lastRememberDevice, isFalse);
+    expect(
+      tester.testTextInput.log
+          .where((e) => e.method == 'TextInput.finishAutofillContext')
+          .map((e) => e.arguments),
+      [false],
+    );
   });
 
   testWidgets('a wrong PIN invites another try', (tester) async {
@@ -160,10 +210,22 @@ void main() {
     );
     await _pump(tester, auth);
     await _fillForm(tester);
+    await tester.ensureVisible(find.text('Remember this device'));
+    await tester.tap(find.text('Remember this device'));
+    await tester.pump();
     await _tapSignIn(tester);
     await tester.pumpAndSettle();
 
+    expect(auth.lastRememberDevice, isTrue);
     expect(find.text('Check your PIN'), findsOneWidget);
+    expect(
+      tester.testTextInput.log.where(
+        (e) =>
+            e.method == 'TextInput.finishAutofillContext' &&
+            e.arguments == true,
+      ),
+      isEmpty,
+    );
     // Still editable: this is a failure the driver can fix.
     expect(
       tester.widget<TextField>(find.byType(TextField).first).enabled,

@@ -107,13 +107,18 @@ class _SignInPageState extends State<SignInPage> {
     FocusScope.of(context).unfocus();
     setState(() => _state = SignInState.submitting);
 
+    final personalDevice = _rememberDevice;
     try {
       final session = await widget.auth.signIn(
         driverCode: _codeController.text,
         pin: _pinController.text,
-        rememberDevice: _rememberDevice,
+        rememberDevice: personalDevice,
       );
       if (!mounted) return;
+      // A depot phone or a temporary PIN must never trigger a save prompt.
+      TextInput.finishAutofillContext(
+        shouldSave: personalDevice && session.mustChangePin == false,
+      );
       if (session.mustChangePin == true) {
         widget.onTemporaryPin?.call(_pinController.text);
       }
@@ -140,7 +145,12 @@ class _SignInPageState extends State<SignInPage> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => AutofillGroup(
+    onDisposeAction: AutofillContextAction.cancel,
+    child: _buildForm(context),
+  );
+
+  Widget _buildForm(BuildContext context) {
     final colors = context.driverColors;
     final editable = _state.isRetryable && !_state.isSubmitting;
 
@@ -176,6 +186,8 @@ class _SignInPageState extends State<SignInPage> {
         TextField(
           onTapOutside: (_) => FocusScope.of(context).unfocus(),
           controller: _codeController,
+          autofillHints: const [AutofillHints.username],
+          textInputAction: TextInputAction.next,
           enabled: editable,
           textCapitalization: TextCapitalization.characters,
           autocorrect: false,
@@ -204,6 +216,7 @@ class _SignInPageState extends State<SignInPage> {
         TextField(
           onTapOutside: (_) => FocusScope.of(context).unfocus(),
           controller: _pinController,
+          autofillHints: const [AutofillHints.password],
           enabled: editable,
           obscureText: !_pinVisible,
           keyboardType: TextInputType.number,
@@ -258,7 +271,9 @@ class _SignInPageState extends State<SignInPage> {
         const SizedBox(height: AppSpacing.space12),
         _RememberDeviceToggle(
           value: _rememberDevice,
-          onChanged: (value) => setState(() => _rememberDevice = value),
+          onChanged: _state.isSubmitting
+              ? null
+              : (value) => setState(() => _rememberDevice = value),
         ),
         const SizedBox(height: AppSpacing.space24),
 
@@ -413,18 +428,13 @@ class _FailureNotice extends StatelessWidget {
   }
 }
 
-/// "Remember this device", which picks the session length and nothing else.
-///
-/// The file draws a bare 22px box and a label. The caption is kept anyway: a
-/// vehicle phone passes between drivers, and leaving this on there hands the
-/// next person a month-long session. That is a security outcome the frame does
-/// not appear to have weighed, and one line of footnote is the cheapest place
-/// to say it.
+/// Opt in to a longer session and a password-manager prompt on a personal
+/// phone. Drivers can also sign in on a shared vehicle phone.
 class _RememberDeviceToggle extends StatelessWidget {
   const _RememberDeviceToggle({required this.value, required this.onChanged});
 
   final bool value;
-  final ValueChanged<bool> onChanged;
+  final ValueChanged<bool>? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -432,7 +442,7 @@ class _RememberDeviceToggle extends StatelessWidget {
     return Semantics(
       checked: value,
       child: InkWell(
-        onTap: () => onChanged(!value),
+        onTap: onChanged == null ? null : () => onChanged!(!value),
         borderRadius: AppRadii.circular(AppRadii.sm),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.space4),
@@ -465,7 +475,7 @@ class _RememberDeviceToggle extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'Only on your own phone. Leave this off on a shared device.',
+                      'Stay signed in and allow PIN saving. Leave off on shared phones.',
                       style: AppTypography.authCaption.copyWith(
                         color: colors.textMuted,
                       ),
