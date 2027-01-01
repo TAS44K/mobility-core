@@ -9,12 +9,18 @@ import 'package:trotxi_commuter/core/config/layout/responsive_layout.dart';
 /// Responsive illustrated startup view. Navigation remains owned by the
 /// application stage in [MaterialApp].
 class SplashView extends StatelessWidget {
-  const SplashView({super.key, this.welcome = false, this.notice});
+  const SplashView({
+    super.key,
+    this.welcome = false,
+    this.notice,
+    this.welcomeActions,
+  });
 
   /// Signed-out entry uses the same artwork with account actions supplied by
   /// its Scaffold. Only real session restoration displays loading progress.
   final bool welcome;
   final Widget? notice;
+  final Widget? welcomeActions;
 
   @override
   Widget build(BuildContext context) {
@@ -59,6 +65,12 @@ class SplashView extends StatelessWidget {
               SafeArea(
                 child: LayoutBuilder(
                   builder: (context, safeConstraints) {
+                    // Give the two public actions priority over the tagline on
+                    // short screens and when scaled text makes the footer tall.
+                    final compactWelcome =
+                        welcomeActions != null &&
+                        safeConstraints.maxHeight < 300;
+
                     return SingleChildScrollView(
                       child: ConstrainedBox(
                         constraints: BoxConstraints(
@@ -74,56 +86,66 @@ class SplashView extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 SizedBox(
-                                  height: welcome
+                                  height: compactWelcome
+                                      ? 8
+                                      : welcome
                                       ? math.min(config.topGap, 32)
                                       : config.topGap,
                                 ),
                                 _SplashLogo(
-                                  width: config.logoWidth,
-                                  height: config.logoHeight,
+                                  width: compactWelcome
+                                      ? 128
+                                      : config.logoWidth,
+                                  height: compactWelcome
+                                      ? 56
+                                      : config.logoHeight,
                                 ),
-                                SizedBox(height: config.logoTextGap),
-                                Text(
-                                  'Move smart, live better.',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontFamily: 'Poppins',
-                                    fontSize: config.headlineSize,
-                                    fontWeight: FontWeight.w600,
-                                    height: 1.3,
-                                    color: colors.textPrimary,
+                                if (!compactWelcome) ...[
+                                  SizedBox(height: config.logoTextGap),
+                                  Text(
+                                    'Move smart, live better.',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontFamily: 'Poppins',
+                                      fontSize: config.headlineSize,
+                                      fontWeight: FontWeight.w600,
+                                      height: 1.3,
+                                      color: colors.textPrimary,
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  'Your smart commuter platform.',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontFamily: 'Poppins',
-                                    fontSize: config.subtitleSize,
-                                    fontWeight: FontWeight.w400,
-                                    height: 1.7,
-                                    color: colors.textSecondary,
+                                  Text(
+                                    'Your smart commuter platform.',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontFamily: 'Poppins',
+                                      fontSize: config.subtitleSize,
+                                      fontWeight: FontWeight.w400,
+                                      height: 1.7,
+                                      color: colors.textSecondary,
+                                    ),
                                   ),
-                                ),
+                                ],
+                                ?welcomeActions,
                                 const Spacer(),
-                                ExcludeSemantics(
-                                  child: Center(
-                                    child: SizedBox(
-                                      width: config.vehicleWidth,
-                                      height: config.vehicleHeight,
-                                      child: _SplashVehicle(
-                                        animate: welcome,
-                                        brightness: brightness,
-                                        roadWidth: math.max(
-                                          config.vehicleWidth,
-                                          safeConstraints.maxWidth -
-                                              config.horizontalPadding * 2,
+                                if (!compactWelcome)
+                                  ExcludeSemantics(
+                                    child: Center(
+                                      child: SizedBox(
+                                        width: config.vehicleWidth,
+                                        height: config.vehicleHeight,
+                                        child: _SplashVehicle(
+                                          animate: welcome,
+                                          brightness: brightness,
+                                          roadWidth: math.max(
+                                            config.vehicleWidth,
+                                            safeConstraints.maxWidth -
+                                                config.horizontalPadding * 2,
+                                          ),
+                                          vehicleWidth: config.vehicleWidth,
                                         ),
-                                        vehicleWidth: config.vehicleWidth,
                                       ),
                                     ),
                                   ),
-                                ),
                                 SizedBox(height: config.vehicleTextGap),
                                 if (!welcome)
                                   _SplashLoadingStatus(config: config),

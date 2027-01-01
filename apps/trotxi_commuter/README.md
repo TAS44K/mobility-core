@@ -5,6 +5,11 @@ Flutter commuter app over `trotxi_client` and the canonical generated
 
 ## Implemented flow
 
+Before registration, **Browse routes** shows public routes, ordered stops and
+departure times for the selected date. **How it works** explains the steps
+without a network request. Prices, plan requests, offers and live tracking
+stay behind sign-in.
+
 Phone and password signup collects full name and contact email, verifies the
 phone by SMS, then signs in with the password. Contact email verification is
 separate and enables recovery. Riders choose a route, outbound/return journeys
