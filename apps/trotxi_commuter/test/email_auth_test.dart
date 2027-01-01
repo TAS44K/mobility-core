@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:trotxi_commuter/Features/Onboarding/pages/email_sign_in_page.dart';
+import 'package:trotxi_commuter/Features/Onboarding/pages/phone_password_page.dart';
 import 'package:trotxi_commuter/Features/Onboarding/pages/full_name_page.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/personal_info.dart';
 import 'package:trotxi_commuter/core/api/commuter_api.dart' show Account;
@@ -82,52 +82,6 @@ void main() {
     },
   );
   testWidgets(
-    'email registration sends full name components and supports non-Google addresses',
-    (tester) async {
-      final f = Fixture();
-      addTearDown(f.api.dispose);
-      f.reply = (request) {
-        expect(request.path, '/v1/auth/email/signup');
-        expect(bodyOf(request), {
-          'email': 'ama@outlook.com',
-          'firstName': 'Ama',
-          'lastName': 'Mensah',
-          'otherNames': 'Akua',
-          'acceptedTerms': true,
-          'termsVersion': '2026-11-22',
-        });
-        return jsonResponse({
-          'data': {'message': 'Check your inbox.'},
-        });
-      };
-      await tester.binding.setSurfaceSize(const Size(430, 1200));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.lightTheme,
-          home: EmailSignInPage(client: f.api),
-        ),
-      );
-      await tester.tap(find.text('Create an account'));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextFormField).at(0), 'Ama');
-      await tester.enterText(find.byType(TextFormField).at(1), 'Akua');
-      await tester.enterText(find.byType(TextFormField).at(2), 'Mensah');
-      await tester.enterText(
-        find.byType(TextFormField).at(3),
-        'ama@outlook.com',
-      );
-      await tester.tap(find.byType(Checkbox));
-      await tester.pump();
-      await tester.tap(find.text('Send verification email'));
-      await tester.pumpAndSettle();
-      expect(find.text('Check your inbox.'), findsOneWidget);
-      expect(find.text('Resend email'), findsOneWidget);
-      expect(f.requests.length, 1);
-      expect(await f.store.getAccessToken(), isNull);
-    },
-  );
-  testWidgets(
     'forgot password requests a generic email and keeps the rider signed out',
     (tester) async {
       final f = Fixture();
@@ -145,21 +99,23 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.lightTheme,
-          home: EmailSignInPage(client: f.api),
+          home: PhonePasswordPage(client: f.api),
         ),
       );
+      await tester.ensureVisible(find.text('Forgot password?'));
       await tester.tap(find.text('Forgot password?'));
       await tester.pumpAndSettle();
       await tester.enterText(
         find.byType(TextFormField).first,
         'ama@example.com',
       );
-      await tester.tap(find.text('Send verification email'));
+      await tester.tap(find.text('Send reset link'));
       await tester.pumpAndSettle();
       expect(
         find.textContaining('If a Trotxi account uses this email'),
         findsOneWidget,
       );
+      expect(f.requests.single.path, '/v1/auth/email/reset');
       expect(await f.store.getAccessToken(), isNull);
     },
   );
