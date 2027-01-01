@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
@@ -142,7 +143,38 @@ class _BiometricUnlockGateState extends State<BiometricUnlockGate>
       // A cancelled prompt stays locked. A separate visit can retry once.
       if (_locked && !_busy) _automaticUnlockPending = true;
     }
-    if (!_locked && !_covered) setState(() => _covered = true);
+    if (_locked || _covered) return;
+    if (state == AppLifecycleState.inactive &&
+        defaultTargetPlatform == TargetPlatform.android) {
+      unawaited(_coverUnlessSplitScreen(_revision, _interruption));
+    } else {
+      setState(() => _covered = true);
+    }
+  }
+
+  // In Android split screen, touching the other app only takes the focus.
+  // Trotxi is still on show, so a driver using Maps must keep seeing the trip.
+  // Leaving the screen altogether sends hidden and paused, which still cover.
+  Future<void> _coverUnlessSplitScreen(int revision, int interruption) async {
+    var splitScreen = false;
+    try {
+      splitScreen = await _privacy
+              .invokeMethod<bool>('inSplitScreen')
+              .timeout(const Duration(seconds: 2)) ??
+          false;
+    } catch (_) {
+      // Cover when Android cannot say.
+    }
+    if (splitScreen ||
+        !mounted ||
+        revision != _revision ||
+        interruption != _interruption ||
+        _locked ||
+        _covered ||
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.inactive) {
+      return;
+    }
+    setState(() => _covered = true);
   }
 
   Future<void> _checkReturn(int revision, int interruption) async {

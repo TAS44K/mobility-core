@@ -32,11 +32,13 @@ open class PrivateActivity : FlutterFragmentActivity() {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "trotxi/session_privacy")
             .setMethodCallHandler { call, result ->
-                if (call.method != "lockVersion") {
-                    result.notImplemented()
-                } else {
-                    val locked = getSystemService(KeyguardManager::class.java).isDeviceLocked
-                    result.success(if (locked) -1L else lockVersion)
+                when (call.method) {
+                    "lockVersion" -> {
+                        val locked = getSystemService(KeyguardManager::class.java).isDeviceLocked
+                        result.success(if (locked) -1L else lockVersion)
+                    }
+                    "inSplitScreen" -> result.success(isInMultiWindowMode)
+                    else -> result.notImplemented()
                 }
             }
     }
