@@ -39,6 +39,7 @@ class StandbyPage extends StatefulWidget {
 class _StandbyPageState extends State<StandbyPage> {
   wire.VerificationStatus? _verification;
   List<wire.StandbyApplication> _applications = [];
+  Future<JourneyCatalog?>? _requestedJourneys;
   wire.Purchase? _notificationPurchase;
   wire.Purchase? _openPurchase;
   bool _busy = false;
@@ -79,6 +80,32 @@ class _StandbyPageState extends State<StandbyPage> {
             journey.choice.schedule.weekdays.every((d) => d > DateTime.friday));
     _travelDays = weekend ? {searchedDay} : {1, 2, 3, 4, 5};
     _refresh();
+  }
+
+  // Journeys are supplementary. Do not hold up the request status, or let
+  // catalogue errors replace it with a page-level error.
+  Future<JourneyCatalog?> _loadRequestedJourneys() async {
+    final client = widget.client;
+    final store = JourneyCatalogStore.forClient(client);
+    final generation = client.sessionGeneration;
+    try {
+      final catalog = await store.load(client);
+      return generation == client.sessionGeneration ? catalog : null;
+    } on wire.TrotxiException {
+      if (generation != client.sessionGeneration) return null;
+      final saved = await store.saved(client);
+      return generation == client.sessionGeneration ? saved : null;
+    }
+  }
+
+  void _setApplications(List<wire.StandbyApplication> applications) {
+    _applications = applications;
+    _requestedJourneys =
+        applications.any(
+          (a) => a.state == wire.StandbyApplicationStateEnum.submitted,
+        )
+        ? _loadRequestedJourneys()
+        : null;
   }
 
   /// Names the requested days a journey does not run on, or null if none.
@@ -139,7 +166,7 @@ class _StandbyPageState extends State<StandbyPage> {
       if (!mounted || generation != widget.client.sessionGeneration) return;
       setState(() {
         _verification = verification;
-        _applications = applications;
+        _setApplications(applications);
         _notificationPurchase = purchase;
         _openPurchase = openPurchase;
       });
@@ -310,7 +337,7 @@ class _StandbyPageState extends State<StandbyPage> {
       final application = await widget.client.joinStandby(input);
       if (!mounted || generation != widget.client.sessionGeneration) return;
       setState(() {
-        _applications = [application];
+        _setApplications([application]);
         _draft = null;
       });
     } on wire.TrotxiException catch (error) {
@@ -1239,6 +1266,59 @@ class _StandbyPageState extends State<StandbyPage> {
     );
   }
 
+  Widget _requestedJourney(
+    wire.PurchaseSelection selection,
+    wire.CommuteLeg leg,
+    JourneyCatalog? catalog,
+  ) {
+    final going = leg.direction == wire.CommuteLegDirectionEnum.outbound;
+    final label = going ? 'Going' : 'Coming back';
+    final match = catalog?.choices
+        .where(
+          (choice) =>
+              choice.route.id == selection.routeId &&
+              choice.schedule.id == leg.scheduleId &&
+              choice.version.id == leg.patternVersionId &&
+              choice.pattern.direction ==
+                  (going
+                      ? wire.PatternDirectionEnum.outbound
+                      : wire.PatternDirectionEnum.return_),
+        )
+        .firstOrNull;
+    final pickup = match?.pickups
+        .where((s) => s.id == leg.pickupOccurrenceId)
+        .firstOrNull;
+    final dropoff = pickup == null
+        ? null
+        : match!
+              .dropoffsAfter(pickup.id)
+              .where((s) => s.id == leg.dropoffOccurrenceId)
+              .firstOrNull;
+    if (match == null || pickup == null || dropoff == null) {
+      return Text(
+        '$label · Details unavailable',
+        style: AppTypography.bodySmall,
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '$label · ${commuteTime(match.schedule.localDeparture)}',
+          style: AppTypography.label.copyWith(
+            color: context.appColors.textPrimary,
+          ),
+        ),
+        Text(
+          '${pickup.name} to ${dropoff.name}',
+          style: AppTypography.bodySmall.copyWith(
+            color: context.appColors.textSecondary,
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _applicationCard(wire.StandbyApplication application) {
     final colors = context.appColors;
     final offer = application.offer;
@@ -1307,6 +1387,31 @@ class _StandbyPageState extends State<StandbyPage> {
               ),
             ],
           ),
+          if (application.state == wire.StandbyApplicationStateEnum.submitted)
+            FutureBuilder<JourneyCatalog?>(
+              future: _requestedJourneys,
+              builder: (context, snapshot) => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (snapshot.connectionState == ConnectionState.waiting &&
+                      !snapshot.hasData)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 12),
+                      child: Text('Loading journey details…'),
+                    )
+                  else
+                    for (final leg in application.selection.legs)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: _requestedJourney(
+                          application.selection,
+                          leg,
+                          snapshot.data,
+                        ),
+                      ),
+                ],
+              ),
+            ),
           if (offer?.terms != null && offerCurrent) ...[
             const SizedBox(height: 16),
             Text(

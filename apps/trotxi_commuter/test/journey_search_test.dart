@@ -155,6 +155,47 @@ Future<void> settleRequests(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('signed-in route cards have directional titles', (t) async {
+    final f = Fixture();
+    addTearDown(f.api.dispose);
+    await f.signedIn();
+    catalogReplies(f);
+    await t.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: JourneySearchPage(client: f.api),
+      ),
+    );
+    await settleRequests(t);
+    final titles = t
+        .widgetList<ListTile>(find.byType(ListTile))
+        .map((e) => e.title)
+        .whereType<Text>()
+        .map((e) => e.data);
+    expect(
+      titles,
+      containsAll(['From Circle to Madina', 'From Madina to Circle']),
+    );
+    await t.ensureVisible(find.text('From Madina to Circle'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('From Madina to Circle'));
+    await t.pumpAndSettle();
+    expect(
+      t
+          .widget<TextField>(find.widgetWithText(TextField, 'From'))
+          .controller!
+          .text,
+      'Madina',
+    );
+    expect(
+      t
+          .widget<TextField>(find.widgetWithText(TextField, 'To'))
+          .controller!
+          .text,
+      'Circle',
+    );
+  });
+
   test('ranks exact and prefix stop names above one-character typos', () {
     expect(searchScore('Madina', 'MADINA'), 100);
     expect(
@@ -349,7 +390,7 @@ void main() {
     );
     await tester.pump();
     expect(find.byType(CircularProgressIndicator), findsNothing);
-    expect(find.text('Circle to Madina'), findsWidgets);
+    expect(find.text('From Circle to Madina'), findsWidgets);
     final renamed = catalogEntry();
     renamed['route'] = {...routeData('route'), 'name': 'Circle to Adenta'};
     response.complete(jsonResponse(page([renamed])));
@@ -616,7 +657,7 @@ void main() {
     await settleRequests(tester);
     expect(find.text('Couldn’t check for changes'), findsOneWidget);
     expect(find.text('Routes unavailable'), findsNothing);
-    expect(find.text('Circle to Madina'), findsWidgets);
+    expect(find.text('From Circle to Madina'), findsWidgets);
     await tester.enterText(find.widgetWithText(TextField, 'From'), 'Tema');
     await tester.enterText(find.widgetWithText(TextField, 'To'), 'Kasoa');
     FocusManager.instance.primaryFocus?.unfocus();

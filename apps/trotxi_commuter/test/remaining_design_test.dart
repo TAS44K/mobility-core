@@ -1,3 +1,5 @@
+import 'journey_search_test.dart'
+    show catalogEntry, scheduleData, settleRequests, unavailable;
 import 'dart:convert';
 import 'package:trotxi_commuter/Features/Home/widgets/Trips/trip_details_page.dart';
 import 'package:trotxi_commuter/Features/Onboarding/pages/full_name_page.dart';
@@ -95,10 +97,10 @@ Map<String, Object?> _application(String state) => {
       for (final direction in ['outbound', 'return'])
         {
           'direction': direction,
-          'scheduleId': '$direction-schedule',
-          'patternVersionId': '$direction-version',
-          'pickupOccurrenceId': '$direction-pickup',
-          'dropoffOccurrenceId': '$direction-dropoff',
+          'scheduleId': 's-$direction',
+          'patternVersionId': 'v-$direction',
+          'pickupOccurrenceId': '$direction-1',
+          'dropoffOccurrenceId': '$direction-2',
         },
     ],
   },
@@ -508,6 +510,66 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+  }
+
+  testWidgets('unavailable catalogue leaves request status visible', (t) async {
+    final f = _fixture('waitlist');
+    addTearDown(f.api.dispose);
+    final reply = f.reply;
+    f.reply = (r) => r.path == '/v1/route-catalog' ? unavailable() : reply(r);
+    await openWaitlist(t, f);
+    await settleRequests(t);
+    expect(find.text('On the waitlist'), findsOneWidget);
+    expect(find.textContaining('Details unavailable'), findsNWidgets(2));
+    expect(find.text('Loading journey details…'), findsNothing);
+  });
+
+  for (final retired in [false, true]) {
+    testWidgets(
+      retired
+          ? 'retired schedule never substitutes another bus'
+          : 'requested stops and departure times appear on the waitlist',
+      (t) async {
+        final f = _fixture('waitlist');
+        addTearDown(f.api.dispose);
+        final reply = f.reply;
+        f.reply = (r) => r.path == '/v1/route-catalog'
+            ? jsonResponse(
+                page([
+                  catalogEntry(
+                    schedules: [
+                      scheduleData('outbound'),
+                      {...scheduleData('return'), if (retired) 'id': 'another'},
+                    ],
+                  ),
+                ]),
+              )
+            : reply(r);
+        await openWaitlist(t, f);
+        await settleRequests(t);
+        expect(find.text('On the waitlist'), findsOneWidget);
+        expect(find.textContaining('Going · 6:30 AM'), findsOneWidget);
+        expect(find.text('37 Military Hospital to Madina'), findsOneWidget);
+        expect(
+          find.text('37 Military Hospital to Circle'),
+          retired ? findsNothing : findsOneWidget,
+        );
+        expect(
+          find.textContaining('Coming back · 5:30 PM'),
+          retired ? findsNothing : findsOneWidget,
+        );
+        if (retired) {
+          expect(
+            find.text('Coming back · Details unavailable'),
+            findsOneWidget,
+          );
+        }
+        expect(
+          f.requests.where((r) => r.path == '/v1/route-catalog'),
+          hasLength(1),
+        );
+      },
+    );
   }
 
   testWidgets('a mismatched payment details read never offers checkout', (
