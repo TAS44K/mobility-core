@@ -24,6 +24,37 @@ const METER = 'trotxi';
 
 let jobRuns: Counter | undefined;
 let smsSends: Counter | undefined;
+let cacheEvents: Counter | undefined;
+
+const PUBLIC_CACHES = ['route_catalog', 'geometry'] as const;
+const CACHE_EVENTS = [
+  'hit',
+  'miss',
+  'coalesced',
+  'expired',
+  'evicted',
+  'invalidated',
+  'oversize',
+  'load_error',
+] as const;
+export type PublicCacheName = (typeof PUBLIC_CACHES)[number];
+
+// Neither a cache key nor a request attribute belongs in a metric label.
+export function recordCacheEvent(
+  cache: PublicCacheName,
+  event: (typeof CACHE_EVENTS)[number],
+  count = 1,
+): void {
+  cacheEvents ??= metrics.getMeter(METER).createCounter('trotxi_cache_events', {
+    description: 'Public read cache lookups, removals and load failures.',
+  });
+  cacheEvents.add(count, { cache, event });
+}
+
+export function observeCaches(): void {
+  for (const cache of PUBLIC_CACHES)
+    for (const event of CACHE_EVENTS) recordCacheEvent(cache, event, 0);
+}
 
 /**
  * A maintenance response only succeeded if nothing inside it failed. HTTP 200

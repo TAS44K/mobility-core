@@ -854,7 +854,89 @@ test('CAT-20 the combined catalogue costs the same number of queries for one rou
     assert.deepEqual([one.routes, six.routes], [1, 6]);
     assert.ok(one.queries > 0);
     assert.equal(six.queries, one.queries);
-    evidence.push({ test: 'combined catalogue query count', queries: six.queries });
+    const warm = await measure();
+    evidence.push({
+      test: 'combined catalogue query count',
+      queries: six.queries,
+      warm: warm.queries,
+    });
+    assert.equal(warm.routes, 6);
+    // Begin, page revision check, commit. The fixture has no external IP admission adapter.
+    assert.equal(warm.queries, 3);
+    assert.ok(warm.queries < six.queries);
+  }));
+
+test('CAT-21 catalogue reuse respects limits, cursors, build admission and committed changes', () =>
+  withCase(async (c) => {
+    const read = (query = '') =>
+      c.request('GET', '/v1/route-catalog' + query, undefined, { public: true });
+    const f = await c.catalog();
+    expectStatus(await c.publish(f), 200);
+    const other = await c.catalog();
+    expectStatus(await c.publish(other), 200);
+    const cold = await read();
+    assert.equal(expectStatus(cold, 200).length, 2);
+    const warm = await read('?limit=50');
+    assert.equal(warm.body, cold.body);
+    assert.equal(warm.headers['cache-control'], 'no-store');
+    expectStatus(
+      await c.app.inject({
+        url: '/v1/route-catalog',
+        headers: { 'x-trotxi-client': 'ops', 'x-trotxi-build': '1' },
+      }),
+      426,
+    );
+    const first = await read('?limit=1');
+    assert.equal(expectStatus(first, 200).length, 1);
+    const cursor = encodeURIComponent(first.json().page.nextCursor);
+    expectStatus(await read('?limit=50&cursor=' + cursor), 400);
+    expectStatus(await read('?limit=0'), 400);
+    assert.deepEqual(expectStatus(await read('?limit=1&cursor=' + cursor), 200), [
+      cold.json().data[1],
+    ]);
+    const schedule = await c.schedule(f.version.id);
+    assert.equal(expectStatus(await read(), 200)[1].schedules[0].id, schedule.id);
+    expectStatus(
+      await c.request(
+        'PATCH',
+        '/v1/ops/routes/' + f.route.id,
+        { name: 'Updated corridor' },
+        { token: f.route.editToken },
+      ),
+      200,
+    );
+    assert.equal(expectStatus(await read(), 200)[1].route.name, 'Updated corridor');
+  }));
+
+test('CAT-22 warm published geometry avoids PostGIS conversion and still checks visibility', () =>
+  withCase(async (c) => {
+    const f = await c.catalog();
+    const url = '/v1/route-geometries/' + f.version.geometryId;
+    const read = () => c.request('GET', url, undefined, { public: true });
+    expectStatus(await read(), 404);
+    expectStatus(await c.publish(f), 200);
+    let conversions = 0;
+    const original = pg.Client.prototype.query;
+    pg.Client.prototype.query = function (this: pg.Client, ...args: unknown[]) {
+      if (String(args[0]).includes('ST_AsGeoJSON')) conversions++;
+      return (original as (...a: unknown[]) => unknown).apply(this, args);
+    } as typeof original;
+    try {
+      const cold = await read();
+      expectStatus(cold, 200);
+      const warm = await read();
+      assert.equal(warm.body, cold.body);
+      assert.equal(warm.headers.etag, cold.headers.etag);
+      assert.equal(warm.headers['cache-control'], 'no-store');
+      assert.equal(conversions, 1);
+      // Simulate an archive committed by a different process. No local invalidation.
+      await c.owner.query('UPDATE app.routes SET archived_at=clock_timestamp() WHERE id=$1', [
+        f.route.id,
+      ]);
+      expectStatus(await read(), 404);
+    } finally {
+      pg.Client.prototype.query = original;
+    }
   }));
 
 test('CAT-04 geometry shape, cardinality, order and bounds are enforced with no partial draft or occupied key', () =>

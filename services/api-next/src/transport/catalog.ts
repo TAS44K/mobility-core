@@ -1,6 +1,8 @@
+import { createHash } from 'node:crypto';
 import type { PoolClient, QueryResultRow } from 'pg';
 import type { Actor, Body, Outcome } from './service.js';
 import { cursorCodec } from './cursor.js';
+import { PublicReadCache } from './public-read-cache.js';
 import { fail } from './errors.js';
 
 export const catalogCommands = [
@@ -71,10 +73,40 @@ interface Locked {
   versions?: QueryResultRow[];
 }
 
+// Extend the existing page query, using the same transaction and predicates
+// as the full projection. Published stop snapshots cannot change. Versions,
+// schedules and active links can, even at midnight or on another API worker.
+function cataloguePage(pageSql: string): string {
+  return `WITH page AS (${pageSql})
+    SELECT page.id,page.time,page.version,
+      json_agg(json_build_array(p.id,p.version,v.id,v.version,
+        ${activeVersion('v')},x.id,x.version) ORDER BY p.id,v.id,x.id) AS revisions
+    FROM page
+    JOIN app.route_patterns p ON p.route_id=page.id
+    JOIN app.route_pattern_versions v ON v.pattern_id=p.id AND v.state<>'draft'
+      AND (v.effective_to IS NULL OR v.effective_to>transaction_timestamp())
+    LEFT JOIN app.service_schedules x ON x.pattern_version_id=v.id AND ${openDeparture}
+    GROUP BY page.id,page.time,page.version ORDER BY page.time DESC,page.id DESC`;
+}
+
 export class Catalog {
+  private readonly pages = new PublicReadCache<Body[]>('route_catalog', {
+    entries: 16,
+    bytes: 4 * 1024 * 1024,
+    ttlMs: 30_000,
+  });
+  private readonly lines = new PublicReadCache<Outcome>('geometry', {
+    entries: 64,
+    bytes: 8 * 1024 * 1024,
+    ttlMs: 15 * 60_000,
+  });
   private readonly cursors;
   constructor(secret: Buffer) {
     this.cursors = cursorCodec(secret);
+  }
+
+  invalidatePages(): void {
+    this.pages.clear();
   }
 
   normalize(operation: CatalogCommand, input: Body): Body {
@@ -646,33 +678,47 @@ export class Catalog {
       where = 'true',
       values: unknown[] = [];
     if (operation === 'getGeometry') {
-      const g = (
-        await client.query(
-          `SELECT g.*,ST_AsGeoJSON(g.line)::json AS geo FROM app.route_geometries g
-        JOIN app.route_pattern_versions v ON v.id=g.pattern_version_id JOIN app.route_patterns p ON p.id=v.pattern_id
-        JOIN app.routes r ON r.id=p.route_id WHERE g.id=$1 AND g.state='published' AND v.state<>'draft' AND r.archived_at IS NULL`,
+      if (!target) return notFound();
+      // The published line is immutable, visibility is not. A miss fetches
+      // both in one query. On reuse (including a concurrent reader), check
+      // visibility in this request's snapshot without fetching the line.
+      const published = async (withLine: boolean) => {
+        const projection = withLine
+          ? 'g.id,g.pattern_version_id,g.source,g.created_at,ST_AsGeoJSON(g.line)::json AS geo'
+          : '1';
+        const { rows } = await client.query(
+          `SELECT ${projection} FROM app.route_geometries g
+          JOIN app.route_pattern_versions v ON v.id=g.pattern_version_id JOIN app.route_patterns p ON p.id=v.pattern_id
+          JOIN app.routes r ON r.id=p.route_id WHERE g.id=$1 AND g.state='published' AND v.state<>'draft' AND r.archived_at IS NULL`,
           [target],
-        )
-      ).rows[0];
-      if (!g) return notFound();
-      // Stop distances stay server-side: they drive arrival estimates, and no
-      // client draws them, so the map response carries only the line.
-      return {
-        status: 200,
-        headers: { etag: `"geometry:${g.id}"` },
-        body: {
-          data: {
-            id: g.id,
-            patternVersionId: g.pattern_version_id,
-            source: g.source,
-            createdAt: g.created_at.toISOString(),
-            points: g.geo.coordinates.map(([longitude, latitude]: number[]) => ({
-              latitude,
-              longitude,
-            })),
-          },
-        },
+        );
+        return rows[0] ?? notFound();
       };
+      return this.lines.read(
+        target,
+        async () => {
+          const g = await published(true);
+          return {
+            status: 200,
+            headers: { etag: `"geometry:${g.id}"` },
+            body: {
+              data: {
+                id: g.id,
+                patternVersionId: g.pattern_version_id,
+                source: g.source,
+                createdAt: g.created_at.toISOString(),
+                points: g.geo.coordinates.map(([longitude, latitude]: number[]) => ({
+                  latitude,
+                  longitude,
+                })),
+              },
+            },
+          };
+        },
+        async () => {
+          await published(false);
+        },
+      );
     }
     if (['listRoutes', 'listRouteCatalog', 'getRoute', 'listOpsRoutes'].includes(operation)) {
       kind = 'route';
@@ -742,25 +788,31 @@ export class Catalog {
       where += ` AND (x.created_at,x.id)<($${values.length - 1}::timestamptz,$${values.length}::uuid)`;
     }
     values.push(limit + 1);
-    const rows = (
-      await client.query(
-        `SELECT x.id,to_char(x.created_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS time
-      FROM ${tables[kind]} x WHERE ${where} ORDER BY x.created_at DESC,x.id DESC LIMIT $${values.length}`,
-        values,
-      )
-    ).rows;
+    const combined = operation === 'listRouteCatalog';
+    const pageSql = `SELECT x.id,${combined ? 'x.version,' : ''}to_char(x.created_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS time
+      FROM ${tables[kind]} x WHERE ${where} ORDER BY x.created_at DESC,x.id DESC LIMIT $${values.length}`;
+    const { rows } = await client.query(combined ? cataloguePage(pageSql) : pageSql, values);
     const page = rows.slice(0, limit),
       last = page.at(-1);
-    const data = await this.load(
-      client,
-      kind,
-      page.map((r) => r.id),
-      publicRead,
-    );
+    const load = () =>
+      this.load(
+        client,
+        kind,
+        page.map((r) => r.id),
+        publicRead,
+      );
+    // Cache the data only. Validate the incoming cursor and sign the next one
+    // for this caller and limit on every request, including cache hits.
+    const data = combined
+      ? await this.pages.read(
+          createHash('sha256').update(JSON.stringify(page)).digest('hex'),
+          async () => this.withDepartures(client, await load()),
+        )
+      : await load();
     return {
       status: 200,
       body: {
-        data: operation === 'listRouteCatalog' ? await this.withDepartures(client, data) : data,
+        data,
         page: {
           nextCursor:
             rows.length > limit && last
