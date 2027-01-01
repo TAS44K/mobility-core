@@ -19,7 +19,7 @@ import shutil
 import subprocess
 import tempfile
 
-from mobile_artifacts import APPS, capture, check_version, fingerprint, require
+from mobile_artifacts import APPS, capture, check_password_domain, check_version, fingerprint, require
 from production_manual_reserve import check_reserved_package
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -82,6 +82,7 @@ def signing(platform, app, directory):
     require(entitlements.get("application-identifier") == f"{team}.{APPS[app][1]}", "Provisioning app mismatch.")
     require(entitlements.get("get-task-allow") is False and
             entitlements.get("aps-environment") == "production", "Distribution push profile required.")
+    check_password_domain(entitlements, app, profile=True)
     require(not data.get("ProvisionedDevices") and not data.get("ProvisionsAllDevices"), "App Store profile required.")
     expiry = data.get("ExpirationDate")
     require(isinstance(expiry, datetime) and expiry.replace(tzinfo=timezone.utc) > datetime.now(timezone.utc),

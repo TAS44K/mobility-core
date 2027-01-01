@@ -16,6 +16,12 @@ void main() {
       const phone = '0241234567';
       const password = 'vN4e7q';
       const id = '00000000-0000-4000-8000-000000000001';
+      final saves = tester.testTextInput.log.where(
+        (call) =>
+            call.method == 'TextInput.finishAutofillContext' &&
+            call.arguments == true,
+      );
+      var savedBeforeAutomaticSignIn = false;
       f.reply = (request) {
         switch (request.path) {
           case '/v1/auth/phone/request':
@@ -43,6 +49,7 @@ void main() {
           case '/v1/me/phone-registration':
             return jsonResponse(null, 204);
           case '/v1/auth/phone/password':
+            savedBeforeAutomaticSignIn = saves.length == 1;
             return jsonResponse(tokens('Registered'));
           default:
             throw StateError('Unexpected request');
@@ -87,7 +94,13 @@ void main() {
       await enter('Confirm password', password);
       await tester.tap(find.byType(Checkbox));
       await tester.pump();
+      final fields = tester.testTextInput.setClientArgs!['fields'] as List;
+      expect(
+        fields.map((field) => field['autofill']['hints'].single),
+        unorderedEquals(['username', 'newPassword', 'newPassword']),
+      );
       await tap('Send verification code');
+      expect(saves, isEmpty);
       expect(bodyOf(f.requests.single), {'phone': phone});
       final resend = find.ancestor(
         of: find.textContaining('Resend in'),
@@ -98,6 +111,16 @@ void main() {
       expect(find.text('Enter the six-digit code.'), findsOneWidget);
       expect(f.requests, hasLength(1));
       await enter('Six-digit code', '123456');
+      final verificationFields =
+          tester.testTextInput.setClientArgs!['fields'] as List;
+      expect(
+        verificationFields.map(
+          (field) => field['autofill']['uniqueIdentifier'],
+        ),
+        containsAll(
+          fields.map((field) => field['autofill']['uniqueIdentifier']),
+        ),
+      );
       await tap('Verify and create account');
       expect(f.requests.map((r) => r.path), [
         '/v1/auth/phone/request',
@@ -116,6 +139,8 @@ void main() {
         'password': password,
       });
       expect(f.api.stage.value, CommuterStage.ready);
+      expect(savedBeforeAutomaticSignIn, isTrue);
+      expect(saves, hasLength(1));
       await tester.pumpWidget(const SizedBox());
     },
   );

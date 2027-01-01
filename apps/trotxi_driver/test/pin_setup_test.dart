@@ -92,6 +92,7 @@ Future<void> _setup(
   WidgetTester tester,
   _Auth auth, {
   String? temporaryPin = '481205',
+  String? saveForDriverCode,
   Future<void> Function(String)? onChanged,
   Future<void> Function()? onUncertain,
 }) {
@@ -105,6 +106,7 @@ Future<void> _setup(
       theme: AppTheme.lightTheme,
       home: PinSetupPage(
         temporaryPin: temporaryPin,
+        saveForDriverCode: saveForDriverCode,
         changePin: auth.changePin,
         onChanged: onChanged ?? (_) async {},
         onUncertain: onUncertain ?? () async {},
@@ -204,6 +206,45 @@ void main() {
   });
 
   group('PIN setup screen', () {
+    testWidgets('offers only the permanent PIN after a confirmed change', (
+      tester,
+    ) async {
+      final auth = _Auth()..failures.add(const OfflineException());
+      await _setup(
+        tester,
+        auth,
+        temporaryPin: null,
+        saveForDriverCode: 'DR-7K9Q',
+      );
+      await _type(tester, 'Temporary PIN', '481205');
+      await _type(tester, 'New PIN', '483920');
+      await _type(tester, 'Confirm new PIN', '483920');
+      final fields = tester.testTextInput.setClientArgs!['fields'] as List;
+      expect(
+        fields.map((field) => field['autofill']['hints'].single),
+        unorderedEquals(['username', 'newPassword', 'newPassword']),
+      );
+      expect(
+        fields.singleWhere(
+          (field) => field['autofill']['hints'].single == 'username',
+        )['autofill']['editingValue']['text'],
+        'DR-7K9Q',
+      );
+      final saves = tester.testTextInput.log.where(
+        (e) =>
+            e.method == 'TextInput.finishAutofillContext' &&
+            e.arguments == true,
+      );
+      await tester.tap(find.text('Save PIN'));
+      await tester.pumpAndSettle();
+      expect(auth.changes, hasLength(1));
+      expect(saves, isEmpty);
+      await tester.tap(find.text('Retry saving this PIN'));
+      await tester.pump();
+      expect(auth.changes, hasLength(2));
+      expect(saves, hasLength(1));
+    });
+
     testWidgets(
       'touching outside dismisses the PIN keypad',
       (tester) async {
@@ -343,6 +384,12 @@ void main() {
       expect(auth.changes[0].key, auth.changes[1].key);
       expect(auth.changes[0].current, '481205');
       expect(changed, 1);
+      expect(
+        tester.testTextInput.log
+            .where((e) => e.method == 'TextInput.finishAutofillContext')
+            .map((e) => e.arguments),
+        [false],
+      );
     });
 
     for (final status in [500, 502, 503, 504]) {
@@ -566,6 +613,12 @@ void main() {
         ),
       ),
     );
+    await tester.binding.setSurfaceSize(const Size(430, 1050));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Remember this device'));
+    await tester.tap(find.text('Remember this device'));
+    await tester.pump();
     await tester.enterText(find.byType(TextField).first, 'DR-7K9Q');
     await tester.enterText(find.byType(TextField).last, '481205');
     await tester.pump();
@@ -576,5 +629,11 @@ void main() {
     await tester.pump();
     expect(signedIn?.mustChangePin, isTrue);
     expect(held, '481205');
+    expect(
+      tester.testTextInput.log
+          .where((e) => e.method == 'TextInput.finishAutofillContext')
+          .map((e) => e.arguments),
+      [false],
+    );
   });
 }

@@ -390,6 +390,7 @@ class CommuterApi extends CommuterDataClient {
     required String password,
     required bool acceptedTerms,
     required String termsVersion,
+    VoidCallback? onRegistered,
   }) async {
     _loadAttempt++;
     final generation = store.generation;
@@ -417,6 +418,9 @@ class CommuterApi extends CommuterDataClient {
     // The API revokes the verified signup session. Exchange the credentials
     // still in the form for a regular session without asking for them twice.
     if (_closed || store.generation != generation + 1) return false;
+    // Finishing registration replaces the navigator. Let the form commit
+    // the new credential before the automatic sign-in waits on the network.
+    onRegistered?.call();
     if (phone != null) {
       try {
         await signInPhonePassword(phone, password);

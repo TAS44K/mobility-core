@@ -177,6 +177,9 @@ class _AuthGateState extends State<AuthGate> {
         notice: session.notice,
       ),
       SessionStage.pinSetup => PinSetupPage(
+        saveForDriverCode: session.session?.rememberDevice == true
+            ? session.session?.driverCode
+            : null,
         temporaryPin: session.temporaryPin,
         changePin: auth.changePin,
         onChanged: session.onPinChanged,

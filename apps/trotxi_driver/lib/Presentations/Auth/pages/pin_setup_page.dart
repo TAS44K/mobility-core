@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:trotxi_driver/Presentations/Auth/widgets/auth_layout.dart';
 import 'package:flutter/services.dart';
+import 'package:trotxi_client/credential_username.dart';
+import 'package:trotxi_driver/Presentations/Auth/widgets/auth_layout.dart';
 import 'package:trotxi_driver/core/api/driver_api.dart';
 import 'package:trotxi_driver/core/config/theme/app_colors.dart';
 import 'package:trotxi_driver/core/config/theme/app_spacing.dart';
@@ -42,11 +43,15 @@ class PinSetupPage extends StatefulWidget {
     required this.onUncertain,
     required this.onSignOut,
     this.temporaryPin,
+    this.saveForDriverCode,
   });
 
   /// The temporary PIN from sign-in, when this app still holds it. Null after
   /// a restored session, and the driver types it instead.
   final String? temporaryPin;
+
+  /// Only supplied when the driver chose to remember this personal phone.
+  final String? saveForDriverCode;
 
   final Future<void> Function({
     required String currentPin,
@@ -81,6 +86,8 @@ class _PinSetupPageState extends State<PinSetupPage> {
     _confirm.dispose();
     super.dispose();
   }
+
+  bool get _canSave => widget.saveForDriverCode?.trim().isNotEmpty == true;
 
   String get _currentPin => widget.temporaryPin ?? _current.text;
 
@@ -134,6 +141,7 @@ class _PinSetupPageState extends State<PinSetupPage> {
         idempotencyKey: _key!,
       );
       if (!mounted) return;
+      TextInput.finishAutofillContext(shouldSave: _canSave);
       setState(() => _saved = true);
       _keyFor = null;
       _current.clear();
@@ -200,7 +208,12 @@ class _PinSetupPageState extends State<PinSetupPage> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => AutofillGroup(
+    onDisposeAction: AutofillContextAction.cancel,
+    child: _buildForm(context),
+  );
+
+  Widget _buildForm(BuildContext context) {
     final colors = context.driverColors;
     final editable = !_working && !_expired && !_locked;
     return AuthLayout(
@@ -239,16 +252,27 @@ class _PinSetupPageState extends State<PinSetupPage> {
         ),
       ],
       children: [
+        if (_canSave)
+          CredentialUsername(
+            label: 'Driver code',
+            value: widget.saveForDriverCode!,
+          ),
         if (widget.temporaryPin == null)
           _PinField(
             label: 'Temporary PIN',
             controller: _current,
             enabled: editable,
           ),
-        _PinField(label: 'New PIN', controller: _next, enabled: editable),
+        _PinField(
+          label: 'New PIN',
+          controller: _next,
+          enabled: editable,
+          newPinAutofill: _canSave,
+        ),
         _PinField(
           label: 'Confirm new PIN',
           controller: _confirm,
+          newPinAutofill: _canSave,
           enabled: editable,
           onSubmitted: (_) => _submit(),
         ),
@@ -271,11 +295,13 @@ class _PinField extends StatefulWidget {
     required this.controller,
     required this.enabled,
     this.onSubmitted,
+    this.newPinAutofill = false,
   });
 
   final String label;
   final TextEditingController controller;
   final bool enabled;
+  final bool newPinAutofill;
   final ValueChanged<String>? onSubmitted;
 
   @override
@@ -309,6 +335,9 @@ class _PinFieldState extends State<_PinField> {
           TextField(
             key: ValueKey('pin-field:${widget.label}'),
             controller: widget.controller,
+            autofillHints: widget.newPinAutofill
+                ? const [AutofillHints.newPassword]
+                : null,
             enabled: widget.enabled,
             obscureText: !_visible,
             keyboardType: TextInputType.number,

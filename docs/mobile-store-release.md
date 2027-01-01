@@ -125,6 +125,55 @@ Use a debug build for simulator/emulator installs. An unsigned AAB is not an
 installable APK. Production rejects the unsigned Android validation escape hatch.
 Legacy `android/key.properties` files are no longer read; there is no debug fallback.
 
+## Password AutoFill
+
+Both apps use the device password manager. Session unlock and password
+AutoFill are separate. Signing out clears the app session. Users manage saved
+credentials and biometric verification in their phone settings.
+
+### Apple setup before the next signed build
+
+1. Publish each directory below as the root of a separate static site.
+   Keep the two apps isolated from each other and from the Ops login.
+   Include the hidden `.well-known` directory and the `_headers` file.
+   No keys, login page or backend are needed.
+
+   | Site                  | Directory                         |
+   | --------------------- | --------------------------------- |
+   | `commuter.trotxi.com` | `apps/password-autofill/commuter` |
+   | `driver.trotxi.com`   | `apps/password-autofill/driver`   |
+
+2. On each host, verify that `GET /.well-known/apple-app-site-association`
+   returns HTTPS 200 directly, with `Content-Type: application/json` and
+   exactly the matching app identifier. Exclude that path from redirects,
+   authentication and website fallback rules. Check the file against
+   the signed app's `application-identifier` before release.
+3. In Apple Developer, enable Associated Domains for both explicit App IDs.
+   Retain Push Notifications. Regenerate both App Store provisioning profiles
+   and refresh each app's protected `IOS_PROFILE_BASE64` or local profile.
+   Release builds use `Release.entitlements`. Debug and Profile retain their
+   existing development entitlements. The signing checks reject missing
+   capability support or a signed app requesting the wrong domain.
+
+See [Apple's setup instructions](https://developer.apple.com/documentation/xcode/supporting-associated-domains).
+
+### Device acceptance
+
+Use signed builds on an iPhone and Android phone with an enabled password
+manager. Android uses the system [Autofill framework](https://developer.android.com/identity/autofill/autofill-optimize).
+The password manager controls suggestions, biometric checks and save prompts.
+
+- Test an invalid sign-in and leaving the form. Neither should save anything.
+- Sign in successfully, accept saving, sign out, and select the saved login.
+  Verify that both fields fill correctly and that signing in still requires a tap.
+- For Driver, check **Remember this device** only on a personal phone. A
+  temporary PIN and a shared-device sign-in must never request saving. Choose
+  a permanent six-digit PIN and verify it works after signing out.
+- Complete Commuter registration, then change the password in the app.
+  Accept the update and verify the next sign-in uses the new password.
+  After a reset in a browser, sign in with the new password in the app
+  to offer the updated app credential.
+
 ## Owner setup before enabling store builds
 
 Do not put credentials in the repository, chat, Dart definitions or artifacts.
@@ -138,7 +187,7 @@ No keys, paid services or secrets are created by this change.
    certificate fingerprint and verify it matches Play Console. The upload key is
    not the Google-managed app-signing key used on installed Play builds.
 3. Provision Apple distribution certificates and explicit App Store profiles for
-   `com.trotxi.trotxiCommuter` and `com.trotxi.trotxiDriver`, with push enabled.
+   `com.trotxi.trotxiCommuter` and `com.trotxi.trotxiDriver`, with push and Associated Domains enabled.
    Approve the Apple team ID and distribution certificate SHA-256. Configure
    production APNs/FCM separately. Debug/profile push uses development; release
    distribution uses production. Neither configuration alone proves delivery.

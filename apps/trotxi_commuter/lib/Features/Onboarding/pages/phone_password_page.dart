@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:trotxi_client/credential_username.dart';
 import 'package:trotxi_commuter/core/api/commuter_api.dart';
 import 'package:trotxi_commuter/core/auth/password_policy.dart';
 import 'package:trotxi_commuter/core/auth/password_strength_meter.dart';
@@ -13,8 +14,8 @@ import 'package:trotxi_client/public_information.dart';
 
 enum _Step { signIn, signUp, credentials, code, finish, reset }
 
-/// One public commuter entry point. The password never leaves this form except
-/// in the TLS registration or sign-in request and is never persisted locally.
+/// The app never persists passwords. Only a successful sign-in or registration
+/// may offer credentials to the system password manager.
 class PhonePasswordPage extends StatefulWidget {
   const PhonePasswordPage({
     super.key,
@@ -94,6 +95,7 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
   }
 
   void _change(_Step step) {
+    TextInput.finishAutofillContext(shouldSave: false);
     setState(() {
       _step = step;
       _error = null;
@@ -116,6 +118,7 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
     if (_busy) return;
     switch (_step) {
       case _Step.credentials:
+        TextInput.finishAutofillContext(shouldSave: false);
         _showStep(_Step.signUp);
         return;
       case _Step.code:
@@ -199,7 +202,7 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
             _phone.text.trim(),
             _password.text,
           );
-          TextInput.finishAutofillContext();
+          if (mounted) TextInput.finishAutofillContext();
           break;
         case _Step.signUp:
           _showStep(_Step.credentials);
@@ -264,6 +267,7 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
   }
 
   void _showExistingAccount() {
+    TextInput.finishAutofillContext(shouldSave: false);
     setState(() {
       _step = _Step.signIn;
       _challengeId = null;
@@ -287,8 +291,14 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
         password: _password.text,
         acceptedTerms: _acceptedTerms,
         termsVersion: TrotxiPublicInformation.currentTermsVersion,
+        onRegistered: () {
+          if (mounted) {
+            TextInput.finishAutofillContext(
+              shouldSave: phone?.isNotEmpty == true,
+            );
+          }
+        },
       );
-      TextInput.finishAutofillContext();
       if (!mounted || signedIn) return;
       setState(() {
         _step = _Step.signIn;
@@ -345,7 +355,11 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
       padding: const EdgeInsets.only(bottom: 16),
       child: TextFormField(
         // Steps keep their text, but start with a clean validation state.
-        key: ValueKey((_step, label)),
+        key: ValueKey((
+          secret && _step == _Step.code ? _Step.credentials : _step,
+          label,
+        )),
+        readOnly: secret && _step == _Step.code,
         controller: controller,
         autovalidateMode: AutovalidateMode.onUserInteractionIfError,
         enabled: !_busy,
@@ -372,7 +386,10 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
         enableSuggestions: !secret,
         autocorrect: !secret,
         autofillHints: switch (label) {
-          'Phone number' => const [AutofillHints.telephoneNumber],
+          'Phone number' =>
+            _step == _Step.signIn
+                ? const [AutofillHints.username]
+                : const [AutofillHints.telephoneNumber],
           'Email' => const [AutofillHints.email],
           'Password' =>
             _step == _Step.signIn
@@ -423,6 +440,39 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
       ),
     );
   }
+
+  // Keep the credential clients in the same autofill group until verification
+  // succeeds, even when the keyboard moves to the one-time code.
+  Widget _registrationCredentials() => Visibility(
+    key: const ValueKey('registration-credentials'),
+    visible: _step != _Step.code,
+    maintainState: true,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        CredentialUsername(
+          label: 'Phone number',
+          value: widget.client.currentAccount?.phone ?? _phone.text.trim(),
+        ),
+        _input(
+          'Password',
+          _password,
+          secret: true,
+          maxLength: 128,
+          validator: validateNewPassword,
+        ),
+        PasswordStrengthMeter(password: _password.text),
+        _input(
+          'Confirm password',
+          _confirm,
+          secret: true,
+          maxLength: 128,
+          validator: (value) =>
+              value == _password.text ? null : 'Passwords do not match.',
+        ),
+      ],
+    ),
+  );
 
   Widget _signupProgress(BuildContext context) {
     final colors = context.appColors;
@@ -531,6 +581,7 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
             key: _form,
             autovalidateMode: AutovalidateMode.disabled,
             child: AutofillGroup(
+              onDisposeAction: AutofillContextAction.cancel,
               child: Column(
                 children: [
                   Expanded(
@@ -634,35 +685,18 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
                                     validator: _emailCheck,
                                     keyboard: TextInputType.emailAddress,
                                   ),
-                                if (_step == _Step.signIn ||
-                                    _step == _Step.credentials ||
-                                    _step == _Step.finish) ...[
+                                if (_step == _Step.signIn)
                                   _input(
                                     'Password',
                                     _password,
                                     secret: true,
                                     maxLength: 128,
-                                    validator: (value) => _step == _Step.signIn
-                                        ? _required(value)
-                                        : validateNewPassword(value),
+                                    validator: _required,
                                   ),
-                                  if (_step != _Step.signIn)
-                                    PasswordStrengthMeter(
-                                      password: _password.text,
-                                    ),
-                                ],
                                 if (_step == _Step.credentials ||
+                                    _step == _Step.code ||
                                     _step == _Step.finish)
-                                  _input(
-                                    'Confirm password',
-                                    _confirm,
-                                    secret: true,
-                                    maxLength: 128,
-                                    validator: (value) =>
-                                        value == _password.text
-                                        ? null
-                                        : 'Passwords do not match.',
-                                  ),
+                                  _registrationCredentials(),
                                 if ((_step == _Step.credentials ||
                                         _step == _Step.finish) &&
                                     _confirm.text.isNotEmpty)
