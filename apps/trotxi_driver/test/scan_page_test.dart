@@ -105,16 +105,12 @@ void main() {
   ) async {
     final feedback = <MethodCall>[];
     final messenger = tester.binding.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
-      if (call.method == 'HapticFeedback.vibrate' ||
-          call.method == 'SystemSound.play') {
-        feedback.add(call);
-      }
+    const signals = MethodChannel('trotxi/scan_feedback');
+    messenger.setMockMethodCallHandler(signals, (call) async {
+      feedback.add(call);
       return null;
     });
-    addTearDown(
-      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
-    );
+    addTearDown(() => messenger.setMockMethodCallHandler(signals, null));
     final trips = _Trips();
     final controller = RunController(
       trips: trips,
@@ -174,13 +170,7 @@ void main() {
     }
 
     verdict('Boarded. One ride deducted.');
-    expect(
-      feedback.map((c) => c.arguments),
-      unorderedEquals([
-        'SystemSoundType.click',
-        'HapticFeedbackType.lightImpact',
-      ]),
-    );
+    expect(feedback.map((c) => c.method), ['accepted']);
     trips.outcome = BoardingOutcome.invalid;
     await tester.ensureVisible(find.text('SCAN NEXT RIDER'));
     await tester.pumpAndSettle();
@@ -191,17 +181,8 @@ void main() {
     feedback.clear();
     await tester.tap(find.text('Emit QR'));
     await tester.pumpAndSettle();
-    await tester.pump(const Duration(milliseconds: 300));
     verdict('Pass not accepted. No ride deducted.');
-    expect(
-      feedback.map((c) => c.arguments),
-      unorderedEquals([
-        'SystemSoundType.click',
-        'HapticFeedbackType.heavyImpact',
-        'SystemSoundType.click',
-        'HapticFeedbackType.heavyImpact',
-      ]),
-    );
+    expect(feedback.map((c) => c.method), ['refused']);
     expect(trips.boardingCalls, 2);
     expect(tester.takeException(), isNull);
 
