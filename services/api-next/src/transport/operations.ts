@@ -713,6 +713,7 @@ export async function readOperations(
         UNION ALL
         SELECT p.id,'push',CASE WHEN p.trip_event_id IS NOT NULL THEN 'driver_schedule'
           WHEN p.reservation_id IS NOT NULL THEN 'reservation_prompt'
+          WHEN p.bus_near_reservation_id IS NOT NULL THEN 'bus_near'
           ELSE COALESCE(n.kind,'inbox_update') END,
           p.user_id,p.state,p.attempts,p.provider_id,p.failure_code,p.created_at
         FROM app.push_deliveries p

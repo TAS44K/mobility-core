@@ -463,6 +463,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/auth/phone/reset': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** reset Phone Password */
+    post: operations['resetPhonePassword'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/v1/me/phone-registration': {
     parameters: {
       query?: never;
@@ -6480,6 +6497,12 @@ export interface components {
     PhoneChallengeResponse: {
       data: components['schemas']['PhoneChallenge'];
     };
+    PhonePasswordReset: {
+      /** Format: uuid */
+      challengeId: string;
+      code: string;
+      password: string;
+    };
     PhonePasswordSignIn: {
       phone: string;
       password: string;
@@ -9163,6 +9186,52 @@ export interface operations {
       };
       400: components['responses']['Error400'];
       401: components['responses']['Error401'];
+      409: components['responses']['Error409'];
+      426: components['responses']['Error426'];
+      429: components['responses']['Error429'];
+      500: components['responses']['Error500'];
+      503: components['responses']['Error503'];
+    };
+  };
+  resetPhonePassword: {
+    parameters: {
+      query?: never;
+      header: {
+        /**
+         * @description Compatibility metadata only, never grants a role.
+         * @example commuter
+         */
+        'X-Trotxi-Client': 'commuter' | 'driver' | 'ops' | 'worker';
+        /**
+         * @description Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+         * @example 1
+         */
+        'X-Trotxi-Build': number;
+        /**
+         * @description Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
+         * @example ios
+         */
+        'X-Trotxi-Platform'?: 'ios' | 'android' | 'web';
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PhonePasswordReset'];
+      };
+    };
+    responses: {
+      /** @description Success */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      400: components['responses']['Error400'];
+      401: components['responses']['Error401'];
+      403: components['responses']['Error403'];
       409: components['responses']['Error409'];
       426: components['responses']['Error426'];
       429: components['responses']['Error429'];

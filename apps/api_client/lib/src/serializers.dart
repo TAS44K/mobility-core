@@ -259,6 +259,7 @@ import 'package:trotxi_api_client/src/model/personal_pause_response.dart';
 import 'package:trotxi_api_client/src/model/personal_resume_input.dart';
 import 'package:trotxi_api_client/src/model/phone_challenge.dart';
 import 'package:trotxi_api_client/src/model/phone_challenge_response.dart';
+import 'package:trotxi_api_client/src/model/phone_password_reset.dart';
 import 'package:trotxi_api_client/src/model/phone_password_sign_in.dart';
 import 'package:trotxi_api_client/src/model/phone_registration.dart';
 import 'package:trotxi_api_client/src/model/phone_sign_in_request.dart';
@@ -645,6 +646,7 @@ part 'serializers.g.dart';
   PersonalResumeInput,
   PhoneChallenge,
   PhoneChallengeResponse,
+  PhonePasswordReset,
   PhonePasswordSignIn,
   PhoneRegistration,
   PhoneSignInRequest,

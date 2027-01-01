@@ -24,8 +24,9 @@ bool departureChanged(Object error) =>
       'rides_unavailable',
     }.contains(error.code);
 
-/// Figma 2444:694. Reviewing is read-only. A seat is requested only after the
-/// explicit confirm action, for the reservation's date and direction.
+/// Figma 2444:694. Reviewing is read-only. The rider answers either way here,
+/// for the reservation's date and direction: an unanswered ride is booked at
+/// midnight, so "no" must be as easy to give as "yes".
 class ConfirmRidePage extends StatefulWidget {
   const ConfirmRidePage({
     super.key,
@@ -82,9 +83,10 @@ class _ConfirmRidePageState extends State<ConfirmRidePage> {
     }
   }
 
-  Future<void> _confirm() async {
+  Future<void> _decide(wire.ReservationDecisionDecisionEnum decision) async {
     final detail = _detail;
     if (_saving || detail == null || !_current || !_canConfirm(detail)) return;
+    final declining = decision == wire.ReservationDecisionDecisionEnum.decline;
     setState(() {
       _saving = true;
       _error = null;
@@ -94,13 +96,16 @@ class _ConfirmRidePageState extends State<ConfirmRidePage> {
         wire.ReservationDecision(
           (b) => b
             ..travelDate = detail.reservation.travelDate
-            ..tripId = detail.reservation.tripId
+            // The prompt already holds this date and direction. Naming the
+            // trip would make the server look for it among journeys still on
+            // offer, where a prompted one no longer is, and refuse the "no".
+            ..tripId = declining ? null : detail.reservation.tripId
             ..direction =
                 detail.reservation.direction ==
                     wire.ReservationDirectionEnum.outbound
                 ? wire.ReservationDecisionDirectionEnum.outbound
                 : wire.ReservationDecisionDirectionEnum.return_
-            ..decision = wire.ReservationDecisionDecisionEnum.confirm,
+            ..decision = decision,
         ),
       );
       if (!mounted || !_current) return;
@@ -112,7 +117,14 @@ class _ConfirmRidePageState extends State<ConfirmRidePage> {
       } else {
         Navigator.of(context).pop(result.reservation);
       }
-      if (result.reservation.status == wire.ReservationStatusEnum.unseated) {
+      if (declining) {
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text('Saved. You are not travelling on this ride.'),
+          ),
+        );
+      } else if (result.reservation.status ==
+          wire.ReservationStatusEnum.unseated) {
         messenger.showSnackBar(
           const SnackBar(content: Text('No seat is available for this ride.')),
         );
@@ -125,7 +137,7 @@ class _ConfirmRidePageState extends State<ConfirmRidePage> {
               ? 'This journey is no longer available. Check Home for your next journey.'
               : e is TrotxiException
               ? e.message
-              : 'Could not confirm this ride. Please retry.';
+              : 'Could not save your answer. Please retry.';
         });
       }
     } finally {
@@ -179,10 +191,23 @@ class _ConfirmRidePageState extends State<ConfirmRidePage> {
                             ),
                           ),
                         FilledButton(
-                          onPressed: _saving ? null : _confirm,
+                          onPressed: _saving
+                              ? null
+                              : () => _decide(
+                                  wire.ReservationDecisionDecisionEnum.confirm,
+                                ),
                           child: Text(
-                            _saving ? 'Confirming…' : RideActions.confirm,
+                            _saving ? 'Saving…' : RideActions.confirm,
                           ),
+                        ),
+                        const SizedBox(height: 8),
+                        OutlinedButton(
+                          onPressed: _saving
+                              ? null
+                              : () => _decide(
+                                  wire.ReservationDecisionDecisionEnum.decline,
+                                ),
+                          child: const Text(RideActions.decline),
                         ),
                       ],
                     ),
@@ -197,7 +222,11 @@ class _ConfirmRidePageState extends State<ConfirmRidePage> {
                 padding: const AppPageInsets(top: 16),
                 children: [
                   Text(
-                    'Review your commute details before reserving your seat.',
+                    detail != null &&
+                            _canConfirm(detail) &&
+                            day!.isAfter(wire.Date.now(utc: true).toDateTime())
+                        ? 'Tell us if you are travelling. If you don’t answer by midnight, we’ll book you a seat if one is free.'
+                        : 'Review your commute details before reserving your seat.',
                     style: AppTypography.bodySmall.copyWith(
                       color: c.textSecondary,
                     ),

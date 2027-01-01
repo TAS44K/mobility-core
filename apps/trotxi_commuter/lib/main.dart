@@ -165,6 +165,8 @@ class _TrotxiCommuterAppState extends State<TrotxiCommuterApp>
     api: widget.client,
     openInbox: _openInbox,
     showForegroundNotice: _showRideNotice,
+    openRide: _openRide,
+    showBusNearNotice: _showBusNearNotice,
   );
   DateTime? _pausedAt;
   bool _pendingInbox = false;
@@ -229,6 +231,24 @@ class _TrotxiCommuterAppState extends State<TrotxiCommuterApp>
           _openingInbox = false;
         }
       }),
+    );
+  }
+
+  /// Home carries the live ride. A cold start already lands there.
+  void _openRide() {
+    if (widget.client.stage.value != CommuterStage.ready) return;
+    widget.client.membershipRevision.value++;
+    _homeKey.currentState?.showHome();
+  }
+
+  void _showBusNearNotice() {
+    if (widget.client.stage.value != CommuterStage.ready) return;
+    widget.client.membershipRevision.value++;
+    _scaffoldMessengerKey.currentState?.showSnackBar(
+      SnackBar(
+        content: const Text('Your bus is close. Head to your pickup stop.'),
+        action: SnackBarAction(label: 'Follow', onPressed: _openRide),
+      ),
     );
   }
 

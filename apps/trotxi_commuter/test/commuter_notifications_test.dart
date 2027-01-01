@@ -50,6 +50,37 @@ class _Messaging implements FirebaseMessaging {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('a bus alert opens the ride, never the inbox, and shows once', () async {
+    final fixture = Fixture();
+    addTearDown(fixture.api.dispose);
+    await fixture.signedIn();
+    final calls = <String>[];
+    final alerts = CommuterNotifications(
+      api: fixture.api,
+      messagingOverride: _Messaging(),
+      openInbox: () => calls.add('inbox'),
+      showForegroundNotice: () => calls.add('notice'),
+      openRide: () => calls.add('ride'),
+      showBusNearNotice: () => calls.add('bus notice'),
+    );
+    addTearDown(alerts.dispose);
+    RemoteMessage message(String type, String id) =>
+        RemoteMessage(data: {'type': type, 'notificationId': id});
+
+    alerts.receiveForeground(message('bus_near', 'a'));
+    expect(calls, isEmpty, reason: 'nobody is signed in');
+    alerts.setOwner('rider');
+    await alerts.sync();
+    alerts
+      ..receiveForeground(message('bus_near', 'a'))
+      ..receiveForeground(message('bus_near', 'a'))
+      ..receiveOpened(message('bus_near', 'a'))
+      ..receiveForeground(message('inbox_update', 'b'))
+      ..receiveOpened(message('inbox_update', 'b'))
+      ..receiveOpened(message('something_new', 'c'));
+    expect(calls, ['bus notice', 'ride', 'notice', 'inbox']);
+  });
+
   test(
     'registration requires rider consent even when OS permission is granted',
     () async {

@@ -515,6 +515,7 @@ export async function createTransportApp(options: AppOptions) {
               'requestPhoneSignIn',
               'verifyPhoneSignIn',
               'signInPhonePassword',
+              'resetPhonePassword',
               'completePhoneRegistration',
               'startPhoneVerification',
               'confirmPhoneVerification',

@@ -227,8 +227,16 @@ export class PhoneOtp {
     }
     return { challengeId: id, expiresAt: expires!.toISOString(), resendAfterSeconds: 60 };
   }
-  /** Caller commits null outcomes too: failed guesses must not roll back. */
-  async verify(c: PoolClient, id: string, code: string): Promise<string | null> {
+  /**
+   * Spend one guess, and the challenge itself when the guess is right.
+   *
+   * Caller commits null outcomes too: failed guesses must not roll back.
+   */
+  private async consume(
+    c: PoolClient,
+    id: string,
+    code: string,
+  ): Promise<{ phone: string; phoneHash: string } | null> {
     const hint = (
       await c.query('SELECT phone_hash FROM app.phone_otp_challenges WHERE id=$1', [id])
     ).rows[0];
@@ -262,25 +270,31 @@ export class PhoneOtp {
       return null;
     }
     const phone = this.box.open(row.phone_ciphertext, id);
+    await c.query(
+      "UPDATE app.phone_otp_challenges SET state='consumed',code_hash=NULL,phone_ciphertext=NULL WHERE id=$1",
+      [id],
+    );
+    return { phone, phoneHash: row.phone_hash };
+  }
+
+  /** Caller commits null outcomes too: failed guesses must not roll back. */
+  async verify(c: PoolClient, id: string, code: string): Promise<string | null> {
+    const proof = await this.consume(c, id, code);
+    if (!proof) return null;
+    const { phone, phoneHash } = proof;
     let userId = (
       await c.query(
         "SELECT user_id FROM app.auth_identities WHERE provider='phone' AND subject=$1",
-        [row.phone_hash],
+        [phoneHash],
       )
     ).rows[0]?.user_id;
     const verifiedOwner = (
       await c.query(
         'SELECT user_id FROM app.commuter_phone_verifications WHERE phone_hash=$1 AND revoked_at IS NULL',
-        [row.phone_hash],
+        [phoneHash],
       )
     ).rows[0]?.user_id;
-    if (verifiedOwner && verifiedOwner !== userId) {
-      await c.query(
-        "UPDATE app.phone_otp_challenges SET state='consumed',code_hash=NULL,phone_ciphertext=NULL WHERE id=$1",
-        [id],
-      );
-      return null;
-    }
+    if (verifiedOwner && verifiedOwner !== userId) return null;
     if (!userId) {
       userId = (
         await c.query(
@@ -290,16 +304,12 @@ export class PhoneOtp {
       ).rows[0].id;
       await c.query(
         "INSERT INTO app.auth_identities(user_id,provider,subject) VALUES ($1,'phone',$2)",
-        [userId, row.phone_hash],
+        [userId, phoneHash],
       );
     }
     const user = (
       await c.query('SELECT role,deleted_at FROM app.users WHERE id=$1 FOR UPDATE', [userId])
     ).rows[0];
-    await c.query(
-      "UPDATE app.phone_otp_challenges SET state='consumed',code_hash=NULL,phone_ciphertext=NULL WHERE id=$1",
-      [id],
-    );
     if (user?.role !== 'commuter' || user.deleted_at) return null;
     await c.query(
       `INSERT INTO app.commuter_phone_verifications(user_id,phone_hash,last_four,verified_at,method)
@@ -307,9 +317,45 @@ export class PhoneOtp {
        ON CONFLICT(user_id) DO UPDATE SET phone_hash=EXCLUDED.phone_hash,
          last_four=EXCLUDED.last_four,verified_at=EXCLUDED.verified_at,method=EXCLUDED.method,
          revoked_at=NULL`,
-      [userId, row.phone_hash, phone.slice(-4)],
+      [userId, phoneHash, phone.slice(-4)],
     );
     return userId;
+  }
+
+  /** A cheap look before the caller pays for hashing a new password. */
+  async pending(id: string): Promise<boolean> {
+    return !!(
+      await this.pool.query(
+        `SELECT 1 FROM app.phone_otp_challenges WHERE id=$1 AND purpose='sign_in'
+         AND state='sent' AND attempts<5 AND expires_at>clock_timestamp()`,
+        [id],
+      )
+    ).rowCount;
+  }
+
+  /**
+   * The same proof as sign-in for someone who should already have an account,
+   * so an unknown number creates nothing and comes back without a user.
+   * Caller commits null outcomes too: failed guesses must not roll back.
+   */
+  async proveOwner(
+    c: PoolClient,
+    id: string,
+    code: string,
+  ): Promise<{ userId: string | null } | null> {
+    const proof = await this.consume(c, id, code);
+    if (!proof) return null;
+    const owner = (
+      await c.query(
+        `SELECT i.user_id FROM app.auth_identities i
+         JOIN app.commuter_phone_verifications v ON v.user_id=i.user_id
+           AND v.phone_hash=i.subject AND v.revoked_at IS NULL
+         JOIN app.users u ON u.id=i.user_id AND u.deleted_at IS NULL
+         WHERE i.provider='phone' AND i.subject=$1`,
+        [proof.phoneHash],
+      )
+    ).rows[0];
+    return { userId: owner?.user_id ?? null };
   }
 
   /** Caller commits null outcomes: wrong guesses must survive the transaction. */

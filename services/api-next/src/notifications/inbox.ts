@@ -31,7 +31,7 @@ type Preferences = {
   version: number;
 };
 const uuid = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-const time = /^(0[6-9]|1\d|20|21):[0-5]\d$/;
+const time = /^((0[6-9]|1\d|20):[0-5]\d|21:00)$/;
 const view = (row: NotificationRow) => ({
   id: row.id,
   kind: row.kind,

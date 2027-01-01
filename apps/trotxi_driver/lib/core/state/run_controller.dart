@@ -70,6 +70,46 @@ class RunDetail {
       .where((stop) => currentStopSeq == null || stop.seq > currentStopSeq!)
       .firstOrNull;
 
+  /// Riders still to board at [stop].
+  List<ManifestRider> boardingAt(DriverStop stop) => stop.occurrenceId == null
+      ? const []
+      : waiting
+            .where((r) => r.pickupOccurrenceId == stop.occurrenceId)
+            .toList();
+
+  /// Riders aboard who get off at [stop]. Nobody is marked as off the bus, so
+  /// once it has moved on they are taken to have left.
+  List<ManifestRider> leavingAt(DriverStop stop) =>
+      stop.occurrenceId == null ||
+          (currentStopSeq != null && stop.seq < currentStopSeq!)
+      ? const []
+      : riders
+            .where(
+              (r) => r.boarded && r.dropoffOccurrenceId == stop.occurrenceId,
+            )
+            .toList();
+
+  /// "3 to board · 1 getting off", or null when nobody uses [stop].
+  String? peopleAt(DriverStop stop) {
+    final boarding = boardingAt(stop).length;
+    final leaving = leavingAt(stop).length;
+    final parts = [
+      if (boarding > 0) '$boarding to board',
+      if (leaving > 0) '$leaving getting off',
+    ];
+    return parts.isEmpty ? null : parts.join(' · ');
+  }
+
+  /// The stop to board riders at now: the one the driver is at while anyone
+  /// there is still waiting, otherwise the next one on the route.
+  DriverStop? get boardingStop {
+    final number = currentStopNumber;
+    final current = number == null ? null : stops[number - 1];
+    return current != null && boardingAt(current).isNotEmpty
+        ? current
+        : nextArrival;
+  }
+
   /// The stop the driver last reported reaching, or null before the first
   /// arrival.
   String? get currentStopName {

@@ -427,7 +427,32 @@ Content-Type: application/json
 ```
 
 Store the returned tokens through the shared session client. Email proof is
-required for recovery, not for this sign-in or for standby eligibility.
+required for recovery by email, not for this sign-in or for standby eligibility.
+
+### Reset a forgotten password by SMS
+
+Request a code with `requestPhoneSignIn`, as at signup. Then:
+
+Operation: `resetPhonePassword`.
+
+```http
+POST /v1/auth/phone/reset
+Host: api.example.invalid
+X-Trotxi-Client: commuter
+X-Trotxi-Build: 1
+X-Trotxi-Platform: android
+Content-Type: application/json
+
+{
+  "challengeId": "20000000-0000-4000-8000-000000000001",
+  "code": "123456",
+  "password": "Example new long passphrase2!"
+}
+```
+
+Success is 204 with no session, and every earlier session is signed out. Sign
+in with `signInPhonePassword` next. A wrong or spent code is 401 `invalid_otp`.
+A proven number with no password is 409 `phone_password_not_set`.
 
 ### Legacy social-account phone verification
 

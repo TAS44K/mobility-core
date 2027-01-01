@@ -112,6 +112,9 @@ void main() {
       expect(error(tester, 'Phone number'), phoneError);
       await tester.tap(find.text('Forgot password?'));
       await tester.pumpAndSettle();
+      expect(error(tester, 'Phone number'), isNull);
+      await tester.tap(find.text('Use my verified email instead'));
+      await tester.pumpAndSettle();
       expect(error(tester, 'Email'), isNull);
       await enter(tester, 'Email', 'a');
       expect(error(tester, 'Email'), isNull);

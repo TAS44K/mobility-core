@@ -1,5 +1,4 @@
 import 'package:trotxi_commuter/core/config/theme/app_spacing.dart';
-import 'package:trotxi_commuter/core/utils/commute_time.dart';
 import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:flutter/material.dart';
 import 'package:trotxi_commuter/core/api/commuter_api.dart';
@@ -45,7 +44,7 @@ class _ProfileNotificationsPageState extends State<ProfileNotificationsPage> {
     }
   }
 
-  Future<void> _save({String? time, bool? optional}) async {
+  Future<void> _save({required bool optional}) async {
     final current = _snapshot;
     if (current == null || _saving) return;
     final generation = widget.client.sessionGeneration;
@@ -53,9 +52,10 @@ class _ProfileNotificationsPageState extends State<ProfileNotificationsPage> {
     try {
       final input = NotificationPreferencesInput(
         (b) => b
-          ..dailyAskTime = time ?? current.preferences.dailyAskTime
-          ..optionalUpdatesEnabled =
-              optional ?? current.preferences.optionalUpdatesEnabled,
+          // The API replaces both settings together. Everyone is asked at the
+          // same hour, so the stored time goes back unchanged and unshown.
+          ..dailyAskTime = current.preferences.dailyAskTime
+          ..optionalUpdatesEnabled = optional,
       );
       final updated = await widget.client.updateNotificationPreferences(
         input,
@@ -82,26 +82,6 @@ class _ProfileNotificationsPageState extends State<ProfileNotificationsPage> {
         setState(() => _saving = false);
       }
     }
-  }
-
-  Future<void> _chooseDailyAskTime(String current) async {
-    final parts = current.split(':');
-    final selected = await pickCommuteTime(
-      context,
-      TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1])),
-    );
-    if (!mounted || selected == null) return;
-    if (selected.hour < 6 || selected.hour > 21) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Choose a time between 6:00 AM and 9:59 PM.'),
-        ),
-      );
-      return;
-    }
-    final value =
-        '${selected.hour.toString().padLeft(2, '0')}:${selected.minute.toString().padLeft(2, '0')}';
-    if (value != current) await _save(time: value);
   }
 
   @override
@@ -198,18 +178,10 @@ class _ProfileNotificationsPageState extends State<ProfileNotificationsPage> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'We’ll ask before your next commute. You can respond later from your inbox.',
+                      'We’ll ask if you’re travelling at about 9 PM the evening before each ride. If you don’t answer by midnight, we’ll book you a seat if one is free.',
                       style: AppTypography.bodySmall.copyWith(
                         color: colors.textSecondary,
                       ),
-                    ),
-                    const SizedBox(height: 16),
-                    OutlinedButton.icon(
-                      onPressed: _saving
-                          ? null
-                          : () => _chooseDailyAskTime(preferences.dailyAskTime),
-                      icon: const Icon(Icons.schedule),
-                      label: Text(commuteTime(preferences.dailyAskTime)),
                     ),
                     const SizedBox(height: 32),
                     Text(

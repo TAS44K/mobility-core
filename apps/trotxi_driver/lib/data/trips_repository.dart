@@ -80,9 +80,21 @@ class ManifestRider {
     required this.direction,
     required this.source,
     required this.noShow,
+    this.pickupOccurrenceId,
+    this.pickupStop,
+    this.dropoffOccurrenceId,
+    this.dropoffStop,
   });
 
   final String reservationId;
+
+  /// Where this rider boards and leaves. The id matches a [DriverStop], since
+  /// one route can pass two stops with the same name. Null when the trip's own
+  /// stop list does not hold it, and then the screens say nothing.
+  final String? pickupOccurrenceId;
+  final String? pickupStop;
+  final String? dropoffOccurrenceId;
+  final String? dropoffStop;
 
   /// Null for a rider who never set one, which the manifest has to render
   /// rather than skip: the seat is still taken.
@@ -104,6 +116,12 @@ class ManifestRider {
 
   /// Filled from the standby pool rather than the rider's own confirmation.
   bool get isStandby => source == 'standby';
+
+  /// The stop that matters next for this rider: where they board until they
+  /// are aboard, then where they get off.
+  String? get stopLabel => boarded
+      ? (dropoffStop == null ? null : 'Gets off at $dropoffStop')
+      : (pickupStop == null ? null : 'Boards at $pickupStop');
 
   String get directionLabel => switch (direction) {
     'outbound' => 'Going',
@@ -285,6 +303,7 @@ class TripsRepository {
     for (final rider in manifest.riders) {
       _seatTrips[rider.reservationId] = runId;
     }
+    final stops = {for (final stop in trip.stops) stop.id: stop.name};
     return manifest.riders
         .where((r) => ['reserved', 'boarded', 'noShow'].contains(r.status.name))
         .map(
@@ -296,6 +315,10 @@ class TripsRepository {
             noShow: r.status.name == 'noShow' || r.status.name == 'no_show',
             direction: trip.direction.name,
             source: null,
+            pickupOccurrenceId: r.pickupOccurrenceId,
+            pickupStop: stops[r.pickupOccurrenceId],
+            dropoffOccurrenceId: r.dropoffOccurrenceId,
+            dropoffStop: stops[r.dropoffOccurrenceId],
           ),
         )
         .toList();

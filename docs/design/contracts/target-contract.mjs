@@ -231,7 +231,7 @@ named(
   }),
 );
 named('NotificationReadCount', obj({ readCount: count }));
-const dailyAskTime = z.string().regex(/^(0[6-9]|1\d|20|21):[0-5]\d$/);
+const dailyAskTime = z.string().regex(/^((0[6-9]|1\d|20):[0-5]\d|21:00)$/);
 named(
   'NotificationPreferences',
   obj({
@@ -342,6 +342,10 @@ named(
 );
 named('ContactEmailVerify', obj({ token: z.string().regex(/^[A-Za-z0-9_-]{43}$/) }));
 named('PhoneSignInVerify', obj({ challengeId: z.uuid(), code: z.string().regex(/^\d{6}$/) }));
+named(
+  'PhonePasswordReset',
+  obj({ challengeId: z.uuid(), code: z.string().regex(/^\d{6}$/), password: newPassword }),
+);
 named('PhoneVerificationStart', obj({ phone: text(32) }));
 named(
   'PhoneVerificationConfirm',
@@ -2737,6 +2741,11 @@ post('/v1/auth/phone/verify', 'verifyPhoneSignIn', 'PhoneSignInVerify', 'Tokens'
   sensitive: true,
 });
 post('/v1/auth/phone/password', 'signInPhonePassword', 'PhonePasswordSignIn', 'Tokens', {
+  retry: 'credential',
+  sensitive: true,
+});
+post('/v1/auth/phone/reset', 'resetPhonePassword', 'PhonePasswordReset', null, {
+  status: 204,
   retry: 'credential',
   sensitive: true,
 });

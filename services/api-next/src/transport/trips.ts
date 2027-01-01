@@ -322,8 +322,7 @@ export class Trips {
           : null,
       // A prediction from a position this old would be a guess wearing a
       // number. The marker and its time still go out; the arrival does not.
-      etas:
-        fix && !ended && age! <= ETA_AGE_LIMIT_SECONDS ? await this.etas(client, trip, fix) : [],
+      etas: fix && !ended && age! <= ETA_AGE_LIMIT_SECONDS ? await stopEtas(client, trip, fix) : [],
       serverTime: iso(now),
     };
   }
@@ -424,97 +423,101 @@ export class Trips {
       return null;
     return { pickupOccurrenceId: own.pickup_occurrence_id as string };
   }
+}
 
-  /**
-   * Time and ground still to cover to each stop ahead.
-   *
-   * The bus is placed on the published line, which turns its position into a
-   * distance travelled, and the stops ahead are the occurrences it has not
-   * reached. Occurrences, not distances: a line that doubles back passes the
-   * same ground twice, and projection alone would put the bus at the first
-   * place matching its coordinates and offer a stop it called at an hour ago.
-   * Recorded arrivals decide what is behind; the projection only refines where
-   * it is between them.
-   *
-   * Each segment contributes the part not yet covered, crossed at its learned
-   * speed where enough runs have taught one and at the labelled fallback
-   * otherwise, so a rider is never shown an observed-looking number that
-   * nothing observed. The run up to the first stop is a segment too: a bus
-   * short of its first pickup owes the rider that ground and that wait.
-   */
-  private async etas(client: PoolClient, trip: QueryResultRow, fix: QueryResultRow) {
-    return (
-      await client.query(
-        `WITH line AS (
-          SELECT g.id,g.line,ST_Length(g.line::geography) AS length_m
-          FROM app.route_pattern_versions v JOIN app.route_geometries g ON g.id=v.geometry_id
-          WHERE v.id=$1
-        ), here AS (
-          SELECT l.id AS geometry_id FROM line l
-        ), reached AS (
-          SELECT s.ordinal,d.distance_meters
-          FROM app.route_pattern_stops s
-          JOIN app.geometry_stop_distances d
-            ON d.stop_occurrence_id=s.id AND d.geometry_id=(SELECT geometry_id FROM here)
-          WHERE s.id=$7 AND s.pattern_version_id=$1
-        ), at AS (
-          -- A route that retraces its own path passes the same coordinates
-          -- twice, so locating the bus on the whole line answers with the
-          -- first of them and a run down the return leg reads as standing
-          -- still. Locating it on the line still to run instead makes that
-          -- leg count: the search starts where the driver last recorded
-          -- arriving, which is the only thing that says which pass this is.
-          SELECT CASE
-            WHEN r.distance_meters IS NULL
-              THEN ST_LineLocatePoint(l.line,ST_SetSRID(ST_MakePoint($2,$3),4326))*l.length_m
-            WHEN r.distance_meters >= l.length_m THEN l.length_m
-            ELSE r.distance_meters + (l.length_m-r.distance_meters)
-              * ST_LineLocatePoint(
-                  ST_LineSubstring(l.line,r.distance_meters/l.length_m,1),
-                  ST_SetSRID(ST_MakePoint($2,$3),4326))
-          END AS along_m,
-          coalesce(r.ordinal,-1) AS reached_ordinal
-          FROM line l LEFT JOIN reached r ON true
-        ), stops AS (
-          SELECT s.ordinal,d.stop_occurrence_id,d.distance_meters
-          FROM app.geometry_stop_distances d
-          JOIN app.route_pattern_stops s
-            ON s.id=d.stop_occurrence_id AND s.pattern_version_id=$1
-          WHERE d.geometry_id=(SELECT geometry_id FROM here)
-        ), segments AS (
-          SELECT s.ordinal AS to_ordinal,s.stop_occurrence_id,s.distance_meters AS to_m,
-                 coalesce(lag(s.distance_meters) OVER w,0) AS from_m,
-                 lag(s.ordinal) OVER w AS from_ordinal
-          FROM stops s WINDOW w AS (ORDER BY s.ordinal)
-        ), ahead AS (
-          SELECT g.to_ordinal,g.stop_occurrence_id,g.to_m - a.along_m AS metres,
-                 greatest(g.to_m-greatest(g.from_m,a.along_m),0)
-                   / CASE WHEN sp.sample_count>=$4 THEN sp.metres_per_second ELSE $5 END AS seconds,
-                 coalesce(sp.sample_count>=$4,false) AS observed
-          FROM segments g CROSS JOIN at a
-          LEFT JOIN app.segment_speeds sp
-            ON sp.pattern_version_id=$1 AND sp.service_window=$6 AND sp.from_ordinal=g.from_ordinal
-          WHERE g.to_ordinal>a.reached_ordinal AND g.to_m>a.along_m
-        )
-        SELECT stop_occurrence_id,metres,
-               sum(seconds) OVER (ORDER BY to_ordinal) AS seconds,
-               bool_and(observed) OVER (ORDER BY to_ordinal) AS observed
-        FROM ahead ORDER BY to_ordinal`,
-        [
-          trip.pattern_version_id,
-          Number(fix.longitude),
-          Number(fix.latitude),
-          MIN_OBSERVED_SAMPLES,
-          FALLBACK_SPEED_MPS,
-          trip.service_window,
-          trip.current_stop_occurrence_id,
-        ],
+/**
+ * Time and ground still to cover to each stop ahead.
+ *
+ * The bus is placed on the published line, which turns its position into a
+ * distance travelled, and the stops ahead are the occurrences it has not
+ * reached. Occurrences, not distances: a line that doubles back passes the
+ * same ground twice, and projection alone would put the bus at the first
+ * place matching its coordinates and offer a stop it called at an hour ago.
+ * Recorded arrivals decide what is behind; the projection only refines where
+ * it is between them.
+ *
+ * Each segment contributes the part not yet covered, crossed at its learned
+ * speed where enough runs have taught one and at the labelled fallback
+ * otherwise, so a rider is never shown an observed-looking number that
+ * nothing observed. The run up to the first stop is a segment too: a bus
+ * short of its first pickup owes the rider that ground and that wait.
+ */
+export async function stopEtas(
+  client: Pick<PoolClient, 'query'>,
+  trip: QueryResultRow,
+  fix: QueryResultRow,
+) {
+  return (
+    await client.query(
+      `WITH line AS (
+        SELECT g.id,g.line,ST_Length(g.line::geography) AS length_m
+        FROM app.route_pattern_versions v JOIN app.route_geometries g ON g.id=v.geometry_id
+        WHERE v.id=$1
+      ), here AS (
+        SELECT l.id AS geometry_id FROM line l
+      ), reached AS (
+        SELECT s.ordinal,d.distance_meters
+        FROM app.route_pattern_stops s
+        JOIN app.geometry_stop_distances d
+          ON d.stop_occurrence_id=s.id AND d.geometry_id=(SELECT geometry_id FROM here)
+        WHERE s.id=$7 AND s.pattern_version_id=$1
+      ), at AS (
+        -- A route that retraces its own path passes the same coordinates
+        -- twice, so locating the bus on the whole line answers with the
+        -- first of them and a run down the return leg reads as standing
+        -- still. Locating it on the line still to run instead makes that
+        -- leg count: the search starts where the driver last recorded
+        -- arriving, which is the only thing that says which pass this is.
+        SELECT CASE
+          WHEN r.distance_meters IS NULL
+            THEN ST_LineLocatePoint(l.line,ST_SetSRID(ST_MakePoint($2,$3),4326))*l.length_m
+          WHEN r.distance_meters >= l.length_m THEN l.length_m
+          ELSE r.distance_meters + (l.length_m-r.distance_meters)
+            * ST_LineLocatePoint(
+                ST_LineSubstring(l.line,r.distance_meters/l.length_m,1),
+                ST_SetSRID(ST_MakePoint($2,$3),4326))
+        END AS along_m,
+        coalesce(r.ordinal,-1) AS reached_ordinal
+        FROM line l LEFT JOIN reached r ON true
+      ), stops AS (
+        SELECT s.ordinal,d.stop_occurrence_id,d.distance_meters
+        FROM app.geometry_stop_distances d
+        JOIN app.route_pattern_stops s
+          ON s.id=d.stop_occurrence_id AND s.pattern_version_id=$1
+        WHERE d.geometry_id=(SELECT geometry_id FROM here)
+      ), segments AS (
+        SELECT s.ordinal AS to_ordinal,s.stop_occurrence_id,s.distance_meters AS to_m,
+               coalesce(lag(s.distance_meters) OVER w,0) AS from_m,
+               lag(s.ordinal) OVER w AS from_ordinal
+        FROM stops s WINDOW w AS (ORDER BY s.ordinal)
+      ), ahead AS (
+        SELECT g.to_ordinal,g.stop_occurrence_id,g.to_m - a.along_m AS metres,
+               greatest(g.to_m-greatest(g.from_m,a.along_m),0)
+                 / CASE WHEN sp.sample_count>=$4 THEN sp.metres_per_second ELSE $5 END AS seconds,
+               coalesce(sp.sample_count>=$4,false) AS observed
+        FROM segments g CROSS JOIN at a
+        LEFT JOIN app.segment_speeds sp
+          ON sp.pattern_version_id=$1 AND sp.service_window=$6 AND sp.from_ordinal=g.from_ordinal
+        WHERE g.to_ordinal>a.reached_ordinal AND g.to_m>a.along_m
       )
-    ).rows.map((r) => ({
-      stopOccurrenceId: r.stop_occurrence_id,
-      durationSeconds: Math.max(0, Math.round(Number(r.seconds))),
-      distanceMeters: Math.max(0, Number(r.metres)),
-      basis: r.observed ? 'observed' : 'fallback',
-    }));
-  }
+      SELECT stop_occurrence_id,metres,
+             sum(seconds) OVER (ORDER BY to_ordinal) AS seconds,
+             bool_and(observed) OVER (ORDER BY to_ordinal) AS observed
+      FROM ahead ORDER BY to_ordinal`,
+      [
+        trip.pattern_version_id,
+        Number(fix.longitude),
+        Number(fix.latitude),
+        MIN_OBSERVED_SAMPLES,
+        FALLBACK_SPEED_MPS,
+        trip.service_window,
+        trip.current_stop_occurrence_id,
+      ],
+    )
+  ).rows.map((r) => ({
+    stopOccurrenceId: r.stop_occurrence_id,
+    durationSeconds: Math.max(0, Math.round(Number(r.seconds))),
+    distanceMeters: Math.max(0, Number(r.metres)),
+    basis: r.observed ? 'observed' : 'fallback',
+  }));
 }

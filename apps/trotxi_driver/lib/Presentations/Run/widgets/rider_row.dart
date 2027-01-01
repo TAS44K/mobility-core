@@ -87,6 +87,15 @@ class RiderRow extends StatelessWidget {
                         color: colors.textPrimary,
                       ),
                     ),
+                    if (rider.stopLabel case final stop?) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        stop,
+                        style: AppTypography.caption.copyWith(
+                          color: colors.textPrimary,
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 2),
                     Text(
                       _subtitle(rider),

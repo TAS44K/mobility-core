@@ -13,7 +13,8 @@ export class PushExpiredError extends PushSendError {
     super(false);
   }
 }
-export type PushKind = 'reservation_prompt' | 'driver_assignment' | 'inbox_update' | 'trip_update';
+export type PushKind =
+  'reservation_prompt' | 'driver_assignment' | 'inbox_update' | 'trip_update' | 'bus_near';
 export interface PushSender {
   send(
     token: string,
@@ -145,25 +146,29 @@ export class FcmSender implements PushSender {
               token,
               notification: {
                 title:
-                  kind === 'trip_update'
-                    ? 'Your trip has changed'
-                    : kind === 'inbox_update'
-                      ? expiresAt
-                        ? 'Your Trotxi plan offer is ready'
-                        : 'Your Trotxi inbox has an update'
-                      : kind === 'driver_assignment'
-                        ? 'Your schedule changed'
-                        : 'Confirm your commute',
+                  kind === 'bus_near'
+                    ? 'Your bus is close'
+                    : kind === 'trip_update'
+                      ? 'Your trip has changed'
+                      : kind === 'inbox_update'
+                        ? expiresAt
+                          ? 'Your Trotxi plan offer is ready'
+                          : 'Your Trotxi inbox has an update'
+                        : kind === 'driver_assignment'
+                          ? 'Your schedule changed'
+                          : 'Confirm your commute',
                 body:
-                  kind === 'trip_update'
-                    ? 'Open Trotxi to check your trip before you travel.'
-                    : kind === 'inbox_update'
-                      ? expiresAt
-                        ? 'Open Trotxi to review your commute offer.'
-                        : 'Open Trotxi to review your trip-sharing update.'
-                      : kind === 'driver_assignment'
-                        ? 'Open Trotxi Driver to refresh your assignments.'
-                        : 'Open Trotxi to confirm or decline your upcoming trip.',
+                  kind === 'bus_near'
+                    ? 'Head to your pickup stop. Open Trotxi to follow the bus.'
+                    : kind === 'trip_update'
+                      ? 'Open Trotxi to check your trip before you travel.'
+                      : kind === 'inbox_update'
+                        ? expiresAt
+                          ? 'Open Trotxi to review your commute offer.'
+                          : 'Open Trotxi to review your trip-sharing update.'
+                        : kind === 'driver_assignment'
+                          ? 'Open Trotxi Driver to refresh your assignments.'
+                          : 'Open Trotxi to confirm or decline your upcoming trip.',
               },
               // Installed apps ignore types they do not know. A trip update opens
               // the inbox, so it travels under the type they already handle.

@@ -105,6 +105,12 @@ void main() {
       await tester.ensureVisible(find.text('Forgot password?'));
       await tester.tap(find.text('Forgot password?'));
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Use my verified email instead'));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('only email an address you have verified'),
+        findsOneWidget,
+      );
       await tester.enterText(
         find.byType(TextFormField).first,
         'ama@example.com',

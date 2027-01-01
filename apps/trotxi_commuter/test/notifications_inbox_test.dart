@@ -48,7 +48,7 @@ void main() {
     );
   });
 
-  testWidgets('minute-level saved ask time opens a valid time picker', (
+  testWidgets('settings state the real reminder hour and offer no choice', (
     tester,
   ) async {
     final fixture = Fixture();
@@ -77,18 +77,29 @@ void main() {
       );
       for (
         var i = 0;
-        i < 100 && find.byType(OutlinedButton).evaluate().isEmpty;
+        i < 100 && find.text('Daily seat reminder').evaluate().isEmpty;
         i++
       ) {
         await Future<void>.delayed(const Duration(milliseconds: 10));
         await tester.pump();
       }
     });
-    expect(find.text('6:30 PM'), findsOneWidget);
-    await tester.tap(find.byType(OutlinedButton));
-    await tester.pumpAndSettle();
-    expect(find.byType(TimePickerDialog), findsOneWidget);
+    // The saved time changes nothing, so showing it would be a false promise.
+    expect(find.text('6:30 PM'), findsNothing);
+    expect(
+      find.textContaining('at about 9 PM the evening before'),
+      findsOneWidget,
+    );
     expect(fixture.requests.single.path, '/v1/me/notification-preferences');
+    await tester.runAsync(() async {
+      await tester.tap(find.byType(Switch));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    await tester.pump();
+    expect(bodyOf(fixture.requests.last), {
+      'dailyAskTime': '18:30',
+      'optionalUpdatesEnabled': true,
+    });
     await tester.pumpWidget(const SizedBox.shrink());
     fixture.api.dispose();
   });

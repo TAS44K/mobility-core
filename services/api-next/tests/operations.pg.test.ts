@@ -141,7 +141,9 @@ test('OPS-READ-08 push history identifies the original alert without exposing an
        INSERT INTO app.reservations(user_id,direction,service_date,status,source)
        VALUES ($1,'outbound',current_date,'pending','confirmation') RETURNING id
      )
-     INSERT INTO app.push_deliveries(user_id,device_id,reservation_id) SELECT $1,$2,id FROM seat`,
+     INSERT INTO app.push_deliveries(user_id,device_id,reservation_id,bus_near_reservation_id)
+     SELECT $1,$2,CASE WHEN n=1 THEN id END,CASE WHEN n=2 THEN id END
+     FROM seat,generate_series(1,2) n`,
     [f.actor.userId, device],
   );
   await f.owner.query(
@@ -164,6 +166,7 @@ test('OPS-READ-08 push history identifies the original alert without exposing an
       .data.map((row: { kind: string }) => row.kind)
       .sort(),
     [
+      'bus_near',
       'driver_schedule',
       'inbox_update',
       'reservation_prompt',

@@ -2362,6 +2362,94 @@
         "x-existing-endpoint-assessment": "Phone OTP alone does not collect a password or prove ownership of the contact mailbox."
       }
     },
+    "/v1/auth/phone/reset": {
+      "post": {
+        "operationId": "resetPhonePassword",
+        "summary": "reset Phone Password",
+        "tags": ["public"],
+        "security": [],
+        "parameters": [
+          {
+            "name": "X-Trotxi-Client",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["commuter", "driver", "ops", "worker"]
+            },
+            "description": "Compatibility metadata only, never grants a role.",
+            "example": "commuter"
+          },
+          {
+            "name": "X-Trotxi-Build",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "description": "Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.",
+            "example": 1
+          },
+          {
+            "name": "X-Trotxi-Platform",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["ios", "android", "web"]
+            },
+            "description": "Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.",
+            "example": "ios"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhonePasswordReset"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "426": {
+            "$ref": "#/components/responses/Error426"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-authorization": "public",
+        "x-retry": "credential",
+        "x-sensitive": true,
+        "x-requirement": "A rider who forgot their password sets a new one with an SMS code to their sign-in phone",
+        "x-existing-endpoint-assessment": "Email recovery needs a verified address; a phone code alone does not reopen an account that has a password."
+      }
+    },
     "/v1/me/phone-registration": {
       "post": {
         "operationId": "completePhoneRegistration",
@@ -35433,7 +35521,7 @@
         "properties": {
           "dailyAskTime": {
             "type": "string",
-            "pattern": "^(0[6-9]|1\\d|20|21):[0-5]\\d$"
+            "pattern": "^((0[6-9]|1\\d|20):[0-5]\\d|21:00)$"
           },
           "optionalUpdatesEnabled": {
             "type": "boolean"
@@ -35457,7 +35545,7 @@
         "properties": {
           "dailyAskTime": {
             "type": "string",
-            "pattern": "^(0[6-9]|1\\d|20|21):[0-5]\\d$"
+            "pattern": "^((0[6-9]|1\\d|20):[0-5]\\d|21:00)$"
           },
           "optionalUpdatesEnabled": {
             "type": "boolean"
@@ -41306,6 +41394,27 @@
           }
         },
         "required": ["data"],
+        "additionalProperties": false
+      },
+      "PhonePasswordReset": {
+        "type": "object",
+        "properties": {
+          "challengeId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 6,
+            "maxLength": 128
+          }
+        },
+        "required": ["challengeId", "code", "password"],
         "additionalProperties": false
       },
       "PhonePasswordSignIn": {

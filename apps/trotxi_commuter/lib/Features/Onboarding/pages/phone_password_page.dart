@@ -11,8 +11,19 @@ import 'package:trotxi_commuter/core/config/theme/app_typography.dart';
 import 'package:trotxi_commuter/core/widgets/public_information_links.dart';
 import 'package:trotxi_commuter/core/widgets/terms_acceptance.dart';
 import 'package:trotxi_client/public_information.dart';
+import 'package:trotxi_client/trotxi_client.dart'
+    show InvalidCredentialsException;
 
-enum _Step { signIn, signUp, credentials, code, finish, reset }
+enum _Step {
+  signIn,
+  signUp,
+  credentials,
+  code,
+  finish,
+  reset,
+  resetCode,
+  resetEmail,
+}
 
 /// The app never persists passwords. Only a successful sign-in or registration
 /// may offer credentials to the system password manager.
@@ -55,6 +66,11 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
   String? _challengeId;
   String? _challengePhone;
   DateTime? _expiresAt;
+
+  /// The server's limits on one code: how long it lasts, and wrong guesses.
+  static const _codeLifetime = Duration(minutes: 5);
+  static const _maxWrongCodes = 5;
+  int _wrongCodes = 0;
   DateTime? _resendAt;
   Timer? _ticker;
 
@@ -66,7 +82,10 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
   }
 
   void _refreshPasswordStrength() {
-    if (mounted && (_step == _Step.credentials || _step == _Step.finish)) {
+    if (mounted &&
+        (_step == _Step.credentials ||
+            _step == _Step.finish ||
+            _step == _Step.resetCode)) {
       setState(() {});
     }
   }
@@ -127,6 +146,10 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
       case _Step.reset:
         _change(_Step.signIn);
         return;
+      case _Step.resetCode:
+      case _Step.resetEmail:
+        _change(_Step.reset);
+        return;
       case _Step.finish:
         await widget.client.auth.signOut();
         if (mounted && Navigator.of(context).canPop()) {
@@ -147,7 +170,16 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
   }
 
   Future<void> _sendCode() async {
-    if (_busy || (_wait > 0 && _challengePhone == _phone.text.trim())) return;
+    if (_busy) return;
+    if (_wait > 0 && _challengePhone == _phone.text.trim()) {
+      setState(
+        () => _error = 'Wait $_wait seconds before asking for another code.',
+      );
+      return;
+    }
+    final next = _step == _Step.reset || _step == _Step.resetCode
+        ? _Step.resetCode
+        : _Step.code;
     setState(() {
       _busy = true;
       _error = null;
@@ -160,17 +192,18 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
       setState(() {
         _challengeId = challenge.challengeId;
         _challengePhone = _phone.text.trim();
-        _expiresAt = challenge.expiresAt;
+        // Counted from here, since this phone's clock may be wrong.
+        _expiresAt = DateTime.now().add(_codeLifetime);
+        _wrongCodes = 0;
         _resendAt = DateTime.now().add(
           Duration(seconds: challenge.resendAfterSeconds),
         );
-        _step = _Step.code;
+        _step = next;
         _code.clear();
       });
       _ticker ??= Timer.periodic(const Duration(seconds: 1), (_) {
         final now = DateTime.now();
         if (!mounted ||
-            _step != _Step.code ||
             (!now.isBefore(_expiresAt!) && !now.isBefore(_resendAt!))) {
           _ticker?.cancel();
           _ticker = null;
@@ -210,10 +243,7 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
         case _Step.credentials:
           // Keep the details in memory. Create the account only after the SMS
           // challenge succeeds, and reuse a valid challenge after navigating back.
-          if (_challengeId != null &&
-              _challengePhone == _phone.text.trim() &&
-              _expiresAt != null &&
-              DateTime.now().isBefore(_expiresAt!)) {
+          if (_codeStillValid) {
             _showStep(_Step.code);
             break;
           }
@@ -221,8 +251,7 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
           await _sendCode();
           return;
         case _Step.code:
-          if (_challengeId == null ||
-              (_expiresAt != null && !DateTime.now().isBefore(_expiresAt!))) {
+          if (_codeExpired) {
             setState(() => _error = 'This code expired. Request a new one.');
             return;
           }
@@ -241,6 +270,22 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
           await _finishRegistration(widget.client.currentAccount?.phone);
           break;
         case _Step.reset:
+          // Another send is refused for a minute, so reuse a live code.
+          if (_codeStillValid) {
+            _showStep(_Step.resetCode);
+            break;
+          }
+          setState(() => _busy = false);
+          await _sendCode();
+          return;
+        case _Step.resetCode:
+          if (_codeExpired) {
+            setState(() => _error = 'This code expired. Request a new one.');
+            return;
+          }
+          await _resetPassword();
+          break;
+        case _Step.resetEmail:
           final message = await widget.client.auth.requestPasswordReset(
             _email.text.trim(),
           );
@@ -253,6 +298,22 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
             error is ApiException &&
             error.code == 'password_required') {
           _showExistingAccount();
+        } else if (_step == _Step.resetCode &&
+            error is ApiException &&
+            error.code == 'phone_password_not_set') {
+          _change(_Step.reset);
+          setState(() {
+            _challengeId = null;
+            _error = error.message;
+          });
+        } else if ((_step == _Step.code || _step == _Step.resetCode) &&
+            error is InvalidCredentialsException &&
+            ++_wrongCodes >= _maxWrongCodes) {
+          // The server refuses this code from now on, even if typed correctly.
+          setState(() {
+            _challengeId = null;
+            _error = 'Too many wrong codes. Request a new one.';
+          });
         } else {
           setState(() => _error = error.message);
         }
@@ -263,6 +324,38 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
       }
     } finally {
       if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  bool get _codeExpired =>
+      _challengeId == null ||
+      (_expiresAt != null && !DateTime.now().isBefore(_expiresAt!));
+
+  /// A code sent to the number now in the field that can still be entered.
+  bool get _codeStillValid =>
+      !_codeExpired && _challengePhone == _phone.text.trim();
+
+  Future<void> _resetPassword() async {
+    // The code belongs to this number, whatever the field holds by now.
+    final phone = _challengePhone!;
+    await widget.client.auth.resetPhonePassword(
+      challengeId: _challengeId!,
+      code: _code.text,
+      password: _password.text,
+    );
+    _challengeId = null;
+    if (mounted) TextInput.finishAutofillContext();
+    try {
+      await widget.client.signInPhonePassword(phone, _password.text);
+    } catch (_) {
+      // The new password is saved. Only the sign-in after it failed.
+      if (!mounted) return;
+      setState(() {
+        _step = _Step.signIn;
+        _password.clear();
+        _confirm.clear();
+        _message = 'Password changed. Sign in with your new password.';
+      });
     }
   }
 
@@ -372,7 +465,7 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
             ? TextCapitalization.words
             : TextCapitalization.none,
         textInputAction:
-            label == 'Six-digit code' ||
+            (label == 'Six-digit code' && _step == _Step.code) ||
                 label == 'Confirm password' ||
                 (_step == _Step.signIn && label == 'Password')
             ? TextInputAction.done
@@ -454,6 +547,7 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
           label: 'Phone number',
           value: widget.client.currentAccount?.phone ?? _phone.text.trim(),
         ),
+        const SizedBox(height: 16),
         _input(
           'Password',
           _password,
@@ -472,6 +566,16 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
         ),
       ],
     ),
+  );
+
+  Widget _codeInput() => _input(
+    'Six-digit code',
+    _code,
+    validator: (value) => RegExp(r'^\d{6}$').hasMatch(value ?? '')
+        ? null
+        : 'Enter the six-digit code.',
+    keyboard: TextInputType.number,
+    maxLength: 6,
   );
 
   Widget _signupProgress(BuildContext context) {
@@ -538,7 +642,7 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
       _Step.signIn => 'Sign in',
       _Step.signUp || _Step.credentials || _Step.finish => 'Create account',
       _Step.code => 'Verify your phone',
-      _Step.reset => 'Reset password',
+      _Step.reset || _Step.resetCode || _Step.resetEmail => 'Reset password',
     };
     final heading = switch (_step) {
       _Step.signIn => 'Welcome back.',
@@ -547,6 +651,8 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
       _Step.code => 'Check your messages.',
       _Step.finish => 'Finish your account',
       _Step.reset => 'Let’s get you back in.',
+      _Step.resetCode => 'Choose a new password.',
+      _Step.resetEmail => 'Reset by email.',
     };
     final action = switch (_step) {
       _Step.signIn => 'Sign in',
@@ -554,7 +660,9 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
       _Step.credentials => 'Send verification code',
       _Step.code => 'Verify and create account',
       _Step.finish => 'Complete signup',
-      _Step.reset => 'Send reset link',
+      _Step.reset => 'Send code',
+      _Step.resetCode => 'Change password',
+      _Step.resetEmail => 'Send reset link',
     };
     return PopScope(
       canPop:
@@ -623,7 +731,11 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
                                     _Step.finish =>
                                       'Phone verified. Complete your details to finish signup.',
                                     _Step.reset =>
-                                      'We will email a secure reset link to your verified address.',
+                                      'We’ll text a six-digit code to the number you sign in with.',
+                                    _Step.resetCode =>
+                                      'Enter the code we sent to ${_phone.text.trim()}.',
+                                    _Step.resetEmail =>
+                                      'We can only email an address you have verified. If nothing arrives, go back and use your phone.',
                                   },
                                   style: AppTypography.body.copyWith(
                                     color: colors.textSecondary,
@@ -668,7 +780,8 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
                                   _input('Other names (optional)', _other),
                                 ],
                                 if (_step == _Step.signIn ||
-                                    _step == _Step.signUp)
+                                    _step == _Step.signUp ||
+                                    _step == _Step.reset)
                                   _input(
                                     'Phone number',
                                     _phone,
@@ -678,7 +791,7 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
                                   ),
                                 if (_step == _Step.signUp ||
                                     _step == _Step.finish ||
-                                    _step == _Step.reset)
+                                    _step == _Step.resetEmail)
                                   _input(
                                     'Email',
                                     _email,
@@ -693,12 +806,15 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
                                     maxLength: 128,
                                     validator: _required,
                                   ),
+                                if (_step == _Step.resetCode) _codeInput(),
                                 if (_step == _Step.credentials ||
                                     _step == _Step.code ||
-                                    _step == _Step.finish)
+                                    _step == _Step.finish ||
+                                    _step == _Step.resetCode)
                                   _registrationCredentials(),
                                 if ((_step == _Step.credentials ||
-                                        _step == _Step.finish) &&
+                                        _step == _Step.finish ||
+                                        _step == _Step.resetCode) &&
                                     _confirm.text.isNotEmpty)
                                   Padding(
                                     padding: const EdgeInsets.only(bottom: 12),
@@ -722,17 +838,7 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
                                   ),
                                   const SizedBox(height: 12),
                                 ],
-                                if (_step == _Step.code)
-                                  _input(
-                                    'Six-digit code',
-                                    _code,
-                                    validator: (value) =>
-                                        RegExp(r'^\d{6}$').hasMatch(value ?? '')
-                                        ? null
-                                        : 'Enter the six-digit code.',
-                                    keyboard: TextInputType.number,
-                                    maxLength: 6,
-                                  ),
+                                if (_step == _Step.code) _codeInput(),
                                 if (_error != null) ...[
                                   Semantics(
                                     liveRegion: true,
@@ -763,7 +869,8 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
                                   ),
                                   const SizedBox(height: 12),
                                 ],
-                                if (_step == _Step.code) ...[
+                                if (_step == _Step.code ||
+                                    _step == _Step.resetCode) ...[
                                   TextButton(
                                     onPressed: _busy || _wait > 0
                                         ? null
@@ -777,7 +884,9 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
                                   TextButton(
                                     onPressed: _busy
                                         ? null
-                                        : () => _showStep(_Step.signUp),
+                                        : () => _step == _Step.resetCode
+                                              ? _change(_Step.reset)
+                                              : _showStep(_Step.signUp),
                                     child: const Text('Change phone number'),
                                   ),
                                 ],
@@ -791,7 +900,22 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
                                       child: const Text('Forgot password?'),
                                     ),
                                   ),
-                                ] else if (_step == _Step.reset) ...[
+                                ] else if (_step == _Step.reset ||
+                                    _step == _Step.resetEmail) ...[
+                                  TextButton(
+                                    onPressed: _busy
+                                        ? null
+                                        : () => _change(
+                                            _step == _Step.reset
+                                                ? _Step.resetEmail
+                                                : _Step.reset,
+                                          ),
+                                    child: Text(
+                                      _step == _Step.reset
+                                          ? 'Use my verified email instead'
+                                          : 'Use my phone instead',
+                                    ),
+                                  ),
                                   TextButton(
                                     onPressed: _busy
                                         ? null

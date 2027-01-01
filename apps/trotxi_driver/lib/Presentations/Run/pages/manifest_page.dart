@@ -32,6 +32,9 @@ class _ManifestPageState extends State<ManifestPage> {
   final _searchController = TextEditingController();
   String get _query => _searchController.text;
 
+  /// Show only the riders boarding at the current or next stop.
+  bool _atStopOnly = false;
+
   @override
   void initState() {
     super.initState();
@@ -69,7 +72,12 @@ class _ManifestPageState extends State<ManifestPage> {
       return const Center(child: CircularProgressIndicator());
     }
 
-    final riders = _filter(data.riders, _query);
+    final stop = data.run.isActive ? data.boardingStop : null;
+    final boardingHere = stop == null
+        ? const <ManifestRider>[]
+        : data.boardingAt(stop);
+    final atStopOnly = _atStopOnly && boardingHere.isNotEmpty;
+    final riders = _filter(atStopOnly ? boardingHere : data.riders, _query);
 
     return RefreshIndicator(
       onRefresh: controller.refreshManifest,
@@ -130,7 +138,7 @@ class _ManifestPageState extends State<ManifestPage> {
               setState(() {});
             },
             decoration: InputDecoration(
-              hintText: 'Search passenger by name',
+              hintText: 'Search by name or stop',
               prefixIcon: Icon(Icons.search, color: colors.textSecondary),
               filled: true,
               fillColor: colors.surface,
@@ -141,6 +149,25 @@ class _ManifestPageState extends State<ManifestPage> {
             ),
           ),
           const SizedBox(height: AppSpacing.space12),
+
+          if (stop != null && boardingHere.isNotEmpty) ...[
+            Align(
+              alignment: Alignment.centerLeft,
+              child: FilterChip(
+                label: Text('${boardingHere.length} boarding at ${stop.name}'),
+                selected: atStopOnly,
+                backgroundColor: colors.surface,
+                selectedColor: colors.surfaceStrong,
+                checkmarkColor: colors.textPrimary,
+                side: BorderSide(color: colors.border),
+                labelStyle: AppTypography.label.copyWith(
+                  color: colors.textPrimary,
+                ),
+                onSelected: (value) => setState(() => _atStopOnly = value),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.space12),
+          ],
 
           _Progress(
             boarded: data.boarded,
@@ -243,14 +270,18 @@ class _ManifestPageState extends State<ManifestPage> {
     );
   }
 
-  /// Match on name, since that is what a driver has in front of them. Boarding
-  /// codes are hashed server-side, so searching one is not possible and the
-  /// hint promises only what the field can do.
+  /// Match on name or pickup stop, since those are what a driver has in front
+  /// of them. Boarding codes are hashed server-side, so searching one is not
+  /// possible and the hint promises only what the field can do.
   static List<ManifestRider> _filter(List<ManifestRider> riders, String query) {
     final q = query.trim().toLowerCase();
     if (q.isEmpty) return riders;
     return riders
-        .where((r) => (r.name ?? '').toLowerCase().contains(q))
+        .where(
+          (r) =>
+              (r.name ?? '').toLowerCase().contains(q) ||
+              (r.pickupStop ?? '').toLowerCase().contains(q),
+        )
         .toList();
   }
 }
@@ -415,6 +446,18 @@ class _RiderSheetState extends State<_RiderSheet> {
                 color: colors.textSecondary,
               ),
             ),
+            if (rider.pickupStop != null || rider.dropoffStop != null) ...[
+              const SizedBox(height: AppSpacing.space8),
+              Text(
+                [
+                  if (rider.pickupStop != null) 'Boards at ${rider.pickupStop}',
+                  if (rider.dropoffStop != null)
+                    'Gets off at ${rider.dropoffStop}',
+                ].join('\n'),
+                textAlign: TextAlign.center,
+                style: AppTypography.body.copyWith(color: colors.textPrimary),
+              ),
+            ],
             const SizedBox(height: AppSpacing.space24),
 
             if (rider.boarded)
