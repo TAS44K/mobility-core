@@ -63,10 +63,9 @@ void main() {
     await init(tester);
     await pump(tester);
     expect(f.api.stage.value, CommuterStage.ready);
-    expect(
-      tester.widget<MaterialApp>(find.byType(MaterialApp)).theme!.useMaterial3,
-      isTrue,
-    );
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.title, 'Trotxi');
+    expect(app.theme!.useMaterial3, isTrue);
     expect(f.requests.where((r) => r.path == '/v1/me'), isNotEmpty);
     expect(f.requests.any((r) => r.path == '/me'), isFalse);
     await finish(tester);

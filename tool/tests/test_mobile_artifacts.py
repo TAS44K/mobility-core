@@ -6,10 +6,11 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+import xml.etree.ElementTree as ET
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from mobile_artifacts import (APPS, check_android_manifest, check_android_signature,
+from mobile_artifacts import (ANDROID, APPS, check_android_manifest, check_android_signature,
                               check_ios_entitlements, check_ios_info, check_password_domain, check_privacy,
                               check_receipt, check_version, fingerprint)
 import reserve_mobile_build
@@ -17,6 +18,21 @@ import mobile_package
 
 
 class ArtifactTests(unittest.TestCase):
+    def test_mobile_display_names(self):
+        root = Path(__file__).resolve().parents[2]
+        for app, name in (("commuter", "Trotxi"), ("driver", "Trotxi Driver")):
+            with self.subTest(app=app):
+                project = root / f"apps/trotxi_{app}"
+                manifest = ET.parse(project / "android/app/src/main/AndroidManifest.xml")
+                info = plistlib.loads((project / "ios/Runner/Info.plist").read_bytes())
+                self.assertEqual(manifest.find("application").get(ANDROID + "label"), name)
+                self.assertEqual(info["CFBundleDisplayName"], name)
+                self.assertEqual(APPS[app][2], name)
+                self.assertIn(name, info["NSFaceIDUsageDescription"])
+                if app == "commuter":
+                    self.assertEqual(info["CFBundleName"], name)
+                    self.assertNotIn("Trotxi Commuter", info["NSFaceIDUsageDescription"])
+
     def manifest(self, app="commuter"):
         permissions = '<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>'
         if app == "driver":
@@ -39,7 +55,8 @@ class ArtifactTests(unittest.TestCase):
                          ('versionName="1.0.0"', 'versionName="1.1.0"'), ('targetSdkVersion="36"', 'targetSdkVersion="35"'),
                          ('<application ', '<application android:debuggable="true" '),
                          ('android:value="false"', 'android:value="true"'),
-                         ('Trotxi Commuter', 'Flutter app')]:
+                         ('android:label="Trotxi"', 'android:label="Trotxi Commuter"'),
+                         ('android:label="Trotxi"', 'android:label="Flutter app"')]:
             with self.subTest(new=new), self.assertRaises(ValueError):
                 check_android_manifest(self.manifest().replace(old, new), "commuter", "12", "1.0.0")
 
@@ -89,6 +106,7 @@ class ArtifactTests(unittest.TestCase):
         for app in APPS:
             check_ios_info(self.ios_info(app), app, "12", "1.0.0")
         for field, value in [("DTXcode", "1640"), ("DTPlatformName", "iphonesimulator"),
+                             ("CFBundleDisplayName", "Trotxi Commuter"),
                              ("NSCameraUsageDescription", ""), ("FirebaseCrashlyticsCollectionEnabled", True),
                              ("UIBackgroundModes", ["location"]), ("CFBundleVersion", "11")]:
             info = dict(self.ios_info(), **{field: value})
