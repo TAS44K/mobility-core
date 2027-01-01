@@ -368,7 +368,8 @@ class _CommutePreferencesPageState extends State<CommutePreferencesPage> {
                     const Text(
                       'Your request is with our team. Refresh here for the decision; your current route stays assigned until the change is applied.',
                     ),
-                  if (!_hasOpen && _needsPlan)
+                  if (!_hasOpen && _needsPlan) ...[
+                    const SizedBox(height: 24),
                     FilledButton(
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
@@ -377,8 +378,8 @@ class _CommutePreferencesPageState extends State<CommutePreferencesPage> {
                         ),
                       ),
                       child: const Text('Find my commute'),
-                    )
-                  else if (!_hasOpen && !_editing) ...[
+                    ),
+                  ] else if (!_hasOpen && !_editing) ...[
                     const SizedBox(height: 24),
                     SizedBox(
                       width: double.infinity,

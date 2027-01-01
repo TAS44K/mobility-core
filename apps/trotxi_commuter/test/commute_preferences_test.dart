@@ -488,6 +488,37 @@ void main() {
     });
   }
 
+  testWidgets('Find my commute stands clear of the card above it', (
+    tester,
+  ) async {
+    final original = f.reply;
+    f.reply = (r) {
+      if (r.path != '/v1/me/membership') return original(r);
+      final data = membership()['data']! as Map<String, Object?>;
+      return jsonResponse({
+        'data': {...data, 'membership': null, 'upcomingCoverage': null},
+      });
+    };
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: CommutePreferencesPage(client: f.api),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final card = find
+        .ancestor(
+          of: find.textContaining('Choose a route and request an offer'),
+          matching: find.byType(Container),
+        )
+        .first;
+    final button = find.widgetWithText(FilledButton, 'Find my commute');
+    expect(
+      tester.getTopLeft(button).dy - tester.getBottomLeft(card).dy,
+      greaterThanOrEqualTo(16),
+    );
+  });
+
   testWidgets(
     'sends two scheduled occurrence legs, not physical IDs or arbitrary times',
     (tester) async {
