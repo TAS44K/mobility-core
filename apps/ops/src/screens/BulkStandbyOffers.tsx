@@ -7,6 +7,7 @@ import { ErrorState } from '../components/Page';
 import { ReasonField } from '../components/ReasonField';
 import {
   canPrepareOffer,
+  isExpiredOffer,
   estimateOffers,
   packagePrice,
   sendStandbyOffer,
@@ -197,7 +198,7 @@ export function BulkStandbyOffers({
               break;
             const attempt = attempts.current.get(a.id)!;
             try {
-              const response = await sendStandbyOffer(session, a.id, attempt);
+              const response = await sendStandbyOffer(session, a, attempt);
               if (response.error) {
                 const status = response.response?.status ?? 0;
                 if (status >= 400 && status < 500) {
@@ -305,6 +306,9 @@ export function BulkStandbyOffers({
         return (
           <section className="bulk-offer-row" key={a.id} aria-label={`Offer for ${a.riderName}`}>
             <h3>{a.riderName}</h3>
+            {isExpiredOffer(a) && (
+              <p>Replacing an expired offer. The rider must accept the new terms.</p>
+            )}
             <p>
               {planLabel(a.selection.plan)} ·{' '}
               {a.travelDays.map((d) => weekdays[d - 1]).join(', ') ||

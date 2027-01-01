@@ -14,6 +14,7 @@ import { cursorCodec } from '../transport/cursor.js';
 import { Pricing } from '../payments/pricing.js';
 import type { CheckoutInput } from '../payments/foundation.js';
 import { buildOfferTerms, travelDays } from './offer-terms.js';
+import { retireExpiredOffer } from './expired-offer.js';
 import { expireUnpaidOffers } from '../payments/offer-expiry.js';
 import { isAvailablePlan } from '../payments/terms.js';
 
@@ -395,17 +396,33 @@ export class StandbyService {
     const result = await this.tx<Outcome>(async (c) => {
       await this.authorize(c, actor, true);
       if (fromInterest) {
-        await matchInterest(c, identifier(id), payload, (routeId, legs) =>
+        await matchInterest(c, actor.userId, identifier(id), payload, (routeId, legs) =>
           this.validateLegs(c, identifier(routeId), legs),
         );
+      } else {
+        // Serialize with route matching, rider withdrawal and checkout before locking the application.
+        const rider = await c.query(
+          `SELECT u.id FROM app.users u JOIN app.standby_applications a ON u.id=a.user_id
+           WHERE a.id=$1 AND u.deleted_at IS NULL FOR UPDATE OF u`,
+          [identifier(id)],
+        );
+        if (!rider.rowCount) fail(404, 'not_found', 'Resource not found.');
       }
       const row = await this.row(c, id, undefined, true);
       if (!row) fail(404, 'not_found', 'Resource not found.');
       const expiry = new Date(String(input.expiresAt));
       const previous = (
         await c.query(
-          'SELECT input_hash,offer_receipt FROM app.standby_offers WHERE application_id=$1 AND offer_key_hash=$2',
-          [id, keyHash],
+          `SELECT o.input_hash,o.offer_receipt FROM app.standby_offers o
+           JOIN app.standby_applications a ON a.id=o.application_id
+           WHERE a.user_id=$1 AND o.offer_key_hash=$2 AND o.application_id IN ($3,$4)
+           ORDER BY (o.application_id=$3) DESC LIMIT 1`,
+          [
+            row.user_id,
+            keyHash,
+            id,
+            !fromInterest && row.state === 'withdrawn' ? row.offer_id : null,
+          ],
         )
       ).rows[0];
       if (previous) {
@@ -414,9 +431,21 @@ export class StandbyService {
         if (!previous.offer_receipt) fail(409, 'offer_unavailable', 'This offer is unavailable.');
         return { status: 201, headers: {}, body: { data: previous.offer_receipt } };
       }
-      // The existing rider app accepts an offer by application ID. Issue at most one per application.
-      if (row.state !== 'submitted' || row.offer_id)
+      if (!fromInterest && row.state === 'offered') {
+        // Acceptance is keyed by application, not offer. Use the expired offer's
+        // UUID for a separate application so retries can locate the same receipt.
+        const replacementId = await retireExpiredOffer(c, row.user_id, actor.userId, id);
+        if (!replacementId)
+          fail(409, 'standby_not_pending', 'Only an expired, unaccepted offer can be replaced.');
+        await c.query(
+          `INSERT INTO app.standby_applications(id,user_id,route_id,selection,travel_days)
+           SELECT $1,user_id,route_id,selection,travel_days FROM app.standby_applications WHERE id=$2`,
+          [replacementId, id],
+        );
+        id = replacementId;
+      } else if (row.state !== 'submitted' || row.offer_id) {
         fail(409, 'standby_not_pending', 'This application is not pending.');
+      }
       const reason = requireReason(input);
       const now = new Date();
       const ms = expiry.getTime() - now.getTime();

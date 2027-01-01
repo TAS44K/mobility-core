@@ -74,13 +74,13 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
-async function showBulk() {
+async function showBulk(applications = [request('Ama'), request('Kojo')]) {
   const onCompleted = vi.fn();
   render(
     <FluentProvider theme={trotxiLight}>
       <MemoryRouter>
         <BulkStandbyOffers
-          applications={[request('Ama'), request('Kojo')]}
+          applications={applications}
           open
           onClose={vi.fn()}
           onDiscard={vi.fn()}
@@ -635,4 +635,78 @@ it('only counts matching receipts and resumes with the same key after an ambiguo
   expect(retries).toHaveLength(2);
   for (const retry of retries)
     expect(retry).toMatchObject({ params: second.params, body: second.body });
+});
+
+it('only makes expired, unaccepted offers available for replacement', async () => {
+  const expired = {
+    ...request('Ama'),
+    state: 'offered' as const,
+    offer: {
+      id: 'previous',
+      state: 'offered' as const,
+      expiresAt: new Date().toISOString(),
+      purchaseId: null,
+      terms: null,
+    },
+  };
+  const rows = [
+    expired,
+    {
+      ...request('Live'),
+      state: 'offered',
+      offer: { ...expired.offer, expiresAt: '2030-01-01T00:00:00Z' },
+    },
+    { ...request('Accepting'), state: 'offered', offer: { ...expired.offer, state: 'accepting' } },
+    {
+      ...request('Checkout'),
+      state: 'checkout_open',
+      offer: { ...expired.offer, state: 'checkout_open', purchaseId: 'purchase' },
+    },
+    {
+      ...request('Withdrawn'),
+      state: 'withdrawn',
+      offer: { ...expired.offer, state: 'cancelled' },
+    },
+  ];
+  session.client.GET.mockImplementation(async (path) =>
+    path === '/v1/ops/standby'
+      ? { data: { data: rows, page: { nextCursor: null } } }
+      : pricing(path),
+  );
+  render(
+    <FluentProvider theme={trotxiLight}>
+      <MemoryRouter>
+        <Standby />
+      </MemoryRouter>
+    </FluentProvider>,
+  );
+  expect(await screen.findByRole('checkbox', { name: 'Select Ama' })).toBeEnabled();
+  expect(screen.getAllByRole('button', { name: 'Prepare new offer' })).toHaveLength(1);
+  for (const row of rows.slice(1))
+    expect(screen.getByRole('checkbox', { name: 'Select ' + row.riderName })).toBeDisabled();
+});
+
+it('confirms a batch containing both a replacement and a first offer', async () => {
+  const ama = request('Ama');
+  ama.state = 'offered';
+  ama.offer = {
+    id: 'old-offer',
+    state: 'offered',
+    expiresAt: '2026-01-01T00:00:00Z',
+    purchaseId: null,
+    terms: null,
+  };
+  const replacement = offerReceipt('', { params: { path: { id: 'old-offer' } } });
+  session.client.POST.mockResolvedValueOnce({
+    ...replacement,
+    data: { data: { ...replacement.data.data, riderId: ama.riderId, selection: ama.selection } },
+  }).mockImplementationOnce(offerReceipt);
+  const { onCompleted } = await showBulk([ama, request('Kojo')]);
+  expect(screen.getByText(/Replacing an expired offer/)).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Send reviewed offers' }));
+  await vi.waitFor(() => expect(onCompleted).toHaveBeenCalledWith(2));
+  expect(session.client.POST.mock.calls.map((call) => call[1].params.path.id)).toEqual([
+    'Ama',
+    'Kojo',
+  ]);
 });

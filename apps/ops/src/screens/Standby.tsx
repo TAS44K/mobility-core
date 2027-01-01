@@ -23,6 +23,7 @@ import { ReasonField } from '../components/ReasonField';
 import { BulkStandbyOffers } from './BulkStandbyOffers';
 import {
   canPrepareOffer,
+  isExpiredOffer,
   offerPreparationIssue,
   estimateOffers,
   packagePrice,
@@ -192,6 +193,7 @@ export function Standby() {
     .join(' · ');
   const prepare = (application: Application) => {
     if (!canPrepareOffer(application) || batch) return;
+    setNotice('');
     setOfferAttempt(null);
     editPrice('');
     setOutboundCredit('');
@@ -202,6 +204,19 @@ export function Standby() {
     setCoverageEnd(suggestedCoverageEnd(start, application.selection.plan));
     setSelected(application);
   };
+  function prepareButton(application: Application, appearance: 'primary' | 'outline') {
+    const expired = isExpiredOffer(application);
+    if (!expired && application.state !== 'submitted') return null;
+    return (
+      <Button
+        appearance={appearance}
+        disabled={!!batch || !canPrepareOffer(application)}
+        onClick={() => prepare(application)}
+      >
+        {expired ? 'Prepare new offer' : 'Prepare offer'}
+      </Button>
+    );
+  }
   function renderWaitlist() {
     return (
       <div className="rk-two-panels">
@@ -220,6 +235,16 @@ export function Standby() {
           >
             Route demand
           </Button>
+          {(state === 'submitted' || state === 'offered') && (
+            <Button
+              appearance="subtle"
+              onClick={() => setState(state === 'submitted' ? 'offered' : 'submitted')}
+            >
+              {state === 'submitted'
+                ? 'View sent and expired offers'
+                : 'View requests needing offers'}
+            </Button>
+          )}
           <form
             className="standby-search"
             onSubmit={(event) => {
@@ -345,6 +370,7 @@ export function Standby() {
                 <b>{row.riderName}</b>
                 <small>
                   {row.routeName} · {planLabel(row.selection.plan)}
+                  {isExpiredOffer(row) && ' · Expired'}
                 </small>
               </button>
             ))}
@@ -381,7 +407,12 @@ export function Standby() {
                     : null,
                 ],
                 ['Selected request', focused?.riderName ?? null],
-                ['Request status', focused?.state.replaceAll('_', ' ') ?? null],
+                [
+                  'Request status',
+                  focused && isExpiredOffer(focused)
+                    ? 'Expired'
+                    : (focused?.state.replaceAll('_', ' ') ?? null),
+                ],
               ]}
             />
           )}
@@ -535,22 +566,14 @@ export function Standby() {
                             )}
                           </td>
                           <td>
-                            <StatusBadge value={application.state} />
+                            <StatusBadge
+                              value={isExpiredOffer(application) ? 'expired' : application.state}
+                            />
                             {application.offer && (
                               <small>Expiry · {when(application.offer.expiresAt)}</small>
                             )}
                           </td>
-                          <td>
-                            {application.state === 'submitted' && (
-                              <Button
-                                appearance="outline"
-                                disabled={!!batch || !canPrepareOffer(application)}
-                                onClick={() => prepare(application)}
-                              >
-                                Prepare offer
-                              </Button>
-                            )}
-                          </td>
+                          <td>{prepareButton(application, 'outline')}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -599,15 +622,7 @@ export function Standby() {
               />
               {offerPreparationIssue(focused) && <p>{offerPreparationIssue(focused)}</p>}
               <div className="rk-actions">
-                {focused.state === 'submitted' && (
-                  <Button
-                    appearance="primary"
-                    disabled={!!batch || !canPrepareOffer(focused)}
-                    onClick={() => prepare(focused)}
-                  >
-                    Prepare offer
-                  </Button>
-                )}
+                {prepareButton(focused, 'primary')}
                 {offer && <Button onClick={() => setView('Offer status')}>View offer</Button>}
               </div>
             </>
@@ -617,7 +632,7 @@ export function Standby() {
                 rows={[
                   [
                     'Offer status',
-                    offer.state === 'offered' && Date.parse(offer.expiresAt) <= Date.now()
+                    isExpiredOffer(focused)
                       ? 'Expired'
                       : offer.state === 'cancelled' && focused?.state === 'submitted'
                         ? 'Withdrawn'
@@ -629,6 +644,12 @@ export function Standby() {
                   ['Coverage ends', offer.terms?.coverageEnd ?? null],
                 ]}
               />
+              {isExpiredOffer(focused) && (
+                <>
+                  {offerPreparationIssue(focused) && <p>{offerPreparationIssue(focused)}</p>}
+                  {prepareButton(focused, 'primary')}
+                </>
+              )}
             </>
           ) : (
             <p className="rk-directory-empty">This request has no recorded offer.</p>
@@ -725,7 +746,7 @@ export function Standby() {
           setOfferAttempt(attempt);
           const response = await sendStandbyOffer(
             session,
-            selected.id,
+            selected,
             attempt,
             demand ? selected.selection : undefined,
           );
@@ -743,6 +764,8 @@ export function Standby() {
               'Offer sent to ' + selected.riderName + '. Track it under Offered in the waitlist.',
             );
             refreshDemand((value) => value + 1);
+          } else if (isExpiredOffer(selected)) {
+            setNotice('New offer sent to ' + selected.riderName + '.');
           }
           setChecked((current) => current.filter((application) => application.id !== selected.id));
           setFocusedId('');
@@ -753,6 +776,12 @@ export function Standby() {
         {/* Not a <fieldset>: Safari lost focus from inputs inside one in this
             dialog. Each control is locked on its own instead. */}
         <div className="offer-terms" role="group" aria-label="Agreed terms">
+          {selected && isExpiredOffer(selected) && (
+            <p>
+              The previous offer expired. Check the new dates and price. The rider must accept the
+              new offer before paying.
+            </p>
+          )}
           <h3 className="offer-terms-title">Agreed terms</h3>
           <p>
             {selected?.routeName} · {selected && planLabel(selected.selection.plan)} ·{' '}
