@@ -110,9 +110,25 @@ class ScopedTokenStore
   // Only ordinary reads may use the cache. Conditional rotation, deletion
   // and logout must consult the durable record inside the same queue.
   SessionTokens? _cached;
+  String? _binding;
+
+  // Local-only identity for secure commuter data that must survive token
+  // rotation but never a different sign-in. Existing installations have no
+  // marker, so derive the first one without rewriting a working credential.
+  String _sessionBinding(SessionTokens pair) => _binding ??= sha256
+      .convert(utf8.encode('offline-boarding-v1:${pair.refreshToken}'))
+      .toString();
+
+  Future<String?> commuterSessionBinding() => _exclusive(() async {
+        if (scope.app != 'commuter') return null;
+        final pair = await _read();
+        return pair == null ? null : _sessionBinding(pair);
+      });
+
   Future<SessionTokens?> _read({bool fresh = false}) async {
     if (!fresh && _cached != null) return _cached;
     _cached = null;
+    _binding = null;
     final value = await storage.read(scope.storageKey);
     if (value == null) return null;
     try {
@@ -123,6 +139,7 @@ class ScopedTokenStore
           (json['accessToken'] as String).isNotEmpty &&
           json['refreshToken'] is String &&
           (json['refreshToken'] as String).isNotEmpty) {
+        if (json['localBinding'] is String) _binding = json['localBinding'];
         return _cached =
             SessionTokens(json['accessToken'], json['refreshToken']);
       }
@@ -133,7 +150,7 @@ class ScopedTokenStore
     throw const FormatException('Stored session is invalid');
   }
 
-  Future<void> _save(String access, String refresh) async {
+  Future<void> _save(String access, String refresh, {String? binding}) async {
     if (access.isEmpty || refresh.isEmpty) {
       throw ArgumentError('Both session credentials are required');
     }
@@ -144,12 +161,15 @@ class ScopedTokenStore
           'format': 1,
           'accessToken': access,
           'refreshToken': refresh,
+          if (binding != null) 'localBinding': binding,
         }));
+    _binding = binding;
     _cached = SessionTokens(access, refresh);
   }
 
   Future<void> _delete() {
     _cached = null;
+    _binding = null;
     return storage.delete(scope.storageKey);
   }
 
@@ -188,9 +208,11 @@ class ScopedTokenStore
     required String refreshToken,
   }) =>
       _exclusive(() async {
-        if ((await _read(fresh: true))?.refreshToken != expectedRefreshToken)
+        final pair = await _read(fresh: true);
+        if (pair == null || pair.refreshToken != expectedRefreshToken)
           return false;
-        await _save(accessToken, refreshToken);
+        await _save(accessToken, refreshToken,
+            binding: scope.app == 'commuter' ? _sessionBinding(pair) : null);
         return true;
       });
 
