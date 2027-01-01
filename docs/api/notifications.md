@@ -77,13 +77,22 @@ app. Without the `push` schedule running every minute, no alert is sent.
 ## After phone signup
 
 Home invites the new rider to turn on ride alerts. Only tapping **Turn on
-alerts** requests device permission. **Not now** dismisses the invitation.
-Riders can enable alerts later in Profile under Notifications. Regular
-sign-in, password reset and biometric unlock do not repeat the invitation.
+alerts** requests device permission. **Maybe later** dismisses the invitation.
+A failed request leaves it available to retry. Riders can also enable alerts
+in Profile under Notifications. Regular sign-in, password reset and biometric
+unlock do not repeat the invitation.
 
-Separately, riders with a pending contact address can resend their verification
-link from Home. Returning from the email app refreshes verification status.
-Neither step blocks the rider from planning a commute.
+Before a rider has a plan or ride, Home shows the unverified email address.
+**Not now** hides this reminder for that rider on this device. Profile >
+Security & sign-in > Recovery email still allows verification and corrections.
+Returning from the email app refreshes verification status.
+
+A phone rider who signed in within the last 15 minutes can use **Edit email**
+to correct an unverified address. This invalidates old links immediately and
+leaves the phone password unchanged. The new address cannot receive offers
+or password resets until verified. The original limits of one link a minute
+and five per hour still apply. During a cooldown the correction is saved,
+and the rider must request a link after the indicated wait.
 
 ## Offer alerts
 

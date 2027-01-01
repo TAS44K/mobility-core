@@ -58,6 +58,8 @@ class CommuterApi extends CommuterDataClient {
   final ValueNotifier<bool> upgradeRequired;
   final stage = ValueNotifier(CommuterStage.loading);
   final identityRevision = ValueNotifier(0);
+  // Home stays mounted while the rider edits or verifies an email in Profile.
+  final contactEmailRevision = ValueNotifier(0);
   final membershipRevision = ValueNotifier(0);
   wire.Account? _account;
   int? _accountGeneration;
@@ -519,6 +521,7 @@ class CommuterApi extends CommuterDataClient {
     super.dispose();
     stage.dispose();
     identityRevision.dispose();
+    contactEmailRevision.dispose();
     membershipRevision.dispose();
     upgradeRequired.dispose();
   }

@@ -701,8 +701,15 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
         journey == null &&
         plan?.access.canReserve != true;
 
+    // Keep signup guidance off the reservation and boarding screens, even
+    // while the first membership and journey reads are still in flight.
     final reminders =
-        !live &&
+        needsPlan &&
+            plan != null &&
+            plan.coverage == null &&
+            plan.upcomingCoverage == null &&
+            upcoming.hasValue &&
+            lifecycleAsync.hasValue &&
             (widget.client.offerRideAlerts ||
                 (widget.userData.phone != null &&
                     widget.userData.email == null))
@@ -745,7 +752,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                     ),
                     const SizedBox(height: 20),
                   ],
-                  if (needsPlan && reminders != null) reminders,
+                  ?reminders,
                   ...(_hasRide
                       ? _buildLifecycleSection(
                           shown,
@@ -784,7 +791,6 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                       ],
                     ),
                   const SizedBox(height: 16),
-                  if (!needsPlan && reminders != null) reminders,
                   if (shown is RidePending) ...[
                     HomePlanSummary(
                       client: widget.client,

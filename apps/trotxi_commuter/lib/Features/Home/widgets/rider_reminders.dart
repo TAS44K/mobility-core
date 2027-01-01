@@ -8,6 +8,8 @@ import 'package:trotxi_commuter/core/config/theme/app_typography.dart';
 import 'package:trotxi_commuter/core/notifications/commuter_notifications.dart';
 import 'package:trotxi_commuter/core/widgets/app_surfaces.dart';
 
+import 'edit_contact_email.dart';
+
 /// Optional setup on Home. A verified contact address and consent to
 /// notifications on this device are independent.
 class RiderReminders extends StatefulWidget {
@@ -26,9 +28,12 @@ class RiderReminders extends StatefulWidget {
 
 class _RiderRemindersState extends State<RiderReminders>
     with WidgetsBindingObserver {
-  late final _generation = widget.client.sessionGeneration;
-  bool _pending = false;
-  bool _checking = false;
+  late final int _generation;
+  String? _address;
+  String? _alertNotice;
+  int _check = 0;
+  bool _dismissed = false;
+  bool _editing = false;
   bool _sending = false;
   bool _enabling = false;
   String? _mailNotice;
@@ -39,36 +44,84 @@ class _RiderRemindersState extends State<RiderReminders>
   @override
   void initState() {
     super.initState();
+    _generation = widget.client.sessionGeneration;
     WidgetsBinding.instance.addObserver(this);
-    _pending = widget.client.offerRideAlerts && widget.account.email == null;
-    if (widget.account.email == null) unawaited(_checkEmail());
+    if (widget.account.email == null) unawaited(_restoreReminder());
+  }
+
+  String get _dismissalKey =>
+      '${widget.client.store.scope.storageKey}.dismiss-email.${widget.account.id}';
+
+  Future<void> _restoreReminder() async {
+    try {
+      _dismissed =
+          await widget.client.store.storage.read(_dismissalKey) == 'yes';
+    } catch (_) {
+      // An unavailable preference must not prevent the rider from fixing a typo.
+    }
+    if (!_current || _dismissed) return;
+    widget.client.contactEmailRevision.addListener(_checkEmail);
+    await _checkEmail();
+  }
+
+  Future<void> _dismissEmail() async {
+    setState(() {
+      _dismissed = true;
+      _address = null;
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Verify your email later in Profile under Security & sign-in.',
+        ),
+      ),
+    );
+    try {
+      await widget.client.store.storage.write(_dismissalKey, 'yes');
+    } catch (_) {
+      // The card stays hidden on this Home even if the device cannot save it.
+    }
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && _pending) {
+    if (state == AppLifecycleState.resumed &&
+        !_editing &&
+        !_sending &&
+        _address != null) {
       unawaited(_checkEmail());
     }
   }
 
   Future<void> _checkEmail() async {
-    if (_checking || !_current) return;
-    _checking = true;
+    if (!_current || _dismissed) return;
+    final check = ++_check;
     try {
       final status = await widget.client.emailAccess();
-      if (_current) {
-        setState(() {
-          _pending =
-              status.passwordEnabled &&
-              !status.emailVerified &&
-              status.email != null;
-        });
-      }
+      if (!_current || _dismissed || check != _check) return;
+      setState(() {
+        if (status.email != _address) _mailNotice = null;
+        _address = status.passwordEnabled && !status.emailVerified
+            ? status.email
+            : null;
+      });
     } on TrotxiException {
       // Keep the last known state. This check must never block Home.
-    } finally {
-      _checking = false;
     }
+  }
+
+  Future<void> _editEmail() async {
+    if (!_current || _editing || _sending || _address == null) return;
+    _editing = true;
+    final result = await editContactEmail(context, widget.client, _address!);
+    if (!_current) return;
+    _editing = false;
+    if (result == null) return;
+    setState(() {
+      _check++;
+      _address = result.address;
+      _mailNotice = result.notice;
+    });
   }
 
   Future<void> _resend() async {
@@ -88,7 +141,16 @@ class _RiderRemindersState extends State<RiderReminders>
     if (_enabling || !_current) return;
     setState(() => _enabling = true);
     await push.enable();
-    _finishInvite(push.status);
+    if (!_current) return;
+    if (push.enabled) {
+      _finishInvite(push.status);
+    } else {
+      setState(() {
+        _enabling = false;
+        _alertNotice =
+            '${push.status} Try again here or in Profile under Notifications.';
+      });
+    }
   }
 
   void _finishInvite(String message) {
@@ -101,6 +163,7 @@ class _RiderRemindersState extends State<RiderReminders>
 
   @override
   void dispose() {
+    widget.client.contactEmailRevision.removeListener(_checkEmail);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -110,7 +173,8 @@ class _RiderRemindersState extends State<RiderReminders>
     final push = CommuterNotificationsScope.maybeOf(context);
     final invite =
         widget.client.offerRideAlerts && push != null && !push.enabled;
-    if (!invite && !_pending) return const SizedBox.shrink();
+    final address = _address;
+    if (!invite && address == null) return const SizedBox.shrink();
     final colors = context.appColors;
     final heading = AppTypography.body.copyWith(
       fontWeight: FontWeight.w600,
@@ -133,6 +197,11 @@ class _RiderRemindersState extends State<RiderReminders>
                 'Get ride reminders, plan offers and alerts when your bus is close.',
                 style: detail,
               ),
+              if (_alertNotice != null)
+                Semantics(
+                  liveRegion: true,
+                  child: Text(_alertNotice!, style: detail),
+                ),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -148,26 +217,43 @@ class _RiderRemindersState extends State<RiderReminders>
                         : () => _finishInvite(
                             'Turn on alerts later in Profile under Notifications.',
                           ),
-                    child: const Text('Not now'),
+                    child: const Text('Maybe later'),
                   ),
                 ],
               ),
             ],
-            if (invite && _pending) const Divider(height: 24),
-            if (_pending) ...[
+            if (invite && address != null) const Divider(height: 24),
+            if (address != null) ...[
               Text('Verify your email for plan offers', style: heading),
               const SizedBox(height: 4),
-              Semantics(
-                liveRegion: true,
-                child: Text(
-                  _mailNotice ??
-                      'Check your inbox and open the link from Trotxi.',
-                  style: detail,
+              Text(address, style: detail),
+              if (_mailNotice != null)
+                Semantics(
+                  liveRegion: true,
+                  child: Text(_mailNotice!, style: detail),
                 ),
-              ),
-              TextButton(
-                onPressed: _sending ? null : _resend,
-                child: Text(_sending ? 'Sending…' : 'Resend link'),
+              Wrap(
+                spacing: 18,
+                children: [
+                  TextButton(
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      alignment: AlignmentDirectional.centerStart,
+                    ),
+                    onPressed: _sending ? null : _resend,
+                    child: Text(_sending ? 'Sending…' : 'Resend link'),
+                  ),
+                  TextButton(
+                    style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                    onPressed: _sending ? null : _editEmail,
+                    child: const Text('Edit email'),
+                  ),
+                  TextButton(
+                    style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                    onPressed: _dismissEmail,
+                    child: const Text('Not now'),
+                  ),
+                ],
               ),
             ],
           ],
