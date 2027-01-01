@@ -39,7 +39,7 @@ void main() {
     final expired = signIn({
       'code': 'temporary_pin_expired',
       'message':
-          'Your temporary PIN has expired. Ask Trotxi operations for a new one.'
+          'Your temporary PIN has expired. Ask the Trotxi team for a new one.'
     });
     expect(expired, isA<ApiException>());
     expect((expired as ApiException).code, 'temporary_pin_expired');

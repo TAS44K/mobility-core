@@ -208,8 +208,8 @@ export class TransactionalEmail {
       greeting: `Hello ${mail.name},`,
       paragraphs: [
         reset
-          ? 'Trotxi operations has reset your driver PIN. Your previous PIN no longer works, and any device that was signed in has been signed out.'
-          : 'Trotxi operations has set up your driver account.',
+          ? 'The Trotxi team has reset your driver PIN. Your previous PIN no longer works, and any device that was signed in has been signed out.'
+          : 'The Trotxi team has set up your driver account.',
         'Sign in to the Trotxi Driver app with:',
       ],
       highlight: [
@@ -217,11 +217,11 @@ export class TransactionalEmail {
         ['Temporary PIN', mail.pin],
       ],
       closing: [
-        `This temporary PIN works until ${ghanaTime(mail.expiresAt)}. After signing in, the app asks you to choose your own six-digit PIN before you can start work. Operations cannot see the PIN you choose.`,
+        `This temporary PIN works until ${ghanaTime(mail.expiresAt)}. After signing in, the app asks you to choose your own six-digit PIN before you can start work. The Trotxi team cannot see the PIN you choose.`,
       ],
       notes: [
         'Keep this email private and delete it once you have set your own PIN. Trotxi will never ask you to reply with your PIN.',
-        'If the temporary PIN has expired, or you did not expect this email, contact Trotxi operations and ask for a new temporary PIN.',
+        'If the temporary PIN has expired, or you did not expect this email, contact the Trotxi team and ask for a new temporary PIN.',
       ],
     };
     const id = await this.enqueue(
@@ -445,7 +445,7 @@ export class TransactionalEmail {
               n.reason === 'blocked'
                 ? `We could not start your renewal because something on your account needs attention first, such as a payment still in progress. Nothing was charged.\n${next}`
                 : n.reason === 'unconfirmed'
-                  ? `We could not confirm the charge of ${money(n.charged ?? n.price)} to your ${card}, so we have cancelled that attempt. If your bank shows it as taken, Trotxi operations will review it.\n${next}`
+                  ? `We could not confirm the charge of ${money(n.charged ?? n.price)} to your ${card}, so we have cancelled that attempt. If your bank shows it as taken, the Trotxi team will review it.\n${next}`
                   : `We tried to charge your ${card} ${money(n.charged ?? n.price)} to renew your subscription and the payment did not go through.\n${next}`,
             ]
           : [

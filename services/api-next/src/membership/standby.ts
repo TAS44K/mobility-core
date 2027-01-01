@@ -96,13 +96,17 @@ export class StandbyService {
       )
     ).rows[0];
     if (user?.role !== (admin ? 'admin' : 'commuter'))
-      fail(403, 'forbidden', 'Standby is not available to this account.');
+      fail(403, 'forbidden', 'The waitlist is not available to this account.');
     return user;
   }
   private async eligible(c: PoolClient, actor: Actor) {
     const user = await this.authorize(c, actor);
     if (!user.first_name?.trim() || !user.last_name?.trim())
-      fail(409, 'standby_profile_incomplete', 'Complete your rider name before joining standby.');
+      fail(
+        409,
+        'standby_profile_incomplete',
+        'Add your first and last name before joining the waitlist.',
+      );
     const verified = (
       await c.query(
         `SELECT 1 FROM app.commuter_phone_verifications
@@ -111,7 +115,7 @@ export class StandbyService {
       )
     ).rowCount;
     if (!verified)
-      fail(409, 'phone_verification_required', 'Verify your phone before joining standby.');
+      fail(409, 'phone_verification_required', 'Verify your phone before joining the waitlist.');
   }
   private async row(c: PoolClient, id: string, userId?: string, lock = false) {
     // Lock before reading the joined offer. A single SELECT FOR UPDATE OF a
@@ -322,7 +326,7 @@ export class StandbyService {
           canonical(existing.selection) !== canonical(selection) ||
           canonical(existing.travel_days) !== canonical(days)
         )
-          fail(409, 'standby_already_joined', 'Withdraw your existing standby application first.');
+          fail(409, 'standby_already_joined', 'Withdraw your existing waitlist request first.');
         return {
           status: 200,
           headers: {},

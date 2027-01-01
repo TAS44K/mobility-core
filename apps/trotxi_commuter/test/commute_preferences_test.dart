@@ -268,7 +268,7 @@ void main() {
             return jsonResponse({
               'error': {
                 'code': 'standby_already_joined',
-                'message': 'Withdraw your existing standby application first.',
+                'message': 'Withdraw your existing waitlist request first.',
               },
             }, 409);
           }

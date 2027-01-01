@@ -500,7 +500,7 @@ void main() {
         ..failures.add(
           const ApiException(
             403,
-            'Your temporary PIN has expired. Ask Trotxi operations for a new one.',
+            'Your temporary PIN has expired. Ask the Trotxi team for a new one.',
             code: 'temporary_pin_expired',
           ),
         );
