@@ -308,7 +308,7 @@ class RunController extends ChangeNotifier {
     } on OfflineException {
       if (_disposed || revision != _revision) return;
       _detail = Loadable.failure(
-        'You are offline. Showing the last manifest loaded.',
+        'You are offline. Showing the last rider list loaded.',
         previous: _detail.valueOrNull,
       );
     } on TrotxiException catch (err) {

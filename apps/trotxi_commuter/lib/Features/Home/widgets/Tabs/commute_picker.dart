@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/config/theme/app_spacing.dart';
 import 'package:trotxi_commuter/core/utils/commute_time.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -370,7 +371,7 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 620),
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(24, 20, 24, 36),
+              padding: const AppPageInsets(bottom: 36),
               children: [
                 _progress(context),
                 const SizedBox(height: 28),
@@ -384,7 +385,7 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
                     _Step.pickup => 'Where should we pick you up?',
                     _Step.dropoff => 'Where will you get off?',
                   },
-                  style: AppTypography.heading2.copyWith(
+                  style: AppTypography.pageHeading.copyWith(
                     color: colors.textPrimary,
                   ),
                 ),

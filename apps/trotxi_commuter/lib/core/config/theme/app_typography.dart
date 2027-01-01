@@ -28,6 +28,8 @@ abstract final class AppTypography {
     letterSpacing: -0.7,
   );
 
+  static final pageHeading = heading2.copyWith(fontSize: 22);
+
   static const heading3 = TextStyle(
     fontFamily: fontFamily,
     fontSize: 23,

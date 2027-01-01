@@ -197,11 +197,11 @@ void main() {
         });
         await tester.pumpAndSettle();
         await tester.scrollUntilVisible(
-          find.textContaining('from manifest'),
+          find.textContaining('from rider list'),
           200,
         );
         expect(
-          find.text('1 scanned · 1 by code · 1 from manifest'),
+          find.text('1 scanned · 1 by code · 1 from rider list'),
           findsOneWidget,
         );
         expect(find.textContaining('final position'), findsNothing);

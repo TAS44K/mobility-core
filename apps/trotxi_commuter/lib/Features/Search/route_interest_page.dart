@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/config/theme/app_spacing.dart';
 import 'package:trotxi_commuter/core/utils/commute_time.dart';
 import 'package:flutter/material.dart';
 import 'package:trotxi_client/trotxi_client.dart' as wire;
@@ -250,7 +251,7 @@ class _RouteInterestPageState extends State<RouteInterestPage> {
               child: ListView(
                 controller: _scroll,
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+                padding: const AppPageInsets(top: 12),
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 children: [
@@ -321,6 +322,7 @@ class _RouteInterestPageState extends State<RouteInterestPage> {
                             ),
                             Wrap(
                               spacing: 8,
+                              runSpacing: AppSpacing.cardGap,
                               children: [_time(true), _time(false)],
                             ),
                             const SizedBox(height: 12),

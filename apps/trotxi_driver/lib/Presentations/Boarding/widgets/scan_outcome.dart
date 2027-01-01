@@ -145,7 +145,7 @@ class _Accepted extends StatelessWidget {
           const SizedBox(height: AppSpacing.space4),
           Text(
             result.outcome == BoardingOutcome.alreadyBoarded
-                ? 'Boarding already recorded on this run'
+                ? 'Boarding already recorded on this trip'
                 : data?.currentStopName == null
                 ? 'Boarded on ${run.routeName}'
                 : 'Boarded at ${data!.currentStopName} · Stop '
@@ -187,7 +187,7 @@ class _Accepted extends StatelessWidget {
                   _Detail(
                     label: 'TYPE',
                     value: rider == null
-                        ? 'Manifest'
+                        ? 'Riders'
                         : _sentence(rider.direction),
                     colors: colors,
                   ),

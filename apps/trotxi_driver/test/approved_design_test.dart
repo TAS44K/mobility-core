@@ -422,6 +422,46 @@ Future<void> _loadPreviewFonts() async {
 }
 
 void main() {
+  testWidgets('account choices match height at common phone widths', (t) async {
+    await _loadPreviewFonts();
+    await _show(t, 'confirm');
+    for (final width in [390.0, 360.0, 412.0]) {
+      t.view.physicalSize = Size(width, 844);
+      await t.pumpAndSettle();
+      final yes = t.getSize(find.byType(FilledButton));
+      final no = t.getSize(find.byType(OutlinedButton));
+      expect(yes.height, no.height, reason: 'width $width');
+      expect(yes.height, greaterThanOrEqualTo(56));
+    }
+  });
+  for (final dark in [true, false]) {
+    testWidgets(
+      'end trip labels contrast with their actual fills (dark $dark)',
+      (t) async {
+        await _show(t, 'end-trip', dark: dark);
+        for (final label in ['ACTIVE TRIP', 'TAP']) {
+          final text = find.text(label).first;
+          final fg = t.widget<Text>(text).style!.color!;
+          final bg = t
+              .widgetList<DecoratedBox>(
+                find.ancestor(of: text, matching: find.byType(DecoratedBox)),
+              )
+              .map((w) => w.decoration)
+              .whereType<BoxDecoration>()
+              .map((d) => d.color)
+              .whereType<Color>()
+              .first;
+          final values = [fg.computeLuminance(), bg.computeLuminance()]..sort();
+          expect(
+            (values.last + .05) / (values.first + .05),
+            greaterThanOrEqualTo(4.5),
+            reason: label,
+          );
+        }
+      },
+    );
+  }
+
   for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
     testWidgets(
       'next stop launches maps directly and reports failure on $platform',
@@ -581,7 +621,7 @@ void main() {
       await t.tap(find.text('Scan').last);
       await t.pumpAndSettle();
       expect(calls, contains('start'));
-      await t.tap(find.text('Manifest').last);
+      await t.tap(find.text('Riders').last);
       await t.pumpAndSettle();
       expect(find.byType(ScanPage, skipOffstage: false), findsNothing);
       expect(calls, containsAllInOrder(['start', 'stop']));
@@ -592,8 +632,9 @@ void main() {
 
   testWidgets('passenger search and scroll survive a tab switch', (t) async {
     final trips = await _show(t, 'today-active', size: const Size(390, 640));
-    await t.tap(find.text('Manifest').last);
+    await t.tap(find.text('Riders').last);
     await t.pumpAndSettle();
+    expect(find.text('Rider list'), findsOneWidget);
     await t.enterText(find.byType(TextField), 'a');
     await t.pumpAndSettle();
     final list = find.descendant(
@@ -613,7 +654,7 @@ void main() {
     await t.tap(find.text('Today').last);
     await t.pumpAndSettle();
     expect(find.byType(ManifestPage, skipOffstage: false), findsNothing);
-    await t.tap(find.text('Manifest').last);
+    await t.tap(find.text('Riders').last);
     await t.pumpAndSettle();
     expect(t.widget<TextField>(find.byType(TextField)).controller!.text, 'a');
     expect(offset(), closeTo(before, 1));
@@ -751,7 +792,7 @@ void main() {
       tester.widget<Text>(find.text('Circle').first).style!.fontSize,
       greaterThanOrEqualTo(22),
     );
-    for (final label in ['NEXT STOP', 'BOARDED', '2 remaining', 'Manifest']) {
+    for (final label in ['NEXT STOP', 'BOARDED', '2 remaining', 'Riders']) {
       expect(
         tester.widget<Text>(find.text(label).first).style!.fontSize,
         greaterThanOrEqualTo(12),
@@ -765,19 +806,19 @@ void main() {
     (tester) async {
       await _loadPreviewFonts();
       await _show(tester, 'trip-shell', scale: 2);
-      for (final label in ['Manifest', '2 remaining']) {
+      for (final label in ['Riders', '2 remaining']) {
         final text = tester.renderObject<RenderParagraph>(
           find.text(label).first,
         );
         expect(text.didExceedMaxLines, isFalse, reason: label);
         expect(text.size.height, lessThan(40), reason: label);
       }
-      expect(find.text('Manifest').hitTestable(), findsOneWidget);
-      await tester.scrollUntilVisible(find.text('MANIFEST'), 180);
+      expect(find.text('Riders').hitTestable(), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('RIDERS'), 180);
       await tester.pumpAndSettle();
-      expect(tester.getSize(find.text('MANIFEST')).height, lessThan(50));
+      expect(tester.getSize(find.text('RIDERS')).height, lessThan(50));
       expect(
-        tester.getTopLeft(find.text('MANIFEST')).dy,
+        tester.getTopLeft(find.text('RIDERS')).dy,
         greaterThan(tester.getBottomLeft(find.text('SCAN RIDER')).dy),
       );
       await tester.pumpWidget(const SizedBox());
@@ -838,8 +879,8 @@ void main() {
     expect(find.text('Live route map'), findsOneWidget);
     expect(find.text('Tap to expand'), findsOneWidget);
     expect(trips.completions, 0);
-    await tester.ensureVisible(find.text('MANIFEST'));
-    await tester.tap(find.text('MANIFEST'));
+    await tester.ensureVisible(find.text('RIDERS'));
+    await tester.tap(find.text('RIDERS'));
     await tester.pumpAndSettle();
     expect(
       tester.widget<DriverNav>(find.byType(DriverNav)).current,

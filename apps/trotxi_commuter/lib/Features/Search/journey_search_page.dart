@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/config/theme/app_spacing.dart';
 import 'package:trotxi_commuter/core/utils/commute_time.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -289,7 +290,7 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 620),
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
+              padding: const AppPageInsets(top: 16),
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               children: [
                 if (_canPlan && widget.onAppSearch != null)

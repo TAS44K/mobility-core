@@ -118,7 +118,7 @@ class _WorkRequestsPageState extends State<WorkRequestsPage> {
                     ),
                   ),
                   subtitle: Text(
-                    'Ask our team to reassign a future run.',
+                    'Ask our team to reassign a future trip.',
                     style: AppTypography.caption.copyWith(
                       color: colors.textSecondary,
                     ),
@@ -671,7 +671,7 @@ class _LeaveRequestPageState extends State<LeaveRequestPage> {
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(
                 labelText: 'Cover and reason',
-                hintText: 'Who can take your runs, and why you need the days.',
+                hintText: 'Who can take your trips, and why you need the days.',
                 border: OutlineInputBorder(
                   borderRadius: AppRadii.circular(AppRadii.md),
                 ),
@@ -707,7 +707,7 @@ class _LeaveRequestPageState extends State<LeaveRequestPage> {
             ),
             const SizedBox(height: AppSpacing.space12),
             Text(
-              'You stay rostered on your published runs until our team '
+              'You stay rostered on your scheduled trips until our team '
               'answers.',
               textAlign: TextAlign.center,
               style: AppTypography.caption.copyWith(

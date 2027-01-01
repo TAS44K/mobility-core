@@ -1,3 +1,5 @@
+import 'package:trotxi_commuter/core/config/theme/app_typography.dart';
+import 'package:trotxi_commuter/core/config/theme/app_spacing.dart';
 import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'dart:async';
 import '../Tabs/trip_tracking_page.dart'
@@ -212,9 +214,9 @@ class _SharedTripPageState extends State<SharedTripPage>
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
-          padding: const EdgeInsets.all(24),
+          padding: const AppPageInsets(top: 24, bottom: 24),
           children: [
-            Text(title, style: Theme.of(context).textTheme.headlineSmall),
+            Text(title, style: AppTypography.pageHeading),
             const SizedBox(height: 12),
             if (state == SharedTripStateEnum.pending)
               const Text(

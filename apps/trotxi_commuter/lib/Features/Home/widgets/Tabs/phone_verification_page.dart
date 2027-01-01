@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/config/theme/app_spacing.dart';
 import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -125,7 +126,7 @@ class _PhoneVerificationPageState extends State<PhoneVerificationPage> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(24, 20, 24, 40),
+              padding: const AppPageInsets(bottom: 40),
               children: [
                 AppPageHeading(
                   title: enteringCode

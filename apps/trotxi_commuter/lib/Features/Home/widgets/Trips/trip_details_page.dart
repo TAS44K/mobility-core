@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/config/theme/app_spacing.dart';
 import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -118,7 +119,7 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
               color: colors.actionPrimaryDefault,
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+                padding: const AppPageInsets(),
                 children: _buildBody(context),
               ),
             ),

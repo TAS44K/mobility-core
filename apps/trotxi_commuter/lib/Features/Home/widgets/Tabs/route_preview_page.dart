@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/config/theme/app_spacing.dart';
 import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'dart:async';
 import '../../../Search/journey_search_page.dart';
@@ -116,11 +117,11 @@ class _RoutePreviewPageState extends State<RoutePreviewPage> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 700),
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(24, 20, 24, 36),
+            padding: const AppPageInsets(bottom: 36),
             children: [
               Text(
                 widget.routeName,
-                style: AppTypography.heading2.copyWith(
+                style: AppTypography.pageHeading.copyWith(
                   color: colors.textPrimary,
                 ),
               ),
@@ -247,11 +248,11 @@ class _RouteChoicePreviewPageState extends State<RouteChoicePreviewPage> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 700),
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(24, 20, 24, 36),
+            padding: const AppPageInsets(bottom: 36),
             children: [
               Text(
                 widget.routeName,
-                style: AppTypography.heading2.copyWith(
+                style: AppTypography.pageHeading.copyWith(
                   color: colors.textPrimary,
                 ),
               ),
@@ -309,7 +310,7 @@ Widget? createAccountBar(VoidCallback? onPressed) => onPressed == null
     ? null
     : SafeArea(
         top: false,
-        minimum: const EdgeInsets.fromLTRB(24, 12, 24, 12),
+        minimum: const AppPageInsets(top: 12, bottom: 12),
         child: Center(
           heightFactor: 1,
           child: ConstrainedBox(

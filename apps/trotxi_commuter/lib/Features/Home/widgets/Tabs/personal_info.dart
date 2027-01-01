@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/config/theme/app_spacing.dart';
 import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'dart:typed_data';
 
@@ -271,7 +272,7 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
       tabletLandscape: 960.0,
     );
     final horizontalPadding = layout.select(
-      phone: 24.0,
+      phone: AppSpacing.phoneEdge,
       tabletPortrait: 24.0,
       tabletLandscape: 32.0,
     );

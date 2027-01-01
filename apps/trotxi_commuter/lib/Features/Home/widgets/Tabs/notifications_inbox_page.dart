@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/config/theme/app_spacing.dart';
 import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -237,7 +238,7 @@ class _NotificationsInboxPageState extends State<NotificationsInboxPage> {
             onRefresh: _load,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+              padding: const AppPageInsets(top: 8, bottom: 28),
               children: [
                 const Text('Your journeys, bookings and account updates.'),
                 const SizedBox(height: 20),

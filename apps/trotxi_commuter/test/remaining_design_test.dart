@@ -411,6 +411,74 @@ Widget _screen(String name, Fixture f) => switch (name) {
 };
 
 void main() {
+  testWidgets('offer and wallet group cedis consistently', (t) async {
+    t.view.devicePixelRatio = 1;
+    t.view.physicalSize = const Size(390, 900);
+    addTearDown(t.view.reset);
+    for (final name in ['offer', 'wallet']) {
+      final f = _fixture(name);
+      addTearDown(f.api.dispose);
+      await t.pumpWidget(
+        MaterialApp(theme: AppTheme.lightTheme, home: _screen(name, f)),
+      );
+      await t.pumpAndSettle();
+      await t.scrollUntilVisible(
+        find.textContaining('GHS 1,260.00'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.textContaining('GHS 1,260.00'), findsOneWidget, reason: name);
+    }
+  });
+  testWidgets('profile and route forms have breathing room between actions', (
+    t,
+  ) async {
+    t.view.devicePixelRatio = 1;
+    t.view.physicalSize = const Size(390, 860);
+    addTearDown(t.view.reset);
+    final f = _fixture('wallet');
+    addTearDown(f.api.dispose);
+    await t.pumpWidget(
+      MaterialApp(theme: AppTheme.lightTheme, home: _screen('full-name', f)),
+    );
+    await t.pumpAndSettle();
+    final last = t.getRect(find.byType(TextFormField).last);
+    final save = t.getRect(
+      find.widgetWithText(FilledButton, 'Save and continue'),
+    );
+    final title = t.widget<Text>(find.text('Let’s make it personal.'));
+    expect(title.style!.fontSize, 22);
+    expect(last.left, 16);
+    expect(save.top - last.bottom, greaterThanOrEqualTo(12));
+    expect(
+      t.getTopLeft(find.widgetWithText(TextButton, 'Sign out')).dy -
+          save.bottom,
+      greaterThanOrEqualTo(8),
+    );
+    await t.pumpWidget(
+      MaterialApp(theme: AppTheme.lightTheme, home: _screen('commute', f)),
+    );
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text('Request a commute change'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Request a commute change'));
+    await t.pumpAndSettle();
+    await t.drag(find.byType(Scrollable).first, const Offset(0, -950));
+    await t.pumpAndSettle();
+    final send = find
+        .ancestor(
+          of: find.text('Send request to our team'),
+          matching: find.byType(InkWell),
+        )
+        .first;
+    expect(t.getTopLeft(send).dx, 16);
+    expect(
+      t.getTopLeft(find.widgetWithText(TextButton, 'Cancel')).dy -
+          t.getBottomLeft(send).dy,
+      greaterThanOrEqualTo(8),
+    );
+  });
+
   testWidgets(
     'view payment opens only the linked purchase without starting checkout',
     (tester) async {

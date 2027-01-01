@@ -1,3 +1,5 @@
+import 'package:trotxi_commuter/core/config/theme/app_spacing.dart';
+import 'package:trotxi_commuter/core/utils/money_format.dart';
 import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -225,8 +227,6 @@ class _CheckoutPageState extends State<CheckoutPage>
       rethrow;
     }
   });
-  String _money(wire.Money m) =>
-      '${m.currency.name} ${(m.amountMinor / 100).toStringAsFixed(2)}';
   Future<void> _showDetails(wire.Purchase purchase) async {
     final latest = await showPurchaseDetailsSheet(
       context,
@@ -254,11 +254,11 @@ class _CheckoutPageState extends State<CheckoutPage>
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 620),
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+              padding: const AppPageInsets(),
               children: [
                 Text(
                   'Your payments',
-                  style: AppTypography.heading2.copyWith(
+                  style: AppTypography.pageHeading.copyWith(
                     color: colors.textPrimary,
                   ),
                 ),
@@ -377,7 +377,7 @@ class _CheckoutPageState extends State<CheckoutPage>
     final guidance =
         purchaseGuidance(purchase) ?? (checkFirst ? checkPaymentFirst : null);
     final continueLabel = Text(
-      'Continue to Paystack · ${_money(purchase.cashDue)}',
+      'Continue to Paystack · ${purchase.cashDue.formatted}',
       textAlign: TextAlign.center,
     );
     final onContinue = _busy ? null : () => _pay(purchase);
@@ -442,7 +442,7 @@ class _CheckoutPageState extends State<CheckoutPage>
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    _money(purchase.cashDue),
+                    purchase.cashDue.formatted,
                     style: AppTypography.title.copyWith(
                       color: colors.textPrimary,
                     ),

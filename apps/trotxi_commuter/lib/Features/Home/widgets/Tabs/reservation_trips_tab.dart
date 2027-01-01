@@ -556,7 +556,7 @@ class _ReservationTripsTabState extends State<ReservationTripsTab> {
                     child: Text(
                       _formatWeekdayDay(reservation.travelDate.toDateTime()),
                       style: AppTypography.label.copyWith(
-                        color: colors.actionSecondary,
+                        color: colors.onSurfaceStrong,
                         letterSpacing: 0.4,
                       ),
                     ),

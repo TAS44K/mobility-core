@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/config/theme/app_spacing.dart';
 import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:flutter/material.dart';
 import 'package:trotxi_client/biometric_unlock.dart';
@@ -145,7 +146,7 @@ class _ProfileSecurityPageState extends State<ProfileSecurityPage> {
       tabletLandscape: 960.0,
     );
     final horizontalPadding = layout.select(
-      phone: 24.0,
+      phone: AppSpacing.phoneEdge,
       tabletPortrait: 24.0,
       tabletLandscape: 32.0,
     );
@@ -347,13 +348,13 @@ class _SessionsListPageState extends State<_SessionsListPage> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 620),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+              padding: const AppPageInsets(bottom: 24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
                     'Review account access',
-                    style: AppTypography.heading2.copyWith(
+                    style: AppTypography.pageHeading.copyWith(
                       color: colors.textPrimary,
                     ),
                   ),

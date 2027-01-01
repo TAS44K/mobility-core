@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/config/theme/app_spacing.dart';
 import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -122,14 +123,14 @@ class _RoutesTabState extends State<RoutesTab> {
           color: colors.actionPrimaryDefault,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(24, 20, 24, 36),
+            padding: const AppPageInsets(bottom: 36),
             children: [
               Row(
                 children: [
                   Expanded(
                     child: Text(
                       'Available trips',
-                      style: AppTypography.heading2.copyWith(
+                      style: AppTypography.pageHeading.copyWith(
                         color: colors.textPrimary,
                       ),
                     ),

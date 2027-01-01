@@ -272,7 +272,7 @@ class _RunPageState extends State<RunPage> {
           Text(
             detail is Failure<RunDetail>
                 ? detail.message
-                : 'Could not load this run.',
+                : 'Could not load this trip.',
             textAlign: TextAlign.center,
             style: AppTypography.body.copyWith(color: colors.textSecondary),
           ),
@@ -319,7 +319,7 @@ class _RunPageState extends State<RunPage> {
           ),
           const SizedBox(height: AppSpacing.space2),
           Text(
-            'Confirm the run is ready before departure',
+            'Confirm the trip is ready before departure',
             style: AppTypography.screenContext.copyWith(
               color: colors.textSecondary,
             ),
@@ -467,7 +467,7 @@ class _RunPageState extends State<RunPage> {
                           borderRadius: AppRadii.circular(AppRadii.full),
                         ),
                       ),
-                      child: const Text('MANIFEST'),
+                      child: const Text('RIDERS'),
                     ),
                   ),
                 ] else ...[
@@ -480,7 +480,7 @@ class _RunPageState extends State<RunPage> {
                       title: '',
                     ),
                     icon: const Icon(Icons.people_outline),
-                    label: Text('Manifest (${data.waiting.length} waiting)'),
+                    label: Text('Riders (${data.waiting.length} waiting)'),
                   ),
                 ],
 
@@ -677,7 +677,7 @@ class _RunPageState extends State<RunPage> {
   /// @param run - the run.
   /// @returns the state label.
   static String _runState(DriverRun run) => switch (run.status) {
-    RunStatus.active => 'Active run',
+    RunStatus.active => 'Active trip',
     RunStatus.completed => 'Completed',
     RunStatus.cancelled => 'Cancelled',
     RunStatus.scheduled => 'Scheduled',
@@ -1108,7 +1108,7 @@ class _PrimaryAction extends StatelessWidget {
   Widget build(BuildContext context) {
     if (run.isFinished) {
       return Text(
-        'This run is finished.',
+        'This trip is finished.',
         textAlign: TextAlign.center,
         style: AppTypography.bodySmall.copyWith(
           color: context.driverColors.textSecondary,

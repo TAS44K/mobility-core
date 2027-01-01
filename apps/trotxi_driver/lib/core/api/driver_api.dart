@@ -327,7 +327,7 @@ class DriverApi {
     trips.remove(id);
     throw const wire.ApiException(
       404,
-      'This run is no longer assigned to you.',
+      'This trip is no longer assigned to you.',
     );
   }
 

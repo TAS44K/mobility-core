@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/config/theme/app_spacing.dart';
 import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:flutter/material.dart';
 import 'package:trotxi_commuter/core/widgets/app_surfaces.dart';
@@ -216,11 +217,11 @@ class _AutoRenewalPageState extends State<AutoRenewalPage> {
             onRefresh: _load,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+              padding: const AppPageInsets(),
               children: [
                 Text(
                   'Renew your way.',
-                  style: AppTypography.heading2.copyWith(
+                  style: AppTypography.pageHeading.copyWith(
                     color: colors.textPrimary,
                   ),
                 ),

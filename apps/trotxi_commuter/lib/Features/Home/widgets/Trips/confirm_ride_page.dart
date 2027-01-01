@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/config/theme/app_spacing.dart';
 import '../Tabs/commuter_preference.dart';
 import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:flutter/material.dart';
@@ -158,7 +159,7 @@ class _ConfirmRidePageState extends State<ConfirmRidePage> {
             ? null
             : SafeArea(
                 top: false,
-                minimum: const EdgeInsets.fromLTRB(24, 8, 24, 8),
+                minimum: const AppPageInsets(top: 8, bottom: 8),
                 child: Center(
                   heightFactor: 1,
                   child: ConstrainedBox(
@@ -193,7 +194,7 @@ class _ConfirmRidePageState extends State<ConfirmRidePage> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 520),
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
+                padding: const AppPageInsets(top: 16),
                 children: [
                   Text(
                     'Review your commute details before reserving your seat.',

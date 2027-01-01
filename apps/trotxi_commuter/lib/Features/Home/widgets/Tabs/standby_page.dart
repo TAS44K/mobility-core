@@ -1,3 +1,5 @@
+import 'package:trotxi_commuter/core/config/theme/app_spacing.dart';
+import 'package:trotxi_commuter/core/utils/money_format.dart';
 import 'package:trotxi_commuter/core/utils/commute_time.dart';
 import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:flutter/material.dart';
@@ -461,7 +463,7 @@ class _StandbyPageState extends State<StandbyPage> {
           leg.travelDays,
         ),
     ].nonNulls;
-    final price = 'GHS ${(terms.price.amountMinor / 100).toStringAsFixed(2)}';
+    final price = terms.price.formatted;
     return SafeArea(
       child: SizedBox(
         height: MediaQuery.sizeOf(sheetContext).height * 0.82,
@@ -569,13 +571,13 @@ class _StandbyPageState extends State<StandbyPage> {
                                 ),
                               ),
                               Text(
-                                'Journey fare: GHS ${(leg.fare.amountMinor / 100).toStringAsFixed(2)}',
+                                'Journey fare: ${leg.fare.formatted}',
                                 style: AppTypography.bodySmall.copyWith(
                                   color: colors.textSecondary,
                                 ),
                               ),
                               Text(
-                                'Credit per unused ride: GHS ${(leg.creditPerUnusedRide.amountMinor / 100).toStringAsFixed(2)}',
+                                'Credit per unused ride: ${leg.creditPerUnusedRide.formatted}',
                                 style: AppTypography.bodySmall.copyWith(
                                   color: colors.textSecondary,
                                 ),
@@ -656,7 +658,7 @@ class _StandbyPageState extends State<StandbyPage> {
                 ),
               ),
               Text(
-                '${purchase.cashDue.currency.name} ${(purchase.cashDue.amountMinor / 100).toStringAsFixed(2)}',
+                purchase.cashDue.formatted,
                 style: AppTypography.heading2.copyWith(
                   color: colors.textPrimary,
                 ),
@@ -725,7 +727,7 @@ class _StandbyPageState extends State<StandbyPage> {
                   maxHeight: MediaQuery.sizeOf(context).height * 0.55,
                 ),
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                  padding: const AppPageInsets(top: 8, bottom: 12),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -775,7 +777,7 @@ class _StandbyPageState extends State<StandbyPage> {
               onRefresh: _refresh,
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+                padding: const AppPageInsets(),
                 children: [
                   if (completed == null) ...[
                     _hero(active),
@@ -1310,7 +1312,7 @@ class _StandbyPageState extends State<StandbyPage> {
           if (offer?.terms != null && offerCurrent) ...[
             const SizedBox(height: 16),
             Text(
-              'Offer price · GHS ${(offer.terms!.price.amountMinor / 100).toStringAsFixed(2)}',
+              'Offer price · ${offer.terms!.price.formatted}',
               style: AppTypography.bodySmall.copyWith(
                 color: colors.textPrimary,
                 fontWeight: FontWeight.w700,

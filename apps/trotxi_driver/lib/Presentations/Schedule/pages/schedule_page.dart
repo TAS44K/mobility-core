@@ -180,7 +180,7 @@ class _SchedulePageState extends State<SchedulePage> {
             const SizedBox(height: AppSpacing.space4),
           ],
           Text(
-            'Only the runs assigned to you.',
+            'Only the trips assigned to you.',
             style: AppTypography.bodySmall.copyWith(
               color: colors.textSecondary,
             ),

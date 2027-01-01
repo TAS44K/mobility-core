@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/config/theme/app_spacing.dart';
 import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:flutter/material.dart';
 import 'package:trotxi_client/public_information.dart';
@@ -58,11 +59,11 @@ class HelpSupportPage extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+            padding: const AppPageInsets(),
             children: [
               Text(
                 'What do you need help with?',
-                style: AppTypography.heading2.copyWith(
+                style: AppTypography.pageHeading.copyWith(
                   color: colors.textPrimary,
                 ),
               ),

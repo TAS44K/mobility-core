@@ -67,6 +67,17 @@ void main() {
     await t.pumpAndSettle();
   }
 
+  testWidgets('wrapped departure buttons have a gap', (t) async {
+    await open(t);
+    final times = find.byWidgetPredicate((w) => w is OutlinedButton);
+    expect(times, findsNWidgets(2));
+    expect(t.getTopLeft(times.first).dx, 16);
+    expect(
+      t.getTopLeft(times.last).dy - t.getBottomLeft(times.first).dy,
+      greaterThanOrEqualTo(8),
+    );
+  });
+
   testWidgets(
     'a route search with no matches carries both areas to a request',
     (t) async {

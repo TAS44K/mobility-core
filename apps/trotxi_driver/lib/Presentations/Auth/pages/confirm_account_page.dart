@@ -64,30 +64,33 @@ class _ConfirmAccountPageState extends State<ConfirmAccountPage> {
           style: AppTypography.authQuestion.copyWith(color: colors.textPrimary),
         ),
         const SizedBox(height: AppSpacing.space12),
-        Row(
-          children: [
-            Expanded(
-              child: FilledButton(
-                style: authPrimaryButton(colors),
-                onPressed: _signingOut ? null : widget.onConfirmed,
-                child: const AuthButtonLabel('Yes, link account'),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: FilledButton(
+                  style: authPrimaryButton(colors),
+                  onPressed: _signingOut ? null : widget.onConfirmed,
+                  child: const AuthButtonLabel('Yes, link account'),
+                ),
               ),
-            ),
-            const SizedBox(width: AppSpacing.space12),
-            Expanded(
-              child: OutlinedButton(
-                style: authSecondaryButton(colors),
-                onPressed: _signingOut ? null : _reject,
-                child: _signingOut
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const AuthButtonLabel('Not my account'),
+              const SizedBox(width: AppSpacing.space12),
+              Expanded(
+                child: OutlinedButton(
+                  style: authSecondaryButton(colors),
+                  onPressed: _signingOut ? null : _reject,
+                  child: _signingOut
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const AuthButtonLabel('Not my account'),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         const AuthCaption(
           'Linking confirms this device can access your assigned Trotxi trips.',

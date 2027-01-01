@@ -81,7 +81,7 @@ class _ManifestPageState extends State<ManifestPage> {
         ),
         children: [
           Text(
-            'Passenger manifest',
+            'Rider list',
             style: AppTypography.heading2.copyWith(color: colors.textPrimary),
           ),
           const SizedBox(height: AppSpacing.space4),
@@ -152,7 +152,7 @@ class _ManifestPageState extends State<ManifestPage> {
 
           if (data.riders.isEmpty)
             _Empty(
-              text: 'Nobody has confirmed a seat on this run yet.',
+              text: 'Nobody has confirmed a seat on this trip yet.',
               colors: colors,
             )
           else if (riders.isEmpty)
@@ -442,7 +442,7 @@ class _RiderSheetState extends State<_RiderSheet> {
                 width: double.infinity,
                 child: OutlinedButton(
                   onPressed: _busy ? null : _boardByCode,
-                  child: const Text('Open run code boarding'),
+                  child: const Text('Board by code'),
                 ),
               ),
               if (!rider.noShow) ...[

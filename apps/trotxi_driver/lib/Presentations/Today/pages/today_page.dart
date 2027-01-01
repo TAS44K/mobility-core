@@ -274,7 +274,7 @@ class _NoAssignmentCard extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            'New assignments will appear here when our team schedules your next run.',
+            'New assignments will appear here when our team schedules your next trip.',
             style: AppTypography.bodySmall.copyWith(
               color: colors.textSecondary,
               fontSize: 12,

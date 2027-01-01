@@ -106,7 +106,7 @@ class BoardingResult {
     BoardingOutcome.reused => 'Already scanned',
     BoardingOutcome.alreadyBoarded => 'Already boarded',
     BoardingOutcome.noReservation => 'No reservation found',
-    BoardingOutcome.forbidden => 'Run unavailable',
+    BoardingOutcome.forbidden => 'Trip unavailable',
     BoardingOutcome.ambiguous => 'Two riders, one code',
     BoardingOutcome.offline => 'No connection',
     BoardingOutcome.sessionExpired => 'Signed out',
@@ -119,32 +119,32 @@ class BoardingResult {
       switch (outcome) {
         BoardingOutcome.ok => 'Ride counted. Wave them on.',
         BoardingOutcome.invalid =>
-          'Ask the rider to refresh their pass. If it still fails, check the manifest and use code or photo boarding.',
+          'Ask the rider to refresh their pass. If it still fails, check the rider list and use code or photo boarding.',
         BoardingOutcome.codeNotFound =>
-          'This code could not identify one reservation on this run. Ask them to read it again — or find '
-              'them on the manifest and board them from there.',
+          'This code could not identify one reservation on this trip. Ask them to read it again or find '
+              'them on the rider list and board them from there.',
         BoardingOutcome.codeMismatch =>
           'That is not this rider’s code. Ask them to read it again.',
         BoardingOutcome.expired =>
           'Passes rotate every minute. Ask the rider to refresh and show it again.',
         BoardingOutcome.reused =>
-          'This pass has already been used on this run. Check the manifest before boarding.',
+          'This pass has already been used on this trip. Check the rider list before boarding.',
         BoardingOutcome.alreadyBoarded =>
           'This seat is already aboard. Nothing to do.',
         BoardingOutcome.noReservation =>
-          'This rider has no confirmed seat on this run. Check the manifest.',
+          'This rider has no confirmed seat on this trip. Check the rider list.',
         BoardingOutcome.forbidden =>
-          'This run is not available to you. Reload your assigned runs or contact our team.',
+          'This trip is not available to you. Reload your assigned trips or contact our team.',
         BoardingOutcome.ambiguous =>
-          'Two seats on this run hold that code, so we will not guess which. Find '
-              'the rider on the manifest and board them there.',
+          'Two seats on this trip hold that code, so we will not guess which. Find '
+              'the rider on the rider list and board them there.',
         BoardingOutcome.offline =>
           'Boarding needs a connection. Try again once you have signal.',
         BoardingOutcome.sessionExpired =>
           'Your session has ended, so this could not be checked. Sign in again, then '
               'check their pass again.',
         BoardingOutcome.failed =>
-          'Boarding could not be completed. Refresh the manifest and retry, or contact our team if it keeps failing.',
+          'Boarding could not be completed. Refresh the rider list and retry, or contact our team if it keeps failing.',
       };
 }
 
@@ -176,7 +176,7 @@ enum NoShowResult {
     NoShowResult.marked => 'Marked as a no-show.',
     NoShowResult.alreadyBoarded =>
       'This rider is already aboard, so they cannot be a no-show.',
-    NoShowResult.forbidden => 'This run is assigned to another driver.',
+    NoShowResult.forbidden => 'This trip is assigned to another driver.',
     NoShowResult.offline => 'No connection. Try again once you have signal.',
     NoShowResult.failed => 'Could not mark that. Try again.',
   };

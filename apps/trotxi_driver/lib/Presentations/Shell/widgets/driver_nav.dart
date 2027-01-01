@@ -121,7 +121,7 @@ class DriverNav extends StatelessWidget {
                 _Item(
                   tab: DriverTab.manifest,
                   icon: Icons.format_list_bulleted_rounded,
-                  label: 'Manifest',
+                  label: 'Riders',
                   current: current,
                   onSelect: onSelect,
                   colors: colors,

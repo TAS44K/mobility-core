@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/config/theme/app_spacing.dart';
 import 'package:trotxi_commuter/core/utils/commute_time.dart';
 import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:flutter/material.dart';
@@ -194,7 +195,7 @@ class _CommutePreferencesPageState extends State<CommutePreferencesPage> {
       tabletLandscape: 960.0,
     );
     final horizontalPadding = layout.select(
-      phone: 24.0,
+      phone: AppSpacing.phoneEdge,
       tabletPortrait: 24.0,
       tabletLandscape: 32.0,
     );
@@ -363,6 +364,7 @@ class _CommutePreferencesPageState extends State<CommutePreferencesPage> {
                             },
                       child: Text(_date(_requestedDate)),
                     ),
+                    const SizedBox(height: AppSpacing.cardGap),
                     _RidePreferenceTile(
                       title: 'Allow a pause if waitlisted',
                       subtitle:
@@ -371,6 +373,7 @@ class _CommutePreferencesPageState extends State<CommutePreferencesPage> {
                       onChanged: (value) =>
                           setState(() => _pauseIfWaitlisted = value),
                     ),
+                    const SizedBox(height: AppSpacing.cardGap),
                     TextField(
                       controller: _note,
                       maxLength: 1000,
@@ -408,6 +411,7 @@ class _CommutePreferencesPageState extends State<CommutePreferencesPage> {
                         ),
                       ),
                     ),
+                    const SizedBox(height: AppSpacing.cardGap),
                     TextButton(
                       onPressed: _busy
                           ? null

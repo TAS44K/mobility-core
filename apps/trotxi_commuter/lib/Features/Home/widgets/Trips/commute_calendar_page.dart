@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/config/theme/app_spacing.dart';
 import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -147,7 +148,7 @@ class _CommuteCalendarPageState extends State<CommuteCalendarPage> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
           child: ListView(
-            padding: const EdgeInsets.all(24),
+            padding: const AppPageInsets(top: 24, bottom: 24),
             children: [
               const AppPageHeading(
                 title: 'Your commute activity',
