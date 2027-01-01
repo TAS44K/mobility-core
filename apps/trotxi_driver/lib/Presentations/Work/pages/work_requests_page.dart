@@ -330,12 +330,39 @@ class _RequestCardState extends State<_RequestCard> {
   }
 
   Future<void> _withdraw() async {
+    final request = widget.request;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Withdraw this request?'),
+        content: Text(
+          '${_detail(request)}. Your existing assignment will stay the same.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Keep request'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Withdraw request'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted ||
+        confirmed != true ||
+        _withdrawing ||
+        widget.request.id != request.id ||
+        !widget.request.isPending) {
+      return;
+    }
     setState(() => _withdrawing = true);
     final work = context.read<WorkRepository>();
     final messenger = ScaffoldMessenger.of(context);
     try {
-      await work.withdraw(widget.request.id);
-      widget.onChanged();
+      await work.withdraw(request.id);
+      if (mounted) widget.onChanged();
     } on TrotxiException catch (err) {
       messenger.showSnackBar(SnackBar(content: Text(err.message)));
     } on Object {
@@ -778,6 +805,7 @@ class _DateRow extends StatelessWidget {
         ),
         trailing: value != null && onClear != null
             ? IconButton(
+                tooltip: 'Clear start date',
                 onPressed: enabled ? onClear : null,
                 icon: const Icon(Icons.close),
               )

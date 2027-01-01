@@ -13,6 +13,18 @@ import 'package:trotxi_driver/core/state/today_controller.dart';
 import 'package:trotxi_driver/core/widgets/driver_chip.dart';
 import 'package:trotxi_driver/data/trips_repository.dart';
 
+/// Session-only calendar selection shared by Profile and Notifications.
+/// Reopening always reads the assigned trips again.
+class ScheduleSelection {
+  DateTime? month;
+  DateTime? day;
+
+  void clear() {
+    month = null;
+    day = null;
+  }
+}
+
 /// Schedule and future trips (prototype page 18).
 ///
 /// One paged month read, not thirty-one individual day reads.
@@ -36,11 +48,9 @@ class _SchedulePageState extends State<SchedulePage> {
   // the corridor has already rolled over, so opening on the local date would
   // land the driver on a day with no work while their real next run sits on the
   // cell beside it.
-  DateTime _month = DateTime(
-    CorridorTime.todayDate().year,
-    CorridorTime.todayDate().month,
-  );
-  DateTime _selected = CorridorTime.todayDate();
+  late final ScheduleSelection _selection;
+  late DateTime _month;
+  late DateTime _selected;
 
   /// The month's runs, grouped by corridor day. Empty until the first fetch
   /// lands, which is why the grid marks nothing rather than marking wrongly.
@@ -51,6 +61,10 @@ class _SchedulePageState extends State<SchedulePage> {
   @override
   void initState() {
     super.initState();
+    _selection = context.read<ScheduleSelection?>() ?? ScheduleSelection();
+    final today = CorridorTime.todayDate();
+    _month = _selection.month ?? DateTime(today.year, today.month);
+    _selected = _selection.day ?? today;
     _load();
   }
 
@@ -112,7 +126,17 @@ class _SchedulePageState extends State<SchedulePage> {
   ///
   /// @param delta - months to move, negative for back.
   void _stepMonth(int delta) {
-    setState(() => _month = DateTime(_month.year, _month.month + delta));
+    setState(() {
+      _month = DateTime(_month.year, _month.month + delta);
+      final today = CorridorTime.todayDate();
+      _selected = today.year == _month.year && today.month == _month.month
+          ? today
+          : _month;
+      _selection
+        ..month = _month
+        ..day = _selected;
+      _byDay = {};
+    });
     _load();
   }
 
@@ -175,6 +199,7 @@ class _SchedulePageState extends State<SchedulePage> {
                 Row(
                   children: [
                     IconButton(
+                      tooltip: 'Previous month',
                       onPressed: _loading ? null : () => _stepMonth(-1),
                       icon: const Icon(Icons.chevron_left),
                     ),
@@ -188,6 +213,7 @@ class _SchedulePageState extends State<SchedulePage> {
                       ),
                     ),
                     IconButton(
+                      tooltip: 'Next month',
                       onPressed: _loading ? null : () => _stepMonth(1),
                       icon: const Icon(Icons.chevron_right),
                     ),
@@ -199,8 +225,33 @@ class _SchedulePageState extends State<SchedulePage> {
                   selected: _selected,
                   byDay: _byDay,
                   colors: colors,
-                  onSelect: (day) => setState(() => _selected = day),
+                  availability: _loading
+                      ? 'Loading trips'
+                      : _error != null
+                      ? 'Trips unavailable'
+                      : null,
+                  onSelect: (day) => setState(() {
+                    _selection.month = _month;
+                    _selection.day = _selected = day;
+                  }),
                 ),
+                if (_byDay.values
+                    .expand((runs) => runs)
+                    .any((run) => run.wasRecentlyChanged))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.change_circle_outlined,
+                          color: colors.warning,
+                          size: 18,
+                        ),
+                        const SizedBox(width: 6),
+                        const Flexible(child: Text('Assignment changed')),
+                      ],
+                    ),
+                  ),
                 if (_loading && selectedRuns.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.space8),
                   const LinearProgressIndicator(minHeight: 2),
@@ -338,12 +389,14 @@ class _MonthGrid extends StatelessWidget {
     required this.month,
     required this.selected,
     required this.byDay,
+    required this.availability,
     required this.colors,
     required this.onSelect,
   });
 
   final DateTime month;
   final DateTime selected;
+  final String? availability;
 
   /// Runs keyed by corridor day. A day with an entry gets a dot.
   final Map<String, List<DriverRun>> byDay;
@@ -400,56 +453,64 @@ class _MonthGrid extends StatelessWidget {
             final runs = byDay[CorridorTime.calendarDay(day)] ?? const [];
             final changed = runs.any((run) => run.wasRecentlyChanged);
 
-            return InkWell(
+            final date = DateFormat('EEEE, d MMMM y').format(day);
+            final count = runs.length == 1 ? '1 trip' : '${runs.length} trips';
+            final summary =
+                availability ?? '$count, ${changed ? 'changed' : 'unchanged'}';
+            return Semantics(
+              container: true,
+              button: true,
+              selected: isSelected,
+              excludeSemantics: true,
+              label: '$date, $summary',
               onTap: () => onSelect(day),
-              borderRadius: BorderRadius.circular(12),
-              child: Container(
-                margin: const EdgeInsets.all(2),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: isSelected ? colors.action : Colors.transparent,
-                  borderRadius: BorderRadius.circular(12),
-                  border: isToday && !isSelected
-                      ? Border.all(color: colors.action)
-                      : null,
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        '${day.day}',
-                        maxLines: 1,
-                        style: AppTypography.bodySmall.copyWith(
-                          color: isSelected
-                              ? colors.onAction
-                              : colors.textPrimary,
+              child: InkWell(
+                onTap: () => onSelect(day),
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  margin: const EdgeInsets.all(2),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: isSelected ? colors.action : Colors.transparent,
+                    borderRadius: BorderRadius.circular(12),
+                    border: isToday && !isSelected
+                        ? Border.all(color: colors.action)
+                        : null,
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          '${day.day}',
+                          maxLines: 1,
+                          style: AppTypography.bodySmall.copyWith(
+                            color: isSelected
+                                ? colors.onAction
+                                : colors.textPrimary,
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    // A dot means work, and its colour says whether operations
-                    // has moved something. A day with nothing keeps the space
-                    // so the grid does not jump as a month loads.
-                    SizedBox(
-                      height: 4,
-                      child: runs.isEmpty
-                          ? null
-                          : Container(
-                              width: 4,
-                              height: 4,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
+                      const SizedBox(height: 2),
+                      SizedBox(
+                        height: 14,
+                        child: runs.isEmpty
+                            ? null
+                            : Icon(
+                                changed
+                                    ? Icons.change_circle_outlined
+                                    : Icons.circle,
+                                size: changed ? 14 : 5,
                                 color: isSelected
                                     ? colors.onAction
-                                    : (changed
-                                          ? colors.warning
-                                          : colors.action),
+                                    : changed
+                                    ? colors.warning
+                                    : colors.action,
                               ),
-                            ),
-                    ),
-                  ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             );

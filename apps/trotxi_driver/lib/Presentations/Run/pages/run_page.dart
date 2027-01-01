@@ -50,10 +50,11 @@ class _RunPageState extends State<RunPage> {
   VehicleFix? get _fix => _liveFix.value;
   MaterialPageRoute<void>? _mapRoute;
   int _fixRevision = 0;
+  bool _active = false;
 
   /// The corridor's stops with their coordinates, for handing one to the
   /// phone's navigation app. Cached for the session by the repository.
-  RouteShape? _shape;
+  final _shape = ValueNotifier<RouteShape?>(null);
   ForegroundRefresh? _refresh;
 
   @override
@@ -71,14 +72,28 @@ class _RunPageState extends State<RunPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       await context.read<RunController>().open();
-      if (mounted) await _loadFix();
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Starting a trip reuses this page. Make directions available immediately
+    // on that transition as well as on a cold open.
+    final active =
+        Provider.of<RunController>(context).detail.valueOrNull?.run.isActive ==
+        true;
+    if (active && !_active) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _loadFix());
+    }
+    _active = active;
   }
 
   @override
   void dispose() {
     _refresh?.dispose();
     _liveFix.dispose();
+    _shape.dispose();
     super.dispose();
   }
 
@@ -95,46 +110,80 @@ class _RunPageState extends State<RunPage> {
       return;
     }
     final maps = context.read<RouteMapRepository>();
-    try {
-      final fix = await maps.vehicleOn(run.id);
-      final shape = await maps.shapeFor(run.id);
-      if (mounted &&
-          revision == _fixRevision &&
-          context.read<RunController>().currentRun.id == run.id &&
-          context.read<RunController>().currentRun.isActive) {
-        setState(() {
-          _liveFix.value = fix;
-          _shape = shape;
-        });
-      }
-    } on TrotxiException {
-      if (mounted && revision == _fixRevision) {
-        setState(() => _liveFix.value = null);
+    bool current() =>
+        mounted &&
+        revision == _fixRevision &&
+        context.read<RunController>().currentRun.id == run.id &&
+        context.read<RunController>().currentRun.isActive;
+
+    // The stop coordinates belong to this trip's fixed pattern. A slow or
+    // unavailable GPS feed must not prevent the driver opening directions.
+    Future<void> loadStops() async {
+      if (_shape.value != null) return;
+      try {
+        final shape = await maps.shapeFor(run.id);
+        if (current()) setState(() => _shape.value = shape);
+      } on TrotxiException {
+        // Never substitute coordinates from another journey. Retry on refresh.
       }
     }
+
+    Future<void> loadPosition() async {
+      VehicleFix? fix;
+      try {
+        fix = await maps.vehicleOn(run.id);
+      } on TrotxiException {
+        // Clear an estimate we can no longer verify.
+      }
+      if (current()) setState(() => _liveFix.value = fix);
+    }
+
+    await Future.wait([loadStops(), loadPosition()]);
   }
 
   MappedStop? _mappedStop(int seq) =>
-      _shape?.stops.where((stop) => stop.seq == seq).firstOrNull;
+      _shape.value?.stops.where((stop) => stop.seq == seq).firstOrNull;
 
-  /// Hand a stop to whatever the phone navigates with.
-  ///
-  /// Turn-by-turn is out of scope for this app (#237) and the device already
-  /// does it better. `geo:` is Android's; iOS takes the Apple Maps URL, and
-  /// `launchUrl` falls through to whichever the platform can open.
-  Future<void> _navigateTo(MappedStop stop) async {
-    final lat = stop.position.latitude;
-    final lng = stop.position.longitude;
-    final label = Uri.encodeComponent(stop.name);
-    for (final url in [
-      Uri.parse('geo:$lat,$lng?q=$lat,$lng($label)'),
-      Uri.parse('https://maps.apple.com/?daddr=$lat,$lng&dirflg=d'),
-    ]) {
-      if (await canLaunchUrl(url)) {
-        await launchUrl(url, mode: LaunchMode.externalApplication);
-        return;
+  Future<void> _navigateTo(BuildContext context, MappedStop stop) async {
+    final coordinates = '${stop.position.latitude},${stop.position.longitude}';
+    final apple = Theme.of(context).platform == TargetPlatform.iOS;
+    final destinations = apple
+        ? [
+            Uri.parse('maps://?daddr=$coordinates&dirflg=d'),
+            Uri.https('maps.apple.com', '/', {
+              'daddr': coordinates,
+              'dirflg': 'd',
+            }),
+          ]
+        : [
+            Uri.parse(
+              'geo:$coordinates?q=$coordinates(${Uri.encodeComponent(stop.name)})',
+            ),
+            Uri.https('www.google.com', '/maps/dir/', {
+              'api': '1',
+              'destination': coordinates,
+              'travelmode': 'driving',
+            }),
+          ];
+    // Android package visibility can hide an installed handler from a preflight.
+    for (final target in destinations) {
+      if (!mounted || !context.mounted) return;
+      try {
+        if (await launchUrl(target, mode: LaunchMode.externalApplication)) {
+          return;
+        }
+      } on Exception {
+        // A missing or unavailable handler can throw instead of returning false.
       }
     }
+    if (!mounted || !context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Could not open maps for ${stop.name}. Search for the stop in your maps app.',
+        ),
+      ),
+    );
   }
 
   /// Explicit retry after readiness or pull-to-refresh. The session/trip
@@ -232,8 +281,7 @@ class _RunPageState extends State<RunPage> {
     }
 
     final run = data.run;
-    final nextStop = data.nextArrival;
-    final directions = nextStop == null ? null : _mappedStop(nextStop.seq);
+    final nextSeq = data.nextArrival?.seq;
     return ListView(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.space16,
@@ -533,14 +581,6 @@ class _RunPageState extends State<RunPage> {
             height: 180,
             onExpand: () => _openMap(context, run),
           ),
-          if (directions != null) ...[
-            const SizedBox(height: AppSpacing.space8),
-            OutlinedButton.icon(
-              onPressed: () => _navigateTo(directions),
-              icon: const Icon(Icons.navigation_outlined),
-              label: const Text('Navigate to stop'),
-            ),
-          ],
         ],
 
         const SizedBox(height: AppSpacing.space16),
@@ -620,6 +660,7 @@ class _RunPageState extends State<RunPage> {
                         data.currentStopNumber != null &&
                         index + 1 < data.currentStopNumber!,
                     current: data.currentStopSeq == stop.seq,
+                    next: nextSeq == stop.seq,
                     // Only on a run that is under way. Reporting arrivals on a
                     // trip nobody has started would record progress along a
                     // route the van is not on.
@@ -734,9 +775,8 @@ class _RunPageState extends State<RunPage> {
   Widget _nextStopCard(
     BuildContext context,
     RunController controller,
-    RunDetail data, {
-    bool showNavigation = false,
-  }) {
+    RunDetail data,
+  ) {
     // GPS predictions can omit a stop as the driver reaches it. Arrival
     // reporting follows recorded progress and only shows an ETA for that stop.
     final stop = data.nextArrival;
@@ -751,12 +791,14 @@ class _RunPageState extends State<RunPage> {
             : null,
       );
     }
-    final directions = showNavigation ? _mappedStop(stop.seq) : null;
+    final directions = _mappedStop(stop.seq);
     return NextStopCard(
       label: 'Next stop',
       stop: stop.name,
       detail: _etaFor(stop.seq)?.summary,
-      onNavigate: directions == null ? null : () => _navigateTo(directions),
+      onNavigate: directions == null
+          ? null
+          : () => _navigateTo(context, directions),
       arrivalAction: FilledButton.tonal(
         onPressed: controller.isTransitioning
             ? null
@@ -794,18 +836,17 @@ class _RunPageState extends State<RunPage> {
                   ),
                   child: SingleChildScrollView(
                     child: ListenableBuilder(
-                      listenable: Listenable.merge([controller, _liveFix]),
+                      listenable: Listenable.merge([
+                        controller,
+                        _liveFix,
+                        _shape,
+                      ]),
                       builder: (context, _) {
                         final detail = controller.detail.valueOrNull;
                         if (detail == null || detail.run.id != run.id) {
                           return const SizedBox.shrink();
                         }
-                        return _nextStopCard(
-                          context,
-                          controller,
-                          detail,
-                          showNavigation: true,
-                        );
+                        return _nextStopCard(context, controller, detail);
                       },
                     ),
                   ),
@@ -834,13 +875,27 @@ class _RunPageState extends State<RunPage> {
     final messenger = ScaffoldMessenger.of(context);
     final previous = controller.currentRun.currentStopSeq;
     final correction = previous != null && seq < previous;
-    if (correction) {
+    final detail = controller.detail.valueOrNull;
+    if (detail == null) return;
+    // Sequences need not be consecutive. Count actual stops, not ID gaps.
+    final skipped = detail.stops
+        .where((s) => (previous == null || s.seq > previous) && s.seq < seq)
+        .length;
+    if (correction || skipped > 0) {
+      final target = detail.stops.where((s) => s.seq == seq).firstOrNull;
+      if (target == null) return;
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Correct the last arrival?'),
-          content: const Text(
-            'This moves recorded progress back to an earlier stop. Continue only to correct a mistaken arrival.',
+          title: Text(
+            correction
+                ? 'Correct the last arrival?'
+                : 'Skip $skipped ${skipped == 1 ? 'stop' : 'stops'}?',
+          ),
+          content: Text(
+            correction
+                ? 'This moves recorded progress back to an earlier stop. Continue only to correct a mistaken arrival.'
+                : 'Mark arrival at ${target.name}? ${skipped == 1 ? 'The skipped stop' : 'Skipped stops'} will be shown as passed.',
           ),
           actions: [
             TextButton(
@@ -849,17 +904,28 @@ class _RunPageState extends State<RunPage> {
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Correct arrival'),
+              child: Text(
+                correction ? 'Correct arrival' : 'Skip and mark arrived',
+              ),
             ),
           ],
         ),
       );
-      if (confirmed != true || !mounted) return;
+      if (confirmed != true ||
+          !mounted ||
+          !context.mounted ||
+          !controller.currentRun.isActive ||
+          controller.currentRun.id != detail.run.id ||
+          controller.currentRun.currentStopSeq != previous ||
+          controller.currentRun.assignmentChangedAt !=
+              detail.run.assignmentChangedAt) {
+        return;
+      }
     }
     await controller.arriveAtStop(seq, correction: correction);
-    final detail = controller.detail;
-    if (detail is Failure<RunDetail>) {
-      messenger.showSnackBar(SnackBar(content: Text(detail.message)));
+    final result = controller.detail;
+    if (mounted && result is Failure<RunDetail>) {
+      messenger.showSnackBar(SnackBar(content: Text(result.message)));
     }
   }
 }
@@ -869,17 +935,14 @@ class _RunPageState extends State<RunPage> {
 /// Tappable on an active run, because the API takes any stop on the route
 /// rather than only the next one: a driver who missed a tap two stops back
 /// should be able to put the counter right instead of living with it wrong.
-/// One row of the file's stop sequence (design page 10).
-///
-/// Three states, and each says what it means rather than only how it looks: a
-/// stop behind the van reads DONE, the one it is working reads CURRENT, and the
-/// rest read NEXT with whatever the API can say about when.
+/// Only the immediate stop is NEXT. Marking a LATER stop skips at least one.
 class _StopRow extends StatelessWidget {
   const _StopRow({
     required this.seq,
     required this.name,
     required this.passed,
     required this.current,
+    required this.next,
     required this.onArrive,
     required this.colors,
     this.eta,
@@ -889,6 +952,7 @@ class _StopRow extends StatelessWidget {
   final String name;
   final bool passed;
   final bool current;
+  final bool next;
   final VoidCallback? onArrive;
   final AppColors colors;
 
@@ -901,91 +965,105 @@ class _StopRow extends StatelessWidget {
         ? ('DONE', colors.success)
         : current
         ? ('CURRENT', colors.surfaceStrong)
-        : ('NEXT', colors.page);
+        : (next ? 'NEXT' : 'LATER', colors.page);
 
     final sub = passed
         ? 'Reported'
         : (eta?.summary ?? (current ? 'Working this stop' : 'Ahead'));
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.space8),
-      child: InkWell(
-        onTap: onArrive,
-        borderRadius: AppRadii.circular(AppRadii.field),
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.space14,
-            vertical: AppSpacing.space10,
-          ),
-          decoration: BoxDecoration(
-            color: current ? colors.surface : Colors.transparent,
-            borderRadius: AppRadii.circular(AppRadii.field),
-            border: Border.all(
-              color: current ? colors.border : Colors.transparent,
+    return Semantics(
+      container: true,
+      excludeSemantics: true,
+      button: onArrive != null,
+      label: 'Stop $seq, $name, ${badge.toLowerCase()}, $sub',
+      hint: onArrive == null
+          ? null
+          : passed
+          ? 'Correct arrival'
+          : next || current
+          ? 'Mark arrived'
+          : 'Review skipped stops before marking arrival',
+      onTap: onArrive,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.space8),
+        child: InkWell(
+          onTap: onArrive,
+          borderRadius: AppRadii.circular(AppRadii.field),
+          child: Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.space14,
+              vertical: AppSpacing.space10,
             ),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 34,
-                height: 34,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: passed
-                      ? colors.success
-                      : (current ? colors.surfaceStrong : colors.page),
-                  shape: BoxShape.circle,
-                ),
-                child: Text(
-                  '$seq',
-                  style: AppTypography.screenContext.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: passed ? colors.textInverse : colors.textPrimary,
+            decoration: BoxDecoration(
+              color: current ? colors.surface : Colors.transparent,
+              borderRadius: AppRadii.circular(AppRadii.field),
+              border: Border.all(
+                color: current ? colors.border : Colors.transparent,
+              ),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: passed
+                        ? colors.success
+                        : (current ? colors.surfaceStrong : colors.page),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Text(
+                    '$seq',
+                    style: AppTypography.screenContext.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: passed ? colors.textInverse : colors.textPrimary,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: AppSpacing.space12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      name,
-                      style: AppTypography.fieldLabel.copyWith(
-                        fontSize: 13,
-                        color: colors.textPrimary,
+                const SizedBox(width: AppSpacing.space12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name,
+                        style: AppTypography.fieldLabel.copyWith(
+                          fontSize: 13,
+                          color: colors.textPrimary,
+                        ),
                       ),
-                    ),
-                    Text(
-                      sub,
-                      style: AppTypography.tileCaption.copyWith(
-                        fontSize: 11,
-                        color: colors.textSecondary,
+                      Text(
+                        sub,
+                        style: AppTypography.tileCaption.copyWith(
+                          fontSize: 11,
+                          color: colors.textSecondary,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: AppSpacing.space8),
-              Container(
-                height: 27,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.space10,
-                ),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: tone,
-                  borderRadius: AppRadii.circular(AppRadii.full),
-                  border: Border.all(color: passed ? tone : colors.border),
-                ),
-                child: Text(
-                  badge,
-                  style: AppTypography.tileLabel.copyWith(
-                    color: passed ? colors.textInverse : colors.textPrimary,
+                    ],
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(width: AppSpacing.space8),
+                Container(
+                  height: 27,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.space10,
+                  ),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: tone,
+                    borderRadius: AppRadii.circular(AppRadii.full),
+                    border: Border.all(color: passed ? tone : colors.border),
+                  ),
+                  child: Text(
+                    badge,
+                    style: AppTypography.tileLabel.copyWith(
+                      color: passed ? colors.textInverse : colors.textPrimary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

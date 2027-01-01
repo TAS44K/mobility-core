@@ -18,6 +18,7 @@ import 'package:trotxi_driver/core/state/session_controller.dart';
 import 'package:trotxi_driver/core/state/today_controller.dart';
 import 'package:trotxi_driver/core/state/driver_notifications.dart';
 import 'package:trotxi_driver/core/state/driver_location_controller.dart';
+import 'package:trotxi_driver/Presentations/Schedule/pages/schedule_page.dart';
 import 'package:trotxi_driver/data/position_publisher.dart';
 import 'package:trotxi_driver/data/position_queue.dart';
 import 'package:trotxi_driver/data/config_repository.dart';
@@ -182,6 +183,7 @@ class _TrotxiDriverAppState extends State<TrotxiDriverApp> {
     api: widget.client,
     refresh: _today.load,
   );
+  final _scheduleSelection = ScheduleSelection();
   int? _sessionGeneration;
   String? _gpsOwner;
   Future<void> _gpsBinding = Future.value();
@@ -207,6 +209,7 @@ class _TrotxiDriverAppState extends State<TrotxiDriverApp> {
       final hadSession = _sessionGeneration != null;
       _sessionGeneration = widget.client.store.generation;
       _today.reset();
+      _scheduleSelection.clear();
       if (hadSession) {
         // Pushed manifest/scan/profile routes must not outlive their identity.
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -267,6 +270,8 @@ class _TrotxiDriverAppState extends State<TrotxiDriverApp> {
         // One publisher follows the signed-in active trip across all screens.
         Provider<DriverApi>.value(value: widget.client),
         ChangeNotifierProvider<PositionPublisher>.value(value: _positions),
+        Provider<DriverLocationController>.value(value: _location),
+        Provider<ScheduleSelection>.value(value: _scheduleSelection),
         Provider<DriverAuthRepository>.value(value: _auth),
         Provider<TripsRepository>.value(value: _trips),
         Provider<ConfigRepository>.value(value: _config),

@@ -1,5 +1,8 @@
 import 'dart:async';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:trotxi_driver/core/config/theme/app_theme.dart';
+import 'package:trotxi_driver/Presentations/Today/widgets/location_status.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trotxi_driver/core/api/driver_api.dart';
 import 'package:trotxi_driver/core/config/corridor_time.dart';
@@ -87,6 +90,46 @@ void main() {
     controller.dispose();
     publisher.dispose();
   });
+
+  for (final stillActive in [true, false]) {
+    testWidgets(
+      'Today rechecks missing location against current assignment ($stillActive)',
+      (t) async {
+        controller.setSessionReady(true);
+        await t.pump();
+        trips.runs = [
+          _run(stillActive ? RunStatus.active : RunStatus.completed),
+        ];
+        await t.pumpWidget(
+          MultiProvider(
+            providers: [
+              Provider<DriverLocationController>.value(value: controller),
+              ChangeNotifierProvider<PositionPublisher>.value(value: publisher),
+            ],
+            child: MaterialApp(
+              theme: AppTheme.lightTheme,
+              home: Scaffold(body: TodayLocationStatus(activeRun: _run())),
+            ),
+          ),
+        );
+        expect(
+          find.text('Location is not being shared for this trip.'),
+          findsOneWidget,
+        );
+        expect(publisher.active, isNull);
+        final reads = trips.reads;
+        await t.tap(find.text('Retry location sharing'));
+        await t.pumpAndSettle();
+        expect(trips.reads, reads + 1);
+        expect(publisher.active, stillActive ? 'trip-1' : null);
+        if (!stillActive) {
+          expect(find.textContaining('Check your connection'), findsOneWidget);
+        }
+        controller.setSessionReady(false);
+        await t.pumpWidget(const SizedBox());
+      },
+    );
+  }
 
   test(
     'cold restore and roster refresh retain GPS for a next-day active trip',

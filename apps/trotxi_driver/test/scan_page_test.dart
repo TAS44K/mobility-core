@@ -103,6 +103,18 @@ void main() {
   testWidgets('decoded QR boards its rider and refreshes the manifest', (
     tester,
   ) async {
+    final feedback = <MethodCall>[];
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'HapticFeedback.vibrate' ||
+          call.method == 'SystemSound.play') {
+        feedback.add(call);
+      }
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
     final trips = _Trips();
     final controller = RunController(
       trips: trips,
@@ -130,6 +142,8 @@ void main() {
               runId: 'trip-1',
               scannerBuilder: (_, onCode) => Center(
                 child: ElevatedButton(
+                  // The fake emitter is a camera frame, not a button click.
+                  style: ElevatedButton.styleFrom(enableFeedback: false),
                   onPressed: () {
                     onCode('signed-pass-123');
                     onCode('signed-pass-123');
@@ -154,6 +168,41 @@ void main() {
     expect(find.text('Ama Owusu'), findsOneWidget);
     expect(find.text('PASS ACCEPTED · BOARDED'), findsOneWidget);
     expect(find.text('Boarded at Circle · Stop 1 of 2'), findsOneWidget);
+    void verdict(String label) {
+      final node = tester.getSemantics(find.bySemanticsLabel(label));
+      expect(node.flagsCollection.isLiveRegion, isTrue);
+    }
+
+    verdict('Boarded. One ride deducted.');
+    expect(
+      feedback.map((c) => c.arguments),
+      unorderedEquals([
+        'SystemSoundType.click',
+        'HapticFeedbackType.lightImpact',
+      ]),
+    );
+    trips.outcome = BoardingOutcome.invalid;
+    await tester.ensureVisible(find.text('SCAN NEXT RIDER'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('SCAN NEXT RIDER'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Emit QR'));
+    await tester.pumpAndSettle();
+    feedback.clear();
+    await tester.tap(find.text('Emit QR'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
+    verdict('Pass not accepted. No ride deducted.');
+    expect(
+      feedback.map((c) => c.arguments),
+      unorderedEquals([
+        'SystemSoundType.click',
+        'HapticFeedbackType.heavyImpact',
+        'SystemSoundType.click',
+        'HapticFeedbackType.heavyImpact',
+      ]),
+    );
+    expect(trips.boardingCalls, 2);
     expect(tester.takeException(), isNull);
 
     await tester.pumpWidget(const SizedBox());

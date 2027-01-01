@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:built_value/serializer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -85,7 +86,20 @@ class _Maps implements RouteMapRepository {
   @override
   Future<RouteShape> shapeFor(String routeId) async => const RouteShape(
     points: [],
-    stops: [],
+    stops: [
+      MappedStop(
+        id: 's0',
+        name: 'Circle',
+        seq: 0,
+        position: LatLng(5.57, -0.22),
+      ),
+      MappedStop(
+        id: 's1',
+        name: 'Madina',
+        seq: 1,
+        position: LatLng(5.67, -0.17),
+      ),
+    ],
     source: RouteShapeSource.stops,
     runCount: 0,
   );
@@ -101,7 +115,22 @@ class _Work implements WorkRepository {
     OpenRoute(id: 'route-preview', name: 'Circle → Madina'),
   ];
   @override
-  Future<List<WorkRequest>> mine() async => [];
+  Future<List<WorkRequest>> mine() async => [
+    WorkRequest(
+      id: 'request',
+      kind: RequestKind.routeChange,
+      routeName: 'Circle to Madina',
+      status: RequestStatus.pending,
+      createdAt: DateTime.utc(2026, 12, 1),
+    ),
+  ];
+  final withdrawals = <String>[];
+  @override
+  Future<WorkRequest> withdraw(String id) async {
+    withdrawals.add(id);
+    return (await mine()).single;
+  }
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -133,6 +162,9 @@ class _Trips implements TripsRepository {
         routeId: 'route-preview',
         routeName: 'Circle - Madina',
         vehicleRegistration: 'GT 4821-22',
+        assignmentChangedAt: scheduledAt != null
+            ? DateTime.now().toUtc()
+            : null,
         scheduledAt: scheduledAt ?? DateTime.utc(2026, 10, 12, 6, 30),
         status: active ? RunStatus.active : RunStatus.scheduled,
       );
@@ -223,6 +255,7 @@ Future<_Trips> _show(
   double scale = 1,
   Size size = const Size(390, 844),
   VehicleFix? fix,
+  _Work? work,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
@@ -341,10 +374,11 @@ Future<_Trips> _show(
   await tester.pumpWidget(
     MultiProvider(
       providers: [
+        Provider<ScheduleSelection>(create: (_) => ScheduleSelection()),
         Provider<DriverApi>.value(value: _Api()),
         Provider<TripsRepository>.value(value: trips),
         Provider<RouteMapRepository>.value(value: _Maps(fix)),
-        Provider<WorkRepository>.value(value: _Work()),
+        Provider<WorkRepository>.value(value: work ?? _Work()),
         Provider<IncidentsRepository>.value(value: _Incidents()),
         ChangeNotifierProvider<RunController>.value(value: run),
         ChangeNotifierProvider<TodayController>.value(value: today),
@@ -387,6 +421,268 @@ Future<void> _loadPreviewFonts() async {
 }
 
 void main() {
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    testWidgets(
+      'next stop launches maps directly and reports failure on $platform',
+      (t) async {
+        final calls = <Uri>[];
+        const channel = MethodChannel('plugins.flutter.io/url_launcher');
+        final messenger = t.binding.defaultBinaryMessenger;
+        messenger.setMockMethodCallHandler(channel, (call) async {
+          expect(call.method, 'launch');
+          calls.add(Uri.parse((call.arguments as Map)['url'] as String));
+          if (calls.length == 1) throw PlatformException(code: 'unavailable');
+          return calls.length > 2 && calls.length != 4;
+        });
+        addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+        await _show(t, 'trip-shell');
+        final button = find.widgetWithText(OutlinedButton, 'Navigate to stop');
+        expect(button.hitTestable(), findsOneWidget);
+        expect(t.getSize(button).height, greaterThanOrEqualTo(56));
+        await t.tap(button);
+        await t.pumpAndSettle();
+        expect(calls.map((u) => u.scheme), [
+          platform == TargetPlatform.iOS ? 'maps' : 'geo',
+          'https',
+        ]);
+        expect(
+          calls.last.host,
+          platform == TargetPlatform.iOS ? 'maps.apple.com' : 'www.google.com',
+        );
+        final coords =
+            calls.last.queryParameters[platform == TargetPlatform.iOS
+                ? 'daddr'
+                : 'destination']!;
+        expect(coords.split(',').map(double.parse), [
+          closeTo(5.57, 1e-7),
+          closeTo(-0.22, 1e-7),
+        ]);
+        expect(
+          find.textContaining('Could not open maps for Circle'),
+          findsOneWidget,
+        );
+        await t.tap(button);
+        await t.pumpAndSettle();
+        expect(calls, hasLength(3));
+        await t.pump(const Duration(seconds: 5));
+        await t.pumpAndSettle();
+        await t.tap(button);
+        await t.pumpAndSettle();
+        expect(calls, hasLength(5));
+        expect(calls.last.scheme, 'https');
+        expect(find.textContaining('Could not open maps'), findsNothing);
+        await t.pumpWidget(const SizedBox());
+      },
+      variant: TargetPlatformVariant.only(platform),
+    );
+  }
+
+  testWidgets(
+    'skipping a stop needs consent, cancelling leaves progress alone',
+    (t) async {
+      final trips = await _show(t, 'trip');
+      await t.scrollUntilVisible(find.text('Madina'), 200);
+      await t.ensureVisible(find.text('Madina'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Madina'));
+      await t.pumpAndSettle();
+      expect(trips.arrivals, isEmpty);
+      expect(find.text('Skip 1 stop?'), findsOneWidget);
+      await t.tap(find.text('Cancel'));
+      await t.pumpAndSettle();
+      expect(trips.arrivals, isEmpty);
+      final stop = t.getSemantics(
+        find.bySemanticsLabel(RegExp('Stop 2, Madina, later')),
+      );
+      expect(stop.flagsCollection.isButton, isTrue);
+      expect(find.text('NEXT'), findsOneWidget);
+      expect(find.text('LATER'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp('Stop 1, Circle, next')),
+        findsOneWidget,
+      );
+      await t.tap(find.text('Madina'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Skip and mark arrived'));
+      await t.pumpAndSettle();
+      expect(trips.arrivals, [1]);
+      await t.tap(find.text('Circle').last);
+      await t.pumpAndSettle();
+      expect(find.text('Correct the last arrival?'), findsOneWidget);
+      expect(trips.arrivals, [1]);
+      await t.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets('withdrawal only sends the confirmed request', (t) async {
+    final work = _Work();
+    await _show(t, 'requests', work: work);
+    await t.ensureVisible(find.text('Withdraw'));
+    await t.tap(find.text('Withdraw'));
+    await t.pumpAndSettle();
+    expect(work.withdrawals, isEmpty);
+    await t.tap(find.text('Keep request'));
+    await t.pumpAndSettle();
+    expect(work.withdrawals, isEmpty);
+    await t.tap(find.text('Withdraw'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Withdraw request'));
+    await t.pumpAndSettle();
+    expect(work.withdrawals, ['request']);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('optional start date can be cleared by its named control', (
+    t,
+  ) async {
+    await _show(t, 'route-request');
+    await t.tap(find.text('Circle → Madina'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('As soon as operations can'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('OK'));
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip('Clear start date'));
+    await t.pumpAndSettle();
+    expect(find.text('As soon as operations can'), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets(
+    'leaving Scan releases the native camera and unmounts the scanner',
+    (t) async {
+      final messenger = t.binding.defaultBinaryMessenger;
+      const prefix = 'dev.steenbakker.mobile_scanner/scanner';
+      const camera = MethodChannel('$prefix/method');
+      final calls = <String>[];
+      messenger.setMockMethodCallHandler(camera, (call) async {
+        calls.add(call.method);
+        if (call.method == 'state') return 1;
+        if (call.method == 'start') {
+          return {
+            'textureId': 1,
+            'cameraDirection': 1,
+            'size': {'width': 640.0, 'height': 480.0},
+          };
+        }
+        return null;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(camera, null));
+      for (final name in ['event', 'deviceOrientation']) {
+        final channel = MethodChannel('$prefix/$name');
+        messenger.setMockMethodCallHandler(channel, (_) async => null);
+        addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      }
+      await _show(t, 'today-active');
+      await t.tap(find.text('Scan').last);
+      await t.pumpAndSettle();
+      expect(calls, contains('start'));
+      await t.tap(find.text('Manifest').last);
+      await t.pumpAndSettle();
+      expect(find.byType(ScanPage, skipOffstage: false), findsNothing);
+      expect(calls, containsAllInOrder(['start', 'stop']));
+      await t.pumpWidget(const SizedBox());
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  testWidgets('passenger search and scroll survive a tab switch', (t) async {
+    final trips = await _show(t, 'today-active', size: const Size(390, 640));
+    await t.tap(find.text('Manifest').last);
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField), 'a');
+    await t.pumpAndSettle();
+    final list = find.descendant(
+      of: find.byType(ManifestPage),
+      matching: find.byType(ListView),
+    );
+    await t.drag(list, const Offset(0, -175));
+    await t.pumpAndSettle();
+    double offset() => t
+        .state<ScrollableState>(
+          find.descendant(of: list, matching: find.byType(Scrollable)).first,
+        )
+        .position
+        .pixels;
+    final before = offset();
+    expect(before, greaterThan(0));
+    await t.tap(find.text('Today').last);
+    await t.pumpAndSettle();
+    expect(find.byType(ManifestPage, skipOffstage: false), findsNothing);
+    await t.tap(find.text('Manifest').last);
+    await t.pumpAndSettle();
+    expect(t.widget<TextField>(find.byType(TextField)).controller!.text, 'a');
+    expect(offset(), closeTo(before, 1));
+
+    // No passenger filter or scroll offset may follow a different assignment.
+    final today = t.element(find.byType(ManifestPage)).read<TodayController>();
+    trips.run = DriverRun(
+      id: 'different-trip',
+      routeId: 'another-route',
+      routeName: 'Another trip',
+      scheduledAt: trips.run.scheduledAt,
+      status: RunStatus.active,
+    );
+    await today.load();
+    await t.pumpAndSettle();
+    expect(
+      t.widget<TextField>(find.byType(TextField)).controller!.text,
+      isEmpty,
+    );
+    expect(offset(), 0);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets(
+    'schedule restores the viewed month and day after switching tabs',
+    (t) async {
+      await _show(t, 'profile');
+      Future<void> schedule() async {
+        await t.ensureVisible(find.text('Schedule'));
+        await t.tap(find.text('Schedule'));
+        await t.pumpAndSettle();
+      }
+
+      await schedule();
+      await t.tap(find.byTooltip('Next month'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('14'));
+      await t.pumpAndSettle();
+      final now = CorridorTime.todayDate();
+      final selected = DateTime(now.year, now.month + 1, 14);
+      final label = DateFormat('EEEE, d MMMM').format(selected).toUpperCase();
+      expect(find.text(label), findsOneWidget);
+      await t.pageBack();
+      await t.pumpAndSettle();
+      await t.tap(find.text('Today').last);
+      await t.pumpAndSettle();
+      await t.tap(find.text('Me').last);
+      await t.pumpAndSettle();
+      await schedule();
+      expect(find.text(label), findsOneWidget);
+      expect(
+        find.text(DateFormat('MMMM yyyy').format(selected)),
+        findsOneWidget,
+      );
+      await t.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets('schedule describes changed dates and month controls', (t) async {
+    await _show(t, 'schedule');
+    expect(find.byTooltip('Previous month'), findsOneWidget);
+    expect(find.byTooltip('Next month'), findsOneWidget);
+    final day = t.getSemantics(
+      find.bySemanticsLabel(RegExp(r', 1 trip, changed$')),
+    );
+    expect(day.flagsCollection.isButton, isTrue);
+    expect(day.label, contains(CorridorTime.todayDate().year.toString()));
+    expect(find.byIcon(Icons.change_circle_outlined), findsNWidgets(2));
+    expect(find.text('Assignment changed'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(', 0 trips, unchanged')), findsWidgets);
+    await t.pumpWidget(const SizedBox());
+  });
+
   testWidgets('next trip uses singular rider and stop labels', (tester) async {
     await tester.pumpWidget(
       MaterialApp(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:trotxi_driver/core/state/driver_location_controller.dart';
 import 'package:trotxi_driver/Presentations/Run/pages/location_connectivity_page.dart';
 import 'package:trotxi_driver/core/config/corridor_time.dart';
 import 'package:trotxi_driver/core/widgets/driver_tiles.dart';
@@ -14,8 +15,43 @@ class TodayLocationStatus extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final positions = context.watch<PositionPublisher?>();
-    final active = activeRun;
+    final active = activeRun?.isActive == true ? activeRun : null;
     final current = active != null && positions?.runId == active.id;
+    if (active != null &&
+        (!current || positions!.state == PositionSharing.idle)) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const GpsIndicator(
+            state: GpsState.disabled,
+            detail: 'Location is not being shared for this trip.',
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            icon: const Icon(Icons.location_searching),
+            label: const Text('Retry location sharing'),
+            onPressed: () async {
+              // Never attach a stream using Today’s potentially stale trip.
+              // The location controller checks the session and live roster.
+              final location = context.read<DriverLocationController?>();
+              await location?.refresh();
+              if (!context.mounted) return;
+              final publisher = context.read<PositionPublisher?>();
+              if (publisher?.runId != active.id ||
+                  publisher?.state == PositionSharing.idle) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                      'Location is still off for this trip. Check your connection and refresh Today.',
+                    ),
+                  ),
+                );
+              }
+            },
+          ),
+        ],
+      );
+    }
     final state = !current
         ? GpsState.inactive
         : switch (positions!.state) {

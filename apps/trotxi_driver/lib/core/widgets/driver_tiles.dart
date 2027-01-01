@@ -166,22 +166,21 @@ class NextStopCard extends StatelessWidget {
           if (onNavigate != null) ...[
             const SizedBox(height: AppSpacing.space8),
             SizedBox(
-              height: 38,
-              child: FilledButton(
+              width: double.infinity,
+              child: OutlinedButton(
                 onPressed: onNavigate,
-                style: FilledButton.styleFrom(
-                  backgroundColor: colors.action,
-                  foregroundColor: colors.onAction,
-                  padding: const EdgeInsets.symmetric(horizontal: 18),
-                  textStyle: AppTypography.tileLabel.copyWith(
-                    fontSize: 12,
-                    letterSpacing: 0.3,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: AppRadii.circular(19),
-                  ),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, 56),
+                  side: BorderSide(color: colors.action),
                 ),
-                child: const Text('NAVIGATE TO STOP'),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.navigation_outlined, size: 20),
+                    SizedBox(width: AppSpacing.space8),
+                    Flexible(child: Text('Navigate to stop')),
+                  ],
+                ),
               ),
             ),
           ],
