@@ -531,6 +531,7 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
           label: 'Phone number',
           value: widget.client.currentAccount?.phone ?? _phone.text.trim(),
         ),
+        const SizedBox(height: 16),
         _input(
           'Password',
           _password,

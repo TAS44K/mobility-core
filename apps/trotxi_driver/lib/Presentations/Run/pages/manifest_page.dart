@@ -158,6 +158,13 @@ class _ManifestPageState extends State<ManifestPage> {
                   'Boarding at ${stop.name} (${boardingHere.length})',
                 ),
                 selected: atStopOnly,
+                backgroundColor: colors.surface,
+                selectedColor: colors.surfaceStrong,
+                checkmarkColor: colors.textPrimary,
+                side: BorderSide(color: colors.border),
+                labelStyle: AppTypography.label.copyWith(
+                  color: colors.textPrimary,
+                ),
                 onSelected: (value) => setState(() => _atStopOnly = value),
               ),
             ),
