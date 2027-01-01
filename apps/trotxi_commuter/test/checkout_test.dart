@@ -7,7 +7,8 @@ import 'package:trotxi_commuter/Features/Home/widgets/Payments/purchase_details_
 import 'replacement_fixture.dart';
 
 const _paystack =
-    'Pay with MoMo or card on Paystack. If you choose MoMo, approve the prompt on your phone.';
+    'Pay with MoMo or card on Paystack. If you choose MoMo, approve the prompt on your phone. '
+    'You are not charged until you confirm on Paystack.';
 const _check = 'Check your payment status before paying again.';
 
 void main() {
@@ -227,6 +228,40 @@ void main() {
     expect(find.text(_check), findsOneWidget);
     expect(launched, hasLength(1));
     expect(find.text('Paid'), findsNothing);
+    await finish(tester);
+  });
+
+  testWidgets('checking the payment is the main button after Paystack', (
+    tester,
+  ) async {
+    await pump(tester);
+    expect(find.text('Check payment status'), findsNothing);
+    await pay(tester);
+    Future<void> back() => drain(tester, () async {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    });
+    await back();
+    final check = find.widgetWithText(FilledButton, 'Check payment status');
+    final again = find.widgetWithText(
+      OutlinedButton,
+      'Continue to Paystack · GHS 244.20',
+    );
+    expect(tester.getTopLeft(check).dy, lessThan(tester.getTopLeft(again).dy));
+    await tester.ensureVisible(check);
+    await drain(tester, () => tester.tap(check));
+    expect(f.requests.where((r) => r.method == 'POST'), hasLength(2));
+    expect(launched, hasLength(1));
+    for (final ended in ['cancelled', 'failed']) {
+      state = ended;
+      collection = 'failed';
+      await drain(
+        tester,
+        () => tester.tap(find.text('Refresh payment status')),
+      );
+      expect(find.text(_check), findsNothing, reason: ended);
+      expect(check, findsNothing, reason: ended);
+    }
     await finish(tester);
   });
 
