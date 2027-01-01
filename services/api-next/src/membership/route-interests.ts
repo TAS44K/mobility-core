@@ -6,6 +6,7 @@ import { fail } from '../transport/errors.js';
 import { cursorCodec } from '../transport/cursor.js';
 import { travelDays } from './offer-terms.js';
 import { isAvailablePlan } from '../payments/terms.js';
+import { retireExpiredOffer } from './expired-offer.js';
 import { expireUnpaidOffers } from '../payments/offer-expiry.js';
 
 const view = (row: Record<string, any>) => ({
@@ -141,6 +142,7 @@ export async function withdrawInterest(
 // are written in this transaction. An exact retry uses the existing offer receipt.
 export async function matchInterest(
   c: PoolClient,
+  actorId: string,
   id: string,
   input: Body,
   validate: (routeId: unknown, legs: unknown) => Promise<void>,
@@ -169,6 +171,7 @@ export async function matchInterest(
   )
     fail(409, 'incomplete_profile', 'The rider needs a complete profile and verified phone.');
   await expireUnpaidOffers(c, user.id);
+  await retireExpiredOffer(c, user.id, actorId);
   if (
     (
       await c.query(

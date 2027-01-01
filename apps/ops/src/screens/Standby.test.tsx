@@ -507,3 +507,56 @@ it(
     ]);
   },
 );
+
+it('prepares an expired offer from the original request and checks the replacement receipt on retry', async () => {
+  serve();
+  const read = session.client.GET.getMockImplementation()!;
+  session.client.GET.mockImplementation(async (path, options) => {
+    const result = await read(path, options);
+    if (path === '/v1/ops/standby') {
+      const [row] = result.data.data;
+      result.data.data =
+        options.params.query.state === 'offered'
+          ? [
+              {
+                ...row,
+                state: 'offered',
+                offer: {
+                  id: 'expired',
+                  state: 'offered',
+                  expiresAt: '2020-01-01T00:00:00Z',
+                  purchaseId: null,
+                  terms: null,
+                },
+              },
+            ]
+          : [];
+    }
+    return result;
+  });
+  const fresh = offerReceipt('', { params: { path: { id: 'expired' } } });
+  session.client.POST.mockReset()
+    .mockImplementationOnce(offerReceipt)
+    .mockResolvedValueOnce({
+      ...fresh,
+      data: { data: { ...fresh.data.data, riderId: 'rider', selection: { routeId: 'route' } } },
+    });
+  renderStandby();
+  fireEvent.click(await screen.findByRole('button', { name: 'View sent and expired offers' }));
+  expect(await screen.findByText('Expired')).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Prepare new offer' })).toBeEnabled();
+  fireEvent.click(screen.getByRole('button', { name: /Ama/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'View offer' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Prepare new offer' }));
+  const dialog = within(screen.getByRole('dialog'));
+  await dialog.findByText(/^outbound: \d+ rides/);
+  expect(dialog.getByLabelText('Agreed package price (GHS)')).toHaveValue('');
+  fill(dialog);
+  fireEvent.click(dialog.getByRole('button', { name: 'Send offer', hidden: true }));
+  await dialog.findByText(/No matching offer receipt/);
+  fireEvent.click(dialog.getByRole('button', { name: 'Retry offer', hidden: true }));
+  expect(await screen.findByText('New offer sent to Ama.')).toBeVisible();
+  const [first, second] = session.client.POST.mock.calls.map((call) => call[1]);
+  expect(first.params.path.id).toBe('request');
+  expect(second).toMatchObject({ params: first.params, body: first.body });
+});

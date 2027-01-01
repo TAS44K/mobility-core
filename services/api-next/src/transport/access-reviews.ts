@@ -19,8 +19,8 @@ const scopeLocks = (c: PoolClient, id: string, scope: AccessScope) =>
 const summaryRows = `SELECT r.*,a.display_name AS requester_name,b.display_name AS reviewer_name,
    b.is_superadmin AND b.role='admin' AND b.deleted_at IS NULL AND NOT b.ops_invite_pending AS reviewer_active,
    CASE WHEN a.role<>'admin' OR a.deleted_at IS NOT NULL OR a.ops_invite_pending THEN 'none'
-        WHEN a.is_superadmin AND r.scope='export_payment_summaries' THEN 'superadmin' WHEN authority.id IS NOT NULL THEN 'granted' ELSE 'none' END AS effective_access,
-   CASE WHEN a.role='admin' AND a.deleted_at IS NULL AND NOT a.ops_invite_pending AND (NOT a.is_superadmin OR r.scope<>'export_payment_summaries') THEN authority.expires_at END AS effective_end,
+        WHEN a.is_superadmin THEN 'superadmin' WHEN authority.id IS NOT NULL THEN 'granted' ELSE 'none' END AS effective_access,
+   CASE WHEN a.role='admin' AND a.deleted_at IS NULL AND NOT a.ops_invite_pending AND NOT a.is_superadmin THEN authority.expires_at END AS effective_end,
    d.reviewer_id AS signed_by,d.created_at AS signed_at,d.reason AS decision_reason,d.note,d.grant_id
   FROM app.ops_access_reviews r JOIN app.users a ON a.id=r.requester_id JOIN app.users b ON b.id=r.reviewer_id
   LEFT JOIN app.ops_access_decisions d ON d.review_id=r.id
@@ -126,10 +126,10 @@ export async function accessOptions(c: PoolClient, actor: Actor): Promise<Body> 
   return {
     scope: financeScope,
     routePermissions: routeScopes.map((scope) => {
-      const grant = grants.find((row) => row.scope === scope);
+      const grant = me.is_superadmin ? undefined : grants.find((row) => row.scope === scope);
       return {
         scope,
-        currentAccess: grant ? 'granted' : 'none',
+        currentAccess: me.is_superadmin || grant ? 'granted' : 'none',
         grantId: grant?.id ?? null,
         expiresAt: instant(grant?.expires_at ?? null),
       };
@@ -158,12 +158,8 @@ export async function createAccessReview(
     ])
   ).rows[0];
   if (!me) fail(403, 'forbidden', 'An active staff account is required.');
-  if (me.is_superadmin && scope === financeScope)
-    fail(
-      409,
-      'already_authorized',
-      'Your existing superadmin access includes payment summary exports.',
-    );
+  if (me.is_superadmin)
+    fail(409, 'already_authorized', 'Your superadmin role already includes this permission.');
   const reviewerRow = await c.query(
     `SELECT id FROM app.users WHERE id=$1 AND is_superadmin AND ${activeStaff} FOR SHARE`,
     [reviewer],
@@ -247,7 +243,7 @@ export async function decideAccessReview(
         [r.requester_id],
       )
     ).rows[0];
-    if (!subject || (subject.is_superadmin && r.scope === financeScope))
+    if (!subject || subject.is_superadmin)
       fail(409, 'access_changed', 'The requested access is no longer applicable.');
     const grant = await currentGrant(c, r.requester_id, r.scope);
     if (
@@ -319,8 +315,15 @@ const routePermissions = {
 } as const satisfies Record<RouteAction, RouteScope>;
 
 export async function requireRoutePermission(c: PoolClient, actor: Actor, operation: RouteAction) {
+  // Recheck under lock on every command, including idempotent retries.
+  const staff = (
+    await c.query(`SELECT is_superadmin FROM app.users WHERE id=$1 AND ${activeStaff} FOR SHARE`, [
+      actor.userId,
+    ])
+  ).rows[0];
+  if (staff?.is_superadmin) return 'superadmin' as const;
   const scope = routePermissions[operation];
-  if (!(await currentGrant(c, actor.userId, scope)))
+  if (!staff || !(await currentGrant(c, actor.userId, scope)))
     fail(
       403,
       'route_permission_required',
@@ -328,4 +331,5 @@ export async function requireRoutePermission(c: PoolClient, actor: Actor, operat
         ? 'Permission to edit route drafts is required.'
         : 'Permission to publish route changes is required.',
     );
+  return 'grant' as const;
 }

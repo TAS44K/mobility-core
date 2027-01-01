@@ -538,3 +538,94 @@ test('Route demand becomes an ordinary priced offer atomically without charging 
   const accepted = await f.accept(id);
   assert.equal(accepted.statusCode, 201, accepted.body);
 });
+
+async function expireOffer(f: Awaited<ReturnType<typeof offerMailFixture>>) {
+  await f.owner.query(`ALTER TABLE app.standby_offers DISABLE TRIGGER immutable_offer_terms;
+    UPDATE app.standby_offers SET expires_at=clock_timestamp()-interval '1 minute';
+    ALTER TABLE app.standby_offers ENABLE TRIGGER immutable_offer_terms`);
+}
+
+test('Expired offer can be replaced once with fresh consent and a replayable receipt', async (t) => {
+  const f = await offerMailFixture(t);
+  const app = await f.join();
+  const originalKey = randomUUID();
+  const first = await f.offer(app.id, originalKey);
+  const send = (payload = f.offerInput, key = randomUUID()) =>
+    f.call('POST', '/v1/ops/standby/' + app.id + '/offers', { who: 'ops', payload, key });
+  assert.equal((await send()).statusCode, 409);
+  await expireOffer(f);
+  assert.equal((await send({ ...f.offerInput, coverageEnd: f.start })).statusCode, 400);
+  assert.equal((await f.call('GET', '/v1/me/standby')).json().data[0].state, 'offered');
+  const key = randomUUID();
+  const replacement = { ...f.offerInput, price: { amountMinor: 8200, currency: 'GHS' } };
+  const [one, two] = await Promise.all([
+    f.offer(app.id, key, replacement),
+    f.offer(app.id, key, replacement),
+  ]);
+  assert.deepEqual(two, one);
+  assert.notEqual(one.id, app.id);
+  assert.notEqual(one.offer.id, first.offer.id);
+  assert.deepEqual(one.selection, first.selection);
+  assert.deepEqual(one.travelDays, first.travelDays);
+  assert.equal(one.offer.terms.price.amountMinor, 8200);
+  assert.deepEqual(await f.offer(app.id, originalKey), first);
+  assert.equal((await send(f.offerInput, key)).json().error.code, 'idempotency_conflict');
+  assert.equal((await send()).statusCode, 409);
+  assert.equal((await f.rows()).length, 2);
+  assert.equal(
+    (
+      await f.owner.query(
+        "SELECT 1 FROM app.standby_events WHERE application_id=$1 AND offer_id=$2 AND action='withdraw_offer'",
+        [app.id, first.offer.id],
+      )
+    ).rowCount,
+    1,
+  );
+  assert.equal((await f.accept(app.id)).statusCode, 409);
+  assert.equal(f.initialized(), 0);
+  assert.equal((await f.accept(one.id)).statusCode, 201);
+  assert.equal(f.initialized(), 1);
+});
+
+test('Expired standby offer only gives way when a new route match succeeds', async (t) => {
+  const f = await offerMailFixture(t);
+  const old = await f.join();
+  await f.offer(old.id);
+  const interest = (await f.call('POST', interestUrl, { payload: routePrefs })).json().data;
+  const payload = {
+    routeId: f.input.routeId,
+    legs: f.input.legs,
+    offer: { ...f.offerInput, reason: 'Match new route' },
+  };
+  const send = (body = payload) =>
+    f.call('POST', opsInterestUrl + '/' + interest.id + '/offers', { who: 'ops', payload: body });
+  assert.equal((await send()).json().error.code, 'standby_already_joined');
+  await expireOffer(f);
+  assert.equal((await send({ ...payload, routeId: randomUUID() })).statusCode, 409);
+  const list = async () => (await f.call('GET', '/v1/me/standby')).json().data;
+  assert.equal((await list())[0].state, 'offered');
+  const result = await send();
+  assert.equal(result.statusCode, 201, result.body);
+  assert.equal(result.json().data.id, interest.id);
+  const [current, previous] = await list();
+  assert.equal(current.state, 'offered');
+  assert.equal(previous.state, 'withdrawn');
+  assert.equal(previous.offer.state, 'cancelled');
+  assert.equal((await f.accept(old.id)).statusCode, 409);
+  assert.equal(f.initialized(), 0);
+});
+
+test('Active checkout cannot be replaced by sending another offer', async (t) => {
+  const f = await offerMailFixture(t);
+  const app = await f.join();
+  await f.offer(app.id);
+  assert.equal((await f.accept(app.id)).statusCode, 201);
+  await expireOffer(f);
+  const result = await f.call('POST', '/v1/ops/standby/' + app.id + '/offers', {
+    who: 'ops',
+    payload: f.offerInput,
+  });
+  assert.equal(result.statusCode, 409);
+  assert.equal((await f.rows()).length, 1);
+  assert.equal(f.initialized(), 1);
+});

@@ -210,6 +210,7 @@ export class Catalog {
     body: Body,
     commandId: string,
     locked: Locked,
+    authority: 'superadmin' | 'grant',
   ): Promise<Outcome> {
     let kind: Kind, id: string;
     let before: Body = {},
@@ -396,7 +397,7 @@ export class Catalog {
         "SELECT 1 FROM app.catalog_events WHERE pattern_version_id=$1 AND operation='createPatternVersion' AND actor_user_id=$2",
         [id, actor.userId],
       );
-      if (ownDraft.rowCount)
+      if (ownDraft.rowCount && authority !== 'superadmin')
         fail(
           403,
           'independent_publisher_required',

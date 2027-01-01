@@ -580,6 +580,41 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets(
+    'expired offer keeps the request and refresh shows only the new price',
+    (t) async {
+      final f = _fixture('offer');
+      addTearDown(f.api.dispose);
+      final original = f.reply;
+      final old = _application('offered');
+      final offer = old['offer']! as Map<String, Object?>;
+      offer['expiresAt'] = '2020-01-01T00:00:00Z';
+      final rows = [old];
+      f.reply = (r) =>
+          r.path == '/v1/me/standby' ? jsonResponse(page(rows)) : original(r);
+      await openWaitlist(t, f);
+      expect(
+        find.textContaining('Our team can send a new offer'),
+        findsOneWidget,
+      );
+      expect(find.text('Withdraw request'), findsOneWidget);
+      expect(find.text('Start a new request'), findsNothing);
+      expect(find.text('Review your offer'), findsNothing);
+      old['state'] = 'withdrawn';
+      offer['state'] = 'cancelled';
+      final replacement = _application('offered');
+      replacement['id'] = offer['id'];
+      (replacement['offer']! as Map<String, Object?>)['id'] = 'replacement';
+      rows.insert(0, replacement);
+      await t.tap(find.byTooltip('Refresh waitlist'));
+      await t.pumpAndSettle();
+      expect(find.text('Review your offer'), findsOneWidget);
+      expect(find.textContaining('Offer price'), findsOneWidget);
+      expect(find.text('Offer expired'), findsNothing);
+      expect(f.requests.every((r) => r.method == 'GET'), isTrue);
+    },
+  );
+
   testWidgets('unavailable catalogue leaves request status visible', (t) async {
     final f = _fixture('waitlist');
     addTearDown(f.api.dispose);

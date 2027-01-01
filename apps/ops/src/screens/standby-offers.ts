@@ -2,11 +2,18 @@ import { opsHeaders, type OpsSession } from '../api/session';
 import type { components } from '../generated/api';
 
 export type StandbyApplication = components['schemas']['StandbyApplication'];
-// The rider accepts by application ID. The API cannot reissue terms against
-// an earlier offer, even when a legacy request is back in the submitted queue.
+export function isExpiredOffer({ state, offer }: StandbyApplication) {
+  return (
+    state === 'offered' &&
+    offer?.state === 'offered' &&
+    offer.purchaseId === null &&
+    Date.parse(offer.expiresAt) <= Date.now()
+  );
+}
+
 export function offerPreparationIssue(application: StandbyApplication) {
-  if (application.state !== 'submitted') return '';
-  if (application.offer)
+  if (application.state !== 'submitted' && !isExpiredOffer(application)) return '';
+  if (application.state === 'submitted' && application.offer)
     return 'This request already has an offer on record. Ask the rider to withdraw the request and apply again.';
   if (!['weekly', 'biweekly', 'monthly'].includes(application.selection.plan))
     return 'This plan is no longer available. Ask the rider to withdraw the request and choose a current plan.';
@@ -16,7 +23,10 @@ export function offerPreparationIssue(application: StandbyApplication) {
 }
 
 export function canPrepareOffer(application: StandbyApplication) {
-  return application.state === 'submitted' && !offerPreparationIssue(application);
+  return (
+    (application.state === 'submitted' || isExpiredOffer(application)) &&
+    !offerPreparationIssue(application)
+  );
 }
 
 // A null input opts into the live fare total. An empty string is an intentional
@@ -255,10 +265,11 @@ export function offerFailure(error: components['schemas']['ErrorResponse']['erro
 // retry can ask for the original receipt even if the server already sent it.
 export async function sendStandbyOffer(
   session: OpsSession,
-  applicationId: string,
+  application: StandbyApplication,
   attempt: { key: string; body: components['schemas']['StandbyOfferInput'] },
   match?: StandbyApplication['selection'],
 ) {
+  const applicationId = application.id;
   const signal = AbortSignal.timeout(30_000);
   try {
     const result = match
@@ -282,9 +293,16 @@ export async function sendStandbyOffer(
     // Only a matching creation receipt (including a replay) confirms this send.
     if (result.error?.error) return result;
     const receipt = result.data?.data;
+    // A replacement lives on a new application keyed by the expired offer.
+    // A stale receipt for the original application cannot confirm the new price.
+    const replacedId = application.offer?.id;
     if (
       result.response?.status !== 201 ||
-      receipt?.id !== applicationId ||
+      receipt?.id !== (replacedId ?? applicationId) ||
+      (replacedId &&
+        (receipt.riderId !== application.riderId ||
+          receipt.selection?.routeId !== application.selection.routeId ||
+          receipt.offer?.id === replacedId)) ||
       receipt.state !== 'offered' ||
       !receipt.offer?.id ||
       receipt.offer.state !== 'offered'

@@ -304,7 +304,8 @@ it.each([
     expect(vehicle).toHaveValue(vehicleId ?? '');
     if (!assignedDriverId) fireEvent.change(driver, { target: { value: 'driver' } });
     if (!vehicleId) fireEvent.change(vehicle, { target: { value: 'bus' } });
-    fireEvent.click(dialog.getByRole('button', { name: 'Save' }));
+    // Fluent can briefly hide the dialog from the accessibility tree during focus changes.
+    fireEvent.click(await dialog.findByRole('button', { name: 'Save' }));
     await waitFor(() =>
       expect(session.client.PUT).toHaveBeenCalledWith(
         '/v1/ops/trips/{id}/assignment',
