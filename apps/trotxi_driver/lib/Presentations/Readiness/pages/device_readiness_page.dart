@@ -115,7 +115,7 @@ class _DeviceReadinessPageState extends State<DeviceReadinessPage>
         builder: (context) => AlertDialog(
           title: const Text('Active trip location sharing'),
           content: const Text(
-            'Trotxi Driver collects precise location during an active trip, including in the background or with the screen locked, so eligible riders and operations can see the bus approaching. Collection stops when the trip ends or you sign out. Android shows a tracking notification. Continue to the location permission request?',
+            'Trotxi Driver collects precise location during an active trip, including in the background or with the screen locked, so eligible riders and our team can see the bus approaching. Collection stops when the trip ends or you sign out. Android shows a tracking notification. Continue to the location permission request?',
           ),
           actions: [
             TextButton(
@@ -236,7 +236,7 @@ class _DeviceReadinessPageState extends State<DeviceReadinessPage>
                 state?.location,
                 blockedLocation
                     ? 'In settings, allow location while using the app, then come back.'
-                    : 'Shows riders and operations the bus approaching during a trip.',
+                    : 'Shows riders and our team the bus approaching during a trip.',
                 DevicePermission.location,
               ),
               Divider(color: colors.border, height: 1),
