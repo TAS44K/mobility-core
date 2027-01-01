@@ -152,10 +152,14 @@ Future<void> mountHome(
       ),
     ),
   );
+  // Flush the account read first. Home starts its own reads on mount,
+  // and static placeholders do not schedule animation frames for the test.
+  await tester.pump(Duration.zero);
   if (settle) {
     await tester.pumpAndSettle();
-  } else {
-    await tester.pump();
+    // An empty membership starts the separate request and payment lookup.
+    await tester.pump(Duration.zero);
+    await tester.pumpAndSettle();
   }
 }
 

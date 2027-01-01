@@ -368,10 +368,18 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
     }
   }
 
+  bool get _empty => !_loading && _error == null && _seats.isEmpty;
+
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: context.appColors.backgroundDefault,
-    appBar: CommuterDetailBar(title: const Text('Boarding pass')),
+    appBar: CommuterDetailBar(
+      title:
+          MediaQuery.sizeOf(context).width < 400 &&
+              MediaQuery.textScalerOf(context).scale(16) > 20
+          ? const Text('Pass', semanticsLabel: 'Boarding pass')
+          : const Text('Boarding pass'),
+    ),
     body: SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -446,7 +454,7 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
               )
             else if (_loading)
               const CircularProgressIndicator()
-            else if (_error == null && _seats.isEmpty)
+            else if (_empty)
               _EmptyPass(client: widget.client),
             if (_passUrl != null &&
                 widget.initialReservationId != null &&
@@ -466,9 +474,13 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
                   ),
                 ),
               ),
+            if (_empty) const SizedBox(height: 8),
             TextButton(
               onPressed: _loadSeats,
-              child: const Text('Refresh reservations'),
+              child: const Text(
+                'Refresh reservations',
+                textAlign: TextAlign.center,
+              ),
             ),
           ],
         ),
@@ -485,24 +497,29 @@ class _EmptyPass extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final shell = CommuterShellScope.of(context);
+    final largeText = MediaQuery.textScalerOf(context).scale(14) > 18;
     return AppSurface(
+      padding: EdgeInsets.all(largeText ? 14 : 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Icon(
-            Icons.confirmation_number_outlined,
-            size: 40,
-            color: colors.actionSecondary,
-          ),
-          const SizedBox(height: 16),
+          if (!largeText) ...[
+            Icon(
+              Icons.confirmation_number_outlined,
+              size: 40,
+              color: colors.actionSecondary,
+            ),
+            const SizedBox(height: 16),
+          ],
           Text(
-            'No boarding pass yet',
+            largeText ? 'No pass yet' : 'No boarding pass yet',
+            semanticsLabel: 'No boarding pass yet',
             textAlign: TextAlign.center,
             style: AppTypography.title.copyWith(color: colors.textPrimary),
           ),
           const SizedBox(height: 8),
           Text(
-            'Confirm a journey on Home to get your boarding pass.',
+            'Confirm a ride on Home to get your pass.',
             textAlign: TextAlign.center,
             style: AppTypography.bodySmall.copyWith(
               color: colors.textSecondary,
@@ -518,7 +535,7 @@ class _EmptyPass extends StatelessWidget {
                   refreshHomeOverview(ref, client);
                   shell.onHome();
                 },
-                child: const Text('Go to Home'),
+                child: const Text('Go to Home', textAlign: TextAlign.center),
               ),
             ),
           ],
