@@ -352,3 +352,30 @@ test('FCM does not submit a message when the offer expires during authorization'
   );
   assert.deepEqual(urls, ['https://oauth2.googleapis.com/token']);
 });
+test('a trip that cannot be estimated does not silence the trips after it', async () => {
+  const queued: unknown[] = [];
+  const pool = {
+    options: { max: 4 },
+    query: async (sql: string, args: unknown[] = []) => {
+      if (sql.includes('AS hold'))
+        return {
+          rows: ['broken', 'fine'].map((id) => ({
+            id,
+            pattern_version_id: id,
+            current_stop_occurrence_id: 'stop',
+            hold: 0,
+          })),
+        };
+      if (sql.includes('WITH line') && args[0] === 'broken') throw new Error('estimate_failed');
+      if (sql.includes('push_deliveries(bus_near_reservation_id')) queued.push(args[0]);
+      return { rows: [] };
+    },
+  } as unknown as Pool;
+  const push = new PushNotifications({
+    pool,
+    deviceKey: Buffer.alloc(32, 2),
+    sender: { send: async () => 'provider-id' },
+  });
+  await assert.rejects(push.drain(), /estimate_failed/);
+  assert.deepEqual(queued, ['fine']);
+});

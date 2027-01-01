@@ -850,8 +850,8 @@ async function busNearFixture(t: TestContext) {
     );
   await departs(-60);
   /** One worker pass, and how many bus alerts have ever gone out. */
-  const alerts = async () => {
-    await push.drain();
+  const alerts = async (limit?: number) => {
+    await push.drain(limit);
     return sent.filter((s) => s.kind === 'bus_near').length;
   };
   const rows = async () =>
@@ -863,6 +863,7 @@ async function busNearFixture(t: TestContext) {
   return {
     ...f,
     trip,
+    anotherTrip: f.trip,
     sent,
     provider,
     start,
@@ -978,4 +979,37 @@ test('BUS-03 only a rider still waiting with live coverage is told', async (t) =
   );
   assert.equal(await f.alerts(), 0);
   assert.deepEqual(await f.rows(), [{ state: 'cancelled', failure_code: 'ineligible' }]);
+});
+
+test('BUS-04 buses still far off do not hold back one that is close', async (t) => {
+  const f = await busNearFixture(t);
+  await f.start();
+  await f.place(f.trip.id, 0);
+  // An earlier departure with its own waiting rider, three kilometres out.
+  const far = await f.anotherTrip({ day: f.day(2) });
+  await f.unguarded(
+    `INSERT INTO app.reservations(user_id,period_id,assignment_id,selection_id,direction,service_date,
+      trip_id,schedule_id,pattern_version_id,pickup_occurrence_id,dropoff_occurrence_id,status,source)
+    SELECT user_id,period_id,assignment_id,selection_id,direction,service_date+1,
+      $2,schedule_id,pattern_version_id,pickup_occurrence_id,dropoff_occurrence_id,status,source
+    FROM app.reservations WHERE trip_id=$1`,
+    [f.trip.id, far.id],
+  );
+  await f.unguarded(
+    `UPDATE app.trips SET status='active',started_at=clock_timestamp(),
+      scheduled_at=clock_timestamp()-interval '2 minutes' WHERE id=$1`,
+    [far.id],
+  );
+  await f.place(far.id, 0);
+  await f.unguarded(
+    `UPDATE app.trip_live_positions SET location=ST_SetSRID(ST_MakePoint(-0.23,5.6),4326)
+    WHERE trip_id=$1`,
+    [far.id],
+  );
+  assert.equal(await f.alerts(1), 1);
+  const alerted = await f.owner.query(
+    `SELECT r.trip_id FROM app.push_deliveries p JOIN app.reservations r
+      ON r.id=p.bus_near_reservation_id`,
+  );
+  assert.deepEqual(alerted.rows, [{ trip_id: f.trip.id }]);
 });
