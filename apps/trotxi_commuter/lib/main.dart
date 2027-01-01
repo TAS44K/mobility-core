@@ -337,7 +337,7 @@ class _TrotxiCommuterAppState extends State<TrotxiCommuterApp>
             child: MaterialApp(
               navigatorKey: _navigatorKey,
               scaffoldMessengerKey: _scaffoldMessengerKey,
-              title: 'Trotxi Commuter',
+              title: 'Trotxi',
               theme: AppTheme.lightTheme,
               darkTheme: AppTheme.darkTheme,
               themeMode: _themeController.themeMode,

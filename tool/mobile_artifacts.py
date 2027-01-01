@@ -22,7 +22,7 @@ from mobile_privacy import android_inventory, check_privacy, ios_inventory
 
 ANDROID = "{http://schemas.android.com/apk/res/android}"
 APPS = {
-    "commuter": ("com.trotxi.trotxi_commuter", "com.trotxi.trotxiCommuter", "Trotxi Commuter"),
+    "commuter": ("com.trotxi.trotxi_commuter", "com.trotxi.trotxiCommuter", "Trotxi"),
     "driver": ("com.trotxi.trotxi_driver", "com.trotxi.trotxiDriver", "Trotxi Driver"),
 }
 

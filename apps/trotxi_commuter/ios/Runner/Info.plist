@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Use Face ID to unlock Trotxi Commuter on this device.</string>
+	<string>Use Face ID to unlock Trotxi on this device.</string>
 	<key>FirebaseCrashlyticsCollectionEnabled</key>
 	<false/>
 	<key>firebase_performance_collection_enabled</key>
@@ -13,7 +13,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Trotxi Commuter</string>
+	<string>Trotxi</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -29,7 +29,7 @@
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Choose a profile photo so your driver can recognise you when you board.</string>
 	<key>CFBundleName</key>
-	<string>trotxi_commuter</string>
+	<string>Trotxi</string>
 	<!-- Registered iOS OAuth client for com.trotxi.trotxiCommuter.
 	     Source: Firebase's existing other_platform_oauth_client registration.
 	     Keep both client IDs here: without a runtime clientId or a
