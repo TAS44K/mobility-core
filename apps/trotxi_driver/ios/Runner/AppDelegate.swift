@@ -1,4 +1,4 @@
-import AudioToolbox
+import AVFoundation
 import Flutter
 import FirebasePerformance
 import UIKit
@@ -17,13 +17,13 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
-    let sounds = ["accepted", "refused"].reduce(into: [String: SystemSoundID]()) { ids, name in
+    // Playback is heard with the silent switch on, and mixes with the driver's
+    // music or navigation instead of stopping it.
+    try? AVAudioSession.sharedInstance().setCategory(.playback, options: .mixWithOthers)
+    let sounds = ["accepted", "refused"].reduce(into: [String: AVAudioPlayer]()) { players, name in
       let asset = FlutterDartProject.lookupKey(forAsset: "assets/sounds/\(name).wav")
       guard let url = Bundle.main.url(forResource: asset, withExtension: nil) else { return }
-      var id: SystemSoundID = 0
-      if AudioServicesCreateSystemSoundID(url as CFURL, &id) == kAudioServicesNoError {
-        ids[name] = id
-      }
+      players[name] = try? AVAudioPlayer(contentsOf: url)
     }
     FlutterMethodChannel(
       name: "trotxi/scan_feedback",
@@ -32,7 +32,7 @@ import UIKit
       guard ["accepted", "refused"].contains(call.method) else {
         return result(FlutterMethodNotImplemented)
       }
-      if let id = sounds[call.method] { AudioServicesPlaySystemSound(id) }
+      sounds[call.method]?.play()
       UINotificationFeedbackGenerator().notificationOccurred(
         call.method == "accepted" ? .success : .error)
       result(nil)
