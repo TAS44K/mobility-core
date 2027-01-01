@@ -5,6 +5,8 @@ import UIKit
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
+  private let sessionPrivacy = SessionPrivacy()
+
   override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
@@ -17,6 +19,7 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    sessionPrivacy.install(on: engineBridge.applicationRegistrar.messenger())
     // Playback is heard with the silent switch on, and mixes with the driver's
     // music or navigation instead of stopping it.
     try? AVAudioSession.sharedInstance().setCategory(.playback, options: .mixWithOthers)

@@ -1,5 +1,5 @@
 package com.trotxi.trotxi_commuter
 
-import io.flutter.embedding.android.FlutterFragmentActivity
+import com.trotxi.privacy.PrivateActivity
 
-class MainActivity : FlutterFragmentActivity()
+class MainActivity : PrivateActivity()

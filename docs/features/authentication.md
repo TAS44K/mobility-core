@@ -94,11 +94,17 @@ phone verification.
 ### Biometric unlock
 
 Commuter and Driver can opt into biometric unlock per device and app. The
-operating system checks the enrolled face or fingerprint before the app shows
-a restored session or reopens after being backgrounded. To use the usual
-sign-in instead, the rider or driver can discard the saved session from the
-unlock screen. Trotxi stores the unlock preference, and session expiry,
-sign-out and server-side revocation still apply.
+operating system checks the enrolled face or fingerprint on a restored session.
+An unlocked session stays open through the notification shade, Control Centre
+and app switches shorter than 60 seconds. The clock starts when the app is
+paused, not when another window briefly takes focus. A device lock overrides
+the grace period. Android reports screen-off and keyguard state. iOS reports
+protected-data availability changes. If the device check fails, the app
+requires a fresh unlock. The grace period lives only in memory.
+
+Both apps hide private content in the app switcher. Cancelling authentication
+keeps the app locked. Riders and drivers can still discard the session and
+sign in again. Session expiry, sign-out and server-side revocation still apply.
 
 ### Legacy staging paths
 

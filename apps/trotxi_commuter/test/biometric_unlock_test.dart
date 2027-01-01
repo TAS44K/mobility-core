@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trotxi_client/biometric_unlock.dart';
 import 'package:trotxi_client/scoped_token_store.dart';
@@ -32,6 +33,11 @@ void main() {
         storage: storage,
       );
 
+  const privacy = MethodChannel('trotxi/session_privacy');
+  late Duration elapsed;
+  late int deviceVersion;
+  late Future<int> Function() readVersion;
+
   Widget app(ScopedTokenStore store, Future<bool> Function() authenticate) =>
       MaterialApp(
         home: BiometricUnlockGate(
@@ -39,6 +45,7 @@ void main() {
           signedIn: true,
           onSignOut: () async {},
           authenticate: authenticate,
+          elapsed: () => elapsed,
           child: const Scaffold(
             body: Column(
               children: [Text(privateContent), BiometricUnlockSetting()],
@@ -48,11 +55,195 @@ void main() {
       );
 
   setUp(() {
+    elapsed = Duration.zero;
+    deviceVersion = 0;
+    readVersion = () async => deviceVersion;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(privacy, (call) async {
+          expect(call.method, 'lockVersion');
+          return readVersion();
+        });
     TestWidgetsFlutterBinding.ensureInitialized()
         .handleAppLifecycleStateChanged(AppLifecycleState.resumed);
   });
 
   for (final application in ['commuter', 'driver']) {
+    testWidgets(
+      '$application: notification shade and a brief app switch keep the session unlocked',
+      (tester) async {
+        final storage = MemoryStorage();
+        final current = storeFor(storage, application);
+        await storage.write(
+          '${current.scope.storageKey}.biometric-unlock',
+          'enabled',
+        );
+        var prompts = 0;
+        await tester.pumpWidget(app(current, () async => ++prompts == 1));
+        await tester.pumpAndSettle();
+        expect(prompts, 1);
+
+        final lifecycle = tester.binding.handleAppLifecycleStateChanged;
+        lifecycle(AppLifecycleState.inactive);
+        await tester.pump();
+        expect(find.text(privateContent), findsNothing);
+        elapsed += const Duration(minutes: 2);
+        lifecycle(AppLifecycleState.resumed);
+        await tester.pumpAndSettle();
+        expect(find.text(privateContent), findsOneWidget);
+        expect(prompts, 1);
+
+        lifecycle(AppLifecycleState.inactive);
+        lifecycle(AppLifecycleState.hidden);
+        lifecycle(AppLifecycleState.paused);
+        elapsed += const Duration(milliseconds: 200);
+        await tester.pump(const Duration(milliseconds: 200));
+        lifecycle(AppLifecycleState.hidden);
+        lifecycle(AppLifecycleState.inactive);
+        lifecycle(AppLifecycleState.resumed);
+        await tester.pumpAndSettle();
+        expect(prompts, 1);
+        expect(find.text(privateContent), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      '$application: 59.999 seconds is allowed, 60 seconds requires one unlock',
+      (tester) async {
+        final storage = MemoryStorage();
+        final current = storeFor(storage, application);
+        await storage.write(
+          '${current.scope.storageKey}.biometric-unlock',
+          'enabled',
+        );
+        var prompts = 0;
+        await tester.pumpWidget(app(current, () async => ++prompts == 1));
+        await tester.pumpAndSettle();
+        final lifecycle = tester.binding.handleAppLifecycleStateChanged;
+        lifecycle(AppLifecycleState.paused);
+        elapsed += const Duration(milliseconds: 59999);
+        lifecycle(AppLifecycleState.resumed);
+        await tester.pumpAndSettle();
+        expect(prompts, 1);
+        expect(find.text(privateContent), findsOneWidget);
+
+        lifecycle(AppLifecycleState.paused);
+        elapsed += const Duration(seconds: 50);
+        lifecycle(AppLifecycleState.paused);
+        elapsed += const Duration(seconds: 10);
+        lifecycle(AppLifecycleState.resumed);
+        await tester.pumpAndSettle();
+        expect(prompts, 2);
+        expect(find.text(privateContent), findsNothing);
+        expect(find.text('Unlock Trotxi'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      '$application: locking the phone overrides a brief absence just once',
+      (tester) async {
+        final storage = MemoryStorage();
+        final current = storeFor(storage, application);
+        await storage.write(
+          '${current.scope.storageKey}.biometric-unlock',
+          'enabled',
+        );
+        var prompts = 0;
+        await tester.pumpWidget(
+          app(current, () async {
+            prompts++;
+            return true;
+          }),
+        );
+        await tester.pumpAndSettle();
+        final lifecycle = tester.binding.handleAppLifecycleStateChanged;
+        lifecycle(AppLifecycleState.paused);
+        elapsed += const Duration(seconds: 1);
+        deviceVersion++;
+        lifecycle(AppLifecycleState.resumed);
+        await tester.pumpAndSettle();
+        expect(prompts, 2);
+        expect(find.text(privateContent), findsOneWidget);
+        lifecycle(AppLifecycleState.inactive);
+        lifecycle(AppLifecycleState.resumed);
+        await tester.pumpAndSettle();
+        expect(prompts, 2);
+      },
+    );
+
+    testWidgets(
+      '$application: a late check never reveals content after another interruption',
+      (tester) async {
+        final storage = MemoryStorage();
+        final current = storeFor(storage, application);
+        await storage.write(
+          '${current.scope.storageKey}.biometric-unlock',
+          'enabled',
+        );
+        var prompts = 0;
+        await tester.pumpWidget(app(current, () async => ++prompts == 1));
+        await tester.pumpAndSettle();
+        final lifecycle = tester.binding.handleAppLifecycleStateChanged;
+        final first = Completer<int>();
+        readVersion = () => first.future;
+        lifecycle(AppLifecycleState.inactive);
+        lifecycle(AppLifecycleState.resumed);
+        await tester.pump();
+        expect(find.text(privateContent), findsNothing);
+        lifecycle(AppLifecycleState.paused);
+        first.complete(0);
+        await tester.pump();
+        readVersion = () async => 1;
+        lifecycle(AppLifecycleState.resumed);
+        await tester.pumpAndSettle();
+        expect(prompts, 2);
+        expect(find.text(privateContent), findsNothing);
+      },
+    );
+
+    testWidgets('$application: unavailable device state fails closed', (
+      tester,
+    ) async {
+      final storage = MemoryStorage();
+      final current = storeFor(storage, application);
+      await storage.write(
+        '${current.scope.storageKey}.biometric-unlock',
+        'enabled',
+      );
+      var prompts = 0;
+      await tester.pumpWidget(app(current, () async => ++prompts == 1));
+      await tester.pumpAndSettle();
+      readVersion = () async => throw PlatformException(code: 'unavailable');
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(prompts, 2);
+      expect(find.text(privateContent), findsNothing);
+    });
+
+    testWidgets(
+      '$application: an unlock result from before a pause is discarded',
+      (tester) async {
+        final storage = MemoryStorage();
+        final current = storeFor(storage, application);
+        await storage.write(
+          '${current.scope.storageKey}.biometric-unlock',
+          'enabled',
+        );
+        final result = Completer<bool>();
+        await tester.pumpWidget(app(current, () => result.future));
+        await tester.pumpAndSettle();
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+        result.complete(true);
+        await tester.pump();
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        await tester.pumpAndSettle();
+        expect(find.text(privateContent), findsNothing);
+        expect(find.text('Use biometrics'), findsOneWidget);
+      },
+    );
+
     testWidgets(
       '$application: retries settings after a storage failure without bypassing biometrics',
       (tester) async {
@@ -180,6 +371,7 @@ void main() {
         expect(find.text(privateContent), findsOneWidget);
 
         tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+        elapsed += const Duration(minutes: 1);
         await tester.pump();
         expect(prompts, 5);
         tester.binding.handleAppLifecycleStateChanged(
@@ -342,7 +534,7 @@ void main() {
     );
 
     testWidgets(
-      '$application: fresh credential sign-in only prompts after backgrounding',
+      '$application: fresh credential sign-in only prompts after a long absence',
       (tester) async {
         final storage = MemoryStorage();
         final current = storeFor(storage, application);
@@ -354,6 +546,7 @@ void main() {
           '${current.scope.storageKey}.biometric-unlock',
           'enabled',
         );
+        deviceVersion = 3;
         var prompts = 0;
         final result = Completer<bool>();
         await tester.pumpWidget(
@@ -365,7 +558,17 @@ void main() {
         await tester.pumpAndSettle();
         expect(prompts, 0);
         expect(find.text(privateContent), findsOneWidget);
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.inactive,
+        );
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        await tester.pumpAndSettle();
+        expect(prompts, 0);
+        expect(find.text(privateContent), findsOneWidget);
         tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+        elapsed += const Duration(minutes: 2);
         await tester.pump();
         expect(prompts, 0);
         tester.binding.handleAppLifecycleStateChanged(
