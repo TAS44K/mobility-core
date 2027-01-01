@@ -6,6 +6,7 @@ import 'package:trotxi_commuter/core/widgets/app_surfaces.dart';
 import 'package:intl/intl.dart';
 import 'package:trotxi_client/trotxi_client.dart' as wire;
 import 'commute_picker.dart';
+import 'standby_page.dart';
 import '../../../Search/journey_search_page.dart';
 import 'package:trotxi_commuter/core/api/commuter_api.dart';
 import 'package:trotxi_commuter/core/config/layout/responsive_layout.dart';
@@ -134,17 +135,45 @@ class _CommutePreferencesPageState extends State<CommutePreferencesPage> {
     }
   }
 
-  Future<void> _onChangeRoute() async {
+  // Once a draft exists, it owns both directions. Never restore an older
+  // plan leg over an edit the rider has just made.
+  CommuteJourney? _journey({required bool going}) {
+    final draft = _routeSelection;
+    if (draft != null) {
+      return CommuteJourney.fromSelection(
+        going ? draft.outbound : draft.returning,
+      );
+    }
+    final plan = _currentCommute;
+    if (plan == null || _currentCommuteUnavailable) return null;
+    final direction = going
+        ? wire.CommuteLegViewDirectionEnum.outbound
+        : wire.CommuteLegViewDirectionEnum.return_;
+    final match = plan.legs
+        .where((leg) => leg.direction == direction)
+        .singleOrNull;
+    return match == null ? null : CommuteJourney.fromPlan(plan.routeId, match);
+  }
+
+  Future<void> _onChangeRoute({CommuteJourney? keep}) async {
+    if (_busy || _loading) return;
+    final generation = widget.client.sessionGeneration;
     final selection = await Navigator.of(context).push<CommuteRouteSelection>(
       MaterialPageRoute(
-        builder: (context) => CommutePickerPage(client: widget.client),
+        builder: (context) =>
+            CommutePickerPage(client: widget.client, keep: keep),
       ),
     );
-    if (selection == null || !mounted) return;
+    if (selection == null ||
+        !mounted ||
+        generation != widget.client.sessionGeneration) {
+      return;
+    }
     setState(() => _routeSelection = selection);
   }
 
   Future<void> _onSavePreferences() async {
+    final generation = widget.client.sessionGeneration;
     final route = _routeSelection;
     if (_busy || _hasOpen || route == null) return;
     setState(() {
@@ -163,7 +192,7 @@ class _CommutePreferencesPageState extends State<CommutePreferencesPage> {
           _note.text.trim(),
         ),
       );
-      if (!mounted) return;
+      if (!mounted || widget.client.sessionGeneration != generation) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
@@ -179,10 +208,54 @@ class _CommutePreferencesPageState extends State<CommutePreferencesPage> {
       });
       await _refresh();
     } catch (error) {
-      if (mounted) setState(() => _error = commuteError(error));
+      if (!mounted || widget.client.sessionGeneration != generation) return;
+      if (error is wire.ApiException && error.code == 'fresh_offer_required') {
+        await _prepareOffer(route, generation);
+      } else {
+        setState(() => _error = commuteError(error));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  // The server decides whether this plan needs a separately priced offer.
+  // Never turn a commute edit into a new application without review.
+  Future<void> _prepareOffer(
+    CommuteRouteSelection route,
+    int generation,
+  ) async {
+    final proceed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        scrollable: true,
+        title: const Text('A new offer is needed'),
+        content: const Text(
+          'Your current plan has not changed. Keep both journeys and choose your travel days for a new offer. Your requested date, pause preference and note will not carry over.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Go back'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Prepare offer request'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted ||
+        proceed != true ||
+        generation != widget.client.sessionGeneration) {
+      return;
+    }
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) =>
+            StandbyPage(client: widget.client, initialSelection: route),
+      ),
+    );
   }
 
   @override
@@ -477,7 +550,7 @@ class _CommutePreferencesPageState extends State<CommutePreferencesPage> {
                     child: Text(
                       '${leg.direction == wire.CommuteLegViewDirectionEnum.outbound ? 'Going' : 'Coming back'}'
                       ' · ${commuteTime(leg.localDeparture)}\n'
-                      '${leg.pickupName} → ${leg.dropoffName}',
+                      '${leg.pickupName} to ${leg.dropoffName}',
                       style: AppTypography.caption.copyWith(
                         color: colors.textSecondary,
                       ),
@@ -510,81 +583,59 @@ class _CommutePreferencesPageState extends State<CommutePreferencesPage> {
 
   Widget _buildRouteCard(BuildContext context) {
     final colors = context.appColors;
-    final selection = _routeSelection;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: colors.surfaceElevated,
-        border: Border.all(color: colors.borderSubtle),
+    final name =
+        _routeSelection?.routeName ??
+        (_currentCommuteUnavailable ? null : _currentCommute?.routeName);
+    return Material(
+      color: colors.surfaceElevated,
+      shape: RoundedRectangleBorder(
+        side: BorderSide(color: colors.borderSubtle),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: _RouteEndpoint(
-                  label: 'Pickup',
-                  value: selection?.pickupStopName ?? 'Not set',
+      child: ListTile(
+        title: Text(
+          name ?? 'Choose route',
+          style: AppTypography.label.copyWith(color: colors.textPrimary),
+        ),
+        subtitle: name == null
+            ? null
+            : Text(
+                'Change route',
+                style: AppTypography.bodySmall.copyWith(
+                  color: colors.actionSecondary,
                 ),
               ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: _RouteEndpoint(
-                  label: 'Destination',
-                  value: selection?.destinationStopName ?? 'Not set',
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          GestureDetector(
-            onTap: _onChangeRoute,
-            child: Text(
-              selection == null ? 'Choose route' : 'Change route',
-              style: AppTypography.caption.copyWith(
-                color: colors.actionSecondary,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
+        trailing: const Icon(Icons.chevron_right_rounded),
+        onTap: _busy || _loading ? null : () => _onChangeRoute(),
       ),
     );
   }
 
   Widget _buildTimesCard(BuildContext context) {
     final colors = context.appColors;
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: colors.surfaceElevated,
-        border: Border.all(color: colors.borderSubtle),
+    final going = _journey(going: true);
+    final comingBack = _journey(going: false);
+    return Material(
+      color: colors.surfaceElevated,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        side: BorderSide(color: colors.borderSubtle),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         children: [
           _TimeRow(
             label: 'Going',
-            time: _routeSelection == null
-                ? 'Choose departure'
-                : commuteTime(
-                    _routeSelection!.outbound.choice.schedule.localDeparture,
-                  ),
-            onTap: _onChangeRoute,
+            journey: going,
+            onTap: _busy || _loading
+                ? null
+                : () => _onChangeRoute(keep: comingBack),
           ),
           Divider(height: 1, color: colors.borderSubtle, indent: 16),
           _TimeRow(
             label: 'Coming back',
-            time: _routeSelection == null
-                ? 'Choose departure'
-                : commuteTime(
-                    _routeSelection!.returning.choice.schedule.localDeparture,
-                  ),
-            onTap: _onChangeRoute,
+            journey: comingBack,
+            onTap: _busy || _loading ? null : () => _onChangeRoute(keep: going),
           ),
         ],
       ),
@@ -592,85 +643,53 @@ class _CommutePreferencesPageState extends State<CommutePreferencesPage> {
   }
 }
 
-/// The "Pickup"/"Destination" label + value pair shown in the route card.
-class _RouteEndpoint extends StatelessWidget {
-  const _RouteEndpoint({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: AppTypography.caption.copyWith(
-            color: colors.textSecondary,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          value,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: AppTypography.label.copyWith(color: colors.textPrimary),
-        ),
-      ],
-    );
-  }
-}
-
-/// A selected scheduled departure; changing it reopens the schedule picker.
+/// A complete direction, with its own departure and stops.
 class _TimeRow extends StatelessWidget {
   const _TimeRow({
     required this.label,
-    required this.time,
+    required this.journey,
     required this.onTap,
   });
 
   final String label;
-  final String time;
-  final VoidCallback onTap;
+  final CommuteJourney? journey;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                label,
-                style: AppTypography.bodySmall.copyWith(
-                  color: colors.textSecondary,
-                ),
+    final leg = journey;
+    return ListTile(
+      title: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        spacing: 12,
+        children: [
+          Text(
+            label,
+            style: AppTypography.bodySmall.copyWith(
+              color: colors.textSecondary,
+            ),
+          ),
+          Text(
+            leg == null ? 'Choose departure' : commuteTime(leg.departure),
+            style: AppTypography.label.copyWith(color: colors.textPrimary),
+          ),
+        ],
+      ),
+      subtitle: leg == null
+          ? null
+          : Text(
+              '${leg.pickup} to ${leg.dropoff}',
+              style: AppTypography.bodySmall.copyWith(
+                color: colors.textSecondary,
               ),
             ),
-            Text(
-              time,
-              style: AppTypography.label.copyWith(color: colors.textPrimary),
-            ),
-            const SizedBox(width: 4),
-            Icon(
-              Icons.chevron_right_rounded,
-              size: 18,
-              color: colors.iconSubtle,
-            ),
-          ],
-        ),
-      ),
+      trailing: Icon(Icons.chevron_right_rounded, color: colors.iconSubtle),
+      onTap: onTap,
     );
   }
 }
 
-/// A pill-shaped switch row under "Ride preferences".
 class _RidePreferenceTile extends StatelessWidget {
   const _RidePreferenceTile({
     required this.title,

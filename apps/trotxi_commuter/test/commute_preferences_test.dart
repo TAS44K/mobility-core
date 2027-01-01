@@ -11,6 +11,7 @@ import 'replacement_fixture.dart';
 
 void main() {
   late Fixture f;
+  bool conflictingWindows = false;
   late List<Map<String, Object?>> requests;
   late List<RequestOptions> writes;
   bool failed = false;
@@ -49,7 +50,9 @@ void main() {
     'departureId': 'departure-$dir',
     'patternId': dir,
     'patternVersionId': 'version-$dir',
-    'serviceWindow': dir == 'outbound' ? 'morning' : 'evening',
+    'serviceWindow': conflictingWindows || dir == 'outbound'
+        ? 'morning'
+        : 'evening',
     'localDeparture': dir == 'outbound' ? '06:30' : '17:30',
     'timeZone': 'Africa/Accra',
     'weekdays': serviceDays[dir] ?? [1, 2, 3, 4, 5],
@@ -119,6 +122,7 @@ void main() {
     // These widget cases exercise the real generated contract, not the OS
     // session queue across fake clocks. Root/session tests retain real auth.
     f.transport.dio.interceptors.removeWhere((i) => i is wire.AuthInterceptor);
+    conflictingWindows = false;
     serviceDays = {};
     requests = [];
     writes = [];
@@ -166,7 +170,16 @@ void main() {
                   },
               ],
               'versions': [version('outbound'), version('return')],
-              'schedules': [schedule('outbound'), schedule('return')],
+              'schedules': [
+                schedule('outbound'),
+                schedule('return'),
+                {
+                  ...schedule('outbound'),
+                  'id': 'later',
+                  'departureId': 'later-departure',
+                  'localDeparture': '07:15',
+                },
+              ],
             },
           ]),
         );
@@ -539,40 +552,223 @@ void main() {
     expect(find.text('Request a commute change'), findsOneWidget);
   });
 
+  Map<String, Object?> currentPlan() => {
+    'id': 'commute',
+    'routeId': 'route',
+    'routeName': 'Current corridor',
+    'effectiveFrom': '2026-09-01',
+    'effectiveTo': null,
+    'legs': [
+      for (final dir in ['return', 'outbound'])
+        {
+          'direction': dir,
+          'scheduleId': 'schedule-$dir',
+          'patternVersionId': 'version-$dir',
+          'pickupOccurrenceId': dir == 'outbound'
+              ? '$dir-visit-0'
+              : '$dir-visit-1',
+          'dropoffOccurrenceId': dir == 'outbound'
+              ? '$dir-visit-1'
+              : '$dir-visit-2',
+          'localDeparture': dir == 'outbound' ? '06:30' : '17:30',
+          'timeZone': 'Africa/Accra',
+          'pickupName': dir == 'outbound' ? 'Home' : 'Office',
+          'dropoffName': dir == 'outbound' ? 'Office' : 'Home',
+        },
+    ],
+  };
+
+  testWidgets('a priced plan keeps both legs for a separate offer review', (
+    t,
+  ) async {
+    await waitlist(t);
+    final reply = f.reply;
+    final attempts = <Map<String, dynamic>>[];
+    f.reply = (r) {
+      if (r.method == 'POST' && r.path == '/v1/me/commute-requests') {
+        attempts.add(bodyOf(r));
+        return jsonResponse({
+          'error': {
+            'code': 'fresh_offer_required',
+            'message': 'Request a new subscription offer.',
+          },
+        }, 409);
+      }
+      return reply(r);
+    };
+    commute = currentPlan();
+    await pumpPage(t);
+    await tap(t, 'Request a commute change');
+    await tap(t, 'Going');
+    await tap(t, '6:30 AM');
+    await tap(t, 'Office');
+    await tap(t, 'Home');
+    await tap(t, 'Send request to our team');
+    expect(find.text('A new offer is needed'), findsOneWidget);
+    await tap(t, 'Prepare offer request');
+    expect(find.text('Waitlist & offers'), findsOneWidget);
+    expect(
+      t
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, 'Review request'),
+          )
+          .onPressed,
+      isNull,
+    );
+    await tap(t, 'Mon');
+    await tap(t, 'Review request');
+    expect(find.text('Your commute, at a glance.'), findsOneWidget);
+    expect(submitted, isNull);
+    await tap(t, 'Send my request');
+    expect(submitted?['selection']['legs'], attempts.single['legs']);
+    expect(submitted?['travelDays'], [1]);
+    expect(writes, hasLength(1));
+  });
+
+  for (final conflict in ['stop order', 'service window']) {
+    testWidgets('incompatible $conflict requires a new pair of journeys', (
+      t,
+    ) async {
+      commute = currentPlan();
+      conflictingWindows = conflict == 'service window';
+      if (!conflictingWindows) {
+        (commute!['legs'] as List).first['pickupOccurrenceId'] =
+            'return-visit-2';
+      }
+      await pumpPage(t);
+      await tap(t, 'Request a commute change');
+      await tap(t, 'Going');
+      expect(find.text('Choose both journeys'), findsOneWidget);
+      expect(writes, isEmpty);
+    });
+  }
+
+  testWidgets('a later departure keeps the return at large text', (t) async {
+    commute = currentPlan();
+    t.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpPage(t);
+    await tap(t, 'Request a commute change');
+    await tap(t, 'Going');
+    await t.scrollUntilVisible(
+      find.text('7:15 AM'),
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tap(t, '7:15 AM');
+    await tap(t, 'Home');
+    await tap(t, 'Office');
+    expect(find.text('7:15 AM'), findsOneWidget);
+    expect(find.text('5:30 PM'), findsOneWidget);
+    await tap(t, 'Send request to our team');
+    final legs = bodyOf(writes.single)['legs'] as List;
+    expect(legs.first['scheduleId'], 'later');
+    expect(legs.last['scheduleId'], 'schedule-return');
+    expect(legs.last['pickupOccurrenceId'], 'return-visit-1');
+    expect(legs.last['dropoffOccurrenceId'], 'return-visit-2');
+  });
+
+  Future<void> editLeg(WidgetTester t, String direction) async {
+    final going = direction == 'outbound';
+    await tap(t, going ? 'Going' : 'Coming back');
+    expect(
+      find.text(going ? 'When will you leave?' : 'When will you head back?'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining(
+        going ? 'Unchanged · Coming back' : 'Unchanged · Going',
+      ),
+      findsOneWidget,
+    );
+    await tap(t, going ? '6:30 AM' : '5:30 PM');
+    await tap(t, going ? 'Office' : 'Home');
+    await tap(t, going ? 'Home' : 'Office');
+    expect(find.text('Change your commute'), findsOneWidget);
+    expect(writes, isEmpty);
+  }
+
+  for (final edited in ['outbound', 'return']) {
+    testWidgets(
+      'single direction edit keeps the opposite plan leg for $edited',
+      (t) async {
+        commute = currentPlan();
+        await pumpPage(t);
+        await tap(t, 'Request a commute change');
+        await editLeg(t, edited);
+        await tap(t, 'Send request to our team');
+        final body = bodyOf(writes.single);
+        expect(body['routeId'], 'route');
+        expect(body['legs'], [
+          for (final direction in ['outbound', 'return'])
+            {
+              'direction': direction,
+              'scheduleId': 'schedule-$direction',
+              'patternVersionId': 'version-$direction',
+              'pickupOccurrenceId':
+                  '$direction-visit-${edited == 'outbound' ? 1 : 0}',
+              'dropoffOccurrenceId':
+                  '$direction-visit-${edited == 'outbound' ? 2 : 1}',
+            },
+        ]);
+        expect(
+          f.requests.where((r) => r.path == '/v1/route-catalog'),
+          hasLength(1),
+        );
+      },
+    );
+  }
+
+  testWidgets(
+    'single direction edit preserves the latest draft and Back cancels',
+    (t) async {
+      await pumpPage(t);
+      await choose(t);
+      await editLeg(t, 'outbound');
+      await tap(t, 'Coming back');
+      expect(find.textContaining('Office to Home'), findsOneWidget);
+      await t.tap(find.byTooltip('Back'));
+      await t.pumpAndSettle();
+      expect(find.text('Change your commute'), findsOneWidget);
+      await tap(t, 'Send request to our team');
+      final legs = bodyOf(writes.single)['legs'] as List;
+      expect(legs[0]['pickupOccurrenceId'], 'outbound-visit-1');
+      expect(legs[1]['pickupOccurrenceId'], 'return-visit-1');
+      expect(legs[1]['dropoffOccurrenceId'], 'return-visit-2');
+    },
+  );
+
+  testWidgets(
+    'single direction edit refuses to silently replace a retimed leg',
+    (t) async {
+      commute = currentPlan();
+      (commute!['legs'] as List).first['localDeparture'] = '18:15';
+      await pumpPage(t);
+      await tap(t, 'Request a commute change');
+      await tap(t, 'Going');
+      expect(find.text('Choose both journeys'), findsOneWidget);
+      expect(find.text('6:30 AM'), findsNothing);
+      await tap(t, 'Choose both journeys');
+      expect(find.text('Where are you travelling?'), findsOneWidget);
+      expect(writes, isEmpty);
+    },
+  );
+
   testWidgets('shows the current purchase and keeps the form behind a button', (
     tester,
   ) async {
-    commute = {
-      'id': 'commute',
-      'routeId': 'route',
-      'routeName': 'Current corridor',
-      'effectiveFrom': '2026-09-01',
-      'effectiveTo': null,
-      'legs': [
-        for (final dir in ['outbound', 'return'])
-          {
-            'direction': dir,
-            'scheduleId': 'schedule-$dir',
-            'patternVersionId': 'version-$dir',
-            'pickupOccurrenceId': '$dir-visit-0',
-            'dropoffOccurrenceId': '$dir-visit-1',
-            'localDeparture': dir == 'outbound' ? '06:30' : '17:30',
-            'timeZone': 'Africa/Accra',
-            'pickupName': 'Home',
-            'dropoffName': 'Office',
-          },
-      ],
-    };
+    commute = currentPlan();
     await pumpPage(tester);
     expect(find.text('My current commute'), findsOneWidget);
     expect(find.text('Current corridor'), findsOneWidget);
     expect(find.textContaining('Going · 6:30 AM'), findsOneWidget);
     expect(find.textContaining('Coming back · 5:30 PM'), findsOneWidget);
+    expect(find.textContaining('Office to Home'), findsOneWidget);
     expect(find.text('Since 1 Sep 2026'), findsOneWidget);
     expect(find.text('Send request to our team'), findsNothing);
     await tester.tap(find.text('Request a commute change'));
     await tester.pumpAndSettle();
-    expect(find.text('Choose route'), findsOneWidget);
+    expect(find.text('Change route'), findsOneWidget);
     await tester.ensureVisible(find.text('Cancel'));
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();

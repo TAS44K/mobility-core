@@ -24,10 +24,12 @@ class StandbyPage extends StatefulWidget {
     super.key,
     required this.client,
     this.initialJourney,
+    this.initialSelection,
     this.applicationId,
-  });
+  }) : assert(initialSelection == null || initialJourney == null);
   final CommuterApi client;
   final JourneyMatch? initialJourney;
+  final CommuteRouteSelection? initialSelection;
 
   /// The application a notification is about. Once its offer is paid it is no
   /// longer active, so without this the page would open on a blank request
@@ -80,7 +82,13 @@ class _StandbyPageState extends State<StandbyPage> {
         searchedDay > DateTime.friday &&
         (journey!.dayChosen ||
             journey.choice.schedule.weekdays.every((d) => d > DateTime.friday));
-    _travelDays = weekend ? {searchedDay} : {1, 2, 3, 4, 5};
+    _draft = widget.initialSelection;
+    // A commute change provides stops and schedules, not the days to buy.
+    _travelDays = _draft != null
+        ? <int>{}
+        : weekend
+        ? {searchedDay}
+        : {1, 2, 3, 4, 5};
     _refresh();
   }
 
@@ -262,7 +270,7 @@ class _StandbyPageState extends State<StandbyPage> {
                         selection.returning,
                       ]) ...[
                         Text(
-                          '${leg.pickup.name} → ${leg.dropoff.name}',
+                          '${leg.pickup.name} to ${leg.dropoff.name}',
                           style: AppTypography.label,
                         ),
                         Text(
@@ -1203,7 +1211,11 @@ class _StandbyPageState extends State<StandbyPage> {
             const SizedBox(height: 8),
             Text(
               'Select at least one day to continue.',
-              style: AppTypography.caption.copyWith(color: colors.error),
+              style: AppTypography.caption.copyWith(
+                color: widget.initialSelection == null
+                    ? colors.error
+                    : colors.textSecondary,
+              ),
             ),
           ],
           const SizedBox(height: 24),
