@@ -1,0 +1,282 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:trotxi_commuter/Features/Onboarding/pages/onboard_page.dart';
+import 'package:trotxi_commuter/core/config/theme/app_theme.dart';
+import 'package:trotxi_commuter/core/api/commuter_api.dart';
+import 'package:trotxi_commuter/main.dart';
+import 'commuter_fonts.dart';
+import 'journey_search_test.dart'
+    show catalogEntry, scheduleData, settleRequests, versionData;
+import 'replacement_fixture.dart';
+
+Future<Fixture> welcome(
+  WidgetTester tester, {
+  double scale = 1,
+  Size size = const Size(430, 1100),
+}) async {
+  final f = Fixture();
+  addTearDown(f.api.dispose);
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = size;
+  addTearDown(tester.view.reset);
+  f.reply = (request) => jsonResponse(
+    page([
+      catalogEntry(
+        schedules: [
+          {
+            ...scheduleData('outbound'),
+            'localDeparture': '07:45',
+            'id': 'later',
+          },
+          scheduleData('outbound'),
+          scheduleData('return'),
+          {
+            ...scheduleData('outbound'),
+            'id': 'expired',
+            'localDeparture': '09:45',
+            'effectiveTo': '2020-01-01',
+            'effectiveFrom': '2019-01-01',
+          },
+        ],
+      ),
+    ]),
+  );
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: AppTheme.lightTheme,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(
+          context,
+        ).copyWith(textScaler: TextScaler.linear(scale)),
+        child: child!,
+      ),
+      home: OnBoardPage(client: f.api),
+    ),
+  );
+  await tester.pumpAndSettle();
+  expect(f.requests, isEmpty);
+  return f;
+}
+
+Future<void> follow(WidgetTester tester, String label) async {
+  expect(find.text(label), findsWidgets);
+  final target = find.text(label).first;
+  await tester.ensureVisible(target);
+  await tester.pumpAndSettle();
+  await tester.tap(target);
+  await settleRequests(tester);
+}
+
+void readOnly() {
+  for (final label in [
+    'Request a new route',
+    'My waitlist & offers',
+    'Plan this commute',
+    'Choose this journey',
+    'Search the app',
+    'GHS',
+    'GH₵',
+  ]) {
+    expect(find.textContaining(label), findsNothing, reason: label);
+  }
+}
+
+void main() {
+  setUpAll(loadCommuterFonts);
+
+  testWidgets(
+    'signed-out startup waits for a tap and a route retry stays public',
+    (tester) async {
+      final f = Fixture();
+      addTearDown(f.api.dispose);
+      await tester.pumpWidget(TrotxiCommuterApp(client: f.api));
+      await settleRequests(tester);
+      expect(f.api.stage.value, CommuterStage.signedOut);
+      expect(f.requests.map((r) => r.path), ['/bootstrap']);
+
+      f.reply = (_) => jsonResponse({
+        'error': {'code': 'not_found', 'message': 'Unavailable'},
+      }, 404);
+      await follow(tester, 'Browse routes');
+      expect(find.text('Routes unavailable'), findsOneWidget);
+      readOnly();
+      f.reply = (_) => jsonResponse(page([]));
+      await follow(tester, 'Try again');
+      expect(find.text('No departures on this date'), findsOneWidget);
+      readOnly();
+      expect(f.requests.map((r) => r.path), [
+        '/bootstrap',
+        '/v1/route-catalog',
+        '/v1/route-catalog',
+      ]);
+      expect(f.api.stage.value, CommuterStage.signedOut);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+  testWidgets(
+    'welcome opens public departures and ordered stops without a session',
+    (tester) async {
+      final f = await welcome(tester);
+      await follow(tester, 'Browse routes');
+      expect(find.text('From Circle to Madina'), findsOneWidget);
+      expect(find.text('From Madina to Circle'), findsOneWidget);
+      expect(find.textContaining('6:30 AM · 7:45 AM'), findsOneWidget);
+      expect(find.textContaining('5:30 PM'), findsOneWidget);
+      expect(find.textContaining('9:45 AM'), findsNothing);
+      readOnly();
+      await follow(tester, 'From Circle to Madina');
+      expect(find.text('Preview stops'), findsOneWidget);
+      expect(find.text('Map unavailable'), findsNothing);
+      final positions = [
+        'Circle',
+        '37 Military Hospital',
+        'Madina',
+      ].map((stop) => tester.getTopLeft(find.text(stop)).dy).toList();
+      expect(positions[0], lessThan(positions[1]));
+      expect(positions[1], lessThan(positions[2]));
+      readOnly();
+      expect(f.requests.map((r) => r.path), ['/v1/route-catalog']);
+      expect(f.requests.single.method, 'GET');
+      expect(
+        f.requests.single.headers.keys.map((k) => k.toLowerCase()),
+        isNot(contains('authorization')),
+      );
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await follow(tester, 'Sign in');
+      expect(find.text('Forgot password?'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'route matches and empty searches never lead guests into account actions',
+    (tester) async {
+      final f = await welcome(tester);
+      await follow(tester, 'Browse routes');
+      await tester.enterText(
+        find.byKey(const ValueKey('journey-from')),
+        '37 Military Hospital',
+      );
+      final to = find.byKey(const ValueKey('journey-to'));
+      await tester.enterText(to, 'Circle');
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pumpAndSettle();
+      expect(find.text('37 Military Hospital to Circle'), findsOneWidget);
+      expect(find.textContaining('5:30 PM'), findsOneWidget);
+      readOnly();
+      await follow(tester, 'Preview route & stops');
+      expect(
+        tester.getTopLeft(find.text('Madina')).dy,
+        lessThan(tester.getTopLeft(find.text('Circle')).dy),
+      );
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.enterText(to, 'Missing town');
+      await tester.pumpAndSettle();
+      expect(find.text('No direct route found'), findsOneWidget);
+      readOnly();
+      expect(f.requests, hasLength(1));
+    },
+  );
+
+  testWidgets(
+    'a later departure shows its own stops when the route changes during the day',
+    (tester) async {
+      final f = await welcome(tester);
+      final first = versionData('outbound');
+      final later = {
+        ...first,
+        'id': 'revised',
+        'revision': 2,
+        'stops': [
+          for (final stop in first['stops']! as List<Map<String, Object?>>)
+            {...stop, if (stop['ordinal'] == 1) 'name': 'New market'},
+        ],
+      };
+      f.reply = (_) => jsonResponse(
+        page([
+          {
+            ...catalogEntry(
+              schedules: [
+                scheduleData('outbound'),
+                {
+                  ...scheduleData('outbound'),
+                  'id': 'revised-service',
+                  'localDeparture': '08:15',
+                  'patternVersionId': 'revised',
+                },
+              ],
+            ),
+            'versions': [first, later],
+          },
+        ]),
+      );
+      await follow(tester, 'Browse routes');
+      expect(find.text('From Circle to Madina'), findsNWidgets(2));
+      await follow(tester, '8:15 AM');
+      expect(find.text('New market'), findsOneWidget);
+      expect(find.text('37 Military Hospital'), findsNothing);
+      expect(find.textContaining('6:30 AM'), findsNothing);
+      readOnly();
+    },
+  );
+
+  testWidgets('landscape keeps discovery and account actions in reach', (
+    tester,
+  ) async {
+    await welcome(tester, size: const Size(844, 390));
+    for (final label in [
+      'Browse routes',
+      'How it works',
+      'Sign in',
+      'Create account',
+    ]) {
+      expect(find.text(label).hitTestable(), findsOneWidget);
+    }
+  });
+
+  testWidgets('the guide works offline and opens routes at large text sizes', (
+    tester,
+  ) async {
+    final f = await welcome(tester, scale: 2, size: const Size(320, 640));
+    expect(find.text('How it works').hitTestable(), findsOneWidget);
+    expect(find.text('Browse routes').hitTestable(), findsOneWidget);
+    await follow(tester, 'How it works');
+    expect(find.text('How Trotxi works'), findsOneWidget);
+    expect(find.text('Find your route'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Browse routes'),
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Board with your pass'), findsOneWidget);
+    expect(f.requests, isEmpty);
+    readOnly();
+    await follow(tester, 'Browse routes');
+    expect(find.byKey(const ValueKey('journey-from')), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('From Circle to Madina'),
+      180,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await follow(tester, 'From Circle to Madina');
+    await tester.scrollUntilVisible(
+      find.text('37 Military Hospital'),
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    final stop = tester.getRect(find.text('37 Military Hospital'));
+    expect(stop.top, greaterThanOrEqualTo(kToolbarHeight));
+    expect(stop.bottom, lessThanOrEqualTo(640));
+    expect(tester.takeException(), isNull);
+    expect(f.requests.single.path, '/v1/route-catalog');
+  });
+}

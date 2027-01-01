@@ -95,10 +95,9 @@ void main() {
           home: OnBoardPage(client: f.api),
         ),
       );
-      await tester.scrollUntilVisible(
-        find.text('Move smart, live better.'),
-        200,
-      );
+      await tester.ensureVisible(find.text('Move smart, live better.'));
+      expectReadableText(tester, 'Browse routes');
+      expectReadableText(tester, 'How it works');
       expectReadableText(tester, 'Move smart, live better.');
       expectReadableText(tester, 'Your smart commuter platform.');
       final button = tester.element(

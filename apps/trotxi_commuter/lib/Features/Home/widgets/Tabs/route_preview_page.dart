@@ -260,34 +260,36 @@ class _RouteChoicePreviewPageState extends State<RouteChoicePreviewPage> {
               const SizedBox(height: 20),
               _previewNotice(context),
               const SizedBox(height: 20),
-              FutureBuilder<wire.Geometry?>(
-                future: _geometry,
-                builder: (context, snapshot) => Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (snapshot.connectionState != ConnectionState.done)
-                      LinearProgressIndicator(
-                        color: colors.actionPrimaryDefault,
-                      ),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(20),
-                      child: RouteStopsMap(
-                        version: widget.version,
-                        geometry: snapshot.data,
-                        style: style,
-                      ),
-                    ),
-                    if (snapshot.hasError)
-                      const Padding(
-                        padding: EdgeInsets.only(top: 8),
-                        child: Text(
-                          'Route line unavailable. Stops are still shown.',
+              if (style.isConfigured) ...[
+                FutureBuilder<wire.Geometry?>(
+                  future: _geometry,
+                  builder: (context, snapshot) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (snapshot.connectionState != ConnectionState.done)
+                        LinearProgressIndicator(
+                          color: colors.actionPrimaryDefault,
+                        ),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: RouteStopsMap(
+                          version: widget.version,
+                          geometry: snapshot.data,
+                          style: style,
                         ),
                       ),
-                  ],
+                      if (snapshot.hasError)
+                        const Padding(
+                          padding: EdgeInsets.only(top: 8),
+                          child: Text(
+                            'Route line unavailable. Stops are still shown.',
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 24),
+                const SizedBox(height: 24),
+              ],
               _stopsList(context, widget.version.stops.toList()),
             ],
           ),

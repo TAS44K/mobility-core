@@ -11,19 +11,31 @@ import '../Home/widgets/Tabs/standby_page.dart';
 import 'journey_search.dart';
 import 'route_interest_page.dart';
 
+enum _SearchMode { plan, select, browse }
+
 class JourneySearchPage extends StatefulWidget {
   const JourneySearchPage({
     super.key,
     required this.client,
-    this.selectOnly = false,
+    bool selectOnly = false,
     this.onAppSearch,
     this.initialRouteId,
     this.initialDay,
     this.from,
     this.to,
-  });
+  }) : _mode = selectOnly ? _SearchMode.select : _SearchMode.plan;
+
+  /// Before registration, only the public catalogue and stop preview are available.
+  const JourneySearchPage.browse({super.key, required this.client})
+    : _mode = _SearchMode.browse,
+      onAppSearch = null,
+      initialRouteId = null,
+      initialDay = null,
+      from = null,
+      to = null;
+
   final CommuterApi client;
-  final bool selectOnly;
+  final _SearchMode _mode;
   final String? initialRouteId, from, to;
   final DateTime? initialDay;
   final VoidCallback? onAppSearch;
@@ -40,6 +52,8 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
   String? _error;
   DateTime _day = DateUtils.dateOnly(DateTime.now().toUtc());
   int _limit = 12;
+  bool get _canPlan => widget._mode == _SearchMode.plan;
+  bool get _browsing => widget._mode == _SearchMode.browse;
 
   @override
   void initState() {
@@ -118,7 +132,8 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
 
   void _select(JourneyMatch match) {
     FocusScope.of(context).unfocus();
-    if (widget.selectOnly) {
+    if (_browsing) return;
+    if (widget._mode == _SearchMode.select) {
       Navigator.of(context).pop(match);
       return;
     }
@@ -225,25 +240,30 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
     final suggestions = editing
         ? _suggestions(choices, _fromFocus.hasFocus)
         : <String>[];
-    final routes = <String, CommuteLegChoice>{};
+    // Guest previews must use the exact stops of each departure. Two versions
+    // of the same direction can run on the same day.
+    final routes = <(String, String), List<CommuteLegChoice>>{};
     for (final choice in choices) {
       if (operatesOn(choice, _day)) {
-        routes.putIfAbsent(
-          '${choice.route.id}:${choice.pattern.direction.name}',
-          () => choice,
-        );
+        final group = _browsing
+            ? choice.version.id
+            : choice.pattern.direction.name;
+        (routes[(choice.route.id, group)] ??= []).add(choice);
       }
     }
     final browse = routes.values.toList()
       ..sort((a, b) {
-        final rank = (a.route.id == widget.initialRouteId ? 0 : 1).compareTo(
-          b.route.id == widget.initialRouteId ? 0 : 1,
-        );
-        return rank != 0 ? rank : a.route.name.compareTo(b.route.name);
+        final rank = (a.first.route.id == widget.initialRouteId ? 0 : 1)
+            .compareTo(b.first.route.id == widget.initialRouteId ? 0 : 1);
+        return rank != 0
+            ? rank
+            : a.first.route.name.compareTo(b.first.route.name);
       });
     return Scaffold(
       backgroundColor: colors.backgroundDefault,
-      appBar: AppBar(title: const Text('Find your commute')),
+      appBar: AppBar(
+        title: Text(_browsing ? 'Browse routes' : 'Find your commute'),
+      ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -252,7 +272,7 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
               padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               children: [
-                if (!widget.selectOnly && widget.onAppSearch != null)
+                if (_canPlan && widget.onAppSearch != null)
                   Align(
                     alignment: Alignment.centerLeft,
                     child: TextButton.icon(
@@ -381,7 +401,7 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
                             : 'No direct route found',
                         'Try a suggested stop, swap your journey or choose another travel date.',
                       ),
-                      if (!widget.selectOnly) _requestRoute(),
+                      if (_canPlan) _requestRoute(),
                     ],
                     for (final match in matches.take(_limit)) ...[
                       _result(match),
@@ -401,7 +421,9 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Choose a route to start, or search by stop above.',
+                      _browsing
+                          ? 'Choose a route to see all stops. Times are departures from the first stop.'
+                          : 'Choose a route to start, or search by stop above.',
                       style: AppTypography.bodySmall.copyWith(
                         color: colors.textSecondary,
                       ),
@@ -412,41 +434,18 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
                         'No departures on this date',
                         'Choose another date to see scheduled routes.',
                       ),
-                    for (final choice in browse)
+                    for (final departures in browse)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 12),
-                        child: AppSurface(
-                          padding: EdgeInsets.zero,
-                          child: Material(
-                            type: MaterialType.transparency,
-                            borderRadius: BorderRadius.circular(20),
-                            clipBehavior: Clip.antiAlias,
-                            child: ListTile(
-                              contentPadding: const EdgeInsets.all(16),
-                              leading: const Icon(Icons.route_outlined),
-                              title: Text(choice.route.name),
-                              subtitle: Text(
-                                '${choice.version.stops.first.name} → ${choice.version.stops.last.name}',
-                              ),
-                              trailing: const Icon(Icons.chevron_right_rounded),
-                              onTap: () {
-                                _from.text = choice.version.stops.first.name;
-                                _to.text = choice.version.stops.last.name;
-                                FocusScope.of(context).unfocus();
-                                _changed();
-                              },
-                            ),
-                          ),
-                        ),
+                        child: _routeCard(departures),
                       ),
                   ],
                 ],
-                if (!widget.selectOnly) ...[
+                if (_canPlan) ...[
                   const SizedBox(height: 24),
-                  if (!widget.selectOnly &&
-                      (!hasQuery ||
-                          matches.isNotEmpty ||
-                          (_error != null && _catalog == null)))
+                  if (!hasQuery ||
+                      matches.isNotEmpty ||
+                      (_error != null && _catalog == null))
                     _requestRoute(),
                   AppSettingsGroup(
                     children: [
@@ -466,6 +465,79 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  void _preview(CommuteLegChoice choice, String times) {
+    FocusScope.of(context).unfocus();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => RouteChoicePreviewPage(
+          client: widget.client,
+          version: choice.version,
+          routeName: choice.route.name,
+          departureLabel: _browsing
+              ? 'From ${choice.version.stops.first.name} on ${DateFormat('d MMM').format(_day)}\n$times'
+              : '$times · ${DateFormat('d MMM').format(_day)}',
+        ),
+      ),
+    );
+  }
+
+  Widget _routeCard(List<CommuteLegChoice> departures) {
+    final choice = departures.first;
+    final start = choice.version.stops.first.name;
+    final end = choice.version.stops.last.name;
+    final times = _browsing
+        ? (departures.map((d) => d.schedule.localDeparture).toSet().toList()
+                ..sort())
+              .map(commuteTime)
+              .join(' · ')
+        : null;
+    return AppSurface(
+      padding: EdgeInsets.zero,
+      child: Material(
+        type: MaterialType.transparency,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          contentPadding: const EdgeInsets.all(16),
+          leading: const Icon(Icons.route_outlined),
+          title: Text(_browsing ? 'From $start to $end' : choice.route.name),
+          subtitle: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (!_browsing)
+                Text('$start → $end')
+              else if (choice.route.name == '$start to $end' ||
+                  choice.route.name == '$end to $start')
+                Text('${choice.version.stops.length} stops')
+              else
+                Text(choice.route.name),
+              if (times != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  times,
+                  style: AppTypography.label.copyWith(
+                    color: context.appColors.actionSecondary,
+                  ),
+                ),
+              ],
+            ],
+          ),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () {
+            if (times != null) {
+              _preview(choice, times);
+              return;
+            }
+            _from.text = start;
+            _to.text = end;
+            FocusScope.of(context).unfocus();
+            _changed();
+          },
         ),
       ),
     );
@@ -502,7 +574,9 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            '${match.pickup.name} → ${match.dropoff.name}',
+            _browsing
+                ? '${match.pickup.name} to ${match.dropoff.name}'
+                : '${match.pickup.name} → ${match.dropoff.name}',
             style: AppTypography.title,
           ),
           const SizedBox(height: 8),
@@ -516,27 +590,20 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
           Text(weekdays, style: AppTypography.caption),
           const SizedBox(height: 12),
           TextButton.icon(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => RouteChoicePreviewPage(
-                  client: widget.client,
-                  version: choice.version,
-                  routeName: choice.route.name,
-                  departureLabel:
-                      '${commuteTime(choice.schedule.localDeparture)} · ${DateFormat('d MMM').format(_day)}',
-                ),
-              ),
-            ),
+            onPressed: () =>
+                _preview(choice, commuteTime(choice.schedule.localDeparture)),
             icon: const Icon(Icons.map_outlined),
             label: const Text('Preview route & stops'),
           ),
-          const SizedBox(height: 8),
-          FilledButton(
-            onPressed: () => _select(match),
-            child: Text(
-              widget.selectOnly ? 'Choose this journey' : 'Plan this commute',
+          if (!_browsing) ...[
+            const SizedBox(height: 8),
+            FilledButton(
+              onPressed: () => _select(match),
+              child: Text(
+                _canPlan ? 'Plan this commute' : 'Choose this journey',
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );
