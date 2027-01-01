@@ -728,6 +728,21 @@ void main() {
     await t.pumpWidget(const SizedBox());
   });
 
+  testWidgets('scan and manual code show the same assigned trip', (t) async {
+    await _show(t, 'scan');
+    void checkTrip() {
+      expect(find.text('Circle - Madina'), findsOneWidget);
+      expect(find.textContaining('6:30 AM'), findsOneWidget);
+      expect(find.textContaining('GT 4821-22'), findsOneWidget);
+      expect(find.textContaining('2 stops'), findsOneWidget);
+    }
+
+    checkTrip();
+    await t.tap(find.text('Enter code instead'));
+    await t.pumpAndSettle();
+    checkTrip();
+  });
+
   testWidgets('next trip uses singular rider and stop labels', (tester) async {
     await tester.pumpWidget(
       MaterialApp(

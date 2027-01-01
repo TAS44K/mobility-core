@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:trotxi_driver/Presentations/Boarding/models/scan_result.dart';
 import 'package:trotxi_driver/Presentations/Boarding/widgets/boarding_keypad.dart';
+import 'package:trotxi_driver/Presentations/Boarding/widgets/boarding_trip_header.dart';
 import 'package:trotxi_driver/Presentations/Boarding/widgets/scan_outcome.dart';
 import 'package:trotxi_driver/core/config/theme/app_colors.dart';
 import 'package:trotxi_driver/core/config/theme/app_spacing.dart';
@@ -79,7 +80,9 @@ class _BoardByCodePageState extends State<BoardByCodePage> {
   Widget build(BuildContext context) {
     final colors = context.driverColors;
 
-    final data = context.watch<RunController>().detail.valueOrNull;
+    final controller = context.watch<RunController>();
+    final run = controller.currentRun;
+    final data = controller.boardingDetail(widget.runId);
     return Scaffold(
       appBar: AppBar(
         title: const Text('Board by code'),
@@ -91,27 +94,24 @@ class _BoardByCodePageState extends State<BoardByCodePage> {
             ),
         ],
       ),
-      body: SafeArea(child: _body(context, colors)),
+      body: SafeArea(child: _body(colors, run, data)),
     );
   }
 
-  Widget _body(BuildContext context, AppColors colors) {
+  Widget _body(AppColors colors, DriverRun run, RunDetail? data) {
     final result = _result;
     final boarded =
         result != null &&
         (result.isAccepted || result.outcome == BoardingOutcome.alreadyBoarded);
-    final data = context.watch<RunController>().detail.valueOrNull;
 
     return ListView(
       controller: _scroll,
       padding: const EdgeInsets.all(AppSpacing.space16),
       children: [
-        Text(
-          data?.currentStopName == null
-              ? data?.run.routeName ?? 'Current trip'
-              : '${data!.currentStopName} · Stop ${data.currentStopNumber} of ${data.stops.length}',
-          style: AppTypography.bodySmall.copyWith(color: colors.textSecondary),
-        ),
+        if (run.id == widget.runId)
+          BoardingTripHeader(run: run, detail: data)
+        else
+          const Text('Trip details unavailable'),
         const SizedBox(height: AppSpacing.space20),
 
         if (!boarded) BoardingCodeDisplay(code: _code),

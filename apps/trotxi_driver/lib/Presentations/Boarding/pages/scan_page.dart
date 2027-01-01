@@ -6,6 +6,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:provider/provider.dart';
 import 'package:trotxi_driver/Presentations/Boarding/models/scan_result.dart';
 import 'package:trotxi_driver/Presentations/Boarding/pages/board_by_code_page.dart';
+import 'package:trotxi_driver/Presentations/Boarding/widgets/boarding_trip_header.dart';
 import 'package:trotxi_driver/Presentations/Boarding/widgets/scan_outcome.dart';
 import 'package:trotxi_driver/core/config/theme/app_colors.dart';
 import 'package:trotxi_driver/core/config/theme/app_radii.dart';
@@ -114,7 +115,9 @@ class _ScanPageState extends State<ScanPage> {
   @override
   Widget build(BuildContext context) {
     final colors = context.driverColors;
-    final data = context.watch<RunController>().detail.valueOrNull;
+    final controller = context.watch<RunController>();
+    final run = controller.currentRun;
+    final data = controller.boardingDetail(widget.runId);
     final result = _result;
 
     final (tone, status) = switch (result?.outcome) {
@@ -156,16 +159,11 @@ class _ScanPageState extends State<ScanPage> {
               ),
           ],
         ),
-        if (data != null) ...[
-          const SizedBox(height: AppSpacing.space4),
-          Text(
-            _whereabouts(data),
-            style: AppTypography.screenContext.copyWith(
-              fontSize: 13,
-              color: colors.textSecondary,
-            ),
-          ),
-        ],
+        const SizedBox(height: AppSpacing.space4),
+        if (run.id == widget.runId)
+          BoardingTripHeader(run: run, detail: data)
+        else
+          const Text('Trip details unavailable'),
         if (result == null) ...[
           const SizedBox(height: AppSpacing.space12),
           Align(
@@ -291,21 +289,6 @@ class _ScanPageState extends State<ScanPage> {
         ),
       ],
     );
-  }
-
-  /// "Shiashie · Stop 3 of 11", or what is knowable before the first arrival.
-  ///
-  /// @param data - the run and its manifest.
-  /// @returns the line under the title.
-  static String _whereabouts(RunDetail data) {
-    final total = data.stops.length;
-    final seq = data.currentStopNumber;
-    if (seq == null || data.currentStopName == null) {
-      return total == 0
-          ? data.run.routeName
-          : '$total stops · none reported yet';
-    }
-    return '${data.currentStopName} · Stop $seq of $total';
   }
 
   Widget _viewfinder(BuildContext context, AppColors colors, Color tone) {

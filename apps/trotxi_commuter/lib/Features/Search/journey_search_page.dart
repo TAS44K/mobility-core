@@ -529,13 +529,11 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
         child: ListTile(
           contentPadding: const EdgeInsets.all(16),
           leading: const Icon(Icons.route_outlined),
-          title: Text(_browsing ? 'From $start to $end' : choice.route.name),
+          title: Text('From $start to $end'),
           subtitle: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (!_browsing)
-                Text('$start → $end')
-              else if (choice.route.name == '$start to $end' ||
+              if (choice.route.name == '$start to $end' ||
                   choice.route.name == '$end to $start')
                 Text('${choice.version.stops.length} stops')
               else
