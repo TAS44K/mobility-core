@@ -657,13 +657,25 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
         ref.invalidate(_planRequests(widget.client));
       }
     });
+    // Upcoming starts after the trip in the main card instead of repeating it.
+    // An offer or a failed status read leaves the next trip for Upcoming.
+    final shownAbove = journey != null || (!_hasRide && lifecycleAsync.hasError)
+        ? null
+        : switch (shown) {
+            null => next?.id,
+            RidePending(:final reservationId) ||
+            RideReserved(:final reservationId) => reservationId,
+            _ => null,
+          };
     // The main card already covers the undecided and empty-plan states.
     final showUpcoming =
         !waiting &&
         !_usesLiveJourney(shown) &&
-        (next != null ||
+        (upcomingBelow(upcoming.asData?.value, shownAbove) != null ||
             upcoming.asData == null ||
-            (journey == null && plan?.access.canReserve != true));
+            (journey == null &&
+                next == null &&
+                plan?.access.canReserve != true));
     final needsPlan =
         shown == null &&
         next == null &&
@@ -758,6 +770,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                       client: widget.client,
                       now: widget.now,
                       onSeeAll: widget.onShowTrips,
+                      shownAbove: shownAbove,
                       title: shown is RideCompleted
                           ? 'Next commute'
                           : 'Upcoming',
@@ -775,25 +788,22 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                     ),
                     const SizedBox(height: 16),
                   ],
-                  const SizedBox(height: 12),
                   if (!_usesLiveJourney(shown))
-                    Wrap(
-                      spacing: 12,
-                      children: [
-                        TextButton.icon(
-                          onPressed: widget.onShowRoutes,
-                          icon: const Icon(Icons.route_outlined, size: 18),
-                          label: const Text('Routes'),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: widget.onShowRoutes,
+                        // Start level with the cards, at the size of the
+                        // other Home links.
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.only(right: 12),
                         ),
-                        TextButton.icon(
-                          onPressed: _showInbox,
-                          icon: const Icon(
-                            Icons.notifications_outlined,
-                            size: 18,
-                          ),
-                          label: const Text('Updates'),
+                        icon: const Icon(Icons.route_outlined, size: 18),
+                        label: const Text(
+                          'Routes',
+                          style: TextStyle(fontSize: 12),
                         ),
-                      ],
+                      ),
                     ),
                 ],
               ),

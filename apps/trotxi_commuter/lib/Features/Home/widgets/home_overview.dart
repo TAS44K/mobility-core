@@ -36,8 +36,15 @@ final homeMembershipProvider = FutureProvider.autoDispose
 // A later offer must not hide the rider's earlier decision.
 typedef HomeJourneyWindow = ({
   wire.Reservation? next,
+  wire.Reservation? following,
   List<wire.Reservation> declined,
 });
+
+/// The first trip that the card at the top of Home is not already showing.
+wire.Reservation? upcomingBelow(HomeJourneyWindow? window, String? shownAbove) {
+  final next = window?.next;
+  return next != null && next.id == shownAbove ? window?.following : next;
+}
 
 final homeJourneyWindowProvider = FutureProvider.autoDispose
     .family<HomeJourneyWindow, CommuterApi>((ref, client) async {
@@ -48,7 +55,8 @@ final homeJourneyWindowProvider = FutureProvider.autoDispose
       client.ensureSession(generation);
       final now = clock().toUtc();
       unawaited(client.saveBoardingCodes(rows, now));
-      var next = upcomingReservations(rows, today, now).firstOrNull;
+      final upcoming = upcomingReservations(rows, today, now);
+      var next = upcoming.firstOrNull;
       var all = rows;
       if (next == null) {
         // Only a missing earlier candidate makes the final look-ahead day relevant.
@@ -72,7 +80,11 @@ final homeJourneyWindowProvider = FutureProvider.autoDispose
               )
               .toList()
             ..sort(compareHomeJourneys);
-      return (next: next, declined: declined);
+      return (
+        next: next,
+        following: upcoming.elementAtOrNull(1),
+        declined: declined,
+      );
     }, retry: noHomeRetry);
 
 final homeUpcomingDetailProvider = FutureProvider.autoDispose
@@ -207,11 +219,15 @@ class HomeUpcoming extends ConsumerWidget {
     required this.client,
     this.onSeeAll,
     this.title = 'Upcoming',
+    this.shownAbove,
     this.now = DateTime.now,
   });
   final CommuterApi client;
   final VoidCallback? onSeeAll;
   final String title;
+
+  /// The reservation in the card at the top of Home, which is not repeated.
+  final String? shownAbove;
   final DateTime Function() now;
 
   @override
@@ -220,13 +236,18 @@ class HomeUpcoming extends ConsumerWidget {
     final upcoming = ref.watch(homeJourneyWindowProvider(client));
     final hasValue = upcoming.hasValue && canRetainHomeData(upcoming);
     final today = ref.watch(homeServiceDayProvider);
-    final previous = hasValue ? upcoming.value?.next : null;
+    final previous = upcomingBelow(
+      hasValue ? upcoming.value : null,
+      shownAbove,
+    );
     final reservation =
         previous != null && previous.travelDate.compareTo(today) >= 0
         ? previous
         : null;
-    final detailAsync = ref.watch(homeUpcomingDetailProvider(client));
-    final candidate = reservation == null || !canRetainHomeData(detailAsync)
+    final detailAsync = reservation == null
+        ? null
+        : ref.watch(homeDetailProvider((client, reservation.id)));
+    final candidate = detailAsync == null || !canRetainHomeData(detailAsync)
         ? null
         : detailAsync.value;
     final detail =
@@ -262,7 +283,7 @@ class HomeUpcoming extends ConsumerWidget {
         (!cancelled &&
             reservation?.status == wire.ReservationStatusEnum.pending &&
             reservation?.journeyConfirmed == true);
-    final subtitle = upcoming.hasError && !hasValue
+    final subtitle = upcoming.hasError && reservation == null
         ? 'Could not load upcoming trips. Tap to retry.'
         : reservation == null
         ? 'Your next reservation will appear here.'

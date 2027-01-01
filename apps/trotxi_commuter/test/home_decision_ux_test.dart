@@ -92,6 +92,76 @@ void main() {
     expect(find.text('Confirm ride'), findsOneWidget);
     expect(f.requests.where((r) => r.method == 'POST'), isEmpty);
   });
+  Map<String, Object?> booked(String id, int days, {String? status}) => {
+    ...reservation(id: id, days: days, status: status ?? 'reserved'),
+    'tripId': 'run-$id',
+    'tripScheduledAt': journey(days: days)['scheduledAt'],
+    'tripStatus': 'scheduled',
+    'journeyConfirmed': true,
+  };
+
+  for (final days in [0, 1]) {
+    testWidgets('a trip $days days away is not repeated under Upcoming', (
+      t,
+    ) async {
+      final f = withReservations([booked('only', days, status: 'pending')]);
+      await mountHome(t, f, size: const Size(440, 1450));
+      expect(find.text('RIDE CONFIRMED'), findsOneWidget);
+      expect(find.byType(HomeUpcoming), findsNothing);
+      expect(find.byType(HomePlanSummary), findsOneWidget);
+      expect(
+        f.requests.where((r) => r.path == '/v1/me/reservations/only'),
+        hasLength(1),
+      );
+      await t.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('Upcoming opens the trip after the one $days days away', (
+      t,
+    ) async {
+      final f = withReservations([
+        booked('later', days + 3),
+        booked('second', days + 2),
+        booked('first', days),
+      ]);
+      await mountHome(t, f, size: const Size(440, 1450));
+      expect(find.text('Vehicle first'), findsOneWidget);
+      final upcoming = find.byType(HomeUpcoming);
+      expect(
+        find.descendant(
+          of: upcoming,
+          matching: find.text(
+            '${DateTime.parse('${booked('second', days + 2)['travelDate']}').day}',
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        f.requests.where((r) => r.path == '/v1/me/reservations/second'),
+        hasLength(1),
+      );
+      expect(
+        f.requests.where((r) => r.path == '/v1/me/reservations/later'),
+        isEmpty,
+      );
+      await t.pumpWidget(const SizedBox());
+    });
+  }
+
+  testWidgets('an offer on top leaves the next booked trip under Upcoming', (
+    t,
+  ) async {
+    final f = withReservations([booked('kept', 2)], offer: journey(days: 1));
+    await mountHome(t, f, size: const Size(440, 1450));
+    expect(find.text('Confirm ride'), findsOneWidget);
+    expect(find.byType(HomeUpcoming), findsOneWidget);
+    expect(
+      f.requests.where((r) => r.path == '/v1/me/reservations/kept'),
+      hasLength(1),
+    );
+    await t.pumpWidget(const SizedBox());
+  });
+
   testWidgets('adjacent trip and plan cards share corners and stay apart', (
     t,
   ) async {
@@ -102,10 +172,25 @@ void main() {
         'tripStatus': 'scheduled',
         'journeyConfirmed': true,
       },
+      {
+        ...reservation(id: 'later', days: 2),
+        'tripScheduledAt': journey(days: 2)['scheduledAt'],
+        'tripStatus': 'scheduled',
+      },
     ]);
     await mountHome(t, f, size: const Size(440, 1250));
     final upcoming = find.byType(HomeUpcoming);
     final plan = find.byType(HomePlanSummary);
+    // The one small link below lines up with the cards.
+    final routes = find.byIcon(Icons.route_outlined);
+    expect(t.getTopLeft(routes).dx, t.getTopLeft(plan).dx);
+    final link = find.ancestor(
+      of: routes,
+      matching: find.byWidgetPredicate((w) => w is TextButton),
+    );
+    expect(t.getSize(link).height, greaterThanOrEqualTo(44));
+    expect(find.text('Updates'), findsNothing);
+    expect(find.byTooltip('Open notifications'), findsOneWidget);
     expect(t.getTopLeft(plan).dy - t.getBottomLeft(upcoming).dy, 12);
     for (final surface in [upcoming, plan]) {
       final panel = t
