@@ -4,6 +4,7 @@ import { createCipheriv, createDecipheriv, hkdfSync, randomBytes, randomUUID } f
 import type { Pool, PoolClient } from 'pg';
 import { z } from 'zod';
 import { EmailSendError, type EmailSender, type EmailMessage } from './resend.js';
+import { offerSource, openOffer } from './offer-alert.js';
 import { ghanaTime } from './format.js';
 import { renderHtml, renderText, type EmailContent } from './layout.js';
 import type { RenewalNotice } from '../payments/auto-renewal.js';
@@ -39,6 +40,7 @@ type Kind =
   | 'commuter_password_changed'
   | 'scheduled_report'
   | 'ops_invitation'
+  | 'standby_offered'
   | 'subscription_active'
   | 'subscription_expiring'
   | 'erasure_requested'
@@ -98,7 +100,22 @@ export type EmailStats = {
   unknown: number;
 };
 
-export class TransactionalEmail {
+export interface PlanOfferEmail {
+  queueOffer(c: PoolClient, userId: string, offerId: string): Promise<string | undefined>;
+  sendQueued?(id: string): Promise<void>;
+}
+
+const offerDeadline = new Intl.DateTimeFormat('en-GH', {
+  timeZone: 'Africa/Accra',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+  hour12: true,
+});
+
+export class TransactionalEmail implements PlanOfferEmail {
   private readonly key: Buffer;
   constructor(
     private readonly options: {
@@ -150,15 +167,16 @@ export class TransactionalEmail {
     if (!email || !z.email().safeParse(email).success) return undefined;
     const id = randomUUID();
     // Staging mail says so, in words that fit what the message is about.
-    const stagingNote = kind.startsWith('commuter_')
-      ? 'This email is for a Trotxi staging test account, not production.'
-      : kind === 'scheduled_report'
-        ? 'This scheduled report was generated in Trotxi staging.'
-        : kind === 'ops_invitation'
-          ? 'This invitation is for Trotxi staging, not production.'
-          : kind.startsWith('driver_')
-            ? 'This is a Trotxi staging test account. It is not for live operations.'
-            : 'This is a Trotxi staging test. No real payment was taken.';
+    const stagingNote =
+      kind.startsWith('commuter_') || kind === 'standby_offered'
+        ? 'This email is for a Trotxi staging test account, not production.'
+        : kind === 'scheduled_report'
+          ? 'This scheduled report was generated in Trotxi staging.'
+          : kind === 'ops_invitation'
+            ? 'This invitation is for Trotxi staging, not production.'
+            : kind.startsWith('driver_')
+              ? 'This is a Trotxi staging test account. It is not for live operations.'
+              : 'This is a Trotxi staging test. No real payment was taken.';
     const theme = {
       ...(this.options.staging ? { stagingNote } : {}),
       ...(this.options.assetOrigin
@@ -370,6 +388,38 @@ export class TransactionalEmail {
       'Your Trotxi password has been set',
     );
   };
+
+  // Use the account contact used for receipts, never an unconfirmed signup
+  // address. The alert window closes after one day or at the offer deadline.
+  async queueOffer(c: PoolClient, userId: string, offerId: string) {
+    const row = (
+      await c.query(
+        `SELECT u.email, o.expires_at, least(o.expires_at,n.created_at+interval '24 hours') AS send_until
+       ${offerSource} ${openOffer} AND n.user_id=$1 AND o.id=$2`,
+        [userId, offerId],
+      )
+    ).rows[0];
+    if (!row?.email) return;
+    return this.enqueue(
+      c,
+      userId,
+      'standby_offered',
+      offerId,
+      row.email,
+      {
+        preview: 'Review your fare, travel days and plan dates in Trotxi.',
+        heading: 'Your plan offer is ready',
+        paragraphs: [
+          'Open Trotxi and tap the Notifications bell on Home. Select your offer to review the fare, travel days and plan dates.',
+          'If the plan works for you, complete payment in the app before the offer expires.',
+        ],
+        details: [['Offer expires', `${offerDeadline.format(row.expires_at)} Ghana time`]],
+      },
+      'Your Trotxi plan offer is ready',
+      '',
+      { expiresAt: row.send_until },
+    );
+  }
 
   // Invoked inside fulfilment's existing transaction, after allocation. A
   // rollback leaves neither the membership effect nor a queued notification.
@@ -690,6 +740,14 @@ export class TransactionalEmail {
                 await c.query(
                   `SELECT 1 FROM app.ops_invitations WHERE id=$1 AND state='pending' AND expires_at>clock_timestamp() AND email=$2 AND $3='ops_invitation:'||id::text||':'||version::text`,
                   [row.source_id, payload.to, current.dedupe_key],
+                )
+              ).rowCount;
+            if (row.kind === 'standby_offered')
+              eligible = !!(
+                await c.query(
+                  `SELECT 1 ${offerSource} ${openOffer}
+                 AND o.id=$1 AND n.user_id=$2 AND u.email=$3 FOR SHARE OF a,o`,
+                  [row.source_id, row.user_id, payload.to],
                 )
               ).rowCount;
             if (row.kind === 'subscription_expiring')

@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
 import { fail, requireReason, TransportError } from '../transport/errors.js';
 import { canonical, type Actor, type Body, type Outcome } from '../transport/service.js';
+import type { PlanOfferEmail } from '../notifications/email.js';
 import type { Purchases } from '../payments/purchases.js';
 import { cursorCodec } from '../transport/cursor.js';
 import { Pricing } from '../payments/pricing.js';
@@ -67,6 +68,7 @@ export class StandbyService {
       pool: Pool;
       authorizeSession: (c: PoolClient, actor: Actor) => Promise<void>;
       purchases: Purchases;
+      offerEmail?: PlanOfferEmail;
       cursorSecret: Buffer;
     },
   ) {}
@@ -389,7 +391,8 @@ export class StandbyService {
     const input = fromInterest ? (payload.offer as Body) : payload;
     const keyHash = createHash('sha256').update(key).digest('hex');
     const inputHash = createHash('sha256').update(canonical(payload)).digest('hex');
-    return this.tx(async (c) => {
+    let queued: string | undefined;
+    const result = await this.tx<Outcome>(async (c) => {
       await this.authorize(c, actor, true);
       if (fromInterest) {
         await matchInterest(c, identifier(id), payload, (routeId, legs) =>
@@ -472,8 +475,13 @@ export class StandbyService {
         offerId,
         JSON.stringify(receipt),
       ]);
+      queued = await this.options.offerEmail?.queueOffer(c, row.user_id, offerId);
       return { status: 201, headers: {}, body: { data: receipt } };
     });
+    // Never contact the provider inside the offer transaction. If this
+    // immediate attempt fails, the ordinary email worker owns the retry.
+    if (queued) void this.options.offerEmail?.sendQueued?.(queued).catch(() => undefined);
+    return result;
   }
   async accept(actor: Actor, id: string, key: string): Promise<Outcome> {
     const keyHash = createHash('sha256').update(key).digest('hex');

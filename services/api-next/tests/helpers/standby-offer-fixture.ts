@@ -1,3 +1,5 @@
+import type { Pool } from 'pg';
+import type { PlanOfferEmail } from '../../src/notifications/email.js';
 import type { TestContext } from 'node:test';
 import { randomUUID } from 'node:crypto';
 import { setup, files } from './financial-fixture.js';
@@ -21,6 +23,7 @@ export async function fixture(
   target = true,
   requireOffer = false,
   serviceFrom?: string,
+  offerEmail?: (pool: Pool) => PlanOfferEmail,
 ) {
   const f = await setup(t, {}, false, files.length, serviceFrom);
   await f.owner.query("UPDATE app.users SET first_name='Test',last_name='Rider' WHERE id=$1", [
@@ -69,6 +72,7 @@ export async function fixture(
       : undefined,
   });
   const standby = new StandbyService({
+    offerEmail: offerEmail?.(f.runtime),
     pool: f.runtime,
     authorizeSession: f.dependencies.authorizeSession,
     purchases,
@@ -148,9 +152,13 @@ export async function fixture(
   };
 }
 
-export async function offeredFixture(t: TestContext, futureService = false) {
+export async function offeredFixture(
+  t: TestContext,
+  futureService = false,
+  offerEmail?: (pool: Pool) => PlanOfferEmail,
+) {
   const start = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
-  const f = await fixture(t, true, true, futureService ? start : undefined);
+  const f = await fixture(t, true, true, futureService ? start : undefined, offerEmail);
   await f.owner.query("UPDATE app.users SET display_name='Offer rider' WHERE id=$1", [
     f.actor.userId,
   ]);

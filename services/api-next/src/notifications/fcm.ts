@@ -148,7 +148,9 @@ export class FcmSender implements PushSender {
                   kind === 'trip_update'
                     ? 'Your trip has changed'
                     : kind === 'inbox_update'
-                      ? 'Your Trotxi inbox has an update'
+                      ? expiresAt
+                        ? 'Your Trotxi plan offer is ready'
+                        : 'Your Trotxi inbox has an update'
                       : kind === 'driver_assignment'
                         ? 'Your schedule changed'
                         : 'Confirm your commute',
