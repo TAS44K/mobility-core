@@ -42,7 +42,8 @@
   max-width: 100%;
   text-overflow: ellipsis;
   color: var(--ops-text);
-  background: var(--ops-surface-raised);
+  background: var(--rk-field-fill);
+  border-color: var(--rk-field-line);
 }
 
 .rk-draft-editor[data-theme='dark'] :is(input, select) {

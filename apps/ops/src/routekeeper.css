@@ -9,6 +9,20 @@
   color-scheme: light;
 }
 
+/* Portalled dialogs carry their own theme outside the workspace. */
+:is([data-theme='light'], [data-appearance='light']) {
+  --rk-accent: #096339;
+  --rk-field-line: color-mix(in srgb, var(--rk-accent) 70%, var(--ops-border, #e5e1e8));
+}
+:is([data-theme='dark'], [data-appearance='dark']) {
+  --rk-accent: #38d5c5;
+  --rk-field-line: color-mix(in srgb, var(--rk-accent) 45%, var(--ops-border, #413b45));
+}
+:is([data-theme], [data-appearance]) {
+  --rk-field-fill: color-mix(in srgb, var(--rk-accent) 11%, var(--colorNeutralBackground1));
+  --rk-note-fill: color-mix(in srgb, var(--rk-accent) 6%, var(--colorNeutralBackground1));
+}
+
 .rk-shell {
   --rk-base: #ece9ee;
   --rk-canvas: #f4efe3;
@@ -22,7 +36,6 @@
   --rk-line: #cbc0d0;
   --rk-ink: #29242b;
   --rk-muted: #6b636e;
-  --rk-accent: #096339;
   --rk-tint: #eae5ea;
   --rk-selected: #e8e0d4;
   --rk-filter: #f5f1f7;
@@ -67,7 +80,6 @@
   --rk-line: #48414f;
   --rk-ink: #f3ebdd;
   --rk-muted: #afa8b4;
-  --rk-accent: #38d5c5;
   --rk-tint: #28222e;
   --rk-selected: #2b2831;
   --rk-filter: #242028;
@@ -374,14 +386,14 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.rk-directory input {
+.rk-directory[data-appearance] input {
   width: 100%;
   height: 42px;
   margin: 8px 0 12px;
   padding: 0 14px;
-  border: 1px solid var(--colorNeutralStroke1);
+  border: 1px solid var(--rk-field-line);
   border-radius: 21px;
-  background: var(--colorNeutralBackground1);
+  background: var(--rk-field-fill);
   color: var(--colorNeutralForeground1);
 }
 .rk-directory nav,

@@ -170,6 +170,12 @@
   line-height: 20px;
   overflow-wrap: anywhere;
 }
+.support-dialog-body
+  label:has(:is(input:not([type='radio'], [type='checkbox']), select, textarea)) {
+  --case-field: var(--rk-field-fill);
+  --case-muted: var(--case-ink);
+  --case-line: var(--rk-field-line);
+}
 .support-dialog-body label {
   border: 1px solid var(--case-line);
   border-radius: 14px;

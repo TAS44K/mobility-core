@@ -1249,6 +1249,43 @@ select {
   color: var(--ops-text);
   background: var(--ops-surface-raised);
 }
+.rk-action-dialog .dialog-form {
+  min-width: 0;
+  accent-color: var(--rk-accent);
+}
+.rk-action-dialog .dialog-form label {
+  color: var(--ops-text);
+}
+.rk-action-dialog
+  .dialog-form
+  :where(input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea) {
+  min-width: 0;
+  background-color: var(--rk-field-fill);
+  border-color: var(--rk-field-line);
+}
+.rk-action-dialog
+  .dialog-form
+  :is(input, select, textarea):focus-visible:not([aria-invalid='true']) {
+  outline: 2px solid var(--rk-accent);
+  outline-offset: -2px;
+}
+.rk-action-dialog .check-row input {
+  min-height: 0;
+  padding: 0;
+  flex-shrink: 0;
+}
+.rk-action-dialog .dialog-note,
+.support-dialog-body .dialog-note {
+  background: var(--rk-note-fill);
+}
+.rk-action-dialog .dialog-form > fieldset {
+  min-width: 0;
+  border: 1px solid color-mix(in srgb, var(--rk-accent) 32%, var(--colorNeutralBackground1));
+  border-radius: 12px;
+}
+.rk-action-dialog .dialog-form > fieldset > label + label {
+  margin-top: 10px;
+}
 [data-theme] .detail-drawer {
   top: 80px;
   right: 8px;

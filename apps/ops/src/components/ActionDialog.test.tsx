@@ -1,8 +1,32 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { FluentProvider } from '@fluentui/react-components';
 import { expect, it, vi } from 'vitest';
-import { trotxiLight } from '../theme';
+import { trotxiDark, trotxiLight } from '../theme';
 import { ActionDialog } from './ActionDialog';
+import { OpsAppearance } from './OpsArtwork';
+
+it.each(['dark', 'light'] as const)('carries the %s theme into the dialog portal', (appearance) => {
+  const { container } = render(
+    <FluentProvider
+      theme={appearance === 'dark' ? trotxiDark : trotxiLight}
+      data-theme={appearance}
+    >
+      <OpsAppearance.Provider value={appearance}>
+        <ActionDialog open title="Add driver" onClose={vi.fn()} onConfirm={vi.fn()}>
+          <label>
+            Name
+            <input />
+          </label>
+        </ActionDialog>
+      </OpsAppearance.Provider>
+    </FluentProvider>,
+  );
+  const dialog = screen.getByRole('dialog');
+  expect(container).not.toContainElement(dialog);
+  expect(dialog).toHaveAttribute('data-theme', appearance);
+  expect(dialog).toHaveClass('rk-action-dialog');
+});
+
 function show(confirm = vi.fn().mockResolvedValue(undefined), disabled = false) {
   const close = vi.fn();
   render(

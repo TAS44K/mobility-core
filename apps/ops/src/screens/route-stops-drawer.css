@@ -117,9 +117,9 @@
   width: 100%;
   height: 44px;
   padding: 0 16px 0 35px;
-  border: 1px solid var(--drawer-line);
+  border: 1px solid var(--rk-field-line);
   border-radius: 22px;
-  background: var(--drawer-row);
+  background: var(--rk-field-fill);
   color: inherit;
   font: inherit;
   font-size: 13px;
@@ -129,6 +129,8 @@
   font-size: 12px;
 }
 .rk-stops-meta select {
+  background: var(--rk-field-fill);
+  border-color: var(--rk-field-line);
   min-height: 40px;
   padding-inline: 10px;
   cursor: pointer;

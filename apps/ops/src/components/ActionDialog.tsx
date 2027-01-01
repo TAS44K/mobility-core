@@ -11,6 +11,7 @@ import {
 } from '@fluentui/react-components';
 import { useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 
+import { OpsAppearance } from './OpsArtwork';
 import { ReviewDialog } from './ReviewDialog';
 import { ReviewContext } from './ReviewContext';
 
@@ -48,6 +49,7 @@ export function ActionDialog({
   children: ReactNode;
 }) {
   const readOnly = useContext(ReviewContext);
+  const appearance = useContext(OpsAppearance);
   const [reviewing, setReviewing] = useState(false);
   const [working, setWorking] = useState(false);
   const submitting = useRef(false);
@@ -254,7 +256,10 @@ export function ActionDialog({
         if (!data.open && !working) onClose();
       }}
     >
-      <DialogSurface className={wide ? 'dialog-surface-wide' : undefined}>
+      <DialogSurface
+        data-theme={appearance}
+        className={wide ? 'rk-action-dialog dialog-surface-wide' : 'rk-action-dialog'}
+      >
         <DialogBody>
           <DialogTitle>{title}</DialogTitle>
           <DialogContent>{content}</DialogContent>
