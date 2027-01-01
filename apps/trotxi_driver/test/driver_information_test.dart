@@ -41,6 +41,17 @@ void main() {
         driverInformationSections['Your information'],
         contains('Firebase'),
       );
+      // The same words as the rest of the app.
+      for (final text in driverInformationSections.values) {
+        expect(
+          text,
+          isNot(
+            matches(
+              RegExp(r'\b(run|manifests?|operations)\b', caseSensitive: false),
+            ),
+          ),
+        );
+      }
       final contact = find.text('SUPPORT & PRIVACY REQUESTS');
       await tester.scrollUntilVisible(contact, 400);
       expect(contact, findsOneWidget);

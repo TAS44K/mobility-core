@@ -505,6 +505,11 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
     });
   }
 
+  bool _isConfirmed(wire.Reservation row) =>
+      row.status == wire.ReservationStatusEnum.reserved ||
+      row.status == wire.ReservationStatusEnum.pending &&
+          row.journeyConfirmed == true;
+
   bool _waitingForBus(wire.Reservation row, DateTime now) =>
       isLateJourney(row, now) || awaitingReallocation(row);
 
@@ -625,6 +630,19 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
         ? offered
         : null;
     final journey = waiting ? null : offer;
+    // With a booked trip on top, let the rider confirm the next one early.
+    // A trip booked before it keeps its place in Upcoming instead.
+    final toConfirm =
+        !live &&
+            !waiting &&
+            offer == null &&
+            next != null &&
+            _isConfirmed(next) &&
+            offered != null &&
+            offered.scheduledAt.isAfter(now) &&
+            _beforeReservation(offered, upcoming.asData?.value.following)
+        ? offered
+        : null;
     // Wake once for the next real change. At the scheduled time refresh the
     // trip status, then allow a delayed confirmed ride its two-hour window.
     final boundaries = [
@@ -657,13 +675,25 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
         ref.invalidate(_planRequests(widget.client));
       }
     });
+    // Upcoming starts after the trip in the main card instead of repeating it.
+    // An offer or a failed status read leaves the next trip for Upcoming.
+    final shownAbove = journey != null || (!_hasRide && lifecycleAsync.hasError)
+        ? null
+        : switch (shown) {
+            null => next?.id,
+            RidePending(:final reservationId) ||
+            RideReserved(:final reservationId) => reservationId,
+            _ => null,
+          };
     // The main card already covers the undecided and empty-plan states.
     final showUpcoming =
         !waiting &&
         !_usesLiveJourney(shown) &&
-        (next != null ||
+        (upcomingBelow(upcoming.asData?.value, shownAbove) != null ||
             upcoming.asData == null ||
-            (journey == null && plan?.access.canReserve != true));
+            (journey == null &&
+                next == null &&
+                plan?.access.canReserve != true));
     final needsPlan =
         shown == null &&
         next == null &&
@@ -753,11 +783,16 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                     ),
                     const SizedBox(height: 16),
                   ],
+                  if (toConfirm != null && !_usesLiveJourney(shown)) ...[
+                    _buildConfirmNext(toConfirm, plan),
+                    const SizedBox(height: AppSpacing.cardGap),
+                  ],
                   if (showUpcoming) ...[
                     HomeUpcoming(
                       client: widget.client,
                       now: widget.now,
                       onSeeAll: widget.onShowTrips,
+                      shownAbove: shownAbove,
                       title: shown is RideCompleted
                           ? 'Next commute'
                           : 'Upcoming',
@@ -775,25 +810,22 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                     ),
                     const SizedBox(height: 16),
                   ],
-                  const SizedBox(height: 12),
                   if (!_usesLiveJourney(shown))
-                    Wrap(
-                      spacing: 12,
-                      children: [
-                        TextButton.icon(
-                          onPressed: widget.onShowRoutes,
-                          icon: const Icon(Icons.route_outlined, size: 18),
-                          label: const Text('Routes'),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: widget.onShowRoutes,
+                        // Start level with the cards, at the size of the
+                        // other Home links.
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.only(right: 12),
                         ),
-                        TextButton.icon(
-                          onPressed: _showInbox,
-                          icon: const Icon(
-                            Icons.notifications_outlined,
-                            size: 18,
-                          ),
-                          label: const Text('Updates'),
+                        icon: const Icon(Icons.route_outlined, size: 18),
+                        label: const Text(
+                          'Routes',
+                          style: TextStyle(fontSize: 12),
                         ),
-                      ],
+                      ),
                     ),
                 ],
               ),
@@ -1066,6 +1098,86 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
     return commute.legs.where((leg) => leg.direction == direction).firstOrNull;
   }
 
+  // Only confirming is offered here. Skipping uses the main card for Undo,
+  // which would hide the boarding pass of the trip already booked.
+  Widget _buildConfirmNext(
+    wire.MembershipNextJourney journey,
+    wire.Membership? plan,
+  ) {
+    final colors = context.appColors;
+    final stops = _currentLeg(plan, journey);
+    final leg =
+        journey.direction == wire.MembershipNextJourneyDirectionEnum.return_
+        ? 'Coming back'
+        : 'Going';
+    final time = DateFormat('h:mm a').format(journey.scheduledAt.toUtc());
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 8),
+        Text(
+          'Next trip to confirm',
+          style: AppTypography.label.copyWith(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: colors.textPrimary,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.cardGap),
+        Material(
+          key: const ValueKey('home-confirm-next'),
+          color: colors.surfaceElevated,
+          shape: MobileDesign.cardShape(colors.borderSubtle),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    HomeDateTile(date: journey.travelDate.toDateTime()),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            stops == null
+                                ? leg
+                                : '${stops.pickupName} → ${stops.dropoffName}',
+                            style: AppTypography.label.copyWith(
+                              fontWeight: FontWeight.w600,
+                              fontFamilyFallback: const ['Inter'],
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            stops == null
+                                ? 'Departs $time'
+                                : '$leg · Departs $time',
+                            style: AppTypography.caption.copyWith(
+                              color: colors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                _pillButton(
+                  label: RideActions.confirm,
+                  filled: true,
+                  onTap: () => _decideJourney(journey, true),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildSkippedJourney(wire.Reservation row) {
     final outbound = row.direction == wire.ReservationDirectionEnum.outbound;
     final departure = row.tripScheduledAt!.toUtc();
@@ -1131,10 +1243,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
         upcoming.journeyConfirmed != true) {
       return _buildReviewCard(upcoming.id, _matchingUpcomingDetail(upcoming));
     }
-    if (upcoming != null &&
-        (upcoming.status == wire.ReservationStatusEnum.reserved ||
-            upcoming.status == wire.ReservationStatusEnum.pending &&
-                upcoming.journeyConfirmed == true)) {
+    if (upcoming != null && _isConfirmed(upcoming)) {
       final detail = _matchingUpcomingDetail(upcoming);
       return _buildReservedCard(
         const EtaPhase(isEstimated: true),

@@ -16,10 +16,10 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Trotxi Driver uses the camera to scan rider boarding passes and to take your profile photo.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Choose a profile photo so riders and operations can recognise you.</string>
+	<string>Choose a profile photo so riders and our team can recognise you.</string>
 	<!-- Collection is limited by the signed-in active trip, not permission lifetime. -->
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Trotxi Driver shares your bus location with eligible riders and operations during an active trip, including when the screen is locked or the app is in the background.</string>
+	<string>Trotxi Driver shares your bus location with eligible riders and our team during an active trip, including when the screen is locked or the app is in the background.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>Continue sharing the bus location during an active trip when the screen is locked. Trotxi stops collection when the trip ends or you sign out.</string>
 	<key>UIBackgroundModes</key>

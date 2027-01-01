@@ -12,7 +12,8 @@ import 'package:trotxi_commuter/Features/Home/widgets/Tabs/trip_tracking_page.da
 import 'package:trotxi_commuter/Features/Home/widgets/home_overview.dart';
 import 'package:trotxi_commuter/core/config/theme/app_theme.dart';
 import 'package:trotxi_commuter/main.dart' show trotxiClientProvider;
-import 'figma_home_test.dart' show homeFixture, mountHome, reservation;
+import 'figma_home_test.dart'
+    show homeFixture, mountHome, reservation, returnReservation;
 import 'commuter_fonts.dart';
 import 'replacement_fixture.dart';
 
@@ -256,7 +257,7 @@ void main() {
     'a slow manual refresh preserves the complete card and its layout',
     (tester) async {
       await loadCommuterFonts();
-      final f = homeFixture();
+      final f = homeFixture(returning: true);
       addTearDown(f.api.dispose);
       await mountHome(tester, f);
       final bounds = tester.getRect(
@@ -265,7 +266,9 @@ void main() {
       final delayed = Completer<void>();
       final original = f.reply;
       f.reply = (r) => r.path == '/v1/me/reservations'
-          ? delayed.future.then((_) => jsonResponse(page([reservation()])))
+          ? delayed.future.then(
+              (_) => jsonResponse(page([reservation(), returnReservation()])),
+            )
           : original(r);
       final refresh = tester
           .widget<RefreshIndicator>(find.byType(RefreshIndicator))
@@ -275,7 +278,7 @@ void main() {
         tester.getRect(find.byKey(const ValueKey('home-journey-status'))),
         bounds,
       );
-      expect(find.text('Adenta → Airport City'), findsWidgets);
+      expect(find.text('Airport City → Adenta'), findsWidgets);
       expect(find.text('Pickup · Adenta'), findsWidgets);
       expect(find.text('Drop-off · Airport City'), findsWidgets);
       expect(find.byType(CircularProgressIndicator), findsNothing);
@@ -478,20 +481,32 @@ void main() {
   testWidgets(
     'same reservation reallocation drops previous upcoming trip details',
     (tester) async {
-      final f = homeFixture();
+      final f = homeFixture(returning: true);
       addTearDown(f.api.dispose);
       await mountHome(tester, f);
+      final oldStops = find.descendant(
+        of: find.byType(HomeUpcoming),
+        matching: find.text('Airport City → Adenta'),
+        skipOffstage: false,
+      );
+      await tester.scrollUntilVisible(
+        oldStops,
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(oldStops, findsOneWidget);
       final original = f.reply;
       final delayed = Completer<void>();
       f.reply = (r) {
         if (r.path == '/v1/me/reservations') {
           return jsonResponse(
             page([
-              {...reservation(), 'tripId': 'new-trip'},
+              reservation(),
+              {...returnReservation(), 'tripId': 'new-trip'},
             ]),
           );
         }
-        if (r.path == '/v1/me/reservations/seat') {
+        if (r.path == '/v1/me/reservations/back') {
           return delayed.future.then((_) => original(r));
         }
         return original(r);
@@ -512,11 +527,7 @@ void main() {
             .first,
       );
       await settle(tester);
-      final wrongOldRoute = find.descendant(
-        of: find.byType(HomeUpcoming),
-        matching: find.text('Adenta to Airport City'),
-      );
-      final found = wrongOldRoute.evaluate().length;
+      final found = oldStops.evaluate().length;
       delayed.complete();
       await settle(tester);
       await tester.pumpWidget(const SizedBox());

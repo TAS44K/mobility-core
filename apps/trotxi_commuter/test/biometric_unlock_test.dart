@@ -37,6 +37,7 @@ void main() {
   late Duration elapsed;
   late int deviceVersion;
   late Future<int> Function() readVersion;
+  late bool splitScreen;
 
   Widget app(ScopedTokenStore store, Future<bool> Function() authenticate) =>
       MaterialApp(
@@ -58,8 +59,10 @@ void main() {
     elapsed = Duration.zero;
     deviceVersion = 0;
     readVersion = () async => deviceVersion;
+    splitScreen = false;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(privacy, (call) async {
+          if (call.method == 'inSplitScreen') return splitScreen;
           expect(call.method, 'lockVersion');
           return readVersion();
         });
@@ -84,7 +87,7 @@ void main() {
 
         final lifecycle = tester.binding.handleAppLifecycleStateChanged;
         lifecycle(AppLifecycleState.inactive);
-        await tester.pump();
+        await tester.pumpAndSettle();
         expect(find.text(privateContent), findsNothing);
         elapsed += const Duration(minutes: 2);
         lifecycle(AppLifecycleState.resumed);
@@ -102,6 +105,78 @@ void main() {
         lifecycle(AppLifecycleState.resumed);
         await tester.pumpAndSettle();
         expect(prompts, 1);
+        expect(find.text(privateContent), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      '$application: split screen keeps the trip on show until the app is left',
+      (tester) async {
+        final storage = MemoryStorage();
+        final current = storeFor(storage, application);
+        await storage.write(
+          '${current.scope.storageKey}.biometric-unlock',
+          'enabled',
+        );
+        var prompts = 0;
+        await tester.pumpWidget(app(current, () async => ++prompts == 1));
+        await tester.pumpAndSettle();
+        final lifecycle = tester.binding.handleAppLifecycleStateChanged;
+        splitScreen = true;
+
+        // Touching Maps takes the focus but leaves Trotxi on the screen.
+        lifecycle(AppLifecycleState.inactive);
+        await tester.pumpAndSettle();
+        expect(find.text(privateContent), findsOneWidget);
+        elapsed += const Duration(minutes: 5);
+        lifecycle(AppLifecycleState.resumed);
+        await tester.pumpAndSettle();
+        expect(find.text(privateContent), findsOneWidget);
+        expect(prompts, 1);
+
+        // Leaving both apps still hides the trip and asks for an unlock.
+        lifecycle(AppLifecycleState.inactive);
+        await tester.pump();
+        lifecycle(AppLifecycleState.hidden);
+        lifecycle(AppLifecycleState.paused);
+        elapsed += const Duration(minutes: 1);
+        lifecycle(AppLifecycleState.hidden);
+        lifecycle(AppLifecycleState.inactive);
+        await tester.pump();
+        expect(find.text(privateContent), findsNothing);
+        lifecycle(AppLifecycleState.resumed);
+        await tester.pumpAndSettle();
+        expect(find.text(privateContent), findsNothing);
+        expect(find.text('Unlock Trotxi'), findsOneWidget);
+        expect(prompts, 2);
+      },
+    );
+
+    testWidgets(
+      '$application: a slow split-screen answer never covers a resumed app',
+      (tester) async {
+        final storage = MemoryStorage();
+        final current = storeFor(storage, application);
+        await storage.write(
+          '${current.scope.storageKey}.biometric-unlock',
+          'enabled',
+        );
+        await tester.pumpWidget(app(current, () async => true));
+        await tester.pumpAndSettle();
+        final answer = Completer<bool>();
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(
+              privacy,
+              (call) => call.method == 'inSplitScreen'
+                  ? answer.future
+                  : readVersion(),
+            );
+        final lifecycle = tester.binding.handleAppLifecycleStateChanged;
+        lifecycle(AppLifecycleState.inactive);
+        await tester.pump();
+        lifecycle(AppLifecycleState.resumed);
+        answer.complete(false);
+        await tester.pumpAndSettle();
         expect(find.text(privateContent), findsOneWidget);
       },
     );
@@ -186,6 +261,7 @@ void main() {
         final first = Completer<int>();
         readVersion = () => first.future;
         lifecycle(AppLifecycleState.inactive);
+        await tester.pumpAndSettle();
         lifecycle(AppLifecycleState.resumed);
         await tester.pump();
         expect(find.text(privateContent), findsNothing);

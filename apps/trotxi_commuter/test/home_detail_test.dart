@@ -114,7 +114,7 @@ void main() {
         );
         expect(
           find.text('Actual route'),
-          detailAvailable ? findsNWidgets(2) : findsNothing,
+          detailAvailable ? findsOneWidget : findsNothing,
         );
         expect(
           container

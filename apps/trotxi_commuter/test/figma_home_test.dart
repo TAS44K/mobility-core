@@ -36,6 +36,13 @@ Map<String, Object?> reservation({
   'version': 1,
 };
 
+/// The trip after [reservation], so Home has something left to list.
+Map<String, Object?> returnReservation() => {
+  ...reservation(id: 'back', days: 2),
+  'tripId': 'trip-back',
+  'direction': 'return',
+};
+
 Map<String, Object?> membership({bool active = true}) => {
   'membership': null,
   'coverage': active
@@ -59,7 +66,7 @@ Map<String, Object?> membership({bool active = true}) => {
   },
 };
 
-Fixture homeFixture({bool empty = false}) {
+Fixture homeFixture({bool empty = false, bool returning = false}) {
   final f = Fixture();
   f.transport.dio.interceptors.removeWhere((i) => i is wire.AuthInterceptor);
   f.reply = (r) {
@@ -70,7 +77,34 @@ Fixture homeFixture({bool empty = false}) {
       return jsonResponse({'data': membership(active: !empty)});
     }
     if (r.path == '/v1/me/reservations') {
-      return jsonResponse(page(empty ? [] : [reservation()]));
+      return jsonResponse(
+        page(empty ? [] : [reservation(), if (returning) returnReservation()]),
+      );
+    }
+    if (returning && r.path == '/v1/me/reservations/back') {
+      return jsonResponse({
+        'data': {
+          'reservation': returnReservation(),
+          'route': {'id': 'route', 'name': 'Adenta to Airport City'},
+          'trip': {
+            'id': 'trip-back',
+            'scheduledAt': '${returnReservation()['travelDate']}T17:00:00Z',
+            'status': 'scheduled',
+          },
+          'pickupStop': {
+            'occurrenceId': 'pickup-back',
+            'name': 'Airport City',
+            'location': {'latitude': 5.6, 'longitude': -.2},
+            'ordinal': 1,
+          },
+          'dropoffStop': {
+            'occurrenceId': 'dropoff-back',
+            'name': 'Adenta',
+            'location': {'latitude': 5.7, 'longitude': -.1},
+            'ordinal': 2,
+          },
+        },
+      });
     }
     if (r.path == '/v1/me/reservations/seat') {
       return jsonResponse({
@@ -239,7 +273,7 @@ void main() {
       testWidgets('compact home and dock fit 320px dark=$dark scale=$scale', (
         tester,
       ) async {
-        final f = homeFixture();
+        final f = homeFixture(returning: true);
         addTearDown(f.api.dispose);
         await mountHome(
           tester,
@@ -274,7 +308,7 @@ void main() {
           maxScrolls: 30,
         );
         await tester.pumpAndSettle();
-        expect(find.text('Adenta → Airport City'), findsWidgets);
+        expect(find.text('Airport City → Adenta'), findsWidgets);
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox());
       });
@@ -378,13 +412,14 @@ void main() {
         );
         expect(find.text('12 rides remaining'), findsOneWidget);
         if (viaInbox) {
+          final bell = find.byTooltip('Open notifications');
           await tester.scrollUntilVisible(
-            find.text('Updates'),
-            180,
+            bell,
+            -180,
             scrollable: find.byType(Scrollable).first,
           );
           await tester.pumpAndSettle();
-          await tester.tap(find.text('Updates'));
+          await tester.tap(bell);
         } else {
           await tester.tap(find.byKey(const ValueKey('dock-wallet')));
         }
