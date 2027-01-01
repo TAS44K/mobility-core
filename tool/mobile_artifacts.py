@@ -140,12 +140,25 @@ def check_ios_info(info, app, number, version):
     require(info.get("firebase_performance_collection_enabled") is False, "Automatic performance collection enabled.")
 
 
+def check_password_domain(entitlements, app, *, profile=False):
+    domains = entitlements.get("com.apple.developer.associated-domains")
+    domain = f"webcredentials:{app}.trotxi.com"
+    # Apple's provisioning profiles can allow a wildcard. The signed app
+    # itself must request just its own password domain.
+    if profile:
+        require(domains == "*" or (isinstance(domains, list) and ("*" in domains or domain in domains)),
+                "Regenerate the App Store profile with Associated Domains enabled.")
+    else:
+        require(domains == [domain], "Wrong password AutoFill domain.")
+
+
 def check_ios_entitlements(entitlements, app, team):
     require(bool(re.fullmatch(r"[A-Z0-9]{10}", team)), "Apple team ID required.")
     require(entitlements.get("application-identifier") == f"{team}.{APPS[app][1]}", "Wrong signed app identity.")
     require(entitlements.get("com.apple.developer.team-identifier") == team, "Wrong signing team.")
     require(entitlements.get("get-task-allow") is False, "Development/debugging entitlement present.")
     require(entitlements.get("aps-environment") == "production", "Store push entitlement is not production.")
+    check_password_domain(entitlements, app)
 
 
 def inspect_ios(directory, args, config):

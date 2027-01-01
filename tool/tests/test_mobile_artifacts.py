@@ -1,5 +1,6 @@
 import json
 import os
+import plistlib
 from pathlib import Path
 import sys
 import tempfile
@@ -9,7 +10,7 @@ import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from mobile_artifacts import (APPS, check_android_manifest, check_android_signature,
-                              check_ios_entitlements, check_ios_info, check_privacy,
+                              check_ios_entitlements, check_ios_info, check_password_domain, check_privacy,
                               check_receipt, check_version, fingerprint)
 import reserve_mobile_build
 import mobile_package
@@ -97,12 +98,37 @@ class ArtifactTests(unittest.TestCase):
     def test_distribution_entitlements(self):
         data = {"application-identifier": "ABCDE12345.com.trotxi.trotxiCommuter",
                 "com.apple.developer.team-identifier": "ABCDE12345", "get-task-allow": False,
-                "aps-environment": "production"}
+                "aps-environment": "production",
+                "com.apple.developer.associated-domains": ["webcredentials:commuter.trotxi.com"]}
         check_ios_entitlements(data, "commuter", "ABCDE12345")
         for field, value in [("get-task-allow", True), ("aps-environment", "development"),
                              ("application-identifier", "ABCDE12345.*")]:
             with self.subTest(field=field), self.assertRaises(ValueError):
                 check_ios_entitlements(dict(data, **{field: value}), "commuter", "ABCDE12345")
+
+    def test_password_domains_are_app_specific_and_release_only(self):
+        root = Path(__file__).resolve().parents[2]
+        key = "com.apple.developer.associated-domains"
+        for app, (_, bundle, _) in APPS.items():
+            ios = root / f"apps/trotxi_{app}/ios/Runner"
+            self.assertNotIn(key, plistlib.loads((ios / "Runner.entitlements").read_bytes()))
+            release = plistlib.loads((ios / "Release.entitlements").read_bytes())
+            self.assertEqual(release["aps-environment"], "$(APS_ENVIRONMENT)")
+            check_password_domain(release, app)
+            check_password_domain(release, app, profile=True)
+            for wildcard in ("*", ["*"]):
+                check_password_domain({key: wildcard}, app, profile=True)
+                with self.assertRaises(ValueError):
+                    check_password_domain({key: wildcard}, app)
+            for invalid in ({}, {key: ["webcredentials:ops.trotxi.com"]}):
+                for profile in (True, False):
+                    with self.assertRaises(ValueError):
+                        check_password_domain(invalid, app, profile=profile)
+            site = root / "apps/password-autofill" / app
+            path = ".well-known/apple-app-site-association"
+            self.assertEqual(json.loads((site / path).read_text()),
+                             {"webcredentials": {"apps": [f"9J76UMD33G.{bundle}"]}})
+            self.assertIn(f"/{path}\n  Content-Type: application/json", (site / "_headers").read_text())
 
     def test_privacy_from_existing_inventory_and_negative_cases(self):
         root = Path(__file__).resolve().parents[2]
@@ -225,7 +251,10 @@ class PackagingTests(unittest.TestCase):
             self.assertIn('ValidateMobileEnvironmentTask::receiptDirectory', gradle)
             self.assertIn('outputs.upToDateWhen { false }', gradle)
             xcode = (root / f"apps/trotxi_{app}/ios/Runner.xcodeproj/project.pbxproj").read_text()
-            self.assertEqual(xcode.count("CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;"), 3)
+            self.assertEqual(xcode.count("CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;"), 2)
+            self.assertEqual(xcode.count("CODE_SIGN_ENTITLEMENTS = Runner/Release.entitlements;"), 1)
+            self.assertIn("CODE_SIGN_ENTITLEMENTS = Runner/Release.entitlements;",
+                          xcode.split("APS_ENVIRONMENT = production;")[1].split("};")[0])
             self.assertEqual(xcode.count("APS_ENVIRONMENT = production;"), 1)
             self.assertEqual(xcode.count("APS_ENVIRONMENT = development;"), 2)
             self.assertIn("validate_ios_build.sh", xcode)
