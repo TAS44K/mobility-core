@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
 
 import 'scoped_token_store.dart';
@@ -15,6 +16,7 @@ class BiometricUnlockGate extends StatefulWidget {
     required this.onSignOut,
     required this.child,
     this.authenticate,
+    this.elapsed,
   });
 
   final ScopedTokenStore store;
@@ -22,6 +24,8 @@ class BiometricUnlockGate extends StatefulWidget {
   final Future<void> Function() onSignOut;
   final Widget child;
   final Future<bool> Function()? authenticate;
+  @visibleForTesting
+  final Duration Function()? elapsed;
 
   @override
   State<BiometricUnlockGate> createState() => _BiometricUnlockGateState();
@@ -37,6 +41,27 @@ class _BiometricUnlockGateState extends State<BiometricUnlockGate>
   bool _settingsReadFailed = false;
   String? _error;
   int _revision = 0;
+
+  static const _privacy = MethodChannel('trotxi/session_privacy');
+  static const _grace = Duration(minutes: 1);
+  final _clock = Stopwatch()..start();
+  Duration get _now => widget.elapsed?.call() ?? _clock.elapsed;
+  Duration? _backgroundedAt;
+  int? _lockVersion;
+  int _interruption = 0;
+  bool _covered = false;
+
+  // Each OS records locks even while the Flutter engine is suspended. Read a
+  // counter, not a consumable flag: a stale reply must not swallow a lock.
+  Future<int?> _deviceLockVersion() async {
+    try {
+      return await _privacy
+          .invokeMethod<int>('lockVersion')
+          .timeout(const Duration(seconds: 2));
+    } catch (_) {
+      return null;
+    }
+  }
 
   String get _key => '${widget.store.scope.storageKey}.biometric-unlock';
 
@@ -59,6 +84,9 @@ class _BiometricUnlockGateState extends State<BiometricUnlockGate>
   Future<void> _sessionChanged() async {
     final revision = ++_revision;
     _enabled = false;
+    _lockVersion = null;
+    _backgroundedAt = null;
+    _covered = false;
     _busy = widget.signedIn;
     _automaticUnlockPending = false;
     _settingsReadFailed = false;
@@ -70,7 +98,11 @@ class _BiometricUnlockGateState extends State<BiometricUnlockGate>
     try {
       final enabled = await widget.store.storage.read(_key) == 'enabled';
       if (!mounted || revision != _revision) return;
+      // A device lock before a fresh credential sign-in is already covered.
+      final version = enabled && !_locked ? await _deviceLockVersion() : null;
+      if (!mounted || revision != _revision) return;
       setState(() {
+        _lockVersion = version;
         _enabled = enabled;
         _busy = false;
         _locked = _locked && enabled;
@@ -95,17 +127,44 @@ class _BiometricUnlockGateState extends State<BiometricUnlockGate>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused &&
-        widget.signedIn &&
-        _enabled &&
-        !_busy) {
-      setState(() {
-        _locked = true;
-        _automaticUnlockPending = true;
-      });
-    } else if (state == AppLifecycleState.resumed) {
-      _scheduleAutomaticUnlock();
+    if (!widget.signedIn || !_enabled) return;
+    if (state == AppLifecycleState.resumed) {
+      if (_covered) {
+        unawaited(_checkReturn(_revision, _interruption));
+      } else {
+        _scheduleAutomaticUnlock();
+      }
+      return;
     }
+    _interruption++;
+    if (state == AppLifecycleState.paused) {
+      _backgroundedAt ??= _now;
+      // A cancelled prompt stays locked. A separate visit can retry once.
+      if (_locked && !_busy) _automaticUnlockPending = true;
+    }
+    if (!_locked && !_covered) setState(() => _covered = true);
+  }
+
+  Future<void> _checkReturn(int revision, int interruption) async {
+    final version = await _deviceLockVersion();
+    if (!mounted ||
+        revision != _revision ||
+        interruption != _interruption ||
+        !_covered) return;
+    final started = _backgroundedAt;
+    final elapsed = started == null ? Duration.zero : _now - started;
+    final requireUnlock = version == null ||
+        version < 0 ||
+        version != _lockVersion ||
+        elapsed.isNegative ||
+        elapsed >= _grace;
+    setState(() {
+      _covered = false;
+      _backgroundedAt = null;
+      _locked = requireUnlock;
+      _automaticUnlockPending = requireUnlock;
+    });
+    _scheduleAutomaticUnlock();
   }
 
   void _scheduleAutomaticUnlock() {
@@ -146,16 +205,24 @@ class _BiometricUnlockGateState extends State<BiometricUnlockGate>
       _busy = true;
       _error = null;
     });
+    _backgroundedAt = null;
     var authenticated = false;
+    int? version;
     try {
       authenticated = await _authenticate();
+      if (authenticated && mounted && revision == _revision) {
+        version = await _deviceLockVersion();
+      }
     } catch (_) {
       // Cancellation, unavailable biometrics and OS errors all stay locked.
     }
     if (!mounted || revision != _revision) return;
     setState(() {
       _busy = false;
-      _locked = !authenticated;
+      // An in-flight authentication must not unlock a backgrounded app.
+      _locked = !authenticated || _backgroundedAt != null;
+      if (!_locked) _lockVersion = version;
+      _backgroundedAt = null;
       _error = authenticated ? null : 'Could not unlock. Try again or sign in.';
     });
   }
@@ -167,18 +234,30 @@ class _BiometricUnlockGateState extends State<BiometricUnlockGate>
       _busy = true;
       _error = null;
     });
+    int? version;
     try {
       if (enabled) {
         if (!await _authenticate()) {
           throw StateError('Biometrics are unavailable or cancelled');
         }
         if (!mounted || revision != _revision) return;
+        version = await _deviceLockVersion();
+        if (!mounted || revision != _revision) return;
         await widget.store.storage.write(_key, 'enabled');
       } else {
         await widget.store.storage.delete(_key);
       }
       if (!mounted || revision != _revision) return;
-      setState(() => _enabled = enabled);
+      setState(() {
+        _enabled = enabled;
+        _lockVersion = version;
+        if (!enabled) {
+          _covered = false;
+          _backgroundedAt = null;
+          _automaticUnlockPending = false;
+          _locked = false;
+        }
+      });
     } catch (_) {
       if (!mounted || revision != _revision) return;
       // Display the error where the setting is, within the app navigator.
@@ -216,6 +295,7 @@ class _BiometricUnlockGateState extends State<BiometricUnlockGate>
   @override
   Widget build(BuildContext context) {
     final locked = widget.signedIn && _locked;
+    final covered = widget.signedIn && _covered;
     return _BiometricUnlockScope(
       enabled: _enabled,
       busy: _busy,
@@ -225,10 +305,13 @@ class _BiometricUnlockGateState extends State<BiometricUnlockGate>
         fit: StackFit.expand,
         children: [
           Offstage(
-            offstage: locked,
-            child: ExcludeFocus(excluding: locked, child: widget.child),
+            offstage: locked || covered,
+            child:
+                ExcludeFocus(excluding: locked || covered, child: widget.child),
           ),
-          if (locked)
+          if (covered)
+            ColoredBox(color: Theme.of(context).scaffoldBackgroundColor)
+          else if (locked)
             Scaffold(
               body: SafeArea(
                 child: Center(

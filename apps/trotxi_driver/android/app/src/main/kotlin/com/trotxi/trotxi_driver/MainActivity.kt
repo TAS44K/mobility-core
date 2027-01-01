@@ -8,11 +8,11 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import io.flutter.FlutterInjector
-import io.flutter.embedding.android.FlutterFragmentActivity
+import com.trotxi.privacy.PrivateActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
-class MainActivity : FlutterFragmentActivity() {
+class MainActivity : PrivateActivity() {
     private var sounds: SoundPool? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
