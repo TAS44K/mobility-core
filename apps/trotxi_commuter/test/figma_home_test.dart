@@ -11,6 +11,7 @@ import 'package:trotxi_commuter/core/config/theme/app_colors.dart';
 import 'package:trotxi_commuter/core/config/theme/app_theme.dart';
 import 'package:trotxi_commuter/core/config/theme/app_theme_controller.dart';
 import 'package:trotxi_commuter/main.dart';
+import 'package:trotxi_commuter/core/notifications/commuter_notifications.dart';
 import 'commuter_fonts.dart';
 import 'replacement_fixture.dart';
 
@@ -143,6 +144,7 @@ Future<void> mountHome(
   Fixture f, {
   bool dark = false,
   bool settle = true,
+  CommuterNotifications? notifications,
   double scale = 1,
   Size size = const Size(390, 844),
   DateTime Function() now = DateTime.now,
@@ -175,7 +177,12 @@ Future<void> mountHome(
               data: MediaQuery.of(
                 context,
               ).copyWith(textScaler: TextScaler.linear(scale)),
-              child: child!,
+              child: notifications == null
+                  ? child!
+                  : CommuterNotificationsScope(
+                      notifications: notifications,
+                      child: child!,
+                    ),
             ),
             home: RepaintBoundary(
               key: const ValueKey('figma-home-render'),

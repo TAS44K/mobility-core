@@ -371,11 +371,22 @@ class CommuterApi extends CommuterDataClient {
     stage.value = CommuterStage.ready;
   }
 
-  Future<void> signInPhonePassword(String phone, String password) async {
+  // Only the session created by signup gets the push invitation. Never
+  // treat signing in again, unlocking, or resetting a password as signup.
+  int? _signupSession;
+  bool get offerRideAlerts => _signupSession == sessionGeneration;
+  void dismissRideAlerts() => _signupSession = null;
+
+  Future<void> signInPhonePassword(
+    String phone,
+    String password, {
+    bool afterSignup = false,
+  }) async {
     _loadAttempt++;
     authNotice = null;
     final account = await auth.signInPhonePassword(phone, password);
     if (_closed) return;
+    _signupSession = afterSignup ? sessionGeneration : null;
     currentAccount = account;
     identityRevision.value++;
     stage.value = CommuterStage.ready;
@@ -423,7 +434,7 @@ class CommuterApi extends CommuterDataClient {
     onRegistered?.call();
     if (phone != null) {
       try {
-        await signInPhonePassword(phone, password);
+        await signInPhonePassword(phone, password, afterSignup: true);
         return !_closed && stage.value == CommuterStage.ready;
       } on Exception {
         if (_closed || store.generation != generation + 1) return false;

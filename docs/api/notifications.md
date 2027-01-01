@@ -74,6 +74,17 @@ The alert is push only. It has no inbox row, and its data is
 Tapping it opens Home. App builds that predate it ignore the type and open the
 app. Without the `push` schedule running every minute, no alert is sent.
 
+## After phone signup
+
+Home invites the new rider to turn on ride alerts. Only tapping **Turn on
+alerts** requests device permission. **Not now** dismisses the invitation.
+Riders can enable alerts later in Profile under Notifications. Regular
+sign-in, password reset and biometric unlock do not repeat the invitation.
+
+Separately, riders with a pending contact address can resend their verification
+link from Home. Returning from the email app refreshes verification status.
+Neither step blocks the rider from planning a commute.
+
 ## Offer alerts
 
 When HQ issues an offer, the transaction records a single `standby_offered`
@@ -103,7 +114,13 @@ the same idempotency key. It checks the same unread, current offer conditions
 as push and rechecks the recipient address on each attempt. A replay cannot
 queue another copy. Delivery attempts stop at expiry or after 24 hours,
 whichever comes first. Apply `085_plan_offer_email.sql` before deploying
-the API. There is no backfill or new worker.
+the API.
+
+When a rider verifies a pending signup email, Trotxi queues at most one
+missed offer email for that account. It selects the latest unread, open
+offer with no previous email and keeps the original 24-hour and expiry
+limits. Verification never repeats an existing delivery or creates another
+inbox entry or push. The same worker handles retries.
 
 The push title is “Your Trotxi plan offer is ready”. Its data contains
 only `type` and a stable `notificationId` for the delivery. The app opens
