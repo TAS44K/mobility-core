@@ -253,6 +253,35 @@ void main() {
     },
   );
 
+  testWidgets('only the checkout that opened gets the return reminder', (
+    tester,
+  ) async {
+    await pump(tester);
+    final reply = f.reply;
+    f.reply = (request) => request.path == '/v1/me/purchases'
+        ? jsonResponse(
+            page([
+              purchase(),
+              {...purchase(), 'id': 'different'},
+            ]),
+          )
+        : reply(request);
+    await tester.binding.setSurfaceSize(const Size(430, 1600));
+    await pay(tester);
+    await drain(tester, () async {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    });
+    expect(find.text(_paystack), findsNWidgets(2));
+    expect(find.text(_check), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text(_check)).dy,
+      lessThan(tester.getTopLeft(find.text(_paystack).first).dy),
+    );
+    expect(launched, hasLength(1));
+    await finish(tester);
+  });
+
   testWidgets('a payable sheet shows the instructions before its action', (
     tester,
   ) async {
