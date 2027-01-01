@@ -1049,7 +1049,7 @@ class _StandbyPageState extends State<StandbyPage> {
         : hasOffer
         ? 'Review the journeys, dates and price before deciding.'
         : expiredOffer
-        ? 'You can leave the waitlist and start a new request.'
+        ? 'You’re still on the waitlist. Our team can send a new offer without you applying again.'
         : 'We will let you know when we can offer your commute.';
     return AppPageHeading(title: title, subtitle: description);
   }
@@ -1467,23 +1467,11 @@ class _StandbyPageState extends State<StandbyPage> {
                 'This older offer has no agreed price. Leave the waitlist and submit a new request.',
               ),
             ),
-          if (application.state == wire.StandbyApplicationStateEnum.offered &&
-              !offerCurrent)
-            const Padding(
-              padding: EdgeInsets.only(top: 12),
-              child: Text(
-                'This offer can no longer be accepted. Start a new request to receive an updated price.',
-              ),
-            ),
           if (application.state == wire.StandbyApplicationStateEnum.submitted ||
               application.state == wire.StandbyApplicationStateEnum.offered)
             TextButton(
               onPressed: _busy ? null : () => _withdraw(application),
-              child: Text(
-                offer != null && !offerCurrent
-                    ? 'Start a new request'
-                    : 'Withdraw request',
-              ),
+              child: const Text('Withdraw request'),
             ),
           if (payment != null) ...[
             if (_completedNotification(_applications) != null)
