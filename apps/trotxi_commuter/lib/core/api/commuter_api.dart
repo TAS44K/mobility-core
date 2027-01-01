@@ -98,10 +98,22 @@ class CommuterApi extends CommuterDataClient {
     }
   }
 
-  // A list refresh may observe a cancellation before the very first POST
-  // returns. There is no saved entry to remove yet. Invalidate that request
-  // too, without blocking an unrelated leg's pass or replaying a POST.
+  // The first pass may still be in flight when a journey changes. There is
+  // no saved entry to invalidate yet, so check the request's snapshot too.
   final _issuing = <Object, wire.Reservation>{};
+
+  // Ops can move a departure without changing the reservation version.
+  bool _sameJourney(wire.Reservation seat, wire.Reservation current) =>
+      seat.id == current.id &&
+      seat.tripId == current.tripId &&
+      seat.version == current.version &&
+      seat.travelDate == current.travelDate &&
+      seat.direction == current.direction &&
+      seat.tripScheduledAt?.toUtc() == current.tripScheduledAt?.toUtc() &&
+      SavedJourney.eligible(current);
+
+  bool _departureChanged(DateTime? original, DateTime current) =>
+      original != null && !original.isAtSameMomentAs(current);
 
   @override
   Future<wire.Pass> issuePass(
@@ -146,7 +158,7 @@ class CommuterApi extends CommuterDataClient {
     _issuing.removeWhere(
       (_, seat) =>
           covered(seat.travelDate.toDateTime(utc: true)) &&
-          !rows.any((r) => r.id == seat.id && SavedJourney.eligible(r)),
+          !rows.any((r) => _sameJourney(seat, r)),
     );
     offlineBoarding.removeWhere((j) => covered(j.day) && !rows.any(j.matches));
     return rows;
@@ -165,6 +177,19 @@ class CommuterApi extends CommuterDataClient {
       _issuing.removeWhere((_, seat) => seat.id == id);
       offlineBoarding.forget(id);
     } else {
+      // A partial detail without a trip can lag the list used by Try Again.
+      // Only a resolved trip can supersede that allocation at the same version.
+      _issuing.removeWhere(
+        (_, seat) =>
+            seat.id == id &&
+            (row.version != seat.version ||
+                trip != null &&
+                    (!_sameJourney(seat, row) ||
+                        _departureChanged(
+                          seat.tripScheduledAt,
+                          trip.scheduledAt,
+                        ))),
+      );
       offlineBoarding.removeWhere(
         (j) =>
             j.id == id &&
@@ -176,11 +201,19 @@ class CommuterApi extends CommuterDataClient {
   }
 
   void _observeTrip(wire.Trip trip) {
-    if (trip.status == wire.TripStatusEnum.completed ||
-        trip.status == wire.TripStatusEnum.cancelled) {
-      _issuing.removeWhere((_, seat) => seat.tripId == trip.id);
-      offlineBoarding.removeWhere((j) => j.trip == trip.id, invalidate: true);
-    }
+    final ended =
+        trip.status == wire.TripStatusEnum.completed ||
+        trip.status == wire.TripStatusEnum.cancelled;
+    bool changed(String? id, DateTime? departure) =>
+        id == trip.id &&
+        (ended || _departureChanged(departure, trip.scheduledAt));
+    _issuing.removeWhere(
+      (_, seat) => changed(seat.tripId, seat.tripScheduledAt),
+    );
+    offlineBoarding.removeWhere(
+      (j) => changed(j.trip, j.departure),
+      invalidate: ended,
+    );
   }
 
   @override
@@ -207,9 +240,9 @@ class CommuterApi extends CommuterDataClient {
   ) async {
     final result = await super.decideReservation(input);
     final row = result.reservation;
-    if (!SavedJourney.eligible(row)) {
-      _issuing.removeWhere((_, seat) => seat.id == row.id);
-    }
+    _issuing.removeWhere(
+      (_, seat) => seat.id == row.id && !_sameJourney(seat, row),
+    );
     offlineBoarding.removeWhere(
       (j) => j.id == row.id && !j.matches(row),
       invalidate: true,

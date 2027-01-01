@@ -49,6 +49,22 @@ Map<String, Object?> sampleDetail(Map<String, Object?> row) => {
     },
 };
 
+ResponseBody tripResponse(String id, DateTime departure, String status) =>
+    jsonResponse({
+      'data': {
+        'id': id,
+        'status': status,
+        'serviceDate': departure.toDate().toString(),
+        'scheduledAt': departure.toIso8601String(),
+        'departureId': 'run',
+        'runNumber': 1,
+        'routeId': 'route',
+        'patternId': 'pattern',
+        'patternVersionId': 'version',
+        'direction': 'outbound',
+      },
+    });
+
 ResponseBody offline(RequestOptions r) => throw DioException(
   requestOptions: r,
   type: DioExceptionType.connectionError,
@@ -484,21 +500,44 @@ void main() {
       f.api.dispose();
     },
   );
-  testWidgets(
-    'a cancellation during the first issue cannot recreate the saved code',
-    (t) async {
+
+  for (final change in [
+    'cancelled',
+    'reassigned',
+    'rescheduled',
+    'new version',
+    'detail rescheduled',
+    'trip rescheduled',
+    'decision reassigned',
+    'unchanged',
+    'outside range',
+  ]) {
+    testWidgets('first pass in flight during a reservation refresh: $change', (
+      t,
+    ) async {
       final f = await signedInFixture(t);
       final now = DateTime.now().toUtc();
       final departure = now.add(const Duration(minutes: 30));
       serve(f, now, departure: departure);
       final original = f.reply;
       final gate = Completer<void>();
+      final later = departure.add(const Duration(hours: 1)).toIso8601String();
+      final refreshed = sampleRow(departure);
+      switch (change) {
+        case 'cancelled':
+          refreshed['tripStatus'] = 'cancelled';
+        case 'decision reassigned':
+        case 'reassigned':
+          refreshed['tripId'] = 'another-run';
+        case 'rescheduled':
+          refreshed['tripScheduledAt'] = later;
+        case 'new version':
+          refreshed['version'] = 2;
+      }
       f.reply = (r) async {
         if (r.path.endsWith('/pass')) await gate.future;
         if (r.path == '/v1/me/reservations') {
-          return jsonResponse(
-            page([sampleRow(departure, tripStatus: 'cancelled')]),
-          );
+          return jsonResponse(page([if (change != 'outside range') refreshed]));
         }
         return original(r);
       };
@@ -513,21 +552,62 @@ void main() {
       );
       await t.pump(const Duration(milliseconds: 500));
       expect(f.requests.last.path, endsWith('/pass'));
-      final cancelled = f.api.reservations(
-        from: departure.toDate(),
-        to: departure.toDate(),
-      );
+      final day = change == 'outside range'
+          ? departure.add(const Duration(days: 1)).toDate()
+          : departure.toDate();
+      final Future<Object> reading;
+      if (change == 'detail rescheduled') {
+        final detail = sampleDetail(refreshed);
+        (detail['trip'] as Map<String, Object?>)['scheduledAt'] = later;
+        f.reply = (_) => jsonResponse({'data': detail});
+        reading = f.api.reservationDetail('ride');
+      } else if (change == 'trip rescheduled') {
+        f.reply = (_) => tripResponse(
+          'trip-ride',
+          departure.add(const Duration(hours: 1)),
+          'scheduled',
+        );
+        reading = f.api.trip('trip-ride');
+      } else if (change == 'decision reassigned') {
+        f.reply = (_) => jsonResponse({
+          'data': {'reservation': refreshed, 'pass': null},
+        });
+        reading = f.api.decideReservation(
+          wire.ReservationDecision(
+            (b) => b
+              ..travelDate = day
+              ..direction = wire.ReservationDecisionDirectionEnum.outbound
+              ..decision = wire.ReservationDecisionDecisionEnum.confirm,
+          ),
+        );
+      } else {
+        reading = f.api.reservations(from: day, to: day);
+      }
       await t.pump(const Duration(milliseconds: 500));
-      await cancelled;
+      await reading;
       gate.complete();
       await t.pumpAndSettle();
-      expect(find.byType(BoardingQr), findsNothing);
-      expect(f.api.offlineBoarding.journeys(), isEmpty);
-      expect(f.storage.values.values.join(), isNot(contains('A3BC')));
+      final valid = change == 'unchanged' || change == 'outside range';
+      expect(find.byType(BoardingQr), valid ? findsOneWidget : findsNothing);
+      expect(f.api.offlineBoarding.journeys(), valid ? hasLength(1) : isEmpty);
+      expect(
+        f.storage.values.values.join(),
+        valid ? contains('A3BC') : isNot(contains('A3BC')),
+      );
+      expect(f.requests.where((r) => r.path.endsWith('/pass')), hasLength(1));
+      if (change == 'rescheduled') {
+        final updated = DateTime.parse(later);
+        serve(f, now, departure: updated);
+        await t.tap(find.text('Try Again'));
+        await t.pumpAndSettle();
+        expect(find.byType(BoardingQr), findsOneWidget);
+        expect(f.api.offlineBoarding.journeys().single.departure, updated);
+        expect(f.requests.where((r) => r.path.endsWith('/pass')), hasLength(2));
+      }
       await t.pumpWidget(const SizedBox());
       f.api.dispose();
-    },
-  );
+    });
+  }
 
   test('a pause removes codes for the skipped dates', () async {
     final f = await withJourney();
@@ -555,20 +635,7 @@ void main() {
       final f = await withJourney();
       final store = f.api.offlineBoarding;
       final j = store.journeys().single;
-      f.reply = (_) => jsonResponse({
-        'data': {
-          'id': j.trip,
-          'status': 'completed',
-          'serviceDate': j.day.toDate().toString(),
-          'scheduledAt': j.departure!.toIso8601String(),
-          'departureId': 'run',
-          'runNumber': 1,
-          'routeId': 'route',
-          'patternId': 'pattern',
-          'patternVersionId': 'version',
-          'direction': 'outbound',
-        },
-      });
+      f.reply = (_) => tripResponse(j.trip, j.departure!, 'completed');
       await f.api.trip(j.trip);
       await store.settled;
       expect(store.journeys(), isEmpty);
