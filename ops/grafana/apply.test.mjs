@@ -69,6 +69,20 @@ test('new production alerts are paused and do not overwrite the staging dashboar
   const dashboard = result.writes.find((write) => write.body?.dashboard).body.dashboard;
   assert.equal(dashboard.uid, 'trotxi-api-health-production');
   assert.equal(dashboard.title, 'Trotxi API health (production)');
+  const cached = dashboard.panels
+    .flatMap((panel) => panel.targets ?? [])
+    .map((target) => target.expr)
+    .filter((expr) => expr.includes('trotxi_cache_events_total'));
+  assert.equal(cached.length, 4);
+  for (const expr of cached) {
+    assert.ok(expr.includes('job="$job"') && expr.includes('instance=~"$instance"'));
+    assert.ok(expr.includes('sum by (cache'));
+  }
+  assert.ok(
+    cached.some((expr) => expr.includes('event=~"hit|miss|coalesced"') && expr.includes('> 0')),
+  );
+  assert.ok(cached.some((expr) => expr.includes('event=~"hit|coalesced"')));
+  assert.ok(cached.some((expr) => expr.includes('evicted') && expr.includes('load_error')));
   assert.ok(group.rules.every((rule) => rule.annotations.dashboardUId === dashboard.uid));
   assert.equal(JSON.parse(result.output).pausedRules, 16);
 });

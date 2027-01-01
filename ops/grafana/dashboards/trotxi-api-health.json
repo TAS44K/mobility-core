@@ -2381,6 +2381,135 @@
         "overrides": []
       },
       "options": { "showHeader": true }
+    },
+    {
+      "type": "row",
+      "title": "Public route and map caches",
+      "id": 41,
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 99 },
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "Cache hit rate over 15 minutes",
+      "description": "Completed hits divided by lookups. Requests that joined a pending load count separately. No traffic leaves a gap.",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "expr": "sum by (cache) (increase(trotxi_cache_events_total{job=\"$job\", instance=~\"$instance\", event=~\"hit\"}[15m])) / (sum by (cache) (increase(trotxi_cache_events_total{job=\"$job\", instance=~\"$instance\", event=~\"hit|miss|coalesced\"}[15m])) > 0)",
+          "legendFormat": "{{cache}}",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "custom": { "spanNulls": false, "fillOpacity": 10, "showPoints": "never" },
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom" },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 100 },
+      "id": 42,
+      "datasource": { "type": "prometheus", "uid": "${datasource}" }
+    },
+    {
+      "type": "timeseries",
+      "title": "Cache lookups over 15 minutes",
+      "description": "Misses start a load. Hits reuse a stored result. Coalesced requests share an in-flight load.",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "expr": "sum by (cache, event) (increase(trotxi_cache_events_total{job=\"$job\", instance=~\"$instance\", event=~\"hit|miss|coalesced\"}[15m]))",
+          "legendFormat": "{{cache}} {{event}}",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": { "spanNulls": false, "fillOpacity": 10, "showPoints": "never" },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom" },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 100 },
+      "id": 43,
+      "datasource": { "type": "prometheus", "uid": "${datasource}" }
+    },
+    {
+      "type": "timeseries",
+      "title": "Loads avoided over 15 minutes",
+      "description": "Hits and coalesced reads avoided rebuilding a catalogue page or converting a published map line in PostGIS. The API still checks revisions or visibility on every request. This counts loads, not individual SQL statements.",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "expr": "sum by (cache) (increase(trotxi_cache_events_total{job=\"$job\", instance=~\"$instance\", event=~\"hit|coalesced\"}[15m]))",
+          "legendFormat": "{{cache}}",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": { "spanNulls": false, "fillOpacity": 10, "showPoints": "never" },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom" },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 108 },
+      "id": 44,
+      "datasource": { "type": "prometheus", "uid": "${datasource}" }
+    },
+    {
+      "type": "timeseries",
+      "title": "Cache removals and failed loads over 15 minutes",
+      "description": "Evictions reflect capacity pressure. Expiry is detected on access or load completion. Invalidations follow committed edits. Oversized values are served once. Failed loads include missing or unpublished lines.",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "expr": "sum by (cache, event) (increase(trotxi_cache_events_total{job=\"$job\", instance=~\"$instance\", event=~\"expired|evicted|invalidated|oversize|load_error\"}[15m]))",
+          "legendFormat": "{{cache}} {{event}}",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": { "spanNulls": false, "fillOpacity": 10, "showPoints": "never" },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom" },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 108 },
+      "id": 45,
+      "datasource": { "type": "prometheus", "uid": "${datasource}" }
     }
   ]
 }

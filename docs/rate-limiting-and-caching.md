@@ -34,7 +34,32 @@ Render environment overrides were inspected.
   schedules a paid service. Upserts reuse a subject's row, but distinct subjects
   accumulate without cleanup.
 
-## Caching
+## Public route caches
+
+Each API process has two bounded in-memory caches. A restart starts them empty.
+They share simultaneous loads, drop failed loads and evict least recently used
+entries. Limits apply to serialized payload bytes, excluding runtime overhead.
+No new service, credentials or migration are required.
+
+| Public read                     | Fixed lifetime | Maximum entries | Payload budget |
+| ------------------------------- | -------------- | --------------- | -------------- |
+| `GET /v1/route-catalog`         | 30 seconds     | 16 pages        | 4 MiB          |
+| `GET /v1/route-geometries/{id}` | 15 minutes     | 64 lines        | 8 MiB          |
+
+The catalogue page query checks active routes, revisions, open schedules
+and current pattern links in the same UTC snapshot as the rest of the read.
+That ordered result identifies the data to reuse. This catches changes from
+other workers and clock transitions. Local commits to routes, publication,
+schedules and route partner assignments also clear the page cache.
+Cursor validation and signing happen outside it. Published stop snapshots
+and lines are immutable. Geometry hits recheck publication and route visibility
+before returning any points, even when joining another request.
+
+Build checks, IP admission and HTTP `no-store` still apply. Private reads,
+driver and rider details, payments and entitlements never enter either cache.
+See [Grafana](../ops/grafana/README.md) for event definitions.
+
+## Client caching and request coordination
 
 - Reviewed API routes set `Cache-Control: no-store`. ETags/edit tokens enforce
   concurrent edits; their presence does not imply an HTTP response cache.
@@ -71,9 +96,8 @@ Render environment overrides were inspected.
 1. IP limits can affect many phones sharing depot/bus Wi-Fi. Measure before
    changing defaults; neither the shared counter nor client cooldown replaces
    upstream DDoS protection.
-2. No general server response cache reduces repeated catalogue/database reads.
-   If added, cache only immutable/public data with explicit version keys; do not
-   cache entitlement, mutable manifests, balances or authorization decisions.
+2. Check public cache reuse and eviction rates against endpoint latency
+   before adding capacity or another service.
 
 Current controls are suitable as a conservative pilot starting point, not proof
 of capacity or complete abuse protection. Avoid introducing a broad private-data

@@ -56,6 +56,20 @@ An active or firing alert is not evidence that anyone receives it.
 | Memory                        | Resident memory against the 256 MB plan, heap, and garbage collection time.   |
 | Dependencies                  | Latency and failures of calls to Paystack, Google, email, push and storage.   |
 | Operations                    | Paystack inbox age, unresolved purchases, live runs, stale GPS, riders today. |
+| Public route and map caches   | Hits, misses, shared loads, work avoided, removals and load failures.         |
+
+The public cache panels use 15-minute windows per service and selected instance.
+A hit reuses a finished load. A coalesced read joins work in progress. The hit
+rate divides hits by hits, misses and coalesced reads together. A gap means
+there was no measured traffic. Loads avoided counts both forms of reuse. The
+API still checks route revisions or map visibility in PostgreSQL.
+
+Check evictions together with memory and endpoint latency. An eviction means
+a cache reached its entry or byte budget. Expirations and invalidations are
+normal. An oversized value is returned without being retained. Failed loads
+include requests for unpublished or unknown geometries. Compare them with HTTP
+status codes before treating them as database errors. These panels add no
+alert rules or notification routes.
 
 Deploys appear as annotations when a new `service_version` (the Render commit)
 starts reporting.
