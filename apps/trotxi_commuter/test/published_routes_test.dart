@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
@@ -21,6 +23,7 @@ import 'journey_search_test.dart'
         versionData,
         savedYesterday;
 import 'replacement_fixture.dart';
+import 'trip_tracking_test.dart' show tripRow;
 
 Map<String, Object?> unscheduled() => {
   'route': {
@@ -215,6 +218,46 @@ void main() {
     expect(find.text('Available trips'), findsOneWidget);
     expect(f.requests.where((r) => r.path == '/v1/trips'), hasLength(1));
   });
+
+  for (final state in ['empty', 'unavailable', 'still loading']) {
+    testWidgets(
+      'daily departures remain accessible when the catalogue is $state',
+      (t) async {
+        final pending = Completer<void>();
+        f.reply = (r) async {
+          if (r.path == '/v1/route-catalog') {
+            if (state == 'still loading') await pending.future;
+            if (state == 'unavailable') {
+              return jsonResponse({
+                'error': {'code': 'not_found', 'message': 'Unavailable'},
+              }, 404);
+            }
+          }
+          if (r.path == '/v1/trips') {
+            return jsonResponse(page([tripRow('one')]));
+          }
+          return jsonResponse(page([]));
+        };
+        await loadCommuterFonts();
+        await t.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: RoutesPage(client: f.api),
+          ),
+        );
+        await t.pump(Duration.zero);
+        if (state != 'still loading') await t.pumpAndSettle();
+        expect(find.text('View departures by date'), findsOneWidget);
+        expect(f.requests.map((r) => r.path), ['/v1/route-catalog']);
+        await t.tap(find.text('View departures by date'));
+        await t.pumpAndSettle();
+        expect(find.text('Vehicle: Bus A'), findsOneWidget);
+        expect(f.requests.where((r) => r.path == '/v1/trips'), hasLength(1));
+        pending.complete();
+        await t.pumpAndSettle();
+      },
+    );
+  }
 
   testWidgets(
     'a stale result that was withdrawn does not show an unrelated timetable',

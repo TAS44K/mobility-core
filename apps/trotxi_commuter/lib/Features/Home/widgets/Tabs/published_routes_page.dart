@@ -180,8 +180,8 @@ class _RoutesPageState extends State<RoutesPage> {
                     ..._detail(route)
                   else
                     const Text('This route is no longer published.'),
-                if (widget.onCreateAccount == null &&
-                    (!_loading || catalog != null)) ...[
+                // Neither signed-in action requires a successful catalogue read.
+                if (widget.onCreateAccount == null) ...[
                   const SizedBox(height: 20),
                   OutlinedButton.icon(
                     onPressed: () =>
@@ -189,9 +189,7 @@ class _RoutesPageState extends State<RoutesPage> {
                     icon: const Icon(Icons.add_road_rounded),
                     label: const Text('Request a new route'),
                   ),
-                  if (id == null &&
-                      catalog != null &&
-                      catalog.routes.isNotEmpty)
+                  if (id == null)
                     TextButton.icon(
                       onPressed: () =>
                           _open(DeparturesPage(client: widget.client)),

@@ -243,6 +243,7 @@ void main() {
     await follow(t, 'Browse routes');
     expect(find.text('No departures on this date'), findsOneWidget);
     await follow(t, 'All routes');
+    expect(find.text('View departures by date'), findsNothing);
     await follow(t, 'Circle to Madina');
     readOnly();
     expect(find.text('37 Military Hospital'), findsOneWidget);
