@@ -2,6 +2,28 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 describe('public legal and account-information pages', () => {
+  it('uses the current app names on the legal index and current policies', () => {
+    for (const file of [
+      '../legal/index.html',
+      'public/terms.html',
+      'public/driver-terms.html',
+      'public/privacy.html',
+      'public/delete-account.html',
+    ]) {
+      const doc = new DOMParser().parseFromString(readFileSync(file, 'utf8'), 'text/html');
+      const copy = [
+        doc.title,
+        doc.querySelector('meta[name="description"]')?.content,
+        doc.body.textContent,
+      ].join(' ');
+      expect(copy, file).not.toMatch(/\bcommuters?\b/i);
+      expect(copy, file).toContain('Trotxi');
+      if (file === 'public/privacy.html' || file === 'public/delete-account.html') {
+        expect(doc.querySelector('.eyebrow')?.textContent).toBe('Trotxi & Trotxi Driver');
+      }
+    }
+  });
+
   it('keeps deployment smoke checks in sync with the shipped public pages', () => {
     const workflow = readFileSync('../../.github/workflows/deploy.yml', 'utf8');
     const checks = [
