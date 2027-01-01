@@ -199,12 +199,16 @@ class RouteChoicePreviewPage extends StatefulWidget {
     required this.version,
     required this.routeName,
     required this.departureLabel,
+    this.onCreateAccount,
   });
 
   final CommuterApi client;
   final wire.PatternVersion version;
   final String routeName;
   final String departureLabel;
+
+  /// Set only for guests, who cannot plan this commute yet.
+  final VoidCallback? onCreateAccount;
 
   @override
   State<RouteChoicePreviewPage> createState() => _RouteChoicePreviewPageState();
@@ -238,6 +242,7 @@ class _RouteChoicePreviewPageState extends State<RouteChoicePreviewPage> {
     );
     return Scaffold(
       appBar: CommuterDetailBar(title: const Text('Preview stops')),
+      bottomNavigationBar: createAccountBar(widget.onCreateAccount),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 700),
@@ -298,6 +303,27 @@ class _RouteChoicePreviewPageState extends State<RouteChoicePreviewPage> {
     );
   }
 }
+
+/// The next step for a guest who has found a route.
+Widget? createAccountBar(VoidCallback? onPressed) => onPressed == null
+    ? null
+    : SafeArea(
+        top: false,
+        minimum: const EdgeInsets.fromLTRB(24, 12, 24, 12),
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 432),
+            child: SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: onPressed,
+                child: const Text('Create account'),
+              ),
+            ),
+          ),
+        ),
+      );
 
 Widget _previewNotice(BuildContext context) {
   final colors = context.appColors;
