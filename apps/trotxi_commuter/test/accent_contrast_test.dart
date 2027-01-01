@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trotxi_client/trotxi_client.dart' as wire;
-import 'package:trotxi_commuter/Features/Home/widgets/Tabs/routes_tab.dart';
+import 'package:trotxi_commuter/Features/Home/widgets/Tabs/departures_page.dart';
 import 'package:trotxi_commuter/Features/Onboarding/pages/onboard_page.dart';
 import 'package:trotxi_commuter/core/auth/password_strength_meter.dart';
 import 'package:trotxi_commuter/core/config/theme/app_colors.dart';
@@ -146,7 +146,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: theme,
-          home: RoutesPage(client: f.api),
+          home: DeparturesPage(client: f.api),
         ),
       );
       await tester.pumpAndSettle();

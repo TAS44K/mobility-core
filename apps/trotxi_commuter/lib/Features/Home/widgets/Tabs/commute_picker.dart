@@ -98,9 +98,12 @@ class CommutePickerPage extends StatefulWidget {
     super.key,
     required this.client,
     this.initialJourney,
+    this.initialRoute,
     this.travelDays,
     this.keep,
-  }) : assert(initialJourney == null || keep == null);
+  }) : assert(initialJourney == null || keep == null),
+       assert(initialRoute == null || (initialJourney == null && keep == null));
+  final wire.Route? initialRoute;
   final CommuteJourney? keep;
   final CommuterApi client;
   final JourneyMatch? initialJourney;
@@ -137,6 +140,8 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
     final initial = widget.initialJourney;
     if (widget.keep != null) {
       _selectRoute(null, keep: widget.keep);
+    } else if (widget.initialRoute case final route?) {
+      _selectRoute(route);
     } else if (initial == null) {
       _loadRoutes();
     } else {

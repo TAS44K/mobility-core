@@ -226,6 +226,31 @@ void main() {
     },
   );
 
+  testWidgets('guests can see routes with no service on the search date', (
+    t,
+  ) async {
+    final f = await welcome(t);
+    f.reply = (_) => jsonResponse(
+      page([
+        catalogEntry(
+          schedules: [
+            for (final direction in ['outbound', 'return'])
+              {...scheduleData(direction), 'effectiveFrom': '2035-01-01'},
+          ],
+        ),
+      ]),
+    );
+    await follow(t, 'Browse routes');
+    expect(find.text('No departures on this date'), findsOneWidget);
+    await follow(t, 'All routes');
+    expect(find.text('View departures by date'), findsNothing);
+    await follow(t, 'Circle to Madina');
+    readOnly();
+    expect(find.text('37 Military Hospital'), findsOneWidget);
+    expect(find.text('Create account'), findsOneWidget);
+    expect(f.requests.map((r) => r.path), ['/v1/route-catalog']);
+  });
+
   testWidgets('guests can create an account from every browsing screen', (
     tester,
   ) async {

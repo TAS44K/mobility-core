@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:trotxi_commuter/Features/Home/widgets/Tabs/routes_tab.dart';
+import 'package:trotxi_commuter/Features/Home/widgets/Tabs/departures_page.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/trip_tracking_page.dart';
 import 'package:trotxi_commuter/core/config/theme/app_theme.dart';
 import 'package:trotxi_client/trotxi_client.dart';
@@ -226,7 +226,7 @@ void main() {
         MaterialApp(
           theme: AppTheme.lightTheme,
           home: catalogue
-              ? Scaffold(body: RoutesTab(client: f.api))
+              ? Scaffold(body: DeparturesTab(client: f.api))
               : TripTrackingPage(
                   client: f.api,
                   tripId: 'trip',
@@ -300,7 +300,7 @@ void main() {
             body: TextButton(
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => RoutesPage(client: fixture.api),
+                  builder: (_) => DeparturesPage(client: fixture.api),
                 ),
               ),
               child: const Text('Open routes'),

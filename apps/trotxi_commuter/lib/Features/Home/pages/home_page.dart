@@ -14,7 +14,7 @@ import 'package:trotxi_commuter/Features/Home/widgets/Tabs/help_support_page.dar
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/pass_tab.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/profile_tab.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/reservation_trips_tab.dart';
-import 'package:trotxi_commuter/Features/Home/widgets/Tabs/routes_tab.dart';
+import 'package:trotxi_commuter/Features/Home/widgets/Tabs/published_routes_page.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/wallet_tab.dart';
 import 'package:trotxi_commuter/core/config/theme/app_colors.dart';
 

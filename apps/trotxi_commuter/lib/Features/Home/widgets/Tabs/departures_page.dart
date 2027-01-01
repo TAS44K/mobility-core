@@ -11,10 +11,9 @@ import '../../../Search/route_interest_page.dart';
 import 'reservation_trips_tab.dart';
 import 'standby_page.dart';
 
-/// Standalone departures screen. RoutesTab is also embedded in other pages,
-/// so direct navigation must provide its own Material and back affordance.
-class RoutesPage extends StatelessWidget {
-  const RoutesPage({super.key, required this.client, this.routeId});
+/// Trips for a specific service date, separate from the published timetable.
+class DeparturesPage extends StatelessWidget {
+  const DeparturesPage({super.key, required this.client, this.routeId});
 
   final CommuterApi client;
   final String? routeId;
@@ -22,22 +21,22 @@ class RoutesPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: CommuterDetailBar(title: const Text('Departures')),
-    body: RoutesTab(client: client, routeId: routeId),
+    body: DeparturesTab(client: client, routeId: routeId),
   );
 }
 
-class RoutesTab extends StatefulWidget {
-  const RoutesTab({super.key, required this.client, this.routeId});
+class DeparturesTab extends StatefulWidget {
+  const DeparturesTab({super.key, required this.client, this.routeId});
   final CommuterApi client;
 
   /// Limits departures to one route; null lists every route.
   final String? routeId;
 
   @override
-  State<RoutesTab> createState() => _RoutesTabState();
+  State<DeparturesTab> createState() => _DeparturesTabState();
 }
 
-class _RoutesTabState extends State<RoutesTab> {
+class _DeparturesTabState extends State<DeparturesTab> {
   late DateTime _day;
   List<wire.Trip> _trips = [];
   Map<String, String> _names = {};

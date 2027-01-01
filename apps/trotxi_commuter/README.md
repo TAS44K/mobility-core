@@ -10,6 +10,13 @@ departure times for the selected date. **How it works** explains the steps
 without a network request. Prices, plan requests, offers and live tracking
 stay behind sign-in.
 
+**Routes** on Home and **All routes** in search show the published catalogue,
+including routes with no trips today. Open a route to see its stops, map and
+weekly timetable in each direction. Published stops remain visible before a
+timetable is available. Signed-in riders can plan a commute on routes with
+both directions, request a new route, or view departures by date. The picker
+checks the latest timetable before the rider chooses departures and stops.
+
 Phone and password signup collects full name and contact email, verifies the
 phone by SMS, then signs in with the password. Contact email verification is
 separate and enables recovery. Riders choose a route, outbound/return journeys
