@@ -15,6 +15,7 @@ void main() {
     WidgetTester tester, {
     (int, Object?) reset = (204, null),
     int signIn = 200,
+    Duration expiresIn = const Duration(minutes: 5),
     Size size = const Size(430, 1000),
     double scale = 1,
   }) async {
@@ -27,10 +28,7 @@ void main() {
       '/v1/auth/phone/request' => jsonResponse({
         'data': {
           'challengeId': _challenge,
-          'expiresAt': DateTime.now()
-              .toUtc()
-              .add(const Duration(minutes: 5))
-              .toIso8601String(),
+          'expiresAt': DateTime.now().toUtc().add(expiresIn).toIso8601String(),
           'resendAfterSeconds': 60,
         },
       }),
@@ -138,6 +136,47 @@ void main() {
     expect(await f.store.getAccessToken(), isNull);
   });
 
+  testWidgets('five wrong codes ask for a new one instead of reusing it', (
+    tester,
+  ) async {
+    final f = await open(
+      tester,
+      reset: (
+        401,
+        {
+          'error': {'code': 'invalid_otp', 'message': 'This code is invalid.'},
+        },
+      ),
+    );
+    await askForCode(tester);
+    for (var i = 0; i < 5; i++) {
+      await change(tester);
+    }
+    expect(
+      find.text('Too many wrong codes. Request a new one.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    await tap(tester, 'Send code');
+    expect(find.text('Choose a new password.'), findsNothing);
+    expect(find.textContaining('before asking for another code'), findsOne);
+    expect(
+      f.requests.where((r) => r.path == '/v1/auth/phone/reset'),
+      hasLength(5),
+    );
+  });
+
+  testWidgets('a phone with a fast clock can still use its code', (
+    tester,
+  ) async {
+    // The server's expiry already looks past to this phone.
+    final f = await open(tester, expiresIn: const Duration(minutes: -3));
+    await askForCode(tester);
+    await change(tester);
+    expect(f.api.stage.value, CommuterStage.ready);
+  });
+
   testWidgets('a number without a password is told so', (tester) async {
     await open(
       tester,
@@ -170,6 +209,14 @@ void main() {
     await tap(tester, 'Send code');
     expect(find.text('Choose a new password.'), findsOneWidget);
     expect(f.requests, hasLength(1));
+    // The wait for another code keeps counting down after the return.
+    final waiting = find.textContaining('Resend in');
+    final before = tester.widget<Text>(waiting).data;
+    await tester.binding.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 1100)),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    expect(tester.widget<Text>(waiting).data, isNot(before));
   });
 
   testWidgets('both steps fit a small phone with large text', (tester) async {

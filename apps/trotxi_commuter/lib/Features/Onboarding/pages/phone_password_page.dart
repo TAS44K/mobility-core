@@ -11,6 +11,8 @@ import 'package:trotxi_commuter/core/config/theme/app_typography.dart';
 import 'package:trotxi_commuter/core/widgets/public_information_links.dart';
 import 'package:trotxi_commuter/core/widgets/terms_acceptance.dart';
 import 'package:trotxi_client/public_information.dart';
+import 'package:trotxi_client/trotxi_client.dart'
+    show InvalidCredentialsException;
 
 enum _Step {
   signIn,
@@ -64,6 +66,11 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
   String? _challengeId;
   String? _challengePhone;
   DateTime? _expiresAt;
+
+  /// The server's limits on one code: how long it lasts, and wrong guesses.
+  static const _codeLifetime = Duration(minutes: 5);
+  static const _maxWrongCodes = 5;
+  int _wrongCodes = 0;
   DateTime? _resendAt;
   Timer? _ticker;
 
@@ -185,7 +192,9 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
       setState(() {
         _challengeId = challenge.challengeId;
         _challengePhone = _phone.text.trim();
-        _expiresAt = challenge.expiresAt;
+        // Counted from here, since this phone's clock may be wrong.
+        _expiresAt = DateTime.now().add(_codeLifetime);
+        _wrongCodes = 0;
         _resendAt = DateTime.now().add(
           Duration(seconds: challenge.resendAfterSeconds),
         );
@@ -195,7 +204,6 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
       _ticker ??= Timer.periodic(const Duration(seconds: 1), (_) {
         final now = DateTime.now();
         if (!mounted ||
-            (_step != _Step.code && _step != _Step.resetCode) ||
             (!now.isBefore(_expiresAt!) && !now.isBefore(_resendAt!))) {
           _ticker?.cancel();
           _ticker = null;
@@ -297,6 +305,14 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
           setState(() {
             _challengeId = null;
             _error = error.message;
+          });
+        } else if ((_step == _Step.code || _step == _Step.resetCode) &&
+            error is InvalidCredentialsException &&
+            ++_wrongCodes >= _maxWrongCodes) {
+          // The server refuses this code from now on, even if typed correctly.
+          setState(() {
+            _challengeId = null;
+            _error = 'Too many wrong codes. Request a new one.';
           });
         } else {
           setState(() => _error = error.message);
