@@ -174,7 +174,7 @@ void main() {
       await tester.tap(find.text('Confirm ride'));
       await tester.pump();
       await tester.pump();
-      expect(find.text('Confirming…'), findsOneWidget);
+      expect(find.text('Saving…'), findsOneWidget);
       response.complete(
         jsonResponse({
           'error': {
@@ -198,6 +198,57 @@ void main() {
       expect(bodyOf(post)['tripId'], 'trip');
     },
   );
+
+  testWidgets('a prompted rider can say they are not travelling', (
+    tester,
+  ) async {
+    final f = fixture();
+    final original = f.reply;
+    f.reply = (r) => r.method == 'POST'
+        ? jsonResponse({
+            'data': {
+              'reservation': {
+                ...reservation(status: 'declined', days: 1),
+                'direction': 'return',
+              },
+              'pass': null,
+            },
+          })
+        : original(r);
+    wire.Reservation? answered;
+    await open(
+      tester,
+      Builder(
+        builder: (context) => Scaffold(
+          body: TextButton(
+            onPressed: () async =>
+                answered = await Navigator.of(context).push<wire.Reservation>(
+                  MaterialPageRoute<wire.Reservation>(
+                    builder: (_) =>
+                        ConfirmRidePage(client: f.api, reservationId: 'seat'),
+                  ),
+                ),
+            child: const Text('Review next ride'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Review next ride'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('If you don’t answer by midnight'), findsOne);
+    await tester.tap(find.text('Not travelling'));
+    await tester.pumpAndSettle();
+    final post = f.requests.singleWhere((r) => r.method == 'POST');
+    expect(bodyOf(post)['decision'], 'decline');
+    expect(bodyOf(post)['direction'], 'return');
+    // A trip id here makes the server refuse the answer after the prompt.
+    expect(bodyOf(post).containsKey('tripId'), isFalse);
+    expect(answered?.status, wire.ReservationStatusEnum.declined);
+    expect(
+      find.text('Saved. You are not travelling on this ride.'),
+      findsOneWidget,
+    );
+  });
 
   for (final status in ['reserved', 'boarded', 'operator_cancelled']) {
     testWidgets('$status cannot be confirmed again from the review page', (
