@@ -1,6 +1,8 @@
 import 'package:trotxi_commuter/core/config/theme/app_spacing.dart';
 import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:trotxi_client/credential_username.dart';
 import 'package:trotxi_commuter/core/api/commuter_api.dart';
 import 'package:trotxi_commuter/core/auth/password_policy.dart';
 import 'package:trotxi_commuter/core/auth/password_strength_meter.dart';
@@ -127,6 +129,8 @@ class _EmailSecurityPageState extends State<EmailSecurityPage>
       _error = null;
     });
     try {
+      final hasUsername =
+          widget.client.currentAccount?.phone?.isNotEmpty == true;
       if (_enabled) {
         await widget.client.changePassword(_old.text, _password.text);
       } else if (_sent) {
@@ -134,7 +138,9 @@ class _EmailSecurityPageState extends State<EmailSecurityPage>
       } else {
         await widget.client.startEmailLink(_email.text.trim());
         if (mounted) setState(() => _sent = true);
+        return;
       }
+      if (mounted) TextInput.finishAutofillContext(shouldSave: hasUsername);
     } on TrotxiException catch (e) {
       if (mounted) setState(() => _error = e.message);
     } catch (_) {
@@ -149,7 +155,23 @@ class _EmailSecurityPageState extends State<EmailSecurityPage>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => AutofillGroup(
+    onDisposeAction: AutofillContextAction.cancel,
+    child: _buildForm(context),
+  );
+
+  // Keep the username and all password fields mounted together on short screens.
+  Widget _formContent({required List<Widget> children}) =>
+      SingleChildScrollView(
+        padding: const AppPageInsets(bottom: 40),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
+        ),
+      );
+
+  Widget _buildForm(BuildContext context) {
+    final phone = widget.client.currentAccount?.phone;
     final colors = context.appColors;
     final showEmail =
         widget.section != EmailSecuritySection.password || !_enabled;
@@ -172,8 +194,7 @@ class _EmailSecurityPageState extends State<EmailSecurityPage>
                   constraints: const BoxConstraints(maxWidth: 560),
                   child: Form(
                     key: _form,
-                    child: ListView(
-                      padding: const AppPageInsets(bottom: 40),
+                    child: _formContent(
                       children: [
                         Text(
                           _enabled
@@ -296,6 +317,7 @@ class _EmailSecurityPageState extends State<EmailSecurityPage>
                           if (!_enabled)
                             TextFormField(
                               controller: _email,
+                              autofillHints: null,
                               enabled: !_busy && !_enabled && !_sent,
                               keyboardType: TextInputType.emailAddress,
                               autocorrect: false,
@@ -311,6 +333,7 @@ class _EmailSecurityPageState extends State<EmailSecurityPage>
                             ),
                             TextFormField(
                               controller: _code,
+                              autofillHints: null,
                               enabled: !_busy,
                               autocorrect: false,
                               enableSuggestions: false,
@@ -321,6 +344,13 @@ class _EmailSecurityPageState extends State<EmailSecurityPage>
                                   : null,
                             ),
                           ],
+                          if ((_enabled || _sent) &&
+                              phone != null &&
+                              phone.isNotEmpty)
+                            CredentialUsername(
+                              label: 'Phone number',
+                              value: phone,
+                            ),
                           if (_enabled) ...[
                             TextFormField(
                               controller: _old,
@@ -359,6 +389,7 @@ class _EmailSecurityPageState extends State<EmailSecurityPage>
                             const SizedBox(height: 20),
                             TextFormField(
                               controller: _confirm,
+                              autofillHints: const [AutofillHints.newPassword],
                               enabled: !_busy,
                               obscureText: !_visiblePasswords.contains(
                                 'Confirm password',
