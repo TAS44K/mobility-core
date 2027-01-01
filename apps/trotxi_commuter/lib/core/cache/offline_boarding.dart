@@ -15,12 +15,38 @@ class SavedJourney {
     this.departure,
     this.returning,
     this.version,
-    this.code,
-    this.updated,
-    this.stops,
-  );
+    this.leg,
+    this.stops, {
+    this.code = '',
+    DateTime? updated,
+  }) : updated = updated ?? day;
 
-  final String id, trip, code;
+  /// The newest booking facts. A list row has no stop names, and an older one
+  /// no departure, so keep what [old] knew while it still describes this ride.
+  factory SavedJourney._of(
+    wire.Reservation r,
+    wire.ReservationDetail? detail,
+    SavedJourney? old,
+  ) {
+    final trip = detail?.trip?.id == r.tripId ? detail?.trip : null;
+    final leg = '${r.pickupOccurrenceId}/${r.dropoffOccurrenceId}';
+    final from = detail?.pickupStop?.name, to = detail?.dropoffStop?.name;
+    return SavedJourney._(
+      r.id,
+      r.tripId!,
+      r.travelDate.toDateTime(utc: true),
+      (trip?.scheduledAt ?? r.tripScheduledAt)?.toUtc() ??
+          (old?.trip == r.tripId ? old?.departure : null),
+      r.direction == wire.ReservationDirectionEnum.return_,
+      r.version,
+      leg,
+      from != null && to != null
+          ? '$from to $to'
+          : detail?.route?.name ?? (old?.leg == leg ? old?.stops : null),
+    );
+  }
+
+  final String id, trip, leg, code;
   final String? stops;
   final DateTime day, updated;
   final DateTime? departure;
@@ -39,14 +65,29 @@ class SavedJourney {
       RegExp(r'^[A-Z2-7]{4}$').hasMatch(code) &&
       cutoff.isAfter(updated);
 
-  bool matches(wire.Reservation r) =>
-      id == r.id &&
-      trip == r.tripId &&
-      version == r.version &&
-      day == r.travelDate.toDateTime(utc: true) &&
-      returning == (r.direction == wire.ReservationDirectionEnum.return_) &&
-      (r.tripScheduledAt == null || departure == r.tripScheduledAt!.toUtc()) &&
-      eligible(r);
+  bool _sameFacts(SavedJourney other) =>
+      trip == other.trip &&
+      departure == other.departure &&
+      version == other.version &&
+      leg == other.leg &&
+      stops == other.stops;
+
+  SavedJourney _with({
+    DateTime? departure,
+    String code = '',
+    DateTime? updated,
+  }) => SavedJourney._(
+    id,
+    trip,
+    day,
+    departure ?? this.departure,
+    returning,
+    version,
+    leg,
+    stops,
+    code: code,
+    updated: updated,
+  );
 
   static bool eligible(wire.Reservation r) =>
       r.tripId != null &&
@@ -63,9 +104,10 @@ class SavedJourney {
     'departure': departure?.toIso8601String(),
     'returning': returning,
     'version': version,
+    'leg': leg,
+    'stops': stops,
     'code': code,
     'updated': updated.toIso8601String(),
-    'stops': stops,
   };
 
   factory SavedJourney._read(Map<String, dynamic> j) => SavedJourney._(
@@ -75,9 +117,10 @@ class SavedJourney {
     j['departure'] == null ? null : DateTime.parse(j['departure']).toUtc(),
     j['returning'],
     j['version'],
-    j['code'],
-    DateTime.parse(j['updated']).toUtc(),
+    j['leg'],
     j['stops'],
+    code: j['code'],
+    updated: DateTime.parse(j['updated']).toUtc(),
   );
 }
 
@@ -91,12 +134,16 @@ class OfflineBoarding extends ChangeNotifier {
   final DateTime Function() _clock;
   String get _key => '${tokens.scope.storageKey}.offline-boarding-v1';
   final _saved = <String, SavedJourney>{};
+
+  /// Boardable journeys read from the server in this session, without a code.
+  /// A code is only ever saved against one of these, so a pass that arrives
+  /// after a sign-out or cancellation has nowhere to go.
+  final _known = <String, SavedJourney>{};
   String? _owner;
   int? _generation;
   bool _closed = false;
   Timer? _expiry;
   int _revision = 0;
-  int get revision => _revision;
   Future<void> _tail = Future.value();
   Future<void> get settled => _tail;
   static const _limit = 8;
@@ -179,7 +226,9 @@ class OfflineBoarding extends ChangeNotifier {
           .map((j) => j.cutoff)
           .reduce((a, b) => a.isBefore(b) ? a : b);
       _expiry = Timer(first.difference(_clock().toUtc()), () {
-        removeWhere((j) => !j.cutoff.isAfter(_clock().toUtc()));
+        final now = _clock().toUtc();
+        _saved.removeWhere((_, j) => !j.cutoff.isAfter(now));
+        _changed();
       });
     }
     if (write) {
@@ -200,71 +249,62 @@ class OfflineBoarding extends ChangeNotifier {
     notifyListeners();
   }
 
-  void remember({
-    required int revision,
-    required wire.Reservation row,
-    required String code,
-    required DateTime updated,
-    wire.ReservationDetail? detail,
-  }) {
-    if (!_current || revision != _revision || !SavedJourney.eligible(row)) {
+  /// The code belongs to the reservation, not the bus. A new bus, time or
+  /// version updates the journey shown beside it and never discards it.
+  void observe(wire.Reservation row, {wire.ReservationDetail? detail}) {
+    if (!_current) return;
+    final old = _known[row.id] ?? _saved[row.id];
+    // A slow reply must not undo a newer booking.
+    if (old != null && row.version < old.version) return;
+    if (!SavedJourney.eligible(row)) {
+      end((j) => j.id == row.id);
       return;
     }
-    if (detail != null &&
-        (detail.reservation.id != row.id ||
-            detail.reservation.version != row.version ||
-            detail.reservation.tripId != row.tripId ||
-            !SavedJourney.eligible(detail.reservation) ||
-            detail.trip != null &&
-                (detail.trip!.id != row.tripId ||
-                    !const {
-                      'active',
-                      'scheduled',
-                    }.contains(detail.trip!.status.name)))) {
-      return;
+    _update(SavedJourney._of(row, detail, old));
+  }
+
+  /// Ops can move a departure without touching the reservation.
+  void reschedule(String trip, DateTime departure) {
+    for (final j in {..._saved, ..._known}.values.toList()) {
+      if (j.trip == trip) _update(j._with(departure: departure.toUtc()));
     }
-    final from = detail?.pickupStop?.name;
-    final to = detail?.dropoffStop?.name;
-    final previous = _saved[row.id];
-    final entry = SavedJourney._(
-      row.id,
-      row.tripId!,
-      row.travelDate.toDateTime(utc: true),
-      (detail?.trip?.scheduledAt ?? row.tripScheduledAt)?.toUtc(),
-      row.direction == wire.ReservationDirectionEnum.return_,
-      row.version,
-      code,
-      updated.toUtc(),
-      from != null && to != null
-          ? '$from to $to'
-          : detail?.route?.name ??
-                (previous != null && previous.matches(row)
-                    ? previous.stops
-                    : null),
-    );
-    if (!entry.valid || !entry.cutoff.isAfter(_clock().toUtc())) return;
-    _saved.remove(row.id);
-    _saved[row.id] = entry;
+  }
+
+  void _update(SavedJourney facts) {
+    _known[facts.id] = facts;
+    final saved = _saved[facts.id];
+    if (saved == null || saved._sameFacts(facts)) return;
+    final now = _clock().toUtc();
+    final next = facts._with(code: saved.code, updated: now);
+    next.valid ? _saved[facts.id] = next : _saved.remove(facts.id);
+    _changed();
+  }
+
+  bool knows(String id) => _current && _known.containsKey(id);
+
+  void remember(String id, String code) {
+    if (!knows(id)) return;
+    final entry = _known[id]!._with(code: code, updated: _clock().toUtc());
+    if (!entry.valid) return;
+    _saved.remove(id);
+    _saved[id] = entry;
     if (_saved.length > _limit) _saved.remove(_saved.keys.first);
     _changed();
   }
 
-  void removeWhere(
-    bool Function(SavedJourney) remove, {
-    bool invalidate = false,
-  }) {
+  /// Forget journeys that can no longer be boarded.
+  void end(bool Function(SavedJourney) ended) {
     if (_closed) return;
+    _known.removeWhere((_, j) => ended(j));
     final count = _saved.length;
-    _saved.removeWhere((_, j) => remove(j));
-    if (invalidate || _saved.length != count) _revision++;
+    _saved.removeWhere((_, j) => ended(j));
     if (_saved.length != count) _changed();
   }
-
-  void forget(String id) => removeWhere((j) => j.id == id, invalidate: true);
 
   void clear() {
     if (_closed) return;
     _revision++;
+    _known.clear();
     _saved.clear();
     _owner = null;
     _changed();

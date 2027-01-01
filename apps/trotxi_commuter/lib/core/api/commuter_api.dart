@@ -91,54 +91,60 @@ class CommuterApi extends CommuterDataClient {
         } else if (id != null &&
             error is wire.ApiException &&
             const [404, 409, 410].contains(error.statusCode)) {
-          offlineBoarding.forget(id);
+          offlineBoarding.end((j) => j.id == id);
         }
       }
       rethrow;
     }
   }
 
-  // The first pass may still be in flight when a journey changes. There is
-  // no saved entry to invalidate yet, so check the request's snapshot too.
-  final _issuing = <Object, wire.Reservation>{};
-
-  // Ops can move a departure without changing the reservation version.
-  bool _sameJourney(wire.Reservation seat, wire.Reservation current) =>
-      seat.id == current.id &&
-      seat.tripId == current.tripId &&
-      seat.version == current.version &&
-      seat.travelDate == current.travelDate &&
-      seat.direction == current.direction &&
-      seat.tripScheduledAt?.toUtc() == current.tripScheduledAt?.toUtc() &&
-      SavedJourney.eligible(current);
-
-  bool _departureChanged(DateTime? original, DateTime current) =>
-      original != null && !original.isAtSameMomentAs(current);
-
+  /// Saves the code for a lost connection. The pass belongs to the reservation,
+  /// so a new bus or time while it loads is fine. A journey that ended is not.
   @override
-  Future<wire.Pass> issuePass(
-    String reservationId, {
-    wire.Reservation? journey,
-  }) async {
-    final request = Object();
-    if (journey != null) _issuing[request] = journey;
-    try {
-      final pass = await _boardingRead(
-        reservationId,
-        () => super.issuePass(reservationId),
+  Future<wire.Pass> issuePass(String reservationId) async {
+    final known = offlineBoarding.knows(reservationId);
+    final pass = await _boardingRead(
+      reservationId,
+      () => super.issuePass(reservationId),
+    );
+    if (known && !offlineBoarding.knows(reservationId)) {
+      throw const wire.ApiException(
+        409,
+        'Your journey has changed. Refresh your reservations.',
       );
-      if (journey != null && !_issuing.containsKey(request)) {
-        throw const wire.ApiException(
-          409,
-          'Your journey has changed. Refresh your reservations.',
-        );
+    }
+    offlineBoarding.remember(reservationId, pass.boardingCode);
+    return pass;
+  }
+
+  final _codeRequests = <(int, String)>{};
+
+  /// Most riders never open the pass until the bus arrives, so save the codes
+  /// for the next day's confirmed rides when Home loads them. One quiet request
+  /// per ride. Only a lost connection is tried again, on a later Home load.
+  Future<void> saveBoardingCodes(
+    List<wire.Reservation> rows,
+    DateTime now,
+  ) async {
+    for (final row in rows) {
+      final departure = row.tripScheduledAt;
+      final request = (sessionGeneration, row.id);
+      if (departure == null ||
+          departure.isAfter(now.add(const Duration(days: 1))) ||
+          departure.isBefore(now.subtract(const Duration(hours: 2))) ||
+          !offlineBoarding.knows(row.id) ||
+          offlineBoarding.journeys(row.id).isNotEmpty ||
+          !_codeRequests.add(request)) {
+        continue;
       }
-      offlineBoarding.removeWhere(
-        (j) => j.id == reservationId && j.trip != pass.tripId,
-      );
-      return pass;
-    } finally {
-      _issuing.remove(request);
+      try {
+        await issuePass(row.id);
+      } on wire.OfflineException {
+        _codeRequests.remove(request);
+        return;
+      } catch (_) {
+        // Opening the pass reports any real problem.
+      }
     }
   }
 
@@ -152,69 +158,36 @@ class CommuterApi extends CommuterDataClient {
       () => super.reservations(from: from, to: to),
     );
     // Only a complete paginated response can authoritatively remove a journey.
-    bool covered(DateTime day) =>
-        !day.isBefore(from.toDateTime(utc: true)) &&
-        !day.isAfter(to.toDateTime(utc: true));
-    _issuing.removeWhere(
-      (_, seat) =>
-          covered(seat.travelDate.toDateTime(utc: true)) &&
-          !rows.any((r) => _sameJourney(seat, r)),
+    offlineBoarding.end(
+      (j) =>
+          !j.day.isBefore(from.toDateTime(utc: true)) &&
+          !j.day.isAfter(to.toDateTime(utc: true)) &&
+          !rows.any((r) => r.id == j.id),
     );
-    offlineBoarding.removeWhere((j) => covered(j.day) && !rows.any(j.matches));
+    rows.forEach(offlineBoarding.observe);
     return rows;
   }
 
   @override
   Future<wire.ReservationDetail> reservationDetail(String id) async {
     final detail = await _boardingRead(id, () => super.reservationDetail(id));
-    final row = detail.reservation;
     final trip = detail.trip;
-    if (row.id != id ||
-        !SavedJourney.eligible(row) ||
-        trip != null &&
-            (trip.id != row.tripId ||
-                !const {'scheduled', 'active'}.contains(trip.status.name))) {
-      _issuing.removeWhere((_, seat) => seat.id == id);
-      offlineBoarding.forget(id);
-    } else {
-      // A partial detail without a trip can lag the list used by Try Again.
-      // Only a resolved trip can supersede that allocation at the same version.
-      _issuing.removeWhere(
-        (_, seat) =>
-            seat.id == id &&
-            (row.version != seat.version ||
-                trip != null &&
-                    (!_sameJourney(seat, row) ||
-                        _departureChanged(
-                          seat.tripScheduledAt,
-                          trip.scheduledAt,
-                        ))),
-      );
-      offlineBoarding.removeWhere(
-        (j) =>
-            j.id == id &&
-            (!j.matches(row) ||
-                trip != null && trip.scheduledAt.toUtc() != j.departure),
-      );
+    if (trip != null &&
+        trip.id == detail.reservation.tripId &&
+        _over(trip.status.name)) {
+      offlineBoarding.end((j) => j.trip == trip.id);
+    } else if (detail.reservation.id == id) {
+      offlineBoarding.observe(detail.reservation, detail: detail);
     }
     return detail;
   }
 
-  void _observeTrip(wire.Trip trip) {
-    final ended =
-        trip.status == wire.TripStatusEnum.completed ||
-        trip.status == wire.TripStatusEnum.cancelled;
-    bool changed(String? id, DateTime? departure) =>
-        id == trip.id &&
-        (ended || _departureChanged(departure, trip.scheduledAt));
-    _issuing.removeWhere(
-      (_, seat) => changed(seat.tripId, seat.tripScheduledAt),
-    );
-    offlineBoarding.removeWhere(
-      (j) => changed(j.trip, j.departure),
-      invalidate: ended,
-    );
-  }
+  bool _over(String status) =>
+      const {'completed', 'cancelled'}.contains(status);
+
+  void _observeTrip(wire.Trip trip) => _over(trip.status.name)
+      ? offlineBoarding.end((j) => j.trip == trip.id)
+      : offlineBoarding.reschedule(trip.id, trip.scheduledAt);
 
   @override
   Future<wire.LiveTrip> liveTrip(String id) async {
@@ -239,14 +212,7 @@ class CommuterApi extends CommuterDataClient {
     wire.ReservationDecision input,
   ) async {
     final result = await super.decideReservation(input);
-    final row = result.reservation;
-    _issuing.removeWhere(
-      (_, seat) => seat.id == row.id && !_sameJourney(seat, row),
-    );
-    offlineBoarding.removeWhere(
-      (j) => j.id == row.id && !j.matches(row),
-      invalidate: true,
-    );
+    offlineBoarding.observe(result.reservation);
     invalidateHomeReservations();
     return result;
   }
@@ -290,13 +256,11 @@ class CommuterApi extends CommuterDataClient {
     wire.Date resume,
   ) async {
     final result = await super.createPause(start, resume);
-    bool paused(DateTime day) =>
-        !day.isBefore(start.toDateTime(utc: true)) &&
-        day.isBefore(resume.toDateTime(utc: true));
-    _issuing.removeWhere(
-      (_, seat) => paused(seat.travelDate.toDateTime(utc: true)),
+    offlineBoarding.end(
+      (j) =>
+          !j.day.isBefore(start.toDateTime(utc: true)) &&
+          j.day.isBefore(resume.toDateTime(utc: true)),
     );
-    offlineBoarding.removeWhere((j) => paused(j.day), invalidate: true);
     invalidateHomeReservations();
     membershipRevision.value++;
     return result;

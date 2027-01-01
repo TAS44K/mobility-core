@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:trotxi_client/mobile_design.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -45,6 +47,7 @@ final homeJourneyWindowProvider = FutureProvider.autoDispose
       final rows = await client.homeReservations(today);
       client.ensureSession(generation);
       final now = clock().toUtc();
+      unawaited(client.saveBoardingCodes(rows, now));
       var next = upcomingReservations(rows, today, now).firstOrNull;
       var all = rows;
       if (next == null) {

@@ -250,7 +250,7 @@ void main() {
       serve(f, now);
       final pending = f.api.reservationDetail('ride');
       await t.pump(const Duration(milliseconds: 500));
-      final detail = await pending;
+      await pending;
       await t.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -258,7 +258,6 @@ void main() {
               client: f.api,
               reservationId: 'ride',
               tripId: 'trip-ride',
-              detail: detail,
             ),
           ),
         ),
@@ -335,16 +334,9 @@ void main() {
     addTearDown(f.api.dispose);
     final now = DateTime.now().toUtc();
     serve(f, now);
-    final detail = await f.api.reservationDetail('ride');
-    final store = f.api.offlineBoarding;
-    store.remember(
-      revision: store.revision,
-      row: detail.reservation,
-      detail: detail,
-      code: 'A3BC',
-      updated: now,
-    );
-    await store.settled;
+    await f.api.reservationDetail('ride');
+    await f.api.issuePass('ride');
+    await f.api.offlineBoarding.settled;
     expect(f.storage.values.values.join(), contains('A3BC'));
     return f;
   }
@@ -354,16 +346,9 @@ void main() {
     () async {
       final f = await withJourney();
       final store = f.api.offlineBoarding;
-      final detail = await f.api.reservationDetail('ride');
-      final revision = store.revision;
       f.reply = (r) => jsonResponse({}, 204);
       await f.api.signOut();
-      store.remember(
-        revision: revision,
-        row: detail.reservation,
-        code: 'A3BC',
-        updated: DateTime.now(),
-      );
+      store.remember('ride', 'A3BC');
       await store.settled;
       expect(store.journeys(), isEmpty);
       expect(f.storage.values.values.join(), isNot(contains('A3BC')));
@@ -409,8 +394,6 @@ void main() {
     'declined',
     'boarded',
     'missing',
-    'reassigned',
-    'rescheduled',
   ]) {
     test(
       'an authoritative $state reservation removes only a covered journey',
@@ -425,12 +408,6 @@ void main() {
               : 'scheduled',
           status: ['declined', 'boarded'].contains(state) ? state : 'reserved',
         );
-        if (state == 'reassigned') row['tripId'] = 'different';
-        if (state == 'rescheduled') {
-          row['tripScheduledAt'] = old.departure!
-              .add(const Duration(hours: 1))
-              .toIso8601String();
-        }
         f.reply = (r) => jsonResponse(page([]));
         final other = old.day.subtract(const Duration(days: 1)).toDate();
         await f.api.reservations(from: other, to: other);
@@ -443,6 +420,106 @@ void main() {
       },
     );
   }
+
+  for (final change in ['bus assigned', 'another bus', 'new time', 'trip']) {
+    test('a saved code survives a booking change: $change', () async {
+      final f = await withJourney();
+      final store = f.api.offlineBoarding;
+      final old = store.journeys().single;
+      final later = old.departure!.add(const Duration(hours: 1));
+      final row = {...sampleRow(old.departure!), 'version': 2};
+      if (change == 'another bus') row['tripId'] = 'other-bus';
+      if (change == 'new time') {
+        row['tripScheduledAt'] = later.toIso8601String();
+      }
+      if (change == 'trip') {
+        f.reply = (_) => tripResponse(old.trip, later, 'scheduled');
+        await f.api.trip(old.trip);
+      } else {
+        f.reply = (_) => jsonResponse(page([row]));
+        await f.api.reservations(from: old.day.toDate(), to: old.day.toDate());
+      }
+      await store.settled;
+      final now = store.journeys().single;
+      expect(now.code, 'A3BC');
+      expect(now.stops, 'Okponglo to Circle');
+      expect(now.trip, change == 'another bus' ? 'other-bus' : old.trip);
+      expect(
+        now.departure,
+        change == 'new time' || change == 'trip' ? later : old.departure,
+      );
+      // The same facts must still be there after the app restarts offline.
+      final next = Fixture()..reply = offline;
+      addTearDown(next.api.dispose);
+      next.storage.values.addAll(f.storage.values);
+      await next.api.load();
+      expect(next.api.offlineStartup, isTrue);
+      expect(next.api.offlineBoarding.journeys().single.code, 'A3BC');
+      expect(next.api.offlineBoarding.journeys().single.trip, now.trip);
+
+      // A slow reply from before the change cannot undo it.
+      if (change == 'another bus') {
+        f.reply = (_) => jsonResponse(page([sampleRow(old.departure!)]));
+        await f.api.reservations(from: old.day.toDate(), to: old.day.toDate());
+        expect(store.journeys().single.trip, 'other-bus');
+      }
+    });
+  }
+
+  test(
+    'Home saves codes for the next day once, without opening a pass',
+    () async {
+      final f = await makeFixture();
+      addTearDown(f.api.dispose);
+      final now = DateTime.now().toUtc();
+      final rows = [
+        sampleRow(now.add(const Duration(hours: 1))),
+        sampleRow(now.add(const Duration(hours: 9)), id: 'back'),
+        sampleRow(now.add(const Duration(hours: 30)), id: 'later'),
+        {
+          ...sampleRow(now.add(const Duration(hours: 2)), id: 'unconfirmed'),
+          'status': 'pending',
+          'journeyConfirmed': false,
+        },
+      ];
+      var online = false;
+      f.reply = (r) {
+        if (r.path == '/v1/me/reservations') return jsonResponse(page(rows));
+        if (!online) return offline(r);
+        final id = r.path.split('/')[4];
+        if (id == 'back') {
+          return jsonResponse({
+            'error': {'code': 'error', 'message': 'Unavailable'},
+          }, 500);
+        }
+        return jsonResponse({
+          'data': {
+            'reservationId': id,
+            'tripId': 'trip-$id',
+            'boardingCode': 'A3BC',
+            'qrToken': 'rotating-proof',
+            'expiresAt': now.add(const Duration(seconds: 60)).toIso8601String(),
+          },
+        });
+      };
+      final read = await f.api.reservations(
+        from: now.toDate(),
+        to: now.add(const Duration(days: 2)).toDate(),
+      );
+      int passes() => f.requests.where((r) => r.path.endsWith('/pass')).length;
+      await f.api.saveBoardingCodes(read, now);
+      expect(passes(), 1);
+      expect(f.api.offlineBoarding.journeys(), isEmpty);
+      online = true;
+      await f.api.saveBoardingCodes(read, now);
+      expect(passes(), 3);
+      expect(f.api.offlineBoarding.journeys().single.id, 'ride');
+      await f.api.saveBoardingCodes(read, now);
+      expect(passes(), 3);
+      await f.api.offlineBoarding.settled;
+      expect(f.storage.values.values.join(), isNot(contains('rotating-proof')));
+    },
+  );
 
   test(
     'decline clears a code immediately, without a second list request',
@@ -482,13 +559,9 @@ void main() {
       final pending = f.api.reservationDetail('ride');
       await t.pump(const Duration(milliseconds: 500));
       final detail = await pending;
-      store.remember(
-        revision: store.revision,
-        row: detail.reservation,
-        detail: detail,
-        code: 'A3BC',
-        updated: clock,
-      );
+      store
+        ..observe(detail.reservation, detail: detail)
+        ..remember('ride', 'A3BC');
       await t.pump();
       expect(store.journeys(), hasLength(1));
       expect(f.storage.values.values.join(), contains('A3BC'));
@@ -506,6 +579,7 @@ void main() {
     'reassigned',
     'rescheduled',
     'new version',
+    'bus assigned',
     'detail rescheduled',
     'trip rescheduled',
     'decision reassigned',
@@ -519,9 +593,12 @@ void main() {
       final now = DateTime.now().toUtc();
       final departure = now.add(const Duration(minutes: 30));
       serve(f, now, departure: departure);
-      final original = f.reply;
       final gate = Completer<void>();
       final later = departure.add(const Duration(hours: 1)).toIso8601String();
+      if (change == 'bus assigned') {
+        serve(f, now, departure: departure, status: 'pending');
+      }
+      final original = f.reply;
       final refreshed = sampleRow(departure);
       switch (change) {
         case 'cancelled':
@@ -532,6 +609,7 @@ void main() {
         case 'rescheduled':
           refreshed['tripScheduledAt'] = later;
         case 'new version':
+        case 'bus assigned':
           refreshed['version'] = 2;
       }
       f.reply = (r) async {
@@ -587,7 +665,8 @@ void main() {
       await reading;
       gate.complete();
       await t.pumpAndSettle();
-      final valid = change == 'unchanged' || change == 'outside range';
+      // The server derives the pass from the reservation, not the bus or time.
+      final valid = change != 'cancelled';
       expect(find.byType(BoardingQr), valid ? findsOneWidget : findsNothing);
       expect(f.api.offlineBoarding.journeys(), valid ? hasLength(1) : isEmpty);
       expect(
@@ -595,14 +674,16 @@ void main() {
         valid ? contains('A3BC') : isNot(contains('A3BC')),
       );
       expect(f.requests.where((r) => r.path.endsWith('/pass')), hasLength(1));
-      if (change == 'rescheduled') {
-        final updated = DateTime.parse(later);
-        serve(f, now, departure: updated);
-        await t.tap(find.text('Try Again'));
-        await t.pumpAndSettle();
-        expect(find.byType(BoardingQr), findsOneWidget);
-        expect(f.api.offlineBoarding.journeys().single.departure, updated);
-        expect(f.requests.where((r) => r.path.endsWith('/pass')), hasLength(2));
+      if (valid) {
+        final saved = f.api.offlineBoarding.journeys().single;
+        expect(
+          saved.departure,
+          change.contains('rescheduled') ? DateTime.parse(later) : departure,
+        );
+        expect(
+          saved.trip,
+          change.contains('reassigned') ? 'another-run' : 'trip-ride',
+        );
       }
       await t.pumpWidget(const SizedBox());
       f.api.dispose();

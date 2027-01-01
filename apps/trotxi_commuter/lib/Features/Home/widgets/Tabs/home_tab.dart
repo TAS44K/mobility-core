@@ -1380,7 +1380,6 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                     )),
                     client: widget.client,
                     reservationId: detail.reservation.id,
-                    detail: detail,
                     tripId: tripId,
                   )
                 : null,
