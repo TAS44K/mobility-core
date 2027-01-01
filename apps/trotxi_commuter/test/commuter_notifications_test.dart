@@ -206,6 +206,15 @@ void main() {
         );
         return;
       }
+      if (action == 'skip') {
+        // At double text size the card starts below the fold.
+        await tester.scrollUntilVisible(
+          find.textContaining('bus is close'),
+          100,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+      }
       if (action == 'verified') {
         expect(find.text('Resend link'), findsNothing);
         expect(
@@ -213,7 +222,10 @@ void main() {
           isEmpty,
         );
       } else {
-        expect(find.text('Verify your email for plan offers'), findsOneWidget);
+        expect(
+          find.text('Verify your email for plan offers', skipOffstage: false),
+          findsOneWidget,
+        );
       }
       if (action == 'dismiss') {
         await tester.tap(find.text('Not now'));
@@ -254,6 +266,27 @@ void main() {
         );
         await tester.ensureVisible(button);
         await tester.pumpAndSettle();
+        if (action == 'allow') {
+          expect(
+            tester.getTopLeft(find.text('Get ride alerts')).dy,
+            greaterThan(tester.getBottomLeft(find.text('Find my commute')).dy),
+            reason: 'choosing a commute comes first',
+          );
+          expect(
+            tester.getCenter(find.text('Maybe later')).dy,
+            closeTo(tester.getCenter(button).dy, 0.5),
+          );
+        }
+        if (action == 'skip') {
+          expect(
+            tester.getTopLeft(button).dx,
+            closeTo(
+              tester.getTopLeft(find.textContaining('bus is close')).dx,
+              0.5,
+            ),
+            reason: 'level with the text once it wraps',
+          );
+        }
         await tester.tap(button);
         await tester.pumpAndSettle();
         expect(messaging.requests, action == 'skip' ? 0 : 1);
@@ -275,9 +308,10 @@ void main() {
         );
         if (action == 'skip') {
           expect(find.textContaining('under Notifications'), findsOneWidget);
-          // At large type the list scrolls to reach Maybe later. Once that
-          // section collapses the email card can be above the viewport.
-          await tester.drag(find.byType(ListView).first, const Offset(0, 800));
+          // At large type the card sits below the fold, under the plan card.
+          await tester.ensureVisible(
+            find.text('Resend link', skipOffstage: false),
+          );
           await tester.pumpAndSettle();
           expect(find.text('Resend link'), findsOneWidget);
           expect(find.text('Turn on alerts'), findsNothing);

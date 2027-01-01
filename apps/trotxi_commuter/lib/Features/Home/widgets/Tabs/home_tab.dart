@@ -752,7 +752,6 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                     ),
                     const SizedBox(height: 20),
                   ],
-                  ?reminders,
                   ...(_hasRide
                       ? _buildLifecycleSection(
                           shown,
@@ -791,6 +790,8 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                       ],
                     ),
                   const SizedBox(height: 16),
+                  // After the plan card, so choosing a commute stays first.
+                  ?reminders,
                   if (shown is RidePending) ...[
                     HomePlanSummary(
                       client: widget.client,

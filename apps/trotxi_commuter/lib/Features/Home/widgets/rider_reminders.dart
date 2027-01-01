@@ -27,7 +27,11 @@ class RiderReminders extends StatefulWidget {
 }
 
 class _RiderRemindersState extends State<RiderReminders>
-    with WidgetsBindingObserver {
+    with WidgetsBindingObserver, AutomaticKeepAliveClientMixin {
+  // Scrolling the card out of view must not read the address again.
+  @override
+  bool get wantKeepAlive => true;
+
   late final int _generation;
   String? _address;
   String? _alertNotice;
@@ -170,6 +174,7 @@ class _RiderRemindersState extends State<RiderReminders>
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final push = CommuterNotificationsScope.maybeOf(context);
     final invite =
         widget.client.offerRideAlerts && push != null && !push.enabled;
@@ -182,6 +187,18 @@ class _RiderRemindersState extends State<RiderReminders>
     );
     final detail = AppTypography.bodySmall.copyWith(
       color: colors.textSecondary,
+    );
+    // Level with the text above, on one line or wrapped onto the next.
+    final link = TextButton.styleFrom(
+      padding: EdgeInsets.zero,
+      alignment: AlignmentDirectional.centerStart,
+    );
+    Widget notice(String message) => Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Semantics(
+        liveRegion: true,
+        child: Text(message, style: detail.copyWith(color: colors.textPrimary)),
+      ),
     );
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.cardGap),
@@ -197,21 +214,19 @@ class _RiderRemindersState extends State<RiderReminders>
                 'Get ride reminders, plan offers and alerts when your bus is close.',
                 style: detail,
               ),
-              if (_alertNotice != null)
-                Semantics(
-                  liveRegion: true,
-                  child: Text(_alertNotice!, style: detail),
-                ),
+              if (_alertNotice != null) notice(_alertNotice!),
               const SizedBox(height: 8),
               Wrap(
-                spacing: 8,
+                spacing: 18,
                 runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   FilledButton(
                     onPressed: _enabling ? null : () => _enable(push),
                     child: Text(_enabling ? 'Turning on…' : 'Turn on alerts'),
                   ),
                   TextButton(
+                    style: link,
                     onPressed: _enabling
                         ? null
                         : () => _finishInvite(
@@ -227,29 +242,22 @@ class _RiderRemindersState extends State<RiderReminders>
               Text('Verify your email for plan offers', style: heading),
               const SizedBox(height: 4),
               Text(address, style: detail),
-              if (_mailNotice != null)
-                Semantics(
-                  liveRegion: true,
-                  child: Text(_mailNotice!, style: detail),
-                ),
+              if (_mailNotice != null) notice(_mailNotice!),
               Wrap(
                 spacing: 18,
                 children: [
                   TextButton(
-                    style: TextButton.styleFrom(
-                      padding: EdgeInsets.zero,
-                      alignment: AlignmentDirectional.centerStart,
-                    ),
+                    style: link,
                     onPressed: _sending ? null : _resend,
                     child: Text(_sending ? 'Sending…' : 'Resend link'),
                   ),
                   TextButton(
-                    style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                    style: link,
                     onPressed: _sending ? null : _editEmail,
                     child: const Text('Edit email'),
                   ),
                   TextButton(
-                    style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                    style: link,
                     onPressed: _dismissEmail,
                     child: const Text('Not now'),
                   ),
