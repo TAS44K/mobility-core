@@ -637,6 +637,7 @@ class _RunPageState extends State<RunPage> {
                     seq: index + 1,
                     name: stop.name,
                     eta: _etaFor(stop.seq),
+                    people: data.peopleAt(stop),
                     // Passed rather than "done": the driver said they reached
                     // stop 4, which means 1 to 3 are behind them.
                     passed:
@@ -775,10 +776,13 @@ class _RunPageState extends State<RunPage> {
       );
     }
     final directions = _mappedStop(stop.seq);
+    final detail = [?_etaFor(stop.seq)?.summary, ?data.peopleAt(stop)];
     return NextStopCard(
       label: 'Next stop',
       stop: stop.name,
-      detail: _etaFor(stop.seq)?.summary,
+      // Counts only. The list may be older than the last booking, so this never
+      // says a stop is empty and worth driving past.
+      detail: detail.isEmpty ? null : detail.join(' · '),
       onNavigate: directions == null
           ? null
           : () => _navigateTo(context, directions),
@@ -965,6 +969,7 @@ class _StopRow extends StatelessWidget {
     required this.onArrive,
     required this.colors,
     this.eta,
+    this.people,
   });
 
   final int seq;
@@ -978,6 +983,9 @@ class _StopRow extends StatelessWidget {
   /// The API's figure for this stop, when the run has reported a position.
   final StopEta? eta;
 
+  /// Who boards and leaves here, when anyone does.
+  final String? people;
+
   @override
   Widget build(BuildContext context) {
     final (badge, tone) = passed
@@ -986,9 +994,14 @@ class _StopRow extends StatelessWidget {
         ? ('CURRENT', colors.surfaceStrong)
         : (next ? 'NEXT' : 'LATER', colors.page);
 
-    final sub = passed
-        ? 'Reported'
-        : (eta?.summary ?? (current ? 'Working this stop' : 'Ahead'));
+    // A rider still waiting behind the bus is worth showing on a passed stop.
+    final sub = [
+      if (passed)
+        'Reported'
+      else
+        eta?.summary ?? (current ? 'Working this stop' : 'Ahead'),
+      ?people,
+    ].join(' · ');
 
     return Semantics(
       container: true,

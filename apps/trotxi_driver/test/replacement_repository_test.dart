@@ -487,6 +487,9 @@ void main() {
       expect(rows.last.noShow, isTrue);
       expect(rows.first.directionLabel, 'Coming back');
       expect(rows.first.source, isNull);
+      expect(rows.first.pickupOccurrenceId, 'trip-1-first');
+      expect(rows.first.stopLabel, 'Boards at trip-1-first');
+      expect(rows.first.dropoffStop, 'trip-1-repeat');
       final result = await repo.boardFromManifest('seat-no_show');
       expect(result.reservationId, 'seat-no_show');
       expect(result.outcome, BoardingOutcome.alreadyBoarded);

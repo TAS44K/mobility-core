@@ -902,7 +902,7 @@ void main() {
       DriverTab.manifest,
     );
     expect(find.byTooltip('Back'), findsNothing);
-    expect(find.text('Search passenger by name'), findsOneWidget);
+    expect(find.text('Search by name or stop'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 
