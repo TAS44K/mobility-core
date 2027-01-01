@@ -171,6 +171,12 @@ export const operationScope = [
     'Phone and password commuter access with one-time phone proof and a verified recovery email',
     'Phone OTP alone does not collect a password or prove ownership of the contact mailbox.',
   ]),
+  [
+    'resetPhonePassword',
+    'post-cutover',
+    'A rider who forgot their password sets a new one with an SMS code to their sign-in phone',
+    'Email recovery needs a verified address; a phone code alone does not reopen an account that has a password.',
+  ],
   ...[
     'requestEmailSignup',
     'signInEmail',

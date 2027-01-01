@@ -268,6 +268,7 @@ export 'package:trotxi_api_client/src/model/personal_pause_response.dart';
 export 'package:trotxi_api_client/src/model/personal_resume_input.dart';
 export 'package:trotxi_api_client/src/model/phone_challenge.dart';
 export 'package:trotxi_api_client/src/model/phone_challenge_response.dart';
+export 'package:trotxi_api_client/src/model/phone_password_reset.dart';
 export 'package:trotxi_api_client/src/model/phone_password_sign_in.dart';
 export 'package:trotxi_api_client/src/model/phone_registration.dart';
 export 'package:trotxi_api_client/src/model/phone_sign_in_request.dart';

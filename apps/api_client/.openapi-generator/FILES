@@ -245,6 +245,7 @@ doc/PersonalPauseResponse.md
 doc/PersonalResumeInput.md
 doc/PhoneChallenge.md
 doc/PhoneChallengeResponse.md
+doc/PhonePasswordReset.md
 doc/PhonePasswordSignIn.md
 doc/PhoneRegistration.md
 doc/PhoneSignInRequest.md
@@ -655,6 +656,7 @@ lib/src/model/personal_pause_response.dart
 lib/src/model/personal_resume_input.dart
 lib/src/model/phone_challenge.dart
 lib/src/model/phone_challenge_response.dart
+lib/src/model/phone_password_reset.dart
 lib/src/model/phone_password_sign_in.dart
 lib/src/model/phone_registration.dart
 lib/src/model/phone_sign_in_request.dart

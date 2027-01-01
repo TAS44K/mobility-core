@@ -163,6 +163,28 @@ class CommuterSessionClient {
     }
   }
 
+  /// Set a new password with the code sent to the rider's sign-in number.
+  Future<void> resetPhonePassword(
+      {required String challengeId,
+      required String code,
+      required String password}) async {
+    final generation = store.generation;
+    try {
+      await client.getPublicApi().resetPhonePassword(
+            xTrotxiClient: metadata.app,
+            xTrotxiBuild: metadata.build,
+            xTrotxiPlatform: metadata.platform,
+            phonePasswordReset: PhonePasswordReset((b) => b
+              ..challengeId = challengeId
+              ..code = code
+              ..password = password),
+          );
+      if (generation != store.generation) throw _superseded;
+    } on DioException catch (error) {
+      throw _unwrap(error);
+    }
+  }
+
   Future<Account> signInPhone(String challengeId, String code) =>
       _signIn((check) async {
         check();

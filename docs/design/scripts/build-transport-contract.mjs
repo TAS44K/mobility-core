@@ -25,6 +25,7 @@ const selected = new Set([
   'requestPhoneSignIn',
   'verifyPhoneSignIn',
   'signInPhonePassword',
+  'resetPhonePassword',
   'completePhoneRegistration',
   'startPhoneVerification',
   'confirmPhoneVerification',

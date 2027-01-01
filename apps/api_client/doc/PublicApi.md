@@ -26,6 +26,7 @@ Method | HTTP request | Description
 [**requestEmailSignup**](PublicApi.md#requestemailsignup) | **POST** /v1/auth/email/signup | request Email Signup
 [**requestPasswordReset**](PublicApi.md#requestpasswordreset) | **POST** /v1/auth/email/reset | request Password Reset
 [**requestPhoneSignIn**](PublicApi.md#requestphonesignin) | **POST** /v1/auth/phone/request | request Phone Sign In
+[**resetPhonePassword**](PublicApi.md#resetphonepassword) | **POST** /v1/auth/phone/reset | reset Phone Password
 [**signInApple**](PublicApi.md#signinapple) | **POST** /v1/auth/apple | sign In Apple
 [**signInDriver**](PublicApi.md#signindriver) | **POST** /v1/auth/driver | sign In Driver
 [**signInEmail**](PublicApi.md#signinemail) | **POST** /v1/auth/email/login | sign In Email
@@ -779,6 +780,52 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**PhoneChallengeResponse**](PhoneChallengeResponse.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **resetPhonePassword**
+> resetPhonePassword(xTrotxiClient, xTrotxiBuild, phonePasswordReset, xTrotxiPlatform)
+
+reset Phone Password
+
+### Example
+```dart
+import 'package:trotxi_api_client/api.dart';
+
+final api = TrotxiApiClient().getPublicApi();
+final String xTrotxiClient = commuter; // String | Compatibility metadata only, never grants a role.
+final int xTrotxiBuild = 1; // int | Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable.
+final PhonePasswordReset phonePasswordReset = ; // PhonePasswordReset | 
+final String xTrotxiPlatform = ios; // String | Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in.
+
+try {
+    api.resetPhonePassword(xTrotxiClient, xTrotxiBuild, phonePasswordReset, xTrotxiPlatform);
+} on DioException catch (e) {
+    print('Exception when calling PublicApi->resetPhonePassword: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **xTrotxiClient** | **String**| Compatibility metadata only, never grants a role. | 
+ **xTrotxiBuild** | **int**| Unsupported build: 426. Missing metadata: 400. Bootstrap remains reachable. | [default to 1]
+ **phonePasswordReset** | [**PhonePasswordReset**](PhonePasswordReset.md)|  | 
+ **xTrotxiPlatform** | **String**| Required for commuter/driver, absent for ops/worker. Web is restricted to shared-trip viewing and sign-in. | [optional] 
+
+### Return type
+
+void (empty response body)
 
 ### Authorization
 

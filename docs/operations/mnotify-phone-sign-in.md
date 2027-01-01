@@ -53,8 +53,13 @@ are refused with 403. They do not require an existing bearer token.
    may read its account and complete `POST /v1/me/phone-registration`, but it
    cannot use the rest of the app. Completion stores the full name, contact
    email and password, then revokes the pending session. Subsequent sign-in
-   uses `POST /v1/auth/phone/password`. OTP alone cannot reopen a
+   uses `POST /v1/auth/phone/password`. OTP alone does not sign in to a
    password-enabled account.
+4. `POST /v1/auth/phone/reset` with `{challengeId,code,password}` sets a new
+   password using a code from step 1, under the same limits. It signs every
+   device out and opens no session. This makes holding the number enough to
+   recover the account, so a reassigned SIM is a takeover risk. A verified
+   email address is told about the change.
 
 ## Security and limits
 

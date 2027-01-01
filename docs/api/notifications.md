@@ -43,7 +43,7 @@ opens the wallet. A standby target opens the subscription request and offer.
 The inbox never treats an old event as current trip state.
 
 `GET /v1/me/notification-preferences` returns `data.dailyAskTime` (24-hour
-Ghana local clock, 06:00 through 21:59), `data.optionalUpdatesEnabled`, `updatedAt`
+Ghana local clock, 06:00 through 21:00), `data.optionalUpdatesEnabled`, `updatedAt`
 and `version`, plus an `ETag` header. `PATCH` takes both settings and that
 ETag in `If-Match`; missing is 428 and stale is 412. There is no global mute:
 seat asks, seat results, boarding/credit receipts and trip changes remain
@@ -52,7 +52,8 @@ campaigns currently exist.
 
 Staging schedules tomorrow's asks at 21:00 UTC and defaults at midnight through
 the service-maintenance workflow. The preferred `dailyAskTime` is recorded but
-does not change that shared schedule or guarantee delivery at that hour.
+does not change that shared schedule or guarantee delivery at that hour, so the
+commuter app states the 21:00 hour and no longer offers a choice.
 Push delivery requires a separate worker invocation; the ask job only records
 the prompts. Proximity alerts are deferred until product approval and a
 bounded once-per-trip design. Missing Firebase credentials do not block API

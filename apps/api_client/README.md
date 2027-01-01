@@ -197,6 +197,7 @@ Class | Method | HTTP request | Description
 [*PublicApi*](doc/PublicApi.md) | [**requestEmailSignup**](doc/PublicApi.md#requestemailsignup) | **POST** /v1/auth/email/signup | request Email Signup
 [*PublicApi*](doc/PublicApi.md) | [**requestPasswordReset**](doc/PublicApi.md#requestpasswordreset) | **POST** /v1/auth/email/reset | request Password Reset
 [*PublicApi*](doc/PublicApi.md) | [**requestPhoneSignIn**](doc/PublicApi.md#requestphonesignin) | **POST** /v1/auth/phone/request | request Phone Sign In
+[*PublicApi*](doc/PublicApi.md) | [**resetPhonePassword**](doc/PublicApi.md#resetphonepassword) | **POST** /v1/auth/phone/reset | reset Phone Password
 [*PublicApi*](doc/PublicApi.md) | [**signInApple**](doc/PublicApi.md#signinapple) | **POST** /v1/auth/apple | sign In Apple
 [*PublicApi*](doc/PublicApi.md) | [**signInDriver**](doc/PublicApi.md#signindriver) | **POST** /v1/auth/driver | sign In Driver
 [*PublicApi*](doc/PublicApi.md) | [**signInEmail**](doc/PublicApi.md#signinemail) | **POST** /v1/auth/email/login | sign In Email
@@ -516,6 +517,7 @@ Class | Method | HTTP request | Description
  - [PersonalResumeInput](doc/PersonalResumeInput.md)
  - [PhoneChallenge](doc/PhoneChallenge.md)
  - [PhoneChallengeResponse](doc/PhoneChallengeResponse.md)
+ - [PhonePasswordReset](doc/PhonePasswordReset.md)
  - [PhonePasswordSignIn](doc/PhonePasswordSignIn.md)
  - [PhoneRegistration](doc/PhoneRegistration.md)
  - [PhoneSignInRequest](doc/PhoneSignInRequest.md)

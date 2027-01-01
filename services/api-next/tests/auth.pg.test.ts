@@ -411,6 +411,132 @@ test('PHONE-PASSWORD-01: phone proof completes named signup, contact proof enabl
   );
 });
 
+test('PHONE-RESET-01: a phone code sets a new password without a verified email', async (t) => {
+  let code = '';
+  const f = await setup(
+    t,
+    1000,
+    {},
+    {
+      sendOtp: async (_phone, otp) => {
+        code = otp;
+        return 'test-receipt';
+      },
+    },
+  );
+  const phone = '0241234567';
+  const ask = async (number = phone) => {
+    // The send limits are covered elsewhere. Age out the one-minute gap here.
+    const c = await f.owner.connect();
+    try {
+      await c.query('BEGIN');
+      await c.query('SET LOCAL session_replication_role=replica');
+      await c.query(
+        "UPDATE app.phone_otp_challenges SET created_at=created_at-interval '61 seconds',expires_at=expires_at-interval '61 seconds'",
+      );
+      await c.query('COMMIT');
+    } finally {
+      c.release();
+    }
+    return data(await f.request('POST', '/v1/auth/phone/request', { phone: number })).challengeId;
+  };
+  const reset = (challengeId: string, password: string, guess = code) =>
+    f.request('POST', '/v1/auth/phone/reset', { challengeId, code: guess, password });
+  const signIn = (password: string) =>
+    f.request('POST', '/v1/auth/phone/password', { phone, password });
+
+  // An unknown number proves itself, creates nothing and learns nothing more.
+  const unknown = await reset(await ask(), 'first password');
+  assert.equal(unknown.statusCode, 409);
+  assert.equal(unknown.json().error.code, 'phone_password_not_set');
+  assert.equal(
+    (await f.owner.query("SELECT count(*)::int n FROM app.auth_identities WHERE provider='phone'"))
+      .rows[0].n,
+    0,
+  );
+
+  // A half-finished signup has no password to reset.
+  const temporary = data(
+    await f.request('POST', '/v1/auth/phone/verify', { challengeId: await ask(), code }),
+  );
+  assert.equal((await reset(await ask(), 'second password')).statusCode, 409);
+  data(
+    await f.request(
+      'POST',
+      '/v1/me/phone-registration',
+      {
+        firstName: 'Ama',
+        lastName: 'Mensah',
+        email: 'ama@outlook.com',
+        password: 'old password',
+        acceptedTerms: true,
+        termsVersion: '2026-11-22',
+      },
+      temporary.accessToken,
+    ),
+    204,
+  );
+  const before = data(await signIn('old password'));
+  assert.equal(
+    data(await f.request('GET', '/v1/me/email-access', undefined, before.accessToken))
+      .emailVerified,
+    false,
+  );
+
+  const challengeId = await ask();
+  const wrong = code === '000000' ? '000001' : '000000';
+  const refused = await reset(challengeId, 'new password', wrong);
+  assert.equal(refused.statusCode, 401);
+  assert.equal(refused.json().error.code, 'invalid_otp');
+  assert.equal(
+    (
+      await f.owner.query('SELECT attempts FROM app.phone_otp_challenges WHERE id=$1', [
+        challengeId,
+      ])
+    ).rows[0].attempts,
+    1,
+    'a wrong guess must survive the refusal',
+  );
+  assert.equal((await signIn('old password')).statusCode, 200);
+
+  data(await reset(challengeId, 'new password'), 204);
+  assert.equal((await reset(challengeId, 'another password')).statusCode, 401);
+  assert.equal(
+    (await f.request('GET', '/v1/me', undefined, before.accessToken)).statusCode,
+    401,
+    'every earlier session is signed out',
+  );
+  assert.equal((await signIn('old password')).statusCode, 401);
+  const after = data(await signIn('new password'));
+  assert.equal(after.account.id, before.account.id);
+  assert.equal(
+    (
+      await f.owner.query(
+        "SELECT count(*)::int n FROM app.email_outbox WHERE kind='commuter_password_changed'",
+      )
+    ).rows[0].n,
+    0,
+    'an address nobody verified gets no account news',
+  );
+
+  // A verified address hears about the next change.
+  await f.owner.query(
+    'UPDATE app.email_credentials SET verified_at=clock_timestamp() WHERE user_id=$1',
+    [after.account.id],
+  );
+  data(await reset(await ask(), 'third password'), 204);
+  assert.equal(
+    (
+      await f.owner.query(
+        "SELECT count(*)::int n FROM app.email_outbox WHERE kind='commuter_password_changed'",
+      )
+    ).rows[0].n,
+    1,
+  );
+  const short = await reset(randomUUID(), 'tiny');
+  assert.equal(short.statusCode, 400);
+});
+
 test('PHONE-02: five incorrect guesses commit and exhaust the challenge', async (t) => {
   let code = '';
   const { owner, request } = await setup(

@@ -47,6 +47,7 @@ export const authOperations = [
   'requestPhoneSignIn',
   'verifyPhoneSignIn',
   'signInPhonePassword',
+  'resetPhonePassword',
   'completePhoneRegistration',
   'startPhoneVerification',
   'confirmPhoneVerification',
@@ -91,6 +92,7 @@ export const publicAuthOperations = [
   'requestPhoneSignIn',
   'verifyPhoneSignIn',
   'signInPhonePassword',
+  'resetPhonePassword',
   'signInGoogle',
   'signInApple',
   'signInDriver',
@@ -1004,6 +1006,72 @@ export class AuthService {
     });
   }
 
+  /**
+   * A new password for whoever holds the phone. Email recovery needs a verified
+   * address, which many riders never confirm, and the phone is what they sign
+   * in with. The code is the one `requestPhoneSignIn` sends, under its limits.
+   */
+  private async resetPhonePassword(body: { challengeId: string; code: string; password: string }) {
+    const otp = this.options.phoneOtp;
+    if (!otp) fail(503, 'phone_signin_unavailable', 'Phone sign-in is not configured yet.');
+    const invalid = () =>
+      fail(
+        401,
+        'invalid_otp',
+        'This code is invalid, expired or already used. Request a new code.',
+      );
+    if (!(await otp!.pending(body.challengeId))) invalid();
+    // Expensive hashing is deliberately outside user locks and pool leases.
+    const password = await hashPassword(body.password);
+    const outcome = await this.transaction(async (c) => {
+      const proof = await otp!.proveOwner(c, body.challengeId, body.code);
+      if (!proof) return 'invalid';
+      if (!proof.userId) return 'no_password';
+      const user = await this.user(c, proof.userId, true);
+      const credential = (
+        await c.query(
+          'SELECT email,verified_at,password_hash FROM app.email_credentials WHERE user_id=$1 FOR UPDATE',
+          [user.id],
+        )
+      ).rows[0];
+      if (user.role !== 'commuter' || user.phone_registration_pending || !credential?.password_hash)
+        return 'no_password';
+      await c.query(
+        'UPDATE app.email_credentials SET password_hash=$2,version=version+1 WHERE user_id=$1',
+        [user.id, password],
+      );
+      // Whoever knew the old password is signed out, and no older reset link
+      // can undo this.
+      await c.query(
+        'UPDATE app.auth_sessions SET revoked_at=COALESCE(revoked_at,clock_timestamp()) WHERE user_id=$1',
+        [user.id],
+      );
+      await c.query(
+        `UPDATE app.email_auth_challenges SET token_hash=NULL,
+         consumed_at=COALESCE(consumed_at,clock_timestamp()) WHERE user_id=$1 AND token_hash IS NOT NULL`,
+        [user.id],
+      );
+      if (credential.verified_at)
+        await this.options.commuterEmail?.queuePasswordChanged(
+          c,
+          user.id,
+          credential.email,
+          body.challengeId,
+        );
+      return 'changed';
+    });
+    // Expected refusals follow COMMIT, so a wrong guess is still counted.
+    if (outcome === 'invalid') invalid();
+    // Only someone holding the phone gets this far, so it tells no stranger
+    // which numbers use Trotxi.
+    if (outcome === 'no_password')
+      fail(
+        409,
+        'phone_password_not_set',
+        'This number has no Trotxi password yet. Create an account, or sign in the way you signed up.',
+      );
+  }
+
   private async completePhoneRegistration(actor: Actor, body: any) {
     if (!this.options.commuterEmail || !this.options.opsOrigin)
       fail(503, 'email_unavailable', 'Email verification is temporarily unavailable.');
@@ -1111,6 +1179,10 @@ export class AuthService {
     if (name === 'signInOpsGoogle') return result(await this.social('google', body, true));
     if (name === 'signInPhonePassword')
       return result(await this.signInPhonePassword(body, sourceIp ?? ''));
+    if (name === 'resetPhonePassword') {
+      await this.resetPhonePassword(body);
+      return result();
+    }
     if ((teamOperations as readonly string[]).includes(name)) {
       if (!actor) throw denied();
       return new OpsTeam({
