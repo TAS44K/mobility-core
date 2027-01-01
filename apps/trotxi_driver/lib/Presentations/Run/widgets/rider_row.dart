@@ -216,13 +216,13 @@ class _Avatar extends StatelessWidget {
   /// shift and a driver can find them by shape before reading the name.
   Color get _tint {
     const palette = [
-      0xFF147A3B,
-      0xFF1769AA,
-      0xFFB76512,
-      0xFFB42318,
-      0xFF5B7896,
+      AppPrimitiveColors.successLight,
+      AppPrimitiveColors.infoLight,
+      AppPrimitiveColors.warningLight,
+      AppPrimitiveColors.errorLight,
+      AppPrimitiveColors.action,
     ];
-    return Color(palette[name.hashCode.abs() % palette.length]);
+    return palette[name.hashCode.abs() % palette.length];
   }
 
   @override

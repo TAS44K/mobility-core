@@ -833,7 +833,6 @@ class _HomeBoardingCodeState extends State<HomeBoardingCode>
                 : 'Hide code',
             style: AppTypography.caption.copyWith(
               color: AppSemanticColors.light.actionSecondary,
-              fontSize: 11,
             ),
           ),
         ],

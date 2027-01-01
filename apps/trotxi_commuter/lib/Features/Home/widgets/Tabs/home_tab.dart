@@ -884,8 +884,6 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                 children: [
                   Text(
                     heading,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
                     style: AppTypography.heading1.copyWith(
                       fontFamily: 'Poppins',
                       fontSize: 20,
@@ -1677,7 +1675,9 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
         const SizedBox(height: AppSpacing.cardGap),
         LayoutBuilder(
           builder: (context, constraints) {
-            final columns = MediaQuery.textScalerOf(context).scale(12) > 18
+            final columns =
+                constraints.maxWidth <
+                    MediaQuery.textScalerOf(context).scale(12) * 28
                 ? 2
                 : actions.length;
             final width = (constraints.maxWidth - (columns - 1) * 8) / columns;
@@ -1735,7 +1735,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                     action.label,
                     textAlign: TextAlign.center,
                     style: AppTypography.label.copyWith(
-                      fontSize: 11,
+                      fontSize: 12,
                       color: enabled
                           ? colors.textPrimary
                           : colors.textSecondary,

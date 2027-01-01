@@ -67,14 +67,12 @@ abstract final class AppTypography {
     letterSpacing: 0.4,
   );
 
-  /// The stop name on the next-stop card. 18/700 in the file — heavier than
-  /// [title] at the same sort of size, because it is the one word a driver
-  /// reads while moving.
+  /// Keep the upcoming stop prominent at a glance.
   static const stopName = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 18,
+    fontSize: 22,
     fontWeight: FontWeight.w700,
-    height: 27 / 18,
+    height: 30 / 22,
   );
 
   /// The uppercase label inside a status chip, raised for legibility.

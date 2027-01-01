@@ -10,7 +10,7 @@ abstract final class AppPrimitiveColors {
   static const ink500 = Color(0xFF46596D); // light text secondary
 
   // Muted off-blue actions in both themes.
-  static const action = Color(0xFF5B7896);
+  static const action = Color(0xFF436482);
   static const actionDark = Color(0xFF7A9AB8);
 
   // Surfaces and text on the light side.
@@ -25,7 +25,7 @@ abstract final class AppPrimitiveColors {
   /// The placeholder and the security note under the sign-in button. Lighter
   /// than [ink500] without dropping to a tint of the border, and the only pair
   /// on the auth frames that no existing role covered.
-  static const slate500 = Color(0xFF6B7C8D); // light muted
+  static const slate500 = Color(0xFF546372); // light muted
   static const slate400 = Color(0xFF8795A3); // dark muted
 
   static const line = Color(0xFFD4DEE7);
@@ -40,7 +40,7 @@ abstract final class AppPrimitiveColors {
   static const errorDark = Color(0xFFFF776B);
   static const infoLight = Color(0xFF1769AA);
   static const infoDark = Color(0xFF64B5F6);
-  static const warningLight = Color(0xFFB76512);
+  static const warningLight = Color(0xFF99500D);
   static const warningDark = Color(0xFFFF9D3D);
 
   static const white = Color(0xFFFFFFFF);

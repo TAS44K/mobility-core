@@ -375,7 +375,6 @@ class _ProfileHeader extends StatelessWidget {
                       Text(
                         phone!,
                         style: AppTypography.caption.copyWith(
-                          fontSize: 11,
                           color: colors.textSecondary,
                         ),
                       ),
@@ -383,7 +382,6 @@ class _ProfileHeader extends StatelessWidget {
                       Text(
                         email!.trim(),
                         style: AppTypography.caption.copyWith(
-                          fontSize: 11,
                           color: colors.textSecondary,
                         ),
                       ),
@@ -391,7 +389,6 @@ class _ProfileHeader extends StatelessWidget {
                     Text(
                       'Edit profile',
                       style: AppTypography.caption.copyWith(
-                        fontSize: 11,
                         color: colors.actionSecondary,
                         fontWeight: FontWeight.w600,
                       ),

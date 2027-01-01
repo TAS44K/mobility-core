@@ -114,9 +114,19 @@ class _TrotxiMapViewState extends State<TrotxiMapView> {
         ),
         if (widget.showAttribution)
           Positioned(
+            left:
+                widget.attributionButtonPosition ==
+                    AttributionButtonPosition.bottomLeft
+                ? 48
+                : 0,
             right: 0,
             bottom: 0,
-            child: MapAttribution(text: widget.style.attribution),
+            child: IgnorePointer(
+              child: Align(
+                alignment: Alignment.bottomRight,
+                child: MapAttribution(text: widget.style.attribution),
+              ),
+            ),
           ),
       ],
     );

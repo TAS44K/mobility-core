@@ -56,7 +56,6 @@ class CompletedRideSummary extends StatelessWidget {
                     'TRIP COMPLETED',
                     style: AppTypography.caption.copyWith(
                       color: c.onSurfaceStrong,
-                      fontSize: 10,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -223,147 +222,101 @@ class LiveRideJourney extends StatelessWidget {
         ? null
         : ClipRRect(
             borderRadius: BorderRadius.circular(24),
-            child: SizedBox(
-              height: boarded ? 250 : 180,
-              child: Stack(
-                fit: StackFit.expand,
+            // Text and controls must not cover the map credit when it wraps.
+            child: ColoredBox(
+              color: c.surfaceElevated,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  map!,
-                  IgnorePointer(
-                    child: Align(
-                      alignment: Alignment.topCenter,
-                      child: Container(
-                        height: 110,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              c.surfaceElevated.withValues(alpha: .95),
-                              c.surfaceElevated.withValues(alpha: 0),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                mapEta != null
+                                    ? mapEta.durationSeconds < 60
+                                          ? '<1 min'
+                                          : '~${(mapEta.durationSeconds / 60).ceil()} min'
+                                    : live?.fresh == true
+                                    ? 'Live bus'
+                                    : live?.hasPosition == true
+                                    ? 'Last known position'
+                                    : 'Route overview',
+                                style: AppTypography.title.copyWith(
+                                  fontSize: boarded && mapEta != null ? 26 : 16,
+                                  fontWeight: FontWeight.w700,
+                                  color: c.textPrimary,
+                                ),
+                              ),
+                              if (mapEta != null)
+                                Text(
+                                  approaching
+                                      ? 'LIVE · Bus on the way'
+                                      : estimatedTime(mapEta)!,
+                                  style: AppTypography.caption.copyWith(
+                                    color: c.textSecondary,
+                                  ),
+                                ),
                             ],
                           ),
                         ),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    left: 16,
-                    right: 16,
-                    top: 16,
-                    child: IgnorePointer(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
+                        if (mapStop != null) ...[
+                          const SizedBox(width: 12),
                           Expanded(
                             child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
                                 Text(
-                                  mapEta != null
-                                      ? mapEta.durationSeconds < 60
-                                            ? '<1 min'
-                                            : '~${(mapEta.durationSeconds / 60).ceil()} min'
-                                      : live?.fresh == true
-                                      ? 'Live bus'
-                                      : live?.hasPosition == true
-                                      ? 'Last known position'
-                                      : 'Route overview',
-                                  style: AppTypography.title.copyWith(
-                                    fontSize: boarded && mapEta != null
-                                        ? 26
-                                        : 16,
-                                    fontWeight: FontWeight.w700,
+                                  mapStop,
+                                  textAlign: TextAlign.right,
+                                  style: AppTypography.caption.copyWith(
+                                    fontWeight: FontWeight.w600,
                                     color: c.textPrimary,
                                   ),
                                 ),
-                                if (mapEta != null)
+                                if (boarded && mapEta != null)
                                   Text(
-                                    approaching
-                                        ? 'LIVE · Bus on the way'
-                                        : estimatedTime(mapEta)!,
+                                    mapEta.distanceMeters >= 1000
+                                        ? '${(mapEta.distanceMeters / 1000).toStringAsFixed(1)} km'
+                                        : '${mapEta.distanceMeters.round()} m',
                                     style: AppTypography.caption.copyWith(
-                                      fontSize: 10,
                                       color: c.textSecondary,
                                     ),
                                   ),
                               ],
                             ),
                           ),
-                          if (mapStop != null) ...[
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [
-                                  Text(
-                                    mapStop,
-                                    textAlign: TextAlign.right,
-                                    style: AppTypography.caption.copyWith(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w600,
-                                      color: c.textPrimary,
-                                    ),
-                                  ),
-                                  if (boarded && mapEta != null)
-                                    Text(
-                                      mapEta.distanceMeters >= 1000
-                                          ? '${(mapEta.distanceMeters / 1000).toStringAsFixed(1)} km'
-                                          : '${mapEta.distanceMeters.round()} m',
-                                      style: AppTypography.caption.copyWith(
-                                        fontSize: 10,
-                                        color: c.textSecondary,
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ),
-                          ],
                         ],
-                      ),
+                        IconButton.filledTonal(
+                          tooltip: 'Expand map',
+                          onPressed: onExpand,
+                          style: IconButton.styleFrom(
+                            backgroundColor: c.surfaceElevated,
+                            foregroundColor: c.textPrimary,
+                          ),
+                          icon: const Icon(
+                            Icons.open_in_full_rounded,
+                            size: 20,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   if (approaching && detail?.trip?.vehiclePlate != null)
-                    Positioned(
-                      right: 62,
-                      bottom: 26,
-                      left: 56,
-                      child: Align(
-                        alignment: Alignment.centerRight,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: c.surfaceElevated,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 3,
-                            ),
-                            child: Text(
-                              detail!.trip!.vehiclePlate!,
-                              style: AppTypography.caption.copyWith(
-                                color: c.textPrimary,
-                                fontSize: 10,
-                              ),
-                            ),
-                          ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                      child: Text(
+                        detail!.trip!.vehiclePlate!,
+                        style: AppTypography.caption.copyWith(
+                          color: c.textPrimary,
                         ),
                       ),
                     ),
-                  Positioned(
-                    right: 8,
-                    bottom: 24,
-                    child: IconButton.filledTonal(
-                      tooltip: 'Expand map',
-                      onPressed: onExpand,
-                      style: IconButton.styleFrom(
-                        backgroundColor: c.surfaceElevated,
-                        foregroundColor: c.textPrimary,
-                      ),
-                      icon: const Icon(Icons.open_in_full_rounded, size: 20),
-                    ),
-                  ),
+                  SizedBox(height: boarded ? 250 : 180, child: map),
                 ],
               ),
             ),
@@ -422,7 +375,6 @@ class LiveRideJourney extends StatelessWidget {
                               ? 'Arriving at ${detail?.pickupStop?.name ?? 'your pickup'} around ${DateFormat('h:mm a').format(live!.live.serverTime.toUtc().add(Duration(seconds: pickupEta.durationSeconds)))}'
                               : rideJourneyName(detail),
                           style: AppTypography.caption.copyWith(
-                            fontSize: 11,
                             color: c.onSurfaceStrong.withValues(alpha: .8),
                           ),
                         ),
@@ -460,7 +412,6 @@ class LiveRideJourney extends StatelessWidget {
                               detail!.trip!.vehicleLabel!,
                               style: AppTypography.caption.copyWith(
                                 color: c.onSurfaceStrong,
-                                fontSize: 11,
                               ),
                             ),
                         ],
@@ -500,7 +451,6 @@ class LiveRideJourney extends StatelessWidget {
                 Text(
                   detail!.trip!.vehicleLabel!,
                   style: AppTypography.caption.copyWith(
-                    fontSize: 10,
                     color: c.onSurfaceStrong.withValues(alpha: .8),
                   ),
                 ),
@@ -664,10 +614,7 @@ class _ReadyHero extends StatelessWidget {
             Text(
               vehicleLabel!,
               textAlign: TextAlign.center,
-              style: AppTypography.caption.copyWith(
-                color: c.onSurfaceStrong,
-                fontSize: 11,
-              ),
+              style: AppTypography.caption.copyWith(color: c.onSurfaceStrong),
             ),
           ],
         ],
@@ -682,7 +629,7 @@ class _ReadyHero extends StatelessWidget {
           'READY TO BOARD',
           style: AppTypography.label.copyWith(
             color: AppSemanticColors.dark.actionSecondary,
-            fontSize: 10,
+            fontSize: 12,
           ),
         ),
         const SizedBox(height: 14),
@@ -727,10 +674,7 @@ class _ReadyHero extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           'The bus is waiting at your pickup point',
-          style: AppTypography.caption.copyWith(
-            fontSize: 11,
-            color: c.onSurfaceStrong,
-          ),
+          style: AppTypography.caption.copyWith(color: c.onSurfaceStrong),
         ),
       ],
     );
@@ -784,17 +728,12 @@ class JourneyProgress extends StatelessWidget {
                 : beyondDropoff
                 ? 'Bus passed your drop-off · ${stops.last.name} · Stop ${reached + 1} of ${stops.length}'
                 : 'Last arrival · ${routeStops[arrival].name} · Stop ${reached + 1} of ${stops.length}',
-            style: AppTypography.caption.copyWith(
-              fontSize: 10,
-              color: c.textSecondary,
-            ),
+            style: AppTypography.caption.copyWith(color: c.textSecondary),
           ),
           const SizedBox(height: 16),
           LayoutBuilder(
             builder: (context, constraints) {
-              final unit = MediaQuery.textScalerOf(context).scale(10) > 15
-                  ? 110.0
-                  : 72.0;
+              final unit = MediaQuery.textScalerOf(context).scale(12) * 6;
               final width = stops.length * unit > constraints.maxWidth
                   ? stops.length * unit
                   : constraints.maxWidth;
@@ -853,7 +792,6 @@ class JourneyProgress extends StatelessWidget {
                                 stops[i].name,
                                 textAlign: TextAlign.center,
                                 style: AppTypography.caption.copyWith(
-                                  fontSize: 10,
                                   color: i <= reached
                                       ? c.textPrimary
                                       : c.textSecondary,

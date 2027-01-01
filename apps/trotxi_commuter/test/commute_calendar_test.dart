@@ -182,7 +182,7 @@ void main() {
   );
 
   for (final dark in [false, true]) {
-    for (final scale in [1.0, 2.0]) {
+    for (final scale in [1.0, 1.3, 2.0]) {
       testWidgets('calendar and report fit 320px dark=$dark scale=$scale', (
         tester,
       ) async {

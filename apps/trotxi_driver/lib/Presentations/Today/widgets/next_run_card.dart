@@ -67,7 +67,6 @@ class NextRunCard extends StatelessWidget {
                                 : 'NEXT · ${_timing(run)}',
                             style: AppTypography.chipLabel.copyWith(
                               color: colors.textPrimary,
-                              fontSize: 10,
                               letterSpacing: 0,
                             ),
                           ),
@@ -76,7 +75,7 @@ class NextRunCard extends StatelessWidget {
                               identity,
                               style: AppTypography.bodySmall.copyWith(
                                 color: colors.textSecondary,
-                                fontSize: 11,
+                                fontSize: 12,
                               ),
                             ),
                         ],
@@ -97,7 +96,7 @@ class NextRunCard extends StatelessWidget {
                           '${headline!.riders} ${headline!.riders == 1 ? 'rider' : 'riders'}',
                           style: AppTypography.label.copyWith(
                             color: colors.textPrimary,
-                            fontSize: 10,
+                            fontSize: 12,
                           ),
                         ),
                       ),

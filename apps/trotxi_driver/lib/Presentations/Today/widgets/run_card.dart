@@ -76,7 +76,6 @@ class RunCard extends StatelessWidget {
                           'LATER TODAY',
                           style: AppTypography.chipLabel.copyWith(
                             color: colors.textPrimary,
-                            fontSize: 10,
                           ),
                         ),
                         if (driverName != null ||
@@ -88,7 +87,7 @@ class RunCard extends StatelessWidget {
                             ].whereType<String>().join(' · '),
                             style: AppTypography.bodySmall.copyWith(
                               color: colors.textSecondary,
-                              fontSize: 11,
+                              fontSize: 12,
                             ),
                           ),
                       ],

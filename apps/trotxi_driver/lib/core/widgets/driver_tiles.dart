@@ -12,8 +12,6 @@ import 'package:trotxi_driver/core/config/theme/app_typography.dart';
 /// actionable — "11 / 18" tells a driver where they are, "7 remaining" tells
 /// them what is left.
 ///
-/// Spec: surface at radius 16 with 14 of padding, label 10/600, value 28/700,
-/// caption 11/400.
 class DriverStatTile extends StatelessWidget {
   const DriverStatTile({
     super.key,
@@ -52,7 +50,6 @@ class DriverStatTile extends StatelessWidget {
           Text(
             label.toUpperCase(),
             style: AppTypography.tileLabel.copyWith(
-              fontSize: 10,
               color: colors.textSecondary,
             ),
           ),
@@ -66,10 +63,8 @@ class DriverStatTile extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             caption,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
             style: AppTypography.tileCaption.copyWith(
-              fontSize: 11,
+              fontSize: 12,
               color: colors.textSecondary,
             ),
           ),
@@ -140,7 +135,6 @@ class NextStopCard extends StatelessWidget {
           Text(
             label.toUpperCase(),
             style: AppTypography.tileLabel.copyWith(
-              fontSize: 10,
               color: colors.textSecondary,
             ),
           ),
@@ -253,7 +247,7 @@ class GpsIndicator extends StatelessWidget {
                   title,
                   textAlign: TextAlign.center,
                   style: AppTypography.caption.copyWith(
-                    fontSize: 11,
+                    fontSize: 12,
                     color: colors.textSecondary,
                   ),
                 ),

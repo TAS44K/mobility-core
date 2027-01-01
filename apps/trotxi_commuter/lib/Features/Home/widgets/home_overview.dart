@@ -119,6 +119,17 @@ class HomePlanSummary extends ConsumerWidget {
         : membership.upcomingCoverage != null
         ? 'View your upcoming coverage'
         : 'Choose a route and request an offer';
+    final stacked = MediaQuery.textScalerOf(context).scale(12) > 15;
+    final action = Text(
+      value.hasError ? 'Retry' : 'View plan',
+      textAlign: TextAlign.right,
+      style: TextStyle(
+        fontFamily: 'Poppins',
+        fontSize: 12,
+        color: colors.actionSecondary,
+        fontWeight: FontWeight.w600,
+      ),
+    );
     return Material(
       color: colors.surfaceElevated,
       shape: MobileDesign.cardShape(colors.borderSubtle),
@@ -166,24 +177,15 @@ class HomePlanSummary extends ConsumerWidget {
                           subtitle,
                           style: AppTypography.caption.copyWith(
                             fontFamily: 'Poppins',
-                            fontSize: 10,
                             color: colors.textSecondary,
                           ),
                         ),
+                        if (stacked) action,
                       ],
                     ),
                   ),
                   const SizedBox(width: 6),
-                  Text(
-                    value.hasError ? 'Retry' : 'View plan',
-                    textAlign: TextAlign.right,
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 10,
-                      color: colors.actionSecondary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  if (!stacked) action,
                 ],
               ),
             ),
@@ -266,6 +268,11 @@ class HomeUpcoming extends ConsumerWidget {
         : pending
         ? 'Awaiting confirmation'
         : 'Journey confirmed';
+    final stacked = MediaQuery.textScalerOf(context).scale(12) > 15;
+    final status = Text(
+      'Confirmed',
+      style: AppTypography.caption.copyWith(color: colors.actionSecondary),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -337,7 +344,7 @@ class HomeUpcoming extends ConsumerWidget {
                     children: [
                       if (date != null) ...[
                         Container(
-                          width: 52,
+                          constraints: const BoxConstraints(minWidth: 52),
                           padding: const EdgeInsets.symmetric(vertical: 10),
                           decoration: BoxDecoration(
                             color: colors.backgroundSubtle,
@@ -348,7 +355,6 @@ class HomeUpcoming extends ConsumerWidget {
                               Text(
                                 DateFormat('EEE').format(date).toUpperCase(),
                                 style: AppTypography.caption.copyWith(
-                                  fontSize: 10,
                                   color: colors.actionSecondary,
                                 ),
                               ),
@@ -405,6 +411,7 @@ class HomeUpcoming extends ConsumerWidget {
                                     : colors.textSecondary,
                               ),
                             ),
+                            if (confirmed && stacked) status,
                           ],
                         ),
                       ),
@@ -412,14 +419,7 @@ class HomeUpcoming extends ConsumerWidget {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          if (confirmed)
-                            Text(
-                              'Confirmed',
-                              style: AppTypography.caption.copyWith(
-                                fontSize: 10,
-                                color: colors.actionSecondary,
-                              ),
-                            ),
+                          if (confirmed && !stacked) status,
                           Icon(
                             upcoming.hasError
                                 ? Icons.refresh_rounded

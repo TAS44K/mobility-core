@@ -12,6 +12,7 @@ import 'package:trotxi_commuter/Features/Home/widgets/home_overview.dart';
 import 'package:trotxi_commuter/core/config/theme/app_theme.dart';
 import 'package:trotxi_commuter/main.dart' show trotxiClientProvider;
 import 'figma_home_test.dart' show homeFixture, mountHome, reservation;
+import 'commuter_fonts.dart';
 import 'replacement_fixture.dart';
 
 void main() {
@@ -253,6 +254,7 @@ void main() {
   testWidgets(
     'a slow manual refresh preserves the complete card and its layout',
     (tester) async {
+      await loadCommuterFonts();
       final f = homeFixture();
       addTearDown(f.api.dispose);
       await mountHome(tester, f);

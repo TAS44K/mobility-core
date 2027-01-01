@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trotxi_client/commuter_trip_tracking.dart';
@@ -15,6 +14,7 @@ import 'package:trotxi_commuter/core/config/theme/app_theme.dart';
 import 'package:trotxi_commuter/core/config/theme/app_theme_controller.dart';
 import 'package:trotxi_commuter/main.dart';
 import 'figma_home_test.dart' show membership;
+import 'commuter_fonts.dart';
 import 'replacement_fixture.dart';
 
 final parityNow = DateTime.utc(2026, 11, 28, 21, 12);
@@ -273,17 +273,7 @@ Future<void> mountParity(
   tester.view.physicalSize = size;
   addTearDown(tester.view.reset);
   if (fonts) {
-    final poppins = FontLoader('Poppins');
-    for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
-      poppins.addFont(rootBundle.load('assets/fonts/Poppins-$weight.ttf'));
-    }
-    await poppins.load();
-    await (FontLoader(
-      'Inter',
-    )..addFont(rootBundle.load('assets/fonts/Inter.ttf'))).load();
-    await (FontLoader(
-      'MaterialIcons',
-    )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
+    await loadCommuterFonts();
   }
   final controller = AppThemeController(
     initialMode: dark ? ThemeMode.dark : ThemeMode.light,
@@ -627,7 +617,7 @@ void main() {
   );
   for (final phase in parityPhases) {
     for (final dark in [false, true]) {
-      for (final scale in [1.0, 2.0]) {
+      for (final scale in [1.0, 1.3, 2.0]) {
         testWidgets('$phase Home fits 320px dark=$dark scale=$scale', (
           tester,
         ) async {
@@ -641,6 +631,15 @@ void main() {
             size: const Size(320, 720),
           );
           expect(tester.takeException(), isNull);
+          for (final element in find.byType(Text).evaluate()) {
+            final text = element.widget as Text;
+            final size =
+                text.style?.fontSize ??
+                DefaultTextStyle.of(element).style.fontSize;
+            if (size != null) {
+              expect(size, greaterThanOrEqualTo(12), reason: text.data);
+            }
+          }
           for (final tab in ['home', 'trips', 'wallet', 'profile', 'search']) {
             final target = find.byKey(ValueKey('dock-$tab'));
             expect(tester.getSize(target).width, greaterThanOrEqualTo(44));

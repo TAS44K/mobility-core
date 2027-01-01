@@ -145,7 +145,6 @@ class _EndRunPageState extends State<EndRunPage> {
                     Text(
                       'ACTIVE RUN',
                       style: AppTypography.tileLabel.copyWith(
-                        fontSize: 11,
                         color: colors.borderStrong,
                       ),
                     ),
@@ -291,7 +290,7 @@ class _EndRunPageState extends State<EndRunPage> {
               'Ending a trip closes boarding and cannot be undone.',
               textAlign: TextAlign.center,
               style: AppTypography.tileCaption.copyWith(
-                fontSize: 11,
+                fontSize: 12,
                 color: colors.textMuted,
               ),
             ),
@@ -408,7 +407,7 @@ class _Badge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    height: 28,
+    constraints: const BoxConstraints(minHeight: 28),
     padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space12),
     alignment: Alignment.center,
     decoration: BoxDecoration(
@@ -418,7 +417,6 @@ class _Badge extends StatelessWidget {
     child: Text(
       text,
       style: AppTypography.tileLabel.copyWith(
-        fontSize: 11,
         color: context.driverColors.textInverse,
       ),
     ),
@@ -443,7 +441,7 @@ class _Row extends StatelessWidget {
           Text(
             label,
             style: AppTypography.tileCaption.copyWith(
-              fontSize: 11,
+              fontSize: 12,
               color: colors.textSecondary,
             ),
           ),
@@ -453,7 +451,6 @@ class _Row extends StatelessWidget {
               value,
               textAlign: TextAlign.right,
               style: AppTypography.tileLabel.copyWith(
-                fontSize: 11,
                 letterSpacing: 0,
                 color: colors.textPrimary,
               ),
@@ -517,7 +514,7 @@ class _CheckRow extends StatelessWidget {
                     Text(
                       detail,
                       style: AppTypography.tileCaption.copyWith(
-                        fontSize: 11,
+                        fontSize: 12,
                         color: colors.textSecondary,
                       ),
                     ),

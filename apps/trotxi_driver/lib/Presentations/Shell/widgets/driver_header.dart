@@ -63,6 +63,7 @@ class DriverHeader extends StatelessWidget {
                   style: AppTypography.label.copyWith(
                     color: colors.textPrimary,
                   ),
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
                 Text(
@@ -73,9 +74,8 @@ class DriverHeader extends StatelessWidget {
                       : '$vehicleRegistration · Driver',
                   style: AppTypography.bodySmall.copyWith(
                     color: colors.textSecondary,
-                    fontSize: 11,
+                    fontSize: 12,
                   ),
-                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),

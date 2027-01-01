@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trotxi_client/trotxi_client.dart' as wire;
@@ -11,6 +11,7 @@ import 'package:trotxi_commuter/core/config/theme/app_colors.dart';
 import 'package:trotxi_commuter/core/config/theme/app_theme.dart';
 import 'package:trotxi_commuter/core/config/theme/app_theme_controller.dart';
 import 'package:trotxi_commuter/main.dart';
+import 'commuter_fonts.dart';
 import 'replacement_fixture.dart';
 
 Map<String, Object?> reservation({
@@ -154,6 +155,60 @@ Future<void> mountHome(
 }
 
 void main() {
+  testWidgets(
+    'confirmed journey, quick actions and navigation use at least 12px',
+    (tester) async {
+      final f = homeFixture();
+      addTearDown(f.api.dispose);
+      await mountHome(
+        tester,
+        f,
+        now: () => DateTime.now().toUtc().copyWith(hour: 4),
+      );
+      for (final label in [
+        'Seat',
+        'Pickup info',
+        'Call driver',
+        'Home',
+        'Trips',
+        'Wallet',
+        'Profile',
+      ]) {
+        expect(
+          tester.widget<Text>(find.text(label).first).style!.fontSize,
+          greaterThanOrEqualTo(12),
+          reason: label,
+        );
+      }
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+  testWidgets('at 2x the greeting and every tab label remain readable', (
+    tester,
+  ) async {
+    await loadCommuterFonts();
+    final f = homeFixture();
+    addTearDown(f.api.dispose);
+    await mountHome(
+      tester,
+      f,
+      scale: 2,
+      now: () => DateTime.now().toUtc().copyWith(hour: 4),
+    );
+    final greeting = tester.renderObject<RenderParagraph>(
+      find.text('Good morning, Kofi'),
+    );
+    expect(greeting.didExceedMaxLines, isFalse);
+    for (final label in ['Home', 'Trips', 'Wallet', 'Profile']) {
+      final tab = find.text(label).last;
+      expect(tester.getSize(tab).height, lessThan(40), reason: label);
+    }
+    expect(
+      tester.getTopLeft(find.text('Wallet').last).dy,
+      greaterThan(tester.getBottomLeft(find.text('Home').last).dy),
+    );
+    await tester.pumpWidget(const SizedBox());
+  });
   test('Figma source colours replace the lime palette', () {
     expect(AppSemanticColors.dark.backgroundDefault, const Color(0xFF0E110F));
     expect(AppSemanticColors.dark.surfaceStrong, const Color(0xFF1F2822));
@@ -171,7 +226,7 @@ void main() {
   });
 
   for (final dark in [false, true]) {
-    for (final scale in [1.0, 2.0]) {
+    for (final scale in [1.0, 1.3, 2.0]) {
       testWidgets('compact home and dock fit 320px dark=$dark scale=$scale', (
         tester,
       ) async {
@@ -395,12 +450,7 @@ void main() {
         final previousShadows = debugDisableShadows;
         debugDisableShadows = false;
         try {
-          await (FontLoader('Poppins')
-                ..addFont(rootBundle.load('assets/fonts/Poppins-Regular.ttf')))
-              .load();
-          await (FontLoader('MaterialIcons')
-                ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf')))
-              .load();
+          await loadCommuterFonts();
           await mountHome(tester, f, dark: dark);
           await expectLater(
             find.byKey(const ValueKey('figma-home-render')),

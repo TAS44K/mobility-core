@@ -646,7 +646,12 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(AppSpacing.phoneEdge),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.phoneEdge,
+              AppSpacing.phoneEdge,
+              AppSpacing.phoneEdge,
+              4,
+            ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -657,23 +662,11 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                   const SizedBox(width: 8),
                 ],
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: AppTypography.heading2.copyWith(
-                          color: colors.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        subtitle,
-                        style: AppTypography.bodySmall.copyWith(
-                          color: colors.textSecondary,
-                        ),
-                      ),
-                    ],
+                  child: Text(
+                    title,
+                    style: AppTypography.heading2.copyWith(
+                      color: colors.textPrimary,
+                    ),
                   ),
                 ),
               ],
@@ -695,6 +688,13 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                   AppSpacing.sectionGap,
                 ),
                 children: [
+                  Text(
+                    subtitle,
+                    style: AppTypography.bodySmall.copyWith(
+                      color: colors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.phoneEdge),
                   for (var i = 0; i < content.length; i++) ...[
                     Center(
                       child: ConstrainedBox(

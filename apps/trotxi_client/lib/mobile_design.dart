@@ -137,3 +137,37 @@ class MobileLoadCard extends StatelessWidget {
         ),
       );
 }
+
+/// Keep every destination visible when enlarged labels need a second row.
+/// Each row gets its own equal-width tap targets, in the original tab order.
+class MobileTabRows extends StatelessWidget {
+  const MobileTabRows({
+    super.key,
+    required this.minTabWidth,
+    required this.tabs,
+  });
+
+  final double minTabWidth;
+  final List<Widget> tabs;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget row(List<Widget> items) => IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [for (final item in items) Expanded(child: item)],
+          ),
+        );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth >= minTabWidth * tabs.length) return row(tabs);
+        final split = (tabs.length + 1) ~/ 2;
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [row(tabs.sublist(0, split)), row(tabs.sublist(split))],
+        );
+      },
+    );
+  }
+}

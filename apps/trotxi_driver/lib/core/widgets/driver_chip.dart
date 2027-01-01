@@ -15,7 +15,7 @@ enum DriverStatus { active, ready, boarded, warning, error, offline, neutral }
 /// A compact operational state label (Components / Driver Status Chips).
 ///
 /// Spec from the file: 32 high, radius 16, 12 of horizontal padding, a 7px dot,
-/// and an 11/600 uppercase label at 0.44 letter spacing.
+/// and a 12/600 uppercase label at 0.44 letter spacing.
 ///
 /// Fills come from the theme rather than the file's literal hexes so the chip
 /// survives dark mode, where the file's own dark palette shifts every semantic
@@ -35,7 +35,7 @@ class DriverChip extends StatelessWidget {
     final (background, foreground, dot) = _palette(colors);
 
     return Container(
-      height: 32,
+      constraints: const BoxConstraints(minHeight: 32),
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space12),
       decoration: BoxDecoration(
         color: background,
