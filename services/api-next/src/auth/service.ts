@@ -1145,7 +1145,7 @@ export class AuthService {
           [user.id, email, password],
         );
       }
-      const mailId = await emailAuth.queueContactProof(c, user.id);
+      const { queued: mailId } = await emailAuth.queueContactProof(c, user.id);
       await c.query(
         'UPDATE app.auth_sessions SET revoked_at=COALESCE(revoked_at,clock_timestamp()) WHERE user_id=$1',
         [user.id],
