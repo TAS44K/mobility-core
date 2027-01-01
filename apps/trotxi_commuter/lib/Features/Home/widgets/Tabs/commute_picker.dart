@@ -18,12 +18,64 @@ class SelectedCommuteLeg {
   final wire.StopOccurrence pickup, dropoff;
 }
 
+/// A plan or a draft can supply a journey to keep. It is a reference,
+/// never a replacement for the current published departure and stop order.
+class CommuteJourney {
+  CommuteJourney.fromSelection(SelectedCommuteLeg leg)
+    : routeId = leg.choice.route.id,
+      going =
+          leg.choice.pattern.direction == wire.PatternDirectionEnum.outbound,
+      scheduleId = leg.choice.schedule.id,
+      versionId = leg.choice.version.id,
+      departure = leg.choice.schedule.localDeparture,
+      pickupId = leg.pickup.id,
+      dropoffId = leg.dropoff.id,
+      pickup = leg.pickup.name,
+      dropoff = leg.dropoff.name;
+
+  CommuteJourney.fromPlan(this.routeId, wire.CommuteLegView leg)
+    : going = leg.direction == wire.CommuteLegViewDirectionEnum.outbound,
+      scheduleId = leg.scheduleId,
+      versionId = leg.patternVersionId,
+      departure = leg.localDeparture,
+      pickupId = leg.pickupOccurrenceId,
+      dropoffId = leg.dropoffOccurrenceId,
+      pickup = leg.pickupName,
+      dropoff = leg.dropoffName;
+
+  final bool going;
+  final String routeId, scheduleId, versionId, departure;
+  final String pickupId, dropoffId, pickup, dropoff;
+
+  SelectedCommuteLeg? resolve(Iterable<CommuteLegChoice> choices) {
+    final match = choices
+        .where(
+          (c) =>
+              c.route.id == routeId &&
+              c.schedule.id == scheduleId &&
+              c.version.id == versionId &&
+              c.schedule.localDeparture == departure &&
+              c.pattern.direction ==
+                  (going
+                      ? wire.PatternDirectionEnum.outbound
+                      : wire.PatternDirectionEnum.return_),
+        )
+        .firstOrNull;
+    if (match == null) return null;
+    final from = match.pickups.where((s) => s.id == pickupId).firstOrNull;
+    if (from == null) return null;
+    final to = match
+        .dropoffsAfter(from.id)
+        .where((s) => s.id == dropoffId)
+        .firstOrNull;
+    return to == null ? null : SelectedCommuteLeg(match, from, to);
+  }
+}
+
 class CommuteRouteSelection {
   const CommuteRouteSelection(this.outbound, this.returning);
   final SelectedCommuteLeg outbound, returning;
   String get routeName => outbound.choice.route.name;
-  String get pickupStopName => outbound.pickup.name;
-  String get destinationStopName => outbound.dropoff.name;
   wire.CommuteRequestInput request(wire.Date date, bool pause, String note) =>
       buildCommuteRequest(
         outbound: outbound.choice,
@@ -46,7 +98,9 @@ class CommutePickerPage extends StatefulWidget {
     required this.client,
     this.initialJourney,
     this.travelDays,
-  });
+    this.keep,
+  }) : assert(initialJourney == null || keep == null);
+  final CommuteJourney? keep;
   final CommuterApi client;
   final JourneyMatch? initialJourney;
   final Set<int>? travelDays;
@@ -69,6 +123,7 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
   SelectedCommuteLeg? _outbound;
   SelectedCommuteLeg? _suggestedReturn;
   JourneyMatch? _seedJourney;
+  CommuteJourney? _keep;
   String? _selectionNotice;
   // Owned here because the field leaves the screen after the first step. Its
   // text must always be the filter in use.
@@ -79,7 +134,9 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
   void initState() {
     super.initState();
     final initial = widget.initialJourney;
-    if (initial == null) {
+    if (widget.keep != null) {
+      _selectRoute(null, keep: widget.keep);
+    } else if (initial == null) {
       _loadRoutes();
     } else {
       _selectRoute(initial.choice.route, initial: initial);
@@ -102,6 +159,7 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
       _step = _Step.route;
       _route = null;
       _seedJourney = null;
+      _keep = null;
       _suggestedReturn = null;
       _outbound = null;
       _selectionNotice = null;
@@ -150,7 +208,12 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
         operatesOn(choice, day);
   }
 
-  Future<void> _selectRoute(wire.Route route, {JourneyMatch? initial}) async {
+  Future<void> _selectRoute(
+    wire.Route? route, {
+    JourneyMatch? initial,
+    CommuteJourney? keep,
+  }) async {
+    final routeId = route?.id ?? keep!.routeId;
     final attempt = ++_attempt;
     final generation = widget.client.sessionGeneration;
     setState(() {
@@ -158,6 +221,7 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
       _error = null;
       _route = route;
       _seedJourney = initial;
+      _keep = keep;
       _selectionNotice = null;
       _outbound = null;
       _suggestedReturn = null;
@@ -169,10 +233,10 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
         widget.client,
       ).load(widget.client, refresh: true);
       widget.client.ensureSession(generation);
-      if (catalog.unreadable.contains(route.id)) {
+      if (catalog.unreadable.contains(routeId)) {
         throw const ApiException(502, 'This route could not be loaded.');
       }
-      final current = catalog.routes.where((r) => r.id == route.id).firstOrNull;
+      final current = catalog.routes.where((r) => r.id == routeId).firstOrNull;
       if (current == null) {
         if (mounted && attempt == _attempt) {
           setState(() {
@@ -180,10 +244,11 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
             _step = _Step.route;
             _route = null;
             _seedJourney = null;
+            _keep = null;
             // The search that found it would hide the routes still running.
             _routeSearch.clear();
             _selectionNotice =
-                '${route.name} is no longer running. Choose another route.';
+                '${route?.name ?? 'Your route'} is no longer running. Choose another route.';
           });
         }
         return;
@@ -191,7 +256,7 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
       final choices =
           [
             for (final choice in catalog.choices)
-              if (choice.route.id == route.id &&
+              if (choice.route.id == routeId &&
                   (widget.travelDays == null ||
                       choice.schedule.weekdays.any(
                         widget.travelDays!.contains,
@@ -209,41 +274,29 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
           _step = _Step.departure;
           // Re-resolve against fresh schedule data, never submit a cached
           // search result directly or silently replace a selected stop.
-          if (initial != null) {
-            final matching = choices.where(
-              (c) =>
-                  c.schedule.id == initial.choice.schedule.id &&
-                  c.version.id == initial.choice.version.id &&
-                  _matchesSearchDate(c),
-            );
-            if (matching.isNotEmpty) {
-              final choice = matching.first;
-              final pickups = choice.pickups.where(
-                (s) => s.id == initial.pickup.id,
-              );
-              final dropoffs = pickups.isEmpty
-                  ? <wire.StopOccurrence>[]
-                  : choice
-                        .dropoffsAfter(pickups.first.id)
-                        .where((s) => s.id == initial.dropoff.id)
-                        .toList();
-              if (pickups.isNotEmpty && dropoffs.isNotEmpty) {
-                final leg = SelectedCommuteLeg(
-                  choice,
-                  pickups.first,
-                  dropoffs.first,
-                );
-                if (choice.pattern.direction ==
-                    wire.PatternDirectionEnum.outbound) {
-                  _outbound = leg;
-                } else {
-                  _suggestedReturn = leg;
-                }
-              }
+          final seed =
+              keep ??
+              (initial == null
+                  ? null
+                  : CommuteJourney.fromSelection(
+                      SelectedCommuteLeg(
+                        initial.choice,
+                        initial.pickup,
+                        initial.dropoff,
+                      ),
+                    ));
+          if (seed != null) {
+            final leg = seed.resolve(choices.where(_matchesSearchDate));
+            if (keep != null && leg != null) {
+              _keep = CommuteJourney.fromSelection(leg);
             }
-            if (_outbound == null && _suggestedReturn == null) {
+            if (leg == null && keep == null) {
               _selectionNotice =
                   'That journey has changed. Please choose your departure and stops again.';
+            } else if (seed.going) {
+              _outbound = leg;
+            } else {
+              _suggestedReturn = leg;
             }
           }
         });
@@ -261,6 +314,11 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
   }
 
   void _back() {
+    if (_keep != null &&
+        (_loading || _error != null || _step == _Step.departure)) {
+      Navigator.pop(context);
+      return;
+    }
     if (_loading) {
       _attempt++;
       if (_routes.isEmpty) {
@@ -351,6 +409,9 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
         : _pickup == null
         ? <wire.StopOccurrence>[]
         : _choice!.dropoffsAfter(_pickup!.id);
+    final incompatible =
+        _keep != null &&
+        ((_outbound == null && _suggestedReturn == null) || departures.isEmpty);
     final query = _routeSearch.text.trim().toLowerCase();
     final routes = _routes
         .where((route) => route.name.toLowerCase().contains(query))
@@ -372,10 +433,11 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(24, 20, 24, 36),
               children: [
-                _progress(context),
+                if (!incompatible) _progress(context),
                 const SizedBox(height: 28),
                 Text(
                   switch (_step) {
+                    _ when incompatible => 'Check your commute',
                     _Step.route => 'Where are you travelling?',
                     _Step.departure =>
                       _returning
@@ -389,23 +451,28 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
-                  switch (_step) {
-                    _Step.route =>
-                      'Choose a route to see its departures and stops.',
-                    _Step.departure =>
-                      _returning
-                          ? 'When are you coming back?'
-                          : 'When are you going?',
-                    _Step.pickup => 'Select the stop where you will board.',
-                    _Step.dropoff => 'Select a stop after your pickup.',
-                  },
-                  style: AppTypography.bodySmall.copyWith(
-                    color: colors.textSecondary,
+                if (!incompatible)
+                  Text(
+                    switch (_step) {
+                      _Step.route =>
+                        'Choose a route to see its departures and stops.',
+                      _Step.departure when _keep != null =>
+                        'Choose a departure, then your stops.',
+                      _Step.departure =>
+                        _returning
+                            ? 'When are you coming back?'
+                            : 'When are you going?',
+                      _Step.pickup => 'Select the stop where you will board.',
+                      _Step.dropoff => 'Select a stop after your pickup.',
+                    },
+                    style: AppTypography.bodySmall.copyWith(
+                      color: colors.textSecondary,
+                    ),
                   ),
-                ),
                 const SizedBox(height: 24),
-                if (_route != null && _step != _Step.route) ...[
+                if (_route != null &&
+                    _step != _Step.route &&
+                    !incompatible) ...[
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(14),
@@ -432,7 +499,14 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
                                   color: colors.textPrimary,
                                 ),
                               ),
-                              if (_outbound != null)
+                              if (_keep case final kept?)
+                                Text(
+                                  '${kept.going ? 'Unchanged · Going' : 'Unchanged · Coming back'} · ${commuteTime(kept.departure)}\n${kept.pickup} to ${kept.dropoff}',
+                                  style: AppTypography.bodySmall.copyWith(
+                                    color: colors.textSecondary,
+                                  ),
+                                )
+                              else if (_outbound != null)
                                 Text(
                                   'Going: ${_outbound!.pickup.name} → ${_outbound!.dropoff.name} · ${commuteTime(_outbound!.choice.schedule.localDeparture)}',
                                   style: AppTypography.caption.copyWith(
@@ -463,9 +537,21 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
                     title: 'Could not load choices',
                     message: commuteError(_error!),
                     action: 'Try again',
-                    onAction: _route == null
+                    onAction: _keep != null
+                        ? () => _selectRoute(null, keep: _keep)
+                        : _route == null
                         ? () => _loadRoutes(refresh: true)
                         : () => _selectRoute(_route!, initial: _seedJourney),
+                  )
+                else if (incompatible)
+                  _messageCard(
+                    context,
+                    icon: Icons.schedule_rounded,
+                    title: 'Your other journey can’t be kept',
+                    message:
+                        'The schedule or stops have changed, or there is no matching departure. Choose both journeys again or go back to keep your current choices.',
+                    action: 'Choose both journeys',
+                    onAction: () => _loadRoutes(refresh: true),
                   )
                 else if (_step == _Step.route) ...[
                   if (_selectionNotice != null)
