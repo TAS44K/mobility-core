@@ -842,6 +842,13 @@ async function busNearFixture(t: TestContext) {
       f.actor.userId,
       ...args,
     ]);
+  /** Move the departure, since a seat can only be booked ahead of it. */
+  const departs = (seconds: number) =>
+    unguarded(
+      `UPDATE app.trips SET scheduled_at=clock_timestamp()+make_interval(secs => $2) WHERE id=$1`,
+      [trip.id, seconds],
+    );
+  await departs(-60);
   /** One worker pass, and how many bus alerts have ever gone out. */
   const alerts = async () => {
     await push.drain();
@@ -853,7 +860,19 @@ async function busNearFixture(t: TestContext) {
         'SELECT state,failure_code FROM app.push_deliveries WHERE bus_near_reservation_id IS NOT NULL',
       )
     ).rows;
-  return { ...f, trip, sent, provider, start, reach, unguarded, seat, alerts, rows };
+  return {
+    ...f,
+    trip,
+    sent,
+    provider,
+    start,
+    reach,
+    departs,
+    unguarded,
+    seat,
+    alerts,
+    rows,
+  };
 }
 
 test('BUS-01 a booked rider hears once that the bus is close to their stop', async (t) => {
@@ -875,10 +894,16 @@ test('BUS-01 a booked rider hears once that the bus is close to their stop', asy
   await f.place(f.trip.id, 600);
   assert.equal(await f.alerts(), 0, 'the run has not started');
   await f.start();
+  await f.place(f.trip.id, 600);
+  assert.equal(await f.alerts(), 0, 'still on its way to the first stop, wherever that passes');
+  await f.reach(pickup);
   await f.place(f.trip.id, 100);
   assert.equal(await f.alerts(), 0, 'fifteen minutes away is not close');
-
+  await f.departs(300);
   await f.place(f.trip.id, 600);
+  assert.equal(await f.alerts(), 0, 'seven minutes of road after five of waiting');
+
+  await f.departs(60);
   assert.equal(await f.alerts(), 1);
   const { expiresAt } = f.sent.find((s) => s.kind === 'bus_near')!;
   const left = expiresAt!.getTime() - Date.now();
@@ -912,6 +937,9 @@ test('BUS-02 the first stop counts as close by distance, until the bus leaves it
   await at(-0.2);
   assert.equal(await f.alerts(), 0, 'the pickup is behind the bus');
   await f.reach(pickup);
+  await f.departs(1500);
+  assert.equal(await f.alerts(), 0, 'early, and not leaving for twenty-five minutes');
+  await f.departs(540);
   assert.equal(await f.alerts(), 1, 'standing at the stop');
 });
 

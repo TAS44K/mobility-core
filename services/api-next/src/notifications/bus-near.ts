@@ -55,18 +55,30 @@ export async function queueBusNear(pool: Pool, limit: number) {
   const trips = (
     await pool.query(
       `SELECT t.id,t.pattern_version_id,t.current_stop_occurrence_id,sc.service_window,
-         ST_Y(l.location) AS latitude,ST_X(l.location) AS longitude
+         ST_Y(l.location) AS latitude,ST_X(l.location) AS longitude,
+         CASE WHEN reached.id IS NULL OR reached.ordinal=(SELECT min(f.ordinal)
+             FROM app.route_pattern_stops f WHERE f.pattern_version_id=t.pattern_version_id)
+           THEN greatest(extract(epoch FROM t.scheduled_at-clock_timestamp()),0) ELSE 0 END AS hold
        FROM app.trips t JOIN app.service_schedules sc ON sc.id=t.schedule_id
        JOIN app.trip_live_positions l ON l.trip_id=t.id
+       LEFT JOIN app.route_pattern_stops reached ON reached.id=t.current_stop_occurrence_id
        WHERE t.id IN (SELECT t.id ${awaitingBus} ${unalerted})
        ORDER BY t.scheduled_at,t.id LIMIT $1`,
       [limit],
     )
   ).rows;
   for (const trip of trips) {
-    const near = (await stopEtas(pool, trip, trip))
-      .filter((eta) => eta.durationSeconds <= BUS_NEAR_SECONDS)
-      .map((eta) => eta.stopOccurrenceId);
+    // An early bus waits at the first stop until the departure time, and every
+    // stop after it waits just as long.
+    const hold = Number(trip.hold);
+    if (hold > BUS_NEAR_SECONDS) continue;
+    // Before the first arrival the bus may still be driving to the route, and
+    // an estimate would place it wherever the line happens to pass closest.
+    const near = trip.current_stop_occurrence_id
+      ? (await stopEtas(pool, trip, trip))
+          .filter((eta) => hold + eta.durationSeconds <= BUS_NEAR_SECONDS)
+          .map((eta) => eta.stopOccurrenceId)
+      : [];
     // Estimates start from the next stop ahead. The stop the bus is standing at
     // and the first one of the run are judged by distance instead.
     await pool.query(

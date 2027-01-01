@@ -97,7 +97,12 @@ export class PushNotifications {
        ORDER BY n.created_at,n.id,d.id LIMIT $1 ON CONFLICT DO NOTHING`,
       [limit],
     );
-    await queueBusNear(pool, limit);
+    // A trip that cannot be estimated must not hold back every other alert.
+    // The run still fails, after sending, so the fault is seen.
+    let busNearFailed: { error: unknown } | undefined;
+    await queueBusNear(pool, limit).catch((error: unknown) => {
+      busNearFailed = { error };
+    });
     const candidates = (
       await pool.query(
         `SELECT id,user_id FROM app.push_deliveries WHERE state='pending'
@@ -345,6 +350,7 @@ export class PushNotifications {
       ),
     );
     for (const outcome of workers) if (outcome.status === 'rejected') throw outcome.reason;
+    if (busNearFailed) throw busNearFailed.error;
     return result;
   }
 }

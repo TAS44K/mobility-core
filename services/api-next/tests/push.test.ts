@@ -140,6 +140,24 @@ test('FCM driver assignment alerts contain no trip, driver, route or rider detai
   });
   await sender.send('device-token', 'event-delivery', 'private-trip', 'driver_assignment');
 });
+test('a failed bus check is reported only after the other alerts are read', async () => {
+  const queries: string[] = [];
+  const pool = {
+    options: { max: 4 },
+    query: async (sql: string) => {
+      queries.push(sql);
+      if (sql.includes('app.trip_live_positions')) throw new Error('bus_check_failed');
+      return { rows: [] };
+    },
+  } as unknown as Pool;
+  const push = new PushNotifications({
+    pool,
+    deviceKey: Buffer.alloc(32, 2),
+    sender: { send: async () => 'provider-id' },
+  });
+  await assert.rejects(push.drain(), /bus_check_failed/);
+  assert.ok(queries.at(-1)!.includes('SELECT id,user_id FROM app.push_deliveries'));
+});
 test('FCM bus alerts name no stop, route, time or booking and lapse at their deadline', async () => {
   let bodies = 0;
   const sender = new FcmSender(credentials, async (url, init) => {

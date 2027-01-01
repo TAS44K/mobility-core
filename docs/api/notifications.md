@@ -62,9 +62,11 @@ startup, the inbox, or tests. The push worker requires them.
 
 Each `push` worker pass queues one `bus_near` push per reserved ride and
 device when the running bus is about ten minutes from that rider's pickup. It
-uses the arrival estimate the live view shows. The first stop has no estimate,
-so 1.5 km in a straight line counts as close. A position older than two
-minutes queues nothing. Boarding, a missed stop or lost coverage cancels an
+uses the arrival estimate the live view shows, once the driver has reported the
+first arrival. The first stop has no estimate, so 1.5 km in a straight line
+counts as close. A bus that is early waits at the first stop, so nobody is told
+more than ten minutes before departure. A position older than two minutes
+queues nothing. Boarding, a missed stop or lost coverage cancels an
 unsent alert, and a retry stops ten minutes after the alert was queued.
 
 The alert is push only. It has no inbox row, and its data is
