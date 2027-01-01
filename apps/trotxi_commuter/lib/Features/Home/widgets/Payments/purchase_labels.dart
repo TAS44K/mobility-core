@@ -7,7 +7,8 @@ import 'package:trotxi_client/trotxi_client.dart';
 import 'package:trotxi_commuter/core/config/theme/app_colors.dart';
 
 const paystackInstructions =
-    'Pay with MoMo or card on Paystack. If you choose MoMo, approve the prompt on your phone.';
+    'Pay with MoMo or card on Paystack. If you choose MoMo, approve the prompt on your phone. '
+    'You are not charged until you confirm on Paystack.';
 const checkPaymentFirst = 'Check your payment status before paying again.';
 
 /// The plan the purchase bought.

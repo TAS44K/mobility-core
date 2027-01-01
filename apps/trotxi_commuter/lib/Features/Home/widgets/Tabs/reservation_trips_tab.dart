@@ -1,5 +1,6 @@
 import '../commuter_skeleton.dart';
 import 'package:trotxi_client/mobile_design.dart';
+import 'pass_tab.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:trotxi_client/trotxi_client.dart';
@@ -287,6 +288,8 @@ class _ReservationTripsTabState extends State<ReservationTripsTab> {
         segmentedTabs,
         const SizedBox(height: AppSpacing.sectionGap),
         _buildErrorCard(context),
+        if (_error is OfflineException)
+          SavedBoardingButton(client: widget.client),
       ];
     }
 

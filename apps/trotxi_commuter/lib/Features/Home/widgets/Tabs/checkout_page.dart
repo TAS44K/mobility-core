@@ -136,8 +136,9 @@ class _CheckoutPageState extends State<CheckoutPage>
     }
   }
 
-  Future<void> _refreshPayment({bool manual = false}) {
+  Future<void> _refreshPayment({bool manual = false, String? purchaseId}) {
     final target =
+        purchaseId ??
         _verifyOnResume ??
         (manual
             ? _checkoutPurchaseId ??
@@ -368,9 +369,18 @@ class _CheckoutPageState extends State<CheckoutPage>
     );
     final terms = purchase.offerTerms;
     final payable = paystackCheckoutUri(purchase, DateTime.now()) != null;
+    // The rider may already have paid, so checking comes before paying again.
+    // A cancelled or failed payment has nothing left to check.
+    final checkFirst =
+        _returnedPurchases.contains(purchase.id) &&
+        purchaseUnresolved(purchase);
     final guidance =
-        purchaseGuidance(purchase) ??
-        (_returnedPurchases.contains(purchase.id) ? checkPaymentFirst : null);
+        purchaseGuidance(purchase) ?? (checkFirst ? checkPaymentFirst : null);
+    final continueLabel = Text(
+      'Continue to Paystack · ${_money(purchase.cashDue)}',
+      textAlign: TextAlign.center,
+    );
+    final onContinue = _busy ? null : () => _pay(purchase);
     final activating = purchaseActivating(
       purchase.state,
       purchase.collectionState,
@@ -480,12 +490,23 @@ class _CheckoutPageState extends State<CheckoutPage>
             ),
           ),
           const SizedBox(height: 18),
+          if (checkFirst) ...[
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: _busy
+                    ? null
+                    : () => _refreshPayment(purchaseId: purchase.id),
+                child: const Text('Check payment status'),
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
           SizedBox(
             width: double.infinity,
-            child: FilledButton(
-              onPressed: _busy ? null : () => _pay(purchase),
-              child: Text('Continue to Paystack · ${_money(purchase.cashDue)}'),
-            ),
+            child: checkFirst
+                ? OutlinedButton(onPressed: onContinue, child: continueLabel)
+                : FilledButton(onPressed: onContinue, child: continueLabel),
           ),
         ] else if (purchase.state == wire.PurchaseStateEnum.awaitingPayment &&
             !confirming &&

@@ -178,7 +178,7 @@ void main() {
       expect(find.text('Ready for payment'), findsOneWidget);
       expect(
         find.text(
-          'Pay with MoMo or card on Paystack. If you choose MoMo, approve the prompt on your phone.',
+          'Pay with MoMo or card on Paystack. If you choose MoMo, approve the prompt on your phone. You are not charged until you confirm on Paystack.',
         ),
         findsOneWidget,
       );

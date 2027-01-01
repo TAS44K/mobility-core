@@ -23,22 +23,26 @@ class JourneySearchPage extends StatefulWidget {
     this.initialDay,
     this.from,
     this.to,
-  }) : _mode = selectOnly ? _SearchMode.select : _SearchMode.plan;
+  }) : _mode = selectOnly ? _SearchMode.select : _SearchMode.plan,
+       onCreateAccount = null;
 
   /// Before registration, only the public catalogue and stop preview are available.
-  const JourneySearchPage.browse({super.key, required this.client})
-    : _mode = _SearchMode.browse,
-      onAppSearch = null,
-      initialRouteId = null,
-      initialDay = null,
-      from = null,
-      to = null;
+  const JourneySearchPage.browse({
+    super.key,
+    required this.client,
+    required this.onCreateAccount,
+  }) : _mode = _SearchMode.browse,
+       onAppSearch = null,
+       initialRouteId = null,
+       initialDay = null,
+       from = null,
+       to = null;
 
   final CommuterApi client;
   final _SearchMode _mode;
   final String? initialRouteId, from, to;
   final DateTime? initialDay;
-  final VoidCallback? onAppSearch;
+  final VoidCallback? onAppSearch, onCreateAccount;
 
   @override
   State<JourneySearchPage> createState() => _JourneySearchPageState();
@@ -51,6 +55,7 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
   bool _loading = true;
   String? _error;
   DateTime _day = DateUtils.dateOnly(DateTime.now().toUtc());
+  bool _dayChosen = false;
   int _limit = 12;
   bool get _canPlan => widget._mode == _SearchMode.plan;
   bool get _browsing => widget._mode == _SearchMode.browse;
@@ -61,11 +66,23 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
     _from.text = widget.from ?? '';
     _to.text = widget.to ?? '';
     final day = widget.initialDay;
-    if (day != null && !day.isBefore(_day)) _day = day;
+    if (day != null && !day.isBefore(_day)) {
+      _day = day;
+      _dayChosen = true;
+    }
     _fromFocus.addListener(_changed);
     _toFocus.addListener(_changed);
     _load();
   }
+
+  /// Open on a day the rider can travel, not on an empty Sunday. A date they
+  /// picked stays put.
+  void _show(JourneyCatalog catalog) => setState(() {
+    _catalog = catalog;
+    if (!_dayChosen) {
+      _day = nextDepartureDay(catalog.choices, DateTime.now()) ?? _day;
+    }
+  });
 
   void _changed() {
     if (mounted) setState(() => _limit = 12);
@@ -94,11 +111,11 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
         // Show the last copy at once, then replace it with the current one.
         final saved = await store.saved(widget.client);
         if (!mounted || generation != widget.client.sessionGeneration) return;
-        if (saved != null) setState(() => _catalog = saved);
+        if (saved != null) _show(saved);
       }
       final catalog = await store.load(widget.client, refresh: refresh);
       if (mounted && generation == widget.client.sessionGeneration) {
-        setState(() => _catalog = catalog);
+        _show(catalog);
       }
     } catch (_) {
       if (mounted && generation == widget.client.sessionGeneration) {
@@ -125,6 +142,7 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
     if (picked != null && mounted) {
       setState(() {
         _day = picked;
+        _dayChosen = true;
         _limit = 12;
       });
     }
@@ -228,6 +246,7 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
       from: _from.text,
       to: _to.text,
       day: _day,
+      dayChosen: _dayChosen,
     );
     if (widget.initialRouteId != null && matches.isNotEmpty) {
       final preferred = matches
@@ -264,6 +283,7 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
       appBar: AppBar(
         title: Text(_browsing ? 'Browse routes' : 'Find your commute'),
       ),
+      bottomNavigationBar: createAccountBar(widget.onCreateAccount),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -399,7 +419,9 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
                         (_catalog?.failedRoutes ?? 0) > 0 || _error != null
                             ? 'No matches in loaded routes'
                             : 'No direct route found',
-                        'Try a suggested stop, swap your journey or choose another travel date.',
+                        _browsing
+                            ? 'Try a suggested stop, swap your journey or choose another travel date. You can request a new route once you have an account.'
+                            : 'Try a suggested stop, swap your journey or choose another travel date.',
                       ),
                       if (_canPlan) _requestRoute(),
                     ],
@@ -478,6 +500,7 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
           client: widget.client,
           version: choice.version,
           routeName: choice.route.name,
+          onCreateAccount: widget.onCreateAccount,
           departureLabel: _browsing
               ? 'From ${choice.version.stops.first.name} on ${DateFormat('d MMM').format(_day)}\n$times'
               : '$times · ${DateFormat('d MMM').format(_day)}',

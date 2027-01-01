@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trotxi_commuter/Features/Onboarding/widgets/splash_view.dart';
 import 'package:trotxi_commuter/Features/Onboarding/pages/onboard_page.dart';
 import 'package:trotxi_commuter/Features/Home/pages/home_page.dart';
+import 'package:trotxi_commuter/Features/Home/widgets/Tabs/pass_tab.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:trotxi_client/trotxi_client.dart' as wire;
 import 'package:trotxi_client/public_information.dart';
@@ -343,10 +344,14 @@ class _TrotxiCommuterAppState extends State<TrotxiCommuterApp>
               builder: (context, child) => BiometricUnlockGate(
                 store: widget.client.store,
                 signedIn:
+                    widget.client.offlineStartup ||
                     widget.client.stage.value == CommuterStage.ready &&
-                    widget.client.currentAccount?.phoneRegistrationPending !=
-                        true &&
-                    !widget.client.upgradeRequired.value,
+                        widget
+                                .client
+                                .currentAccount
+                                ?.phoneRegistrationPending !=
+                            true &&
+                        !widget.client.upgradeRequired.value,
                 onSignOut: () async {
                   await widget.client.signOut();
                 },
@@ -395,25 +400,31 @@ class _TrotxiCommuterAppState extends State<TrotxiCommuterApp>
                                   },
                                 ),
                               ),
-                      CommuterStage.failed => Scaffold(
-                        body: SafeArea(
-                          child: Center(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  widget.client.startupError?.message ??
-                                      'Could not restore your session.',
+                      CommuterStage.failed =>
+                        widget.client.offlineStartup
+                            ? OfflineBoardingPage(
+                                client: widget.client,
+                                onRetry: widget.client.load,
+                              )
+                            : Scaffold(
+                                body: SafeArea(
+                                  child: Center(
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          widget.client.startupError?.message ??
+                                              'Could not restore your session.',
+                                        ),
+                                        TextButton(
+                                          onPressed: widget.client.load,
+                                          child: const Text('Try again'),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
-                                TextButton(
-                                  onPressed: widget.client.load,
-                                  child: const Text('Try again'),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
+                              ),
                     },
             ),
           ),

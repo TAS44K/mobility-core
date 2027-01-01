@@ -10,6 +10,9 @@ import 'package:trotxi_client/trotxi_client.dart' as wire;
 import 'package:trotxi_commuter/core/api/commuter_api.dart';
 import 'package:trotxi_commuter/core/config/theme/app_colors.dart';
 import 'package:trotxi_commuter/core/config/theme/app_typography.dart';
+import 'package:trotxi_commuter/core/cache/offline_boarding.dart';
+
+part 'offline_boarding_view.dart';
 
 class PassTab extends StatefulWidget {
   const PassTab({
@@ -371,7 +374,21 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
   bool get _empty => !_loading && _error == null && _seats.isEmpty;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) {
+    final id = _selectedId ?? widget.initialReservationId;
+    if (_visible &&
+        _error is OfflineException &&
+        widget.client.offlineBoarding.journeys(id).isNotEmpty) {
+      return OfflineBoardingPage(
+        client: widget.client,
+        reservationId: id,
+        onRetry: () => _loadSeats(),
+      );
+    }
+    return _online(context);
+  }
+
+  Widget _online(BuildContext context) => Scaffold(
     backgroundColor: context.appColors.backgroundDefault,
     appBar: CommuterDetailBar(
       title:
@@ -782,8 +799,8 @@ class _DailyPinCardState extends State<_DailyPinCard> {
   }
 }
 
-/// The rider explicitly reveals their own code. Tracking refreshes never issue
-/// credentials, and leaving the ready-to-board card discards the code.
+/// The rider explicitly reveals their own code, and leaving the ready-to-board
+/// card hides it again. Tracking refreshes never issue credentials.
 class HomeBoardingCode extends StatefulWidget {
   const HomeBoardingCode({
     super.key,
@@ -858,10 +875,22 @@ class _HomeBoardingCodeState extends State<HomeBoardingCode>
         _loading = false;
       });
       _expiry = Timer(remaining, _hide);
-    } catch (_) {
+    } catch (error) {
       if (!mounted ||
           attempt != _attempt ||
           session != widget.client.sessionGeneration) {
+        return;
+      }
+      if (error is OfflineException &&
+          widget.client.offlineBoarding
+              .journeys(widget.reservationId)
+              .isNotEmpty) {
+        _hide();
+        OfflineBoardingPage.open(
+          context,
+          widget.client,
+          reservationId: widget.reservationId,
+        );
         return;
       }
       setState(() {

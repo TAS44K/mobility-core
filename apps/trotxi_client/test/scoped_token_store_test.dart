@@ -120,6 +120,32 @@ void main() {
     await expectLater(store.getAccessToken(), throwsFormatException);
   });
 
+  test(
+      'commuter data stays bound across rotation and restart but not a new login',
+      () async {
+    ScopedTokenStore open() =>
+        ScopedTokenStore(scope: scope(app: 'commuter'), storage: storage);
+    final current = open();
+    expect(await current.commuterSessionBinding(), isNull);
+    await current.saveTokens(accessToken: 'first', refreshToken: 'original');
+    final binding = await current.commuterSessionBinding();
+    expect(binding, isNotNull);
+    expect(binding, isNot(contains('original')));
+    expect(
+        await open().saveTokensIfRefreshMatches(
+            expectedRefreshToken: 'original',
+            accessToken: 'next',
+            refreshToken: 'rotated'),
+        isTrue);
+    final restarted = open();
+    expect(await restarted.commuterSessionBinding(), binding);
+    await restarted.saveTokens(accessToken: 'new', refreshToken: 'other');
+    expect(await restarted.commuterSessionBinding(), isNot(binding));
+    await restarted.clearTokens();
+    expect(await restarted.commuterSessionBinding(), isNull);
+    expect(await store.commuterSessionBinding(), isNull);
+  });
+
   test('never reads or imports the old unscoped token pair', () async {
     storage.values
         .addAll({'access_token': 'legacy-a', 'refresh_token': 'legacy-r'});

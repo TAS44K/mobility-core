@@ -19,7 +19,10 @@ class OnBoardPage extends StatelessWidget {
 
   void _browse(BuildContext context) => Navigator.of(context).push(
     MaterialPageRoute<void>(
-      builder: (_) => JourneySearchPage.browse(client: client),
+      builder: (page) => JourneySearchPage.browse(
+        client: client,
+        onCreateAccount: () => _open(page, true),
+      ),
     ),
   );
 

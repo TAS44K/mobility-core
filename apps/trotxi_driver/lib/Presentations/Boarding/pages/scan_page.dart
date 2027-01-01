@@ -45,41 +45,26 @@ class _ScanPageState extends State<ScanPage> {
     detectionSpeed: DetectionSpeed.noDuplicates,
   );
   BoardingResult? _result;
-  Timer? _secondPulse;
   bool _busy = false, _codeEntryOpen = false;
 
-  // System alert sounds are ignored on mobile. One light click means a new
-  // boarding, two firm clicks mean stop and read the verdict (including reuse).
-  // Never replay the pattern on a manifest refresh or widget rebuild.
-  void _feedback(bool boarded) {
-    void pulse() {
-      unawaited(_tryFeedback(SystemSound.play(SystemSoundType.click)));
-      unawaited(
-        _tryFeedback(
-          boarded ? HapticFeedback.lightImpact() : HapticFeedback.heavyImpact(),
-        ),
-      );
-    }
+  static const _signals = MethodChannel('trotxi/scan_feedback');
 
-    pulse();
-    if (!boarded) {
-      _secondPulse = Timer(const Duration(milliseconds: 180), pulse);
-    }
-  }
-
-  Future<void> _tryFeedback(Future<void> signal) async {
+  // Flutter's own click and haptics are too faint to notice on Android with a
+  // queue at the door. The native side plays a bundled sound and a real
+  // vibration: a short one means boarded, a double one means stop and read.
+  // Never replay it on a manifest refresh or widget rebuild.
+  Future<void> _feedback(bool boarded) async {
     try {
-      await signal;
+      await _signals.invokeMethod<void>(boarded ? 'accepted' : 'refused');
     } on PlatformException {
       // Device feedback is optional. The server verdict remains authoritative.
     } on MissingPluginException {
-      // Some devices do not implement these system effects.
+      // No sound or vibration on this platform.
     }
   }
 
   @override
   void dispose() {
-    _secondPulse?.cancel();
     _scanner.dispose();
     super.dispose();
   }
@@ -113,7 +98,7 @@ class _ScanPageState extends State<ScanPage> {
       unawaited(run.refreshManifest());
     }
     if (!mounted) return;
-    _feedback(outcome.isAccepted);
+    unawaited(_feedback(outcome.isAccepted));
     setState(() {
       _result = outcome;
       _busy = false;
@@ -122,7 +107,6 @@ class _ScanPageState extends State<ScanPage> {
 
   Future<void> _scanAgain() async {
     if (_busy || _codeEntryOpen) return;
-    _secondPulse?.cancel();
     setState(() => _result = null);
     if (widget.scannerBuilder == null) await _scanner.start();
   }

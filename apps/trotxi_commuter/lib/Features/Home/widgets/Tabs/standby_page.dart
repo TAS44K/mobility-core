@@ -67,12 +67,17 @@ class _StandbyPageState extends State<StandbyPage> {
   @override
   void initState() {
     super.initState();
-    // Search opens on today's date, so a weekday there does not mean the rider
-    // commutes on that day only. Mon to Fri would leave out a weekend date.
-    final searchedDay = widget.initialJourney?.serviceDate?.weekday;
-    _travelDays = searchedDay == null || searchedDay <= DateTime.friday
-        ? {1, 2, 3, 4, 5}
-        : {searchedDay};
+    // Search opens on the next day with a bus, so that date does not say which
+    // days the rider commutes. Mon to Fri would leave out a weekend date they
+    // picked, or a bus that runs only on weekends.
+    final journey = widget.initialJourney;
+    final searchedDay = journey?.serviceDate?.weekday;
+    final weekend =
+        searchedDay != null &&
+        searchedDay > DateTime.friday &&
+        (journey!.dayChosen ||
+            journey.choice.schedule.weekdays.every((d) => d > DateTime.friday));
+    _travelDays = weekend ? {searchedDay} : {1, 2, 3, 4, 5};
     _refresh();
   }
 

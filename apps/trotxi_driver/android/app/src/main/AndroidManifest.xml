@@ -11,6 +11,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Scanning a rider's QR boarding pass (#20). -->
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- Publishing the vehicle's position while a run is open, so riders can

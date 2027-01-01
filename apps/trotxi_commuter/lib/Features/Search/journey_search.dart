@@ -59,20 +59,22 @@ class JourneyMatch {
     this.dropoff,
     this.score, {
     this.serviceDate,
+    this.dayChosen = true,
   });
   final CommuteLegChoice choice;
   final wire.StopOccurrence pickup, dropoff;
   final int score;
   final DateTime? serviceDate;
+
+  /// False when search opened on [serviceDate] by itself. That says when the
+  /// next bus leaves, not which days the rider commutes.
+  final bool dayChosen;
 }
 
 bool operatesOn(CommuteLegChoice choice, DateTime day) {
   final date = DateTime.utc(day.year, day.month, day.day);
   final schedule = choice.schedule;
-  final parts = schedule.localDeparture.split(':');
-  final departure = date.add(
-    Duration(hours: int.parse(parts[0]), minutes: int.parse(parts[1])),
-  );
+  final departure = _departure(choice, date);
   return schedule.weekdays.contains(date.weekday) &&
       !date.isBefore(schedule.effectiveFrom.toDateTime(utc: true)) &&
       (schedule.effectiveTo == null ||
@@ -83,11 +85,34 @@ bool operatesOn(CommuteLegChoice choice, DateTime day) {
           departure.isBefore(choice.version.effectiveTo!));
 }
 
+/// The first day, today included, with a departure still to come. Schedules run
+/// on Ghana time, which is UTC.
+DateTime? nextDepartureDay(List<CommuteLegChoice> choices, DateTime now) {
+  final clock = now.toUtc();
+  for (var ahead = 0; ahead <= 30; ahead++) {
+    final day = DateTime.utc(clock.year, clock.month, clock.day + ahead);
+    for (final choice in choices) {
+      if (operatesOn(choice, day) && _departure(choice, day).isAfter(clock)) {
+        return DateTime(day.year, day.month, day.day);
+      }
+    }
+  }
+  return null;
+}
+
+DateTime _departure(CommuteLegChoice choice, DateTime date) {
+  final parts = choice.schedule.localDeparture.split(':');
+  return date.add(
+    Duration(hours: int.parse(parts[0]), minutes: int.parse(parts[1])),
+  );
+}
+
 List<JourneyMatch> findJourneys(
   List<CommuteLegChoice> choices, {
   required String from,
   required String to,
   required DateTime day,
+  bool dayChosen = true,
 }) {
   final matches = <JourneyMatch>[];
   if (normalizeSearch(from).isEmpty || normalizeSearch(to).isEmpty) {
@@ -109,6 +134,7 @@ List<JourneyMatch> findJourneys(
               dropoff,
               fromScore + toScore,
               serviceDate: day,
+              dayChosen: dayChosen,
             ),
           );
         }

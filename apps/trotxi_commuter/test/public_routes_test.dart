@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:trotxi_commuter/Features/Onboarding/pages/onboard_page.dart';
+import 'package:trotxi_commuter/Features/Onboarding/pages/phone_password_page.dart';
+import 'package:trotxi_commuter/Features/Search/journey_search.dart';
 import 'package:trotxi_commuter/core/config/theme/app_theme.dart';
 import 'package:trotxi_commuter/core/api/commuter_api.dart';
 import 'package:trotxi_commuter/main.dart';
 import 'commuter_fonts.dart';
 import 'journey_search_test.dart'
-    show catalogEntry, scheduleData, settleRequests, versionData;
+    show catalogEntry, choice, scheduleData, settleRequests, versionData;
 import 'replacement_fixture.dart';
 
 Future<Fixture> welcome(
@@ -222,6 +225,84 @@ void main() {
       readOnly();
     },
   );
+
+  testWidgets('guests can create an account from every browsing screen', (
+    tester,
+  ) async {
+    final f = await welcome(tester);
+    Future<void> signUp() async {
+      final button = find.widgetWithText(FilledButton, 'Create account');
+      expect(button.hitTestable(), findsOneWidget);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(find.byType(PhonePasswordPage), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+    }
+
+    await follow(tester, 'Browse routes');
+    await signUp();
+    await follow(tester, 'From Circle to Madina');
+    expect(find.text('Preview stops'), findsOneWidget);
+    await signUp();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('journey-from')),
+      'Circle',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('journey-to')),
+      'Missing town',
+    );
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    expect(find.text('No direct route found'), findsOneWidget);
+    expect(
+      find.textContaining('request a new route once you have an account'),
+      findsOneWidget,
+    );
+    await signUp();
+    expect(f.requests, hasLength(1));
+  });
+
+  testWidgets(
+    'browsing opens on the next day with a bus and keeps a chosen day',
+    (tester) async {
+      final f = await welcome(tester);
+      final now = DateTime.now().toUtc();
+      final next = DateTime.utc(now.year, now.month, now.day + 3);
+      f.reply = (_) => jsonResponse(
+        page([
+          catalogEntry(
+            schedules: [
+              {
+                ...scheduleData('outbound'),
+                'weekdays': [next.weekday],
+              },
+            ],
+          ),
+        ]),
+      );
+      await follow(tester, 'Browse routes');
+      expect(find.text('No departures on this date'), findsNothing);
+      expect(find.text('From Circle to Madina'), findsOneWidget);
+      await follow(tester, DateFormat('EEE, d MMM').format(next));
+      await tester.tap(find.text('${next.day}').last);
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      expect(find.text(DateFormat('EEE, d MMM').format(next)), findsOneWidget);
+    },
+  );
+
+  test('today counts only while a bus is still to come', () {
+    final choices = [choice()];
+    DateTime? at(int hour) =>
+        nextDepartureDay(choices, DateTime.utc(2026, 10, 12, hour));
+    expect(at(6), DateTime(2026, 10, 12));
+    expect(at(7), DateTime(2026, 10, 13));
+    expect(nextDepartureDay(const [], DateTime.utc(2026, 10, 12)), isNull);
+  });
 
   testWidgets('landscape keeps discovery and account actions in reach', (
     tester,

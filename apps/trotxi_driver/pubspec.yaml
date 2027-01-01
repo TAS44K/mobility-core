@@ -91,6 +91,7 @@ flutter:
   # between themes, and the arrow and the green accent are meant to stay put.
   assets:
     - assets/brand/
+    - assets/sounds/
     - assets/maps/greater-accra/
     - assets/maps/greater-accra/fonts/Noto Sans Regular/
     - assets/maps/greater-accra/fonts/Noto Sans Medium/

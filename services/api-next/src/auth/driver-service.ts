@@ -722,7 +722,7 @@ export class DriverService {
                 return new TransportError(
                   403,
                   'temporary_pin_expired',
-                  'Your temporary PIN has expired. Ask Trotxi operations for a new one.',
+                  'Your temporary PIN has expired. Ask the Trotxi team for a new one.',
                 );
               if (credential.locked_until && credential.locked_until > now)
                 return new DriverLockedError(
