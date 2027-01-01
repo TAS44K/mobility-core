@@ -230,7 +230,7 @@ test('Offer hints keep inbox IDs private and provider lifetimes within the offer
   t.mock.method(Date, 'now', () => now);
   const sent: {
     data: unknown;
-    notification: { body: string };
+    notification: { title: string; body: string };
     android: { ttl: string; collapse_key: string };
     apns: { headers: Record<string, string> };
   }[] = [];
@@ -253,6 +253,7 @@ test('Offer hints keep inbox IDs private and provider lifetimes within the offer
     );
     const message = sent.pop()!;
     assert.deepEqual(message.data, { type: 'inbox_update', notificationId: 'delivery' });
+    assert.equal(message.notification.title, 'Your Trotxi plan offer is ready');
     assert.equal(message.notification.body, 'Open Trotxi to review your commute offer.');
     assert.ok(!JSON.stringify(message).includes('private-inbox-id'));
     assert.equal(message.android.collapse_key, 'delivery');
@@ -263,6 +264,7 @@ test('Offer hints keep inbox IDs private and provider lifetimes within the offer
   await sender.send('device', 'sharing', 'private-access-id', 'inbox_update');
   const sharing = sent.pop()!;
   assert.deepEqual(sharing.data, { type: 'inbox_update', notificationId: 'sharing' });
+  assert.equal(sharing.notification.title, 'Your Trotxi inbox has an update');
   assert.equal(sharing.notification.body, 'Open Trotxi to review your trip-sharing update.');
   assert.equal(sharing.android.ttl, '300s');
 });

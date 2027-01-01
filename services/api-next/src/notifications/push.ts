@@ -1,3 +1,4 @@
+import { offerSource, openOffer } from './offer-alert.js';
 import { materializeSharingPush } from './sharing.js';
 import { createDecipheriv } from 'node:crypto';
 import type { Pool } from 'pg';
@@ -7,22 +8,10 @@ import type { PushSender } from './fcm.js';
 // Bound both provider traffic and checked-out database connections per drain.
 const SEND_CONCURRENCY = 4;
 
-// A requested offer is a service response. Device registration controls push,
-// independently of optional news. Match both IDs and the owner so an old
-// inbox row cannot announce different terms. Apply the same test on retries.
-const availableOffer = `
-  FROM app.rider_notifications n
-  JOIN app.standby_applications a ON a.id=n.target_id AND a.user_id=n.user_id
-  JOIN app.standby_offers o ON o.id=n.source_id AND o.application_id=a.id
-  JOIN app.users u ON u.id=n.user_id AND u.role='commuter' AND u.deleted_at IS NULL
+const availableOffer = `${offerSource}
   JOIN app.push_devices d ON d.user_id=n.user_id AND d.revoked_at IS NULL
     AND d.token_ciphertext IS NOT NULL AND d.created_at<=n.created_at
-  WHERE n.kind='standby_offered' AND n.target_type='standby' AND n.read_at IS NULL
-    AND n.created_at>clock_timestamp()-interval '24 hours'
-    AND a.state='offered' AND o.state='offered' AND o.expires_at>clock_timestamp()
-    AND o.terms IS NOT NULL AND o.purchase_id IS NULL
-    AND NOT EXISTS (SELECT 1 FROM app.standby_offers prior
-      WHERE prior.application_id=a.id AND prior.id<>o.id)`;
+  ${openOffer}`;
 
 // The inbox records every trip edit, including driver and vehicle swaps. Only a
 // moved or cancelled departure changes what a rider must do, so only those

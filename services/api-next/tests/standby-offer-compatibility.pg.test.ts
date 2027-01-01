@@ -6,6 +6,8 @@ import { PaystackEvidence } from '../src/payments/provider.js';
 import { PaymentRecovery } from '../src/payments/recovery.js';
 import { AccountService } from '../src/account/service.js';
 import { PushExpiredError, PushSendError, type PushSender } from '../src/notifications/fcm.js';
+import { TransactionalEmail } from '../src/notifications/email.js';
+import { EmailSendError, type EmailMessage } from '../src/notifications/resend.js';
 import { RiderInbox } from '../src/notifications/inbox.js';
 import { PushNotifications } from '../src/notifications/push.js';
 import { offeredFixture } from './helpers/standby-offer-fixture.js';
@@ -59,6 +61,168 @@ test('Historical offer data cannot charge a rider for ambiguous replacement term
   assert.equal(reissue.statusCode, 409, reissue.body);
   assert.equal(reissue.json().error.code, 'standby_not_pending');
 });
+
+async function offerMailFixture(
+  t: TestContext,
+  { immediate = false, retry = false, staging = false } = {},
+) {
+  const sent: { message: EmailMessage; key: string }[] = [];
+  const attempts: Promise<void>[] = [];
+  let email!: TransactionalEmail;
+  const f = await offeredFixture(t, false, (pool) => {
+    email = new TransactionalEmail({
+      pool,
+      encryptionKey: randomBytes(32),
+      staging,
+      sender: {
+        send: async (message, key) => {
+          sent.push({ message, key });
+          if (retry && sent.length === 1) throw new EmailSendError(true);
+          return 'offer-provider-id';
+        },
+      },
+    });
+    return {
+      queueOffer: (c, userId, offerId) => email.queueOffer(c, userId, offerId),
+      ...(immediate
+        ? {
+            sendQueued: (id: string) => {
+              const attempt = email.sendQueued(id);
+              attempts.push(attempt);
+              return attempt;
+            },
+          }
+        : {}),
+    };
+  });
+  await f.owner.query("UPDATE app.users SET email='rider@example.com' WHERE id=$1", [
+    f.actor.userId,
+  ]);
+  await f.verify();
+  const rows = async () =>
+    (await f.owner.query("SELECT * FROM app.email_outbox WHERE kind='standby_offered'")).rows;
+  return { ...f, email, attempts, sent, rows };
+}
+
+test('An offer without a push device sends one email after commit, even on replay', async (t) => {
+  const f = await offerMailFixture(t, { immediate: true });
+  const app = await f.join();
+  const key = randomUUID();
+  const { offer } = await f.offer(app.id, key);
+  await Promise.all(f.attempts);
+  await f.offer(app.id, key);
+  assert.equal(f.attempts.length, 1);
+  const rows = await f.rows();
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].source_id, offer.id);
+  assert.equal(rows[0].state, 'accepted');
+  assert.equal(rows[0].payload_ciphertext, null);
+  assert.equal((await f.email.drain()).considered, 0);
+  assert.equal(f.sent.length, 1);
+  const { message } = f.sent[0]!;
+  assert.equal(message.to, 'rider@example.com');
+  assert.equal(message.subject, 'Your Trotxi plan offer is ready');
+  for (const content of [message.text, message.html!]) {
+    assert.match(content, /Notifications/);
+    assert.match(content, /Ghana time/);
+    const deadline = new Date(offer.expiresAt);
+    const hour = deadline.getUTCHours();
+    const time = `${hour % 12 || 12}:${String(deadline.getUTCMinutes()).padStart(2, '0')} ${hour < 12 ? 'am' : 'pm'}`;
+    assert.ok(content.toLowerCase().includes(`${time} ghana time`));
+    assert.doesNotMatch(content, /STAGING|paystack|GHS/i);
+    assert.ok(!content.includes(offer.id) && !content.includes(app.id));
+  }
+});
+
+test('An offer can still be issued without a confirmed contact email', async (t) => {
+  const f = await offerMailFixture(t, { immediate: true });
+  await f.owner.query('UPDATE app.users SET email=NULL WHERE id=$1', [f.actor.userId]);
+  await f.owner.query(
+    "INSERT INTO app.email_credentials(user_id,email) VALUES ($1,'pending@example.com')",
+    [f.actor.userId],
+  );
+  const app = await f.join();
+  await f.offer(app.id);
+  assert.equal(f.attempts.length, 0);
+  assert.equal((await f.rows()).length, 0);
+  assert.equal(
+    (
+      await f.owner.query(
+        "SELECT 1 FROM app.rider_notifications WHERE target_id=$1 AND kind='standby_offered'",
+        [app.id],
+      )
+    ).rowCount,
+    1,
+  );
+});
+
+test('A rolled back offer never sends or leaves mail behind', async (t) => {
+  const f = await offerMailFixture(t, { immediate: true });
+  const app = await f.join();
+  await f.owner.query(`
+    CREATE FUNCTION app.reject_offer_mail() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN RAISE EXCEPTION 'abort at commit'; END $$;
+    CREATE CONSTRAINT TRIGGER reject_offer_mail AFTER INSERT ON app.email_outbox
+      DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION app.reject_offer_mail();
+  `);
+  const result = await f.call('POST', `/v1/ops/standby/${app.id}/offers`, {
+    who: 'ops',
+    payload: f.offerInput,
+  });
+  assert.equal(result.statusCode, 500);
+  assert.equal(f.attempts.length, 0);
+  assert.equal((await f.rows()).length, 0);
+  assert.equal(
+    (await f.owner.query('SELECT 1 FROM app.standby_offers WHERE application_id=$1', [app.id]))
+      .rowCount,
+    0,
+  );
+});
+
+test('Failed offer mail stays encrypted and retries with the same provider key', async (t) => {
+  const f = await offerMailFixture(t, { immediate: true, retry: true, staging: true });
+  const app = await f.join();
+  await f.offer(app.id);
+  await Promise.all(f.attempts);
+  const [row] = await f.rows();
+  assert.equal(row.state, 'pending');
+  assert.ok(row.payload_ciphertext && !JSON.stringify(row).includes('rider@example.com'));
+  await f.owner.query('UPDATE app.email_outbox SET next_attempt_at=clock_timestamp() WHERE id=$1', [
+    row.id,
+  ]);
+  await Promise.all([f.email.drain(), f.email.drain()]);
+  assert.equal(f.sent.length, 2);
+  assert.equal(f.sent[0]!.key, f.sent[1]!.key);
+  assert.match(f.sent[1]!.message.subject, /STAGING TEST/);
+  assert.equal((await f.rows())[0].state, 'accepted');
+});
+
+for (const reason of ['withdrawn', 'expired', 'accepted', 'read', 'email changed']) {
+  test(`Offer email cancels if ${reason} before dispatch`, async (t) => {
+    const f = await offerMailFixture(t);
+    const app = await f.join();
+    const { offer } = await f.offer(app.id);
+    if (reason === 'withdrawn')
+      assert.equal((await f.call('POST', `/v1/me/standby/${app.id}/withdraw`)).statusCode, 200);
+    if (reason === 'expired')
+      await f.owner.query(`ALTER TABLE app.standby_offers DISABLE TRIGGER immutable_offer_terms;
+        UPDATE app.standby_offers SET expires_at=clock_timestamp()-interval '1 minute';
+        ALTER TABLE app.standby_offers ENABLE TRIGGER immutable_offer_terms`);
+    if (reason === 'accepted') assert.equal((await f.accept(app.id)).statusCode, 201);
+    if (reason === 'read')
+      await f.owner.query(
+        'UPDATE app.rider_notifications SET read_at=clock_timestamp() WHERE source_id=$1',
+        [offer.id],
+      );
+    if (reason === 'email changed')
+      await f.owner.query("UPDATE app.users SET email='changed@example.com' WHERE id=$1", [
+        f.actor.userId,
+      ]);
+    assert.equal((await f.email.drain()).cancelled, 1);
+    assert.equal(f.sent.length, 0);
+    assert.equal((await f.rows())[0].payload_ciphertext, null);
+  });
+}
 
 async function offerPushFixture(
   t: TestContext,
@@ -328,8 +492,7 @@ test('Route interest is owner scoped, deduplicated, withdrawable and erased with
 });
 
 test('Route demand becomes an ordinary priced offer atomically without charging the rider', async (t) => {
-  const f = await offeredFixture(t);
-  await f.verify();
+  const f = await offerMailFixture(t);
   const response = await f.call('POST', interestUrl, { payload: routePrefs });
   assert.equal(response.statusCode, 201, response.body);
   const id = response.json().data.id;
@@ -356,6 +519,8 @@ test('Route demand becomes an ordinary priced offer atomically without charging 
   assert.equal(sent.json().data.selection.useCredit, false);
   assert.equal(sent.json().data.id, id);
   assert.deepEqual((await send()).json().data, sent.json().data);
+  assert.equal((await f.rows()).length, 1);
+  assert.equal((await f.rows())[0].source_id, sent.json().data.offer.id);
   assert.equal((await send({ ...payload, routeId: randomUUID() })).statusCode, 409);
   assert.equal((await f.call('POST', interestUrl + '/' + id + '/withdraw')).statusCode, 409);
   assert.equal((await list()).json().data.length, 0);

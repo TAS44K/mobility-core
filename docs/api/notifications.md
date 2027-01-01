@@ -75,7 +75,21 @@ withdrawing the request, accepting the offer, revoking the device or moving
 the device to another account stops pending delivery. The inbox entry remains
 available on its own.
 
-The alert asks the rider to review their commute offer. Its data contains
+With email configured, a new offer also queues one encrypted message for
+the commuter's account email, even with no registered device. This includes
+offers matched to new route requests. A pending signup address is never used.
+The email names the deadline in Ghana time and directs the rider to the
+Notifications bell on Home. Fare, journey details and payment stay in the app.
+
+The API attempts delivery immediately after commit. A provider failure leaves
+the offer intact. The existing email worker handles temporary failures with
+the same idempotency key. It checks the same unread, current offer conditions
+as push and rechecks the recipient address on each attempt. A replay cannot
+queue another copy. Delivery attempts stop at expiry or after 24 hours,
+whichever comes first. Apply `085_plan_offer_email.sql` before deploying
+the API. There is no backfill or new worker.
+
+The push title is “Your Trotxi plan offer is ready”. Its data contains
 only `type` and a stable `notificationId` for the delivery. The app opens
 the authenticated inbox. The rider selects the offer there to see current
 terms. No fare, route, phone number, application ID or payment link is sent

@@ -370,6 +370,7 @@ export async function composeBackend(config: RuntimeConfig): Promise<Backend> {
           account,
           purchases,
           standby: new StandbyService({
+            offerEmail: email,
             pool,
             authorizeSession,
             purchases,
