@@ -1,3 +1,4 @@
+import '../commuter_skeleton.dart';
 import 'package:trotxi_commuter/core/utils/commute_time.dart';
 import 'package:trotxi_client/mobile_design.dart';
 import 'package:flutter/material.dart';
@@ -187,7 +188,11 @@ class _WalletTabState extends State<WalletTab> {
       onNotifications: _openNotifications,
     );
     if (_loading) {
-      return [header, const SizedBox(height: 20), const _PlanLoading()];
+      return [
+        header,
+        const SizedBox(height: 20),
+        const CommuterSkeleton.wallet(),
+      ];
     }
     if (_error != null || membership == null) {
       return [header, const SizedBox(height: 20), _PlanError(onRetry: _load)];
@@ -739,22 +744,6 @@ class _PlanDetailsPage extends StatelessWidget {
       ),
     );
   }
-}
-
-class _PlanLoading extends StatelessWidget {
-  const _PlanLoading();
-
-  @override
-  Widget build(BuildContext context) => AppSurface(
-    child: SizedBox(
-      height: 120,
-      child: Center(
-        child: CircularProgressIndicator(
-          color: context.appColors.actionPrimaryDefault,
-        ),
-      ),
-    ),
-  );
 }
 
 class _PlanError extends StatelessWidget {

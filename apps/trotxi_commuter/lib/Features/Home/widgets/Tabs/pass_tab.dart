@@ -1,6 +1,9 @@
 import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
+import 'package:trotxi_commuter/core/widgets/app_surfaces.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../home_overview.dart';
 import 'package:intl/intl.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:trotxi_client/trotxi_client.dart' as wire;
@@ -374,13 +377,15 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
         padding: const EdgeInsets.all(24),
         child: Column(
           children: [
-            Text(
-              'Show this pass to your driver when you board.',
-              style: AppTypography.bodySmall.copyWith(
-                color: context.appColors.textSecondary,
+            if (_seats.isNotEmpty) ...[
+              Text(
+                'Show this pass to your driver when you board.',
+                style: AppTypography.bodySmall.copyWith(
+                  color: context.appColors.textSecondary,
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
+              const SizedBox(height: 16),
+            ],
             if (_seats.length > 1 || _selectedId == null && _seats.isNotEmpty)
               DropdownButton<String>(
                 isExpanded: true,
@@ -441,8 +446,8 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
               )
             else if (_loading)
               const CircularProgressIndicator()
-            else if (_seats.isEmpty)
-              const Text('Confirm a journey to see your boarding pass here.'),
+            else if (_error == null && _seats.isEmpty)
+              _EmptyPass(client: widget.client),
             if (_passUrl != null &&
                 widget.initialReservationId != null &&
                 _seats.length == 1)
@@ -470,6 +475,57 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
       ),
     ),
   );
+}
+
+class _EmptyPass extends StatelessWidget {
+  const _EmptyPass({required this.client});
+  final CommuterApi client;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final shell = CommuterShellScope.of(context);
+    return AppSurface(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Icon(
+            Icons.confirmation_number_outlined,
+            size: 40,
+            color: colors.actionSecondary,
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'No boarding pass yet',
+            textAlign: TextAlign.center,
+            style: AppTypography.title.copyWith(color: colors.textPrimary),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Confirm a journey on Home to get your boarding pass.',
+            textAlign: TextAlign.center,
+            style: AppTypography.bodySmall.copyWith(
+              color: colors.textSecondary,
+            ),
+          ),
+          if (shell != null) ...[
+            const SizedBox(height: 20),
+            Consumer(
+              builder: (context, ref, _) => FilledButton(
+                onPressed: () {
+                  // The empty list may supersede the journey that opened
+                  // this pass. Closing a valid QR still needs no refresh.
+                  refreshHomeOverview(ref, client);
+                  shell.onHome();
+                },
+                child: const Text('Go to Home'),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 }
 
 /// Only the QR itself stays white in dark mode so scanners retain contrast.

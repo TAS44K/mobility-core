@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math';
+import '../commuter_skeleton.dart';
 import 'package:trotxi_client/mobile_design.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../Trips/trip_sharing_page.dart';
@@ -705,7 +706,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                         )
                       : lifecycleAsync.when(
                           data: (state) => _buildLifecycleSection(state),
-                          loading: () => [_buildLoadingCard()],
+                          loading: () => [const CommuterSkeleton.journey()],
                           error: (err, st) => [_buildErrorCard()],
                         )),
                   if (waiting && (offer != null || _decline != null)) ...[
@@ -1001,20 +1002,6 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
     };
   }
 
-  Widget _buildLoadingCard() {
-    final colors = context.appColors;
-    return Container(
-      width: double.infinity,
-      height: 160,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: colors.surfaceElevated,
-        borderRadius: BorderRadius.circular(28),
-      ),
-      child: CircularProgressIndicator(color: colors.actionPrimaryDefault),
-    );
-  }
-
   Widget _buildErrorCard() {
     final colors = context.appColors;
     return Container(
@@ -1159,7 +1146,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
     if (journey == null &&
         plan != null &&
         (plan.access.canReserve || plan.upcomingCoverage != null)) {
-      if (upcomingState.isLoading) return _buildLoadingCard();
+      if (upcomingState.isLoading) return const CommuterSkeleton.journey();
       if (upcomingState.hasError) return _buildErrorCard();
       return _buildStatusCard(
         icon: Icons.event_available_rounded,
@@ -1790,6 +1777,9 @@ class _PlanStart extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final requests = ref.watch(_planRequests(client));
+    if (requests.isLoading && !requests.hasValue) {
+      return const CommuterSkeleton.summary('Loading your requests');
+    }
     final states =
         requests.value?.states ?? <wire.StandbyApplicationStateEnum>{};
     final payment = requests.value?.payment;

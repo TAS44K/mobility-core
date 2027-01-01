@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:trotxi_commuter/Features/Home/widgets/commuter_skeleton.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -278,6 +279,7 @@ void main() {
       expect(find.text('Pickup · Adenta'), findsWidgets);
       expect(find.text('Drop-off · Airport City'), findsWidgets);
       expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(CommuterSkeleton), findsNothing);
       expect(find.byTooltip('Show boarding pass'), findsOneWidget);
       // A second pull shares the running reservation read instead of restarting it.
       final count = f.requests.length;

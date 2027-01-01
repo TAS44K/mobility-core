@@ -6,6 +6,7 @@ import 'package:trotxi_client/trotxi_client.dart' as wire;
 import 'package:trotxi_commuter/core/api/commuter_api.dart';
 import 'package:trotxi_commuter/core/config/theme/app_colors.dart';
 import 'package:trotxi_commuter/core/config/theme/app_typography.dart';
+import 'commuter_skeleton.dart';
 import 'Trips/trip_details_page.dart';
 import 'Trips/confirm_ride_page.dart';
 import '../pages/home_page_provider.dart';
@@ -95,15 +96,16 @@ class HomePlanSummary extends ConsumerWidget {
     final colors = context.appColors;
     final value = ref.watch(homeMembershipProvider(client));
     final hasValue = value.hasValue && canRetainHomeData(value);
+    if (value.isLoading && !hasValue) {
+      return const CommuterSkeleton.summary('Loading your plan');
+    }
     final membership = hasValue ? value.value : null;
     final active =
         membership?.coverage?.state == wire.MembershipCoverageStateEnum.open;
     final blocked =
         (membership?.access.blocks.isNotEmpty ?? false) ||
         (membership?.coverage?.paused ?? false);
-    final title = value.isLoading && !hasValue
-        ? 'Loading your plan…'
-        : value.hasError && !hasValue
+    final title = value.hasError && !hasValue
         ? 'Plan unavailable'
         : active
         ? (blocked ? 'Check your commute plan' : 'Commute plan active')
@@ -257,9 +259,7 @@ class HomeUpcoming extends ConsumerWidget {
         (!cancelled &&
             reservation?.status == wire.ReservationStatusEnum.pending &&
             reservation?.journeyConfirmed == true);
-    final subtitle = upcoming.isLoading && !hasValue
-        ? 'Loading your upcoming trips…'
-        : upcoming.hasError && !hasValue
+    final subtitle = upcoming.hasError && !hasValue
         ? 'Could not load upcoming trips. Tap to retry.'
         : reservation == null
         ? 'Your next reservation will appear here.'
@@ -273,26 +273,36 @@ class HomeUpcoming extends ConsumerWidget {
       'Confirmed',
       style: AppTypography.caption.copyWith(color: colors.actionSecondary),
     );
+    final header = Row(
+      children: [
+        Expanded(
+          child: Text(
+            heading,
+            style: AppTypography.label.copyWith(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        TextButton(
+          onPressed: onSeeAll,
+          child: const Text('See all', style: TextStyle(fontSize: 12)),
+        ),
+      ],
+    );
+    if (upcoming.isLoading && !hasValue) {
+      return Column(
+        children: [
+          header,
+          const SizedBox(height: 4),
+          const CommuterSkeleton.summary('Loading upcoming trips'),
+        ],
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                heading,
-                style: AppTypography.label.copyWith(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-            TextButton(
-              onPressed: onSeeAll,
-              child: const Text('See all', style: TextStyle(fontSize: 12)),
-            ),
-          ],
-        ),
+        header,
         const SizedBox(height: 4),
         Material(
           color: colors.surfaceElevated,
@@ -379,9 +389,7 @@ class HomeUpcoming extends ConsumerWidget {
                                       ? '${detail!.pickupStop!.name} → ${detail.dropoffStop!.name}'
                                       : detail?.route?.name) ??
                                   (reservation == null
-                                      ? upcoming.isLoading
-                                            ? 'Finding your next trip'
-                                            : upcoming.hasError
+                                      ? upcoming.hasError
                                             ? 'Trips unavailable'
                                             : 'No trip to show yet'
                                       : reservation.direction ==

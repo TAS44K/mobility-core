@@ -1,3 +1,4 @@
+import '../commuter_skeleton.dart';
 import 'package:trotxi_client/mobile_design.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -275,7 +276,7 @@ class _ReservationTripsTabState extends State<ReservationTripsTab> {
         const SizedBox(height: 20),
         segmentedTabs,
         const SizedBox(height: AppSpacing.sectionGap),
-        _buildLoadingCard(context),
+        const CommuterSkeleton.trips(),
       ];
     }
 
@@ -386,9 +387,6 @@ class _ReservationTripsTabState extends State<ReservationTripsTab> {
       ),
     );
   }
-
-  Widget _buildLoadingCard(BuildContext context) =>
-      const MobileLoadCard.loading(message: 'Loading trips…');
 
   Widget _buildErrorCard(BuildContext context) {
     final error = _error;

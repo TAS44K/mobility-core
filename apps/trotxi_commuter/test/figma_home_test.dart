@@ -108,6 +108,7 @@ Future<void> mountHome(
   WidgetTester tester,
   Fixture f, {
   bool dark = false,
+  bool settle = true,
   double scale = 1,
   Size size = const Size(390, 844),
   DateTime Function() now = DateTime.now,
@@ -151,7 +152,11 @@ Future<void> mountHome(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump();
+  }
 }
 
 void main() {
