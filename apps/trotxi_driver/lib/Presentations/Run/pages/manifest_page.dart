@@ -154,9 +154,7 @@ class _ManifestPageState extends State<ManifestPage> {
             Align(
               alignment: Alignment.centerLeft,
               child: FilterChip(
-                label: Text(
-                  'Boarding at ${stop.name} (${boardingHere.length})',
-                ),
+                label: Text('${boardingHere.length} boarding at ${stop.name}'),
                 selected: atStopOnly,
                 backgroundColor: colors.surface,
                 selectedColor: colors.surfaceStrong,

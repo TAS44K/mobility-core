@@ -77,8 +77,11 @@ class RunDetail {
             .where((r) => r.pickupOccurrenceId == stop.occurrenceId)
             .toList();
 
-  /// Riders aboard who get off at [stop].
-  List<ManifestRider> leavingAt(DriverStop stop) => stop.occurrenceId == null
+  /// Riders aboard who get off at [stop]. Nobody is marked as off the bus, so
+  /// once it has moved on they are taken to have left.
+  List<ManifestRider> leavingAt(DriverStop stop) =>
+      stop.occurrenceId == null ||
+          (currentStopSeq != null && stop.seq < currentStopSeq!)
       ? const []
       : riders
             .where(

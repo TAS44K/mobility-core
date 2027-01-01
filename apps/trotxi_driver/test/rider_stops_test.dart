@@ -75,6 +75,15 @@ void main() {
     expect(data.peopleAt(_nimaAgain), '1 to board');
   });
 
+  test('a passed stop keeps riders left behind, not those who got off', () {
+    final riders = [
+      _rider('Ama', _circle, _nima, boarded: true),
+      _rider('Kojo', _nima, _nimaAgain),
+    ];
+    expect(detail(riders, at: 2).peopleAt(_nima), '1 to board · 1 getting off');
+    expect(detail(riders, at: 5).peopleAt(_nima), '1 to board');
+  });
+
   test('boards at the current stop until everyone there is dealt with', () {
     final waiting = [
       _rider('Ama', _circle, _nima),
@@ -127,12 +136,12 @@ void main() {
     expect(find.text('Boards at Circle'), findsOneWidget);
     expect(find.text('Boards at Nima'), findsOneWidget);
 
-    await tester.tap(find.text('Boarding at Circle (1)'));
+    await tester.tap(find.text('1 boarding at Circle'));
     await tester.pumpAndSettle();
     expect(find.text('Ama Mensah'), findsOneWidget);
     expect(find.text('Kojo Asante'), findsNothing);
 
-    await tester.tap(find.text('Boarding at Circle (1)'));
+    await tester.tap(find.text('1 boarding at Circle'));
     await tester.enterText(find.byType(TextField), 'nima');
     await tester.pumpAndSettle();
     expect(find.text('Kojo Asante'), findsOneWidget);
