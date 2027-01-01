@@ -58,8 +58,9 @@ too. On a connection failure the commuter can reveal the saved four-character
 code for that journey.
 The code belongs to the reservation. When Ops assigns a bus, changes the bus or
 moves the departure, the app keeps the code and updates the journey beside it.
-It deletes the code when the ride is declined, cancelled, boarded, completed,
-paused or missing from a complete reservation list.
+A confirmed rider whose bus is cancelled keeps the code while they wait for
+another bus. The app deletes the code when the ride is declined, cancelled,
+boarded, completed, paused or missing from a complete reservation list.
 Home and Trips offer a shortcut when their reads fail offline. On an offline
 restart, only the saved journeys and reconnect action are available, behind
 the rider's usual device unlock setting. The driver still needs a connection.

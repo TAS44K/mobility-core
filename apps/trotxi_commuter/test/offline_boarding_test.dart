@@ -482,12 +482,12 @@ void main() {
           'journeyConfirmed': false,
         },
       ];
-      var online = false;
+      var online = false, serverUp = false;
       f.reply = (r) {
         if (r.path == '/v1/me/reservations') return jsonResponse(page(rows));
         if (!online) return offline(r);
         final id = r.path.split('/')[4];
-        if (id == 'back') {
+        if (id == 'back' && !serverUp) {
           return jsonResponse({
             'error': {'code': 'error', 'message': 'Unavailable'},
           }, 500);
@@ -514,12 +514,93 @@ void main() {
       await f.api.saveBoardingCodes(read, now);
       expect(passes(), 3);
       expect(f.api.offlineBoarding.journeys().single.id, 'ride');
+      serverUp = true;
       await f.api.saveBoardingCodes(read, now);
-      expect(passes(), 3);
+      expect(passes(), 4);
+      expect(f.api.offlineBoarding.journeys().map((j) => j.id), [
+        'ride',
+        'back',
+      ]);
+      await f.api.saveBoardingCodes(read, now);
+      expect(passes(), 4);
       await f.api.offlineBoarding.settled;
       expect(f.storage.values.values.join(), isNot(contains('rotating-proof')));
     },
   );
+
+  test('a slow list cannot bring back a declined ride, and confirming it '
+      'again saves its code again', () async {
+    final f = await withJourney();
+    final store = f.api.offlineBoarding;
+    final day = store.journeys().single.day.toDate();
+    final departure = store.journeys().single.departure!;
+    final now = DateTime.now().toUtc();
+    Future<List<wire.Reservation>> read(String status, int version) {
+      serve(f, now, departure: departure);
+      final pass = f.reply;
+      f.reply = (r) => r.path == '/v1/me/reservations'
+          ? jsonResponse(
+              page([
+                {...sampleRow(departure, status: status), 'version': version},
+              ]),
+            )
+          : pass(r);
+      return f.api.reservations(from: day, to: day);
+    }
+
+    await read('declined', 2);
+    expect(store.journeys(), isEmpty);
+    final stale = await read('reserved', 1);
+    expect(store.knows('ride'), isFalse);
+    await f.api.saveBoardingCodes(stale, now);
+    expect(store.journeys(), isEmpty);
+    await f.api.saveBoardingCodes(await read('reserved', 3), now);
+    expect(store.journeys().single.code, 'A3BC');
+    await read('declined', 4);
+    await f.api.saveBoardingCodes(await read('reserved', 5), now);
+    expect(store.journeys().single.code, 'A3BC');
+  });
+
+  for (final source in ['list', 'detail', 'trip']) {
+    test(
+      'a confirmed rider keeps the code when their bus is cancelled: $source',
+      () async {
+        final f = await withJourney();
+        final store = f.api.offlineBoarding;
+        final old = store.journeys().single;
+        final day = old.day.toDate();
+        final row = sampleRow(old.departure!, status: 'pending');
+        f.reply = (_) => jsonResponse(page([row]));
+        await f.api.reservations(from: day, to: day);
+        final cancelled = {...row, 'version': 2, 'tripStatus': 'cancelled'};
+        f.reply = (_) => switch (source) {
+          'list' => jsonResponse(page([cancelled])),
+          'detail' => jsonResponse({'data': sampleDetail(cancelled)}),
+          _ => tripResponse(old.trip, old.departure!, 'cancelled'),
+        };
+        switch (source) {
+          case 'list':
+            await f.api.reservations(from: day, to: day);
+          case 'detail':
+            await f.api.reservationDetail('ride');
+          default:
+            await f.api.trip(old.trip);
+        }
+        final waiting = store.journeys().single;
+        expect(waiting.code, 'A3BC');
+        expect(waiting.stops, 'Okponglo to Circle');
+        expect(waiting.departure, isNull);
+        f.reply = (_) => jsonResponse(
+          page([
+            {...sampleRow(old.departure!), 'tripId': 'new-bus', 'version': 3},
+          ]),
+        );
+        await f.api.reservations(from: day, to: day);
+        expect(store.journeys().single.trip, 'new-bus');
+        expect(store.journeys().single.departure, old.departure);
+      },
+    );
+  }
 
   test(
     'decline clears a code immediately, without a second list request',

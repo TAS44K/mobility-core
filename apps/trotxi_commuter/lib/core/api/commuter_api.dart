@@ -117,18 +117,19 @@ class CommuterApi extends CommuterDataClient {
     return pass;
   }
 
-  final _codeRequests = <(int, String)>{};
+  final _codeRequests = <(int, String, int)>{};
 
   /// Most riders never open the pass until the bus arrives, so save the codes
   /// for the next day's confirmed rides when Home loads them. One quiet request
-  /// per ride. Only a lost connection is tried again, on a later Home load.
+  /// per booking version, tried again on a later Home load only when the
+  /// connection or the server was the problem.
   Future<void> saveBoardingCodes(
     List<wire.Reservation> rows,
     DateTime now,
   ) async {
     for (final row in rows) {
       final departure = row.tripScheduledAt;
-      final request = (sessionGeneration, row.id);
+      final request = (sessionGeneration, row.id, row.version);
       if (departure == null ||
           departure.isAfter(now.add(const Duration(days: 1))) ||
           departure.isBefore(now.subtract(const Duration(hours: 2))) ||
@@ -139,11 +140,14 @@ class CommuterApi extends CommuterDataClient {
       }
       try {
         await issuePass(row.id);
-      } on wire.OfflineException {
-        _codeRequests.remove(request);
-        return;
-      } catch (_) {
+      } catch (error) {
         // Opening the pass reports any real problem.
+        if (error is wire.OfflineException ||
+            error is wire.RateLimitException ||
+            error is wire.ApiException && error.statusCode >= 500) {
+          _codeRequests.remove(request);
+          return;
+        }
       }
     }
   }
@@ -171,23 +175,24 @@ class CommuterApi extends CommuterDataClient {
   @override
   Future<wire.ReservationDetail> reservationDetail(String id) async {
     final detail = await _boardingRead(id, () => super.reservationDetail(id));
-    final trip = detail.trip;
-    if (trip != null &&
-        trip.id == detail.reservation.tripId &&
-        _over(trip.status.name)) {
-      offlineBoarding.end((j) => j.trip == trip.id);
-    } else if (detail.reservation.id == id) {
-      offlineBoarding.observe(detail.reservation, detail: detail);
+    final row = detail.reservation, trip = detail.trip;
+    if (row.id == id) offlineBoarding.observe(row, detail: detail);
+    if (trip != null && trip.id == row.tripId) {
+      _observeStatus(trip.id, trip.status.name);
     }
     return detail;
   }
 
-  bool _over(String status) =>
-      const {'completed', 'cancelled'}.contains(status);
+  void _observeStatus(String trip, String status) {
+    if (const {'completed', 'cancelled'}.contains(status)) {
+      offlineBoarding.tripOver(trip, cancelled: status == 'cancelled');
+    }
+  }
 
-  void _observeTrip(wire.Trip trip) => _over(trip.status.name)
-      ? offlineBoarding.end((j) => j.trip == trip.id)
-      : offlineBoarding.reschedule(trip.id, trip.scheduledAt);
+  void _observeTrip(wire.Trip trip) {
+    offlineBoarding.reschedule(trip.id, trip.scheduledAt);
+    _observeStatus(trip.id, trip.status.name);
+  }
 
   @override
   Future<wire.LiveTrip> liveTrip(String id) async {

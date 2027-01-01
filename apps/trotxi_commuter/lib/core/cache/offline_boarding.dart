@@ -16,7 +16,8 @@ class SavedJourney {
     this.returning,
     this.version,
     this.leg,
-    this.stops, {
+    this.stops,
+    this.waiting, {
     this.code = '',
     DateTime? updated,
   }) : updated = updated ?? day;
@@ -29,20 +30,28 @@ class SavedJourney {
     SavedJourney? old,
   ) {
     final trip = detail?.trip?.id == r.tripId ? detail?.trip : null;
+    // A confirmed rider whose bus was cancelled waits for another one. The old
+    // departure time would be wrong, so leave it out until Ops assigns a bus.
+    final cancelled =
+        (trip?.status.name ?? r.tripStatus?.name) ==
+        wire.ReservationTripStatusEnum.cancelled.name;
     final leg = '${r.pickupOccurrenceId}/${r.dropoffOccurrenceId}';
     final from = detail?.pickupStop?.name, to = detail?.dropoffStop?.name;
     return SavedJourney._(
       r.id,
       r.tripId!,
       r.travelDate.toDateTime(utc: true),
-      (trip?.scheduledAt ?? r.tripScheduledAt)?.toUtc() ??
-          (old?.trip == r.tripId ? old?.departure : null),
+      cancelled
+          ? null
+          : (trip?.scheduledAt ?? r.tripScheduledAt)?.toUtc() ??
+                (old?.trip == r.tripId ? old?.departure : null),
       r.direction == wire.ReservationDirectionEnum.return_,
       r.version,
       leg,
       from != null && to != null
           ? '$from to $to'
           : detail?.route?.name ?? (old?.leg == leg ? old?.stops : null),
+      confirmed(r),
     );
   }
 
@@ -51,6 +60,9 @@ class SavedJourney {
   final DateTime day, updated;
   final DateTime? departure;
   final bool returning;
+
+  /// Confirmed but without a seat on a bus yet. Losing the bus does not end it.
+  final bool waiting;
   final int version;
 
   // No offline signal for a completed trip. Bound availability to the same
@@ -70,32 +82,38 @@ class SavedJourney {
       departure == other.departure &&
       version == other.version &&
       leg == other.leg &&
+      waiting == other.waiting &&
       stops == other.stops;
 
   SavedJourney _with({
     DateTime? departure,
+    bool busCancelled = false,
     String code = '',
     DateTime? updated,
   }) => SavedJourney._(
     id,
     trip,
     day,
-    departure ?? this.departure,
+    busCancelled ? null : departure ?? this.departure,
     returning,
     version,
     leg,
     stops,
+    waiting,
     code: code,
     updated: updated,
   );
 
+  static bool confirmed(wire.Reservation r) =>
+      r.status == wire.ReservationStatusEnum.pending &&
+      r.journeyConfirmed == true;
+
   static bool eligible(wire.Reservation r) =>
       r.tripId != null &&
-      (r.status == wire.ReservationStatusEnum.reserved ||
-          r.status == wire.ReservationStatusEnum.pending &&
-              r.journeyConfirmed == true) &&
-      r.tripStatus != wire.ReservationTripStatusEnum.cancelled &&
-      r.tripStatus != wire.ReservationTripStatusEnum.completed;
+      r.tripStatus != wire.ReservationTripStatusEnum.completed &&
+      (confirmed(r) ||
+          r.status == wire.ReservationStatusEnum.reserved &&
+              r.tripStatus != wire.ReservationTripStatusEnum.cancelled);
 
   Map<String, Object?> toJson() => {
     'reservation': id,
@@ -106,6 +124,7 @@ class SavedJourney {
     'version': version,
     'leg': leg,
     'stops': stops,
+    'waiting': waiting,
     'code': code,
     'updated': updated.toIso8601String(),
   };
@@ -119,6 +138,7 @@ class SavedJourney {
     j['version'],
     j['leg'],
     j['stops'],
+    j['waiting'],
     code: j['code'],
     updated: DateTime.parse(j['updated']).toUtc(),
   );
@@ -139,6 +159,10 @@ class OfflineBoarding extends ChangeNotifier {
   /// A code is only ever saved against one of these, so a pass that arrives
   /// after a sign-out or cancellation has nowhere to go.
   final _known = <String, SavedJourney>{};
+
+  /// The newest version read, kept after a journey ends. A slow reply from
+  /// before a decline must not bring the ride back.
+  final _versions = <String, int>{};
   String? _owner;
   int? _generation;
   bool _closed = false;
@@ -254,8 +278,8 @@ class OfflineBoarding extends ChangeNotifier {
   void observe(wire.Reservation row, {wire.ReservationDetail? detail}) {
     if (!_current) return;
     final old = _known[row.id] ?? _saved[row.id];
-    // A slow reply must not undo a newer booking.
-    if (old != null && row.version < old.version) return;
+    if (row.version < (_versions[row.id] ?? old?.version ?? 0)) return;
+    _versions[row.id] = row.version;
     if (!SavedJourney.eligible(row)) {
       end((j) => j.id == row.id);
       return;
@@ -267,6 +291,14 @@ class OfflineBoarding extends ChangeNotifier {
   void reschedule(String trip, DateTime departure) {
     for (final j in {..._saved, ..._known}.values.toList()) {
       if (j.trip == trip) _update(j._with(departure: departure.toUtc()));
+    }
+  }
+
+  /// A cancelled bus ends a seat on it, but not a ride still waiting for one.
+  void tripOver(String trip, {required bool cancelled}) {
+    end((j) => j.trip == trip && !(cancelled && j.waiting));
+    for (final j in {..._saved, ..._known}.values.toList()) {
+      if (j.trip == trip) _update(j._with(busCancelled: true));
     }
   }
 
@@ -305,6 +337,7 @@ class OfflineBoarding extends ChangeNotifier {
     if (_closed) return;
     _revision++;
     _known.clear();
+    _versions.clear();
     _saved.clear();
     _owner = null;
     _changed();
