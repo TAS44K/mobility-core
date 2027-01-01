@@ -401,44 +401,24 @@ class _RunPageState extends State<RunPage> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final boarded = DriverStatTile(
-                      label: 'Boarded',
-                      value: '${data.boarded} / ${data.ceiling}',
-                      caption: data.hasCapacity
-                          ? '${data.waiting.length} remaining · seats'
-                          : '${data.waiting.length} remaining',
-                      tone: data.boarded >= data.ceiling && data.ceiling > 0
-                          ? colors.success
-                          : null,
-                    );
-                    final stop = DriverStatTile(
-                      label: 'Stop',
-                      value:
-                          '${data.currentStopNumber ?? 0} of ${data.stops.length}',
-                      caption: _stopCaption(data),
-                    );
-                    // Allow both counters to fit at their requested size.
-                    if (constraints.maxWidth <
-                        MediaQuery.textScalerOf(context).scale(28) * 8) {
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          boarded,
-                          const SizedBox(height: AppSpacing.space12),
-                          stop,
-                        ],
-                      );
-                    }
-                    return Row(
-                      children: [
-                        Expanded(child: boarded),
-                        const SizedBox(width: AppSpacing.space12),
-                        Expanded(child: stop),
-                      ],
-                    );
-                  },
+                _RunPair(
+                  minimumWidth: MediaQuery.textScalerOf(context).scale(28) * 8,
+                  first: DriverStatTile(
+                    label: 'Boarded',
+                    value: '${data.boarded} / ${data.ceiling}',
+                    caption: data.hasCapacity
+                        ? '${data.waiting.length} remaining · seats'
+                        : '${data.waiting.length} remaining',
+                    tone: data.boarded >= data.ceiling && data.ceiling > 0
+                        ? colors.success
+                        : null,
+                  ),
+                  second: DriverStatTile(
+                    label: 'Stop',
+                    value:
+                        '${data.currentStopNumber ?? 0} of ${data.stops.length}',
+                    caption: _stopCaption(data),
+                  ),
                 ),
 
                 if (run.isActive && data.stops.isNotEmpty) ...[
@@ -452,48 +432,43 @@ class _RunPageState extends State<RunPage> {
                 // state the lifecycle refuses to complete.
                 if (run.isActive) ...[
                   const SizedBox(height: AppSpacing.space12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: FilledButton(
-                          onPressed:
-                              widget.onScan ??
-                              () => _open(
-                                context,
-                                controller,
-                                ScanPage(runId: run.id),
-                                title: 'Scan a pass',
-                              ),
-                          style: FilledButton.styleFrom(
-                            minimumSize: const Size.fromHeight(53),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: AppRadii.circular(AppRadii.full),
-                            ),
+                  _RunPair(
+                    minimumWidth:
+                        MediaQuery.textScalerOf(context).scale(16) * 17,
+                    first: FilledButton(
+                      onPressed:
+                          widget.onScan ??
+                          () => _open(
+                            context,
+                            controller,
+                            ScanPage(runId: run.id),
+                            title: 'Scan a pass',
                           ),
-                          child: const Text('SCAN RIDER'),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(53),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: AppRadii.circular(AppRadii.full),
                         ),
                       ),
-                      const SizedBox(width: AppSpacing.space10),
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed:
-                              widget.onManifest ??
-                              () => _open(
-                                context,
-                                controller,
-                                const ManifestPage(),
-                                title: '',
-                              ),
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size.fromHeight(53),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: AppRadii.circular(AppRadii.full),
-                            ),
+                      child: const Text('SCAN RIDER'),
+                    ),
+                    second: OutlinedButton(
+                      onPressed:
+                          widget.onManifest ??
+                          () => _open(
+                            context,
+                            controller,
+                            const ManifestPage(),
+                            title: '',
                           ),
-                          child: const Text('MANIFEST'),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(53),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: AppRadii.circular(AppRadii.full),
                         ),
                       ),
-                    ],
+                      child: const Text('MANIFEST'),
+                    ),
                   ),
                 ] else ...[
                   const SizedBox(height: AppSpacing.space12),
@@ -936,6 +911,42 @@ class _RunPageState extends State<RunPage> {
       messenger.showSnackBar(SnackBar(content: Text(result.message)));
     }
   }
+}
+
+/// Give each counter or action a whole line when its label would split.
+class _RunPair extends StatelessWidget {
+  const _RunPair({
+    required this.minimumWidth,
+    required this.first,
+    required this.second,
+  });
+
+  final double minimumWidth;
+  final Widget first;
+  final Widget second;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      if (constraints.maxWidth < minimumWidth) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            first,
+            const SizedBox(height: AppSpacing.space12),
+            second,
+          ],
+        );
+      }
+      return Row(
+        children: [
+          Expanded(child: first),
+          const SizedBox(width: AppSpacing.space12),
+          Expanded(child: second),
+        ],
+      );
+    },
+  );
 }
 
 /// One stop on the corridor, and the control that advances the counter.

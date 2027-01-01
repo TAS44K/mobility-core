@@ -773,6 +773,13 @@ void main() {
         expect(text.size.height, lessThan(40), reason: label);
       }
       expect(find.text('Manifest').hitTestable(), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('MANIFEST'), 180);
+      await tester.pumpAndSettle();
+      expect(tester.getSize(find.text('MANIFEST')).height, lessThan(50));
+      expect(
+        tester.getTopLeft(find.text('MANIFEST')).dy,
+        greaterThan(tester.getBottomLeft(find.text('SCAN RIDER')).dy),
+      );
       await tester.pumpWidget(const SizedBox());
     },
   );
