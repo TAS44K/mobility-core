@@ -377,7 +377,7 @@ class _TripTrackingPageState extends State<TripTrackingPage>
                             const SizedBox(height: 16),
                             if (phase == PickupPhase.arrived)
                               Text(
-                                'Your van is here',
+                                'Your bus is here',
                                 style: AppTypography.heading2,
                               )
                             else if (phase == PickupPhase.approaching) ...[
@@ -430,8 +430,8 @@ class _TripTrackingPageState extends State<TripTrackingPage>
                               label:
                                   snapshot.trip.direction ==
                                       wire.TripDirectionEnum.outbound
-                                  ? 'Outbound departure'
-                                  : 'Return departure',
+                                  ? 'Going'
+                                  : 'Coming back',
                               value: DateFormat(
                                 'EEE, d MMM · h:mm a',
                               ).format(snapshot.trip.scheduledAt.toUtc()),

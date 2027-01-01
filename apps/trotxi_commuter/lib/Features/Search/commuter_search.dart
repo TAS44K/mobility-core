@@ -286,7 +286,7 @@ class _SearchPanelState extends State<_SearchPanel> {
         subtitle: 'Your current commute and route change requests',
         icon: Icons.alt_route_rounded,
         keywords:
-            'route change request new route pickup destination operations',
+            'route change request new route pickup destination operations our team',
         onSelected: () =>
             push((_) => CommutePreferencesPage(client: widget.client)),
       ),
@@ -337,6 +337,9 @@ class _SearchPanelState extends State<_SearchPanel> {
           icon: Icons.directions_bus_outlined,
           keywords:
               'trip ride reservation ${r.direction.name} '
+              // Keep the old labels searchable after the direction rename.
+              '${r.direction == wire.ReservationDirectionEnum.outbound ? 'morning' : 'evening'} commute '
+              '${r.status == wire.ReservationStatusEnum.unseated ? 'unseated ' : ''}'
               '${r.travelDate} ${longFormat.format(r.travelDate.toDateTime())}',
           onSelected: () => push(
             (_) => TripDetailsPage(client: widget.client, reservationId: r.id),

@@ -126,8 +126,8 @@ class _RoutePreviewPageState extends State<RoutePreviewPage> {
               ),
               const SizedBox(height: 8),
               Text(
-                '${widget.trip.direction == wire.TripDirectionEnum.outbound ? 'Outbound' : 'Return'}'
-                ' · ${DateFormat('EEE, d MMM · HH:mm').format(widget.trip.scheduledAt.toUtc())}',
+                '${widget.trip.direction == wire.TripDirectionEnum.outbound ? 'Going' : 'Coming back'}'
+                ' · ${DateFormat('EEE, d MMM · h:mm a').format(widget.trip.scheduledAt.toUtc())}',
                 style: AppTypography.bodySmall.copyWith(
                   color: colors.textSecondary,
                 ),

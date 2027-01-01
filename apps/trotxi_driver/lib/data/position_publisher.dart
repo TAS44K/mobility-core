@@ -135,7 +135,7 @@ class PositionPublisher extends ChangeNotifier {
       }
     } catch (_) {
       queueError =
-          'Saved GPS positions could not be read safely. Contact operations before continuing.';
+          'Saved GPS positions could not be read safely. Contact our team before continuing.';
       _set(PositionSharing.failed);
       rethrow;
     }
@@ -208,7 +208,7 @@ class PositionPublisher extends ChangeNotifier {
       } catch (_) {
         if (generation == _generation) {
           queueError =
-              'Device storage could not save this position. Retry or contact operations.';
+              'Device storage could not save this position. Retry or contact our team.';
           _set(PositionSharing.failed);
         }
       }
@@ -535,7 +535,7 @@ class PositionPublisher extends ChangeNotifier {
           };
           uploadError =
               rejectedReasons[error.code] ??
-              'Trotxi refused a GPS upload (HTTP ${error.statusCode}). Retry or contact operations.';
+              'Trotxi refused a GPS upload (HTTP ${error.statusCode}). Retry or contact our team.';
           if (error.code == 'collection_session_expired') {
             // The API closed this run's collection window. Retrying these
             // rows cannot recover them; keep them for explicit local review.

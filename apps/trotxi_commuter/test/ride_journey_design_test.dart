@@ -446,7 +446,7 @@ void main() {
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
           expect(find.text('2 of 4 stops completed'), findsNothing);
-          expect(find.text('Your van is here'), findsNothing);
+          expect(find.text('Your bus is here'), findsNothing);
           const output = String.fromEnvironment('JOURNEY_OUTPUT');
           if (output.isNotEmpty && scale == 1) {
             await (FontLoader(

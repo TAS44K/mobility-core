@@ -246,7 +246,7 @@ class _SignInPageState extends State<SignInPage> {
           const SizedBox(height: AppSpacing.space4),
           Text(
             'PIN not recognised. Check the $_pinDigits digits, or ask '
-            'operations for a new PIN.',
+            'our team for a new PIN.',
             style: AppTypography.authCaption.copyWith(color: colors.danger),
           ),
         ],
@@ -317,7 +317,7 @@ class _SignInPageState extends State<SignInPage> {
         const SizedBox(height: AppSpacing.space20),
 
         const AuthCaption(
-          'Operations can issue a temporary PIN, but cannot see the '
+          'Our team can issue a temporary PIN, but cannot see the '
           'PIN you choose.',
         ),
         const SizedBox(height: AppSpacing.space8),
@@ -361,13 +361,13 @@ class _FailureNotice extends StatelessWidget {
         colors.danger,
         'Too many attempts',
         state.retryAfter == null
-            ? 'This account is locked. Call operations to unlock it.'
-            : 'Locked for ${_minutes(state.retryAfter!)}. Call operations if you need in sooner.',
+            ? 'This account is locked. Call our team to unlock it.'
+            : 'Locked for ${_minutes(state.retryAfter!)}. Call our team if you need in sooner.',
       ),
       SignInStatus.suspended => (
         colors.warning,
         'Account suspended',
-        state.message ?? 'Contact operations.',
+        state.message ?? 'Contact our team.',
       ),
       SignInStatus.offline => (
         colors.warning,

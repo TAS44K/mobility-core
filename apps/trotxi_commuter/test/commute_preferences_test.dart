@@ -206,7 +206,7 @@ void main() {
     await tester.tap(find.text('New corridor'));
     await tester.pumpAndSettle();
     expect(find.text('When will you leave?'), findsOneWidget);
-    await tester.tap(find.text('06:30'));
+    await tester.tap(find.text('6:30 AM'));
     await tester.pumpAndSettle();
     expect(
       find.text('Home'),
@@ -217,7 +217,7 @@ void main() {
     await tester.tap(find.text('Office'));
     await tester.pumpAndSettle();
     expect(find.text('When will you head back?'), findsOneWidget);
-    await tester.tap(find.text('17:30'));
+    await tester.tap(find.text('5:30 PM'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Office'));
     await tester.pumpAndSettle();
@@ -325,12 +325,12 @@ void main() {
         await tap(tester, 'Choose a route');
         await tap(tester, 'New corridor');
         if (direction == 'return') {
-          await tap(tester, '06:30');
+          await tap(tester, '6:30 AM');
           await tap(tester, 'Home');
           await tap(tester, 'Office');
         }
         expect(
-          find.text(direction == 'return' ? '17:30' : '06:30'),
+          find.text(direction == 'return' ? '5:30 PM' : '6:30 AM'),
           findsNothing,
         );
         expect(find.textContaining('on your travel days'), findsOneWidget);
@@ -375,8 +375,8 @@ void main() {
         );
         expect(tester.getBottomRight(action).dy, lessThanOrEqualTo(640));
         await tap(tester, 'Review request');
-        expect(find.text('06:30'), findsOneWidget);
-        expect(find.text('17:30'), findsOneWidget);
+        expect(find.text('6:30 AM'), findsOneWidget);
+        expect(find.text('5:30 PM'), findsOneWidget);
         await tap(tester, 'Send my request');
         expect(writes, hasLength(2));
         expect(bodyOf(writes.first), bodyOf(writes.last));
@@ -413,8 +413,8 @@ void main() {
     addTearDown(f.api.dispose);
     await tap(tester, 'Sat');
     await choose(tester, button: 'Choose a route', reveal: false);
-    expect(find.text('Outbound does not cover Sat.'), findsOneWidget);
-    expect(find.text('Return does not cover Fri, Sat.'), findsOneWidget);
+    expect(find.text('Going: no service on Sat.'), findsOneWidget);
+    expect(find.text('Coming back: no service on Fri, Sat.'), findsOneWidget);
     await tap(tester, 'Send my request');
     expect(bodyOf(writes.single)['travelDays'], [1, 2, 3, 4, 5, 6]);
   });
@@ -431,7 +431,7 @@ void main() {
       await tap(tester, 'Fri');
       await tap(tester, 'Review request');
       expect(find.text('Send my request'), findsNothing);
-      expect(find.textContaining('return service'), findsOneWidget);
+      expect(find.textContaining('bus coming back'), findsOneWidget);
       expect(writes, isEmpty);
       await tap(tester, 'Fri');
       await tap(tester, 'Review request');
@@ -480,7 +480,7 @@ void main() {
     (tester) async {
       await pumpPage(tester);
       await choose(tester);
-      final send = find.text('Send request to operations');
+      final send = find.text('Send request to our team');
       await tester.ensureVisible(send);
       await tester.tap(send);
       await tester.pumpAndSettle();
@@ -506,7 +506,7 @@ void main() {
         },
       ]);
       expect(find.text('Request received'), findsOneWidget);
-      expect(find.text('Send request to operations'), findsNothing);
+      expect(find.text('Send request to our team'), findsNothing);
     },
   );
 
@@ -566,10 +566,10 @@ void main() {
     await pumpPage(tester);
     expect(find.text('My current commute'), findsOneWidget);
     expect(find.text('Current corridor'), findsOneWidget);
-    expect(find.textContaining('Outbound · 06:30'), findsOneWidget);
-    expect(find.textContaining('Return · 17:30'), findsOneWidget);
+    expect(find.textContaining('Going · 6:30 AM'), findsOneWidget);
+    expect(find.textContaining('Coming back · 5:30 PM'), findsOneWidget);
     expect(find.text('Since 1 Sep 2026'), findsOneWidget);
-    expect(find.text('Send request to operations'), findsNothing);
+    expect(find.text('Send request to our team'), findsNothing);
     await tester.tap(find.text('Request a commute change'));
     await tester.pumpAndSettle();
     expect(find.text('Choose route'), findsOneWidget);

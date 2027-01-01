@@ -485,7 +485,7 @@ void main() {
         'seat-no_show',
       ]);
       expect(rows.last.noShow, isTrue);
-      expect(rows.first.directionLabel, 'Return');
+      expect(rows.first.directionLabel, 'Coming back');
       expect(rows.first.source, isNull);
       final result = await repo.boardFromManifest('seat-no_show');
       expect(result.reservationId, 'seat-no_show');

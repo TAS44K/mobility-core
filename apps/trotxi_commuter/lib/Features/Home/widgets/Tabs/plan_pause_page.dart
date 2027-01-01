@@ -381,7 +381,7 @@ class _PlanPausePageState extends State<PlanPausePage> {
                   ],
                 ] else if (!_loading)
                   const Text(
-                    'A pause needs an active, unrestricted paid plan. If a route change, renewal or another pause is pending, contact operations before making changes.',
+                    'A pause needs an active, unrestricted paid plan. If a route change, renewal or another pause is pending, contact our team before making changes.',
                   ),
                 if (_error != null) ...[
                   const SizedBox(height: 16),

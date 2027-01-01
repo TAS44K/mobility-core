@@ -49,7 +49,7 @@ String tripOutcomeLabel(TripOutcome outcome) => switch (outcome) {
   TripOutcome.missed => 'Missed',
   TripOutcome.declined => 'Not travelling',
   TripOutcome.operatorCancelled => 'Cancelled by operator',
-  TripOutcome.unseated => 'Unseated',
+  TripOutcome.unseated => 'No seat',
 };
 
 Color tripOutcomeColor(BuildContext context, TripOutcome outcome) {
@@ -92,10 +92,6 @@ String tripOutcomeExplanation(TripOutcome outcome) => switch (outcome) {
   TripOutcome.completed => '',
 };
 
-/// outbound = morning leg, return = evening leg — same assumption
-/// `DioReservationRepository.fetchTodayReservation` makes in
-/// home_page_provider.dart.
+/// Direction is defined by the route, even if both trips run in the morning.
 String directionLabel(ReservationDirectionEnum direction) =>
-    direction == ReservationDirectionEnum.outbound
-    ? 'Morning commute'
-    : 'Evening commute';
+    direction == ReservationDirectionEnum.outbound ? 'Going' : 'Coming back';

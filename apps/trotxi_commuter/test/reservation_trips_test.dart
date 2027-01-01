@@ -179,7 +179,7 @@ void main() {
     });
     expect(find.text('Next trip'), findsOneWidget);
     expect(find.byTooltip('Back to available trips'), findsNothing);
-    expect(find.text('Evening commute'), findsOneWidget);
+    expect(find.text('Coming back'), findsOneWidget);
     expect(find.text('Completed'), findsNothing);
     final upcoming = fixture.requests
         .where(

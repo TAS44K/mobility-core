@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/utils/commute_time.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:trotxi_client/commute_selection.dart';
@@ -339,7 +340,7 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
                     _message(
                       'Couldn’t check for changes',
                       'These routes were last updated '
-                          '${DateFormat('d MMM, HH:mm').format(_catalog!.loadedAt.toUtc())}.'
+                          '${DateFormat('d MMM, h:mm a').format(_catalog!.loadedAt.toUtc())}.'
                           '${_catalog!.failedRoutes > 0 ? ' Some may be missing.' : ''}',
                       retry: true,
                     ),
@@ -508,7 +509,7 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
           Text(choice.route.name, style: AppTypography.bodySmall),
           const SizedBox(height: 16),
           Text(
-            '${choice.schedule.localDeparture} · Route departure',
+            '${commuteTime(choice.schedule.localDeparture)} · Route departure',
             style: AppTypography.label,
           ),
           const SizedBox(height: 4),
@@ -522,7 +523,7 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
                   version: choice.version,
                   routeName: choice.route.name,
                   departureLabel:
-                      '${choice.schedule.localDeparture} · ${DateFormat('d MMM').format(_day)}',
+                      '${commuteTime(choice.schedule.localDeparture)} · ${DateFormat('d MMM').format(_day)}',
                 ),
               ),
             ),

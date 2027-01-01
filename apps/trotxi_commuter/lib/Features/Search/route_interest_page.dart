@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/utils/commute_time.dart';
 import 'package:flutter/material.dart';
 import 'package:trotxi_client/trotxi_client.dart' as wire;
 import 'package:trotxi_commuter/core/api/commuter_api.dart';
@@ -192,7 +193,7 @@ class _RouteInterestPageState extends State<RouteInterestPage> {
     return OutlinedButton.icon(
       icon: const Icon(Icons.schedule),
       onPressed: () async {
-        final pick = await showTimePicker(context: context, initialTime: time);
+        final pick = await pickCommuteTime(context, time);
         if (pick == null || !mounted) return;
         setState(() {
           if (outbound) {
@@ -203,7 +204,7 @@ class _RouteInterestPageState extends State<RouteInterestPage> {
         });
       },
       label: Text(
-        '${outbound ? 'Outbound' : 'Return'} · ${time.format(context)}',
+        '${outbound ? 'Going' : 'Coming back'} · ${clockLabel(time)}',
       ),
     );
   }
@@ -272,7 +273,7 @@ class _RouteInterestPageState extends State<RouteInterestPage> {
                                 style: theme.textTheme.titleMedium,
                               ),
                               Text(
-                                '${row.preferences.outboundTime} outbound · ${row.preferences.returnTime} return (GMT)',
+                                'Going ${commuteTime(row.preferences.outboundTime)} · Coming back ${commuteTime(row.preferences.returnTime)}',
                               ),
                               Text(
                                 '${_plans[row.preferences.plan]} · ${row.preferences.travelDays.map((d) => _week[d - 1]).join(', ')}',

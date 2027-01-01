@@ -84,13 +84,15 @@ void main() {
     // Empty query shows shortcuts, not trips.
     expect(find.text('Shortcuts'), findsOneWidget);
     expect(find.text('Wallet'), findsOneWidget);
-    expect(find.textContaining('Morning commute'), findsNothing);
+    expect(find.textContaining('Going'), findsNothing);
 
-    await tester.enterText(find.byType(TextField), 'morning');
-    await tester.pumpAndSettle();
-    expect(find.text('Your trips'), findsOneWidget);
-    expect(find.textContaining('Morning commute'), findsOneWidget);
-    expect(find.text('Wallet'), findsNothing);
+    for (final label in ['morning', 'going', 'outbound']) {
+      await tester.enterText(find.byType(TextField), label);
+      await tester.pumpAndSettle();
+      expect(find.text('Your trips'), findsOneWidget);
+      expect(find.textContaining('Going'), findsOneWidget);
+      expect(find.text('Wallet'), findsNothing);
+    }
 
     await tester.enterText(find.byType(TextField), 'nothing like this');
     await tester.pumpAndSettle();

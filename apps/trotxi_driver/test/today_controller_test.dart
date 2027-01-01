@@ -309,10 +309,10 @@ void main() {
     final morning = DateTime.utc(2026, 9, 10, 6, 30);
     final evening = DateTime.utc(2026, 9, 10, 17, 30);
 
-    expect(CorridorTime.hhmm(morning), '06:30');
-    expect(CorridorTime.hhmm(evening), '17:30');
+    expect(CorridorTime.hhmm(morning), '6:30 AM');
+    expect(CorridorTime.hhmm(evening), '5:30 PM');
     // Same instants expressed in another zone still read as the corridor's.
-    expect(CorridorTime.hhmm(morning.toLocal()), '06:30');
+    expect(CorridorTime.hhmm(morning.toLocal()), '6:30 AM');
     expect(CorridorTime.day(evening.toLocal()), '2026-09-10');
   });
 

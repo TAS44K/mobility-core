@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/utils/commute_time.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:trotxi_client/commute_selection.dart';
@@ -393,7 +394,9 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
                     _Step.route =>
                       'Choose a route to see its departures and stops.',
                     _Step.departure =>
-                      'Select the time that works for your ${_returning ? 'return' : 'outbound'} journey.',
+                      _returning
+                          ? 'When are you coming back?'
+                          : 'When are you going?',
                     _Step.pickup => 'Select the stop where you will board.',
                     _Step.dropoff => 'Select a stop after your pickup.',
                   },
@@ -431,7 +434,7 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
                               ),
                               if (_outbound != null)
                                 Text(
-                                  'Outbound: ${_outbound!.pickup.name} → ${_outbound!.dropoff.name} · ${_outbound!.choice.schedule.localDeparture}',
+                                  'Going: ${_outbound!.pickup.name} → ${_outbound!.dropoff.name} · ${commuteTime(_outbound!.choice.schedule.localDeparture)}',
                                   style: AppTypography.caption.copyWith(
                                     color: colors.textSecondary,
                                   ),
@@ -477,7 +480,7 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
                       title: 'Couldn’t check for changes',
                       message:
                           'These routes were last updated '
-                          '${DateFormat('d MMM, HH:mm').format(_routesLoadedAt!.toUtc())}.',
+                          '${DateFormat('d MMM, h:mm a').format(_routesLoadedAt!.toUtc())}.',
                       action: 'Try again',
                       onAction: () => _loadRoutes(refresh: true),
                     ),
@@ -551,7 +554,7 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
                     _choiceCard(
                       context,
                       icon: Icons.schedule_rounded,
-                      title: choice.schedule.localDeparture,
+                      title: commuteTime(choice.schedule.localDeparture),
                       subtitle: choice.schedule.weekdays
                           .map(
                             (day) => const [
@@ -576,7 +579,7 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
                             version: choice.version,
                             routeName: choice.route.name,
                             departureLabel:
-                                '${_returning ? 'Return' : 'Outbound'} · ${choice.schedule.localDeparture}',
+                                '${_returning ? 'Coming back' : 'Going'} · ${commuteTime(choice.schedule.localDeparture)}',
                           ),
                         ),
                       ),
@@ -623,7 +626,7 @@ class _CommutePickerPageState extends State<CommutePickerPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          _returning ? 'RETURN JOURNEY' : 'OUTBOUND JOURNEY',
+          _returning ? 'COMING BACK' : 'GOING',
           style: AppTypography.caption.copyWith(
             color: colors.actionSecondary,
             fontWeight: FontWeight.w700,

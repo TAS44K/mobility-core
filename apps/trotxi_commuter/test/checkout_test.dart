@@ -3,7 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:trotxi_client/trotxi_client.dart' as wire;
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/checkout_page.dart';
 import 'package:trotxi_commuter/core/config/theme/app_theme.dart';
+import 'package:trotxi_commuter/Features/Home/widgets/Payments/purchase_details_sheet.dart';
 import 'replacement_fixture.dart';
+
+const _paystack =
+    'Pay with MoMo or card on Paystack. If you choose MoMo, approve the prompt on your phone.';
+const _check = 'Check your payment status before paying again.';
 
 void main() {
   late Fixture f;
@@ -108,7 +113,15 @@ void main() {
     (tester) async {
       await pump(tester);
       expect(find.text('Monthly plan'), findsOneWidget);
-      expect(find.text('1 Jan 2025 GMT'), findsOneWidget);
+      expect(find.text('1 Jan 2025'), findsOneWidget);
+      expect(find.text(_paystack), findsOneWidget);
+      expect(find.text(_check), findsNothing);
+      expect(
+        tester.getTopLeft(find.text(_paystack)).dy,
+        lessThan(
+          tester.getTopLeft(find.textContaining('Continue to Paystack')).dy,
+        ),
+      );
       expect(find.textContaining('old-purchase'), findsNothing);
       expect(find.text('View payment'), findsOneWidget);
       expect(find.text('Prepare checkout'), findsNothing);
@@ -130,6 +143,11 @@ void main() {
         );
       });
       expect(find.textContaining('Payment confirmed'), findsNothing);
+      expect(find.text(_check), findsOneWidget);
+      expect(
+        tester.getSemantics(find.text(_check)).flagsCollection.isLiveRegion,
+        isTrue,
+      );
       final verify = f.requests.where((r) => r.method == 'POST').single;
       expect(verify.path, '/v1/me/purchases/old-purchase/verify-payment');
       expect(verify.data, isNull);
@@ -140,6 +158,8 @@ void main() {
         () => tester.tap(find.text('Refresh payment status')),
       );
       expect(find.text('Payment received'), findsOneWidget);
+      expect(find.text(_check), findsNothing);
+      expect(find.text(_paystack), findsNothing);
       expect(find.textContaining('Activating your plan'), findsOneWidget);
       expect(find.textContaining('Please do not pay again'), findsOneWidget);
       expect(find.textContaining('Continue to Paystack'), findsNothing);
@@ -192,6 +212,99 @@ void main() {
       await finish(tester);
     },
   );
+  testWidgets('return with failed verification keeps the payment warning', (
+    tester,
+  ) async {
+    await pump(tester, launchOnOpen: true);
+    final reply = f.reply;
+    f.reply = (request) => request.path.endsWith('/verify-payment')
+        ? throw const wire.OfflineException()
+        : reply(request);
+    await drain(tester, () async {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    });
+    expect(find.text(_check), findsOneWidget);
+    expect(launched, hasLength(1));
+    expect(find.text('Paid'), findsNothing);
+    await finish(tester);
+  });
+
+  testWidgets(
+    'returning with a payment under review keeps the stronger warning',
+    (tester) async {
+      await pump(tester, launchOnOpen: true);
+      state = 'review_required';
+      collection = 'successful';
+      await drain(tester, () async {
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.inactive,
+        );
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+      });
+      expect(find.textContaining('Please do not pay again'), findsOneWidget);
+      expect(find.text(_check), findsNothing);
+      expect(find.text(_paystack), findsNothing);
+      expect(find.textContaining('Continue to Paystack'), findsNothing);
+      expect(launched, hasLength(1));
+      await finish(tester);
+    },
+  );
+
+  testWidgets('only the checkout that opened gets the return reminder', (
+    tester,
+  ) async {
+    await pump(tester);
+    final reply = f.reply;
+    f.reply = (request) => request.path == '/v1/me/purchases'
+        ? jsonResponse(
+            page([
+              purchase(),
+              {...purchase(), 'id': 'different'},
+            ]),
+          )
+        : reply(request);
+    await tester.binding.setSurfaceSize(const Size(430, 1600));
+    await pay(tester);
+    await drain(tester, () async {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    });
+    expect(find.text(_paystack), findsNWidgets(2));
+    expect(find.text(_check), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text(_check)).dy,
+      lessThan(tester.getTopLeft(find.text(_paystack).first).dy),
+    );
+    expect(launched, hasLength(1));
+    await finish(tester);
+  });
+
+  testWidgets('a payable sheet shows the instructions before its action', (
+    tester,
+  ) async {
+    await pump(tester);
+    await drain(tester, () async {
+      showPurchaseDetailsSheet(
+        tester.element(find.byType(CheckoutPage)),
+        client: f.api,
+        purchaseId: 'old-purchase',
+        onContinue: (_) async {},
+      );
+    }, until: find.text('Payment reference for support'));
+    final sheet = find.byType(BottomSheet);
+    final guide = find.descendant(of: sheet, matching: find.text(_paystack));
+    final button = find.descendant(
+      of: sheet,
+      matching: find.textContaining('Continue to Paystack'),
+    );
+    expect(tester.getTopLeft(guide).dy, lessThan(tester.getTopLeft(button).dy));
+    expect(launched, isEmpty);
+    await finish(tester);
+  });
+
   testWidgets('opening failure leaves purchase visible and retryable', (
     tester,
   ) async {
@@ -199,6 +312,7 @@ void main() {
     launchWorks = false;
     await pay(tester);
     expect(find.textContaining('Could not open Paystack'), findsOneWidget);
+    expect(find.text(_check), findsNothing);
     expect(find.text('Monthly plan'), findsOneWidget);
     expect(find.textContaining('old-purchase'), findsNothing);
     expect(f.requests.where((r) => r.method == 'POST'), isEmpty);
@@ -245,7 +359,7 @@ void main() {
       until: find.text('Payment reference for support'),
     );
     expect(find.text('Payment received'), findsWidgets);
-    expect(find.text('1 Jan 2025, 00:00 GMT'), findsOneWidget);
+    expect(find.text('1 Jan 2025, 12:00 AM'), findsOneWidget);
     await tester.ensureVisible(find.text('Close'));
     await drain(tester, () => tester.tap(find.text('Close')));
     expect(find.text('Payment received'), findsOneWidget);
@@ -276,6 +390,7 @@ void main() {
       findsOneWidget,
     );
     expect(launched, isEmpty);
+    expect(find.text(_paystack), findsNothing);
     await finish(tester);
   });
   testWidgets('details show support action without database ids', (

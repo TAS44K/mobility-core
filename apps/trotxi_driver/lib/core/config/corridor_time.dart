@@ -12,12 +12,12 @@ import 'package:intl/intl.dart';
 /// only diverge on a developer's machine somewhere else, which is exactly where
 /// the inconsistency was found.
 abstract final class CorridorTime {
-  static final _hhmm = DateFormat('HH:mm');
+  static final _hhmm = DateFormat('h:mm a');
 
   /// A run's departure time as the driver reads it off the board.
   ///
   /// @param at - the scheduled instant.
-  /// @returns `HH:mm` in the corridor's clock.
+  /// @returns `h:mm a` in the corridor's clock.
   static String hhmm(DateTime at) => _hhmm.format(at.toUtc());
 
   /// The corridor's calendar day for an instant, as `YYYY-MM-DD`.

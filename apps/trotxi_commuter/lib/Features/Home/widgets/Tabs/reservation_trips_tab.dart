@@ -28,7 +28,7 @@ enum _HistoryFilter {
   missed('Missed'),
   declined('Not travelling'),
   cancelled('Cancelled'),
-  unseated('Unseated');
+  unseated('No seat');
 
   const _HistoryFilter(this.label);
   final String label;
@@ -471,7 +471,7 @@ class _ReservationTripsTabState extends State<ReservationTripsTab> {
                               phase == PickupPhase.arrived &&
                                       next.status !=
                                           ReservationStatusEnum.boarded
-                                  ? "Your van is here"
+                                  ? "Your bus is here"
                                   : eta != null
                                   ? '~${(eta.durationSeconds / 60).ceil()} min to pickup'
                                   : snapshot.live.state ==

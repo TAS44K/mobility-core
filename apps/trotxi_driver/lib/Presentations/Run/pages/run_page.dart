@@ -722,9 +722,9 @@ class _RunPageState extends State<RunPage> {
   static String _gpsDetail(
     PositionPublisher positions,
   ) => switch (positions.state) {
-    PositionSharing.live => 'A recent position was received by the API',
+    PositionSharing.live => 'Your latest location was received',
     PositionSharing.weak =>
-      'API received an approximate fix${positions.lastAccuracyMeters == null ? '' : ' · ±${positions.lastAccuracyMeters!.round()}m'}',
+      'Approximate location received${positions.lastAccuracyMeters == null ? '' : ' · ±${positions.lastAccuracyMeters!.round()}m'}',
     PositionSharing.checking => 'Checking location access',
     PositionSharing.waiting => 'Waiting for the first confirmed position',
     PositionSharing.stale =>

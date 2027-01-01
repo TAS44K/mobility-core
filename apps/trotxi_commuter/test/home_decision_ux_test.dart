@@ -487,8 +487,8 @@ void main() {
   });
 
   for (final (days, direction, label) in [
-    (0, 'return', 'Return today'),
-    (1, 'outbound', 'Outbound tomorrow · 6:30 AM'),
+    (0, 'return', 'Coming back today'),
+    (1, 'outbound', 'Going tomorrow · 6:30 AM'),
   ]) {
     testWidgets(
       'Home confirms the displayed $label without needing a vehicle',

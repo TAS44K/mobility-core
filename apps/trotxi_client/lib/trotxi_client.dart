@@ -31,7 +31,7 @@ class RateLimitException extends TrotxiException {
 class CredentialLockedException extends TrotxiException {
   final Duration retryAfter;
   const CredentialLockedException(this.retryAfter)
-      : super('Too many incorrect PINs. Try again later or call operations.');
+      : super('Too many incorrect PINs. Try again later or call our team.');
 }
 
 /// Operations has suspended this account (HTTP 403 on sign-in). Nothing the
@@ -39,7 +39,7 @@ class CredentialLockedException extends TrotxiException {
 /// retry that will never work.
 class AccountSuspendedException extends TrotxiException {
   const AccountSuspendedException()
-      : super('This driver account is suspended. Contact operations.');
+      : super('This driver account is suspended. Contact our team.');
 }
 
 /// Wrong credentials on a sign-in attempt (HTTP 401 on an /auth/ route).

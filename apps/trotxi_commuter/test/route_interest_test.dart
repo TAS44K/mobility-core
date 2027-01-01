@@ -104,12 +104,15 @@ void main() {
   ) async {
     await open(t, origin: 'Okponglo', destination: 'Circle');
     expect(find.text('Okponglo'), findsOneWidget);
+    expect(find.text('Going · 7:00 AM'), findsOneWidget);
+    expect(find.text('Coming back · 5:00 PM'), findsOneWidget);
     await tap(t, 'Send route request');
     final post = f.requests.singleWhere((r) => r.method == 'POST');
     expect(post.path, '/v1/me/route-interests');
     expect(bodyOf(post), preferences);
     expect(find.text('Under review'), findsOneWidget);
     expect(find.text('Okponglo → Circle'), findsOneWidget);
+    expect(find.text('Going 7:00 AM · Coming back 5:00 PM'), findsOneWidget);
     expect(t.takeException(), isNull);
   });
   testWidgets('validate pickup and destination only after send', (t) async {

@@ -172,7 +172,7 @@ class LocationConnectivityPage extends StatelessWidget {
   static String _gpsDetail(
     PositionPublisher positions,
   ) => switch (positions.state) {
-    PositionSharing.live => 'A recent position was received by the API',
+    PositionSharing.live => 'Your latest location was received',
     PositionSharing.weak =>
       'Accuracy reduced${positions.lastAccuracyMeters == null ? '' : ' · approximately ±${positions.lastAccuracyMeters!.round()}m'}',
     PositionSharing.checking => 'Checking location access',

@@ -69,7 +69,7 @@ class TodayLocationStatus extends StatelessWidget {
         : positions!.queuedFixes > 0
         ? '${positions.queuedFixes} positions saved, waiting to upload'
         : positions.lastAcknowledgedAt != null
-        ? 'Last confirmed ${CorridorTime.hhmm(positions.lastAcknowledgedAt!)} GMT'
+        ? 'Last confirmed ${CorridorTime.hhmm(positions.lastAcknowledgedAt!)}'
         : 'No position has been confirmed yet';
     return InkWell(
       onTap: active == null || positions == null

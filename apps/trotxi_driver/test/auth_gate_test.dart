@@ -233,7 +233,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text("Can't sign in?"));
     await tester.pumpAndSettle();
-    expect(find.text('Ask operations for a new PIN'), findsOneWidget);
+    expect(find.text('Ask our team for a new PIN'), findsOneWidget);
     expect(find.text('Choose your PIN'), findsNothing);
     await tester.scrollUntilVisible(
       find.text('Back to sign in'),

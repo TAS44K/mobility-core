@@ -20,7 +20,7 @@ void main() {
     expect(find.text('Adenta to Airport City'), findsOneWidget);
     expect(find.text('Pickup · Adenta'), findsOneWidget);
     expect(find.text('Drop-off · Airport City'), findsOneWidget);
-    expect(find.text('6:30 AM · Morning commute'), findsOneWidget);
+    expect(find.text('6:30 AM · Going'), findsOneWidget);
     final reads = f.requests
         .where((r) => r.path == '/v1/me/reservations/seat')
         .length;

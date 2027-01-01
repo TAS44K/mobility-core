@@ -498,7 +498,7 @@ class _RouteHeroState extends State<_RouteHero> with TickerProviderStateMixin {
                           child: Image.asset(
                             _vanAsset,
                             fit: BoxFit.contain,
-                            semanticLabel: 'Trotxi van on its route',
+                            semanticLabel: 'Trotxi bus on its route',
                           ),
                         ),
                       );

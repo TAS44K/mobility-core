@@ -302,7 +302,7 @@ class _Progress extends StatelessWidget {
               Text(
                 [
                   if (remaining == 0) 'all aboard' else '$remaining remaining',
-                  if (standby > 0) '$standby standby',
+                  if (standby > 0) '$standby from the waitlist',
                 ].join(' · '),
                 style: AppTypography.caption.copyWith(
                   color: colors.textSecondary,
@@ -407,7 +407,7 @@ class _RiderSheetState extends State<_RiderSheet> {
               [
                 'No. ${widget.position} of ${widget.total}',
                 rider.directionLabel,
-                if (rider.isStandby) 'standby seat',
+                if (rider.isStandby) 'seat from the waitlist',
                 if (rider.boarded) 'boarded',
                 if (rider.noShow) 'marked no-show',
               ].join(' · '),

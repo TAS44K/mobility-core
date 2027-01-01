@@ -15,12 +15,12 @@ enum RequestKind {
 /// `pending` is the state that matters most to get right in the UI: a driver
 /// looking at it has to understand that nothing about their roster has moved.
 enum RequestStatus {
-  pending('Waiting', 'Operations has not answered yet.'),
+  pending('Waiting', 'Our team has not answered yet.'),
   approved(
     'Approved',
-    'Operations agreed. Your roster changes only when they publish it.',
+    'Our team agreed. Your roster changes only when they publish it.',
   ),
-  declined('Declined', 'Operations said no.'),
+  declined('Declined', 'Our team declined this request.'),
   withdrawn('Withdrawn', 'You took this back.');
 
   const RequestStatus(this.label, this.detail);

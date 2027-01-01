@@ -48,19 +48,19 @@ class ForgotPinPage extends StatelessWidget {
           ),
           children: [
             Text(
-              'Operations resets your PIN for you. It takes one call.',
+              'Our team resets your PIN for you. It takes one call.',
               style: AppTypography.body.copyWith(color: colors.textSecondary),
             ),
             const SizedBox(height: AppSpacing.space24),
             item(
-              'Contact operations',
+              'Contact our team',
               'Use the contact below. Tell them your full name, your driver code '
                   '(it starts with DR-) and the phone number on your driver record, '
                   'so they can confirm it is you.',
             ),
             item(
               'Get a temporary PIN',
-              'Operations issues a new six-digit temporary PIN. If they have your '
+              'Our team issues a new six-digit temporary PIN. If they have your '
                   'email address it arrives by email; otherwise they give it to you '
                   'directly. It works for 72 hours, and your old PIN stops working '
                   'straight away.',
@@ -81,7 +81,7 @@ class ForgotPinPage extends StatelessWidget {
             const DriverNote(
               title: 'Keep your PIN to yourself',
               body:
-                  'Operations cannot see the PIN you choose and will never ask for '
+                  'Our team cannot see the PIN you choose and will never ask for '
                   'it. Nobody from Trotxi will ask you to reply to an email with a PIN.',
             ),
             const SizedBox(height: AppSpacing.space24),

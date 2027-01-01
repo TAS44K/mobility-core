@@ -22,9 +22,9 @@ enum IncidentCategory {
 
 /// Where a filed report has got to in operations.
 enum IncidentStatus {
-  open('Sent', 'Operations has not opened it yet.'),
-  acknowledged('Seen', 'Operations has read it.'),
-  resolved('Resolved', 'Operations has closed it.');
+  open('Sent', 'Our team has not opened it yet.'),
+  acknowledged('Seen', 'Our team has read it.'),
+  resolved('Resolved', 'Our team has closed it.');
 
   const IncidentStatus(this.label, this.detail);
 

@@ -27,7 +27,7 @@ void main() {
         .widget<SelectableText>(find.byType(SelectableText))
         .data!;
     expect(summary, contains('Adenta to Airport City'));
-    expect(summary, contains('6:30 AM GMT'));
+    expect(summary, contains('6:30 AM'));
     expect(summary, contains('Receipt 00000000-0000-4000-8000-000000000001'));
     expect(find.text('Email support'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());

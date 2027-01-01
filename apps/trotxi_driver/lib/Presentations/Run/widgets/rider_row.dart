@@ -139,7 +139,7 @@ class RiderRow extends StatelessWidget {
     // Standby is worth saying before anything else on an unboarded row: the
     // seat was filled from the pool rather than by the rider confirming, so a
     // driver expecting a familiar face gets told why they will not see one.
-    final how = rider.isStandby ? '$when · standby' : when;
+    final how = rider.isStandby ? '$when · waitlist' : when;
     if (rider.boarded) return '$how · boarded';
     if (rider.noShow) return '$how · marked no-show';
     if (rider.avatarUrl == null) return '$how · no photo';

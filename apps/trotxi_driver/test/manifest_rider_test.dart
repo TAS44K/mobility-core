@@ -29,6 +29,15 @@ DriverRun _run({int? currentStopSeq, DateTime? changedAt}) => DriverRun(
 );
 
 void main() {
+  test('manifest labels use route direction and keep waitlist membership', () {
+    final going = _rider(direction: 'outbound', source: 'standby');
+    expect(going.directionLabel, 'Going');
+    expect(going.isStandby, isTrue);
+    for (final direction in ['return', 'return_']) {
+      expect(_rider(direction: direction).directionLabel, 'Coming back');
+    }
+  });
+
   group('what the boarding counter counts against (#230)', () {
     test('uses the van’s seat ceiling when the API gives one', () {
       final detail = RunDetail(

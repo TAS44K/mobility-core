@@ -458,7 +458,7 @@ void main() {
       added['route'] = {...routeData('added'), 'name': 'Tema to Accra'};
       response.complete(jsonResponse(page([renamed, added])));
       await settleRequests(tester);
-      expect(find.text('06:30'), findsOneWidget);
+      expect(find.text('6:30 AM'), findsOneWidget);
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
       expect(find.text('Circle to Madina'), findsNothing);
@@ -517,7 +517,7 @@ void main() {
       renamed['route'] = {...routeData('route'), 'name': 'Circle to Adenta'};
       response.complete(jsonResponse(page([renamed])));
       await settleRequests(tester);
-      expect(find.text('06:30'), findsOneWidget);
+      expect(find.text('6:30 AM'), findsOneWidget);
       expect(find.text('Circle to Adenta'), findsOneWidget);
       expect(find.text('Circle to Madina'), findsNothing);
     });
@@ -675,7 +675,7 @@ void main() {
         fixture.requests.where((r) => r.path == '/v1/route-catalog'),
         isNotEmpty,
       );
-      expect(find.textContaining('Outbound: Circle → Madina'), findsNothing);
+      expect(find.textContaining('Going: Circle → Madina'), findsNothing);
       if (message != null) expect(find.text(message), findsOneWidget);
       expect(tester.takeException(), isNull);
       fixture.api.dispose();
@@ -844,8 +844,8 @@ void main() {
       ),
     );
     await settleRequests(tester);
-    expect(find.textContaining('Outbound: Circle → Madina'), findsOneWidget);
-    expect(find.text('17:30'), findsOneWidget);
+    expect(find.textContaining('Going: Circle → Madina'), findsOneWidget);
+    expect(find.text('5:30 PM'), findsOneWidget);
   });
   testWidgets('selected outbound is preserved and return choices are shown', (
     tester,
@@ -866,8 +866,8 @@ void main() {
       ),
     );
     await settleRequests(tester);
-    expect(find.textContaining('Outbound: Circle → Madina'), findsOneWidget);
-    expect(find.text('17:30'), findsOneWidget);
+    expect(find.textContaining('Going: Circle → Madina'), findsOneWidget);
+    expect(find.text('5:30 PM'), findsOneWidget);
     fixture.api.dispose();
   });
   testWidgets('profile includes saved email without overflow', (tester) async {
@@ -911,8 +911,8 @@ void main() {
     catalogReplies(fixture);
     await tester.tap(find.text('Try again'));
     await settleRequests(tester);
-    expect(find.textContaining('Outbound: Circle → Madina'), findsOneWidget);
-    expect(find.text('17:30'), findsOneWidget);
+    expect(find.textContaining('Going: Circle → Madina'), findsOneWidget);
+    expect(find.text('5:30 PM'), findsOneWidget);
     fixture.api.dispose();
   });
   testWidgets('return seed excludes same-window outbound choices', (
@@ -950,8 +950,8 @@ void main() {
       ),
     );
     await settleRequests(tester);
-    expect(find.text('06:30'), findsOneWidget);
-    expect(find.text('18:45'), findsNothing);
+    expect(find.text('6:30 AM'), findsOneWidget);
+    expect(find.text('6:45 PM'), findsNothing);
     fixture.api.dispose();
   });
   testWidgets('Back during a seeded load leaves the picker', (tester) async {

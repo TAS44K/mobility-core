@@ -119,7 +119,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Delayed evening run'), findsOneWidget);
-      expect(find.text('00:15'), findsOneWidget);
+      expect(find.text('12:15 AM'), findsOneWidget);
     },
   );
 }

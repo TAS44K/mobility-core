@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/utils/commute_time.dart';
 import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:flutter/material.dart';
 import 'package:trotxi_commuter/core/widgets/app_surfaces.dart';
@@ -87,7 +88,7 @@ class _StandbyPageState extends State<StandbyPage> {
         );
     return missing.isEmpty
         ? null
-        : '$direction does not cover ${missing.join(', ')}.';
+        : '$direction: no service on ${missing.join(', ')}.';
   }
 
   wire.StandbyApplication? _completedNotification(
@@ -177,22 +178,22 @@ class _StandbyPageState extends State<StandbyPage> {
     // The days can change after the picker closes. Check the saved legs too.
     for (final leg in [selection.outbound, selection.returning]) {
       if (!leg.choice.schedule.weekdays.any(_travelDays.contains)) {
-        final direction = leg == selection.outbound ? 'outbound' : 'return';
+        final direction = leg == selection.outbound ? 'going' : 'coming back';
         setState(
           () => _sendError =
-              'The $direction service does not run on your travel days. Change days or choose another route.',
+              'There is no bus $direction on your travel days. Change days or choose another route.',
         );
         return;
       }
     }
     final gaps = [
       _uncoveredDays(
-        'Outbound',
+        'Going',
         _travelDays,
         selection.outbound.choice.schedule.weekdays,
       ),
       _uncoveredDays(
-        'Return',
+        'Coming back',
         _travelDays,
         selection.returning.choice.schedule.weekdays,
       ),
@@ -231,7 +232,7 @@ class _StandbyPageState extends State<StandbyPage> {
                           style: AppTypography.label,
                         ),
                         Text(
-                          leg.choice.schedule.localDeparture,
+                          commuteTime(leg.choice.schedule.localDeparture),
                           style: AppTypography.bodySmall,
                         ),
                         const SizedBox(height: 12),
@@ -450,7 +451,7 @@ class _StandbyPageState extends State<StandbyPage> {
     final gaps = [
       for (final leg in terms.legs)
         _uncoveredDays(
-          leg.direction.name == 'return_' ? 'Return' : 'Outbound',
+          leg.direction.name == 'return_' ? 'Coming back' : 'Going',
           requestedDays,
           leg.travelDays,
         ),
@@ -541,8 +542,8 @@ class _StandbyPageState extends State<StandbyPage> {
                             children: [
                               Text(
                                 leg.direction.name == 'return_'
-                                    ? 'Return journey'
-                                    : 'Outbound journey',
+                                    ? 'Coming back'
+                                    : 'Going',
                                 style: AppTypography.caption.copyWith(
                                   color: colors.actionSecondary,
                                   fontWeight: FontWeight.w700,
@@ -588,7 +589,7 @@ class _StandbyPageState extends State<StandbyPage> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Outbound and return rides have separate allowances. Unused rides become the credit shown above after coverage ends. A paid plan does not reserve a seat; each trip still needs confirmation and an available seat.',
+                        'You have separate ride allowances for going and coming back. Unused rides become the credit shown above after coverage ends. A paid plan does not reserve a seat; each trip still needs confirmation and an available seat.',
                         style: AppTypography.bodySmall.copyWith(
                           color: colors.textSecondary,
                         ),
@@ -657,7 +658,14 @@ class _StandbyPageState extends State<StandbyPage> {
               ),
               const SizedBox(height: 10),
               Text(
-                'You are not charged until you confirm on Paystack. You can come back to this payment later.',
+                paystackInstructions,
+                style: AppTypography.bodySmall.copyWith(
+                  color: colors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'You can come back to this payment later.',
                 style: AppTypography.bodySmall.copyWith(
                   color: colors.textSecondary,
                 ),
@@ -829,7 +837,7 @@ class _StandbyPageState extends State<StandbyPage> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            '${widget.initialJourney!.choice.route.name} · ${widget.initialJourney!.choice.schedule.localDeparture}',
+                            '${widget.initialJourney!.choice.route.name} · ${commuteTime(widget.initialJourney!.choice.schedule.localDeparture)}',
                             style: AppTypography.bodySmall,
                           ),
                           const SizedBox(height: 8),

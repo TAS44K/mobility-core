@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:trotxi_driver/core/api/driver_api.dart';
 import 'package:trotxi_driver/core/config/corridor_time.dart';
@@ -100,7 +99,7 @@ class IncidentSupportPage extends StatelessWidget {
                   color: colors.action,
                 ),
                 title: Text(
-                  'Operations support',
+                  'Contact our team',
                   style: AppTypography.body.copyWith(color: colors.textPrimary),
                 ),
                 subtitle: Text(
@@ -145,7 +144,7 @@ class IncidentSupportPage extends StatelessWidget {
                   style: AppTypography.body.copyWith(color: colors.textPrimary),
                 ),
                 subtitle: Text(
-                  'What you have sent, and what operations said.',
+                  'What you have sent, and what our team said.',
                   style: AppTypography.caption.copyWith(
                     color: colors.textSecondary,
                   ),
@@ -191,7 +190,7 @@ class IncidentSupportPage extends StatelessWidget {
         const SizedBox(height: AppSpacing.space12),
         Text(
           config.operations.canCall
-              ? 'Emergency help calls operations directly. It does not file a '
+              ? 'Emergency help calls our team directly. It does not file a '
                     'report — say what has happened.'
               : 'Your operator has not published an emergency number. Ask at '
                     'the depot office.',
@@ -317,7 +316,7 @@ class _ReportIncidentPageState extends State<ReportIncidentPage> {
             if (_selected != null) ...[
               const SizedBox(height: AppSpacing.space24),
               Text(
-                'ANYTHING ELSE OPERATIONS SHOULD KNOW',
+                'ANYTHING ELSE OUR TEAM SHOULD KNOW',
                 style: AppTypography.caption.copyWith(
                   color: colors.textSecondary,
                 ),
@@ -374,7 +373,7 @@ class _ReportIncidentPageState extends State<ReportIncidentPage> {
                     ),
                     _Attached(
                       label: 'Time',
-                      value: DateFormat('HH:mm').format(DateTime.now()),
+                      value: CorridorTime.hhmm(DateTime.now()),
                       ok: true,
                     ),
                     _Attached(
@@ -536,9 +535,7 @@ class _ReportIncidentPageState extends State<ReportIncidentPage> {
       );
       if (!mounted) return;
       messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Report sent. Operations can see it now.'),
-        ),
+        const SnackBar(content: Text('Report sent. Our team can see it now.')),
       );
       navigator.pop();
     } on TrotxiException catch (err) {

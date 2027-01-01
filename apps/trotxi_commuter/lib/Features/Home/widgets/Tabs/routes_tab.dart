@@ -172,7 +172,7 @@ class _RoutesTabState extends State<RoutesTab> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'SERVICE DATE · GMT',
+                                  'SERVICE DATE',
                                   style: AppTypography.caption.copyWith(
                                     color: colors.textSecondary,
                                     fontWeight: FontWeight.w700,
@@ -252,7 +252,7 @@ class _RoutesTabState extends State<RoutesTab> {
                   ),
                 ),
                 icon: const Icon(Icons.hourglass_bottom_rounded),
-                label: const Text('Join route standby'),
+                label: const Text('Join the route waitlist'),
               ),
             ],
           ),
@@ -263,16 +263,16 @@ class _RoutesTabState extends State<RoutesTab> {
 
   Widget _tripCard(BuildContext context, wire.Trip trip) {
     final colors = context.appColors;
-    final time = DateFormat('HH:mm').format(trip.scheduledAt.toUtc());
+    final time = DateFormat('h:mm a').format(trip.scheduledAt.toUtc());
     final departure = DateFormat(
-      'd MMM, HH:mm',
+      'd MMM, h:mm a',
     ).format(trip.scheduledAt.toUtc());
     final serviceDay = DateFormat(
       'd MMM',
     ).format(trip.serviceDate.toDateTime(utc: true));
     final direction = trip.direction == wire.TripDirectionEnum.outbound
-        ? 'Outbound'
-        : 'Return';
+        ? 'Going'
+        : 'Coming back';
     final status = switch (trip.status) {
       wire.TripStatusEnum.scheduled =>
         trip.scheduledAt.isBefore(DateTime.now().toUtc())
@@ -309,7 +309,7 @@ class _RoutesTabState extends State<RoutesTab> {
               child: Row(
                 children: [
                   Container(
-                    width: 64,
+                    width: 86,
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
@@ -320,6 +320,7 @@ class _RoutesTabState extends State<RoutesTab> {
                     ),
                     child: Text(
                       time,
+                      textAlign: TextAlign.center,
                       style: AppTypography.label.copyWith(
                         color: colors.actionSecondary,
                         fontWeight: FontWeight.w700,
@@ -358,7 +359,7 @@ class _RoutesTabState extends State<RoutesTab> {
                           trip.serviceDate.toDateTime(utc: true),
                         ))
                           Text(
-                            'Service day $serviceDay · Departs $departure GMT',
+                            'Service day $serviceDay · Departs $departure',
                             style: AppTypography.caption.copyWith(
                               color: colors.textSecondary,
                             ),

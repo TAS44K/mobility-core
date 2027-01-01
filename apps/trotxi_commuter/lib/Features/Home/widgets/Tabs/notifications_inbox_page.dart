@@ -534,7 +534,7 @@ class _InboxItem extends StatelessWidget {
   ),
   RiderNotificationKindEnum.standbyOffered => (
     'A place is available',
-    'Review your standby offer before it expires.',
+    'Review your waitlist offer before it expires.',
     Icons.hourglass_bottom,
   ),
   _ => ('Trip update', 'Open for details.', Icons.notifications_outlined),
