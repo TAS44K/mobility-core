@@ -58,16 +58,36 @@ class CommuterApi extends CommuterDataClient {
   final ValueNotifier<bool> upgradeRequired;
   final stage = ValueNotifier(CommuterStage.loading);
   final identityRevision = ValueNotifier(0);
+  // Home stays mounted while the rider edits or verifies an email in Profile.
+  final contactEmailRevision = ValueNotifier(0);
   final membershipRevision = ValueNotifier(0);
   wire.Account? _account;
   int? _accountGeneration;
   wire.Account? get currentAccount =>
       _accountGeneration == store.generation ? _account : null;
   set currentAccount(wire.Account? value) {
+    if (value == null) {
+      _signedInFor = null;
+    } else {
+      authNotice = null;
+      if (_accountGeneration != store.generation) {
+        _signedInFor = Stopwatch()..start();
+      }
+    }
     _accountGeneration = store.generation;
     _account = value;
     offlineBoarding.attach(value?.id);
   }
+
+  // Counts from a sign-in made while the app is open. A restored session has
+  // no known age, and the phone's own clock may be wrong.
+  Stopwatch? _signedInFor;
+
+  /// The server allows some account changes only within 15 minutes of signing
+  /// in, and has the final say. This lets a screen ask before the rider types.
+  bool get signedInRecently =>
+      _signedInFor != null &&
+      _signedInFor!.elapsed < const Duration(minutes: 14);
 
   late final offlineBoarding = OfflineBoarding(store);
 
@@ -314,6 +334,7 @@ class CommuterApi extends CommuterDataClient {
       final restored = await auth.restore();
       if (_closed || attempt != _loadAttempt) return;
       currentAccount = restored;
+      _signedInFor = null;
       if (restored != null) {
         await offlineBoarding.restore(account: restored.id);
         if (_closed || attempt != _loadAttempt) return;
@@ -362,6 +383,18 @@ class CommuterApi extends CommuterDataClient {
     return result;
   }
 
+  /// Ends this session so the rider can sign in again, and tells them on the
+  /// signed-out screen what to do next.
+  Future<void> signOutWithNotice(String notice) async {
+    authNotice = notice;
+    try {
+      await signOut();
+    } catch (_) {
+      authNotice = null;
+      rethrow;
+    }
+  }
+
   Future<void> signInEmail(String email, String password) async {
     _loadAttempt++;
     final account = await auth.signInEmail(email, password);
@@ -371,11 +404,22 @@ class CommuterApi extends CommuterDataClient {
     stage.value = CommuterStage.ready;
   }
 
-  Future<void> signInPhonePassword(String phone, String password) async {
+  // Only the session created by signup gets the push invitation. Never
+  // treat signing in again, unlocking, or resetting a password as signup.
+  int? _signupSession;
+  bool get offerRideAlerts => _signupSession == sessionGeneration;
+  void dismissRideAlerts() => _signupSession = null;
+
+  Future<void> signInPhonePassword(
+    String phone,
+    String password, {
+    bool afterSignup = false,
+  }) async {
     _loadAttempt++;
     authNotice = null;
     final account = await auth.signInPhonePassword(phone, password);
     if (_closed) return;
+    _signupSession = afterSignup ? sessionGeneration : null;
     currentAccount = account;
     identityRevision.value++;
     stage.value = CommuterStage.ready;
@@ -423,7 +467,7 @@ class CommuterApi extends CommuterDataClient {
     onRegistered?.call();
     if (phone != null) {
       try {
-        await signInPhonePassword(phone, password);
+        await signInPhonePassword(phone, password, afterSignup: true);
         return !_closed && stage.value == CommuterStage.ready;
       } on Exception {
         if (_closed || store.generation != generation + 1) return false;
@@ -508,6 +552,7 @@ class CommuterApi extends CommuterDataClient {
     super.dispose();
     stage.dispose();
     identityRevision.dispose();
+    contactEmailRevision.dispose();
     membershipRevision.dispose();
     upgradeRequired.dispose();
   }

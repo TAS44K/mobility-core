@@ -411,6 +411,113 @@ test('PHONE-PASSWORD-01: phone proof completes named signup, contact proof enabl
   );
 });
 
+async function phoneSignup(t: TestContext) {
+  let code = '';
+  const f = await setup(
+    t,
+    1000,
+    {},
+    {
+      sendOtp: async (_, otp) => {
+        code = otp;
+        return 'test-receipt';
+      },
+    },
+  );
+  const phone = '0241234567';
+  const { challengeId } = data(await f.request('POST', '/v1/auth/phone/request', { phone }));
+  const temporary = data(await f.request('POST', '/v1/auth/phone/verify', { challengeId, code }));
+  data(
+    await f.request(
+      'POST',
+      '/v1/me/phone-registration',
+      { ...emailRegistration, password: emailPassword },
+      temporary.accessToken,
+    ),
+    204,
+  );
+  const signIn = async () =>
+    data(
+      await f.request('POST', '/v1/auth/phone/password', {
+        phone,
+        password: emailPassword,
+      }),
+    );
+  const signed = await signIn();
+  const edit = (email: string) =>
+    f.request('POST', '/v1/me/email-access/link', { email }, signed.accessToken);
+  const status = async () =>
+    data(await f.request('GET', '/v1/me/email-access', undefined, signed.accessToken));
+  const resend = async () =>
+    data(await f.request('POST', '/v1/me/email-access/verify', undefined, signed.accessToken))
+      .message;
+  const age = () =>
+    f.owner.query(
+      "UPDATE app.email_auth_challenges SET created_at=created_at-interval '2 minutes'",
+    );
+  return { f, signed, signIn, edit, status, resend, age };
+}
+
+test('phone contact correction invalidates the typo even during the resend cooldown', async (t) => {
+  const { f, edit, status, signIn, age, resend } = await phoneSignup(t);
+  const old = await emailToken(f);
+  const corrected = 'corrected@example.com';
+  assert.match(data(await edit('Corrected@example.com')).message, /wait a minute/i);
+  assert.deepEqual(await status(), {
+    email: corrected,
+    emailVerified: false,
+    passwordEnabled: true,
+  });
+  assert.equal((await f.request('POST', '/v1/auth/email/verify', { token: old })).statusCode, 400);
+  assert.equal((await signIn()).account.email ?? null, null);
+  data(await f.request('POST', '/v1/auth/email/reset', { email: corrected }));
+  await f.emailDelivered();
+  assert.equal(f.sentEmails.length, 1);
+  await age();
+  assert.match(await resend(), /inbox/i);
+  const token = await emailToken(f);
+  assert.equal(f.sentEmails.length, 2);
+  data(await f.request('POST', '/v1/auth/email/verify', { token }), 204);
+  assert.equal((await signIn()).account.email, corrected);
+  assert.equal((await edit('again@example.com')).json().error.code, 'email_already_linked');
+  assert.match(await resend(), /already verified/i);
+});
+
+test('a recent phone signup can correct its address without setting another password', async (t) => {
+  const { f, edit, age, status } = await phoneSignup(t);
+  const old = await emailToken(f);
+  await age();
+  await f.owner.query("INSERT INTO app.users(role,email) VALUES ('commuter','taken@example.com')");
+  assert.equal((await edit('taken@example.com')).json().error.code, 'email_unavailable');
+  assert.equal((await status()).email, emailRegistration.email);
+  assert.match(data(await edit('corrected@example.com')).message, /inbox/i);
+  const token = await emailToken(f);
+  assert.equal(f.sentEmails.length, 2);
+  assert.equal((await f.request('POST', '/v1/auth/email/verify', { token: old })).statusCode, 400);
+  data(await f.request('POST', '/v1/auth/email/verify', { token }), 204);
+  assert.equal((await status()).emailVerified, true);
+});
+
+test('contact resends explain both limits and stale sessions cannot correct an email', async (t) => {
+  const { f, edit, age, status, resend, signed } = await phoneSignup(t);
+  await f.emailDelivered();
+  assert.match(await resend(), /wait a minute/i);
+  for (let i = 0; i < 4; i++) {
+    await age();
+    assert.match(await resend(), /inbox/i);
+  }
+  await age();
+  assert.match(await resend(), /hour/i);
+  await f.emailDelivered();
+  assert.equal(f.sentEmails.length, 5);
+  await f.owner.query(
+    "UPDATE app.auth_sessions SET created_at=clock_timestamp()-interval '16 minutes' WHERE user_id=$1",
+    [signed.account.id],
+  );
+  assert.equal((await edit('corrected@example.com')).json().error.code, 'recent_signin_required');
+  assert.equal((await status()).email, emailRegistration.email);
+});
+
 test('PHONE-RESET-01: a phone code sets a new password without a verified email', async (t) => {
   let code = '';
   const f = await setup(

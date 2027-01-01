@@ -40,6 +40,7 @@ export interface CommuterEmail {
     },
   ): Promise<string>;
   queuePasswordChanged(c: PoolClient, userId: string, email: string, source: string): Promise<void>;
+  queueMissedOffer?(c: PoolClient, userId: string): Promise<string | undefined>;
   sendQueued?(id: string): Promise<void>;
 }
 export const normalizeEmail = (value: unknown) => {
@@ -54,6 +55,8 @@ const invalid = () =>
     'invalid_email_link',
     'This link is invalid, expired or already used. Request a new email.',
   );
+
+type EmailDelivery = { queued: string; notice?: never } | { queued?: never; notice: string };
 
 export class EmailAuth {
   constructor(
@@ -132,7 +135,7 @@ export class EmailAuth {
     purpose: string,
     sessionId: string | null,
     names: ReturnType<typeof fullName> | null = null,
-  ) {
+  ): Promise<EmailDelivery> {
     // No rapid resends and no unbounded mail to a single account. Re-requesting
     // never invalidates an earlier link; only successful completion does.
     const recent = (
@@ -143,7 +146,11 @@ export class EmailAuth {
         [userId],
       )
     ).rows[0];
-    if (recent.minute || recent.count >= 5) return;
+    if (recent.count >= 5)
+      return {
+        notice: 'You’ve reached the hourly limit. Wait an hour before requesting another link.',
+      };
+    if (recent.minute) return { notice: 'Wait a minute before requesting another link.' };
     const id = randomUUID(),
       token = newRefresh();
     const row = (
@@ -171,7 +178,7 @@ export class EmailAuth {
       'UPDATE app.email_credentials SET created_at=clock_timestamp() WHERE user_id=$1 AND version=$2 AND password_hash IS NULL',
       [userId, version],
     );
-    return this.mail().queueEmailAccess(c, {
+    const queued = await this.mail().queueEmailAccess(c, {
       userId,
       challengeId: id,
       email,
@@ -180,10 +187,11 @@ export class EmailAuth {
       expiresAt: row.expires_at,
       origin: this.options.origin!,
     });
+    return { queued };
   }
 
   /** Caller holds the user lock. A phone password is independent of email proof. */
-  async queueContactProof(c: PoolClient, userId: string): Promise<string | undefined> {
+  async queueContactProof(c: PoolClient, userId: string): Promise<EmailDelivery> {
     const credential = (
       await c.query(
         'SELECT email,version,password_hash,verified_at FROM app.email_credentials WHERE user_id=$1 FOR UPDATE',
@@ -192,7 +200,7 @@ export class EmailAuth {
     ).rows[0];
     if (!credential?.email || !credential.password_hash)
       fail(409, 'email_unavailable', 'Add an email and password before verifying an address.');
-    if (credential.verified_at) return;
+    if (credential.verified_at) return { notice: 'Your email is already verified.' };
     return this.challenge(c, userId, credential.email, credential.version, 'contact', null);
   }
 
@@ -208,7 +216,7 @@ export class EmailAuth {
       )
     ).rows[0];
     if (!snapshot?.email) invalid();
-    await this.tx(async (c) => {
+    const queued = await this.tx(async (c) => {
       await c.query("SELECT pg_advisory_xact_lock(hashtextextended('email-auth:'||$1,0))", [
         snapshot.email,
       ]);
@@ -256,19 +264,24 @@ export class EmailAuth {
         'UPDATE app.email_auth_challenges SET token_hash=NULL,consumed_at=COALESCE(consumed_at,clock_timestamp()) WHERE user_id=$1 AND token_hash IS NOT NULL',
         [user.id],
       );
+      // Offer creation takes the same user lock. Whichever operation finishes
+      // second sees both the confirmed address and the committed offer.
+      return this.options.mail?.queueMissedOffer?.(c, user.id);
     });
+    if (queued) void this.options.mail?.sendQueued?.(queued).catch(() => {});
   }
   private async request(body: any, reset: boolean, actor?: Actor) {
     this.mail();
     const email = normalizeEmail(body.email);
     const names = !reset && !actor ? fullName(body) : null;
-    const queued = await this.tx(async (c) => {
+    const delivery = await this.tx(async (c) => {
       await c.query("SELECT pg_advisory_xact_lock(hashtextextended('email-auth:'||$1,0))", [email]);
       let userId: string;
       if (actor) {
         await this.owner(c, actor, true);
         const other = await c.query(
-          'SELECT 1 FROM app.users WHERE lower(email)=$1 AND id<>$2 AND deleted_at IS NULL',
+          `SELECT 1 FROM app.users WHERE lower(email)=$1 AND id<>$2 AND deleted_at IS NULL
+           UNION ALL SELECT 1 FROM app.email_credentials WHERE email=$1 AND user_id<>$2 AND verified_at IS NOT NULL`,
           [email, actor.userId],
         );
         if (other.rowCount)
@@ -309,9 +322,10 @@ export class EmailAuth {
         }
       }
       const user = (
-        await c.query('SELECT role FROM app.users WHERE id=$1 AND deleted_at IS NULL FOR UPDATE', [
-          userId,
-        ])
+        await c.query(
+          'SELECT role,phone,email FROM app.users WHERE id=$1 AND deleted_at IS NULL FOR UPDATE',
+          [userId],
+        )
       ).rows[0];
       if (user?.role !== 'commuter') return;
       if (!actor && !reset)
@@ -319,7 +333,10 @@ export class EmailAuth {
       const old = (
         await c.query('SELECT * FROM app.email_credentials WHERE user_id=$1 FOR UPDATE', [userId])
       ).rows[0];
-      if (actor && old?.password_hash)
+      // A phone signup already has a password. Only its unverified contact
+      // address may be corrected, never an established sign-in or recovery address.
+      const correcting = !!actor && !!old?.password_hash;
+      if (correcting && (old.verified_at || old.signup_pending || !user.phone || user.email))
         fail(409, 'email_already_linked', 'This account already has email sign-in.');
       let version = old?.version ?? 1;
       if (actor && old && old.email !== email) {
@@ -339,6 +356,9 @@ export class EmailAuth {
           'INSERT INTO app.email_credentials(user_id,email,signup_pending) VALUES($1,$2,$3)',
           [userId, email, !actor && !reset],
         );
+      // Even during cooldown, commit the correction and retire every old
+      // link. The new address stays out of app.users until contact proof.
+      if (correcting) return this.challenge(c, userId, email, version, 'contact', null);
       return this.challenge(
         c,
         userId,
@@ -351,7 +371,9 @@ export class EmailAuth {
     });
     // Never expose provider latency through a non-enumerating request response.
     // The durable outbox survives shutdown while this best-effort send runs.
-    if (queued) void this.options.mail?.sendQueued?.(queued).catch(() => {});
+    if (delivery?.queued) void this.options.mail?.sendQueued?.(delivery.queued).catch(() => {});
+    // Only the signed-in owner can learn that a send was suppressed.
+    if (actor && delivery?.notice) return { message: delivery.notice };
     // One reply per purpose, identical whether or not an account exists, so
     // the answer never tells a stranger who uses Trotxi.
     return {
@@ -503,12 +525,12 @@ export class EmailAuth {
     if (name === 'confirmContactEmail') return this.confirmContact(body.token);
     if (!actor) fail(401, 'unauthenticated', 'Sign in to continue.');
     if (name === 'resendContactEmail') {
-      const queued = await this.tx(async (c) => {
+      const { queued, notice } = await this.tx(async (c) => {
         await this.owner(c, actor);
         return this.queueContactProof(c, actor.userId);
       });
       if (queued) void this.options.mail?.sendQueued?.(queued).catch(() => {});
-      return { message: 'If your email is unverified, a new link will arrive shortly.' };
+      return { message: notice ?? 'Check your inbox and spam folder for the verification link.' };
     }
     if (name === 'startEmailLink') return this.request(body, false, actor);
     if (name === 'finishEmailLink') return this.complete(body, actor);

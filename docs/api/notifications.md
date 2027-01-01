@@ -74,6 +74,27 @@ The alert is push only. It has no inbox row, and its data is
 Tapping it opens Home. App builds that predate it ignore the type and open the
 app. Without the `push` schedule running every minute, no alert is sent.
 
+## After phone signup
+
+Home invites the new rider to turn on ride alerts. Only tapping **Turn on
+alerts** requests device permission. **Maybe later** dismisses the invitation.
+A failed request leaves it available to retry. Riders can also enable alerts
+in Profile under Notifications. Regular sign-in, password reset and biometric
+unlock do not repeat the invitation.
+
+Before a rider has a plan or ride, Home shows the unverified email address.
+**Not now** hides this reminder for that rider on this device. Profile >
+Security & sign-in > Recovery email still allows verification and corrections.
+Returning from the email app refreshes verification status.
+
+A phone rider who signed in within the last 15 minutes can use **Edit email**
+to correct an unverified address. This invalidates old links immediately and
+leaves the phone password unchanged. With an older sign-in, the app asks the
+rider to sign in again first. The new address cannot receive offers
+or password resets until verified. The original limits of one link a minute
+and five per hour still apply. During a cooldown the correction is saved,
+and the rider must request a link after the indicated wait.
+
 ## Offer alerts
 
 When HQ issues an offer, the transaction records a single `standby_offered`
@@ -103,7 +124,13 @@ the same idempotency key. It checks the same unread, current offer conditions
 as push and rechecks the recipient address on each attempt. A replay cannot
 queue another copy. Delivery attempts stop at expiry or after 24 hours,
 whichever comes first. Apply `085_plan_offer_email.sql` before deploying
-the API. There is no backfill or new worker.
+the API.
+
+When a rider verifies a pending signup email, Trotxi queues at most one
+missed offer email for that account. It selects the latest unread, open
+offer with no previous email and keeps the original 24-hour and expiry
+limits. Verification never repeats an existing delivery or creates another
+inbox entry or push. The same worker handles retries.
 
 The push title is “Your Trotxi plan offer is ready”. Its data contains
 only `type` and a stable `notificationId` for the delivery. The app opens

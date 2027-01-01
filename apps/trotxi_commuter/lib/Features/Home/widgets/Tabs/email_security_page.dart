@@ -9,6 +9,8 @@ import 'package:trotxi_commuter/core/auth/password_strength_meter.dart';
 import 'package:trotxi_commuter/core/config/theme/app_colors.dart';
 import 'package:trotxi_commuter/core/config/theme/app_typography.dart';
 
+import '../edit_contact_email.dart';
+
 enum EmailSecuritySection { all, email, password }
 
 class EmailSecurityPage extends StatefulWidget {
@@ -38,6 +40,7 @@ class _EmailSecurityPageState extends State<EmailSecurityPage>
       _checking = false,
       _busy = false;
   String? _error;
+  String? _notice;
   final _visiblePasswords = <String>{};
   @override
   void initState() {
@@ -60,7 +63,7 @@ class _EmailSecurityPageState extends State<EmailSecurityPage>
   }
 
   Future<void> _load() async {
-    if (_checking) return;
+    if (_checking || _busy) return;
     if (_loading) {
       _checking = true;
     } else {
@@ -69,8 +72,14 @@ class _EmailSecurityPageState extends State<EmailSecurityPage>
     try {
       final status = await widget.client.emailAccess();
       if (mounted) {
+        if (status.emailVerified && !_verified) {
+          widget.client.contactEmailRevision.value++;
+        }
         setState(() {
           _error = null;
+          if (status.emailVerified || _email.text != status.email) {
+            _notice = null;
+          }
           _enabled = status.passwordEnabled;
           _verified = status.emailVerified;
           _email.text =
@@ -91,19 +100,33 @@ class _EmailSecurityPageState extends State<EmailSecurityPage>
     }
   }
 
+  Future<void> _editEmail() async {
+    if (_busy || _checking || _verified) return;
+    final generation = widget.client.sessionGeneration;
+    setState(() => _busy = true);
+    final result = await editContactEmail(context, widget.client, _email.text);
+    if (!mounted || generation != widget.client.sessionGeneration) return;
+    setState(() {
+      _busy = false;
+      if (result != null) {
+        _error = null;
+        _email.text = result.address;
+        _notice = result.notice;
+      }
+    });
+    if (result != null) widget.client.contactEmailRevision.value++;
+  }
+
   Future<void> _verifyEmail() async {
     if (_busy) return;
     setState(() {
       _busy = true;
       _error = null;
+      _notice = null;
     });
     try {
       final message = await widget.client.resendContactEmail();
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(message)));
-      }
+      if (mounted) setState(() => _notice = message);
     } on TrotxiException catch (e) {
       if (mounted) setState(() => _error = e.message);
     } finally {
@@ -177,6 +200,10 @@ class _EmailSecurityPageState extends State<EmailSecurityPage>
         widget.section != EmailSecuritySection.password || !_enabled;
     final showPassword =
         widget.section != EmailSecuritySection.email || !_enabled;
+    final link = TextButton.styleFrom(
+      padding: EdgeInsets.zero,
+      alignment: AlignmentDirectional.centerStart,
+    );
     return Scaffold(
       backgroundColor: colors.backgroundDefault,
       appBar: CommuterDetailBar(
@@ -189,7 +216,8 @@ class _EmailSecurityPageState extends State<EmailSecurityPage>
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : SafeArea(
-              child: Center(
+              child: Align(
+                alignment: Alignment.topCenter,
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 560),
                   child: Form(
@@ -199,7 +227,9 @@ class _EmailSecurityPageState extends State<EmailSecurityPage>
                         Text(
                           _enabled
                               ? (widget.section == EmailSecuritySection.email
-                                    ? 'Verify your email to recover your account when you need it.'
+                                    ? (_verified
+                                          ? 'You can use this email to recover your account.'
+                                          : 'Verify your email to recover your account and receive plan offers.')
                                     : 'Choose a password you don’t use anywhere else.')
                               : 'Add an email and password to this account.',
                           style: AppTypography.body.copyWith(
@@ -258,15 +288,25 @@ class _EmailSecurityPageState extends State<EmailSecurityPage>
                             ),
                           ),
                         if (_enabled && !_verified && showEmail) ...[
-                          const SizedBox(height: 16),
-                          const Text(
-                            'Your email is not verified yet. Verify it to use password recovery and receive important updates.',
-                          ),
+                          if (_notice != null) ...[
+                            const SizedBox(height: 16),
+                            Semantics(liveRegion: true, child: Text(_notice!)),
+                          ],
+                          const SizedBox(height: 8),
+                          if (phone?.isNotEmpty == true &&
+                              widget.client.currentAccount?.email == null)
+                            TextButton(
+                              style: link,
+                              onPressed: _busy || _checking ? null : _editEmail,
+                              child: const Text('Edit email'),
+                            ),
                           TextButton(
+                            style: link,
                             onPressed: _busy || _checking ? null : _verifyEmail,
                             child: const Text('Send email verification link'),
                           ),
                           TextButton(
+                            style: link,
                             onPressed: _busy || _checking ? null : _load,
                             child: Text(
                               _checking
@@ -275,7 +315,9 @@ class _EmailSecurityPageState extends State<EmailSecurityPage>
                             ),
                           ),
                         ],
-                        if (_enabled && _verified && showEmail) ...[
+                        if (_enabled &&
+                            _verified &&
+                            widget.section == EmailSecuritySection.all) ...[
                           const SizedBox(height: 12),
                           Text(
                             'Contact email verified. You can use it for account recovery.',

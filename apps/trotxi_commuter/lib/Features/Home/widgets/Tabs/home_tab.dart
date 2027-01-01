@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 import '../commuter_skeleton.dart';
+import '../rider_reminders.dart';
 import 'package:trotxi_client/mobile_design.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../Trips/trip_sharing_page.dart';
@@ -700,6 +701,29 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
         journey == null &&
         plan?.access.canReserve != true;
 
+    // Keep signup guidance off the reservation and boarding screens, even
+    // while the first membership and journey reads are still in flight.
+    final reminders =
+        needsPlan &&
+            plan != null &&
+            plan.coverage == null &&
+            plan.upcomingCoverage == null &&
+            upcoming.hasValue &&
+            lifecycleAsync.hasValue &&
+            (widget.client.offerRideAlerts ||
+                (widget.userData.phone != null &&
+                    widget.userData.email == null))
+        ? RiderReminders(
+            key: ValueKey((
+              widget.client,
+              widget.client.sessionGeneration,
+              widget.userData.id,
+            )),
+            client: widget.client,
+            account: widget.userData,
+          )
+        : null;
+
     return Scaffold(
       backgroundColor: context.appColors.backgroundDefault,
       // No TextField lives directly in this tab, so it never needs to shrink
@@ -766,6 +790,8 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                       ],
                     ),
                   const SizedBox(height: 16),
+                  // After the plan card, so choosing a commute stays first.
+                  ?reminders,
                   if (shown is RidePending) ...[
                     HomePlanSummary(
                       client: widget.client,
