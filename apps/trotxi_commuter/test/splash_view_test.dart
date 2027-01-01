@@ -1,3 +1,6 @@
+import 'dart:ui' as ui;
+import 'package:flutter/services.dart';
+import 'package:trotxi_commuter/core/config/theme/app_vectors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trotxi_commuter/Features/Onboarding/widgets/splash_view.dart';
@@ -6,6 +9,40 @@ import 'replacement_fixture.dart';
 import 'package:trotxi_commuter/core/config/theme/app_theme.dart';
 
 void main() {
+  testWidgets('seven launch images decode at full size within 5 MB', (
+    tester,
+  ) async {
+    const sizes = {
+      Appvectors.splashImage: (863, 1822),
+      Appvectors.splashImagedarktheme: (869, 1810),
+      Appvectors.splashTabletPortraitLight: (1047, 1501),
+      Appvectors.splashTabletPortraitDark: (1048, 1501),
+      Appvectors.splashTabletLandscapeLight: (1448, 1086),
+      Appvectors.splashTabletLandscapeDark: (1448, 1086),
+      Appvectors.lightvan: (1774, 887),
+    };
+    final total = await tester.runAsync(() async {
+      var bytes = 0;
+      for (final entry in sizes.entries) {
+        final data = await rootBundle.load(entry.key);
+        bytes += data.lengthInBytes;
+        final codec = await ui.instantiateImageCodec(
+          Uint8List.sublistView(data),
+        );
+        try {
+          final frame = await codec.getNextFrame();
+          final actual = (frame.image.width, frame.image.height);
+          frame.image.dispose();
+          expect(actual, entry.value, reason: entry.key);
+        } finally {
+          codec.dispose();
+        }
+      }
+      return bytes;
+    });
+    expect(total, lessThan(5000000));
+  });
+
   Widget app({required ThemeMode themeMode}) => MaterialApp(
     theme: AppTheme.lightTheme,
     darkTheme: AppTheme.darkTheme,

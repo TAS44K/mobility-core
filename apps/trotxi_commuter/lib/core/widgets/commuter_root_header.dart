@@ -89,10 +89,12 @@ class CommuterShellScope extends InheritedWidget {
   const CommuterShellScope({
     super.key,
     required this.onInbox,
+    required this.onHome,
     required this.visible,
     required super.child,
   });
   final VoidCallback onInbox;
+  final VoidCallback onHome;
   final bool visible;
 
   static CommuterShellScope? of(BuildContext context) =>
@@ -100,7 +102,9 @@ class CommuterShellScope extends InheritedWidget {
 
   @override
   bool updateShouldNotify(CommuterShellScope oldWidget) =>
-      visible != oldWidget.visible || onInbox != oldWidget.onInbox;
+      visible != oldWidget.visible ||
+      onInbox != oldWidget.onInbox ||
+      onHome != oldWidget.onHome;
 }
 
 List<Widget> commuterHeaderActions(

@@ -108,6 +108,7 @@ Future<void> mountHome(
   WidgetTester tester,
   Fixture f, {
   bool dark = false,
+  bool settle = true,
   double scale = 1,
   Size size = const Size(390, 844),
   DateTime Function() now = DateTime.now,
@@ -151,7 +152,15 @@ Future<void> mountHome(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  // Flush the account read first. Home starts its own reads on mount,
+  // and static placeholders do not schedule animation frames for the test.
+  await tester.pump(Duration.zero);
+  if (settle) {
+    await tester.pumpAndSettle();
+    // An empty membership starts the separate request and payment lookup.
+    await tester.pump(Duration.zero);
+    await tester.pumpAndSettle();
+  }
 }
 
 void main() {

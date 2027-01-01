@@ -1,3 +1,5 @@
+import 'package:trotxi_client/mobile_design.dart';
+import '../widgets/commuter_skeleton.dart';
 import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/notifications_inbox_page.dart';
 import 'package:dio/dio.dart';
@@ -178,6 +180,8 @@ class HomePageState extends State<HomePage> {
     );
   }
 
+  void _showHome() => _goToDestination(CommuterDestination.home);
+
   void _showBoardingPass() {
     _journeys.currentState?.push(
       MaterialPageRoute(builder: (context) => PassTab(client: widget.client)),
@@ -199,7 +203,23 @@ class HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     if (_loadingUser) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return Scaffold(
+        body: SafeArea(
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 512),
+              child: const SingleChildScrollView(
+                padding: EdgeInsets.symmetric(
+                  horizontal: AppSpacing.phoneEdge,
+                  vertical: 12,
+                ),
+                child: CommuterSkeleton.home(),
+              ),
+            ),
+          ),
+        ),
+      );
     }
 
     if (_activeError is OfflineException) {
@@ -369,6 +389,7 @@ class HomePageState extends State<HomePage> {
     return CommuterShellScope(
       visible: ModalRoute.isCurrentOf(context) ?? true,
       onInbox: showInbox,
+      onHome: _showHome,
       child: Scaffold(
         // Every persistent destination owns the same Figma root header. Keeping
         // it inside each scroll view prevents the old logo bar from doubling the
