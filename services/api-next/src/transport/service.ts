@@ -600,6 +600,15 @@ export class TransportService {
       );
       return result;
     });
+    // Invalidate only after commit. A partner assignment can update the
+    // route's version and edit token too.
+    if (
+      operation === 'updateRoute' ||
+      operation === 'publishPatternVersion' ||
+      operation === 'createSchedule' ||
+      (operation === 'assignTrip' && body.routePartner)
+    )
+      this.catalog.invalidatePages();
     if (operation === 'runRouteLearning' || operation === 'runGpsRetention')
       this.trips.clearLiveCache();
     else if (

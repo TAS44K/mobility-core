@@ -5,6 +5,7 @@ import Fastify from 'fastify';
 import { Pool } from 'pg';
 import { loggerOptions } from '../src/observability/logging.js';
 import { createTransportApp } from '../src/http/app.js';
+import { PublicReadCache } from '../src/transport/public-read-cache.js';
 import { fail } from '../src/transport/errors.js';
 import type { ConfigService } from '../src/config/service.js';
 import { readFile } from 'node:fs/promises';
@@ -17,6 +18,7 @@ import {
 } from '@opentelemetry/sdk-metrics';
 import {
   batchFailed,
+  observeCaches,
   observeProcess,
   observeSms,
   recordJob,
@@ -263,6 +265,53 @@ test('OBS-04 job runs are labelled by operation, and memory is what the plan lim
         .sort(),
       ['system', 'user'],
     );
+  } finally {
+    await provider.shutdown();
+    metrics.disable();
+  }
+});
+
+test('OBS-09 public cache metrics export only fixed cache and event labels', async () => {
+  const exporter = new InMemoryMetricExporter(AggregationTemporality.CUMULATIVE);
+  const reader = new PeriodicExportingMetricReader({ exporter, exportIntervalMillis: 3_600_000 });
+  const provider = new MeterProvider({ readers: [reader] });
+  metrics.setGlobalMeterProvider(provider);
+  try {
+    observeCaches();
+    const cache = new PublicReadCache<number>('route_catalog', {
+      entries: 1,
+      bytes: 128,
+      ttlMs: 30_000,
+    });
+    const read = (key = 'sensitive key') => cache.read(key, async () => 12);
+    await Promise.all([read(), read()]);
+    await read();
+    await read('another key');
+    cache.clear();
+    await reader.forceFlush();
+    const points =
+      exporter
+        .getMetrics()
+        .flatMap((r) => r.scopeMetrics.flatMap((s) => s.metrics))
+        .find((m) => m.descriptor.name === 'trotxi_cache_events')?.dataPoints ?? [];
+    const counts: Record<string, number> = {
+      hit: 1,
+      miss: 2,
+      coalesced: 1,
+      evicted: 1,
+      invalidated: 1,
+      expired: 0,
+      load_error: 0,
+      oversize: 0,
+    };
+    assert.equal(points.length, 2 * Object.keys(counts).length);
+    for (const point of points) {
+      const { cache, event } = point.attributes;
+      assert.deepEqual(point.attributes, { cache, event });
+      assert.ok(cache === 'geometry' || cache === 'route_catalog');
+      assert.ok(typeof event === 'string' && Object.hasOwn(counts, event));
+      assert.equal(point.value, cache === 'geometry' ? 0 : counts[event]);
+    }
   } finally {
     await provider.shutdown();
     metrics.disable();
