@@ -492,6 +492,8 @@ export function AccessReviews({
   const base = options.error ? null : options.data;
   const chosen = base?.routePermissions?.find((p) => p.scope === scope);
   const current = base && (scope === base.scope ? base : chosen ? { ...base, ...chosen } : null);
+  // Route scopes report effective access. Only delegated permissions need renewal.
+  const throughRole = base?.currentAccess === 'superadmin' && current?.currentAccess !== 'none';
   function select(review: string | null, isComplete = completed) {
     setParams((previous) => {
       const next = new URLSearchParams(previous);
@@ -621,7 +623,7 @@ export function AccessReviews({
           Staff permission
           <select
             value={scope}
-            disabled={creating}
+            disabled={creating && !throughRole}
             onChange={(e) => {
               setScope(e.target.value as Review['scope']);
               setExportError('');
@@ -638,11 +640,11 @@ export function AccessReviews({
         {current && (
           <>
             <h3>{capability[current.scope]}</h3>
-            {current.scope === 'publish_routes' && (
+            {current.scope === 'publish_routes' && !throughRole && (
               <p>For Lead or Chief Routekeepers reviewing another staff member’s route draft.</p>
             )}
             <p>
-              {current.currentAccess === 'superadmin'
+              {throughRole
                 ? 'Available through your workspace superadmin role.'
                 : current.currentAccess === 'granted'
                   ? current.expiresAt
@@ -650,7 +652,7 @@ export function AccessReviews({
                     : 'Access without a scheduled expiry.'
                   : 'You have no active grant for this scope.'}
             </p>
-            {!readOnly && current.currentAccess !== 'superadmin' && (
+            {!readOnly && !throughRole && (
               <button onClick={() => setCreating(true)}>
                 {current.currentAccess === 'granted' ? 'Renew access' : 'Request access'}
               </button>
@@ -664,7 +666,7 @@ export function AccessReviews({
           </>
         )}
       </section>
-      {creating && current && (
+      {creating && current && !throughRole && (
         <RequestForm options={current} close={() => setCreating(false)} saved={saved} />
       )}
     </div>

@@ -1444,3 +1444,55 @@ test('CAT-18 editable route checkpoints survive partial saves, isolate operators
     assert.deepEqual(expectStatus(await c.request('GET', path), 200), { ...initial, revision: 3 });
     assert.equal((await c.request('POST', path, { expectedRevision: 0, draft })).statusCode, 409);
   }));
+
+test('Route authority follows the current role, including publication and retries', async () =>
+  withCase(async (c) => {
+    const options = async () =>
+      expectStatus(await c.request('GET', '/v1/ops/audit/access-options'), 200);
+    const publishOwn = (f: Awaited<ReturnType<typeof c.catalog>>, key = randomUUID()) =>
+      c.request(
+        'POST',
+        '/v1/ops/route-patterns/' + f.pattern.id + '/versions/' + f.version.id + '/publish',
+        { reason: 'Publish service', effectiveFrom: day(-1) },
+        { token: f.version.editToken, key },
+      );
+    const ordinary = await c.catalog();
+    const refused = await publishOwn(ordinary);
+    assert.equal(refused.statusCode, 403);
+    assert.equal(refused.json().error.code, 'independent_publisher_required');
+    await c.owner.query(
+      'UPDATE app.ops_access_grants SET revoked_at=clock_timestamp() WHERE user_id=$1',
+      [c.users.admin],
+    );
+    const promote = (enabled: boolean) =>
+      c.owner.query('UPDATE app.users SET is_superadmin=$2 WHERE id=$1', [c.users.admin, enabled]);
+    await promote(true);
+    assert.deepEqual(
+      (await options()).routePermissions,
+      ['edit_route_drafts', 'publish_routes'].map((scope) => ({
+        scope,
+        currentAccess: 'granted',
+        grantId: null,
+        expiresAt: null,
+      })),
+    );
+    const direct = await c.catalog();
+    const key = randomUUID();
+    expectStatus(await publishOwn(direct, key), 200);
+    expectStatus(await publishOwn(direct, key), 200);
+    assert.equal(
+      (
+        await c.owner.query(
+          "SELECT 1 FROM app.catalog_events WHERE operation='publishPatternVersion' AND actor_user_id=$1 AND pattern_version_id=$2",
+          [c.users.admin, direct.version.id],
+        )
+      ).rowCount,
+      1,
+    );
+    await promote(false);
+    assert.equal((await publishOwn(direct, key)).statusCode, 403);
+    assert.equal(
+      (await c.request('POST', '/v1/ops/routes', { name: 'Other route' })).statusCode,
+      403,
+    );
+  }));
