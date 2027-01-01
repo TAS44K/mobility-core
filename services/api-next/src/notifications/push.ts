@@ -1,3 +1,4 @@
+import { awaitingBus, BUS_NEAR_SECONDS, queueBusNear } from './bus-near.js';
 import { offerSource, openOffer } from './offer-alert.js';
 import { materializeSharingPush } from './sharing.js';
 import { createDecipheriv } from 'node:crypto';
@@ -96,6 +97,7 @@ export class PushNotifications {
        ORDER BY n.created_at,n.id,d.id LIMIT $1 ON CONFLICT DO NOTHING`,
       [limit],
     );
+    await queueBusNear(pool, limit);
     const candidates = (
       await pool.query(
         `SELECT id,user_id FROM app.push_deliveries WHERE state='pending'
@@ -185,9 +187,18 @@ export class PushNotifications {
                   [row.trip_event_id, row.user_id],
                 )
               ).rowCount
-            : (
-                await c.query(
-                  `SELECT r.id FROM app.reservations r JOIN app.trips t ON t.id=r.trip_id
+            : row.bus_near_reservation_id
+              ? // Unlocked: a rider who boards this instant gets one late alert, and
+                // the driver's scan must not wait on the push provider.
+                (
+                  await c.query(
+                    `SELECT 1 ${awaitingBus} AND r.id=$1 AND r.user_id=$2 AND d.id=$3`,
+                    [row.bus_near_reservation_id, row.user_id, row.device_id],
+                  )
+                ).rowCount
+              : (
+                  await c.query(
+                    `SELECT r.id FROM app.reservations r JOIN app.trips t ON t.id=r.trip_id
           JOIN app.billing_periods b ON b.id=r.period_id JOIN app.users u ON u.id=r.user_id
           WHERE r.id=$1 AND r.user_id=$2 AND u.deleted_at IS NULL AND r.status='pending' AND NOT r.journey_confirmed
             AND t.status='scheduled' AND t.scheduled_at>clock_timestamp() AND b.state='open'
@@ -196,9 +207,9 @@ export class PushNotifications {
             AND NOT EXISTS(SELECT 1 FROM app.payment_access_blocks p WHERE p.period_id=b.id AND p.released_at IS NULL)
             AND NOT EXISTS(SELECT 1 FROM app.account_restrictions p WHERE p.user_id=r.user_id AND p.released_at IS NULL)
           FOR SHARE OF r,t,b`,
-                  [row.reservation_id, row.user_id],
-                )
-              ).rowCount;
+                    [row.reservation_id, row.user_id],
+                  )
+                ).rowCount;
         if (
           !eligible ||
           !device ||
@@ -233,15 +244,23 @@ export class PushNotifications {
             providerId = await this.options.sender.send(
               token,
               row.id,
-              row.reservation_id ?? row.trip_event_id ?? row.rider_notification_id,
-              change
-                ? 'trip_update'
-                : row.rider_notification_id
-                  ? 'inbox_update'
-                  : row.trip_event_id
-                    ? 'driver_assignment'
-                    : 'reservation_prompt',
-              (offer ?? change)?.expires_at,
+              row.reservation_id ??
+                row.trip_event_id ??
+                row.rider_notification_id ??
+                row.bus_near_reservation_id,
+              row.bus_near_reservation_id
+                ? 'bus_near'
+                : change
+                  ? 'trip_update'
+                  : row.rider_notification_id
+                    ? 'inbox_update'
+                    : row.trip_event_id
+                      ? 'driver_assignment'
+                      : 'reservation_prompt',
+              // A retry after the bus should have come and gone helps nobody.
+              row.bus_near_reservation_id
+                ? new Date(row.created_at.getTime() + BUS_NEAR_SECONDS * 1000)
+                : (offer ?? change)?.expires_at,
             );
           } catch (error) {
             if (error instanceof PushExpiredError) {

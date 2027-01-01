@@ -55,9 +55,22 @@ the service-maintenance workflow. The preferred `dailyAskTime` is recorded but
 does not change that shared schedule or guarantee delivery at that hour, so the
 commuter app states the 21:00 hour and no longer offers a choice.
 Push delivery requires a separate worker invocation; the ask job only records
-the prompts. Proximity alerts are deferred until product approval and a
-bounded once-per-trip design. Missing Firebase credentials do not block API
+the prompts. Missing Firebase credentials do not block API
 startup, the inbox, or tests. The push worker requires them.
+
+## Bus alerts
+
+Each `push` worker pass queues one `bus_near` push per reserved ride and
+device when the running bus is about ten minutes from that rider's pickup. It
+uses the arrival estimate the live view shows. The first stop has no estimate,
+so 1.5 km in a straight line counts as close. A position older than two
+minutes queues nothing. Boarding, a missed stop or lost coverage cancels an
+unsent alert, and a retry stops ten minutes after the alert was queued.
+
+The alert is push only. It has no inbox row, and its data is
+`{type: 'bus_near', notificationId}` with no stop, route, position or time.
+Tapping it opens Home. App builds that predate it ignore the type and open the
+app. Without the `push` schedule running every minute, no alert is sent.
 
 ## Offer alerts
 

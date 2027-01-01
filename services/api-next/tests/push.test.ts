@@ -140,6 +140,24 @@ test('FCM driver assignment alerts contain no trip, driver, route or rider detai
   });
   await sender.send('device-token', 'event-delivery', 'private-trip', 'driver_assignment');
 });
+test('FCM bus alerts name no stop, route, time or booking and lapse at their deadline', async () => {
+  let bodies = 0;
+  const sender = new FcmSender(credentials, async (url, init) => {
+    if (String(url).includes('oauth2'))
+      return Response.json({ access_token: 'test', expires_in: 3600 });
+    bodies++;
+    const message = JSON.parse(String(init?.body)).message;
+    assert.deepEqual(message.data, { type: 'bus_near', notificationId: 'bus-delivery' });
+    assert.equal(message.notification.title, 'Your bus is close');
+    assert.ok(!JSON.stringify(message).includes('private-booking'));
+    return Response.json({ name: 'projects/test/messages/bus' });
+  });
+  const send = (expiresAt: Date) =>
+    sender.send('device-token', 'bus-delivery', 'private-booking', 'bus_near', expiresAt);
+  await send(new Date(Date.now() + 600_000));
+  await assert.rejects(send(new Date(Date.now() - 1000)), (e) => e instanceof PushExpiredError);
+  assert.equal(bodies, 1);
+});
 test('FCM-01 fixed endpoints, scoped OAuth, minimal data and cached short-lived token', async () => {
   const calls: { url: string; init?: RequestInit }[] = [];
   const sender = new FcmSender(credentials, async (url, init) => {

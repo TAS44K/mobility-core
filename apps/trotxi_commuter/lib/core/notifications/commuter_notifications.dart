@@ -13,12 +13,18 @@ class CommuterNotifications extends ChangeNotifier {
     required this.api,
     required this.openInbox,
     required this.showForegroundNotice,
+    this.openRide,
+    this.showBusNearNotice,
     this.messagingOverride,
   });
 
   final CommuterApi api;
   final VoidCallback openInbox;
   final VoidCallback showForegroundNotice;
+
+  /// A bus alert leaves nothing in the inbox. It opens the live ride instead.
+  final VoidCallback? openRide;
+  final VoidCallback? showBusNearNotice;
   final FirebaseMessaging? messagingOverride;
   FirebaseMessaging get messaging =>
       messagingOverride ?? FirebaseMessaging.instance;
@@ -164,6 +170,9 @@ class CommuterNotifications extends ChangeNotifier {
     }
   }
 
+  bool _isBusNear(RemoteMessage message) =>
+      !_disposed && message.data['type'] == 'bus_near';
+
   bool _isRidePrompt(RemoteMessage message) =>
       !_disposed &&
       const [
@@ -171,22 +180,30 @@ class CommuterNotifications extends ChangeNotifier {
         'inbox_update',
       ].contains(message.data['type']);
 
+  @visibleForTesting
+  void receiveForeground(RemoteMessage message) => _foreground(message);
+
+  @visibleForTesting
+  void receiveOpened(RemoteMessage message) => _opened(message);
+
   void _foreground(RemoteMessage message) {
-    if (_owner == null || !_isRidePrompt(message)) return;
+    final busNear = _isBusNear(message);
+    if (_owner == null || !(busNear || _isRidePrompt(message))) return;
     final id = message.data['notificationId'];
     if (id is! String || id.isEmpty || !_seenForeground.add(id)) return;
     if (_seenForeground.length > 100) {
       _seenForeground.remove(_seenForeground.first);
     }
-    showForegroundNotice();
+    busNear ? showBusNearNotice?.call() : showForegroundNotice();
   }
 
   void _opened(RemoteMessage message) {
-    if (!_isRidePrompt(message)) return;
+    final busNear = _isBusNear(message);
+    if (!busNear && !_isRidePrompt(message)) return;
     final id = message.data['notificationId'];
     if (id is! String || id.isEmpty || id == _lastOpened) return;
     _lastOpened = id;
-    openInbox();
+    busNear ? openRide?.call() : openInbox();
   }
 
   @override

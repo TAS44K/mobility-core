@@ -180,7 +180,7 @@ class HomePageState extends State<HomePage> {
     );
   }
 
-  void _showHome() => _goToDestination(CommuterDestination.home);
+  void showHome() => _goToDestination(CommuterDestination.home);
 
   void _showBoardingPass() {
     _journeys.currentState?.push(
@@ -391,7 +391,7 @@ class HomePageState extends State<HomePage> {
     return CommuterShellScope(
       visible: ModalRoute.isCurrentOf(context) ?? true,
       onInbox: showInbox,
-      onHome: _showHome,
+      onHome: showHome,
       child: Scaffold(
         // Every persistent destination owns the same Figma root header. Keeping
         // it inside each scroll view prevents the old logo bar from doubling the

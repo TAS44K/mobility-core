@@ -4,7 +4,11 @@ import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { setup } from './helpers/financial-fixture.js';
+import { AccountService } from '../src/account/service.js';
 import { MembershipService } from '../src/membership/service.js';
+import { PushNotifications } from '../src/notifications/push.js';
+import { PushSendError } from '../src/notifications/fcm.js';
+import type { PushSender } from '../src/notifications/fcm.js';
 import { FinancialFoundation } from '../src/payments/foundation.js';
 import { createTransportApp } from '../src/http/app.js';
 import { TransportError } from '../src/transport/errors.js';
@@ -771,4 +775,179 @@ test('TRP-14 recorded arrival is included only in the entitled live snapshot', a
     dropoff,
   ]);
   assert.equal(expectStatus(await f.get(path), 200).lastReachedStopOccurrenceId, dropoff);
+});
+
+/** A booked rider with a phone, a bus on the road and a push worker. */
+async function busNearFixture(t: TestContext) {
+  const f = await fixture(t);
+  await f.buy();
+  const trip = await f.trip({ day: f.day(1) });
+  await f.membership.command(
+    f.actor,
+    'decideReservation',
+    undefined,
+    { travelDate: f.day(1), direction: 'outbound', decision: 'confirm' } as never,
+    randomUUID(),
+  );
+  const account = new AccountService({
+    pool: f.runtime,
+    authorizeSession: f.dependencies.authorizeSession,
+    deviceKey: Buffer.alloc(32, 2),
+  });
+  await account.handle(
+    f.actor,
+    'registerDevice',
+    { platform: 'android', token: 'rider-token' },
+    undefined,
+    randomUUID(),
+  );
+  const sent: { kind?: string; expiresAt?: Date }[] = [];
+  const provider: { failure?: Error } = {};
+  const sender: PushSender = {
+    send: async (_token, _id, _source, kind, expiresAt) => {
+      if (provider.failure) throw provider.failure;
+      sent.push({ kind, expiresAt });
+      return 'provider-id';
+    },
+  };
+  const push = new PushNotifications({
+    pool: f.runtime,
+    deviceKey: Buffer.alloc(32, 2),
+    sender,
+  });
+  const start = () =>
+    f.owner.query("UPDATE app.trips SET status='active',started_at=clock_timestamp() WHERE id=$1", [
+      trip.id,
+    ]);
+  const reach = (stop: string | null) =>
+    f.owner.query('UPDATE app.trips SET current_stop_occurrence_id=$2 WHERE id=$1', [
+      trip.id,
+      stop,
+    ]);
+  /** Set up a state directly, without the service rules that guard it. */
+  const unguarded = async (sql: string, args: unknown[]) => {
+    const c = await f.owner.connect();
+    try {
+      await c.query('BEGIN');
+      await c.query('SET LOCAL session_replication_role=replica');
+      assert.equal((await c.query(sql, args)).rowCount, 1);
+      await c.query('COMMIT');
+    } finally {
+      c.release();
+    }
+  };
+  const seat = (set: string, args: unknown[] = []) =>
+    unguarded(`UPDATE app.reservations SET ${set} WHERE trip_id=$1 AND user_id=$2`, [
+      trip.id,
+      f.actor.userId,
+      ...args,
+    ]);
+  /** One worker pass, and how many bus alerts have ever gone out. */
+  const alerts = async () => {
+    await push.drain();
+    return sent.filter((s) => s.kind === 'bus_near').length;
+  };
+  const rows = async () =>
+    (
+      await f.owner.query(
+        'SELECT state,failure_code FROM app.push_deliveries WHERE bus_near_reservation_id IS NOT NULL',
+      )
+    ).rows;
+  return { ...f, trip, sent, provider, start, reach, unguarded, seat, alerts, rows };
+}
+
+test('BUS-01 a booked rider hears once that the bus is close to their stop', async (t) => {
+  const f = await busNearFixture(t);
+  const [pickup, next] = (
+    await f.owner.query(
+      'SELECT id FROM app.route_pattern_stops WHERE pattern_version_id=$1 ORDER BY ordinal',
+      [f.trip.pattern_version_id],
+    )
+  ).rows.map((r) => r.id);
+  // Board at the second stop, a kilometre along, on a road that runs at 1 m/s.
+  await f.seat('pickup_occurrence_id=$3,dropoff_occurrence_id=$4', [next, pickup]);
+  await f.owner.query(
+    `INSERT INTO app.segment_speeds
+      (pattern_version_id,service_window,from_ordinal,metres_per_second,sample_count,geometry_id)
+    SELECT v.id,'morning',0,1,3,v.geometry_id FROM app.route_pattern_versions v WHERE v.id=$1`,
+    [f.trip.pattern_version_id],
+  );
+  await f.place(f.trip.id, 600);
+  assert.equal(await f.alerts(), 0, 'the run has not started');
+  await f.start();
+  await f.place(f.trip.id, 100);
+  assert.equal(await f.alerts(), 0, 'fifteen minutes away is not close');
+
+  await f.place(f.trip.id, 600);
+  assert.equal(await f.alerts(), 1);
+  const { expiresAt } = f.sent.find((s) => s.kind === 'bus_near')!;
+  const left = expiresAt!.getTime() - Date.now();
+  assert.ok(left > 540_000 && left <= 600_000, `expires in ${left} ms`);
+  await f.place(f.trip.id, 700);
+  assert.equal(await f.alerts(), 1, 'said once, however long the traffic');
+  assert.deepEqual(await f.rows(), [{ state: 'accepted', failure_code: null }]);
+});
+
+test('BUS-02 the first stop counts as close by distance, until the bus leaves it', async (t) => {
+  const f = await busNearFixture(t);
+  const pickup = f.input.legs[0]!.pickupOccurrenceId;
+  const at = async (longitude: number) => {
+    await f.place(f.trip.id, 0);
+    await f.unguarded(
+      `UPDATE app.trip_live_positions SET location=ST_SetSRID(ST_MakePoint($2,5.6),4326)
+      WHERE trip_id=$1`,
+      [f.trip.id, longitude],
+    );
+  };
+  await f.start();
+  await f.place(f.trip.id, 0, 130);
+  assert.equal(await f.alerts(), 0, 'an old position says nothing about now');
+  // 0.01 degrees of longitude is about 1.1 km here.
+  await at(-0.23);
+  assert.equal(await f.alerts(), 0, 'three kilometres out');
+  await f.reach(pickup);
+  await at(-0.205);
+  assert.equal(await f.alerts(), 0, 'it has been and gone');
+  await f.reach(f.input.legs[0]!.dropoffOccurrenceId);
+  await at(-0.2);
+  assert.equal(await f.alerts(), 0, 'the pickup is behind the bus');
+  await f.reach(pickup);
+  assert.equal(await f.alerts(), 1, 'standing at the stop');
+});
+
+test('BUS-03 only a rider still waiting with live coverage is told', async (t) => {
+  const f = await busNearFixture(t);
+  await f.start();
+  await f.place(f.trip.id, 100);
+  for (const status of ['boarded', 'declined', 'no_show']) {
+    await f.seat('status=$3', [status]);
+    assert.equal(await f.alerts(), 0, status);
+  }
+  await f.seat("status='reserved'");
+  const restriction = (
+    await f.owner.query(
+      `INSERT INTO app.account_restrictions(user_id,actor_user_id,reason,review_at)
+      VALUES ($1,$2,'under review',clock_timestamp()+interval '30 days') RETURNING id`,
+      [f.actor.userId, f.adminId],
+    )
+  ).rows[0].id;
+  assert.equal(await f.alerts(), 0, 'account restriction');
+  await f.owner.query(
+    `UPDATE app.account_restrictions SET released_at=clock_timestamp(),released_by=$2,
+      release_reason='cleared' WHERE id=$1`,
+    [restriction, f.adminId],
+  );
+  assert.deepEqual(await f.rows(), []);
+
+  // The provider refuses, and the rider boards before the retry.
+  f.provider.failure = new PushSendError(true);
+  assert.equal(await f.alerts(), 0);
+  assert.deepEqual(await f.rows(), [{ state: 'pending', failure_code: 'provider_unavailable' }]);
+  f.provider.failure = undefined;
+  await f.seat("status='boarded'");
+  await f.owner.query(
+    "UPDATE app.push_deliveries SET next_attempt_at=clock_timestamp()-interval '1 second' WHERE state='pending'",
+  );
+  assert.equal(await f.alerts(), 0);
+  assert.deepEqual(await f.rows(), [{ state: 'cancelled', failure_code: 'ineligible' }]);
 });
