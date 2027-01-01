@@ -89,7 +89,8 @@ Returning from the email app refreshes verification status.
 
 A phone rider who signed in within the last 15 minutes can use **Edit email**
 to correct an unverified address. This invalidates old links immediately and
-leaves the phone password unchanged. The new address cannot receive offers
+leaves the phone password unchanged. With an older sign-in, the app asks the
+rider to sign in again first. The new address cannot receive offers
 or password resets until verified. The original limits of one link a minute
 and five per hour still apply. During a cooldown the correction is saved,
 and the rider must request a link after the indicated wait.

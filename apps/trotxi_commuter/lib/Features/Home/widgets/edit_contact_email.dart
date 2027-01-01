@@ -31,6 +31,7 @@ class _EditContactEmailState extends State<_EditContactEmail> {
   late String _address = widget.current;
   String? _error;
   bool _saving = false;
+  late bool _needsSignIn = !widget.client.signedInRecently;
 
   @override
   void initState() {
@@ -57,72 +58,127 @@ class _EditContactEmailState extends State<_EditContactEmail> {
       if (!mounted) return;
       setState(() {
         _saving = false;
-        _error = error.message;
+        if (error is ApiException && error.code == 'recent_signin_required') {
+          _needsSignIn = true;
+        } else {
+          _error = error.message;
+        }
       });
     }
   }
 
+  Future<void> _signInAgain() async {
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      widget.client.ensureSession(_generation);
+      await widget.client.signOutWithNotice(
+        'Sign in again, then edit your email in Profile under Security & sign-in.',
+      );
+      if (mounted) Navigator.of(context).pop();
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _error = 'Could not sign you out. Please try again.';
+      });
+    }
+  }
+
+  Widget _errorText(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 8),
+    child: Semantics(
+      liveRegion: true,
+      child: Text(
+        _error!,
+        style: TextStyle(color: Theme.of(context).colorScheme.error),
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) => PopScope(
     canPop: !_saving,
-    child: AlertDialog(
-      scrollable: true,
-      title: const Text('Edit email'),
-      content: Form(
-        key: _form,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Verify the new address to get plan offers and recover your account. Your old link will stop working.',
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              initialValue: widget.current,
-              enabled: !_saving,
-              autofocus: true,
-              keyboardType: TextInputType.emailAddress,
-              autocorrect: false,
-              enableSuggestions: false,
-              decoration: const InputDecoration(
-                labelText: 'Email address',
-                errorMaxLines: 3,
-              ),
-              onChanged: (value) {
-                _address = value.trim().toLowerCase();
-                if (_error != null) setState(() => _error = null);
-              },
-              validator: (_) {
-                if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(_address)) {
-                  return 'Enter a valid email address.';
-                }
-                return _address == widget.current
-                    ? 'Enter a different email address.'
-                    : null;
-              },
-            ),
-            if (_error != null)
-              Semantics(
-                liveRegion: true,
-                child: Text(
-                  _error!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-              ),
-          ],
+    child: _needsSignIn ? _signInFirst(context) : _editor(context),
+  );
+
+  Widget _signInFirst(BuildContext context) => AlertDialog(
+    scrollable: true,
+    title: const Text('Sign in again'),
+    content: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'To protect your account, you can edit your email only within 15 minutes of signing in.',
         ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: _saving ? null : () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: _saving ? null : _save,
-          child: Text(_saving ? 'Saving…' : 'Save email'),
-        ),
+        if (_error != null) _errorText(context),
       ],
     ),
+    actions: [
+      TextButton(
+        onPressed: _saving ? null : () => Navigator.of(context).pop(),
+        child: const Text('Cancel'),
+      ),
+      FilledButton(
+        onPressed: _saving ? null : _signInAgain,
+        child: Text(_saving ? 'Signing out…' : 'Sign in again'),
+      ),
+    ],
+  );
+
+  Widget _editor(BuildContext context) => AlertDialog(
+    scrollable: true,
+    title: const Text('Edit email'),
+    content: Form(
+      key: _form,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Verify the new address to get plan offers and recover your account. Your old link will stop working.',
+          ),
+          const SizedBox(height: 16),
+          TextFormField(
+            initialValue: widget.current,
+            enabled: !_saving,
+            autofocus: true,
+            keyboardType: TextInputType.emailAddress,
+            autocorrect: false,
+            enableSuggestions: false,
+            decoration: const InputDecoration(
+              labelText: 'Email address',
+              errorMaxLines: 3,
+            ),
+            onChanged: (value) {
+              _address = value.trim().toLowerCase();
+              if (_error != null) setState(() => _error = null);
+            },
+            validator: (_) {
+              if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(_address)) {
+                return 'Enter a valid email address.';
+              }
+              return _address == widget.current
+                  ? 'Enter a different email address.'
+                  : null;
+            },
+          ),
+          if (_error != null) _errorText(context),
+        ],
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: _saving ? null : () => Navigator.of(context).pop(),
+        child: const Text('Cancel'),
+      ),
+      FilledButton(
+        onPressed: _saving ? null : _save,
+        child: Text(_saving ? 'Saving…' : 'Save email'),
+      ),
+    ],
   );
 }

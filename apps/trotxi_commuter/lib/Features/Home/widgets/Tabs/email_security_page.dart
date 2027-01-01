@@ -200,6 +200,10 @@ class _EmailSecurityPageState extends State<EmailSecurityPage>
         widget.section != EmailSecuritySection.password || !_enabled;
     final showPassword =
         widget.section != EmailSecuritySection.email || !_enabled;
+    final link = TextButton.styleFrom(
+      padding: EdgeInsets.zero,
+      alignment: AlignmentDirectional.centerStart,
+    );
     return Scaffold(
       backgroundColor: colors.backgroundDefault,
       appBar: CommuterDetailBar(
@@ -212,7 +216,8 @@ class _EmailSecurityPageState extends State<EmailSecurityPage>
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : SafeArea(
-              child: Center(
+              child: Align(
+                alignment: Alignment.topCenter,
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 560),
                   child: Form(
@@ -222,7 +227,9 @@ class _EmailSecurityPageState extends State<EmailSecurityPage>
                         Text(
                           _enabled
                               ? (widget.section == EmailSecuritySection.email
-                                    ? 'Verify your email to recover your account when you need it.'
+                                    ? (_verified
+                                          ? 'You can use this email to recover your account.'
+                                          : 'Verify your email to recover your account and receive plan offers.')
                                     : 'Choose a password you don’t use anywhere else.')
                               : 'Add an email and password to this account.',
                           style: AppTypography.body.copyWith(
@@ -281,25 +288,25 @@ class _EmailSecurityPageState extends State<EmailSecurityPage>
                             ),
                           ),
                         if (_enabled && !_verified && showEmail) ...[
-                          const SizedBox(height: 16),
-                          Semantics(
-                            liveRegion: true,
-                            child: Text(
-                              _notice ??
-                                  'Verify this address to recover your account and receive plan offers.',
-                            ),
-                          ),
+                          if (_notice != null) ...[
+                            const SizedBox(height: 16),
+                            Semantics(liveRegion: true, child: Text(_notice!)),
+                          ],
+                          const SizedBox(height: 8),
                           if (phone?.isNotEmpty == true &&
                               widget.client.currentAccount?.email == null)
                             TextButton(
+                              style: link,
                               onPressed: _busy || _checking ? null : _editEmail,
                               child: const Text('Edit email'),
                             ),
                           TextButton(
+                            style: link,
                             onPressed: _busy || _checking ? null : _verifyEmail,
                             child: const Text('Send email verification link'),
                           ),
                           TextButton(
+                            style: link,
                             onPressed: _busy || _checking ? null : _load,
                             child: Text(
                               _checking
@@ -308,7 +315,9 @@ class _EmailSecurityPageState extends State<EmailSecurityPage>
                             ),
                           ),
                         ],
-                        if (_enabled && _verified && showEmail) ...[
+                        if (_enabled &&
+                            _verified &&
+                            widget.section == EmailSecuritySection.all) ...[
                           const SizedBox(height: 12),
                           Text(
                             'Contact email verified. You can use it for account recovery.',

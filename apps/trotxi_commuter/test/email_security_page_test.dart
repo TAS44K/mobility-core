@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trotxi_client/trotxi_client.dart' as wire;
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/email_security_page.dart';
+import 'package:trotxi_commuter/core/api/commuter_api.dart' show CommuterStage;
 import 'package:trotxi_commuter/core/config/theme/app_theme.dart';
 
 import 'replacement_fixture.dart';
@@ -98,6 +99,128 @@ void main() {
       expect(find.text('Send email verification link'), findsNothing);
     },
   );
+
+  for (final refused in [false, true]) {
+    testWidgets(
+      refused
+          ? 'a refused email edit offers a new sign-in'
+          : 'an older session is asked to sign in before typing an email',
+      (tester) async {
+        final f = Fixture();
+        addTearDown(f.api.dispose);
+        await f.signedIn();
+        final previous = f.reply;
+        f.reply = (r) => switch (r.path) {
+          '/v1/me/email-access' => jsonResponse({
+            'data': {
+              'email': 'typo@example.com',
+              'passwordEnabled': true,
+              'emailVerified': false,
+            },
+          }),
+          '/v1/me/email-access/link' => jsonResponse({
+            'error': {
+              'code': 'recent_signin_required',
+              'message': 'Sign in again before changing your sign-in methods.',
+            },
+          }, 403),
+          '/v1/me' => jsonResponse({
+            'data': {...account(), 'phone': '0241234567'},
+          }),
+          _ => previous(r),
+        };
+        final loading = f.api.load();
+        await tester.pump(Duration.zero);
+        await tester.pumpAndSettle();
+        await loading;
+        expect(f.api.signedInRecently, isFalse);
+        if (refused) {
+          // The app believes the sign-in is recent. The server disagrees.
+          final restored = f.api.currentAccount!;
+          await f.signedIn();
+          f.api.currentAccount = restored;
+          expect(f.api.signedInRecently, isTrue);
+        }
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: EmailSecurityPage(
+              client: f.api,
+              section: EmailSecuritySection.email,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          tester.getTopLeft(find.textContaining('Verify your email')).dy,
+          lessThan(100),
+          reason: 'content starts under the title',
+        );
+        for (final label in [
+          'Edit email',
+          'Send email verification link',
+          "I've verified my email",
+        ]) {
+          expect(
+            tester.getTopLeft(find.text(label)).dx,
+            closeTo(
+              tester.getTopLeft(find.textContaining('Verify your email')).dx,
+              0.5,
+            ),
+            reason: label,
+          );
+        }
+        await tester.tap(find.text('Edit email'));
+        await tester.pumpAndSettle();
+        if (refused) {
+          await tester.enterText(
+            find.byType(TextFormField),
+            'fixed@example.com',
+          );
+          await tester.tap(find.text('Save email'));
+          await tester.pumpAndSettle();
+        }
+        expect(find.byType(TextFormField), findsNothing);
+        expect(find.textContaining('within 15 minutes'), findsOneWidget);
+        expect(
+          f.requests.where((r) => r.path.endsWith('/link')),
+          hasLength(refused ? 1 : 0),
+        );
+
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
+        expect(f.api.currentAccount, isNotNull, reason: 'Cancel stays in');
+
+        await tester.tap(find.text('Edit email'));
+        await tester.pumpAndSettle();
+        if (refused) {
+          await tester.enterText(
+            find.byType(TextFormField),
+            'fixed@example.com',
+          );
+          await tester.tap(find.text('Save email'));
+          await tester.pumpAndSettle();
+        }
+        await tester.tap(find.widgetWithText(FilledButton, 'Sign in again'));
+        await tester.pumpAndSettle();
+        expect(f.api.stage.value, CommuterStage.signedOut);
+        expect(f.api.authNotice, contains('edit your email in Profile'));
+
+        await f.signedIn();
+        f.api.completeSignIn(
+          wire.Account(
+            (b) => b
+              ..id = 'ama'
+              ..displayName = 'Ama'
+              ..role = wire.AccountRoleEnum.commuter
+              ..createdAt = DateTime.utc(2026),
+          ),
+        );
+        expect(f.api.authNotice, isNull, reason: 'shown once');
+        expect(f.api.signedInRecently, isTrue);
+      },
+    );
+  }
 
   testWidgets('contact status refreshes manually and when the app resumes', (
     tester,
