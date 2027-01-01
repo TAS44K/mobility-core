@@ -707,7 +707,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                       : lifecycleAsync.when(
                           data: (state) => _buildLifecycleSection(state),
                           loading: () => [const CommuterSkeleton.journey()],
-                          error: (err, st) => [_buildErrorCard()],
+                          error: (err, st) => [_buildErrorCard(err)],
                         )),
                   if (waiting && (offer != null || _decline != null)) ...[
                     const SizedBox(height: 16),
@@ -1002,7 +1002,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
     };
   }
 
-  Widget _buildErrorCard() {
+  Widget _buildErrorCard(Object? error) {
     final colors = context.appColors;
     return Container(
       width: double.infinity,
@@ -1024,6 +1024,8 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
             ),
           ),
           const SizedBox(height: 8),
+          if (error is OfflineException)
+            SavedBoardingButton(client: widget.client),
           TextButton(onPressed: _refresh, child: const Text('Try again')),
         ],
       ),
@@ -1147,7 +1149,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
         plan != null &&
         (plan.access.canReserve || plan.upcomingCoverage != null)) {
       if (upcomingState.isLoading) return const CommuterSkeleton.journey();
-      if (upcomingState.hasError) return _buildErrorCard();
+      if (upcomingState.hasError) return _buildErrorCard(upcomingState.error);
       return _buildStatusCard(
         icon: Icons.event_available_rounded,
         title: 'No upcoming departures',
@@ -1378,6 +1380,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
                     )),
                     client: widget.client,
                     reservationId: detail.reservation.id,
+                    detail: detail,
                     tripId: tripId,
                   )
                 : null,

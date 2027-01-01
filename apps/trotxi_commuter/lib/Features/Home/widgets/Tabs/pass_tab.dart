@@ -10,6 +10,9 @@ import 'package:trotxi_client/trotxi_client.dart' as wire;
 import 'package:trotxi_commuter/core/api/commuter_api.dart';
 import 'package:trotxi_commuter/core/config/theme/app_colors.dart';
 import 'package:trotxi_commuter/core/config/theme/app_typography.dart';
+import 'package:trotxi_commuter/core/cache/offline_boarding.dart';
+
+part 'offline_boarding_view.dart';
 
 class PassTab extends StatefulWidget {
   const PassTab({
@@ -31,6 +34,27 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
   List<wire.Reservation> _seats = [];
   String? _selectedId, _passUrl, _boardingCode;
   DateTime? _expiresAt;
+  DateTime? _issuedAt;
+  int? _issuedRevision;
+
+  void _saveCode(wire.Reservation seat) {
+    final code = _boardingCode, updated = _issuedAt, revision = _issuedRevision;
+    if (code == null ||
+        updated == null ||
+        revision == null ||
+        _passUrl == null ||
+        _selectedId != seat.id) {
+      return;
+    }
+    widget.client.offlineBoarding.remember(
+      revision: revision,
+      row: seat,
+      code: code,
+      updated: updated,
+      detail: _matches(_detail, seat) && !_detailStale ? _detail : null,
+    );
+  }
+
   bool _loading = true, _foreground = true, _routeCurrent = true;
   bool get _visible => _foreground && _routeCurrent;
   Object? _error;
@@ -70,6 +94,7 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
           _matches(detail, seat)) {
         _detailStale = false;
         setState(() => _detail = detail);
+        _saveCode(seat);
       }
     } on TrotxiException catch (e) {
       // A refusal must also invalidate a concurrent or already issued pass.
@@ -292,7 +317,8 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
     });
     try {
       if (seat != null) unawaited(_loadDetail(seat));
-      final pass = await widget.client.issuePass(id);
+      var revision = widget.client.offlineBoarding.revision;
+      final pass = await widget.client.issuePass(id, journey: seat);
       if (!mounted || attempt != _attempt || id != _selectedId || !_visible) {
         return;
       }
@@ -312,6 +338,7 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
             'Your journey has changed. Refresh your reservations.',
           );
         }
+        revision = widget.client.offlineBoarding.revision;
         _seats = rows;
         _loadingDetailFor = null;
         _detailStale = true;
@@ -328,12 +355,15 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
         );
       }
       setState(() {
+        _issuedAt = widget.now();
+        _issuedRevision = revision;
         _passUrl = pass.qrToken;
         _boardingCode = pass.boardingCode;
         _expiresAt = pass.expiresAt;
         _remaining = pass.expiresAt.difference(widget.now());
         _loading = false;
       });
+      _saveCode(_seats.firstWhere((s) => s.id == id));
       final delay =
           pass.expiresAt.difference(widget.now()) - const Duration(seconds: 3);
       _refreshTimer = Timer(
@@ -371,7 +401,21 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
   bool get _empty => !_loading && _error == null && _seats.isEmpty;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) {
+    final id = _selectedId ?? widget.initialReservationId;
+    if (_visible &&
+        _error is OfflineException &&
+        widget.client.offlineBoarding.journeys(id).isNotEmpty) {
+      return OfflineBoardingPage(
+        client: widget.client,
+        reservationId: id,
+        onRetry: () => _loadSeats(),
+      );
+    }
+    return _online(context);
+  }
+
+  Widget _online(BuildContext context) => Scaffold(
     backgroundColor: context.appColors.backgroundDefault,
     appBar: CommuterDetailBar(
       title:
@@ -790,9 +834,11 @@ class HomeBoardingCode extends StatefulWidget {
     required this.client,
     required this.reservationId,
     required this.tripId,
+    this.detail,
   });
   final CommuterApi client;
   final String reservationId, tripId;
+  final wire.ReservationDetail? detail;
 
   @override
   State<HomeBoardingCode> createState() => _HomeBoardingCodeState();
@@ -841,7 +887,11 @@ class _HomeBoardingCodeState extends State<HomeBoardingCode>
       _failed = false;
     });
     try {
-      final pass = await widget.client.issuePass(widget.reservationId);
+      final revision = widget.client.offlineBoarding.revision;
+      final pass = await widget.client.issuePass(
+        widget.reservationId,
+        journey: widget.detail?.reservation,
+      );
       if (!mounted ||
           attempt != _attempt ||
           session != widget.client.sessionGeneration) {
@@ -858,10 +908,34 @@ class _HomeBoardingCodeState extends State<HomeBoardingCode>
         _loading = false;
       });
       _expiry = Timer(remaining, _hide);
-    } catch (_) {
+      final detail = widget.detail;
+      if (detail != null &&
+          detail.reservation.id == widget.reservationId &&
+          detail.reservation.tripId == pass.tripId) {
+        widget.client.offlineBoarding.remember(
+          revision: revision,
+          row: detail.reservation,
+          detail: detail,
+          code: pass.boardingCode,
+          updated: DateTime.now(),
+        );
+      }
+    } catch (error) {
       if (!mounted ||
           attempt != _attempt ||
           session != widget.client.sessionGeneration) {
+        return;
+      }
+      if (error is OfflineException &&
+          widget.client.offlineBoarding
+              .journeys(widget.reservationId)
+              .any((j) => j.trip == widget.tripId)) {
+        _hide();
+        OfflineBoardingPage.open(
+          context,
+          widget.client,
+          reservationId: widget.reservationId,
+        );
         return;
       }
       setState(() {

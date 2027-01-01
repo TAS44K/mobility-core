@@ -247,6 +247,8 @@ class HomePageState extends State<HomePage> {
                   style: const TextStyle(color: AppColors.textsecondary),
                 ),
                 const SizedBox(height: 24),
+                if (_activeError is OfflineException)
+                  SavedBoardingButton(client: widget.client),
                 ElevatedButton.icon(
                   onPressed: _fetchCurrentUser,
                   icon: const Icon(Icons.refresh),

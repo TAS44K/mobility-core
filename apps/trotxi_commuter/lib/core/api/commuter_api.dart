@@ -6,6 +6,7 @@ import 'package:trotxi_client/commuter_session_client.dart';
 import 'package:trotxi_client/scoped_token_store.dart';
 import 'package:trotxi_client/trotxi_client.dart' as wire;
 import 'package:trotxi_commuter/core/cache/public_cache.dart';
+import 'package:trotxi_commuter/core/cache/offline_boarding.dart';
 
 export 'package:trotxi_client/trotxi_client.dart'
     show
@@ -65,6 +66,135 @@ class CommuterApi extends CommuterDataClient {
   set currentAccount(wire.Account? value) {
     _accountGeneration = store.generation;
     _account = value;
+    offlineBoarding.attach(value?.id);
+  }
+
+  late final offlineBoarding = OfflineBoarding(store);
+
+  bool get offlineStartup =>
+      stage.value == CommuterStage.failed &&
+      startupError is wire.OfflineException &&
+      !upgradeRequired.value &&
+      offlineBoarding.journeys().isNotEmpty;
+
+  Future<T> _boardingRead<T>(String? id, Future<T> Function() read) async {
+    final generation = sessionGeneration;
+    try {
+      return await read();
+    } on wire.TrotxiException catch (error) {
+      if (!_closed && generation == store.generation) {
+        if (error is wire.UnauthorizedException ||
+            error is wire.ApiException &&
+                const [401, 403].contains(error.statusCode)) {
+          offlineBoarding.clear();
+          offlineBoarding.attach(currentAccount?.id);
+        } else if (id != null &&
+            error is wire.ApiException &&
+            const [404, 409, 410].contains(error.statusCode)) {
+          offlineBoarding.forget(id);
+        }
+      }
+      rethrow;
+    }
+  }
+
+  // A list refresh may observe a cancellation before the very first POST
+  // returns. There is no saved entry to remove yet. Invalidate that request
+  // too, without blocking an unrelated leg's pass or replaying a POST.
+  final _issuing = <Object, wire.Reservation>{};
+
+  @override
+  Future<wire.Pass> issuePass(
+    String reservationId, {
+    wire.Reservation? journey,
+  }) async {
+    final request = Object();
+    if (journey != null) _issuing[request] = journey;
+    try {
+      final pass = await _boardingRead(
+        reservationId,
+        () => super.issuePass(reservationId),
+      );
+      if (journey != null && !_issuing.containsKey(request)) {
+        throw const wire.ApiException(
+          409,
+          'Your journey has changed. Refresh your reservations.',
+        );
+      }
+      offlineBoarding.removeWhere(
+        (j) => j.id == reservationId && j.trip != pass.tripId,
+      );
+      return pass;
+    } finally {
+      _issuing.remove(request);
+    }
+  }
+
+  @override
+  Future<List<wire.Reservation>> reservations({
+    required wire.Date from,
+    required wire.Date to,
+  }) async {
+    final rows = await _boardingRead(
+      null,
+      () => super.reservations(from: from, to: to),
+    );
+    // Only a complete paginated response can authoritatively remove a journey.
+    bool covered(DateTime day) =>
+        !day.isBefore(from.toDateTime(utc: true)) &&
+        !day.isAfter(to.toDateTime(utc: true));
+    _issuing.removeWhere(
+      (_, seat) =>
+          covered(seat.travelDate.toDateTime(utc: true)) &&
+          !rows.any((r) => r.id == seat.id && SavedJourney.eligible(r)),
+    );
+    offlineBoarding.removeWhere((j) => covered(j.day) && !rows.any(j.matches));
+    return rows;
+  }
+
+  @override
+  Future<wire.ReservationDetail> reservationDetail(String id) async {
+    final detail = await _boardingRead(id, () => super.reservationDetail(id));
+    final row = detail.reservation;
+    final trip = detail.trip;
+    if (row.id != id ||
+        !SavedJourney.eligible(row) ||
+        trip != null &&
+            (trip.id != row.tripId ||
+                !const {'scheduled', 'active'}.contains(trip.status.name))) {
+      _issuing.removeWhere((_, seat) => seat.id == id);
+      offlineBoarding.forget(id);
+    } else {
+      offlineBoarding.removeWhere(
+        (j) =>
+            j.id == id &&
+            (!j.matches(row) ||
+                trip != null && trip.scheduledAt.toUtc() != j.departure),
+      );
+    }
+    return detail;
+  }
+
+  void _observeTrip(wire.Trip trip) {
+    if (trip.status == wire.TripStatusEnum.completed ||
+        trip.status == wire.TripStatusEnum.cancelled) {
+      _issuing.removeWhere((_, seat) => seat.tripId == trip.id);
+      offlineBoarding.removeWhere((j) => j.trip == trip.id, invalidate: true);
+    }
+  }
+
+  @override
+  Future<wire.LiveTrip> liveTrip(String id) async {
+    final live = await super.liveTrip(id);
+    _observeTrip(live.trip);
+    return live;
+  }
+
+  @override
+  Future<wire.Trip> trip(String id) async {
+    final value = await super.trip(id);
+    _observeTrip(value);
+    return value;
   }
 
   // Only share simultaneous reads, never retain a settled booking across edits.
@@ -76,6 +206,14 @@ class CommuterApi extends CommuterDataClient {
     wire.ReservationDecision input,
   ) async {
     final result = await super.decideReservation(input);
+    final row = result.reservation;
+    if (!SavedJourney.eligible(row)) {
+      _issuing.removeWhere((_, seat) => seat.id == row.id);
+    }
+    offlineBoarding.removeWhere(
+      (j) => j.id == row.id && !j.matches(row),
+      invalidate: true,
+    );
     invalidateHomeReservations();
     return result;
   }
@@ -119,6 +257,13 @@ class CommuterApi extends CommuterDataClient {
     wire.Date resume,
   ) async {
     final result = await super.createPause(start, resume);
+    bool paused(DateTime day) =>
+        !day.isBefore(start.toDateTime(utc: true)) &&
+        day.isBefore(resume.toDateTime(utc: true));
+    _issuing.removeWhere(
+      (_, seat) => paused(seat.travelDate.toDateTime(utc: true)),
+    );
+    offlineBoarding.removeWhere((j) => paused(j.day), invalidate: true);
     invalidateHomeReservations();
     membershipRevision.value++;
     return result;
@@ -167,6 +312,10 @@ class CommuterApi extends CommuterDataClient {
       final restored = await auth.restore();
       if (_closed || attempt != _loadAttempt) return;
       currentAccount = restored;
+      if (restored != null) {
+        await offlineBoarding.restore(account: restored.id);
+        if (_closed || attempt != _loadAttempt) return;
+      }
       stage.value = restored == null
           ? CommuterStage.signedOut
           : CommuterStage.ready;
@@ -180,6 +329,18 @@ class CommuterApi extends CommuterDataClient {
               0,
               'Could not restore your session. Please retry.',
             );
+      if (startupError is wire.OfflineException && !upgradeRequired.value) {
+        // Read-only fallback. Never manufacture an authenticated account.
+        await offlineBoarding.restore(account: null);
+        if (_closed || attempt != _loadAttempt) return;
+      } else if (startupError is wire.UnauthorizedException ||
+          startupError is wire.ApiException &&
+              const [
+                401,
+                403,
+              ].contains((startupError as wire.ApiException).statusCode)) {
+        offlineBoarding.clear();
+      }
       stage.value = CommuterStage.failed;
     }
   }
@@ -193,7 +354,11 @@ class CommuterApi extends CommuterDataClient {
     stage.value = CommuterStage.ready;
   }
 
-  Future<bool> signOut() => auth.signOut();
+  Future<bool> signOut() async {
+    final result = await auth.signOut();
+    await offlineBoarding.settled;
+    return result;
+  }
 
   Future<void> signInEmail(String email, String password) async {
     _loadAttempt++;
@@ -333,6 +498,7 @@ class CommuterApi extends CommuterDataClient {
     _closed = true;
     _loadAttempt++;
     store.onCleared = null;
+    offlineBoarding.dispose();
     super.dispose();
     stage.dispose();
     identityRevision.dispose();

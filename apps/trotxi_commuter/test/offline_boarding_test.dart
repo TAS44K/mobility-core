@@ -1,0 +1,578 @@
+import 'dart:async';
+import 'package:trotxi_client/trotxi_client.dart' as wire;
+import 'package:trotxi_commuter/core/cache/offline_boarding.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:trotxi_commuter/Features/Home/widgets/Tabs/pass_tab.dart';
+import 'package:trotxi_commuter/core/config/theme/app_theme.dart';
+import 'package:trotxi_commuter/main.dart';
+import 'commuter_fonts.dart';
+import 'replacement_fixture.dart';
+
+Map<String, Object?> sampleRow(
+  DateTime departure, {
+  String id = 'ride',
+  String status = 'reserved',
+  String tripStatus = 'scheduled',
+}) => {
+  'id': id,
+  'tripId': 'trip-$id',
+  'direction': id == 'ride' ? 'outbound' : 'return',
+  'travelDate': departure.toIso8601String().substring(0, 10),
+  'status': status,
+  'source': 'confirmation',
+  'journeyConfirmed': true,
+  'tripStatus': tripStatus,
+  'tripScheduledAt': departure.toIso8601String(),
+  'pickupOccurrenceId': 'pickup',
+  'dropoffOccurrenceId': 'dropoff',
+  'version': 1,
+  'createdAt': timestamp,
+  'updatedAt': timestamp,
+};
+
+Map<String, Object?> sampleDetail(Map<String, Object?> row) => {
+  'reservation': row,
+  'route': {'id': 'route', 'name': 'Test corridor'},
+  'trip': {
+    'id': row['tripId'],
+    'scheduledAt': row['tripScheduledAt'],
+    'status': row['tripStatus'],
+  },
+  for (final pickup in [true, false])
+    (pickup ? 'pickupStop' : 'dropoffStop'): {
+      'occurrenceId': pickup ? 'pickup' : 'dropoff',
+      'name': pickup ? 'Okponglo' : 'Circle',
+      'location': {'latitude': 5.6, 'longitude': -.1},
+      'ordinal': pickup ? 1 : 2,
+    },
+};
+
+ResponseBody offline(RequestOptions r) => throw DioException(
+  requestOptions: r,
+  type: DioExceptionType.connectionError,
+);
+
+Future<Fixture> makeFixture() async {
+  final f = Fixture();
+  await f.signedIn();
+  await f.api.load();
+  return f;
+}
+
+Future<Fixture> signedInFixture(WidgetTester t) async {
+  final pending = makeFixture();
+  await t.pump(const Duration(milliseconds: 500));
+  final f = await pending;
+  expect(f.api.currentAccount?.id, 'rider-Ama');
+  return f;
+}
+
+void serve(
+  Fixture f,
+  DateTime now, {
+  DateTime? departure,
+  String id = 'ride',
+  String status = 'reserved',
+}) {
+  final row = sampleRow(
+    departure ?? now.add(const Duration(minutes: 20)),
+    id: id,
+    status: status,
+  );
+  f.reply = (r) => switch (r.path) {
+    '/v1/me/reservations' => jsonResponse(page([row])),
+    _ when r.path == '/v1/me/reservations/$id' => jsonResponse({
+      'data': sampleDetail(row),
+    }),
+    _ when r.path == '/v1/me/reservations/$id/pass' => jsonResponse({
+      'data': {
+        'reservationId': id,
+        'tripId': 'trip-$id',
+        'boardingCode': id == 'ride' ? 'A3BC' : 'W7XY',
+        'qrToken': 'rotating-proof',
+        'expiresAt': now.add(const Duration(seconds: 60)).toIso8601String(),
+      },
+    }),
+    _ => throw StateError('Unexpected request'),
+  };
+}
+
+Future<void> showPass(
+  WidgetTester t,
+  Fixture f,
+  DateTime Function() now, {
+  String? id = 'ride',
+}) async {
+  await t.pumpWidget(const SizedBox());
+  await t.pumpWidget(
+    MaterialApp(
+      theme: AppTheme.lightTheme,
+      home: PassTab(client: f.api, initialReservationId: id, now: now),
+    ),
+  );
+  await t.pumpAndSettle();
+}
+
+void main() {
+  setUpAll(loadCommuterFonts);
+  testWidgets(
+    'a failed renewal replaces the QR with this journey’s masked offline code',
+    (t) async {
+      final f = await signedInFixture(t);
+      var now = DateTime.now().toUtc();
+      serve(f, now);
+      await showPass(t, f, () => now);
+      expect(find.byType(BoardingQr), findsOneWidget);
+      f.reply = offline;
+      now = now.add(const Duration(minutes: 1));
+      await t.pump(const Duration(minutes: 1));
+      await t.pumpAndSettle();
+      expect(find.byType(BoardingQr), findsNothing);
+      expect(find.text('Offline boarding code'), findsOneWidget);
+      expect(find.textContaining('Last updated'), findsOneWidget);
+      expect(find.textContaining('Okponglo'), findsOneWidget);
+      expect(find.textContaining('Circle'), findsOneWidget);
+      expect(find.text('A 3 B C'), findsNothing);
+      await t.tap(find.byTooltip('Show code'));
+      await t.pump();
+      expect(find.text('A 3 B C'), findsOneWidget);
+      expect(f.storage.values.values.join(), isNot(contains('rotating-proof')));
+      expect(f.storage.values.values.join(), isNot(contains('latitude')));
+      await t.pumpWidget(const SizedBox());
+      f.api.dispose();
+    },
+  );
+
+  testWidgets(
+    'an offline restart offers the saved journey without opening Home',
+    (t) async {
+      final f = await signedInFixture(t);
+      final now = DateTime.now().toUtc();
+      serve(f, now);
+      await showPass(t, f, () => now);
+      await t.pumpWidget(const SizedBox());
+      final restored = Fixture()..reply = offline;
+      f.api.dispose();
+      restored.storage.values.addAll(f.storage.values);
+      await t.pumpWidget(TrotxiCommuterApp(client: restored.api));
+      await t.pumpAndSettle();
+      expect(find.text('Offline boarding code'), findsOneWidget);
+      expect(find.byType(BoardingQr), findsNothing);
+      expect(restored.api.currentAccount, isNull);
+      expect(restored.requests.map((r) => r.path), ['/bootstrap']);
+      expect(find.text('Try again'), findsOneWidget);
+      await t.pumpWidget(const SizedBox());
+      restored.api.dispose();
+    },
+  );
+  testWidgets(
+    'a restart respects biometric lock before showing even journey details',
+    (t) async {
+      final f = await signedInFixture(t);
+      final now = DateTime.now().toUtc();
+      serve(f, now);
+      await showPass(t, f, () => now);
+      await t.pumpWidget(const SizedBox());
+      f.api.dispose();
+      final restored = Fixture()..reply = offline;
+      restored.storage.values.addAll(f.storage.values);
+      restored
+              .storage
+              .values['${restored.store.scope.storageKey}.biometric-unlock'] =
+          'enabled';
+      await t.pumpWidget(TrotxiCommuterApp(client: restored.api));
+      await t.pumpAndSettle();
+      expect(restored.api.offlineStartup, isTrue);
+      expect(find.text('Unlock Trotxi'), findsOneWidget);
+      expect(find.textContaining('Okponglo'), findsNothing);
+      expect(find.byTooltip('Show code'), findsNothing);
+      await t.pumpWidget(const SizedBox());
+      restored.api.dispose();
+    },
+  );
+
+  testWidgets(
+    'return and going stay separate and the requested leg cannot borrow another pass',
+    (t) async {
+      final f = await signedInFixture(t);
+      final now = DateTime.now().toUtc();
+      serve(f, now, status: 'pending');
+      await showPass(t, f, () => now);
+      serve(f, now, id: 'back', departure: now.add(const Duration(hours: 6)));
+      await showPass(t, f, () => now, id: 'back');
+      f.reply = offline;
+      await showPass(t, f, () => now, id: 'other');
+      expect(find.byTooltip('Show code'), findsNothing);
+      await showPass(t, f, () => now, id: 'back');
+      await t.tap(find.byTooltip('Show code'));
+      await t.pump();
+      expect(find.text('W 7 X Y'), findsOneWidget);
+      expect(find.text('A 3 B C'), findsNothing);
+      await showPass(t, f, () => now, id: null);
+      expect(find.textContaining('Coming back'), findsOneWidget);
+      expect(find.textContaining('Going'), findsOneWidget);
+      expect(find.byTooltip('Show code'), findsNWidgets(2));
+      expect(find.byType(BoardingQr), findsNothing);
+      serve(f, now);
+      await t.ensureVisible(find.text('Try again'));
+      await t.tap(find.text('Try again'));
+      await t.pumpAndSettle();
+      expect(find.byType(BoardingQr), findsOneWidget);
+      expect(find.text('Offline boarding code'), findsNothing);
+      await t.pumpWidget(const SizedBox());
+      f.api.dispose();
+    },
+  );
+
+  testWidgets(
+    'a fresh Home code can be used at 2x text and is hidden after backgrounding',
+    (t) async {
+      final f = await signedInFixture(t);
+      final now = DateTime.now().toUtc();
+      serve(f, now);
+      final pending = f.api.reservationDetail('ride');
+      await t.pump(const Duration(milliseconds: 500));
+      final detail = await pending;
+      await t.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: HomeBoardingCode(
+              client: f.api,
+              reservationId: 'ride',
+              tripId: 'trip-ride',
+              detail: detail,
+            ),
+          ),
+        ),
+      );
+      await t.tap(find.text('Show code'));
+      await t.pumpAndSettle();
+      expect(f.api.offlineBoarding.journeys().single.code, 'A3BC');
+      await t.tap(find.text('Hide code'));
+      await t.pumpAndSettle();
+      final count = f.requests.length;
+      f.reply = offline;
+      await t.tap(find.text('Show code'));
+      await t.pumpAndSettle();
+      expect(find.text('Offline boarding code'), findsOneWidget);
+      expect(f.requests.length, count + 1);
+      expect(f.requests.last.path, endsWith('/pass'));
+      await t.pumpWidget(const SizedBox());
+      await t.binding.setSurfaceSize(const Size(320, 640));
+      addTearDown(() => t.binding.setSurfaceSize(null));
+      t.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      f.reply = offline;
+      await t.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: Scaffold(body: SavedBoardingButton(client: f.api)),
+        ),
+      );
+      await t.tap(find.text('Show saved code'));
+      await t.pumpAndSettle();
+      await t.ensureVisible(find.byTooltip('Show code'));
+      await t.pumpAndSettle();
+      await t.tap(find.byTooltip('Show code'));
+      await t.pumpAndSettle();
+      expect(find.text('A 3 B C'), findsOneWidget);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await t.pump();
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await t.pumpAndSettle();
+      expect(find.text('A 3 B C'), findsNothing);
+      expect(find.byTooltip('Show code'), findsOneWidget);
+      await t.pumpWidget(const SizedBox());
+      f.api.dispose();
+    },
+  );
+
+  for (final status in [403, 404, 409, 500]) {
+    testWidgets(
+      'HTTP $status is not offline and never substitutes a saved code',
+      (t) async {
+        final f = await signedInFixture(t);
+        final now = DateTime.now().toUtc();
+        serve(f, now);
+        await showPass(t, f, () => now);
+        expect(f.api.offlineBoarding.journeys(), hasLength(1));
+        f.reply = (r) => jsonResponse({
+          'error': {'code': 'error', 'message': 'Unavailable'},
+        }, status);
+        await showPass(t, f, () => now);
+        expect(find.byType(BoardingQr), findsNothing);
+        expect(find.byTooltip('Show code'), findsNothing);
+        expect(
+          f.api.offlineBoarding.journeys(),
+          hasLength(status == 500 ? 1 : 0),
+        );
+        await t.pumpWidget(const SizedBox());
+        f.api.dispose();
+      },
+    );
+  }
+
+  Future<Fixture> withJourney() async {
+    final f = await makeFixture();
+    addTearDown(f.api.dispose);
+    final now = DateTime.now().toUtc();
+    serve(f, now);
+    final detail = await f.api.reservationDetail('ride');
+    final store = f.api.offlineBoarding;
+    store.remember(
+      revision: store.revision,
+      row: detail.reservation,
+      detail: detail,
+      code: 'A3BC',
+      updated: now,
+    );
+    await store.settled;
+    expect(f.storage.values.values.join(), contains('A3BC'));
+    return f;
+  }
+
+  test(
+    'sign-out clears secure storage and blocks late network replies',
+    () async {
+      final f = await withJourney();
+      final store = f.api.offlineBoarding;
+      final detail = await f.api.reservationDetail('ride');
+      final revision = store.revision;
+      f.reply = (r) => jsonResponse({}, 204);
+      await f.api.signOut();
+      store.remember(
+        revision: revision,
+        row: detail.reservation,
+        code: 'A3BC',
+        updated: DateTime.now(),
+      );
+      await store.settled;
+      expect(store.journeys(), isEmpty);
+      expect(f.storage.values.values.join(), isNot(contains('A3BC')));
+    },
+  );
+
+  for (final situation in [
+    'different login',
+    'different owner',
+    'missing session',
+    'bad data',
+  ]) {
+    test('offline restart rejects a record with $situation', () async {
+      final f = await withJourney();
+      final next = Fixture()..reply = offline;
+      addTearDown(next.api.dispose);
+      next.storage.values.addAll(f.storage.values);
+      switch (situation) {
+        case 'different login':
+          await next.store.saveTokens(
+            accessToken: 'second',
+            refreshToken: 'replacement',
+          );
+        case 'different owner':
+          await next.api.offlineBoarding.restore(account: 'someone-else');
+        case 'missing session':
+          next.storage.values.remove(next.store.scope.storageKey);
+        default:
+          next.storage.values.updateAll(
+            (k, v) => v.contains('A3BC') ? 'bad' : v,
+          );
+      }
+      await next.api.load();
+      expect(next.api.offlineStartup, isFalse);
+      expect(next.api.offlineBoarding.journeys(), isEmpty);
+      expect(next.storage.values.values.join(), isNot(contains('A3BC')));
+    });
+  }
+
+  for (final state in [
+    'cancelled',
+    'completed',
+    'declined',
+    'boarded',
+    'missing',
+    'reassigned',
+    'rescheduled',
+  ]) {
+    test(
+      'an authoritative $state reservation removes only a covered journey',
+      () async {
+        final f = await withJourney();
+        final store = f.api.offlineBoarding;
+        final old = store.journeys().single;
+        final row = sampleRow(
+          old.departure!,
+          tripStatus: ['completed', 'cancelled'].contains(state)
+              ? state
+              : 'scheduled',
+          status: ['declined', 'boarded'].contains(state) ? state : 'reserved',
+        );
+        if (state == 'reassigned') row['tripId'] = 'different';
+        if (state == 'rescheduled') {
+          row['tripScheduledAt'] = old.departure!
+              .add(const Duration(hours: 1))
+              .toIso8601String();
+        }
+        f.reply = (r) => jsonResponse(page([]));
+        final other = old.day.subtract(const Duration(days: 1)).toDate();
+        await f.api.reservations(from: other, to: other);
+        expect(store.journeys(), hasLength(1));
+        f.reply = (r) => jsonResponse(page([if (state != 'missing') row]));
+        await f.api.reservations(from: old.day.toDate(), to: old.day.toDate());
+        await store.settled;
+        expect(store.journeys(), isEmpty);
+        expect(f.storage.values.values.join(), isNot(contains('A3BC')));
+      },
+    );
+  }
+
+  test(
+    'decline clears a code immediately, without a second list request',
+    () async {
+      final f = await withJourney();
+      final store = f.api.offlineBoarding;
+      final old = store.journeys().single;
+      f.reply = (_) => jsonResponse({
+        'data': {
+          'reservation': sampleRow(old.departure!, status: 'declined'),
+          'pass': null,
+        },
+      });
+      await f.api.decideReservation(
+        wire.ReservationDecision(
+          (b) => b
+            ..decision = wire.ReservationDecisionDecisionEnum.decline
+            ..direction = wire.ReservationDecisionDirectionEnum.outbound
+            ..travelDate = old.day.toDate(),
+        ),
+      );
+      await store.settled;
+      expect(store.journeys(), isEmpty);
+      expect(f.storage.values.values.join(), isNot(contains('A3BC')));
+    },
+  );
+
+  testWidgets(
+    'an overnight journey expires in memory and on disk at its cutoff',
+    (t) async {
+      final f = await signedInFixture(t);
+      final departure = DateTime.utc(2027, 1, 1, 23, 45);
+      var clock = departure.add(const Duration(hours: 1, minutes: 59));
+      final store = OfflineBoarding(f.store, clock: () => clock)
+        ..attach('rider-Ama');
+      serve(f, clock, departure: departure);
+      final pending = f.api.reservationDetail('ride');
+      await t.pump(const Duration(milliseconds: 500));
+      final detail = await pending;
+      store.remember(
+        revision: store.revision,
+        row: detail.reservation,
+        detail: detail,
+        code: 'A3BC',
+        updated: clock,
+      );
+      await t.pump();
+      expect(store.journeys(), hasLength(1));
+      expect(f.storage.values.values.join(), contains('A3BC'));
+      clock = clock.add(const Duration(minutes: 1));
+      await t.pump(const Duration(minutes: 1));
+      expect(store.journeys(), isEmpty);
+      expect(f.storage.values.values.join(), isNot(contains('A3BC')));
+      store.dispose();
+      f.api.dispose();
+    },
+  );
+  testWidgets(
+    'a cancellation during the first issue cannot recreate the saved code',
+    (t) async {
+      final f = await signedInFixture(t);
+      final now = DateTime.now().toUtc();
+      final departure = now.add(const Duration(minutes: 30));
+      serve(f, now, departure: departure);
+      final original = f.reply;
+      final gate = Completer<void>();
+      f.reply = (r) async {
+        if (r.path.endsWith('/pass')) await gate.future;
+        if (r.path == '/v1/me/reservations') {
+          return jsonResponse(
+            page([sampleRow(departure, tripStatus: 'cancelled')]),
+          );
+        }
+        return original(r);
+      };
+      await t.pumpWidget(
+        MaterialApp(
+          home: PassTab(
+            client: f.api,
+            initialReservationId: 'ride',
+            now: () => now,
+          ),
+        ),
+      );
+      await t.pump(const Duration(milliseconds: 500));
+      expect(f.requests.last.path, endsWith('/pass'));
+      final cancelled = f.api.reservations(
+        from: departure.toDate(),
+        to: departure.toDate(),
+      );
+      await t.pump(const Duration(milliseconds: 500));
+      await cancelled;
+      gate.complete();
+      await t.pumpAndSettle();
+      expect(find.byType(BoardingQr), findsNothing);
+      expect(f.api.offlineBoarding.journeys(), isEmpty);
+      expect(f.storage.values.values.join(), isNot(contains('A3BC')));
+      await t.pumpWidget(const SizedBox());
+      f.api.dispose();
+    },
+  );
+
+  test('a pause removes codes for the skipped dates', () async {
+    final f = await withJourney();
+    final store = f.api.offlineBoarding;
+    final day = store.journeys().single.day;
+    final resume = day.add(const Duration(days: 2)).toDate();
+    f.reply = (_) => jsonResponse({
+      'data': {
+        'id': 'pause',
+        'startDate': day.toDate().toString(),
+        'resumeDate': resume.toString(),
+        'status': 'scheduled',
+        'extensionApplied': false,
+      },
+    });
+    await f.api.createPause(day.toDate(), resume);
+    await store.settled;
+    expect(store.journeys(), isEmpty);
+    expect(f.storage.values.values.join(), isNot(contains('A3BC')));
+  });
+
+  test(
+    'a completed trip drops the code without another reservation read',
+    () async {
+      final f = await withJourney();
+      final store = f.api.offlineBoarding;
+      final j = store.journeys().single;
+      f.reply = (_) => jsonResponse({
+        'data': {
+          'id': j.trip,
+          'status': 'completed',
+          'serviceDate': j.day.toDate().toString(),
+          'scheduledAt': j.departure!.toIso8601String(),
+          'departureId': 'run',
+          'runNumber': 1,
+          'routeId': 'route',
+          'patternId': 'pattern',
+          'patternVersionId': 'version',
+          'direction': 'outbound',
+        },
+      });
+      await f.api.trip(j.trip);
+      await store.settled;
+      expect(store.journeys(), isEmpty);
+      expect(f.storage.values.values.join(), isNot(contains('A3BC')));
+    },
+  );
+}
