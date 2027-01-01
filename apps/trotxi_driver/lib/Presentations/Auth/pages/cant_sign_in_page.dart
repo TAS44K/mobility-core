@@ -48,12 +48,12 @@ class CantSignInPage extends StatelessWidget {
               title: 'Check your PIN',
               detail:
                   'Six digits. Once you have chosen your own PIN, use that one, not '
-                  'the temporary PIN from operations. A temporary PIN stops working '
+                  'the temporary PIN from our team. A temporary PIN stops working '
                   'after 72 hours.',
             ),
             const _Step(
               number: '3',
-              title: 'Ask operations for a new PIN',
+              title: 'Ask our team for a new PIN',
               detail:
                   'Once they have confirmed who you are, they issue a temporary PIN, '
                   'by email if your record has an address. Your old PIN stops working '
@@ -63,7 +63,7 @@ class CantSignInPage extends StatelessWidget {
               number: '4',
               title: 'Locked out?',
               detail:
-                  'Five wrong PINs locks the account for fifteen minutes. Operations '
+                  'Five wrong PINs lock the account for fifteen minutes. Our team '
                   'can unlock it sooner.',
               isLast: true,
             ),

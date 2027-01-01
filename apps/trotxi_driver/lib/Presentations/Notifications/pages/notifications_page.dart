@@ -106,7 +106,7 @@ class _DriverNotificationsPageState extends State<DriverNotificationsPage> {
                       ),
                     ),
                     subtitle: Text(
-                      'Operations updated your assignments.\n${DateFormat('d MMM · HH:mm').format(item.receivedAt.toUtc())} GMT',
+                      'Our team updated your assignments.\n${DateFormat('d MMM · h:mm a').format(item.receivedAt.toUtc())}',
                     ),
                     trailing: item.read
                         ? null

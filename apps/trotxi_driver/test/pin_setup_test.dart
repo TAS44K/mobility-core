@@ -509,10 +509,7 @@ void main() {
       await _type(tester, 'Confirm new PIN', '483920');
       await tester.tap(find.text('Save PIN'));
       await tester.pumpAndSettle();
-      expect(
-        find.textContaining('Ask Trotxi operations for a new one'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('Ask our team for a new one'), findsOneWidget);
       final save = tester.widget<FilledButton>(
         find.widgetWithText(FilledButton, 'Save PIN'),
       );
@@ -541,7 +538,7 @@ void main() {
       await tester.tap(find.text('Forgot PIN?'));
       await tester.pumpAndSettle();
       expect(find.byType(ForgotPinPage), findsOneWidget);
-      expect(find.textContaining('Operations resets your PIN'), findsOneWidget);
+      expect(find.textContaining('Our team resets your PIN'), findsOneWidget);
       expect(find.textContaining('works for 72 hours'), findsOneWidget);
       await tester.scrollUntilVisible(
         find.textContaining('cannot see the PIN you choose'),

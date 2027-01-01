@@ -96,7 +96,7 @@ class _PinSetupPageState extends State<PinSetupPage> {
     FocusScope.of(context).unfocus();
     if (_locked) return _send();
     final problem = widget.temporaryPin == null && _current.text.length != 6
-        ? 'Enter the six-digit temporary PIN from operations.'
+        ? 'Enter the six-digit temporary PIN from our team.'
         : pinProblem(_next.text) ??
               (_next.text != _confirm.text
                   ? 'The two new PINs do not match.'
@@ -156,15 +156,13 @@ class _PinSetupPageState extends State<PinSetupPage> {
       }
     } on InvalidCredentialsException {
       _settled();
-      _fail(
-        'The temporary PIN is not right. Check the email or ask operations.',
-      );
+      _fail('The temporary PIN is not right. Check the email or ask our team.');
     } on CredentialLockedException catch (error) {
       _settled();
       final minutes = (error.retryAfter.inSeconds / 60).ceil();
       _fail(
         'Too many wrong PINs. Try again in $minutes '
-        '${minutes == 1 ? 'minute' : 'minutes'}, or ask operations to unlock it.',
+        '${minutes == 1 ? 'minute' : 'minutes'}, or ask our team to unlock it.',
       );
     } on RateLimitException catch (error) {
       _fail(
@@ -184,6 +182,8 @@ class _PinSetupPageState extends State<PinSetupPage> {
       if (error.statusCode >= 400 && error.statusCode < 500) _settled();
       if (error.code == 'temporary_pin_expired') {
         setState(() => _expired = true);
+        _fail('Your temporary PIN has expired. Ask our team for a new one.');
+        return;
       }
       _fail(error.message);
     } on TrotxiException catch (error) {
@@ -207,7 +207,7 @@ class _PinSetupPageState extends State<PinSetupPage> {
       title: 'Choose your PIN',
       subtitle:
           'Choose a private six-digit PIN to replace your temporary PIN. '
-          'Operations cannot see it.',
+          'Our team cannot see it.',
       trailing: TextButton(
         onPressed: _working ? null : widget.onSignOut,
         child: Text(

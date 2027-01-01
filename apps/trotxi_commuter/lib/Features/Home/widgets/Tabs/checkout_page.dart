@@ -38,6 +38,9 @@ class _CheckoutPageState extends State<CheckoutPage>
   bool _busy = true, _refreshWhenIdle = false;
   String? _error;
   String? _checkoutPurchaseId, _verifyOnResume;
+  // Keep the reminder tied to the purchase that opened the browser.
+  // Only the server can confirm payment.
+  final Set<String> _returnedPurchases = {};
   Timer? _activationRefresh;
   int _load = 0;
   @override
@@ -88,7 +91,7 @@ class _CheckoutPageState extends State<CheckoutPage>
         setState(
           () => _error = e is TrotxiException
               ? e.message
-              : 'Could not complete checkout. Your saved request has not been discarded. Retry or contact operations.',
+              : 'Could not complete checkout. Your saved request has not been discarded. Retry or contact our team.',
         );
       }
     } finally {
@@ -151,6 +154,7 @@ class _CheckoutPageState extends State<CheckoutPage>
                       .firstOrNull
                       ?.id
             : null);
+    if (_verifyOnResume case final id?) _returnedPurchases.add(id);
     _verifyOnResume = null;
     if (target == null) return _recover();
     return _work(() async {
@@ -191,7 +195,7 @@ class _CheckoutPageState extends State<CheckoutPage>
     if (target == null) {
       throw const ApiException(
         409,
-        'This purchase cannot open checkout now. Check its status or contact operations.',
+        'This purchase cannot open checkout now. Check its status or contact our team.',
       );
     }
     // If the quote changes unexpectedly, require another explicit tap on the
@@ -212,7 +216,7 @@ class _CheckoutPageState extends State<CheckoutPage>
       if (!await widget.openCheckout(target)) {
         throw const ApiException(
           0,
-          'Could not open Paystack. Your purchase remains saved; retry opening it.',
+          'Could not open Paystack. Your purchase is saved. Try opening it again.',
         );
       }
     } catch (_) {
@@ -364,7 +368,9 @@ class _CheckoutPageState extends State<CheckoutPage>
     );
     final terms = purchase.offerTerms;
     final payable = paystackCheckoutUri(purchase, DateTime.now()) != null;
-    final guidance = purchaseGuidance(purchase);
+    final guidance =
+        purchaseGuidance(purchase) ??
+        (_returnedPurchases.contains(purchase.id) ? checkPaymentFirst : null);
     final activating = purchaseActivating(
       purchase.state,
       purchase.collectionState,
@@ -454,14 +460,25 @@ class _CheckoutPageState extends State<CheckoutPage>
         ),
         if (guidance != null) ...[
           const SizedBox(height: 12),
-          Text(
-            guidance,
-            style: AppTypography.bodySmall.copyWith(
-              color: colors.textSecondary,
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              guidance,
+              style: AppTypography.bodySmall.copyWith(
+                color: colors.textPrimary,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],
         if (payable) ...[
+          const SizedBox(height: 12),
+          Text(
+            paystackInstructions,
+            style: AppTypography.bodySmall.copyWith(
+              color: colors.textSecondary,
+            ),
+          ),
           const SizedBox(height: 18),
           SizedBox(
             width: double.infinity,

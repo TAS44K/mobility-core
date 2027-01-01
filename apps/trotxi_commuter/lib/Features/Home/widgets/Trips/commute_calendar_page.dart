@@ -455,7 +455,7 @@ class _CommuteReportPageState extends State<CommuteReportPage> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Completed journeys require recorded boarding and a completed trip. Missed, rider-cancelled, operator-cancelled and unseated journeys remain distinct. This report is activity history, not a billing statement.',
+                'Completed journeys require recorded boarding and a completed trip. The calendar shows missed trips, cancellations and journeys with no seat separately. This report is activity history, not a billing statement.',
                 style: AppTypography.bodySmall.copyWith(color: c.textSecondary),
               ),
               const SizedBox(height: 24),

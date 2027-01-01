@@ -112,7 +112,7 @@ void main() {
           } else {
             expect(find.text('No upcoming trips'), findsOneWidget);
             await tapText('History');
-            expect(find.text('Unseated'), findsOneWidget);
+            expect(find.text('No seat'), findsOneWidget);
           }
           expect(tester.takeException(), isNull);
           await tester.pumpWidget(const SizedBox());

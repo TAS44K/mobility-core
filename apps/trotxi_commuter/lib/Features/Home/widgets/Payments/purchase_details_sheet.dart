@@ -157,6 +157,9 @@ class _PurchaseDetailsSheetState extends State<_PurchaseDetailsSheet> {
       );
     }
 
+    final canContinue =
+        widget.onContinue != null &&
+        paystackCheckoutUri(purchase, DateTime.now()) != null;
     return SingleChildScrollView(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -170,9 +173,8 @@ class _PurchaseDetailsSheetState extends State<_PurchaseDetailsSheet> {
           const SizedBox(height: 20),
           _buildAmounts(context, purchase),
           const SizedBox(height: 20),
-          _buildPaymentStatus(context, purchase),
-          if (widget.onContinue != null &&
-              paystackCheckoutUri(purchase, DateTime.now()) != null) ...[
+          _buildPaymentStatus(context, purchase, canContinue: canContinue),
+          if (canContinue) ...[
             const SizedBox(height: 12),
             FilledButton(
               onPressed: () {
@@ -308,7 +310,7 @@ class _PurchaseDetailsSheetState extends State<_PurchaseDetailsSheet> {
             ),
             const SizedBox(height: 3),
             Text(
-              '${leg.direction.name == 'return_' ? 'Return' : 'Outbound'} · ${leg.ridesGranted} rides',
+              '${leg.direction.name == 'return_' ? 'Coming back' : 'Going'} · ${leg.ridesGranted} rides',
               style: AppTypography.bodySmall.copyWith(
                 color: colors.textSecondary,
               ),
@@ -403,7 +405,11 @@ class _PurchaseDetailsSheetState extends State<_PurchaseDetailsSheet> {
   // Explain what happens next without exposing database or Paystack internals.
   // -------------------------------------------------------------------
 
-  Widget _buildPaymentStatus(BuildContext context, Purchase purchase) {
+  Widget _buildPaymentStatus(
+    BuildContext context,
+    Purchase purchase, {
+    required bool canContinue,
+  }) {
     final colors = context.appColors;
     final stateColor = purchaseStateColor(
       context,
@@ -416,8 +422,7 @@ class _PurchaseDetailsSheetState extends State<_PurchaseDetailsSheet> {
           PurchaseStateEnum.cancelled => 'This payment was cancelled.',
           PurchaseStateEnum.failed =>
             'This payment was not completed. Check your payment options or contact support.',
-          _ =>
-            'Payment is still due. Review the amount before continuing to Paystack.',
+          _ => canContinue ? paystackInstructions : checkPaymentFirst,
         };
 
     return Container(

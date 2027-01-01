@@ -280,7 +280,7 @@ class LiveRideJourney extends StatelessWidget {
                                 if (mapEta != null)
                                   Text(
                                     approaching
-                                        ? 'LIVE · Van on the way'
+                                        ? 'LIVE · Bus on the way'
                                         : estimatedTime(mapEta)!,
                                     style: AppTypography.caption.copyWith(
                                       fontSize: 10,
@@ -386,7 +386,7 @@ class LiveRideJourney extends StatelessWidget {
                 label: ended
                     ? 'TRIP ENDED'
                     : approaching
-                    ? 'VAN APPROACHING'
+                    ? 'BUS APPROACHING'
                     : boarded
                     ? 'ON BOARD'
                     : 'RIDE CONFIRMED',
@@ -726,7 +726,7 @@ class _ReadyHero extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          'Van is waiting at your pickup point',
+          'The bus is waiting at your pickup point',
           style: AppTypography.caption.copyWith(
             fontSize: 11,
             color: c.onSurfaceStrong,

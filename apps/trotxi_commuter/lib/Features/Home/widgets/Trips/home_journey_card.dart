@@ -113,7 +113,7 @@ class HomeJourneyCard extends StatelessWidget {
                 label: confirmed
                     ? 'RIDE CONFIRMED'
                     : tomorrow
-                    ? 'TOMORROW · ${detail?.reservation.direction == wire.ReservationDirectionEnum.return_ ? 'RETURN' : 'OUTBOUND'}'
+                    ? 'TOMORROW · ${detail?.reservation.direction == wire.ReservationDirectionEnum.return_ ? 'COMING BACK' : 'GOING'}'
                     : 'CONFIRM YOUR JOURNEY',
                 confirmed: confirmed,
               ),
@@ -406,7 +406,7 @@ class JourneyBoardingReminder extends StatelessWidget {
           ready
               ? 'Code is valid for this trip only.'
               : approaching
-              ? 'Your van is close. Keep your boarding pass ready.'
+              ? 'Your bus is close. Keep your boarding pass ready.'
               : waiting
               ? 'Keep your boarding pass ready.'
               : 'Be at your pickup point 10 minutes early.',

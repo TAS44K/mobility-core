@@ -164,8 +164,8 @@ void main() {
         _ => original(r),
       };
       await pump(tester, PassTab(client: f.api, now: () => now));
-      expect(find.text('Wed, 16 Sep 2026 · Return'), findsOneWidget);
-      expect(find.text('5:00 PM GMT'), findsOneWidget);
+      expect(find.text('Wed, 16 Sep 2026 · Coming back'), findsOneWidget);
+      expect(find.text('5:00 PM'), findsOneWidget);
       expect(find.byType(QrImageView), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     },
@@ -200,7 +200,7 @@ void main() {
       _ => original(r),
     };
     await pump(tester, PassTab(client: f.api, now: () => now));
-    expect(find.text('5:00 PM GMT'), findsOneWidget);
+    expect(find.text('5:00 PM'), findsOneWidget);
 
     // Operations moves the departure. The reservation row is unchanged.
     departure = '2026-09-16T18:30:00Z';
@@ -208,11 +208,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('6:30 PM GMT'),
+      find.text('6:30 PM'),
       findsOneWidget,
       reason: 'an explicit refresh must revalidate cached trip context',
     );
-    expect(find.text('5:00 PM GMT'), findsNothing);
+    expect(find.text('5:00 PM'), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -256,17 +256,17 @@ void main() {
       });
     };
     await pump(tester, PassTab(client: f.api, now: () => now));
-    await select(tester, 'Outbound');
-    expect(find.text('Wed, 16 Sep 2026 · Outbound'), findsOneWidget);
-    expect(find.text('6:30 AM GMT'), findsOneWidget);
+    await select(tester, 'Going');
+    expect(find.text('Wed, 16 Sep 2026 · Going'), findsOneWidget);
+    expect(find.text('6:30 AM'), findsOneWidget);
     expect(
       tester.widget<BoardingQr>(find.byType(BoardingQr)).data,
       'proof-outbound',
     );
-    await select(tester, 'Return');
-    expect(find.text('Wed, 16 Sep 2026 · Return'), findsOneWidget);
-    expect(find.text('5:00 PM GMT'), findsOneWidget);
-    expect(find.text('6:30 AM GMT'), findsNothing);
+    await select(tester, 'Coming back');
+    expect(find.text('Wed, 16 Sep 2026 · Coming back'), findsOneWidget);
+    expect(find.text('5:00 PM'), findsOneWidget);
+    expect(find.text('6:30 AM'), findsNothing);
     expect(
       tester.widget<BoardingQr>(find.byType(BoardingQr)).data,
       'proof-return',
@@ -370,7 +370,7 @@ void main() {
         );
         expect(f.requests.first.path, '/v1/me/reservations');
         expect(find.byType(BoardingQr), findsOneWidget);
-        await select(tester, 'Outbound');
+        await select(tester, 'Going');
         expect(
           tester.widget<BoardingQr>(find.byType(BoardingQr)).data,
           'proof-outbound',
@@ -440,7 +440,7 @@ void main() {
     expect(f.requests, hasLength(2));
     await tester.tap(find.text('Choose another journey'));
     await tester.pumpAndSettle();
-    await select(tester, 'Outbound');
+    await select(tester, 'Going');
     expect(
       tester.widget<BoardingQr>(find.byType(BoardingQr)).data,
       'proof-outbound',
@@ -457,7 +457,7 @@ void main() {
       expect(f.requests.where((r) => r.method == 'POST'), isEmpty);
       expect(f.requests.single.queryParameters['fromDate'], '2026-09-15');
       expect(f.requests.single.queryParameters['toDate'], '2026-09-23');
-      await select(tester, 'Return');
+      await select(tester, 'Coming back');
       expect(f.requests.last.path, '/v1/me/reservations/return/pass');
       expect(
         tester.widget<BoardingQr>(find.byType(BoardingQr)).data,
@@ -698,7 +698,7 @@ void main() {
     tester,
   ) async {
     await pump(tester, PassTab(client: f.api, now: () => now));
-    await select(tester, 'Outbound');
+    await select(tester, 'Going');
     expect(find.byType(QrImageView), findsOneWidget);
     offline = true;
     now = now.add(const Duration(seconds: 11));
@@ -713,7 +713,7 @@ void main() {
     tester,
   ) async {
     await pump(tester, PassTab(client: f.api, now: () => now));
-    await select(tester, 'Outbound');
+    await select(tester, 'Going');
     final count = f.requests.length;
     // Inactive is delivered before paused; paused disables rendering frames.
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
@@ -736,8 +736,8 @@ void main() {
           ? delayed.future
           : original(o);
       await pump(tester, PassTab(client: f.api, now: () => now));
-      await select(tester, 'Outbound', settle: false);
-      await select(tester, 'Return');
+      await select(tester, 'Going', settle: false);
+      await select(tester, 'Coming back');
       delayed.complete(proof('outbound'));
       await tester.pumpAndSettle();
       expect(

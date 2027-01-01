@@ -538,13 +538,13 @@ void main() {
     await _show(t, 'route-request');
     await t.tap(find.text('Circle → Madina'));
     await t.pumpAndSettle();
-    await t.tap(find.text('As soon as operations can'));
+    await t.tap(find.text('As soon as our team can'));
     await t.pumpAndSettle();
     await t.tap(find.text('OK'));
     await t.pumpAndSettle();
     await t.tap(find.byTooltip('Clear start date'));
     await t.pumpAndSettle();
-    expect(find.text('As soon as operations can'), findsOneWidget);
+    expect(find.text('As soon as our team can'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
   });
 

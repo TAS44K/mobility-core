@@ -54,7 +54,7 @@ void main() {
       'Missed',
       'Not travelling',
       'Cancelled by operator',
-      'Unseated',
+      'No seat',
     ]) {
       expect(find.text(label), findsWidgets);
     }

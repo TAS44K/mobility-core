@@ -125,7 +125,7 @@ Future<void> main() async {
                 child: Padding(
                   padding: EdgeInsets.all(24),
                   child: Text(
-                    'The driver app could not start. This build may have missing or unapproved environment settings. Contact operations.',
+                    'The driver app could not start. This build may have missing or unapproved environment settings. Contact our team.',
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -333,7 +333,7 @@ class _TrotxiDriverAppState extends State<TrotxiDriverApp> {
                               ),
                               SizedBox(height: 12),
                               Text(
-                                'This build is no longer supported. Update the driver app to continue. If an update is not available, contact operations.',
+                                'This build is no longer supported. Update the driver app to continue. If an update is not available, contact our team.',
                                 textAlign: TextAlign.center,
                               ),
                             ],

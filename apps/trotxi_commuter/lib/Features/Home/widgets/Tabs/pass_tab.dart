@@ -391,7 +391,7 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
                     DropdownMenuItem(
                       value: seat.id,
                       child: Text(
-                        '${DateFormat('EEE, d MMM').format(seat.travelDate.toDateTime())} · ${seat.direction == wire.ReservationDirectionEnum.outbound ? 'Outbound' : 'Return'}',
+                        '${DateFormat('EEE, d MMM').format(seat.travelDate.toDateTime())} · ${seat.direction == wire.ReservationDirectionEnum.outbound ? 'Going' : 'Coming back'}',
                       ),
                     ),
                 ],
@@ -546,14 +546,16 @@ class _PassCard extends StatelessWidget {
             ),
           ] else ...[
             Text(
-              "${DateFormat('EEE, d MMM y').format(seat.travelDate.toDateTime(utc: true))} · ${seat.direction == wire.ReservationDirectionEnum.outbound ? 'Outbound' : 'Return'}",
+              "${DateFormat('EEE, d MMM y').format(seat.travelDate.toDateTime(utc: true))} · ${seat.direction == wire.ReservationDirectionEnum.outbound ? 'Going' : 'Coming back'}",
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleMedium,
             ),
             Text(
               detail?.trip == null
                   ? 'Departure time unavailable'
-                  : "${DateFormat('h:mm a').format(detail!.trip!.scheduledAt.toUtc())} GMT",
+                  : DateFormat(
+                      'h:mm a',
+                    ).format(detail!.trip!.scheduledAt.toUtc()),
             ),
             const SizedBox(height: 6),
             Text(

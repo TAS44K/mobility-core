@@ -225,7 +225,7 @@ class _ConfirmRidePageState extends State<ConfirmRidePage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '${DateFormat('EEE, d MMM').format(day!)} · ${detail.reservation.direction == wire.ReservationDirectionEnum.outbound ? 'Outbound' : 'Return'}',
+                            '${DateFormat('EEE, d MMM').format(day!)} · ${detail.reservation.direction == wire.ReservationDirectionEnum.outbound ? 'Going' : 'Coming back'}',
                             style: AppTypography.caption.copyWith(
                               color: c.actionSecondary,
                             ),
@@ -283,7 +283,7 @@ class _ConfirmRidePageState extends State<ConfirmRidePage> {
                       ),
                     ),
                     Text(
-                      'Ops reviews changes to your regular route and stops. Your current pickup applies to this ride.',
+                      'Our team reviews changes to your regular route and stops. Your current pickup applies to this ride.',
                       style: AppTypography.caption.copyWith(
                         color: c.textSecondary,
                       ),

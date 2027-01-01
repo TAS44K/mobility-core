@@ -586,7 +586,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
           colors: colors,
           child: const ListTile(
             leading: Icon(Icons.shield_outlined),
-            title: Text('Managed by operations'),
+            title: Text('Managed by our team'),
             subtitle: Text(
               'Contact support to correct your identity, contact or licence details.',
             ),

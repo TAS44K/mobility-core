@@ -9,11 +9,16 @@ import 'package:trotxi_driver/core/config/corridor_time.dart';
 /// were invisible in Accra, which is exactly why they need tests.
 void main() {
   group('an instant from the server', () {
+    test('uses a 12-hour clock across midnight and noon in Ghana', () {
+      expect(CorridorTime.hhmm(DateTime.utc(2026, 12, 31)), '12:00 AM');
+      expect(CorridorTime.hhmm(DateTime.utc(2026, 12, 31, 12)), '12:00 PM');
+      expect(CorridorTime.hhmm(DateTime.utc(2026, 12, 31, 23, 59)), '11:59 PM');
+    });
     test('reads in the corridor clock, not the device clock', () {
       // 06:30 UTC. On a machine west of UTC this is the previous evening
       // locally, and rendering it that way is what scrambled the run order.
       final at = DateTime.utc(2026, 10, 15, 6, 30);
-      expect(CorridorTime.hhmm(at), '06:30');
+      expect(CorridorTime.hhmm(at), '6:30 AM');
       expect(CorridorTime.day(at), '2026-10-15');
     });
 
@@ -89,7 +94,8 @@ void main() {
         expect(
           CorridorTime.day(picked),
           '2026-12-23',
-          reason: 'east of UTC a picked date goes through day() as the day before',
+          reason:
+              'east of UTC a picked date goes through day() as the day before',
         );
       } else {
         expect(CorridorTime.day(picked), '2026-12-24');

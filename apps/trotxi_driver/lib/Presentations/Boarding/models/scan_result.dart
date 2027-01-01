@@ -134,7 +134,7 @@ class BoardingResult {
         BoardingOutcome.noReservation =>
           'This rider has no confirmed seat on this run. Check the manifest.',
         BoardingOutcome.forbidden =>
-          'This run is not available to you. Reload your assigned runs or contact operations.',
+          'This run is not available to you. Reload your assigned runs or contact our team.',
         BoardingOutcome.ambiguous =>
           'Two seats on this run hold that code, so we will not guess which. Find '
               'the rider on the manifest and board them there.',
@@ -144,7 +144,7 @@ class BoardingResult {
           'Your session has ended, so this could not be checked. Sign in again, then '
               'check their pass again.',
         BoardingOutcome.failed =>
-          'Boarding could not be completed. Refresh the manifest and retry, or contact operations if it keeps failing.',
+          'Boarding could not be completed. Refresh the manifest and retry, or contact our team if it keeps failing.',
       };
 }
 

@@ -84,7 +84,7 @@ CommuteRequestInput buildCommuteRequest({
       returning.pattern.direction != PatternDirectionEnum.return_ ||
       outbound.schedule.serviceWindow == returning.schedule.serviceWindow) {
     throw ArgumentError(
-        'Choose outbound and return departures in different service windows');
+        'Choose different time slots for going and coming back');
   }
   final date = requestedDate.toDateTime(utc: true);
   if (requestedDate.year < 1 ||

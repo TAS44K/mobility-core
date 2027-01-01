@@ -47,8 +47,8 @@ class CommuteRequest {
 
 String commuteError(Object error) {
   if (error is OfflineException) {
-    return 'Connection unavailable. Refresh your requests before retrying; your request may already have reached operations.';
+    return 'Connection unavailable. Refresh your requests before retrying; your request may already have reached our team.';
   }
   if (error is TrotxiException) return error.message;
-  return 'Could not complete the request. Refresh and try again, or contact operations.';
+  return 'Could not complete the request. Refresh and try again, or contact our team.';
 }

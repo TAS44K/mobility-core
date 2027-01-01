@@ -325,11 +325,11 @@ class HomeUpcoming extends ConsumerWidget {
                   if (reservation != null)
                     reservation.direction ==
                             wire.ReservationDirectionEnum.outbound
-                        ? 'Outbound'
-                        : 'Return',
+                        ? 'Going'
+                        : 'Coming back',
                   subtitle,
                   if (scheduled != null)
-                    "Departs ${DateFormat('h:mm a').format(scheduled)} GMT",
+                    "Departs ${DateFormat('h:mm a').format(scheduled)}",
                 ].join('. '),
                 child: Padding(
                   padding: const EdgeInsets.all(16),
@@ -382,8 +382,8 @@ class HomeUpcoming extends ConsumerWidget {
                                             wire
                                                 .ReservationDirectionEnum
                                                 .outbound
-                                      ? 'Outbound commute'
-                                      : 'Return commute'),
+                                      ? 'Going'
+                                      : 'Coming back'),
                               style: AppTypography.label.copyWith(
                                 fontWeight: FontWeight.w600,
                                 fontFamilyFallback: const ['Inter'],

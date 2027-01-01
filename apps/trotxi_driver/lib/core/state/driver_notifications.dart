@@ -165,7 +165,7 @@ class DriverNotifications extends ChangeNotifier {
     );
     if (_notices.length > historyLimit) _notices.removeLast();
     unawaited(_saveInbox());
-    notice = 'Operations updated your schedule. Check your assignments.';
+    notice = 'Our team updated your schedule. Check your assignments.';
     notifyListeners();
     unawaited(refresh());
   }

@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/utils/commute_time.dart';
 import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:flutter/material.dart';
 import 'package:trotxi_commuter/core/widgets/app_surfaces.dart';
@@ -165,7 +166,7 @@ class _CommutePreferencesPageState extends State<CommutePreferencesPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'Request sent to operations. Your commute has not changed yet.',
+            'Request sent to our team. Your commute has not changed yet.',
           ),
         ),
       );
@@ -270,13 +271,13 @@ class _CommutePreferencesPageState extends State<CommutePreferencesPage> {
                             ),
                             if (request.effectiveDate != null)
                               Text(
-                                'Effective date: ${request.effectiveDate}. Operations applies the change when ready.',
+                                'Effective date: ${request.effectiveDate}. Our team applies the change when ready.',
                               ),
                             if (request.decisionNote != null)
                               Text(request.decisionNote!),
                             if (request.paused)
                               const Text(
-                                'Subscription paused. Rides and remaining paid time are preserved. Contact operations to resume before withdrawing.',
+                                'Subscription paused. Rides and remaining paid time are preserved. Contact our team to resume before withdrawing.',
                               ),
                             if (request.isOpen && !request.paused)
                               TextButton(
@@ -291,7 +292,7 @@ class _CommutePreferencesPageState extends State<CommutePreferencesPage> {
                     ),
                   if (_hasOpen)
                     const Text(
-                      'Your request is with operations. Refresh here for the decision; your current route stays assigned until the change is applied.',
+                      'Your request is with our team. Refresh here for the decision; your current route stays assigned until the change is applied.',
                     ),
                   if (!_hasOpen && _needsPlan)
                     FilledButton(
@@ -365,7 +366,7 @@ class _CommutePreferencesPageState extends State<CommutePreferencesPage> {
                     _RidePreferenceTile(
                       title: 'Allow a pause if waitlisted',
                       subtitle:
-                          'Operations may pause my subscription while I wait. I cannot book rides while paused; unused rides and paid time are preserved.',
+                          'Our team may pause my subscription while I wait. I cannot book rides while paused; unused rides and paid time are preserved.',
                       value: _pauseIfWaitlisted,
                       onChanged: (value) =>
                           setState(() => _pauseIfWaitlisted = value),
@@ -375,7 +376,7 @@ class _CommutePreferencesPageState extends State<CommutePreferencesPage> {
                       maxLength: 1000,
                       maxLines: 3,
                       decoration: const InputDecoration(
-                        labelText: 'Note for operations (optional)',
+                        labelText: 'Note for our team (optional)',
                       ),
                     ),
                     const SizedBox(height: 28),
@@ -397,9 +398,7 @@ class _CommutePreferencesPageState extends State<CommutePreferencesPage> {
                             padding: const EdgeInsets.symmetric(vertical: 16),
                             child: Center(
                               child: Text(
-                                _busy
-                                    ? 'Sending…'
-                                    : 'Send request to operations',
+                                _busy ? 'Sending…' : 'Send request to our team',
                                 style: AppTypography.buttonAction.copyWith(
                                   color: colors.actionOnPrimary,
                                 ),
@@ -472,8 +471,8 @@ class _CommutePreferencesPageState extends State<CommutePreferencesPage> {
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(
-                      '${leg.direction == wire.CommuteLegViewDirectionEnum.outbound ? 'Outbound' : 'Return'}'
-                      ' · ${leg.localDeparture}\n'
+                      '${leg.direction == wire.CommuteLegViewDirectionEnum.outbound ? 'Going' : 'Coming back'}'
+                      ' · ${commuteTime(leg.localDeparture)}\n'
                       '${leg.pickupName} → ${leg.dropoffName}',
                       style: AppTypography.caption.copyWith(
                         color: colors.textSecondary,
@@ -565,18 +564,22 @@ class _CommutePreferencesPageState extends State<CommutePreferencesPage> {
       child: Column(
         children: [
           _TimeRow(
-            label: 'Outbound departure',
-            time:
-                _routeSelection?.outbound.choice.schedule.localDeparture ??
-                'Choose departure',
+            label: 'Going',
+            time: _routeSelection == null
+                ? 'Choose departure'
+                : commuteTime(
+                    _routeSelection!.outbound.choice.schedule.localDeparture,
+                  ),
             onTap: _onChangeRoute,
           ),
           Divider(height: 1, color: colors.borderSubtle, indent: 16),
           _TimeRow(
-            label: 'Return departure',
-            time:
-                _routeSelection?.returning.choice.schedule.localDeparture ??
-                'Choose departure',
+            label: 'Coming back',
+            time: _routeSelection == null
+                ? 'Choose departure'
+                : commuteTime(
+                    _routeSelection!.returning.choice.schedule.localDeparture,
+                  ),
             onTap: _onChangeRoute,
           ),
         ],

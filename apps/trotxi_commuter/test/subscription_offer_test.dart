@@ -150,8 +150,8 @@ void main() {
       expect(find.text('Credit per unused ride: GHS 2.00'), findsOneWidget);
       expect(find.text('6 rides · Mon, Wed, Fri'), findsOneWidget);
       expect(find.text('6 rides · Mon, Wed, Sat'), findsOneWidget);
-      expect(find.text('Outbound does not cover Sat.'), findsOneWidget);
-      expect(find.text('Return does not cover Fri.'), findsOneWidget);
+      expect(find.text('Going: no service on Sat.'), findsOneWidget);
+      expect(find.text('Coming back: no service on Fri.'), findsOneWidget);
       expect(
         f.requests.where(
           (r) => r.method == 'POST' && r.path.endsWith('/accept'),
@@ -176,6 +176,12 @@ void main() {
       });
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('Ready for payment'), findsOneWidget);
+      expect(
+        find.text(
+          'Pay with MoMo or card on Paystack. If you choose MoMo, approve the prompt on your phone.',
+        ),
+        findsOneWidget,
+      );
       await tester.binding.setSurfaceSize(const Size(320, 568));
       tester.binding.platformDispatcher.textScaleFactorTestValue = 1.5;
       addTearDown(

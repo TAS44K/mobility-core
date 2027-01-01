@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/utils/commute_time.dart';
 import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:flutter/material.dart';
 import 'package:trotxi_commuter/core/api/commuter_api.dart';
@@ -84,12 +85,9 @@ class _ProfileNotificationsPageState extends State<ProfileNotificationsPage> {
 
   Future<void> _chooseDailyAskTime(String current) async {
     final parts = current.split(':');
-    final selected = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay(
-        hour: int.parse(parts[0]),
-        minute: int.parse(parts[1]),
-      ),
+    final selected = await pickCommuteTime(
+      context,
+      TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1])),
     );
     if (!mounted || selected == null) return;
     if (selected.hour < 6 || selected.hour > 21) {
@@ -210,16 +208,7 @@ class _ProfileNotificationsPageState extends State<ProfileNotificationsPage> {
                           ? null
                           : () => _chooseDailyAskTime(preferences.dailyAskTime),
                       icon: const Icon(Icons.schedule),
-                      label: Text(
-                        TimeOfDay(
-                          hour: int.parse(
-                            preferences.dailyAskTime.substring(0, 2),
-                          ),
-                          minute: int.parse(
-                            preferences.dailyAskTime.substring(3, 5),
-                          ),
-                        ).format(context),
-                      ),
+                      label: Text(commuteTime(preferences.dailyAskTime)),
                     ),
                     const SizedBox(height: 32),
                     Text(

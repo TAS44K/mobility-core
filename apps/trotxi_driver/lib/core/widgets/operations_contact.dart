@@ -36,7 +36,7 @@ class OperationsContactCard extends StatelessWidget {
     super.key,
     required this.contact,
     required this.isLoaded,
-    this.title = 'Operations',
+    this.title = 'Our team',
     this.emptyDetail,
   });
 
@@ -109,7 +109,7 @@ class OperationsContactCard extends StatelessWidget {
                 child: FilledButton.icon(
                   onPressed: () => _call(context, contact.phone!),
                   icon: const Icon(Icons.call_outlined),
-                  label: const Text('Call operations'),
+                  label: const Text('Call our team'),
                 ),
               ),
             ],

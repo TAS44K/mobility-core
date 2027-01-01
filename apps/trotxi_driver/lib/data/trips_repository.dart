@@ -106,8 +106,8 @@ class ManifestRider {
   bool get isStandby => source == 'standby';
 
   String get directionLabel => switch (direction) {
-    'outbound' => 'Outbound',
-    'return_' || 'return' => 'Return',
+    'outbound' => 'Going',
+    'return_' || 'return' => 'Coming back',
     'morning' => 'Morning',
     'evening' => 'Evening',
     _ => direction,

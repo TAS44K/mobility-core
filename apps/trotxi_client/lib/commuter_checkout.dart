@@ -137,7 +137,7 @@ class CommuterCheckout {
     } catch (_) {
       // Do not overwrite a possibly committed intent because local data broke.
       throw const ApiException(0,
-          'Checkout recovery data could not be read. Contact operations before starting another purchase.');
+          'Checkout recovery data could not be read. Contact our team before starting another purchase.');
     }
   }
 
@@ -285,7 +285,7 @@ class CommuterCheckout {
     _check();
     if (saved.purchaseId != null && saved.purchaseId != result.id) {
       throw const ApiException(502,
-          'Checkout replay returned a different purchase. Contact operations.');
+          'Checkout replay returned a different purchase. Contact our team.');
     }
     if (_finished(result)) {
       await _clear();

@@ -118,7 +118,7 @@ class _WorkRequestsPageState extends State<WorkRequestsPage> {
                     ),
                   ),
                   subtitle: Text(
-                    'Ask operations to reassign a future run.',
+                    'Ask our team to reassign a future run.',
                     style: AppTypography.caption.copyWith(
                       color: colors.textSecondary,
                     ),
@@ -194,7 +194,7 @@ class _WorkRequestsPageState extends State<WorkRequestsPage> {
             // The control principle, said in the app rather than only in the
             // design file. A driver who assumes an approval moved them would
             // turn up at the wrong corridor.
-            'Sending a request does not change your assignment. Operations '
+            'Sending a request does not change your assignment. Our team '
             'will review and publish any changes.',
             style: AppTypography.caption.copyWith(color: colors.textSecondary),
           ),
@@ -422,7 +422,7 @@ class _RouteChangeRequestPageState extends State<RouteChangeRequestPage> {
               // The design's rule, and the reason this list is short. Showing
               // every corridor would collect requests that could only ever be
               // declined.
-              'Routes appear here only when operations can accept reassignment '
+              'Routes appear here only when our team can accept reassignment '
               'requests for them.',
               style: AppTypography.bodySmall.copyWith(
                 color: colors.textSecondary,
@@ -453,7 +453,7 @@ class _RouteChangeRequestPageState extends State<RouteChangeRequestPage> {
                 if (routes.isEmpty) {
                   return const _Placeholder(
                     text:
-                        'Operations is not accepting reassignment requests for '
+                        'Our team is not accepting reassignment requests for '
                         'any route right now.',
                   );
                 }
@@ -508,7 +508,7 @@ class _RouteChangeRequestPageState extends State<RouteChangeRequestPage> {
               _DateRow(
                 label: 'From (optional)',
                 value: _from,
-                hint: 'As soon as operations can',
+                hint: 'As soon as our team can',
                 enabled: !_sending,
                 onPick: (picked) => setState(() => _from = picked),
                 onClear: () => setState(() => _from = null),
@@ -556,7 +556,7 @@ class _RouteChangeRequestPageState extends State<RouteChangeRequestPage> {
             ),
             const SizedBox(height: AppSpacing.space12),
             Text(
-              'Your current assignment does not change while operations decides.',
+              'Your current assignment does not change while our team decides.',
               textAlign: TextAlign.center,
               style: AppTypography.caption.copyWith(
                 color: colors.textSecondary,
@@ -584,7 +584,7 @@ class _RouteChangeRequestPageState extends State<RouteChangeRequestPage> {
       );
       if (!mounted) return;
       messenger.showSnackBar(
-        const SnackBar(content: Text('Sent to operations.')),
+        const SnackBar(content: Text('Sent to our team.')),
       );
       navigator.pop();
     } on TrotxiException catch (err) {
@@ -707,7 +707,7 @@ class _LeaveRequestPageState extends State<LeaveRequestPage> {
             ),
             const SizedBox(height: AppSpacing.space12),
             Text(
-              'You stay rostered on your published runs until operations '
+              'You stay rostered on your published runs until our team '
               'answers.',
               textAlign: TextAlign.center,
               style: AppTypography.caption.copyWith(
@@ -736,7 +736,7 @@ class _LeaveRequestPageState extends State<LeaveRequestPage> {
       );
       if (!mounted) return;
       messenger.showSnackBar(
-        const SnackBar(content: Text('Sent to operations.')),
+        const SnackBar(content: Text('Sent to our team.')),
       );
       navigator.pop();
     } on TrotxiException catch (err) {

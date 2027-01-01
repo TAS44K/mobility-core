@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/utils/commute_time.dart';
 import 'package:trotxi_client/mobile_design.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -31,7 +32,7 @@ String _blockLabel(AccessBlock block) => switch (block.kind) {
   AccessBlockKindEnum.paused => 'Your plan is paused.',
   AccessBlockKindEnum.dispute => 'A payment dispute needs attention.',
   AccessBlockKindEnum.opsRestriction =>
-    'Operations has temporarily restricted reservations.',
+    'Our team has temporarily restricted reservations.',
   _ => 'Reservations are temporarily unavailable.',
 };
 
@@ -356,7 +357,7 @@ class _ActivePlanCard extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              'Tell us your route and travel days. Operations will send an offer for you to review.',
+              'Tell us your route and travel days. Our team will send an offer for you to review.',
               style: AppTypography.caption.copyWith(
                 color: colors.textSecondary,
               ),
@@ -704,7 +705,7 @@ class _PlanDetailsPage extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.only(top: 6),
                         child: Text(
-                          '${leg.direction == CommuteLegViewDirectionEnum.outbound ? 'Outbound' : 'Return'} · ${leg.localDeparture}\n${leg.pickupName} → ${leg.dropoffName}',
+                          '${leg.direction == CommuteLegViewDirectionEnum.outbound ? 'Going' : 'Coming back'} · ${commuteTime(leg.localDeparture)}\n${leg.pickupName} → ${leg.dropoffName}',
                           style: AppTypography.caption.copyWith(
                             color: colors.textSecondary,
                           ),

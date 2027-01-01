@@ -841,7 +841,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
         : switch (state) {
             RideReserved() =>
               pickupPhase(snapshot, _lastDetail) == PickupPhase.approaching
-                  ? 'Your van is approaching ${_lastDetail?.pickupStop?.name ?? 'your pickup'}.'
+                  ? 'Your bus is approaching ${_lastDetail?.pickupStop?.name ?? 'your pickup'}.'
                   : tomorrow
                   ? 'Your journey is confirmed for tomorrow.'
                   : 'Your journey is confirmed for this departure.',
@@ -864,7 +864,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
           };
 
     final heading = ready
-        ? 'Your van is here'
+        ? 'Your bus is here'
         : state is RideCompleted
         ? "You've arrived, $_firstName"
         : state is RideBoarded
@@ -1089,7 +1089,7 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text("Skipped ${outbound ? 'outbound' : 'return'} · $when"),
+            Text("Skipped · ${outbound ? 'Going' : 'Coming back'} · $when"),
             TextButton(
               onPressed: _deciding || _decline != null
                   ? null
@@ -1195,8 +1195,8 @@ class _HomeTabState extends ConsumerState<HomeTab> with WidgetsBindingObserver {
     };
     final leg =
         journey.direction == wire.MembershipNextJourneyDirectionEnum.return_
-        ? 'Return'
-        : 'Outbound';
+        ? 'Coming back'
+        : 'Going';
     final time = DateFormat('h:mm a').format(journey.scheduledAt.toUtc());
     final stops = _currentLeg(plan, journey);
     return Container(

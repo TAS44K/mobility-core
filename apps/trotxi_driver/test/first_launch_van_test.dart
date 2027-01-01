@@ -19,7 +19,7 @@ void main() {
     tester,
   ) async {
     await _pump(tester, reduceMotion: false);
-    expect(find.bySemanticsLabel('Trotxi van on its route'), findsOneWidget);
+    expect(find.bySemanticsLabel('Trotxi bus on its route'), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 100));
     expect(tester.hasRunningAnimations, isTrue);
     // Parked, and still looping several laps later.
@@ -36,7 +36,7 @@ void main() {
   ) async {
     await _pump(tester, reduceMotion: true);
     await tester.pump();
-    expect(find.bySemanticsLabel('Trotxi van on its route'), findsOneWidget);
+    expect(find.bySemanticsLabel('Trotxi bus on its route'), findsOneWidget);
     expect(tester.hasRunningAnimations, isFalse);
   });
 }

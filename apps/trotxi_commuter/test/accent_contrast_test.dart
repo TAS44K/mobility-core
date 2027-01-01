@@ -151,7 +151,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expectReadableText(tester, '06:30');
+      expectReadableText(tester, '6:30 AM');
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     });

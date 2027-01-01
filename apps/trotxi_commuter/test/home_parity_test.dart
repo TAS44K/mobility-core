@@ -353,7 +353,7 @@ void main() {
     await tester.ensureVisible(find.text('Track trip'));
     await tester.tap(find.text('Track trip'));
     await tester.pumpAndSettle();
-    expect(find.text('Your van is here'), findsOneWidget);
+    expect(find.text('Your bus is here'), findsOneWidget);
     expect(find.textContaining('No current pickup'), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
@@ -647,7 +647,7 @@ void main() {
           }
 
           if (phase == 'ready') {
-            expect(find.text('Your van is here'), findsOneWidget);
+            expect(find.text('Your bus is here'), findsOneWidget);
           }
           if (phase == 'completed') {
             expect(find.text('TRIP COMPLETED'), findsOneWidget);
