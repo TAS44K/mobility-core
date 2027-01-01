@@ -389,6 +389,20 @@ export class TransactionalEmail implements PlanOfferEmail {
     );
   };
 
+  // A rider can verify after Ops sent an offer. Only catch up the newest
+  // eligible missed notice, using the original delivery window and key.
+  async queueMissedOffer(c: PoolClient, userId: string) {
+    const result = await c.query<{ id: string }>(
+      `SELECT o.id ${offerSource} ${openOffer} AND n.user_id=$1
+       AND NOT EXISTS (SELECT 1 FROM app.email_outbox m
+                         WHERE m.dedupe_key='standby_offered:'||o.id::text)
+       ORDER BY n.created_at DESC, n.id DESC LIMIT 1`,
+      [userId],
+    );
+    const offer = result.rows[0];
+    if (offer) return this.queueOffer(c, userId, offer.id);
+  }
+
   // Use the account contact used for receipts, never an unconfirmed signup
   // address. The alert window closes after one day or at the offer deadline.
   async queueOffer(c: PoolClient, userId: string, offerId: string) {

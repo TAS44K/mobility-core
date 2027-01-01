@@ -40,6 +40,7 @@ export interface CommuterEmail {
     },
   ): Promise<string>;
   queuePasswordChanged(c: PoolClient, userId: string, email: string, source: string): Promise<void>;
+  queueMissedOffer?(c: PoolClient, userId: string): Promise<string | undefined>;
   sendQueued?(id: string): Promise<void>;
 }
 export const normalizeEmail = (value: unknown) => {
@@ -208,7 +209,7 @@ export class EmailAuth {
       )
     ).rows[0];
     if (!snapshot?.email) invalid();
-    await this.tx(async (c) => {
+    const queued = await this.tx(async (c) => {
       await c.query("SELECT pg_advisory_xact_lock(hashtextextended('email-auth:'||$1,0))", [
         snapshot.email,
       ]);
@@ -256,7 +257,11 @@ export class EmailAuth {
         'UPDATE app.email_auth_challenges SET token_hash=NULL,consumed_at=COALESCE(consumed_at,clock_timestamp()) WHERE user_id=$1 AND token_hash IS NOT NULL',
         [user.id],
       );
+      // Offer creation takes the same user lock. Whichever operation finishes
+      // second sees both the confirmed address and the committed offer.
+      return this.options.mail?.queueMissedOffer?.(c, user.id);
     });
+    if (queued) void this.options.mail?.sendQueued?.(queued).catch(() => {});
   }
   private async request(body: any, reset: boolean, actor?: Actor) {
     this.mail();

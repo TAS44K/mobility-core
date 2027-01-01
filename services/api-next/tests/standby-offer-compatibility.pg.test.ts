@@ -4,6 +4,8 @@ import { createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { inspectPurchase, passed } from '../scripts/verify-staging-offer.js';
 import { PaystackEvidence } from '../src/payments/provider.js';
 import { PaymentRecovery } from '../src/payments/recovery.js';
+import { EmailAuth } from '../src/auth/email-auth.js';
+import { hashToken, newRefresh } from '../src/auth/credentials.js';
 import { AccountService } from '../src/account/service.js';
 import { PushExpiredError, PushSendError, type PushSender } from '../src/notifications/fcm.js';
 import { TransactionalEmail } from '../src/notifications/email.js';
@@ -155,6 +157,70 @@ test('An offer can still be issued without a confirmed contact email', async (t)
     1,
   );
 });
+
+for (const state of ['unread', 'read', 'expired', 'old', 'withdrawn', 'already emailed']) {
+  test(`Contact verification catches up only one eligible offer: ${state}`, async (t) => {
+    const f = await offerMailFixture(t, { immediate: true });
+    const user = f.actor.userId;
+    if (state !== 'already emailed')
+      await f.owner.query('UPDATE app.users SET email=NULL WHERE id=$1', [user]);
+    const app = await f.join();
+    const { offer } = await f.offer(app.id);
+    await Promise.all(f.attempts);
+    assert.equal(f.sent.length, state === 'already emailed' ? 1 : 0);
+    if (state === 'withdrawn')
+      assert.equal((await f.call('POST', `/v1/me/standby/${app.id}/withdraw`)).statusCode, 200);
+    if (state === 'expired')
+      await f.owner.query(`ALTER TABLE app.standby_offers DISABLE TRIGGER immutable_offer_terms;
+        UPDATE app.standby_offers SET expires_at=clock_timestamp()-interval '1 minute';
+        ALTER TABLE app.standby_offers ENABLE TRIGGER immutable_offer_terms`);
+    if (state === 'read')
+      await f.owner.query(
+        'UPDATE app.rider_notifications SET read_at=clock_timestamp() WHERE source_id=$1',
+        [offer.id],
+      );
+    if (state === 'old')
+      await f.owner
+        .query(`ALTER TABLE app.rider_notifications DISABLE TRIGGER protect_rider_notification;
+        UPDATE app.rider_notifications SET created_at=clock_timestamp()-interval '24 hours' WHERE kind='standby_offered';
+        ALTER TABLE app.rider_notifications ENABLE TRIGGER protect_rider_notification`);
+    const token = newRefresh();
+    await f.owner.query(
+      "INSERT INTO app.email_credentials(user_id,email,password_hash) VALUES ($1,'rider@example.com',$2)",
+      [user, randomUUID()],
+    );
+    await f.owner.query(
+      `INSERT INTO app.email_auth_challenges(id,user_id,purpose,token_hash,credential_version,expires_at)
+       VALUES ($1,$2,'contact',$3,1,clock_timestamp()+interval '10 minutes')`,
+      [randomUUID(), user, hashToken(token)],
+    );
+    const send = f.email.sendQueued;
+    f.email.sendQueued = (id) => {
+      const attempt = send(id);
+      f.attempts.push(attempt);
+      return attempt;
+    };
+    const auth = new EmailAuth({
+      pool: f.runtime,
+      secret: randomBytes(32),
+      mail: f.email,
+      authorize: async () => assert.fail(),
+      issue: async () => assert.fail(),
+    });
+    const confirm = () => auth.handle('confirmContactEmail', undefined, { token }, '127.0.0.1');
+    await confirm();
+    await Promise.all(f.attempts);
+    await assert.rejects(confirm(), { code: 'invalid_email_link' });
+    const expected = state === 'unread' || state === 'already emailed' ? 1 : 0;
+    assert.equal(f.sent.length, expected);
+    assert.equal((await f.rows()).length, expected);
+    if (expected) {
+      assert.equal(f.sent[0]!.message.to, 'rider@example.com');
+      assert.equal((await f.rows())[0].source_id, offer.id);
+    }
+    assert.equal((await f.email.drain()).considered, 0);
+  });
+}
 
 test('A rolled back offer never sends or leaves mail behind', async (t) => {
   const f = await offerMailFixture(t, { immediate: true });
