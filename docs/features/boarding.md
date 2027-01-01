@@ -47,6 +47,23 @@ simply because an old QR or screenshot exists.
 Sources: `services/api-next/src/boarding/{service,proofs}.ts`,
 `tests/boarding.pg.test.ts`, driver Scan/Manifest screens.
 
+## Commuter without a connection
+
+Open the boarding pass or reveal the Home code while online. On a connection
+failure the commuter can reveal the saved four-character code for that journey.
+Home and Trips offer a shortcut when their reads fail offline. On an offline
+restart, only the saved journeys and reconnect action are available, behind
+the rider's usual device unlock setting. The driver still needs a connection.
+
+The app keeps up to eight codes with journey summaries and the last successful
+update time in secure storage, scoped to the rider, sign-in and environment.
+It never persists a QR. Signing out clears the record. When the app learns
+of a cancellation, change of trip, decline, pause, boarding or trip completion,
+it removes the affected code. While disconnected it cannot learn about remote
+changes. It stops showing a code two hours after the scheduled departure, or
+at the end of the Ghana service day if the departure time is unavailable.
+Expired records are removed on the device timer or at the next restore.
+
 ## Online settlement
 
 ```mermaid
