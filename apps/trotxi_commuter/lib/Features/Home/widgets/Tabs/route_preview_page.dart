@@ -193,7 +193,7 @@ class _RoutePreviewPageState extends State<RoutePreviewPage> {
 }
 
 /// Preview for offer selection, including routes without a generated trip yet.
-class RouteChoicePreviewPage extends StatefulWidget {
+class RouteChoicePreviewPage extends StatelessWidget {
   const RouteChoicePreviewPage({
     super.key,
     required this.client,
@@ -212,10 +212,56 @@ class RouteChoicePreviewPage extends StatefulWidget {
   final VoidCallback? onCreateAccount;
 
   @override
-  State<RouteChoicePreviewPage> createState() => _RouteChoicePreviewPageState();
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    return Scaffold(
+      appBar: CommuterDetailBar(title: const Text('Preview stops')),
+      bottomNavigationBar: createAccountBar(onCreateAccount),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 700),
+          child: ListView(
+            padding: const AppPageInsets(bottom: 36),
+            children: [
+              Text(
+                routeName,
+                style: AppTypography.pageHeading.copyWith(
+                  color: colors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                departureLabel,
+                style: AppTypography.bodySmall.copyWith(
+                  color: colors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 20),
+              _previewNotice(context),
+              const SizedBox(height: 20),
+              RouteStopsPreview(client: client, version: version),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
-class _RouteChoicePreviewPageState extends State<RouteChoicePreviewPage> {
+/// A static map and ordered stops for one published version. Changing
+/// direction must also replace the pending geometry request.
+class RouteStopsPreview extends StatefulWidget {
+  RouteStopsPreview({required this.client, required this.version})
+    : super(key: ValueKey(version));
+
+  final CommuterApi client;
+  final wire.PatternVersion version;
+
+  @override
+  State<RouteStopsPreview> createState() => _RouteStopsPreviewState();
+}
+
+class _RouteStopsPreviewState extends State<RouteStopsPreview> {
   late final Future<wire.Geometry?> _geometry = _loadGeometry();
 
   Future<wire.Geometry?> _loadGeometry() async {
@@ -241,66 +287,39 @@ class _RouteChoicePreviewPageState extends State<RouteChoicePreviewPage> {
       darkUrl: clean(tiles?.darkStyleUrl),
       attribution: clean(tiles?.attribution) ?? TrotxiMapStyle.none.attribution,
     );
-    return Scaffold(
-      appBar: CommuterDetailBar(title: const Text('Preview stops')),
-      bottomNavigationBar: createAccountBar(widget.onCreateAccount),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 700),
-          child: ListView(
-            padding: const AppPageInsets(bottom: 36),
-            children: [
-              Text(
-                widget.routeName,
-                style: AppTypography.pageHeading.copyWith(
-                  color: colors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                widget.departureLabel,
-                style: AppTypography.bodySmall.copyWith(
-                  color: colors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 20),
-              _previewNotice(context),
-              const SizedBox(height: 20),
-              if (style.isConfigured) ...[
-                FutureBuilder<wire.Geometry?>(
-                  future: _geometry,
-                  builder: (context, snapshot) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (snapshot.connectionState != ConnectionState.done)
-                        LinearProgressIndicator(
-                          color: colors.actionPrimaryDefault,
-                        ),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(20),
-                        child: RouteStopsMap(
-                          version: widget.version,
-                          geometry: snapshot.data,
-                          style: style,
-                        ),
-                      ),
-                      if (snapshot.hasError)
-                        const Padding(
-                          padding: EdgeInsets.only(top: 8),
-                          child: Text(
-                            'Route line unavailable. Stops are still shown.',
-                          ),
-                        ),
-                    ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (style.isConfigured) ...[
+          FutureBuilder<wire.Geometry?>(
+            future: _geometry,
+            builder: (context, snapshot) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (snapshot.connectionState != ConnectionState.done)
+                  LinearProgressIndicator(color: colors.actionPrimaryDefault),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: RouteStopsMap(
+                    version: widget.version,
+                    geometry: snapshot.data,
+                    style: style,
                   ),
                 ),
-                const SizedBox(height: 24),
+                if (snapshot.hasError)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 8),
+                    child: Text(
+                      'Route line unavailable. Stops are still shown.',
+                    ),
+                  ),
               ],
-              _stopsList(context, widget.version.stops.toList()),
-            ],
+            ),
           ),
-        ),
-      ),
+          const SizedBox(height: 24),
+        ],
+        _stopsList(context, widget.version.stops.toList()),
+      ],
     );
   }
 }

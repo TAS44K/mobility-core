@@ -7,7 +7,7 @@ import 'package:trotxi_commuter/Features/Home/widgets/Payments/purchase_labels.d
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/commuter_preference.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/profile_notification.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/profile_security.dart';
-import 'package:trotxi_commuter/Features/Home/widgets/Tabs/routes_tab.dart';
+import 'package:trotxi_commuter/Features/Home/widgets/Tabs/published_routes_page.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Trips/trip_details_page.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Trips/trip_status.dart';
 import 'package:trotxi_commuter/core/api/commuter_api.dart';
@@ -209,11 +209,13 @@ class _SearchPanelState extends State<_SearchPanel> {
   });
 
   Future<void> _loadRoutes() => _load(() async {
-    final rows = await widget.client.routes();
+    final catalog = await JourneyCatalogStore.forClient(
+      widget.client,
+    ).load(widget.client);
     if (!mounted) return;
     setState(
       () =>
-          _routes = [...rows.where((r) => !r.archived)]
+          _routes = [...catalog.routes]
             ..sort((a, b) => a.name.compareTo(b.name)),
     );
   });
@@ -246,13 +248,6 @@ class _SearchPanelState extends State<_SearchPanel> {
       icon: icon,
       keywords: keywords,
       onSelected: () => widget.onDestination(d),
-    );
-
-    void pushScaffold(String title, Widget body) => push(
-      (_) => Scaffold(
-        appBar: AppBar(title: Text(title)),
-        body: body,
-      ),
     );
 
     final screens = <SearchEntry>[
@@ -293,13 +288,12 @@ class _SearchPanelState extends State<_SearchPanel> {
       SearchEntry(
         group: 'Go to',
         title: 'Routes & schedule',
-        subtitle: 'Departures and times for a service date',
+        subtitle: 'Route maps, stops and weekly schedules',
         icon: Icons.schedule_rounded,
         keywords:
             'route routes schedule timetable departures departure times '
             'service date bus live track tracking',
-        onSelected: () =>
-            pushScaffold('Departures', RoutesTab(client: widget.client)),
+        onSelected: () => push((_) => RoutesPage(client: widget.client)),
       ),
       SearchEntry(
         group: 'Go to',
@@ -354,10 +348,8 @@ class _SearchPanelState extends State<_SearchPanel> {
           subtitle: r.description,
           icon: Icons.alt_route_rounded,
           keywords: 'route schedule departures timetable',
-          onSelected: () => pushScaffold(
-            r.name,
-            RoutesTab(client: widget.client, routeId: r.id),
-          ),
+          onSelected: () =>
+              push((_) => RoutesPage(client: widget.client, routeId: r.id)),
         ),
     ];
 

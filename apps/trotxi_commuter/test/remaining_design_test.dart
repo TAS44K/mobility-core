@@ -22,7 +22,7 @@ import 'package:trotxi_commuter/Features/Home/widgets/Tabs/profile_notification.
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/profile_security.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/profile_tab.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/reservation_trips_tab.dart';
-import 'package:trotxi_commuter/Features/Home/widgets/Tabs/routes_tab.dart';
+import 'package:trotxi_commuter/Features/Home/widgets/Tabs/departures_page.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/standby_page.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/wallet_tab.dart';
 import 'package:trotxi_commuter/core/config/theme/app_theme.dart';
@@ -407,7 +407,7 @@ Widget _screen(String name, Fixture f) => switch (name) {
   'payments' => CheckoutPage(client: f.api),
   'renewal' || 'renewal-empty' => AutoRenewalPage(client: f.api),
   'trips' => ReservationTripsTab(client: f.api),
-  'departures' => RoutesPage(client: f.api),
+  'departures' => DeparturesPage(client: f.api),
   'route-picker' => CommutePickerPage(client: f.api),
   _ => HelpSupportPage(client: f.api),
 };

@@ -8,6 +8,7 @@ import 'package:trotxi_commuter/core/config/theme/app_colors.dart';
 import 'package:trotxi_commuter/core/config/theme/app_typography.dart';
 import 'package:trotxi_commuter/core/widgets/app_surfaces.dart';
 import '../Home/widgets/Tabs/route_preview_page.dart';
+import '../Home/widgets/Tabs/published_routes_page.dart';
 import '../Home/widgets/Tabs/standby_page.dart';
 import 'journey_search.dart';
 import 'route_interest_page.dart';
@@ -31,7 +32,7 @@ class JourneySearchPage extends StatefulWidget {
   const JourneySearchPage.browse({
     super.key,
     required this.client,
-    required this.onCreateAccount,
+    required VoidCallback this.onCreateAccount,
   }) : _mode = _SearchMode.browse,
        onAppSearch = null,
        initialRouteId = null,
@@ -293,14 +294,29 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
               padding: const AppPageInsets(top: 16),
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               children: [
-                if (_canPlan && widget.onAppSearch != null)
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton.icon(
-                      icon: const Icon(Icons.manage_search_rounded),
-                      label: const Text('Search the app'),
-                      onPressed: widget.onAppSearch,
-                    ),
+                if (_browsing || (_canPlan && widget.onAppSearch != null))
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    children: [
+                      TextButton.icon(
+                        icon: const Icon(Icons.route_outlined),
+                        label: const Text('All routes'),
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => RoutesPage(
+                              client: widget.client,
+                              onCreateAccount: widget.onCreateAccount,
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (widget.onAppSearch != null)
+                        TextButton.icon(
+                          icon: const Icon(Icons.manage_search_rounded),
+                          label: const Text('Search the app'),
+                          onPressed: widget.onAppSearch,
+                        ),
+                    ],
                   ),
                 const SizedBox(height: 8),
                 AppSurface(

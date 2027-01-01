@@ -24,9 +24,15 @@ class StandbyPage extends StatefulWidget {
     super.key,
     required this.client,
     this.initialJourney,
+    this.initialRoute,
     this.initialSelection,
     this.applicationId,
-  }) : assert(initialSelection == null || initialJourney == null);
+  }) : assert(initialSelection == null || initialJourney == null),
+       assert(
+         initialRoute == null ||
+             (initialSelection == null && initialJourney == null),
+       );
+  final wire.Route? initialRoute;
   final CommuterApi client;
   final JourneyMatch? initialJourney;
   final CommuteRouteSelection? initialSelection;
@@ -83,8 +89,8 @@ class _StandbyPageState extends State<StandbyPage> {
         (journey!.dayChosen ||
             journey.choice.schedule.weekdays.every((d) => d > DateTime.friday));
     _draft = widget.initialSelection;
-    // A commute change provides stops and schedules, not the days to buy.
-    _travelDays = _draft != null
+    // Browsing a route or changing a commute does not select travel days.
+    _travelDays = _draft != null || widget.initialRoute != null
         ? <int>{}
         : weekend
         ? {searchedDay}
@@ -204,6 +210,7 @@ class _StandbyPageState extends State<StandbyPage> {
             builder: (_) => CommutePickerPage(
               client: widget.client,
               initialJourney: changeRoute ? null : widget.initialJourney,
+              initialRoute: changeRoute ? null : widget.initialRoute,
               travelDays: Set.unmodifiable(_travelDays),
             ),
           ),
@@ -786,7 +793,8 @@ class _StandbyPageState extends State<StandbyPage> {
                         child: Text(
                           _draft != null
                               ? 'Review request'
-                              : widget.initialJourney == null
+                              : widget.initialJourney == null &&
+                                    widget.initialRoute == null
                               ? 'Choose a route'
                               : 'Continue with this route',
                         ),
@@ -1167,7 +1175,9 @@ class _StandbyPageState extends State<StandbyPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Your travel plans',
+            widget.initialRoute != null && _draft == null
+                ? widget.initialRoute!.name
+                : 'Your travel plans',
             style: AppTypography.title.copyWith(color: colors.textPrimary),
           ),
           const SizedBox(height: 4),
@@ -1212,7 +1222,9 @@ class _StandbyPageState extends State<StandbyPage> {
             Text(
               'Select at least one day to continue.',
               style: AppTypography.caption.copyWith(
-                color: widget.initialSelection == null
+                color:
+                    widget.initialSelection == null &&
+                        widget.initialRoute == null
                     ? colors.error
                     : colors.textSecondary,
               ),
