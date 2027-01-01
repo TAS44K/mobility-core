@@ -69,6 +69,9 @@ class _DriverShellState extends State<DriverShell> {
   /// from before it happened.
   RunController? _run;
   String? _runId;
+  // Keep the filter and scroll offset only for the current run, never the
+  // scanner or a previous assignment's passenger names.
+  PageStorageBucket _manifest = PageStorageBucket();
 
   void _onRunChanged() {
     if (mounted) setState(() {});
@@ -81,6 +84,7 @@ class _DriverShellState extends State<DriverShell> {
     _run?.dispose();
     _run = null;
     _runId = null;
+    _manifest = PageStorageBucket();
   }
 
   /// Build or reuse the controller for whichever run is active.
@@ -199,7 +203,8 @@ class _DriverShellState extends State<DriverShell> {
       value: run,
       child: switch (_tab) {
         DriverTab.trip => RunPage(
-          run: leading!,
+          key: ValueKey('trip-${leading!.id}'),
+          run: leading,
           onScan: () => setState(() => _tab = DriverTab.scan),
           onManifest: () => setState(() => _tab = DriverTab.manifest),
         ),
@@ -207,7 +212,11 @@ class _DriverShellState extends State<DriverShell> {
           key: ValueKey('scan-${leading!.id}'),
           runId: leading.id,
         ),
-        _ => const ManifestPage(),
+        _ => PageStorage(
+          key: ObjectKey(_manifest),
+          bucket: _manifest,
+          child: const ManifestPage(key: PageStorageKey('passengers')),
+        ),
       },
     );
   }

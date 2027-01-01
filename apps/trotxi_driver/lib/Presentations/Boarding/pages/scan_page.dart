@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:provider/provider.dart';
 import 'package:trotxi_driver/Presentations/Boarding/models/scan_result.dart';
@@ -44,10 +45,41 @@ class _ScanPageState extends State<ScanPage> {
     detectionSpeed: DetectionSpeed.noDuplicates,
   );
   BoardingResult? _result;
+  Timer? _secondPulse;
   bool _busy = false, _codeEntryOpen = false;
+
+  // System alert sounds are ignored on mobile. One light click means a new
+  // boarding, two firm clicks mean stop and read the verdict (including reuse).
+  // Never replay the pattern on a manifest refresh or widget rebuild.
+  void _feedback(bool boarded) {
+    void pulse() {
+      unawaited(_tryFeedback(SystemSound.play(SystemSoundType.click)));
+      unawaited(
+        _tryFeedback(
+          boarded ? HapticFeedback.lightImpact() : HapticFeedback.heavyImpact(),
+        ),
+      );
+    }
+
+    pulse();
+    if (!boarded) {
+      _secondPulse = Timer(const Duration(milliseconds: 180), pulse);
+    }
+  }
+
+  Future<void> _tryFeedback(Future<void> signal) async {
+    try {
+      await signal;
+    } on PlatformException {
+      // Device feedback is optional. The server verdict remains authoritative.
+    } on MissingPluginException {
+      // Some devices do not implement these system effects.
+    }
+  }
 
   @override
   void dispose() {
+    _secondPulse?.cancel();
     _scanner.dispose();
     super.dispose();
   }
@@ -72,14 +104,16 @@ class _ScanPageState extends State<ScanPage> {
     final run = context.read<RunController>();
 
     if (widget.scannerBuilder == null) await _scanner.stop();
+    if (!mounted) return;
     final outcome = await trips.scan(pass: code, runId: widget.runId);
 
-    // Only a boarding that actually happened needs the manifest re-read.
+    // Give immediate feedback without waiting for the follow-up roster read.
     if (outcome.isAccepted ||
         outcome.outcome == BoardingOutcome.alreadyBoarded) {
-      await run.refreshManifest();
+      unawaited(run.refreshManifest());
     }
     if (!mounted) return;
+    _feedback(outcome.isAccepted);
     setState(() {
       _result = outcome;
       _busy = false;
@@ -88,6 +122,7 @@ class _ScanPageState extends State<ScanPage> {
 
   Future<void> _scanAgain() async {
     if (_busy || _codeEntryOpen) return;
+    _secondPulse?.cancel();
     setState(() => _result = null);
     if (widget.scannerBuilder == null) await _scanner.start();
   }
@@ -183,11 +218,21 @@ class _ScanPageState extends State<ScanPage> {
                     ),
                   ),
                   const SizedBox(width: AppSpacing.space10),
-                  Text(
-                    status,
-                    style: AppTypography.screenContext.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: tone,
+                  Flexible(
+                    child: Semantics(
+                      container: true,
+                      liveRegion: result != null,
+                      excludeSemantics: true,
+                      label: result == null
+                          ? status
+                          : '${result.title}. ${result.deducted ? 'One ride deducted' : 'No ride deducted'}.',
+                      child: Text(
+                        status,
+                        style: AppTypography.screenContext.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: tone,
+                        ),
+                      ),
                     ),
                   ),
                 ],

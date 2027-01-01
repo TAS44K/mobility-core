@@ -30,7 +30,14 @@ class ManifestPage extends StatefulWidget {
 
 class _ManifestPageState extends State<ManifestPage> {
   final _searchController = TextEditingController();
-  String _query = '';
+  String get _query => _searchController.text;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController.text =
+        PageStorage.maybeOf(context)?.readState(context) as String? ?? '';
+  }
 
   @override
   void dispose() {
@@ -67,6 +74,7 @@ class _ManifestPageState extends State<ManifestPage> {
     return RefreshIndicator(
       onRefresh: controller.refreshManifest,
       child: ListView(
+        key: const PageStorageKey('passenger-scroll'),
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.space16,
           vertical: AppSpacing.space12,
@@ -117,7 +125,10 @@ class _ManifestPageState extends State<ManifestPage> {
           const SizedBox(height: AppSpacing.space16),
           TextField(
             controller: _searchController,
-            onChanged: (value) => setState(() => _query = value),
+            onChanged: (value) {
+              PageStorage.maybeOf(context)?.writeState(context, value);
+              setState(() {});
+            },
             decoration: InputDecoration(
               hintText: 'Search passenger by name',
               prefixIcon: Icon(Icons.search, color: colors.textSecondary),
