@@ -157,6 +157,13 @@
   background: var(--board-control);
   border-radius: 12px;
 }
+.rk-history-dates input[type='date'] {
+  background: var(--rk-field-fill);
+  border: 1px solid var(--rk-field-line);
+  border-radius: 8px;
+  padding: 7px 10px;
+  min-width: 0;
+}
 .rk-history-dates footer {
   display: flex;
   gap: 12px;

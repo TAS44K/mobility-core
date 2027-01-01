@@ -386,7 +386,7 @@ export function Shell({
         <Outlet />
       </div>
       <Dialog open={directoryOpen} onOpenChange={(_, data) => setDirectoryOpen(data.open)}>
-        <DialogSurface className="rk-directory">
+        <DialogSurface className="rk-directory" data-appearance={appearance}>
           <DialogBody>
             <DialogTitle
               action={
