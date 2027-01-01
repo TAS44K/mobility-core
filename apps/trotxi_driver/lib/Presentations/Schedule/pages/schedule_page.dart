@@ -1,3 +1,4 @@
+import 'package:trotxi_client/mobile_design.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -6,7 +7,6 @@ import 'package:trotxi_driver/core/api/driver_api.dart';
 import 'package:trotxi_driver/core/config/corridor_time.dart';
 import 'package:trotxi_driver/core/config/theme/app_colors.dart';
 import 'package:trotxi_driver/core/config/theme/app_radii.dart';
-import 'package:trotxi_driver/core/config/theme/app_spacing.dart';
 import 'package:trotxi_driver/core/config/theme/app_typography.dart';
 import 'package:trotxi_driver/core/state/run_controller.dart';
 import 'package:trotxi_driver/core/state/today_controller.dart';
@@ -144,7 +144,7 @@ class _SchedulePageState extends State<SchedulePage> {
       onRefresh: _load,
       child: ListView(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.space24,
+          horizontal: AppSpacing.phoneEdge,
           vertical: AppSpacing.space20,
         ),
         children: [
@@ -201,50 +201,28 @@ class _SchedulePageState extends State<SchedulePage> {
                   colors: colors,
                   onSelect: (day) => setState(() => _selected = day),
                 ),
-                if (_loading) ...[
+                if (_loading && selectedRuns.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.space8),
                   const LinearProgressIndicator(minHeight: 2),
                 ],
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.space16),
+          const SizedBox(height: AppSpacing.sectionGap),
 
           if (_error != null) ...[
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.space16),
-              decoration: BoxDecoration(
-                color: colors.danger.withValues(alpha: 0.1),
-                borderRadius: AppRadii.circular(AppRadii.md),
-                border: Border.all(color: colors.danger),
-              ),
-              child: Column(
-                children: [
-                  Text(
-                    _error!,
-                    textAlign: TextAlign.center,
-                    style: AppTypography.bodySmall.copyWith(
-                      color: colors.danger,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.space8),
-                  OutlinedButton(
-                    onPressed: _load,
-                    child: const Text('Try again'),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpacing.space16),
+            MobileLoadCard.error(message: _error!, retry: _load),
+            const SizedBox(height: AppSpacing.cardGap),
           ],
-
           Text(
             DateFormat('EEEE, d MMMM').format(_selected).toUpperCase(),
             style: AppTypography.caption.copyWith(color: colors.textSecondary),
           ),
           const SizedBox(height: AppSpacing.space8),
 
-          if (selectedRuns.isEmpty)
+          if (_loading && selectedRuns.isEmpty)
+            const MobileLoadCard.loading(message: 'Loading schedule…')
+          else if (selectedRuns.isEmpty && _error == null)
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(AppSpacing.space24),
@@ -254,7 +232,7 @@ class _SchedulePageState extends State<SchedulePage> {
                 border: Border.all(color: colors.border),
               ),
               child: Text(
-                _loading ? 'Loading…' : 'Nothing assigned on this day.',
+                'Nothing assigned on this day.',
                 textAlign: TextAlign.center,
                 style: AppTypography.bodySmall.copyWith(
                   color: colors.textSecondary,
@@ -264,7 +242,7 @@ class _SchedulePageState extends State<SchedulePage> {
           else
             for (final run in selectedRuns) ...[
               _AgendaRow(run: run, colors: colors, onTap: () => _openRun(run)),
-              const SizedBox(height: AppSpacing.space8),
+              const SizedBox(height: AppSpacing.cardGap),
             ],
           const SizedBox(height: AppSpacing.space24),
         ],

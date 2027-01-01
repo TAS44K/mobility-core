@@ -1,3 +1,4 @@
+import 'package:trotxi_client/mobile_design.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../Payments/payment_time.dart';
@@ -142,7 +143,7 @@ class _WalletTabState extends State<WalletTab> {
   Widget build(BuildContext context) {
     final layout = ResponsiveLayoutInfo.of(context);
     final horizontalPadding = layout.select(
-      phone: 24.0,
+      phone: AppSpacing.phoneEdge,
       tabletPortrait: 28.0,
       tabletLandscape: 32.0,
     );
@@ -214,7 +215,7 @@ class _WalletTabState extends State<WalletTab> {
     );
     return [
       header,
-      const SizedBox(height: 24),
+      const SizedBox(height: AppSpacing.sectionGap),
       if (blocks.isNotEmpty) ...[
         _AccessNotice(blocks: blocks),
         const SizedBox(height: 14),
@@ -232,27 +233,27 @@ class _WalletTabState extends State<WalletTab> {
           onView: openPlan,
         ),
       if (membership.upcomingCoverage case final upcoming?) ...[
-        if (!waitingForStart) const SizedBox(height: 12),
+        if (!waitingForStart) const SizedBox(height: AppSpacing.cardGap),
         _UpcomingCoverage(coverage: upcoming),
       ],
-      const SizedBox(height: 16),
+      const SizedBox(height: AppSpacing.cardGap),
       _PlanAction(
         title: 'Ride credits',
         subtitle: membership.entitlements.availableCredit.formatted,
         onTap: openCredits,
       ),
-      const SizedBox(height: 24),
+      const SizedBox(height: AppSpacing.sectionGap),
       Text(
         'Payment & renewal',
         style: AppTypography.label.copyWith(fontWeight: FontWeight.w600),
       ),
       const SizedBox(height: 10),
       _PlanAction(
-        title: 'Billing & payments',
+        title: 'Payments',
         subtitle: 'Payment history and receipts',
         onTap: _openPayments,
       ),
-      const SizedBox(height: 8),
+      const SizedBox(height: AppSpacing.cardGap),
       _PlanAction(
         title: 'Card auto-renewal',
         subtitle:
@@ -262,7 +263,7 @@ class _WalletTabState extends State<WalletTab> {
         onTap: _openAutoRenewal,
       ),
       if (_purchases.isNotEmpty) ...[
-        const SizedBox(height: 24),
+        const SizedBox(height: AppSpacing.sectionGap),
         Text(
           'Recent activity',
           style: AppTypography.label.copyWith(fontWeight: FontWeight.w600),
@@ -291,7 +292,7 @@ class _WalletTabState extends State<WalletTab> {
             ),
           ),
       ],
-      const SizedBox(height: 24),
+      const SizedBox(height: AppSpacing.sectionGap),
       Text(
         'Manage plan',
         style: AppTypography.label.copyWith(fontWeight: FontWeight.w600),
@@ -309,7 +310,7 @@ class _WalletTabState extends State<WalletTab> {
         onTap: _openOffers,
       ),
       if (coverage != null) ...[
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.cardGap),
         _PlanAction(
           title: 'Pause & resume',
           subtitle: 'Preserve unused rides while taking a break',
@@ -381,7 +382,9 @@ class _ActivePlanCard extends StatelessWidget {
         colors.actionPrimaryDefault.withValues(alpha: .12),
         colors.backgroundDefault,
       ),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(MobileDesign.cardRadius),
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onView,
@@ -459,7 +462,7 @@ class _PlanAction extends StatelessWidget {
       color: colors.surfaceElevated,
       shape: RoundedRectangleBorder(
         side: BorderSide(color: colors.borderSubtle),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(MobileDesign.cardRadius),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -514,7 +517,7 @@ class _AccessNotice extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.warning.withValues(alpha: .1),
         border: Border.all(color: colors.warning.withValues(alpha: .35)),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(MobileDesign.cardRadius),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

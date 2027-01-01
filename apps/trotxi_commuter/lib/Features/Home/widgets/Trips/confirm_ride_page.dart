@@ -7,6 +7,7 @@ import 'package:trotxi_commuter/core/api/commuter_api.dart';
 import 'package:trotxi_commuter/core/config/theme/app_colors.dart';
 import 'package:trotxi_commuter/core/config/theme/app_typography.dart';
 import 'package:trotxi_commuter/core/widgets/app_surfaces.dart';
+import 'ride_actions.dart';
 import 'ride_journey_cards.dart';
 
 bool departureChanged(Object error) =>
@@ -178,11 +179,9 @@ class _ConfirmRidePageState extends State<ConfirmRidePage> {
                           ),
                         FilledButton(
                           onPressed: _saving ? null : _confirm,
-                          style: FilledButton.styleFrom(
-                            minimumSize: const Size.fromHeight(50),
-                            shape: const StadiumBorder(),
+                          child: Text(
+                            _saving ? 'Confirming…' : RideActions.confirm,
                           ),
-                          child: Text(_saving ? 'Confirming…' : 'Confirm ride'),
                         ),
                       ],
                     ),

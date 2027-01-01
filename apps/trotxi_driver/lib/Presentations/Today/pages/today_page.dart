@@ -1,3 +1,4 @@
+import 'package:trotxi_client/mobile_design.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:trotxi_driver/core/config/corridor_time.dart';
@@ -7,7 +8,6 @@ import 'package:trotxi_driver/Presentations/Today/widgets/next_run_card.dart';
 import 'package:trotxi_driver/Presentations/Today/widgets/run_card.dart';
 import 'package:trotxi_driver/core/config/theme/app_colors.dart';
 import 'package:trotxi_driver/core/config/theme/app_radii.dart';
-import 'package:trotxi_driver/core/config/theme/app_spacing.dart';
 import 'package:trotxi_driver/core/config/theme/app_typography.dart';
 import 'package:trotxi_driver/core/state/loadable.dart';
 import 'package:trotxi_driver/core/state/run_controller.dart';
@@ -139,7 +139,7 @@ class _TodayPageState extends State<TodayPage> {
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.space16,
+        horizontal: AppSpacing.phoneEdge,
         vertical: AppSpacing.space8,
       ),
       children: [

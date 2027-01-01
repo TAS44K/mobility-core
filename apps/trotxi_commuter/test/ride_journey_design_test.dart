@@ -151,9 +151,9 @@ void main() {
       });
       await open(tester, TripDetailsPage(client: f.api, reservationId: 'seat'));
       expect(find.text('Vehicle & boarding'), findsNothing);
-      expect(find.text('Boarding pass'), findsOneWidget);
+      expect(find.text('Show boarding pass'), findsOneWidget);
       expect(find.text('Track trip'), findsNothing);
-      expect(find.text('Review and confirm ride'), findsNothing);
+      expect(find.text('Review ride'), findsNothing);
       expect(
         find.textContaining('your boarding pass is ready'),
         findsOneWidget,

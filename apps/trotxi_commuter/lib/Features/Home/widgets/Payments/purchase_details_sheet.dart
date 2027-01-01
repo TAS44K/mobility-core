@@ -5,6 +5,7 @@ import 'package:trotxi_commuter/core/widgets/app_surfaces.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'payment_time.dart';
+import 'package:trotxi_client/commuter_checkout.dart' show paystackCheckoutUri;
 import 'package:trotxi_client/trotxi_client.dart';
 import 'package:trotxi_commuter/core/api/commuter_api.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Payments/purchase_labels.dart';
@@ -22,8 +23,10 @@ Future<Purchase?> showPurchaseDetailsSheet(
   BuildContext context, {
   required CommuterApi client,
   required String purchaseId,
-}) {
-  return showModalBottomSheet<Purchase>(
+  Future<void> Function(Purchase)? onContinue,
+}) async {
+  var requested = false;
+  final purchase = await showModalBottomSheet<Purchase>(
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
@@ -31,13 +34,25 @@ Future<Purchase?> showPurchaseDetailsSheet(
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
-    builder: (sheetContext) =>
-        _PurchaseDetailsSheet(client: client, purchaseId: purchaseId),
+    builder: (sheetContext) => _PurchaseDetailsSheet(
+      client: client,
+      purchaseId: purchaseId,
+      onContinue: onContinue == null ? null : () => requested = true,
+    ),
   );
+  if (requested && purchase != null && context.mounted) {
+    await onContinue!(purchase);
+  }
+  return purchase;
 }
 
 class _PurchaseDetailsSheet extends StatefulWidget {
-  const _PurchaseDetailsSheet({required this.client, required this.purchaseId});
+  const _PurchaseDetailsSheet({
+    required this.client,
+    required this.purchaseId,
+    this.onContinue,
+  });
+  final VoidCallback? onContinue;
 
   final CommuterApi client;
   final String purchaseId;
@@ -64,15 +79,10 @@ class _PurchaseDetailsSheetState extends State<_PurchaseDetailsSheet> {
     });
 
     try {
-      final response = await widget.client.getRiderOwnApi().getPurchase(
-        id: widget.purchaseId,
-        xTrotxiClient: widget.client.metadata.app,
-        xTrotxiBuild: widget.client.metadata.build,
-        xTrotxiPlatform: widget.client.metadata.platform,
-      );
+      final purchase = await widget.client.purchase(widget.purchaseId);
       if (!mounted) return;
       setState(() {
-        _purchase = response.data?.data;
+        _purchase = purchase.id == widget.purchaseId ? purchase : null;
         _loading = false;
       });
     } catch (e) {
@@ -81,7 +91,6 @@ class _PurchaseDetailsSheetState extends State<_PurchaseDetailsSheet> {
         _error = e;
         _loading = false;
       });
-      debugPrint('Error loading purchase ${widget.purchaseId}: $e');
     }
   }
 
@@ -162,6 +171,19 @@ class _PurchaseDetailsSheetState extends State<_PurchaseDetailsSheet> {
           _buildAmounts(context, purchase),
           const SizedBox(height: 20),
           _buildPaymentStatus(context, purchase),
+          if (widget.onContinue != null &&
+              paystackCheckoutUri(purchase, DateTime.now()) != null) ...[
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: () {
+                widget.onContinue!();
+                _close();
+              },
+              child: Text(
+                'Continue to Paystack · ${purchase.cashDue.formatted}',
+              ),
+            ),
+          ],
           const SizedBox(height: 16),
           AppSettingsGroup(
             children: [
@@ -388,25 +410,15 @@ class _PurchaseDetailsSheetState extends State<_PurchaseDetailsSheet> {
       purchase.state,
       collectionState: purchase.collectionState,
     );
-    final message = switch (purchase.state) {
-      PurchaseStateEnum.fulfilled =>
-        'Payment confirmed. Check Wallet for your coverage. Rides become available on the coverage start date.',
-      PurchaseStateEnum.reviewRequired =>
-        'Our team is reviewing this payment. Please do not pay again.',
-      _ when purchaseActivating(purchase.state, purchase.collectionState) =>
-        'Activating your plan. Please do not pay again.',
-      PurchaseStateEnum.processing =>
-        'We are confirming your payment. Please do not pay again.',
-      PurchaseStateEnum.failed
-          when purchase.collectionState ==
-              PurchaseCollectionStateEnum.successful =>
-        'We received your payment, but could not activate coverage. Our team will review it. Please do not pay again.',
-      PurchaseStateEnum.failed =>
-        'This payment was not completed. Check your payment options or contact support.',
-      PurchaseStateEnum.cancelled => 'This payment was cancelled.',
-      _ =>
-        'Payment is still due. Review the amount before continuing to Paystack.',
-    };
+    final message =
+        purchaseGuidance(purchase) ??
+        switch (purchase.state) {
+          PurchaseStateEnum.cancelled => 'This payment was cancelled.',
+          PurchaseStateEnum.failed =>
+            'This payment was not completed. Check your payment options or contact support.',
+          _ =>
+            'Payment is still due. Review the amount before continuing to Paystack.',
+        };
 
     return Container(
       width: double.infinity,

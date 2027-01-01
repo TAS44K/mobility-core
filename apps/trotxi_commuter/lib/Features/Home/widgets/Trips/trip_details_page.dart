@@ -12,6 +12,7 @@ import '../Tabs/commuter_preference.dart';
 import '../Tabs/help_support_page.dart';
 import 'ride_rating_card.dart';
 import 'confirm_ride_page.dart';
+import 'ride_actions.dart';
 import 'trip_receipt_page.dart';
 
 String _formatWeekdayDay(DateTime date) =>
@@ -605,7 +606,7 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
             if (result != null) _report(result);
             await _load();
           },
-          child: const Text('Review and confirm ride'),
+          child: const Text(RideActions.review),
         ),
       ];
     }
@@ -629,7 +630,7 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
               ),
             ),
           ),
-          label: const Text('Boarding pass'),
+          label: const Text(RideActions.showPass),
         ),
       if (detail.reservation.status == ReservationStatusEnum.pending &&
           detail.reservation.journeyConfirmed == true)

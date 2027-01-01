@@ -7,6 +7,7 @@ import 'package:trotxi_commuter/core/config/theme/app_typography.dart';
 import 'package:trotxi_commuter/core/widgets/app_surfaces.dart';
 import 'package:trotxi_commuter/core/widgets/figma_commuter_icon.dart';
 import 'home_journey_card.dart';
+import 'ride_actions.dart';
 import 'home_journey_presentation.dart';
 
 String rideJourneyName(wire.ReservationDetail? detail) =>
@@ -466,7 +467,7 @@ class LiveRideJourney extends StatelessWidget {
                       ),
                     ),
                     IconButton.filled(
-                      tooltip: 'Open boarding QR',
+                      tooltip: RideActions.showPass,
                       onPressed: onBoardingPass,
                       style: IconButton.styleFrom(
                         minimumSize: const Size(48, 48),
@@ -640,7 +641,7 @@ class _ReadyHero extends StatelessWidget {
     final c = context.appColors;
     final code =
         codeTile ??
-        TextButton(onPressed: onPass, child: const Text('Show boarding pass'));
+        TextButton(onPressed: onPass, child: const Text(RideActions.showPass));
     final vehicleTile = Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(

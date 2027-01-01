@@ -62,13 +62,13 @@ void main() {
     await tester.tap(find.text('Awaiting confirmation'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
-      find.text('Review and confirm ride'),
+      find.text('Review ride'),
       150,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.ensureVisible(find.text('Review and confirm ride'));
+    await tester.ensureVisible(find.text('Review ride'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Review and confirm ride'));
+    await tester.tap(find.text('Review ride'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.text('Confirm ride'),

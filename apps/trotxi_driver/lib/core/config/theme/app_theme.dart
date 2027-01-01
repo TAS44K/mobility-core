@@ -1,7 +1,7 @@
+import 'package:trotxi_client/mobile_design.dart';
 import 'package:flutter/material.dart';
 import 'package:trotxi_driver/core/config/theme/app_colors.dart';
 import 'package:trotxi_driver/core/config/theme/app_radii.dart';
-import 'package:trotxi_driver/core/config/theme/app_spacing.dart';
 import 'package:trotxi_driver/core/config/theme/app_typography.dart';
 
 /// Light and dark themes for the driver app.
@@ -12,7 +12,7 @@ import 'package:trotxi_driver/core/config/theme/app_typography.dart';
 abstract final class AppTheme {
   /// Minimum tap target. Above Material's 48dp floor on purpose — the driver is
   /// tapping a mounted phone, often with the engine running.
-  static const double minTapTarget = 56;
+  static const double minTapTarget = MobileDesign.driverTarget;
 
   static ThemeData get lightTheme => _build(AppColors.light, Brightness.light);
 
@@ -25,6 +25,14 @@ abstract final class AppTheme {
       fontFamily: AppTypography.fontFamily,
     );
 
+    const minimum = Size.fromHeight(minTapTarget);
+    final primary = MobileDesign.primary(
+      fill: colors.action,
+      foreground: colors.onAction,
+      disabledFill: colors.border,
+      disabledForeground: colors.textSecondary,
+      minimum: minimum,
+    );
     return base.copyWith(
       colorScheme:
           ColorScheme.fromSeed(
@@ -82,7 +90,7 @@ abstract final class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: colors.action,
-          textStyle: AppTypography.label,
+          textStyle: MobileDesign.action,
           minimumSize: const Size(48, minTapTarget),
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space16),
           shape: RoundedRectangleBorder(
@@ -103,71 +111,19 @@ abstract final class AppTheme {
           color: colors.textPrimary,
         ),
       ),
-      cardTheme: CardThemeData(
-        color: colors.surface,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(
-          borderRadius: AppRadii.circular(AppRadii.lg),
-          side: BorderSide(color: colors.border),
-        ),
-      ),
+      cardTheme: MobileDesign.cardTheme(colors.surface, colors.border),
       dividerTheme: DividerThemeData(
         color: colors.border,
         space: 1,
         thickness: 1,
       ),
-      // Existing elevated actions share the primary action treatment.
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: colors.action,
-          foregroundColor: colors.onAction,
-          disabledBackgroundColor: colors.border,
-          disabledForegroundColor: colors.textSecondary,
-          textStyle: AppTypography.label.copyWith(fontSize: 16),
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.space20,
-            vertical: AppSpacing.space16,
-          ),
-          minimumSize: const Size.fromHeight(minTapTarget),
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: AppRadii.circular(AppRadii.button),
-          ),
-        ),
-      ),
-      // A minimum height, not a fixed height: labels can wrap at larger scales.
-      filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          backgroundColor: colors.action,
-          foregroundColor: colors.onAction,
-          disabledBackgroundColor: colors.border,
-          disabledForegroundColor: colors.textSecondary,
-          textStyle: AppTypography.label.copyWith(fontSize: 16),
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.space20,
-            vertical: 16,
-          ),
-          minimumSize: const Size.fromHeight(minTapTarget),
-          shape: RoundedRectangleBorder(
-            borderRadius: AppRadii.circular(AppRadii.pill),
-          ),
-        ),
-      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(style: primary),
+      filledButtonTheme: FilledButtonThemeData(style: primary),
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: colors.textPrimary,
-          textStyle: AppTypography.label.copyWith(fontSize: 16),
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.space24,
-            vertical: AppSpacing.space16,
-          ),
-          minimumSize: const Size.fromHeight(minTapTarget),
-          side: BorderSide(color: colors.border),
-          shape: RoundedRectangleBorder(
-            borderRadius: AppRadii.circular(AppRadii.button),
-          ),
+        style: MobileDesign.secondary(
+          foreground: colors.textPrimary,
+          border: colors.border,
+          minimum: minimum,
         ),
       ),
       // One field style for authentication, boarding and work requests.

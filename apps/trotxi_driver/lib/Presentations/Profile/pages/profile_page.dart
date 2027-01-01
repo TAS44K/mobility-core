@@ -1,3 +1,4 @@
+import 'package:trotxi_client/mobile_design.dart';
 import 'package:trotxi_client/biometric_unlock.dart';
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -13,7 +14,6 @@ import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
 import 'package:trotxi_driver/core/config/theme/app_colors.dart';
 import 'package:trotxi_driver/core/config/theme/app_radii.dart';
-import 'package:trotxi_driver/core/config/theme/app_spacing.dart';
 import 'package:trotxi_driver/core/config/theme/app_theme_controller.dart';
 import 'package:trotxi_driver/core/config/theme/app_typography.dart';
 import 'package:trotxi_driver/Presentations/Schedule/pages/schedule_page.dart';
@@ -646,7 +646,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+            padding: const EdgeInsets.all(AppSpacing.phoneEdge),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -688,7 +688,12 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
               child: ListView(
                 key: ValueKey(_section),
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.phoneEdge,
+                  0,
+                  AppSpacing.phoneEdge,
+                  AppSpacing.sectionGap,
+                ),
                 children: [
                   for (var i = 0; i < content.length; i++) ...[
                     Center(

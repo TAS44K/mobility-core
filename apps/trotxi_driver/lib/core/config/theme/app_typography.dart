@@ -1,3 +1,4 @@
+import 'package:trotxi_client/mobile_design.dart';
 import 'package:flutter/material.dart';
 
 /// The driver type scale.
@@ -8,7 +9,7 @@ import 'package:flutter/material.dart';
 /// capacity, and stop N of M. Those are not body text and should not inherit
 /// body's line height.
 abstract final class AppTypography {
-  static const String fontFamily = 'Poppins';
+  static const String fontFamily = MobileDesign.fontFamily;
 
   static const heading1 = TextStyle(
     fontFamily: fontFamily,
@@ -232,12 +233,7 @@ abstract final class AppTypography {
     height: 24 / 16,
   );
 
-  static const bodySmall = TextStyle(
-    fontFamily: fontFamily,
-    fontSize: 14,
-    fontWeight: FontWeight.w400,
-    height: 20 / 14,
-  );
+  static const bodySmall = MobileDesign.bodySmall;
 
   static const label = TextStyle(
     fontFamily: fontFamily,

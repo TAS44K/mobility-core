@@ -483,7 +483,7 @@ class _CheckoutPageState extends State<CheckoutPage>
           alignment: Alignment.centerLeft,
           child: TextButton(
             onPressed: () => _showDetails(purchase),
-            child: const Text('View payment details'),
+            child: const Text('View payment'),
           ),
         ),
       ],

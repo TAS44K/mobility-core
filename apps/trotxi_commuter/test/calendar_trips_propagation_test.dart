@@ -88,7 +88,7 @@ void main() {
           await tapText('Commute calendar');
           if (viaReport) await tapText('View report');
           await tapText('Awaiting confirmation');
-          await tapText('Review and confirm ride');
+          await tapText('Review ride');
           await tapText('Confirm ride');
           expect(changed, isTrue);
           await tester.pageBack();

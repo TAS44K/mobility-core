@@ -325,6 +325,19 @@ Future<void> mountParity(
 }
 
 void main() {
+  testWidgets('the visible boarding action opens the confirmed pass', (
+    t,
+  ) async {
+    final f = parityFixture('confirmed');
+    addTearDown(f.api.dispose);
+    await mountParity(t, f);
+    final button = find.text('Show boarding pass');
+    expect(button, findsOneWidget);
+    await t.ensureVisible(button);
+    await t.tap(button);
+    await t.pumpAndSettle();
+    expect(find.text('Boarding pass'), findsOneWidget);
+  });
   testWidgets('tracking recognises the same fresh arrival as Home', (
     tester,
   ) async {
@@ -648,10 +661,7 @@ void main() {
               150,
               scrollable: find.byType(Scrollable).first,
             );
-            expect(
-              find.text(phase == 'ready' ? 'Trip code' : 'Call driver'),
-              findsOneWidget,
-            );
+            expect(find.text('Call driver'), findsOneWidget);
             expect(find.text('Share trip'), findsOneWidget);
             expect(
               find.text(phase == 'in-trip' ? 'Trip details' : 'Pickup info'),
@@ -841,7 +851,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
     final retainedPass = find.byTooltip('Show boarding pass').evaluate().length;
-    final wrongPrompt = find.text('Request seat').evaluate().length;
+    final wrongPrompt = find.text('Confirm ride').evaluate().length;
     gate.complete();
     await tester.pumpAndSettle();
     await refreshing;

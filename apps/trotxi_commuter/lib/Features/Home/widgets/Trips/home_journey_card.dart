@@ -1,9 +1,11 @@
+import 'package:trotxi_client/mobile_design.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:trotxi_client/trotxi_client.dart' as wire;
 import 'package:trotxi_commuter/core/config/theme/app_colors.dart';
 import 'package:trotxi_commuter/core/config/theme/app_typography.dart';
 import 'package:trotxi_commuter/core/widgets/figma_commuter_icon.dart';
+import 'ride_actions.dart';
 import 'home_journey_presentation.dart';
 
 class HomeJourneyCard extends StatelessWidget {
@@ -171,7 +173,7 @@ class HomeJourneyCard extends StatelessWidget {
                       shape: const StadiumBorder(),
                     ),
                     child: Text(
-                      confirmed ? 'View trip' : 'Review ride',
+                      confirmed ? 'View trip' : RideActions.review,
                       style: const TextStyle(fontSize: 12),
                     ),
                   );
@@ -393,13 +395,9 @@ class JourneyBoardingReminder extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          ready
-              ? 'Boarding verification'
-              : approaching
-              ? 'Be ready at your pickup point'
-              : 'Boarding reminder',
+          RideActions.showPass,
           style: AppTypography.label.copyWith(
-            fontSize: 12,
+            fontSize: 14,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -420,7 +418,7 @@ class JourneyBoardingReminder extends StatelessWidget {
       ],
     );
     final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(ready || approaching ? 18 : 36),
+      borderRadius: BorderRadius.circular(MobileDesign.cardRadius),
       side: BorderSide(color: c.borderSubtle),
     );
     return Semantics(
@@ -432,7 +430,8 @@ class JourneyBoardingReminder extends StatelessWidget {
           customBorder: shape,
           onTap: onBoardingPass,
           child: Tooltip(
-            message: 'Show boarding pass',
+            message: RideActions.showPass,
+            excludeFromSemantics: true,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               child: Row(

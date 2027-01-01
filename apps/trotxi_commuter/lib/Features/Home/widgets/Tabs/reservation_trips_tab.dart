@@ -1,3 +1,4 @@
+import 'package:trotxi_client/mobile_design.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:trotxi_client/trotxi_client.dart';
@@ -223,7 +224,7 @@ class _ReservationTripsTabState extends State<ReservationTripsTab> {
       tabletLandscape: 960.0,
     );
     final horizontalPadding = layout.select(
-      phone: 24.0,
+      phone: AppSpacing.phoneEdge,
       tabletPortrait: 24.0,
       tabletLandscape: 32.0,
     );
@@ -273,7 +274,7 @@ class _ReservationTripsTabState extends State<ReservationTripsTab> {
         header,
         const SizedBox(height: 20),
         segmentedTabs,
-        const SizedBox(height: 24),
+        const SizedBox(height: AppSpacing.sectionGap),
         _buildLoadingCard(context),
       ];
     }
@@ -283,7 +284,7 @@ class _ReservationTripsTabState extends State<ReservationTripsTab> {
         header,
         const SizedBox(height: 20),
         segmentedTabs,
-        const SizedBox(height: 24),
+        const SizedBox(height: AppSpacing.sectionGap),
         _buildErrorCard(context),
       ];
     }
@@ -386,44 +387,16 @@ class _ReservationTripsTabState extends State<ReservationTripsTab> {
     );
   }
 
-  Widget _buildLoadingCard(BuildContext context) {
-    final colors = context.appColors;
-    return Container(
-      width: double.infinity,
-      height: 160,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: colors.surfaceElevated,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: CircularProgressIndicator(color: colors.actionPrimaryDefault),
-    );
-  }
+  Widget _buildLoadingCard(BuildContext context) =>
+      const MobileLoadCard.loading(message: 'Loading trips…');
 
   Widget _buildErrorCard(BuildContext context) {
-    final colors = context.appColors;
     final error = _error;
-    final message = error is TrotxiException
-        ? error.message
-        : "Couldn't load your trips";
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: colors.surfaceElevated,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            message,
-            style: AppTypography.label.copyWith(color: colors.textPrimary),
-          ),
-          const SizedBox(height: 8),
-          TextButton(onPressed: _load, child: const Text('Try again')),
-        ],
-      ),
+    return MobileLoadCard.error(
+      message: error is TrotxiException
+          ? error.message
+          : "Couldn't load your trips",
+      retry: _load,
     );
   }
 
@@ -540,7 +513,7 @@ class _ReservationTripsTabState extends State<ReservationTripsTab> {
         ),
       ],
       if (rest.isNotEmpty) ...[
-        const SizedBox(height: 24),
+        const SizedBox(height: AppSpacing.sectionGap),
         _buildSectionTitle(context, 'Upcoming'),
         const SizedBox(height: 12),
         _buildTripList(context, rest),
@@ -563,7 +536,7 @@ class _ReservationTripsTabState extends State<ReservationTripsTab> {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(24),
         onTap: () => _openDetails(reservation),
         child: Container(
           width: double.infinity,
@@ -773,7 +746,7 @@ class _ReservationTripsTabState extends State<ReservationTripsTab> {
       decoration: BoxDecoration(
         color: colors.surfaceElevated,
         border: Border.all(color: colors.borderSubtle),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(MobileDesign.cardRadius),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -819,14 +792,14 @@ class _ReservationTripsTabState extends State<ReservationTripsTab> {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(17),
+        borderRadius: BorderRadius.circular(MobileDesign.cardRadius),
         onTap: () => _openDetails(reservation),
         child: Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: colors.surfaceElevated,
             border: Border.all(color: colors.borderSubtle),
-            borderRadius: BorderRadius.circular(17),
+            borderRadius: BorderRadius.circular(MobileDesign.cardRadius),
           ),
           child: Row(
             children: [

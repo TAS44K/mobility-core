@@ -68,6 +68,61 @@ Fixture withReservations(
 }
 
 void main() {
+  testWidgets('unconfirmed shortcuts explain availability without a dead tap', (
+    tester,
+  ) async {
+    final f = withReservations([], offer: journey(days: 1));
+    await mountHome(tester, f, size: const Size(440, 956));
+    for (final label in [
+      'Pickup info',
+      'Call driver',
+      'Share trip',
+      'Support',
+    ]) {
+      final data = tester
+          .getSemantics(find.bySemanticsLabel(label))
+          .getSemanticsData();
+      expect(
+        data.hasAction(SemanticsAction.tap),
+        label == 'Support',
+        reason: label,
+      );
+    }
+    expect(find.textContaining('Confirm your ride to'), findsOneWidget);
+    expect(find.text('Confirm ride'), findsOneWidget);
+    expect(f.requests.where((r) => r.method == 'POST'), isEmpty);
+  });
+  testWidgets('adjacent trip and plan cards share corners and stay apart', (
+    t,
+  ) async {
+    final f = withReservations([
+      {
+        ...reservation(days: 1),
+        'tripScheduledAt': journey(days: 1)['scheduledAt'],
+        'tripStatus': 'scheduled',
+        'journeyConfirmed': true,
+      },
+    ]);
+    await mountHome(t, f, size: const Size(440, 1250));
+    final upcoming = find.byType(HomeUpcoming);
+    final plan = find.byType(HomePlanSummary);
+    expect(t.getTopLeft(plan).dy - t.getBottomLeft(upcoming).dy, 12);
+    for (final surface in [upcoming, plan]) {
+      final panel = t
+          .widgetList<Material>(
+            find.descendant(of: surface, matching: find.byType(Material)),
+          )
+          .firstWhere(
+            (m) =>
+                m.shape is RoundedRectangleBorder &&
+                m.type != MaterialType.button,
+          );
+      expect(
+        (panel.shape! as RoundedRectangleBorder).borderRadius,
+        BorderRadius.circular(20),
+      );
+    }
+  });
   for (final status in ['reserved', 'pending']) {
     testWidgets(
       'late scheduled $status keeps the pass above a usable offer for two hours',
@@ -101,10 +156,10 @@ void main() {
           findsOneWidget,
         );
         expect(find.textContaining('10 minutes early'), findsNothing);
-        expect(find.text('Request seat'), findsOneWidget);
+        expect(find.text('Confirm ride'), findsOneWidget);
         expect(
           t.getTopLeft(pass).dy,
-          lessThan(t.getTopLeft(find.text('Request seat')).dy),
+          lessThan(t.getTopLeft(find.text('Confirm ride')).dy),
         );
         await t.tap(find.text('Not travelling'));
         await t.pumpAndSettle();
@@ -112,7 +167,7 @@ void main() {
         expect(pass, findsOneWidget);
         await t.tap(find.text('Undo'));
         await t.pumpAndSettle();
-        expect(find.text('Request seat'), findsOneWidget);
+        expect(find.text('Confirm ride'), findsOneWidget);
         // The cutoff refresh must run even with no new assignment or notification.
         final reads = f.requests.where((r) => r.path == '/v1/me/membership');
         final before = reads.length;
@@ -121,7 +176,7 @@ void main() {
         await t.pumpAndSettle();
         expect(reads.length, greaterThan(before));
         expect(pass, findsNothing);
-        expect(find.text('Request seat'), findsOneWidget);
+        expect(find.text('Confirm ride'), findsOneWidget);
         await t.pumpWidget(const SizedBox());
       },
     );
@@ -158,7 +213,7 @@ void main() {
       await t.pump(const Duration(seconds: 21));
       await t.pumpAndSettle();
       expect(action, findsNothing);
-      expect(find.text('Request seat'), findsOneWidget);
+      expect(find.text('Confirm ride'), findsOneWidget);
       expect(f.requests.where((r) => r.method == 'POST'), isEmpty);
       await t.pumpWidget(const SizedBox());
     });
@@ -253,7 +308,7 @@ void main() {
     expect(find.text('Awaiting a bus'), findsOneWidget);
     expect(find.textContaining('Route departure'), findsNothing);
     expect(find.textContaining('Departs '), findsNothing);
-    expect(find.text('Request seat'), findsOneWidget);
+    expect(find.text('Confirm ride'), findsOneWidget);
     expect(find.textContaining('10 minutes early'), findsNothing);
     expect(find.textContaining('Bus details will follow'), findsOneWidget);
     expect(find.textContaining('Vehicle seat'), findsNothing);
@@ -306,7 +361,7 @@ void main() {
         await t.pump(const Duration(seconds: 7));
         await t.pumpAndSettle();
         expect(declined, isTrue);
-        expect(find.text('Request seat'), findsOneWidget);
+        expect(find.text('Confirm ride'), findsOneWidget);
         final reverse = find.text("I'm travelling after all");
         expect(reverse, findsOneWidget);
         await t.tap(reverse);
@@ -345,7 +400,7 @@ void main() {
         }
         if (!active) {
           expect(find.text('Not travelling'), findsNothing);
-          expect(find.text('Request seat'), findsNothing);
+          expect(find.text('Confirm ride'), findsNothing);
           expect(find.text('Call driver'), findsNothing);
         }
         await t.pumpWidget(const SizedBox());
@@ -405,7 +460,7 @@ void main() {
         : reply(r);
     await mountHome(t, f);
     if (const bool.fromEnvironment('DUMP_UX')) dumpTree(t);
-    for (final label in ['Request seat', 'Not travelling']) {
+    for (final label in ['Confirm ride', 'Not travelling']) {
       expect(
         t.getSemantics(find.bySemanticsLabel(label)).flagsCollection.isButton,
         isTrue,
@@ -416,7 +471,7 @@ void main() {
     await t.tap(find.text('Undo'));
     await t.pump(const Duration(seconds: 8));
     expect(f.requests.where((r) => r.method == 'POST'), isEmpty);
-    expect(find.text('Request seat'), findsOneWidget);
+    expect(find.text('Confirm ride'), findsOneWidget);
     await t.tap(find.text('Not travelling'));
     await t.pumpAndSettle();
     await t.pump(const Duration(seconds: 8));
@@ -528,7 +583,7 @@ void main() {
           find.text('Circle to Okponglo'),
           days == 0 ? findsOneWidget : findsNothing,
         );
-        await t.tap(find.text('Request seat'));
+        await t.tap(find.text('Confirm ride'));
         await t.pumpAndSettle();
         expect(bodyOf(f.requests.singleWhere((r) => r.method == 'POST')), {
           'decision': 'confirm',
@@ -583,12 +638,12 @@ void main() {
         return original(r);
       };
       await mountHome(t, f);
-      await t.tap(find.text('Request seat'));
+      await t.tap(find.text('Confirm ride'));
       await t.pumpAndSettle();
       expect(find.textContaining('funded'), findsNothing);
       expect(find.textContaining('Checking your next journey'), findsOneWidget);
       expect(find.text('No upcoming departures'), findsOneWidget);
-      expect(find.text('Request seat'), findsNothing);
+      expect(find.text('Confirm ride'), findsNothing);
       expect(f.requests.where((r) => r.method == 'POST'), hasLength(1));
       await t.pumpWidget(const SizedBox());
     },
@@ -646,7 +701,7 @@ void main() {
         return original(r);
       };
       await mountHome(t, f);
-      expect(find.text('Request seat'), findsOneWidget);
+      expect(find.text('Confirm ride'), findsOneWidget);
       expect(
         find.textContaining('Your journey is confirmed for tomorrow'),
         findsNothing,
@@ -654,7 +709,7 @@ void main() {
       after = true;
       await t.pump(const Duration(minutes: 2, seconds: 1));
       await t.pumpAndSettle();
-      expect(find.text('Request seat'), findsNothing);
+      expect(find.text('Confirm ride'), findsNothing);
       expect(find.byTooltip('Show boarding pass'), findsOneWidget);
       expect(f.requests.where((r) => r.method == 'POST'), isEmpty);
       await t.pumpWidget(const SizedBox());
