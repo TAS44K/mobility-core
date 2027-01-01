@@ -401,36 +401,44 @@ class _RunPageState extends State<RunPage> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      // Against the van's seat ceiling when the API gives one
-                      // (#230), and confirmed riders when it does not. The
-                      // caption says which, so the number is never read as
-                      // something it is not.
-                      child: DriverStatTile(
-                        label: 'Boarded',
-                        value: '${data.boarded} / ${data.ceiling}',
-                        caption: data.hasCapacity
-                            ? '${data.waiting.length} remaining · seats'
-                            : '${data.waiting.length} remaining',
-                        tone: data.boarded >= data.ceiling && data.ceiling > 0
-                            ? colors.success
-                            : null,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.space12),
-                    Expanded(
-                      // Zero until the driver reports an arrival (#230). The API
-                      // does not guess from GPS and neither does this.
-                      child: DriverStatTile(
-                        label: 'Stop',
-                        value:
-                            '${data.currentStopNumber ?? 0} of ${data.stops.length}',
-                        caption: _stopCaption(data),
-                      ),
-                    ),
-                  ],
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final boarded = DriverStatTile(
+                      label: 'Boarded',
+                      value: '${data.boarded} / ${data.ceiling}',
+                      caption: data.hasCapacity
+                          ? '${data.waiting.length} remaining · seats'
+                          : '${data.waiting.length} remaining',
+                      tone: data.boarded >= data.ceiling && data.ceiling > 0
+                          ? colors.success
+                          : null,
+                    );
+                    final stop = DriverStatTile(
+                      label: 'Stop',
+                      value:
+                          '${data.currentStopNumber ?? 0} of ${data.stops.length}',
+                      caption: _stopCaption(data),
+                    );
+                    // Allow both counters to fit at their requested size.
+                    if (constraints.maxWidth <
+                        MediaQuery.textScalerOf(context).scale(28) * 8) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          boarded,
+                          const SizedBox(height: AppSpacing.space12),
+                          stop,
+                        ],
+                      );
+                    }
+                    return Row(
+                      children: [
+                        Expanded(child: boarded),
+                        const SizedBox(width: AppSpacing.space12),
+                        Expanded(child: stop),
+                      ],
+                    );
+                  },
                 ),
 
                 if (run.isActive && data.stops.isNotEmpty) ...[
@@ -630,7 +638,7 @@ class _RunPageState extends State<RunPage> {
                             ? 'Tap one when you reach it'
                             : 'At ${data.currentStopName}',
                         style: AppTypography.tileCaption.copyWith(
-                          fontSize: 11,
+                          fontSize: 12,
                           color: colors.textSecondary,
                         ),
                       ),
@@ -757,7 +765,7 @@ class _RunPageState extends State<RunPage> {
   ///
   /// The file writes "Shiashie next" here, but in the file the next-stop card
   /// is a separate frame; on a 402pt phone the card sits directly beneath this
-  /// tile and already names the stop in 18/700. Repeating it in a 11px caption
+  /// tile and already names the stop. Repeating it in a caption
   /// only truncated it — "Circle Interchange fi…" — so the caption counts what
   /// is left instead, which the card does not say.
   ///
@@ -1036,7 +1044,7 @@ class _StopRow extends StatelessWidget {
                       Text(
                         sub,
                         style: AppTypography.tileCaption.copyWith(
-                          fontSize: 11,
+                          fontSize: 12,
                           color: colors.textSecondary,
                         ),
                       ),
@@ -1045,7 +1053,7 @@ class _StopRow extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.space8),
                 Container(
-                  height: 27,
+                  constraints: const BoxConstraints(minHeight: 27),
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.space10,
                   ),

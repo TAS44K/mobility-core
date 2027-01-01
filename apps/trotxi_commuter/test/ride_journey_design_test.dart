@@ -365,7 +365,7 @@ void main() {
   }
 
   for (final dark in [false, true]) {
-    for (final scale in [1.0, 2.0]) {
+    for (final scale in [1.0, 1.3, 2.0]) {
       for (final name in [
         'confirmation',
         'approaching',
@@ -428,6 +428,7 @@ void main() {
                   detail: detail,
                   snapshot: snapshot,
                   map: const ColoredBox(
+                    key: ValueKey('journey-map'),
                     color: Color(0xFF12251C),
                     child: Center(child: Text('Map test surface')),
                   ),
@@ -439,6 +440,14 @@ void main() {
           };
           await open(tester, content, dark: dark, scale: scale, width: 320);
           expect(tester.takeException(), isNull);
+          if (name == 'approaching' || name == 'in-trip') {
+            final map = find.byKey(const ValueKey('journey-map'));
+            final expand = find.byTooltip('Expand map');
+            expect(
+              tester.getBottomRight(expand).dy,
+              lessThanOrEqualTo(tester.getTopLeft(map).dy),
+            );
+          }
           await tester.drag(
             find.byType(Scrollable).first,
             const Offset(0, -1400),

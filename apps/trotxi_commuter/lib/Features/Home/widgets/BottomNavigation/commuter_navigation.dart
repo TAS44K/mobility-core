@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:trotxi_client/mobile_design.dart' show MobileTabRows;
 import 'package:trotxi_commuter/Features/Home/models/home_ride_lifecycle_state.dart';
 import 'package:trotxi_commuter/core/config/theme/app_colors.dart';
 import 'package:trotxi_commuter/core/config/theme/app_typography.dart';
@@ -58,81 +59,76 @@ class CommuterNavigation extends StatelessWidget {
                   shadowColor: Colors.black.withValues(alpha: dark ? .28 : .12),
                   child: Padding(
                     padding: const EdgeInsets.all(4),
-                    child: IntrinsicHeight(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: List.generate(4, (i) {
-                          final active = i == selected.index;
-                          final ink = active ? Colors.white : muted;
-                          return Expanded(
-                            child: Semantics(
-                              selected: active,
-                              button: true,
-                              label: labels[i],
-                              child: Tooltip(
-                                message: labels[i],
-                                excludeFromSemantics: true,
-                                child: Material(
-                                  color: active
-                                      ? selectedFill
-                                      : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(28),
-                                  child: InkWell(
-                                    key: ValueKey(
-                                      'dock-${labels[i].toLowerCase()}',
+                    child: MobileTabRows(
+                      // Allow the widest Poppins label, Profile, plus side padding.
+                      minTabWidth:
+                          MediaQuery.textScalerOf(context).scale(12) * 3.6 + 4,
+                      tabs: List.generate(labels.length, (i) {
+                        final active = i == selected.index;
+                        final ink = active ? Colors.white : muted;
+                        return Semantics(
+                          selected: active,
+                          button: true,
+                          label: labels[i],
+                          child: Tooltip(
+                            message: labels[i],
+                            excludeFromSemantics: true,
+                            child: Material(
+                              color: active ? selectedFill : Colors.transparent,
+                              borderRadius: BorderRadius.circular(28),
+                              child: InkWell(
+                                key: ValueKey(
+                                  'dock-${labels[i].toLowerCase()}',
+                                ),
+                                borderRadius: BorderRadius.circular(28),
+                                onTap: () => onDestinationSelected(
+                                  CommuterDestination.values[i],
+                                ),
+                                child: ExcludeSemantics(
+                                  child: ConstrainedBox(
+                                    constraints: const BoxConstraints(
+                                      minHeight: 56,
                                     ),
-                                    borderRadius: BorderRadius.circular(28),
-                                    onTap: () => onDestinationSelected(
-                                      CommuterDestination.values[i],
-                                    ),
-                                    child: ExcludeSemantics(
-                                      child: ConstrainedBox(
-                                        constraints: const BoxConstraints(
-                                          minHeight: 56,
-                                        ),
-                                        child: Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 2,
-                                            vertical: 6,
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 2,
+                                        vertical: 6,
+                                      ),
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          FigmaCommuterIcon(
+                                            icons[i],
+                                            color: ink,
+                                            cutout: active
+                                                ? selectedFill
+                                                : surface,
                                           ),
-                                          child: Column(
-                                            mainAxisSize: MainAxisSize.min,
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: [
-                                              FigmaCommuterIcon(
-                                                icons[i],
-                                                color: ink,
-                                                cutout: active
-                                                    ? selectedFill
-                                                    : surface,
-                                              ),
-                                              const SizedBox(height: 4),
-                                              Text(
-                                                labels[i],
-                                                textAlign: TextAlign.center,
-                                                style: AppTypography.caption
-                                                    .copyWith(
-                                                      fontSize: 10,
-                                                      height: 1.2,
-                                                      color: ink,
-                                                      fontWeight: active
-                                                          ? FontWeight.w600
-                                                          : FontWeight.w400,
-                                                    ),
-                                              ),
-                                            ],
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            labels[i],
+                                            textAlign: TextAlign.center,
+                                            style: AppTypography.caption
+                                                .copyWith(
+                                                  height: 1.2,
+                                                  color: ink,
+                                                  fontWeight: active
+                                                      ? FontWeight.w600
+                                                      : FontWeight.w400,
+                                                ),
                                           ),
-                                        ),
+                                        ],
                                       ),
                                     ),
                                   ),
                                 ),
                               ),
                             ),
-                          );
-                        }),
-                      ),
+                          ),
+                        );
+                      }),
                     ),
                   ),
                 ),

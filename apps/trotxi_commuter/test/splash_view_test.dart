@@ -27,6 +27,10 @@ void main() {
       find.byKey(const ValueKey('splash-layout-phone-landscape')),
       findsOneWidget,
     );
+    final subtitle = tester.widget<Text>(
+      find.text('Your smart commuter platform.'),
+    );
+    expect(subtitle.style!.fontSize, greaterThanOrEqualTo(12));
     final progress = find.byType(LinearProgressIndicator);
     expect(progress, findsOneWidget);
     expect(tester.getBottomRight(progress).dy, lessThanOrEqualTo(390));

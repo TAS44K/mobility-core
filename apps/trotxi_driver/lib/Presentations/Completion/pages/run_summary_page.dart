@@ -280,7 +280,7 @@ class _Metric extends StatelessWidget {
               label,
               textAlign: TextAlign.center,
               style: AppTypography.tileCaption.copyWith(
-                fontSize: 11,
+                fontSize: 12,
                 color: colors.textSecondary,
               ),
             ),
@@ -317,33 +317,23 @@ class _Record extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Text(
-                heading,
-                style: AppTypography.fieldLabel.copyWith(
-                  color: colors.textPrimary,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.space12),
-              Expanded(
-                child: Text(
-                  value,
-                  textAlign: TextAlign.right,
-                  style: AppTypography.tileLabel.copyWith(
-                    fontSize: 11,
-                    letterSpacing: 0,
-                    color: colors.textPrimary,
-                  ),
-                ),
-              ),
-            ],
+          Text(
+            heading,
+            style: AppTypography.fieldLabel.copyWith(color: colors.textPrimary),
+          ),
+          const SizedBox(height: AppSpacing.space4),
+          Text(
+            value,
+            style: AppTypography.tileLabel.copyWith(
+              letterSpacing: 0,
+              color: colors.textPrimary,
+            ),
           ),
           const SizedBox(height: AppSpacing.space4),
           Text(
             note,
             style: AppTypography.tileCaption.copyWith(
-              fontSize: 11,
+              fontSize: 12,
               color: colors.textMuted,
             ),
           ),

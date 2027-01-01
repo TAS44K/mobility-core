@@ -6,8 +6,6 @@ import 'package:flutter/material.dart';
 /// wherever the data is shown, and the OpenMapTiles schema grant carries the
 /// same condition — so this ships with the map rather than being something a
 /// screen remembers to add.
-///
-/// Deliberately small and low-contrast: it has to be legible, not prominent.
 class MapAttribution extends StatelessWidget {
   const MapAttribution({super.key, required this.text});
 
@@ -21,7 +19,7 @@ class MapAttribution extends StatelessWidget {
       decoration: BoxDecoration(
         // A scrim rather than a solid chip: the credit has to stay readable
         // over whatever the map draws underneath it, which is not predictable.
-        color: (dark ? Colors.black : Colors.white).withValues(alpha: 0.7),
+        color: (dark ? Colors.black : Colors.white).withValues(alpha: 0.8),
         borderRadius: const BorderRadius.only(topLeft: Radius.circular(6)),
       ),
       child: Padding(
@@ -29,9 +27,9 @@ class MapAttribution extends StatelessWidget {
         child: Text(
           text,
           style: TextStyle(
-            fontSize: 9,
+            fontSize: 12,
             height: 1.3,
-            color: dark ? Colors.white70 : Colors.black54,
+            color: dark ? Colors.white : Colors.black,
           ),
         ),
       ),

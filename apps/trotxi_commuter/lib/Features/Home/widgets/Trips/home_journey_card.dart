@@ -149,7 +149,6 @@ class HomeJourneyCard extends StatelessWidget {
                           : 'Your boarding pass is ready.'
                     : 'Review your journey and confirm you are travelling.',
                 style: AppTypography.caption.copyWith(
-                  fontSize: 11,
                   color: c.onSurfaceStrong.withValues(alpha: .8),
                 ),
               ),
@@ -213,7 +212,6 @@ class HomeJourneyCard extends StatelessWidget {
                       ? vehicle
                       : 'Your journey is confirmed. Bus details will follow.',
                   style: AppTypography.caption.copyWith(
-                    fontSize: 11,
                     color: c.onSurfaceStrong.withValues(alpha: .8),
                   ),
                 ),
@@ -259,7 +257,6 @@ class JourneyStatusChip extends StatelessWidget {
               child: Text(
                 label,
                 style: AppTypography.caption.copyWith(
-                  fontSize: 9,
                   fontWeight: FontWeight.w600,
                   color: c.onSurfaceStrong,
                 ),
@@ -290,7 +287,6 @@ class SeatReservedBadge extends StatelessWidget {
           Text(
             'Seat',
             style: AppTypography.caption.copyWith(
-              fontSize: 9,
               color: c.onSurfaceStrong.withValues(alpha: .8),
             ),
           ),
@@ -349,7 +345,6 @@ class JourneyStops extends StatelessWidget {
                 Text(
                   note,
                   style: AppTypography.caption.copyWith(
-                    fontSize: 10,
                     color: c.onSurfaceStrong.withValues(alpha: .8),
                   ),
                 ),
@@ -410,10 +405,7 @@ class JourneyBoardingReminder extends StatelessWidget {
               : waiting
               ? 'Keep your boarding pass ready.'
               : 'Be at your pickup point 10 minutes early.',
-          style: AppTypography.caption.copyWith(
-            fontSize: 10,
-            color: c.textSecondary,
-          ),
+          style: AppTypography.caption.copyWith(color: c.textSecondary),
         ),
       ],
     );

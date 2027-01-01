@@ -170,7 +170,28 @@ void main() {
     });
   });
 
-  group('original driver palette', () {
+  group('driver palette', () {
+    test('light text meets 4.5:1 on every card and field background', () {
+      const colors = AppColors.light;
+      for (final ink in [colors.textMuted, colors.warning, colors.action]) {
+        for (final background in [
+          colors.page,
+          colors.surface,
+          colors.surfaceStrong,
+          colors.surfaceSelected,
+          colors.field,
+        ]) {
+          final ratio =
+              (background.computeLuminance() + .05) /
+              (ink.computeLuminance() + .05);
+          expect(
+            ratio,
+            greaterThanOrEqualTo(4.5),
+            reason: '$ink on $background',
+          );
+        }
+      }
+    });
     test('actions and primary/secondary text meet normal-text contrast', () {
       for (final colors in [AppColors.light, AppColors.dark]) {
         for (final pair in [
@@ -188,7 +209,7 @@ void main() {
       }
     });
     test('primary actions retain the driver muted off-blue palette', () {
-      expect(AppColors.light.action, const Color(0xFF5B7896));
+      expect(AppColors.light.action, const Color(0xFF436482));
       expect(AppColors.dark.action, const Color(0xFF7A9AB8));
     });
 
@@ -201,7 +222,7 @@ void main() {
       expect(AppColors.light.success, const Color(0xFF147A3B));
       expect(AppColors.light.danger, const Color(0xFFB42318));
       expect(AppColors.light.info, const Color(0xFF1769AA));
-      expect(AppColors.light.warning, const Color(0xFFB76512));
+      expect(AppColors.light.warning, const Color(0xFF99500D));
 
       expect(AppColors.dark.success, const Color(0xFF4FD37A));
       expect(AppColors.dark.danger, const Color(0xFFFF776B));

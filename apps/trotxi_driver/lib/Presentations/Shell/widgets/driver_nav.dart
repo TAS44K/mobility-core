@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:trotxi_client/mobile_design.dart' show MobileTabRows;
 import 'package:trotxi_driver/core/config/theme/app_colors.dart';
 import 'package:trotxi_driver/core/config/theme/app_radii.dart';
 import 'package:trotxi_driver/core/config/theme/app_spacing.dart';
@@ -86,9 +87,10 @@ class DriverNav extends StatelessWidget {
                 ),
               ],
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
+            child: MobileTabRows(
+              // Manifest is the longest label in the bundled typeface.
+              minTabWidth: MediaQuery.textScalerOf(context).scale(12) * 4.4,
+              tabs: [
                 _Item(
                   tab: DriverTab.today,
                   icon: Icons.home_outlined,
@@ -172,59 +174,56 @@ class _Item extends StatelessWidget {
         ? colors.action
         : colors.textSecondary;
 
-    return Expanded(
-      child: Semantics(
-        selected: selected,
-        button: true,
-        enabled: enabled,
-        child: InkWell(
-          onTap: enabled ? () => onSelect(tab) : null,
-          borderRadius: AppRadii.circular(AppRadii.full),
-          child: Container(
-            // 56dp-class target, per the file's "touch under motion" rule:
-            // these are hit on a windscreen mount by someone not looking.
-            constraints: const BoxConstraints(minHeight: 56),
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.space8),
-            decoration: BoxDecoration(
-              // The heavier surface, so the selected pill reads against the
-              // bar rather than disappearing into it.
-              color: selected ? colors.surfaceStrong : Colors.transparent,
-              borderRadius: AppRadii.circular(AppRadii.full),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Icon(icon, size: 20, color: tone),
-                    if (alert && enabled)
-                      Positioned(
-                        right: -4,
-                        top: -2,
-                        child: Container(
-                          width: 8,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            color: colors.info,
-                            shape: BoxShape.circle,
-                          ),
+    return Semantics(
+      selected: selected,
+      button: true,
+      enabled: enabled,
+      child: InkWell(
+        onTap: enabled ? () => onSelect(tab) : null,
+        borderRadius: AppRadii.circular(AppRadii.full),
+        child: Container(
+          // 56dp-class target, per the file's "touch under motion" rule:
+          // these are hit on a windscreen mount by someone not looking.
+          constraints: const BoxConstraints(minHeight: 56),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.space8),
+          decoration: BoxDecoration(
+            // The heavier surface, so the selected pill reads against the
+            // bar rather than disappearing into it.
+            color: selected ? colors.surfaceStrong : Colors.transparent,
+            borderRadius: AppRadii.circular(AppRadii.full),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Icon(icon, size: 20, color: tone),
+                  if (alert && enabled)
+                    Positioned(
+                      right: -4,
+                      top: -2,
+                      child: Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: colors.info,
+                          shape: BoxShape.circle,
                         ),
                       ),
-                  ],
+                    ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.space4),
+              Text(
+                label,
+                style: AppTypography.caption.copyWith(
+                  color: tone,
+                  fontSize: 12,
                 ),
-                const SizedBox(height: AppSpacing.space4),
-                Text(
-                  label,
-                  style: AppTypography.caption.copyWith(
-                    color: tone,
-                    fontSize: 10,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
+                textAlign: TextAlign.center,
+              ),
+            ],
           ),
         ),
       ),

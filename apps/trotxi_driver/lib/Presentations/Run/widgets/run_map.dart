@@ -320,7 +320,7 @@ class _RunMapState extends State<RunMap> {
       ...?shape?.stops.map((stop) => stop.position),
     ]);
 
-    return ClipRRect(
+    final map = ClipRRect(
       borderRadius: AppRadii.circular(AppRadii.lg),
       child: SizedBox(
         height: widget.height,
@@ -364,40 +364,6 @@ class _RunMapState extends State<RunMap> {
                 ),
               ),
 
-            // Both notes sit bottom-left, clear of the attribution's own line
-            // along the bottom edge and of the two corner controls. The credit
-            // is 230-odd points wide at 9px, so it owns that strip on a phone
-            // and nothing else can share it.
-            Positioned(
-              left: AppSpacing.space8,
-              bottom: 22,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (_vehicle != null) ...[
-                    _MapNote(
-                      // Never a position without its age.
-                      text: 'Device GPS ${_ago(_vehicle!.age)}',
-                      colors: colors,
-                    ),
-                    const SizedBox(height: AppSpacing.space4),
-                  ],
-                  // The line's provenance, where the corridor has not been
-                  // learned yet. The API returns `source` precisely so this can
-                  // be said out loud rather than the guess being passed off as
-                  // the road.
-                  if (shape != null &&
-                      !shape.followsRoads &&
-                      shape.points.length > 1)
-                    _MapNote(
-                      text: 'Straight line between stops',
-                      colors: colors,
-                    ),
-                ],
-              ),
-            ),
-
             if (widget.onExpand != null)
               Positioned(
                 right: AppSpacing.space8,
@@ -422,6 +388,49 @@ class _RunMapState extends State<RunMap> {
           ],
         ),
       ),
+    );
+    // The map credit can occupy several lines. Keep GPS age and route
+    // provenance outside that area, even when the text is enlarged.
+    final notes = Wrap(
+      spacing: 4,
+      runSpacing: 4,
+      children: [
+        if (_vehicle != null)
+          _MapNote(
+            // Never a position without its age.
+            text: 'Device GPS ${_ago(_vehicle!.age)}',
+            colors: colors,
+          ),
+        // The line's provenance, where the corridor has not been
+        // learned yet. The API returns `source` precisely so this can
+        // be said out loud rather than the guess being passed off as
+        // the road.
+        if (shape != null && !shape.followsRoads && shape.points.length > 1)
+          _MapNote(text: 'Straight line between stops', colors: colors),
+      ],
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (widget.height.isFinite) ...[
+              map,
+              notes,
+            ] else ...[
+              Expanded(child: map),
+              if (notes.children.isNotEmpty)
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight: constraints.maxHeight * .4,
+                  ),
+                  child: SingleChildScrollView(child: notes),
+                ),
+            ],
+          ],
+        );
+      },
     );
   }
 

@@ -42,7 +42,6 @@ class CommuterRootHeader extends StatelessWidget {
               Text(
                 subtitle,
                 style: AppTypography.caption.copyWith(
-                  fontSize: 11,
                   color: colors.textSecondary,
                 ),
               ),

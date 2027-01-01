@@ -152,9 +152,14 @@ class _WelcomeLead extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
     children: [
-      const Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [TrotxiWordmark(height: 42), _DriverPill()],
+      const SizedBox(
+        width: double.infinity,
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          runSpacing: 8,
+          children: [TrotxiWordmark(height: 42), _DriverPill()],
+        ),
       ),
       const SizedBox(height: 28),
       const _RouteHero(),

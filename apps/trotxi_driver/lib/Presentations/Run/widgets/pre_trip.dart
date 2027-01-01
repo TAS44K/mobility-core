@@ -63,43 +63,33 @@ class TripSummary extends StatelessWidget {
               color: colors.surface,
               borderRadius: AppRadii.circular(21),
             ),
-            child: Row(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _departure(run.scheduledAt),
-                        style: AppTypography.tileLabel.copyWith(
-                          fontSize: 11,
-                          color: colors.textPrimary,
-                        ),
-                      ),
-                      Text(
-                        data.vehicleRegistration == null
-                            // No plate is a real state before operations
-                            // assigns a van, and saying so is the point of the
-                            // readiness card below.
-                            ? 'No vehicle assigned yet'
-                            : '${data.vehicleRegistration} · assigned vehicle',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.tileCaption.copyWith(
-                          color: colors.textSecondary,
-                        ),
-                      ),
-                    ],
+                Text(
+                  _departure(run.scheduledAt),
+                  style: AppTypography.tileLabel.copyWith(
+                    color: colors.textPrimary,
                   ),
                 ),
-                const SizedBox(width: AppSpacing.space8),
+                Text(
+                  data.vehicleRegistration == null
+                      // No plate is a real state before operations
+                      // assigns a van, and saying so is the point of the
+                      // readiness card below.
+                      ? 'No vehicle assigned yet'
+                      : '${data.vehicleRegistration} · assigned vehicle',
+                  style: AppTypography.tileCaption.copyWith(
+                    color: colors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.space4),
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.space12,
                   ),
-                  height: 28,
+                  constraints: const BoxConstraints(minHeight: 28),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: colors.surfaceStrong,
@@ -108,7 +98,6 @@ class TripSummary extends StatelessWidget {
                   child: Text(
                     '${data.expected} riders',
                     style: AppTypography.tileLabel.copyWith(
-                      fontSize: 11,
                       color: colors.textPrimary,
                     ),
                   ),
@@ -247,7 +236,7 @@ class ReadinessCard extends StatelessWidget {
                 ),
               ),
               Container(
-                height: 24,
+                constraints: const BoxConstraints(minHeight: 24),
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.space10,
                 ),
@@ -282,18 +271,23 @@ class ReadinessCard extends StatelessWidget {
                   ),
                   const SizedBox(width: AppSpacing.space8),
                   Expanded(
-                    child: Text(
-                      label,
-                      style: AppTypography.screenContext.copyWith(
-                        fontWeight: FontWeight.w500,
-                        color: colors.textPrimary,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    value,
-                    style: AppTypography.tileCaption.copyWith(
-                      color: colors.textSecondary,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          label,
+                          style: AppTypography.screenContext.copyWith(
+                            fontWeight: FontWeight.w500,
+                            color: colors.textPrimary,
+                          ),
+                        ),
+                        Text(
+                          value,
+                          style: AppTypography.tileCaption.copyWith(
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],

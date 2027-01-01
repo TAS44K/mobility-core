@@ -8,6 +8,7 @@ import 'package:trotxi_commuter/Features/Home/pages/home_page_provider.dart';
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/home_tab.dart';
 import 'package:trotxi_commuter/core/config/theme/app_theme.dart';
 import 'package:trotxi_commuter/main.dart';
+import 'commuter_fonts.dart';
 import 'replacement_fixture.dart';
 
 Map<String, Object?> seat([bool returning = false]) => {
@@ -46,6 +47,7 @@ void main() {
     testWidgets(
       'confirmed seat remains visible while optional detail stalls ($detailAvailable)',
       (tester) async {
+        await loadCommuterFonts();
         final fixture = Fixture();
         addTearDown(fixture.api.dispose);
         fixture.transport.dio.interceptors.removeWhere(

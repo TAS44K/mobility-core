@@ -260,7 +260,6 @@ class _NoAssignmentCard extends StatelessWidget {
                 'AVAILABLE',
                 style: AppTypography.chipLabel.copyWith(
                   color: colors.textPrimary,
-                  fontSize: 10,
                 ),
               ),
             ),

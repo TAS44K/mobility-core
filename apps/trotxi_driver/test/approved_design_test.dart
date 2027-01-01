@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:built_value/serializer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -461,6 +462,9 @@ void main() {
           find.textContaining('Could not open maps for Circle'),
           findsOneWidget,
         );
+        // Let the error message clear the navigation button before retrying.
+        await t.pump(const Duration(seconds: 5));
+        await t.pumpAndSettle();
         await t.tap(button);
         await t.pumpAndSettle();
         expect(calls, hasLength(3));
@@ -739,28 +743,74 @@ void main() {
     'requests',
     'support',
   ];
-  for (final page in pages) {
-    for (final dark in [false, true]) {
-      testWidgets('$page fits narrow screen with large text, dark=$dark', (
-        tester,
-      ) async {
-        await _show(
-          tester,
-          page,
-          dark: dark,
-          scale: 1.6,
-          size: const Size(320, 700),
+  testWidgets('active trip keeps the stop prominent and its labels readable', (
+    tester,
+  ) async {
+    await _show(tester, 'trip-shell');
+    expect(
+      tester.widget<Text>(find.text('Circle').first).style!.fontSize,
+      greaterThanOrEqualTo(22),
+    );
+    for (final label in ['NEXT STOP', 'BOARDED', '2 remaining', 'Manifest']) {
+      expect(
+        tester.widget<Text>(find.text(label).first).style!.fontSize,
+        greaterThanOrEqualTo(12),
+        reason: label,
+      );
+    }
+    await tester.pumpWidget(const SizedBox());
+  });
+  testWidgets(
+    'at 2x the driver can read the full Manifest label and rider count',
+    (tester) async {
+      await _loadPreviewFonts();
+      await _show(tester, 'trip-shell', scale: 2);
+      for (final label in ['Manifest', '2 remaining']) {
+        final text = tester.renderObject<RenderParagraph>(
+          find.text(label).first,
         );
-        expect(tester.takeException(), isNull);
-        for (final scrollable in find.byType(Scrollable).evaluate().toList()) {
-          final state =
-              (scrollable as StatefulElement).state as ScrollableState;
-          state.position.jumpTo(state.position.maxScrollExtent);
-        }
-        await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull);
-        await tester.pumpWidget(const SizedBox());
-      });
+        expect(text.didExceedMaxLines, isFalse, reason: label);
+        expect(text.size.height, lessThan(40), reason: label);
+      }
+      expect(find.text('Manifest').hitTestable(), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+  for (final scale in [1.3, 1.6, 2.0]) {
+    for (final page in pages) {
+      for (final dark in [false, true]) {
+        testWidgets(
+          '$page fits narrow screen with large text, dark=$dark scale=$scale',
+          (tester) async {
+            await _show(
+              tester,
+              page,
+              dark: dark,
+              scale: scale,
+              size: const Size(320, 700),
+            );
+            expect(tester.takeException(), isNull);
+            for (final element in find.byType(Text).evaluate()) {
+              final text = element.widget as Text;
+              final size =
+                  text.style?.fontSize ??
+                  DefaultTextStyle.of(element).style.fontSize;
+              if (size != null) {
+                expect(size, greaterThanOrEqualTo(12), reason: text.data);
+              }
+            }
+            for (final scrollable
+                in find.byType(Scrollable).evaluate().toList()) {
+              final state =
+                  (scrollable as StatefulElement).state as ScrollableState;
+              state.position.jumpTo(state.position.maxScrollExtent);
+            }
+            await tester.pumpAndSettle();
+            expect(tester.takeException(), isNull);
+            await tester.pumpWidget(const SizedBox());
+          },
+        );
+      }
     }
   }
   testWidgets('Today continues active trip without completing it', (

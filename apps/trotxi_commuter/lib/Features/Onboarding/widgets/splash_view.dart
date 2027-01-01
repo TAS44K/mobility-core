@@ -323,7 +323,7 @@ class _SplashLayoutConfig {
         logoHeight: 82,
         logoTextGap: 2,
         headlineSize: 16,
-        subtitleSize: 11,
+        subtitleSize: 12,
         vehicleWidth: 84,
         vehicleHeight: 42,
         vehicleTextGap: 0,
