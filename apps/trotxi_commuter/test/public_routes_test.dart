@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trotxi_commuter/Features/Onboarding/pages/onboard_page.dart';
 import 'package:trotxi_commuter/core/config/theme/app_theme.dart';
+import 'package:trotxi_commuter/core/api/commuter_api.dart';
+import 'package:trotxi_commuter/main.dart';
 import 'commuter_fonts.dart';
 import 'journey_search_test.dart'
     show catalogEntry, scheduleData, settleRequests, versionData;
@@ -81,6 +83,36 @@ void readOnly() {
 
 void main() {
   setUpAll(loadCommuterFonts);
+
+  testWidgets(
+    'signed-out startup waits for a tap and a route retry stays public',
+    (tester) async {
+      final f = Fixture();
+      addTearDown(f.api.dispose);
+      await tester.pumpWidget(TrotxiCommuterApp(client: f.api));
+      await settleRequests(tester);
+      expect(f.api.stage.value, CommuterStage.signedOut);
+      expect(f.requests.map((r) => r.path), ['/bootstrap']);
+
+      f.reply = (_) => jsonResponse({
+        'error': {'code': 'not_found', 'message': 'Unavailable'},
+      }, 404);
+      await follow(tester, 'Browse routes');
+      expect(find.text('Routes unavailable'), findsOneWidget);
+      readOnly();
+      f.reply = (_) => jsonResponse(page([]));
+      await follow(tester, 'Try again');
+      expect(find.text('No departures on this date'), findsOneWidget);
+      readOnly();
+      expect(f.requests.map((r) => r.path), [
+        '/bootstrap',
+        '/v1/route-catalog',
+        '/v1/route-catalog',
+      ]);
+      expect(f.api.stage.value, CommuterStage.signedOut);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
   testWidgets(
     'welcome opens public departures and ordered stops without a session',
     (tester) async {
@@ -224,6 +256,26 @@ void main() {
     readOnly();
     await follow(tester, 'Browse routes');
     expect(find.byKey(const ValueKey('journey-from')), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('From Circle to Madina'),
+      180,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await follow(tester, 'From Circle to Madina');
+    await tester.scrollUntilVisible(
+      find.text('37 Military Hospital'),
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    final stop = tester.getRect(find.text('37 Military Hospital'));
+    expect(stop.top, greaterThanOrEqualTo(kToolbarHeight));
+    expect(stop.bottom, lessThanOrEqualTo(640));
     expect(tester.takeException(), isNull);
     expect(f.requests.single.path, '/v1/route-catalog');
   });
