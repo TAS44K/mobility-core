@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/config/theme/app_spacing.dart';
 import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -254,7 +255,7 @@ class _PlanPausePageState extends State<PlanPausePage> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 520),
             child: ListView(
-              padding: const EdgeInsets.all(24),
+              padding: const AppPageInsets(top: 24, bottom: 24),
               children: [
                 if (_loading) const LinearProgressIndicator(),
                 const SizedBox(height: 12),
@@ -277,7 +278,7 @@ class _PlanPausePageState extends State<PlanPausePage> {
                       ? 'Your break is planned.'
                       : 'Take a break from your plan.',
                   textAlign: TextAlign.center,
-                  style: AppTypography.heading3,
+                  style: AppTypography.pageHeading,
                 ),
                 const SizedBox(height: 10),
                 Text(

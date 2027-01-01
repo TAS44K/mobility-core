@@ -192,8 +192,7 @@ ButtonStyle authRowButton(AppColors colors) => OutlinedButton.styleFrom(
   tapTargetSize: MaterialTapTargetSize.padded,
 );
 
-/// A button label that stays on one line, shrinking a little on a narrow
-/// phone rather than wrapping "Yes, link account" over two.
+/// Allows account choices to wrap at narrow widths and larger text sizes.
 class AuthButtonLabel extends StatelessWidget {
   const AuthButtonLabel(this.text, {super.key});
 

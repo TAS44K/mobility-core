@@ -280,7 +280,7 @@ class TripsRepository {
       wire.ManifestResponse.serializer,
     )).data;
     if (manifest.tripId != runId || !manifest.complete) {
-      throw const ApiException(502, 'The manifest is incomplete.');
+      throw const ApiException(502, 'The rider list is incomplete.');
     }
     for (final rider in manifest.riders) {
       _seatTrips[rider.reservationId] = runId;
@@ -355,7 +355,7 @@ class TripsRepository {
     final trip = await client.trip(runId);
     final stop = trip.stops.where((s) => s.ordinal == seq).firstOrNull;
     if (stop == null) {
-      throw const ApiException(400, 'That stop is not on this run.');
+      throw const ApiException(400, 'That stop is not on this trip.');
     }
     final response = await client.post(
       '/v1/driver/trips/${Uri.encodeComponent(runId)}/arrivals',
@@ -371,7 +371,7 @@ class TripsRepository {
     _sync();
     final trip = _seatTrips[reservationId];
     if (trip == null) {
-      throw const ApiException(409, 'Reload the manifest before boarding.');
+      throw const ApiException(409, 'Reload the rider list before boarding.');
     }
     return trip;
   }

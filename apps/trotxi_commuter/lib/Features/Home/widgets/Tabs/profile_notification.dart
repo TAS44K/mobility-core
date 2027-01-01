@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/config/theme/app_spacing.dart';
 import 'package:trotxi_commuter/core/utils/commute_time.dart';
 import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:flutter/material.dart';
@@ -128,7 +129,7 @@ class _ProfileNotificationsPageState extends State<ProfileNotificationsPage> {
                         ],
                       )
               : ListView(
-                  padding: const EdgeInsets.fromLTRB(24, 20, 24, 40),
+                  padding: const AppPageInsets(bottom: 40),
                   children: [
                     Text(
                       'Ride updates are always saved in your inbox.',

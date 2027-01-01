@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/config/theme/app_spacing.dart';
 import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -20,7 +21,7 @@ String creditReason(wire.CreditEntryReasonEnum reason) => switch (reason) {
 };
 
 String _amount(int minor) =>
-    '${minor < 0 ? '−' : '+'}GHS ${(minor.abs() / 100).toStringAsFixed(2)}';
+    '${minor < 0 ? '−' : '+'}${formatMoney(minor.abs())}';
 
 class CreditHistoryPage extends StatefulWidget {
   const CreditHistoryPage({super.key, required this.client});
@@ -164,7 +165,7 @@ class _CreditHistoryPageState extends State<CreditHistoryPage> {
             onRefresh: _load,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(24),
+              padding: const AppPageInsets(top: 24, bottom: 24),
               children: [
                 if (_membership?.entitlements.availableCredit.amountMinor ==
                     0) ...[

@@ -19,8 +19,7 @@ class AppPageHeading extends StatelessWidget {
     children: [
       Text(
         title,
-        style: AppTypography.heading2.copyWith(
-          fontSize: 22,
+        style: AppTypography.pageHeading.copyWith(
           color: context.appColors.textPrimary,
         ),
       ),

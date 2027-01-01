@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/config/theme/app_spacing.dart';
 import 'package:flutter/material.dart';
 import 'package:trotxi_commuter/core/widgets/app_surfaces.dart';
 import 'package:trotxi_commuter/core/api/commuter_api.dart';
@@ -69,7 +70,7 @@ class _FullNamePageState extends State<FullNamePage> {
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(24),
+          padding: const AppPageInsets(top: 24, bottom: 24),
           children: [
             const AppPageHeading(
               title: 'Let’s make it personal.',
@@ -131,16 +132,20 @@ class _FullNamePageState extends State<FullNamePage> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 child: Text(_error!, semanticsLabel: 'Error: $_error'),
-              ),
+              )
+            else
+              const SizedBox(height: AppSpacing.space16),
             FilledButton(
               onPressed: _busy ? null : _save,
               child: Text(_busy ? 'Saving...' : 'Save and continue'),
             ),
-            if (widget.requiredForSignup)
+            if (widget.requiredForSignup) ...[
+              const SizedBox(height: AppSpacing.cardGap),
               TextButton(
                 onPressed: _busy ? null : widget.client.signOut,
                 child: const Text('Sign out'),
               ),
+            ],
           ],
         ),
       ),

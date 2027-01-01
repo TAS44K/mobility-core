@@ -1,3 +1,5 @@
+import 'package:trotxi_commuter/core/config/theme/app_typography.dart';
+import 'package:trotxi_commuter/core/config/theme/app_spacing.dart';
 import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
@@ -148,11 +150,11 @@ class _TripSharingPageState extends State<TripSharingPage> {
       body: RefreshIndicator(
         onRefresh: () => _run(_load),
         child: ListView(
-          padding: const EdgeInsets.all(24),
+          padding: const AppPageInsets(top: 24, bottom: 24),
           children: [
             Text(
               'Let someone follow your journey.',
-              style: Theme.of(context).textTheme.headlineSmall,
+              style: AppTypography.pageHeading,
             ),
             const SizedBox(height: 12),
             const Text(

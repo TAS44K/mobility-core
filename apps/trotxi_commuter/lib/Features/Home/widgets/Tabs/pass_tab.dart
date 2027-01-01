@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/config/theme/app_spacing.dart';
 import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'package:trotxi_commuter/core/widgets/app_surfaces.dart';
 import 'dart:async';
@@ -399,7 +400,7 @@ class _PassTabState extends State<PassTab> with WidgetsBindingObserver {
     ),
     body: SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: const AppPageInsets(top: 24, bottom: 24),
         child: Column(
           children: [
             if (_seats.isNotEmpty) ...[

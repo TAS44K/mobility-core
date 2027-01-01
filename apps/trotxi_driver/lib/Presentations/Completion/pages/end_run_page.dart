@@ -143,9 +143,9 @@ class _EndRunPageState extends State<EndRunPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'ACTIVE RUN',
+                      'ACTIVE TRIP',
                       style: AppTypography.tileLabel.copyWith(
-                        color: colors.borderStrong,
+                        color: colors.textSecondary,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.space4),
@@ -200,7 +200,7 @@ class _EndRunPageState extends State<EndRunPage> {
                       // been marked, so nothing has been deducted for them, and
                       // the cutoff is what decides if the driver leaves it.
                       'Nothing has been deducted for them. Mark a no-show on '
-                      'the manifest if they did not turn up, or leave it and '
+                      'the rider list if they did not turn up, or leave it and '
                       'the cutoff will settle it.',
                       style: AppTypography.screenContext.copyWith(
                         color: colors.textSecondary,
@@ -360,10 +360,10 @@ class _EndRunPageState extends State<EndRunPage> {
   /// @param data - the run, or null while it loads.
   /// @returns the line under the title.
   static String _where(RunDetail? data) {
-    if (data == null) return 'Review before closing the run';
+    if (data == null) return 'Review before closing the trip';
     final seq = data.currentStopNumber;
     final name = data.currentStopName;
-    if (name == null) return 'No arrival reported on this run yet';
+    if (name == null) return 'No arrival reported on this trip yet';
     final last = seq == data.stops.length;
     return last
         ? '$name · final stop'
@@ -524,7 +524,7 @@ class _CheckRow extends StatelessWidget {
               const SizedBox(width: AppSpacing.space8),
               _Badge(
                 text: done ? 'DONE' : 'TAP',
-                tone: done ? colors.success : colors.borderStrong,
+                tone: done ? colors.success : colors.action,
               ),
             ],
           ),

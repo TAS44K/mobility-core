@@ -103,7 +103,7 @@ class _OfflineBoardingPageState extends State<OfflineBoardingPage>
                     widget.reservationId,
                   );
                   return SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+                    padding: const AppPageInsets(top: 16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -121,7 +121,7 @@ class _OfflineBoardingPageState extends State<OfflineBoardingPage>
                           journeys.isEmpty
                               ? 'No saved code available'
                               : 'Offline boarding code',
-                          style: AppTypography.heading3,
+                          style: AppTypography.pageHeading,
                         ),
                         const SizedBox(height: 8),
                         Text(

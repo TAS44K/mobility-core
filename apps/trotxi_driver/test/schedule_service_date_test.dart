@@ -97,7 +97,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Schedule'), findsOneWidget);
-      expect(find.text('Only the runs assigned to you.'), findsOneWidget);
+      expect(find.text('Only the trips assigned to you.'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

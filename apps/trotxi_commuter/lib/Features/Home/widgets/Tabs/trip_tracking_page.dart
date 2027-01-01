@@ -1,3 +1,4 @@
+import 'package:trotxi_commuter/core/config/theme/app_spacing.dart';
 import 'package:trotxi_commuter/core/widgets/commuter_root_header.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -309,7 +310,7 @@ class _TripTrackingPageState extends State<TripTrackingPage>
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 1000),
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+              padding: const AppPageInsets(),
               children: [
                 AppPageHeading(
                   title: snapshot?.routeName ?? 'Your bus, on the way.',

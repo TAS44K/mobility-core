@@ -103,7 +103,7 @@ class _RunSummaryPageState extends State<RunSummaryPage> {
                   ),
                   const SizedBox(height: AppSpacing.space10),
                   Text(
-                    'Run closed',
+                    'Trip closed',
                     textAlign: TextAlign.center,
                     style: AppTypography.title.copyWith(
                       fontWeight: FontWeight.w700,
@@ -112,7 +112,7 @@ class _RunSummaryPageState extends State<RunSummaryPage> {
                   ),
                   const SizedBox(height: AppSpacing.space4),
                   Text(
-                    'Boarding is closed for this run.',
+                    'Boarding is closed for this trip.',
                     textAlign: TextAlign.center,
                     style: AppTypography.screenContext.copyWith(
                       color: colors.textSecondary,
@@ -168,16 +168,16 @@ class _RunSummaryPageState extends State<RunSummaryPage> {
                   heading: 'Boarded by',
                   value:
                       '${summary.byQr} scanned · ${summary.byPin} by code · '
-                      '${summary.byPhoto} from manifest',
+                      '${summary.byPhoto} from rider list',
                   note:
-                      'Riders who never boarded stay on the manifest as not '
+                      'Riders who never boarded stay on the rider list as not '
                       'boarded, and nothing has been deducted for them. The '
                       'cutoff settles any you did not mark as a no-show.',
                 )
               else
                 _Note(
                   text:
-                      'Riders who never boarded stay on the manifest as not '
+                      'Riders who never boarded stay on the rider list as not '
                       'boarded, and nothing has been deducted for them. The '
                       'cutoff settles any you did not mark as a no-show.',
                   tone: colors.border,

@@ -197,7 +197,7 @@ class RouteMapRepository {
           version.patternId != patternId) {
         throw const ApiException(
           502,
-          'The route version did not match this run.',
+          'The route version did not match this trip.',
         );
       }
       if (version.geometryId != null) {
@@ -208,7 +208,7 @@ class RouteMapRepository {
         if (geometry.patternVersionId != trip.patternVersionId) {
           throw const ApiException(
             502,
-            'The route geometry did not match this run.',
+            'The route geometry did not match this trip.',
           );
         }
       }
@@ -274,7 +274,7 @@ class RouteMapRepository {
       client.ensureSession(generation);
       if (live.tripId != runId ||
           live.patternVersionId != trip.patternVersionId) {
-        throw const ApiException(502, 'The position did not match this run.');
+        throw const ApiException(502, 'The position did not match this trip.');
       }
       final position = live.position;
       if (position == null ||

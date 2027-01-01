@@ -1,3 +1,5 @@
+import 'package:trotxi_commuter/core/config/theme/app_spacing.dart'
+    show AppPageInsets;
 import '../commuter_skeleton.dart';
 import 'package:trotxi_commuter/core/utils/commute_time.dart';
 import 'package:trotxi_client/mobile_design.dart';
@@ -632,7 +634,7 @@ class _PlanDetailsPage extends StatelessWidget {
       body: SafeArea(
         top: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 36),
+          padding: const AppPageInsets(bottom: 36),
           children: [
             AppPageHeading(
               title: purchase == null
