@@ -162,6 +162,161 @@ void main() {
     await t.pumpWidget(const SizedBox());
   });
 
+  final confirmNext = find.byKey(const ValueKey('home-confirm-next'));
+  Map<String, Object?> commutePlan() => {
+    'id': 'commute',
+    'routeId': 'route',
+    'routeName': 'Current corridor',
+    'effectiveFrom': '2020-01-01',
+    'effectiveTo': null,
+    'legs': [
+      for (final (dir, from, to) in [
+        ('outbound', 'Legon Barrier', 'Achimota New Station'),
+        ('return', 'Achimota New Station', 'Legon Barrier'),
+      ])
+        {
+          'direction': dir,
+          'scheduleId': 'schedule-$dir',
+          'patternVersionId': 'version-$dir',
+          'pickupOccurrenceId': '$dir-from',
+          'dropoffOccurrenceId': '$dir-to',
+          'localDeparture': '06:30',
+          'timeZone': 'Africa/Accra',
+          'pickupName': from,
+          'dropoffName': to,
+        },
+    ],
+  };
+
+  testWidgets('the next trip can be confirmed while the pass stays on top', (
+    t,
+  ) async {
+    final rows = [booked('today', 0)];
+    final offered = journey(days: 3, direction: 'return');
+    final f = withReservations(rows);
+    final original = f.reply;
+    f.reply = (r) {
+      if (r.method == 'POST') {
+        rows.add({
+          ...booked('next', 3),
+          'direction': 'return',
+          'tripId': offered['tripId'],
+        });
+        return jsonResponse({
+          'data': {'reservation': rows.last, 'pass': null},
+        });
+      }
+      if (r.path == '/v1/me/membership') {
+        return jsonResponse({
+          'data': {
+            ...membership(),
+            'commute': commutePlan(),
+            'nextJourney': rows.length == 1 ? offered : journey(days: 4),
+          },
+        });
+      }
+      return original(r);
+    };
+    await mountHome(t, f, size: const Size(440, 1450));
+    expect(confirmNext, findsOneWidget);
+    expect(find.byType(HomeUpcoming), findsNothing);
+    Finder inCard(String text) =>
+        find.descendant(of: confirmNext, matching: find.text(text));
+    expect(inCard('Achimota New Station → Legon Barrier'), findsOneWidget);
+    expect(inCard('Coming back · Departs 6:30 AM'), findsOneWidget);
+    // Skipping would swap the boarding pass for an Undo message.
+    expect(find.text('Not travelling'), findsNothing);
+    final pass = find.byTooltip('Show boarding pass');
+    expect(t.getTopLeft(pass).dy, lessThan(t.getTopLeft(confirmNext).dy));
+    // The plan already names the stops, so nothing else is fetched.
+    expect(
+      f.requests.where((r) => r.path.startsWith('/v1/me/reservations/')),
+      hasLength(1),
+    );
+
+    await t.tap(inCard('Confirm ride'));
+    await t.pumpAndSettle();
+    final posts = f.requests.where((r) => r.method == 'POST');
+    expect(bodyOf(posts.single), {
+      'decision': 'confirm',
+      'tripId': offered['tripId'],
+      'travelDate': offered['travelDate'],
+      'direction': 'return',
+    });
+    // The confirmed trip moves to Upcoming, and the one after it waits.
+    expect(pass, findsOneWidget);
+    expect(find.byType(HomeUpcoming), findsOneWidget);
+    expect(confirmNext, findsNothing);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a trip to confirm comes before a later booked one', (t) async {
+    final f = withReservations([
+      booked('today', 0),
+      booked('later', 4),
+    ], offer: journey(days: 2));
+    await mountHome(t, f, size: const Size(440, 1450));
+    expect(confirmNext, findsOneWidget);
+    expect(
+      t.getBottomLeft(confirmNext).dy,
+      lessThan(t.getTopLeft(find.byType(HomeUpcoming)).dy),
+    );
+    // Without plan stops the card still says which way and when.
+    for (final text in ['Going', 'Departs 6:30 AM']) {
+      expect(
+        find.descendant(of: confirmNext, matching: find.text(text)),
+        findsOneWidget,
+      );
+    }
+    await t.pumpWidget(const SizedBox());
+  });
+
+  for (final (label, row) in [
+    (
+      'an unanswered trip',
+      {...booked('today', 0, status: 'pending'), 'journeyConfirmed': false},
+    ),
+    ('a boarded trip', booked('today', 0, status: 'boarded')),
+    ('an active trip', {...booked('today', 0), 'tripStatus': 'active'}),
+  ]) {
+    testWidgets('$label on top keeps the next decision off Home', (t) async {
+      final f = withReservations([row], offer: journey(days: 2));
+      await mountHome(t, f, size: const Size(440, 1450));
+      expect(confirmNext, findsNothing);
+      await t.pumpWidget(const SizedBox());
+    });
+  }
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('the trip to confirm fits a small phone at ${scale}x text', (
+      t,
+    ) async {
+      final f = withReservations([booked('today', 0)]);
+      final original = f.reply;
+      f.reply = (r) => r.path == '/v1/me/membership'
+          ? jsonResponse({
+              'data': {
+                ...membership(),
+                'commute': commutePlan(),
+                'nextJourney': journey(days: 3),
+              },
+            })
+          : original(r);
+      await mountHome(t, f, size: const Size(320, 640), scale: scale);
+      final button = find.descendant(
+        of: confirmNext,
+        matching: find.text('Confirm ride'),
+      );
+      await t.scrollUntilVisible(
+        button,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(t.takeException(), isNull);
+      await t.pumpWidget(const SizedBox());
+    });
+  }
+
   testWidgets('adjacent trip and plan cards share corners and stay apart', (
     t,
   ) async {

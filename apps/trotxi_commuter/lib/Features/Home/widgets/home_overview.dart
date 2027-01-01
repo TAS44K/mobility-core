@@ -213,6 +213,38 @@ class HomePlanSummary extends ConsumerWidget {
   }
 }
 
+class HomeDateTile extends StatelessWidget {
+  const HomeDateTile({super.key, required this.date});
+  final DateTime date;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    return Container(
+      constraints: const BoxConstraints(minWidth: 52),
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      decoration: BoxDecoration(
+        color: colors.backgroundSubtle,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        children: [
+          Text(
+            DateFormat('EEE').format(date).toUpperCase(),
+            style: AppTypography.caption.copyWith(
+              color: colors.actionSecondary,
+            ),
+          ),
+          Text(
+            DateFormat('d').format(date),
+            style: AppTypography.title.copyWith(fontWeight: FontWeight.w700),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class HomeUpcoming extends ConsumerWidget {
   const HomeUpcoming({
     super.key,
@@ -377,30 +409,7 @@ class HomeUpcoming extends ConsumerWidget {
                   child: Row(
                     children: [
                       if (date != null) ...[
-                        Container(
-                          constraints: const BoxConstraints(minWidth: 52),
-                          padding: const EdgeInsets.symmetric(vertical: 10),
-                          decoration: BoxDecoration(
-                            color: colors.backgroundSubtle,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Column(
-                            children: [
-                              Text(
-                                DateFormat('EEE').format(date).toUpperCase(),
-                                style: AppTypography.caption.copyWith(
-                                  color: colors.actionSecondary,
-                                ),
-                              ),
-                              Text(
-                                DateFormat('d').format(date),
-                                style: AppTypography.title.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                        HomeDateTile(date: date),
                         const SizedBox(width: 14),
                       ],
                       Expanded(
