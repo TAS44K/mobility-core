@@ -106,7 +106,17 @@ Map<String, Object?> tokens([String name = 'Ama']) => {
 };
 
 class Fixture {
-  Fixture({this.publicCache}) {
+  Fixture({this.publicCache, SessionScope? scope}) {
+    store = ScopedTokenStore(
+      scope:
+          scope ??
+          SessionScope(
+            baseUrl: 'http://localhost:3001',
+            realm: 'test-only',
+            app: 'commuter',
+          ),
+      storage: storage,
+    );
     transport = wire.TrotxiClientFactory.create(
       baseUrl: store.scope.baseUrl,
       tokenStore: store,
@@ -130,14 +140,7 @@ class Fixture {
   );
   final PublicCache? publicCache;
   final storage = MemoryStorage();
-  late final store = ScopedTokenStore(
-    scope: SessionScope(
-      baseUrl: 'http://localhost:3001',
-      realm: 'test-only',
-      app: 'commuter',
-    ),
-    storage: storage,
-  );
+  late final ScopedTokenStore store;
   late final wire.TrotxiApiClient transport;
   late final CommuterApi api;
   final requests = <RequestOptions>[];

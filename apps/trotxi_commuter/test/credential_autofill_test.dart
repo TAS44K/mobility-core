@@ -1,11 +1,18 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:trotxi_client/mobile_build_config.dart';
+import 'package:trotxi_client/scoped_token_store.dart';
 import 'package:trotxi_client/trotxi_client.dart' show Account, AccountRoleEnum;
 import 'package:trotxi_commuter/Features/Home/widgets/Tabs/email_security_page.dart';
 import 'package:trotxi_commuter/Features/Onboarding/pages/phone_password_page.dart';
+import 'package:trotxi_commuter/core/api/commuter_api.dart';
 import 'package:trotxi_commuter/core/config/theme/app_theme.dart';
 
+import 'commuter_fonts.dart';
 import 'replacement_fixture.dart';
 
 Iterable<dynamic> _finishes(WidgetTester tester) => tester.testTextInput.log
@@ -15,6 +22,170 @@ Iterable<dynamic> _finishes(WidgetTester tester) => tester.testTextInput.log
 void main() {
   const phone = '0241234567';
   const password = 'vN4e7q';
+
+  group('rider iPhone password saving', () {
+    const channel = MethodChannel('trotxi/rider_password');
+    const choice = 'Save password on this iPhone';
+    final calls = <MethodCall>[];
+    late Fixture f;
+    late TestDefaultBinaryMessenger messenger;
+
+    setUpAll(loadCommuterFonts);
+
+    Future<void> signInForm(
+      WidgetTester tester, {
+      bool invalid = false,
+      String environment = 'production',
+    }) async {
+      final policy = mobileEnvironmentPolicies[environment]!;
+      f = Fixture(
+        scope: SessionScope(
+          app: 'commuter',
+          baseUrl: policy.apiOrigin,
+          realm: policy.realm,
+        ),
+      );
+      f.reply = (_) => invalid
+          ? jsonResponse({
+              'error': {'code': 'invalid_credentials', 'message': 'Invalid'},
+            }, 401)
+          : jsonResponse(tokens());
+      calls.clear();
+      messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        calls.add(call);
+        return null;
+      });
+      addTearDown(() {
+        f.api.dispose();
+        messenger.setMockMethodCallHandler(channel, null);
+      });
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: ValueListenableBuilder(
+            valueListenable: f.api.stage,
+            builder: (_, stage, _) => stage == CommuterStage.ready
+                ? const Text('Home')
+                : PhonePasswordPage(client: f.api),
+          ),
+        ),
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Phone number'),
+        phone,
+      );
+      await tester.pump();
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Password'),
+        password,
+      );
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> tap(WidgetTester tester, String label) async {
+      final target = label == choice
+          ? find.text(choice)
+          : find.widgetWithText(FilledButton, label);
+      await tester.ensureVisible(target);
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets(
+      'requests one native save only after successful sign-in, even when the form disappears',
+      (tester) async {
+        await signInForm(tester);
+        await tap(tester, choice);
+        final pending = Completer<void>();
+        f.reply = (_) async {
+          await pending.future;
+          return jsonResponse(tokens());
+        };
+        await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+        await tester.pump();
+        expect(calls, isEmpty);
+        pending.complete();
+        await tester.pumpAndSettle();
+        expect(find.text('Home'), findsOneWidget);
+        expect(calls.single.method, 'save');
+        expect(calls.single.arguments, {
+          'username': phone,
+          'password': password,
+        });
+        expect(_finishes(tester), isNot(contains(true)));
+        expect(
+          f.storage.values.values.any((v) => v.contains(password)),
+          isFalse,
+        );
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+
+    testWidgets(
+      'declining does not ask either password saver',
+      (tester) async {
+        await signInForm(tester);
+        expect(find.text(choice).hitTestable(), findsOneWidget);
+        await tap(tester, 'Sign in');
+        expect(find.text('Home'), findsOneWidget);
+        expect(calls, isEmpty);
+        expect(_finishes(tester), isNot(contains(true)));
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+
+    testWidgets(
+      'Android and staging keep their own autofill path',
+      (tester) async {
+        final ios = defaultTargetPlatform == TargetPlatform.iOS;
+        await signInForm(tester, environment: ios ? 'staging' : 'production');
+        expect(find.text(choice), findsNothing);
+        await tap(tester, 'Sign in');
+        expect(find.text('Home'), findsOneWidget);
+        expect(_finishes(tester).where((value) => value == true), hasLength(1));
+        expect(calls, isEmpty);
+      },
+      variant: const TargetPlatformVariant({
+        TargetPlatform.iOS,
+        TargetPlatform.android,
+      }),
+    );
+
+    testWidgets(
+      'an invalid login never reaches Passwords even with consent',
+      (tester) async {
+        await signInForm(tester, invalid: true);
+        await tap(tester, choice);
+        await tap(tester, 'Sign in');
+        expect(f.requests, isNotEmpty);
+        expect(calls, isEmpty);
+        expect(_finishes(tester), isNot(contains(true)));
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+
+    testWidgets(
+      'a cancelled save cannot undo or retry a valid login',
+      (tester) async {
+        await signInForm(tester);
+        messenger.setMockMethodCallHandler(channel, (call) async {
+          calls.add(call);
+          throw PlatformException(code: 'cancelled');
+        });
+        await tap(tester, choice);
+        await tap(tester, 'Sign in');
+        expect(find.text('Home'), findsOneWidget);
+        expect(calls, hasLength(1));
+        expect(f.requests, hasLength(1));
+        expect(tester.takeException(), isNull);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+  });
 
   testWidgets('the password manager can fill both fields in one operation', (
     tester,

@@ -164,6 +164,11 @@ manager. Android uses the system [Autofill framework](https://developer.android.
 The password manager controls suggestions, biometric checks and save prompts.
 
 - Test an invalid sign-in and leaving the form. Neither should save anything.
+- On the signed production iOS rider app, select **Save password on this iPhone**
+  before signing in. Verify the entry for `commuter.trotxi.com` in the password
+  manager. Decline a save and verify sign-in still succeeds. Repeat with the
+  option off and a fresh login to check that no credential is added. Staging
+  and Android continue to use the standard form save flow.
 - Sign in successfully, accept saving, sign out, and select the saved login.
   Verify that both fields fill correctly and that signing in still requires a tap.
 - For Driver, check **Remember this device** only on a personal phone. A

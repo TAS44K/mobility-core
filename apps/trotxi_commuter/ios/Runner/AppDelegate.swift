@@ -19,5 +19,6 @@ import UIKit
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     sessionPrivacy.install(on: engineBridge.applicationRegistrar.messenger())
+    RiderPassword.install(on: engineBridge.applicationRegistrar.messenger())
   }
 }

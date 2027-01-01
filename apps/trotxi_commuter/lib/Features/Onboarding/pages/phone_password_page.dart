@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:trotxi_client/credential_username.dart';
+import 'package:trotxi_client/mobile_build_config.dart';
 import 'package:trotxi_commuter/core/api/commuter_api.dart';
 import 'package:trotxi_commuter/core/auth/password_policy.dart';
 import 'package:trotxi_commuter/core/auth/password_strength_meter.dart';
@@ -59,6 +61,7 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
       ? _Step.signUp
       : _Step.signIn;
   bool _busy = false;
+  bool _savePassword = false;
   bool _showPassword = false;
   bool _acceptedTerms = false;
   String? _error;
@@ -117,6 +120,7 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
     TextInput.finishAutofillContext(shouldSave: false);
     setState(() {
       _step = step;
+      _savePassword = false;
       _error = null;
       _message = null;
       _password.clear();
@@ -221,6 +225,43 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
     }
   }
 
+  // Only the production app owns the commuter.trotxi.com credential scope.
+  bool get _canSaveOnIOS {
+    final production = mobileEnvironmentPolicies['production']!;
+    final scope = widget.client.store.scope;
+    return defaultTargetPlatform == TargetPlatform.iOS &&
+        scope.baseUrl == production.apiOrigin &&
+        scope.realm == production.realm;
+  }
+
+  Future<void> _signIn() async {
+    final phone = _phone.text.trim();
+    final password = _password.text;
+    final useIOS = _canSaveOnIOS;
+    final save = _savePassword;
+    await widget.client.signInPhonePassword(phone, password);
+    if (!mounted || widget.client.stage.value != CommuterStage.ready) return;
+
+    // Keep AutoFill suggestions, but never ask two providers to save, or
+    // allow form disposal to override the rider's choice.
+    TextInput.finishAutofillContext(shouldSave: !useIOS);
+    if (useIOS && save) {
+      unawaited(_saveOnIOS(phone, password));
+    }
+  }
+
+  Future<void> _saveOnIOS(String phone, String password) async {
+    try {
+      await const MethodChannel(
+        'trotxi/rider_password',
+      ).invokeMethod<void>('save', {'username': phone, 'password': password});
+    } on PlatformException {
+      // Optional. Never log credentials or turn a declined save into a login error.
+    } on MissingPluginException {
+      // A host without the iOS bridge must not repeat authentication.
+    }
+  }
+
   Future<void> _submit() async {
     if (_busy || !_form.currentState!.validate()) return;
     setState(() {
@@ -231,11 +272,7 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
     try {
       switch (_step) {
         case _Step.signIn:
-          await widget.client.signInPhonePassword(
-            _phone.text.trim(),
-            _password.text,
-          );
-          if (mounted) TextInput.finishAutofillContext();
+          await _signIn();
           break;
         case _Step.signUp:
           _showStep(_Step.credentials);
@@ -891,6 +928,22 @@ class _PhonePasswordPageState extends State<PhonePasswordPage> {
                                   ),
                                 ],
                                 if (_step == _Step.signIn) ...[
+                                  if (_canSaveOnIOS)
+                                    CheckboxListTile(
+                                      contentPadding: EdgeInsets.zero,
+                                      controlAffinity:
+                                          ListTileControlAffinity.leading,
+                                      title: const Text(
+                                        'Save password on this iPhone',
+                                      ),
+                                      value: _savePassword,
+                                      onChanged: _busy
+                                          ? null
+                                          : (value) => setState(
+                                              () =>
+                                                  _savePassword = value == true,
+                                            ),
+                                    ),
                                   Align(
                                     alignment: Alignment.centerRight,
                                     child: TextButton(
