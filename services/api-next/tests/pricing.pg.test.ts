@@ -17,6 +17,36 @@ import { TransportError } from '../src/transport/errors.js';
 
 import { expectStatus, fixture, offeredFixture } from './helpers/standby-offer-fixture.js';
 
+test('standby checks requested weekdays on both legs and accepts partial coverage', async (t) => {
+  const f = await offeredFixture(t);
+  await f.verify();
+  const join = (travelDays: number[]) =>
+    f.call('POST', '/v1/me/standby', { payload: { ...f.request, travelDays } });
+  // A Friday/Sunday outbound and a Friday/Saturday return.
+  for (const leg of f.request.selection.legs) {
+    const { rows } = await f.owner.query(
+      `WITH departure AS (
+         INSERT INTO app.service_departures(pattern_id)
+         SELECT pattern_id FROM app.service_schedules WHERE id=$1 RETURNING id
+       )
+       INSERT INTO app.service_schedules(departure_id,pattern_id,pattern_version_id,
+         service_window,local_departure,weekdays,effective_from)
+       SELECT d.id,s.pattern_id,s.pattern_version_id,s.service_window,'07:30',$2,s.effective_from
+       FROM departure d,app.service_schedules s WHERE s.id=$1 RETURNING id`,
+      [leg.scheduleId, leg.direction === 'outbound' ? [5, 7] : [5, 6]],
+    );
+    leg.scheduleId = rows[0].id;
+  }
+  for (const day of [6, 7]) {
+    const reply = await join([day]);
+    assert.equal(reply.statusCode, 409, reply.body);
+    assert.equal(reply.json().error.code, 'invalid_selection');
+  }
+  const application = expectStatus(await join([5, 6]), 201);
+  assert.deepEqual(application.travelDays, [5, 6]);
+  assert.equal(expectStatus(await join([5, 6]), 200).id, application.id);
+});
+
 test('JOURNEY-OFFER: expired unallocated journeys release directional allowances before booking', async (t) => {
   const f = await offeredFixture(t);
   await f.verify();

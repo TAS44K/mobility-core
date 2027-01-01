@@ -232,7 +232,12 @@ export class StandbyService {
       };
     });
   }
-  private async validateLegs(c: PoolClient, routeId: string, raw: unknown) {
+  private async validateLegs(
+    c: PoolClient,
+    routeId: string,
+    raw: unknown,
+    requestedDays?: number[],
+  ) {
     const legs = raw as Body[];
     if (
       !Array.isArray(legs) ||
@@ -241,9 +246,9 @@ export class StandbyService {
     )
       fail(400, 'invalid_selection', 'Select outbound and return service legs.');
     for (const leg of legs) {
-      const valid = (
-        await c.query(
-          `SELECT 1 FROM app.service_schedules s
+      const schedule = (
+        await c.query<{ weekdays: number[] }>(
+          `SELECT s.weekdays FROM app.service_schedules s
            JOIN app.route_pattern_versions v ON v.id=s.pattern_version_id
            JOIN app.route_patterns p ON p.id=v.pattern_id
            JOIN app.routes r ON r.id=p.route_id
@@ -262,8 +267,14 @@ export class StandbyService {
             leg.direction,
           ],
         )
-      ).rowCount;
-      if (!valid) fail(409, 'invalid_selection', 'Select current ordered service stops.');
+      ).rows[0];
+      if (!schedule) fail(409, 'invalid_selection', 'Select current ordered service stops.');
+      if (requestedDays && !requestedDays.some((day) => schedule.weekdays.includes(day)))
+        fail(
+          409,
+          'invalid_selection',
+          'Choose services that run on your travel days in both directions.',
+        );
     }
   }
   async interests(actor: Actor, admin: boolean, query: Record<string, string | undefined>) {
@@ -319,7 +330,7 @@ export class StandbyService {
         };
       }
       // Paid members can request a non-overlapping prepaid renewal.
-      await this.validateLegs(c, routeId, selection.legs);
+      await this.validateLegs(c, routeId, selection.legs, days);
       const id = (
         await c.query(
           `INSERT INTO app.standby_applications(user_id,route_id,selection,travel_days)

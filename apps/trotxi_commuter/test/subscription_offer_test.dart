@@ -46,7 +46,7 @@ void main() {
                         'routeName': 'B to C',
                         'state': 'offered',
                         'createdAt': timestamp,
-                        'travelDays': [1, 3, 5],
+                        'travelDays': [1, 3, 5, 6],
                         'selection': {
                           'plan': 'monthly',
                           'routeId': 'route',
@@ -74,7 +74,7 @@ void main() {
                                     'currency': 'GHS',
                                   },
                                   'ridesGranted': 6,
-                                  'travelDays': [1, 3, 5],
+                                  'travelDays': i == 0 ? [1, 3, 5] : [1, 3, 6],
                                   'creditPerUnusedRide': {
                                     'amountMinor': 100 + i * 100,
                                     'currency': 'GHS',
@@ -148,7 +148,10 @@ void main() {
       expect(find.text('GHS 70.00'), findsOneWidget);
       expect(find.text('Credit per unused ride: GHS 1.00'), findsOneWidget);
       expect(find.text('Credit per unused ride: GHS 2.00'), findsOneWidget);
-      expect(find.text('6 rides · Mon, Wed, Fri'), findsNWidgets(2));
+      expect(find.text('6 rides · Mon, Wed, Fri'), findsOneWidget);
+      expect(find.text('6 rides · Mon, Wed, Sat'), findsOneWidget);
+      expect(find.text('Outbound does not cover Sat.'), findsOneWidget);
+      expect(find.text('Return does not cover Fri.'), findsOneWidget);
       expect(
         f.requests.where(
           (r) => r.method == 'POST' && r.path.endsWith('/accept'),

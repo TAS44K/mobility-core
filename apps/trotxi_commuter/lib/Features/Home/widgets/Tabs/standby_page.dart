@@ -42,7 +42,11 @@ class _StandbyPageState extends State<StandbyPage> {
   wire.Purchase? _openPurchase;
   bool _busy = false;
   String? _error;
-  final Set<int> _travelDays = {1, 2, 3, 4, 5};
+  late final Set<int> _travelDays;
+  CommuteRouteSelection? _draft;
+  String? _sendError;
+  // The server kept an earlier request instead of the one just sent.
+  bool _changesNotSent = false;
   bool _useCredit = false;
   bool _requestAnother = false;
   wire.PurchaseInputPlanEnum _plan = wire.PurchaseInputPlanEnum.monthly;
@@ -62,7 +66,28 @@ class _StandbyPageState extends State<StandbyPage> {
   @override
   void initState() {
     super.initState();
+    // Search opens on today's date, so a weekday there does not mean the rider
+    // commutes on that day only. Mon to Fri would leave out a weekend date.
+    final searchedDay = widget.initialJourney?.serviceDate?.weekday;
+    _travelDays = searchedDay == null || searchedDay <= DateTime.friday
+        ? {1, 2, 3, 4, 5}
+        : {searchedDay};
     _refresh();
+  }
+
+  /// Names the requested days a journey does not run on, or null if none.
+  String? _uncoveredDays(
+    String direction,
+    Iterable<int> requested,
+    Iterable<int> covered,
+  ) {
+    final missing =
+        (requested.toSet().difference(covered.toSet()).toList()..sort()).map(
+          (day) => _dayNames[day - 1],
+        );
+    return missing.isEmpty
+        ? null
+        : '$direction does not cover ${missing.join(', ')}.';
   }
 
   wire.StandbyApplication? _completedNotification(
@@ -88,6 +113,12 @@ class _StandbyPageState extends State<StandbyPage> {
       final verification = await widget.client.verificationStatus();
       final applications = await widget.client.standbyApplications();
       if (!mounted || generation != widget.client.sessionGeneration) return;
+      if (applications.any(_isActive)) {
+        _draft = null;
+        _sendError = null;
+      } else {
+        _changesNotSent = false;
+      }
       // Completed closes the waitlist entry even when payment failed or was
       // cancelled. Only the purchase linked to this notification can prove it.
       final completed = _completedNotification(applications);
@@ -120,21 +151,52 @@ class _StandbyPageState extends State<StandbyPage> {
     }
   }
 
-  Future<void> _join() async {
+  Future<void> _join({bool changeRoute = false}) async {
+    if (_busy || _travelDays.isEmpty) return;
     final generation = widget.client.sessionGeneration;
-    final selection = await Navigator.of(context).push<CommuteRouteSelection>(
-      MaterialPageRoute(
-        builder: (_) => CommutePickerPage(
-          client: widget.client,
-          initialJourney: widget.initialJourney,
-        ),
-      ),
-    );
+    final selection =
+        (changeRoute ? null : _draft) ??
+        await Navigator.of(context).push<CommuteRouteSelection>(
+          MaterialPageRoute(
+            builder: (_) => CommutePickerPage(
+              client: widget.client,
+              initialJourney: changeRoute ? null : widget.initialJourney,
+              travelDays: Set.unmodifiable(_travelDays),
+            ),
+          ),
+        );
     if (!mounted ||
         selection == null ||
         generation != widget.client.sessionGeneration) {
       return;
     }
+    setState(() {
+      _draft = selection;
+      _sendError = null;
+    });
+    // The days can change after the picker closes. Check the saved legs too.
+    for (final leg in [selection.outbound, selection.returning]) {
+      if (!leg.choice.schedule.weekdays.any(_travelDays.contains)) {
+        final direction = leg == selection.outbound ? 'outbound' : 'return';
+        setState(
+          () => _sendError =
+              'The $direction service does not run on your travel days. Change days or choose another route.',
+        );
+        return;
+      }
+    }
+    final gaps = [
+      _uncoveredDays(
+        'Outbound',
+        _travelDays,
+        selection.outbound.choice.schedule.weekdays,
+      ),
+      _uncoveredDays(
+        'Return',
+        _travelDays,
+        selection.returning.choice.schedule.weekdays,
+      ),
+    ].nonNulls;
     final confirmed = await showModalBottomSheet<bool>(
       context: context,
       showDragHandle: true,
@@ -192,6 +254,11 @@ class _StandbyPageState extends State<StandbyPage> {
                   ),
                 ),
                 const SizedBox(height: 20),
+                for (final gap in gaps)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Text(gap, style: AppTypography.label),
+                  ),
                 const Text(
                   'Joining is free and does not reserve a seat. You’ll review the price and dates before paying.',
                   style: AppTypography.bodySmall,
@@ -234,17 +301,24 @@ class _StandbyPageState extends State<StandbyPage> {
       _error = null;
     });
     try {
-      await widget.client.joinStandby(input);
-      await _refresh();
+      final application = await widget.client.joinStandby(input);
+      if (!mounted || generation != widget.client.sessionGeneration) return;
+      setState(() {
+        _applications = [application];
+        _draft = null;
+      });
     } on wire.TrotxiException catch (error) {
-      if (mounted && generation == widget.client.sessionGeneration) {
-        setState(() => _error = error.message);
-      }
-    } finally {
-      if (mounted && generation == widget.client.sessionGeneration) {
-        setState(() => _busy = false);
-      }
+      if (!mounted || generation != widget.client.sessionGeneration) return;
+      setState(() {
+        _sendError = error.message;
+        _changesNotSent =
+            error is wire.ApiException &&
+            error.code == 'standby_already_joined';
+      });
     }
+    // A lost response may hide a successful join. Re-read the list before
+    // enabling a manual retry. Never repeat the POST automatically.
+    await _refresh();
   }
 
   Future<void> _withdraw(wire.StandbyApplication application) async {
@@ -302,7 +376,8 @@ class _StandbyPageState extends State<StandbyPage> {
       showDragHandle: true,
       isScrollControlled: true,
       backgroundColor: context.appColors.surfaceElevated,
-      builder: (sheetContext) => _offerReviewSheet(sheetContext, terms),
+      builder: (sheetContext) =>
+          _offerReviewSheet(sheetContext, terms, application.travelDays),
     );
     if (!mounted ||
         confirmed != true ||
@@ -369,8 +444,17 @@ class _StandbyPageState extends State<StandbyPage> {
   Widget _offerReviewSheet(
     BuildContext sheetContext,
     wire.OpsPurchaseOfferTerms terms,
+    Iterable<int> requestedDays,
   ) {
     final colors = sheetContext.appColors;
+    final gaps = [
+      for (final leg in terms.legs)
+        _uncoveredDays(
+          leg.direction.name == 'return_' ? 'Return' : 'Outbound',
+          requestedDays,
+          leg.travelDays,
+        ),
+    ].nonNulls;
     final price = 'GHS ${(terms.price.amountMinor / 100).toStringAsFixed(2)}';
     return SafeArea(
       child: SizedBox(
@@ -434,6 +518,16 @@ class _StandbyPageState extends State<StandbyPage> {
                         ),
                       ),
                       const SizedBox(height: 16),
+                      for (final gap in gaps)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: Text(
+                            gap,
+                            style: AppTypography.label.copyWith(
+                              color: colors.textPrimary,
+                            ),
+                          ),
+                        ),
                       for (final leg in terms.legs) ...[
                         Container(
                           padding: const EdgeInsets.all(18),
@@ -587,18 +681,16 @@ class _StandbyPageState extends State<StandbyPage> {
     );
   }
 
+  bool _isActive(wire.StandbyApplication a) =>
+      a.state == wire.StandbyApplicationStateEnum.submitted ||
+      a.state == wire.StandbyApplicationStateEnum.offered ||
+      a.state == wire.StandbyApplicationStateEnum.checkoutOpen;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final eligible = _verification?.standbyEligible ?? false;
-    final active = _applications
-        .where(
-          (a) =>
-              a.state == wire.StandbyApplicationStateEnum.submitted ||
-              a.state == wire.StandbyApplicationStateEnum.offered ||
-              a.state == wire.StandbyApplicationStateEnum.checkoutOpen,
-        )
-        .toList();
+    final active = _applications.where(_isActive).toList();
     final completed = _completedNotification(_applications);
     return Scaffold(
       appBar: AppBar(
@@ -615,17 +707,48 @@ class _StandbyPageState extends State<StandbyPage> {
       bottomNavigationBar: eligible && active.isEmpty && completed == null
           ? SafeArea(
               top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    onPressed: _busy || _travelDays.isEmpty ? null : _join,
-                    child: Text(
-                      widget.initialJourney == null
-                          ? 'Choose a route'
-                          : 'Continue with this route',
-                    ),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.sizeOf(context).height * 0.55,
+                ),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (_sendError != null) ...[
+                        Semantics(
+                          liveRegion: true,
+                          child: Text(
+                            _sendError!,
+                            style: AppTypography.bodySmall.copyWith(
+                              color: colors.error,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                      ],
+                      FilledButton(
+                        onPressed: _busy || _travelDays.isEmpty
+                            ? null
+                            : () => _join(),
+                        child: Text(
+                          _draft != null
+                              ? 'Review request'
+                              : widget.initialJourney == null
+                              ? 'Choose a route'
+                              : 'Continue with this route',
+                        ),
+                      ),
+                      if (_draft != null)
+                        TextButton(
+                          onPressed: _busy || _travelDays.isEmpty
+                              ? null
+                              : () => _join(changeRoute: true),
+                          child: const Text('Change route'),
+                        ),
+                    ],
                   ),
                 ),
               ),
@@ -653,6 +776,20 @@ class _StandbyPageState extends State<StandbyPage> {
                     _notice(colors.error, Icons.error_outline, _error!),
                     const SizedBox(height: 16),
                   ],
+                  if (_changesNotSent && active.isNotEmpty) ...[
+                    _notice(
+                      colors.actionSecondary,
+                      Icons.info_outline,
+                      active.any(
+                            (a) =>
+                                a.state ==
+                                wire.StandbyApplicationStateEnum.checkoutOpen,
+                          )
+                          ? 'You already have a request, so your latest changes were not sent.'
+                          : 'You already have a request, so your latest changes were not sent. To change it, withdraw it and send a new one.',
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                   if (!eligible && _verification != null) ...[
                     _notice(
                       colors.actionSecondary,
@@ -674,7 +811,9 @@ class _StandbyPageState extends State<StandbyPage> {
                     ),
                     const SizedBox(height: 16),
                   ],
-                  if (widget.initialJourney != null && active.isEmpty) ...[
+                  if (widget.initialJourney != null &&
+                      _draft == null &&
+                      active.isEmpty) ...[
                     AppSurface(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -898,7 +1037,9 @@ class _StandbyPageState extends State<StandbyPage> {
     children: [
       _nextStep(
         Icons.check_circle_outline,
-        'Request received. Your route and days are saved.',
+        _changesNotSent
+            ? 'Your earlier request is still in place.'
+            : 'Request received. Your route and days are saved.',
       ),
       _nextStep(
         Icons.search_rounded,
@@ -1005,11 +1146,14 @@ class _StandbyPageState extends State<StandbyPage> {
                   selected: _travelDays.contains(day),
                   onSelected: _busy
                       ? null
-                      : (selected) => setState(
-                          () => selected
-                              ? _travelDays.add(day)
-                              : _travelDays.remove(day),
-                        ),
+                      : (selected) => setState(() {
+                          _sendError = null;
+                          if (selected) {
+                            _travelDays.add(day);
+                          } else {
+                            _travelDays.remove(day);
+                          }
+                        }),
                 ),
             ],
           ),
