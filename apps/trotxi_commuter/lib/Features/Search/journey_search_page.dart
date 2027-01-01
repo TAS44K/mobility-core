@@ -246,6 +246,7 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
       from: _from.text,
       to: _to.text,
       day: _day,
+      dayChosen: _dayChosen,
     );
     if (widget.initialRouteId != null && matches.isNotEmpty) {
       final preferred = matches

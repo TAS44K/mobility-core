@@ -59,11 +59,16 @@ class JourneyMatch {
     this.dropoff,
     this.score, {
     this.serviceDate,
+    this.dayChosen = true,
   });
   final CommuteLegChoice choice;
   final wire.StopOccurrence pickup, dropoff;
   final int score;
   final DateTime? serviceDate;
+
+  /// False when search opened on [serviceDate] by itself. That says when the
+  /// next bus leaves, not which days the rider commutes.
+  final bool dayChosen;
 }
 
 bool operatesOn(CommuteLegChoice choice, DateTime day) {
@@ -107,6 +112,7 @@ List<JourneyMatch> findJourneys(
   required String from,
   required String to,
   required DateTime day,
+  bool dayChosen = true,
 }) {
   final matches = <JourneyMatch>[];
   if (normalizeSearch(from).isEmpty || normalizeSearch(to).isEmpty) {
@@ -128,6 +134,7 @@ List<JourneyMatch> findJourneys(
               dropoff,
               fromScore + toScore,
               serviceDate: day,
+              dayChosen: dayChosen,
             ),
           );
         }

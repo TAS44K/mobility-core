@@ -755,13 +755,20 @@ void main() {
     expect(tester.takeException(), isNull);
     fixture.api.dispose();
   });
-  for (final (searched, date, expected) in [
+  for (final (searched, date, picked, expected) in [
     (
       'weekday',
       DateTime.utc(2026, 10, 15),
+      true,
       ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
     ),
-    ('Saturday', DateTime.utc(2026, 10, 17), ['Sat']),
+    ('Saturday', DateTime.utc(2026, 10, 17), true, ['Sat']),
+    (
+      'Saturday that search opened on by itself',
+      DateTime.utc(2026, 10, 17),
+      false,
+      ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+    ),
   ]) {
     testWidgets('Plan this commute preselects days for a searched $searched', (
       tester,
@@ -789,6 +796,7 @@ void main() {
         from: 'circle',
         to: 'madina',
         day: date,
+        dayChosen: picked,
       ).single;
       await tester.binding.setSurfaceSize(const Size(430, 1100));
       addTearDown(() => tester.binding.setSurfaceSize(null));
