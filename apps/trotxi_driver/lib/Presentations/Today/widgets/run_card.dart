@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:trotxi_driver/core/config/corridor_time.dart';
+import 'package:trotxi_driver/core/widgets/trip_heading.dart';
 import 'package:trotxi_driver/core/config/theme/app_colors.dart';
 import 'package:trotxi_driver/core/config/theme/app_radii.dart';
 import 'package:trotxi_driver/core/config/theme/app_spacing.dart';
@@ -56,8 +56,8 @@ class RunCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  '${CorridorTime.hhmm(run.scheduledAt)} ${run.routeName}',
+                TripHeading(
+                  run: run,
                   style: AppTypography.runTitle.copyWith(color: colors.textPrimary),
                 ),
                 if (emphasis == RunCardEmphasis.active) _LivePill(colors: colors),

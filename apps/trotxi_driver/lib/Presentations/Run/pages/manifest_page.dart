@@ -147,52 +147,54 @@ class _ManifestPageState extends State<ManifestPage> {
               padding: EdgeInsets.only(bottom: 12),
               child: Text('Start the trip before scanning passes or entering codes.'),
             ),
-          TextField(
-            controller: _searchController,
-            onChanged: (value) {
-              PageStorage.maybeOf(context)?.writeState(context, value);
-              setState(() {});
-            },
-            decoration: InputDecoration(
-              hintText: 'Search by name or stop',
-              prefixIcon: Icon(Icons.search, color: colors.textSecondary),
-              filled: true,
-              fillColor: colors.surface,
-              border: OutlineInputBorder(
-                borderRadius: AppRadii.circular(AppRadii.full),
-                borderSide: BorderSide.none,
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.space12),
-
-          if (stop != null && boardingHere.isNotEmpty) ...[
-            Align(
-              alignment: Alignment.centerLeft,
-              child: FilterChip(
-                label: Text('${boardingHere.length} boarding at ${stop.name}'),
-                selected: atStopOnly,
-                backgroundColor: colors.surface,
-                selectedColor: colors.surfaceStrong,
-                checkmarkColor: colors.textPrimary,
-                side: BorderSide(color: colors.border),
-                labelStyle: AppTypography.label.copyWith(
-                  color: colors.textPrimary,
+          if (data.riders.isNotEmpty) ...[
+            TextField(
+              controller: _searchController,
+              onChanged: (value) {
+                PageStorage.maybeOf(context)?.writeState(context, value);
+                setState(() {});
+              },
+              decoration: InputDecoration(
+                hintText: 'Search by name or stop',
+                prefixIcon: Icon(Icons.search, color: colors.textSecondary),
+                filled: true,
+                fillColor: colors.surface,
+                border: OutlineInputBorder(
+                  borderRadius: AppRadii.circular(AppRadii.full),
+                  borderSide: BorderSide.none,
                 ),
-                onSelected: (value) => setState(() => _atStopOnly = value),
               ),
             ),
             const SizedBox(height: AppSpacing.space12),
+
+            if (stop != null && boardingHere.isNotEmpty) ...[
+              Align(
+                alignment: Alignment.centerLeft,
+                child: FilterChip(
+                  label: Text('${boardingHere.length} boarding at ${stop.name}'),
+                  selected: atStopOnly,
+                  backgroundColor: colors.surface,
+                  selectedColor: colors.surfaceStrong,
+                  checkmarkColor: colors.textPrimary,
+                  side: BorderSide(color: colors.border),
+                  labelStyle: AppTypography.label.copyWith(
+                    color: colors.textPrimary,
+                  ),
+                  onSelected: (value) => setState(() => _atStopOnly = value),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.space12),
+            ],
+
+            _Progress(
+              boarded: data.boarded,
+              expected: data.expected,
+              standby: data.standby,
+              colors: colors,
+            ),
+            const SizedBox(height: AppSpacing.space12),
+
           ],
-
-          _Progress(
-            boarded: data.boarded,
-            expected: data.expected,
-            standby: data.standby,
-            colors: colors,
-          ),
-          const SizedBox(height: AppSpacing.space12),
-
           if (data.riders.isEmpty)
             _Empty(
               text: 'Nobody has confirmed a seat on this trip yet.',

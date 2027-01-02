@@ -32,7 +32,7 @@ class SyncWarning extends StatelessWidget {
           children: [
             Text(title, style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 4),
-            Text('Showing the last saved details. $message'),
+            Text(message),
             TextButton.icon(
               onPressed: retry,
               icon: const Icon(Icons.refresh),
