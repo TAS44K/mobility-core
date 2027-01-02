@@ -32,10 +32,14 @@ class RoutesPage extends StatefulWidget {
     required this.client,
     this.routeId,
     this.onCreateAccount,
+    this.onSearchByDate,
   });
 
   /// Guests can view the same catalogue without opening signed-in flows.
   final VoidCallback? onCreateAccount;
+
+  /// Guests can search the public timetable without loading live trips.
+  final VoidCallback? onSearchByDate;
   final CommuterApi client;
   final String? routeId;
 
@@ -147,6 +151,9 @@ class _RoutesPageState extends State<RoutesPage> {
   Widget build(BuildContext context) {
     final id = widget.routeId;
     final catalog = _catalog;
+    final viewDepartures = widget.onCreateAccount == null
+        ? () => _open(DeparturesPage(client: widget.client))
+        : widget.onSearchByDate;
     return Scaffold(
       appBar: CommuterDetailBar(
         title: Text(id == null ? 'Routes' : 'Route details'),
@@ -180,7 +187,7 @@ class _RoutesPageState extends State<RoutesPage> {
                     ..._detail(route)
                   else
                     const Text('This route is no longer published.'),
-                // Neither signed-in action requires a successful catalogue read.
+                // Keep the shortcuts available even when the catalogue fails.
                 if (widget.onCreateAccount == null) ...[
                   const SizedBox(height: 20),
                   OutlinedButton.icon(
@@ -192,11 +199,17 @@ class _RoutesPageState extends State<RoutesPage> {
                   if (id == null)
                     TextButton.icon(
                       onPressed: () =>
-                          _open(DeparturesPage(client: widget.client)),
-                      icon: const Icon(Icons.calendar_month_outlined),
-                      label: const Text('View departures by date'),
+                          _open(StandbyPage(client: widget.client)),
+                      icon: const Icon(Icons.inbox_outlined),
+                      label: const Text('My requests'),
                     ),
                 ],
+                if (id == null && viewDepartures != null)
+                  TextButton.icon(
+                    onPressed: viewDepartures,
+                    icon: const Icon(Icons.calendar_month_outlined),
+                    label: const Text('View departures by date'),
+                  ),
               ],
             ),
           ),

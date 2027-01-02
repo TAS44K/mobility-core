@@ -264,6 +264,7 @@ void main() {
           },
         });
       }
+      if (o.path == '/v1/me/route-interests') return jsonResponse(page([]));
       if (o.path == '/v1/me/standby') {
         if (o.method == 'POST') {
           writes.add(o);
@@ -458,7 +459,7 @@ void main() {
       tester,
     ) async {
       await waitlist(tester);
-      expect(find.text('Waitlist & offers'), findsOneWidget);
+      expect(find.text('My requests'), findsOneWidget);
       expect(
         find.textContaining('Tell us when and where you travel'),
         findsOneWidget,
@@ -637,7 +638,7 @@ void main() {
     await tap(t, 'Send request to our team');
     expect(find.text('A new offer is needed'), findsOneWidget);
     await tap(t, 'Prepare offer request');
-    expect(find.text('Waitlist & offers'), findsOneWidget);
+    expect(find.text('My requests'), findsOneWidget);
     expect(
       t
           .widget<FilledButton>(

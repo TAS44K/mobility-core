@@ -357,6 +357,7 @@ Fixture _fixture(
       );
     }
     if ([
+      '/v1/me/route-interests',
       '/v1/me/ride-entries',
       '/v1/me/reservations',
       '/v1/me/commute-requests',
@@ -490,7 +491,7 @@ void main() {
       await tester.tap(find.text('View payment'));
       await tester.pumpAndSettle();
       expect(find.text('Payment reference for support'), findsOneWidget);
-      expect(find.text('Waitlist & offers'), findsNothing);
+      expect(find.text('My requests'), findsNothing);
       expect(find.textContaining('Please do not pay again'), findsWidgets);
       expect(find.text('Continue to payment'), findsNothing);
       expect(
@@ -581,6 +582,179 @@ void main() {
   }
 
   testWidgets(
+    'a pending route comes before a blank plan and planning keeps it visible',
+    (t) async {
+      final f = _fixture('waitlist-empty');
+      addTearDown(f.api.dispose);
+      final original = f.reply;
+      f.reply = (r) => r.path == '/v1/me/route-interests'
+          ? jsonResponse(page([pendingRoute]))
+          : original(r);
+      await openWaitlist(t, f);
+      expect(find.text('My requests'), findsOneWidget);
+      expect(find.text('Ablekuma to Mile 7'), findsOneWidget);
+      expect(find.text('Choose a route'), findsNothing);
+      await t.tap(find.text('Plan on an existing route'));
+      await t.pumpAndSettle();
+      expect(find.text('Choose a route'), findsOneWidget);
+      expect(find.text('Ablekuma to Mile 7'), findsOneWidget);
+      await t.ensureVisible(find.text('Request another route'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Request another route'));
+      await t.pumpAndSettle();
+      expect(find.text('Choose a route'), findsNothing);
+      expect(find.text('Send route request'), findsOneWidget);
+      await t.ensureVisible(find.text('Cancel new route request'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Cancel new route request'));
+      await t.pumpAndSettle();
+      expect(find.text('Choose a route'), findsOneWidget);
+      expect(find.byType(StandbyPage), findsOneWidget);
+      expect(f.requests.every((r) => r.method == 'GET'), isTrue);
+    },
+  );
+
+  testWidgets('Wallet opens the same requests screen at the five route limit', (
+    t,
+  ) async {
+    final f = _fixture('wallet');
+    addTearDown(f.api.dispose);
+    final original = f.reply;
+    f.reply = (r) => r.path == '/v1/me/route-interests'
+        ? jsonResponse(
+            page([
+              for (var i = 0; i < 5; i++) {...pendingRoute, 'id': 'route-$i'},
+            ]),
+          )
+        : original(r);
+    await t.binding.setSurfaceSize(const Size(320, 640));
+    addTearDown(() => t.binding.setSurfaceSize(null));
+    await t.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: const TextScaler.linear(2)),
+          child: child!,
+        ),
+        home: _screen('wallet', f),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.scrollUntilVisible(
+      find.text('My requests'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.text('My requests'));
+    await t.pumpAndSettle();
+    expect(find.byType(StandbyPage), findsOneWidget);
+    expect(find.text('Under review'), findsNWidgets(5));
+    expect(find.text('Request another route'), findsNothing);
+    expect(find.text('Plan on an existing route'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets(
+    'one page shows the waitlist and new routes with separate actions',
+    (t) async {
+      final f = _fixture('waitlist');
+      addTearDown(f.api.dispose);
+      final original = f.reply;
+      f.reply = (r) => r.path == '/v1/me/route-interests'
+          ? jsonResponse(page([pendingRoute]))
+          : original(r);
+      await openWaitlist(t, f);
+      await settleRequests(t);
+      expect(find.text('On the waitlist'), findsOneWidget);
+      expect(find.text('Ablekuma to Mile 7'), findsOneWidget);
+      expect(find.text('Withdraw waitlist request'), findsOneWidget);
+      expect(find.text('Under review'), findsOneWidget);
+      expect(find.text('Weekly · Mon, Wed, Fri'), findsOneWidget);
+      await t.ensureVisible(find.text('Withdraw route request'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Withdraw route request'));
+      await t.pumpAndSettle();
+      expect(find.textContaining('Ablekuma to Mile 7.'), findsOneWidget);
+      await t.tap(find.text('Keep request'));
+      await t.pumpAndSettle();
+      await t.ensureVisible(find.text('Request another route'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Request another route'));
+      await t.pumpAndSettle();
+      await t.enterText(find.widgetWithText(TextField, 'Pickup area'), 'Tema');
+      await t.tap(find.byTooltip('Refresh requests'));
+      await t.pumpAndSettle();
+      expect(find.text('Tema'), findsOneWidget);
+      expect(find.text('On the waitlist'), findsOneWidget);
+      for (final path in ['/v1/me/standby', '/v1/me/route-interests']) {
+        expect(f.requests.where((r) => r.path == path), hasLength(2));
+      }
+      expect(f.requests.every((r) => r.method == 'GET'), isTrue);
+    },
+  );
+
+  testWidgets('a failed route list never hides an offer and can be retried', (
+    t,
+  ) async {
+    final f = _fixture('offer');
+    addTearDown(f.api.dispose);
+    final original = f.reply;
+    var failed = true;
+    f.reply = (r) => r.path == '/v1/me/route-interests'
+        ? failed
+              ? unavailable()
+              : jsonResponse(page([pendingRoute]))
+        : original(r);
+    await openWaitlist(t, f);
+    expect(find.text('Review your offer'), findsOneWidget);
+    expect(find.text('Could not refresh route requests.'), findsOneWidget);
+    failed = false;
+    await t.tap(find.byTooltip('Refresh requests'));
+    await t.pumpAndSettle();
+    expect(find.text('Review your offer'), findsOneWidget);
+    expect(find.text('Ablekuma to Mile 7'), findsOneWidget);
+    expect(find.text('Could not refresh route requests.'), findsNothing);
+  });
+
+  testWidgets(
+    'route request survives a failed waitlist read and refreshes into an offer',
+    (t) async {
+      final f = _fixture('offer');
+      addTearDown(f.api.dispose);
+      final original = f.reply;
+      var converted = false;
+      f.reply = (r) {
+        if (r.path == '/v1/me/route-interests') {
+          return jsonResponse(page([if (!converted) pendingRoute]));
+        }
+        if (r.path.endsWith('/new-route/withdraw')) {
+          converted = true;
+          return jsonResponse({
+            'error': {'code': 'already_offered', 'message': 'Already offered.'},
+          }, 409);
+        }
+        if (!converted && r.path == '/v1/me/standby') return unavailable();
+        return original(r);
+      };
+      await openWaitlist(t, f);
+      expect(find.text('Ablekuma to Mile 7'), findsOneWidget);
+      await t.tap(find.text('Withdraw route request'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Withdraw'));
+      await t.pumpAndSettle();
+      expect(find.text('Review your offer'), findsOneWidget);
+      expect(find.text('Ablekuma to Mile 7'), findsNothing);
+      expect(
+        f.requests.where((r) => r.method == 'POST').single.path,
+        '/v1/me/route-interests/new-route/withdraw',
+      );
+    },
+  );
+
+  testWidgets(
     'expired offer keeps the request and refresh shows only the new price',
     (t) async {
       final f = _fixture('offer');
@@ -597,7 +771,7 @@ void main() {
         find.textContaining('Our team can send a new offer'),
         findsOneWidget,
       );
-      expect(find.text('Withdraw request'), findsOneWidget);
+      expect(find.text('Withdraw waitlist request'), findsOneWidget);
       expect(find.text('Start a new request'), findsNothing);
       expect(find.text('Review your offer'), findsNothing);
       old['state'] = 'withdrawn';
@@ -606,7 +780,7 @@ void main() {
       replacement['id'] = offer['id'];
       (replacement['offer']! as Map<String, Object?>)['id'] = 'replacement';
       rows.insert(0, replacement);
-      await t.tap(find.byTooltip('Refresh waitlist'));
+      await t.tap(find.byTooltip('Refresh requests'));
       await t.pumpAndSettle();
       expect(find.text('Review your offer'), findsOneWidget);
       expect(find.textContaining('Offer price'), findsOneWidget);
@@ -816,7 +990,7 @@ void main() {
               'error': {'code': 'unavailable', 'message': 'Try later'},
             }, 503)
           : original(r);
-      await tester.tap(find.byTooltip('Refresh waitlist'));
+      await tester.tap(find.byTooltip('Refresh requests'));
       await tester.pumpAndSettle();
       expect(find.text('Continue to payment'), findsNothing);
       expect(find.text('Payment status unavailable'), findsOneWidget);
@@ -913,7 +1087,7 @@ void main() {
       expect(find.text('Your subscription is paid'), findsNothing);
       expect(find.text('Choose a route'), findsNothing);
       f.reply = reply;
-      await tester.tap(find.byTooltip('Refresh waitlist'));
+      await tester.tap(find.byTooltip('Refresh requests'));
       await tester.pumpAndSettle();
       expect(find.text('Your subscription is paid'), findsOneWidget);
       expect(f.requests.every((r) => r.method == 'GET'), isTrue);
@@ -1017,8 +1191,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Withdraw request'));
-    await tester.tap(find.text('Withdraw request'));
+    await tester.ensureVisible(find.text('Withdraw waitlist request'));
+    await tester.tap(find.text('Withdraw waitlist request'));
     await tester.pumpAndSettle();
     expect(find.text('Withdraw your request?'), findsOneWidget);
     await tester.tap(find.text('Keep request'));

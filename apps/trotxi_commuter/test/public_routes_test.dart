@@ -73,7 +73,7 @@ Future<void> follow(WidgetTester tester, String label) async {
 void readOnly() {
   for (final label in [
     'Request a new route',
-    'My waitlist & offers',
+    'My requests',
     'Plan this commute',
     'Choose this journey',
     'Search the app',
@@ -101,11 +101,11 @@ void main() {
         'error': {'code': 'not_found', 'message': 'Unavailable'},
       }, 404);
       await follow(tester, 'Browse routes');
-      expect(find.text('Routes unavailable'), findsOneWidget);
+      expect(find.textContaining('Couldn’t load routes'), findsOneWidget);
       readOnly();
       f.reply = (_) => jsonResponse(page([]));
       await follow(tester, 'Try again');
-      expect(find.text('No departures on this date'), findsOneWidget);
+      expect(find.text('No routes published yet'), findsOneWidget);
       readOnly();
       expect(f.requests.map((r) => r.path), [
         '/bootstrap',
@@ -121,6 +121,12 @@ void main() {
     (tester) async {
       final f = await welcome(tester);
       await follow(tester, 'Browse routes');
+      expect(find.text('Circle to Madina'), findsOneWidget);
+      expect(find.text('Available trips'), findsNothing);
+      readOnly();
+      await follow(tester, 'View departures by date');
+      expect(find.text('Find departures'), findsOneWidget);
+      expect(find.text('Departures for this date'), findsOneWidget);
       expect(find.text('From Circle to Madina'), findsOneWidget);
       expect(find.text('From Madina to Circle'), findsOneWidget);
       expect(find.textContaining('6:30 AM · 7:45 AM'), findsOneWidget);
@@ -148,6 +154,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.pageBack();
       await tester.pumpAndSettle();
+      expect(find.text('Search routes'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
       await follow(tester, 'Sign in');
       expect(find.text('Forgot password?'), findsOneWidget);
     },
@@ -158,6 +167,7 @@ void main() {
     (tester) async {
       final f = await welcome(tester);
       await follow(tester, 'Browse routes');
+      await follow(tester, 'View departures by date');
       await tester.enterText(
         find.byKey(const ValueKey('journey-from')),
         '37 Military Hospital',
@@ -217,6 +227,7 @@ void main() {
         ]),
       );
       await follow(tester, 'Browse routes');
+      await follow(tester, 'View departures by date');
       expect(find.text('From Circle to Madina'), findsNWidgets(2));
       await follow(tester, '8:15 AM');
       expect(find.text('New market'), findsOneWidget);
@@ -225,6 +236,19 @@ void main() {
       readOnly();
     },
   );
+
+  testWidgets('Browse routes includes routes with no published schedule', (
+    t,
+  ) async {
+    final f = await welcome(t);
+    f.reply = (_) => jsonResponse(page([catalogEntry(schedules: [])]));
+    await follow(t, 'Browse routes');
+    expect(find.text('Circle to Madina'), findsOneWidget);
+    expect(find.text('No schedule published yet'), findsOneWidget);
+    expect(find.text('No departures on this date'), findsNothing);
+    expect(f.requests.map((r) => r.path), ['/v1/route-catalog']);
+    readOnly();
+  });
 
   testWidgets('guests can see routes with no service on the search date', (
     t,
@@ -241,9 +265,11 @@ void main() {
       ]),
     );
     await follow(t, 'Browse routes');
-    expect(find.text('No departures on this date'), findsOneWidget);
-    await follow(t, 'All routes');
-    expect(find.text('View departures by date'), findsNothing);
+    expect(find.text('Circle to Madina'), findsOneWidget);
+    expect(find.text('Available trips'), findsNothing);
+    expect(find.text('No departures on this date'), findsNothing);
+    expect(find.byKey(const ValueKey('journey-from')), findsNothing);
+    readOnly();
     await follow(t, 'Circle to Madina');
     readOnly();
     expect(find.text('37 Military Hospital'), findsOneWidget);
@@ -266,6 +292,8 @@ void main() {
     }
 
     await follow(tester, 'Browse routes');
+    await signUp();
+    await follow(tester, 'View departures by date');
     await signUp();
     await follow(tester, 'From Circle to Madina');
     expect(find.text('Preview stops'), findsOneWidget);
@@ -310,6 +338,7 @@ void main() {
         ]),
       );
       await follow(tester, 'Browse routes');
+      await follow(tester, 'View departures by date');
       expect(find.text('No departures on this date'), findsNothing);
       expect(find.text('From Circle to Madina'), findsOneWidget);
       await follow(tester, DateFormat('EEE, d MMM').format(next));
@@ -361,9 +390,10 @@ void main() {
     expect(f.requests, isEmpty);
     readOnly();
     await follow(tester, 'Browse routes');
-    expect(find.byKey(const ValueKey('journey-from')), findsOneWidget);
+    expect(find.byKey(const ValueKey('journey-from')), findsNothing);
+    expect(find.text('Search routes'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('From Circle to Madina'),
+      find.text('Circle to Madina'),
       180,
       scrollable: find
           .descendant(
@@ -372,7 +402,7 @@ void main() {
           )
           .first,
     );
-    await follow(tester, 'From Circle to Madina');
+    await follow(tester, 'Circle to Madina');
     await tester.scrollUntilVisible(
       find.text('37 Military Hospital'),
       180,

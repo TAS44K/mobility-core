@@ -15,7 +15,7 @@ import 'wallet_tab.dart';
 import 'commute_picker.dart';
 import 'phone_verification_page.dart';
 import '../../../Search/journey_search.dart';
-import '../../../Search/route_interest_page.dart';
+import '../../../Search/route_requests_section.dart';
 import '../Payments/purchase_labels.dart';
 import '../Payments/standby_payment.dart';
 
@@ -23,6 +23,7 @@ class StandbyPage extends StatefulWidget {
   const StandbyPage({
     super.key,
     required this.client,
+    this.initialRouteRequest,
     this.initialJourney,
     this.initialRoute,
     this.initialSelection,
@@ -34,6 +35,7 @@ class StandbyPage extends StatefulWidget {
        );
   final wire.Route? initialRoute;
   final CommuterApi client;
+  final ({String origin, String destination})? initialRouteRequest;
   final JourneyMatch? initialJourney;
   final CommuteRouteSelection? initialSelection;
 
@@ -47,6 +49,11 @@ class StandbyPage extends StatefulWidget {
 }
 
 class _StandbyPageState extends State<StandbyPage> {
+  final _top = GlobalKey();
+  final _routeSection = GlobalKey<RouteRequestsSectionState>();
+  late bool _editingRoute = widget.initialRouteRequest != null;
+  bool _hasRouteRequests = false;
+  bool _planSelected = false;
   wire.VerificationStatus? _verification;
   List<wire.StandbyApplication> _applications = [];
   Future<JourneyCatalog?>? _requestedJourneys;
@@ -153,6 +160,14 @@ class _StandbyPageState extends State<StandbyPage> {
   }
 
   Future<void> _refresh() async {
+    await Future.wait([
+      _refreshWaitlist(),
+      // On initial mount the section starts its own read.
+      if (_routeSection.currentState case final routes?) routes.refresh(),
+    ]);
+  }
+
+  Future<void> _refreshWaitlist() async {
     final generation = widget.client.sessionGeneration;
     setState(() {
       _busy = true;
@@ -387,7 +402,7 @@ class _StandbyPageState extends State<StandbyPage> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Withdraw request'),
+            child: const Text('Withdraw waitlist request'),
           ),
         ],
       ),
@@ -749,19 +764,34 @@ class _StandbyPageState extends State<StandbyPage> {
     final eligible = _verification?.standbyEligible ?? false;
     final active = _applications.where(_isActive).toList();
     final completed = _completedNotification(_applications);
+    final canPlan =
+        eligible && active.isEmpty && completed == null && !_editingRoute;
+    final planning =
+        canPlan &&
+        (!_hasRouteRequests ||
+            _planSelected ||
+            _requestAnother ||
+            widget.initialRoute != null ||
+            widget.initialJourney != null ||
+            _draft != null);
+    final waiting =
+        active.isNotEmpty &&
+        active.every(
+          (a) => a.state == wire.StandbyApplicationStateEnum.submitted,
+        );
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Waitlist & offers'),
+        title: const Text('My requests'),
         scrolledUnderElevation: 0,
         actions: [
           IconButton(
-            tooltip: 'Refresh waitlist',
+            tooltip: 'Refresh requests',
             onPressed: _busy ? null : _refresh,
             icon: const Icon(Icons.refresh),
           ),
         ],
       ),
-      bottomNavigationBar: eligible && active.isEmpty && completed == null
+      bottomNavigationBar: planning
           ? SafeArea(
               top: false,
               child: ConstrainedBox(
@@ -817,123 +847,148 @@ class _StandbyPageState extends State<StandbyPage> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 620),
             child: RefreshIndicator(
-              onRefresh: _refresh,
+              onRefresh: () async {
+                if (!_busy) await _refresh();
+              },
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const AppPageInsets(),
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                // Keep both forms mounted as the rider scrolls and refreshes.
                 children: [
-                  if (completed == null) ...[
-                    _hero(active),
-                    const SizedBox(height: 20),
-                  ],
-                  if (_busy) ...[
-                    const LinearProgressIndicator(),
-                    const SizedBox(height: 16),
-                  ],
-                  if (_error != null) ...[
-                    _notice(colors.error, Icons.error_outline, _error!),
-                    const SizedBox(height: 16),
-                  ],
-                  if (_changesNotSent && active.isNotEmpty) ...[
-                    _notice(
-                      colors.actionSecondary,
-                      Icons.info_outline,
-                      active.any(
-                            (a) =>
-                                a.state ==
-                                wire.StandbyApplicationStateEnum.checkoutOpen,
-                          )
-                          ? 'You already have a request, so your latest changes were not sent.'
-                          : 'You already have a request, so your latest changes were not sent. To change it, withdraw it and send a new one.',
-                    ),
-                    const SizedBox(height: 16),
-                  ],
-                  if (!eligible && _verification != null) ...[
-                    _notice(
-                      colors.actionSecondary,
-                      Icons.verified_user_outlined,
-                      'Verify your phone before joining the waitlist.',
-                      action: TextButton(
-                        onPressed: () async {
-                          await Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  PhoneVerificationPage(client: widget.client),
-                            ),
-                          );
-                          if (mounted) _refresh();
-                        },
-                        child: const Text('Verify phone'),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                  ],
-                  if (widget.initialJourney != null &&
-                      _draft == null &&
-                      active.isEmpty) ...[
-                    AppSurface(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Your selected journey',
-                            style: AppTypography.caption,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            '${widget.initialJourney!.pickup.name} → ${widget.initialJourney!.dropoff.name}',
-                            style: AppTypography.title,
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            '${widget.initialJourney!.choice.route.name} · ${commuteTime(widget.initialJourney!.choice.schedule.localDeparture)}',
-                            style: AppTypography.bodySmall,
-                          ),
-                          const SizedBox(height: 8),
-                          const Text(
-                            'Next, choose the other leg of your commute. You’ll review both journeys before sending a request.',
-                            style: AppTypography.bodySmall,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                  ],
-                  if (completed != null)
-                    _completedCard(completed)
-                  else if (eligible && active.isEmpty)
-                    _requestForm(),
-                  if (active.isEmpty && completed == null)
-                    TextButton.icon(
-                      onPressed: _busy
-                          ? null
-                          : () async {
-                              await Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) =>
-                                      RouteInterestPage(client: widget.client),
+                  Column(
+                    key: _top,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (completed == null &&
+                          (active.isNotEmpty || planning)) ...[
+                        _hero(active),
+                        const SizedBox(height: 20),
+                      ],
+                      if (_busy) ...[
+                        const LinearProgressIndicator(),
+                        const SizedBox(height: 16),
+                      ],
+                      if (_error != null) ...[
+                        _notice(colors.error, Icons.error_outline, _error!),
+                        const SizedBox(height: 16),
+                      ],
+                      if (_changesNotSent && active.isNotEmpty) ...[
+                        _notice(
+                          colors.actionSecondary,
+                          Icons.info_outline,
+                          active.any(
+                                (a) =>
+                                    a.state ==
+                                    wire
+                                        .StandbyApplicationStateEnum
+                                        .checkoutOpen,
+                              )
+                              ? 'You already have a request, so your latest changes were not sent.'
+                              : 'You already have a request, so your latest changes were not sent. To change it, withdraw it and send a new one.',
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+                      if (!eligible &&
+                          _verification != null &&
+                          !_editingRoute) ...[
+                        _notice(
+                          colors.actionSecondary,
+                          Icons.verified_user_outlined,
+                          'Verify your phone before joining the waitlist.',
+                          action: TextButton(
+                            onPressed: () async {
+                              await Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => PhoneVerificationPage(
+                                    client: widget.client,
+                                  ),
                                 ),
                               );
-                              if (mounted) await _refresh();
+                              if (mounted) _refresh();
                             },
-                      icon: const Icon(Icons.add_road_rounded),
-                      label: const Text('Request a new route'),
-                    ),
-                  for (final application in active) ...[
-                    _applicationCard(application),
-                    const SizedBox(height: 12),
-                  ],
-                  const SizedBox(height: 20),
-                  if (completed != null)
-                    const SizedBox.shrink()
-                  else if (active.isEmpty)
-                    _howItWorks()
-                  else if (active.every(
-                    (a) =>
-                        a.state == wire.StandbyApplicationStateEnum.submitted,
-                  ))
-                    _requestProgress(),
+                            child: const Text('Verify phone'),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+                      if (planning &&
+                          widget.initialJourney != null &&
+                          _draft == null) ...[
+                        AppSurface(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Your selected journey',
+                                style: AppTypography.caption,
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                '${widget.initialJourney!.pickup.name} → ${widget.initialJourney!.dropoff.name}',
+                                style: AppTypography.title,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '${widget.initialJourney!.choice.route.name} · ${commuteTime(widget.initialJourney!.choice.schedule.localDeparture)}',
+                                style: AppTypography.bodySmall,
+                              ),
+                              const SizedBox(height: 8),
+                              const Text(
+                                'Next, choose the other leg of your commute. You’ll review both journeys before sending a request.',
+                                style: AppTypography.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                      ],
+                      if (completed != null) ...[
+                        _completedCard(completed),
+                        const SizedBox(height: AppSpacing.sectionGap),
+                      ],
+                      for (final application in active) ...[
+                        _applicationCard(application),
+                        const SizedBox(height: AppSpacing.sectionGap),
+                      ],
+                      if (planning) ...[
+                        _requestForm(),
+                        const SizedBox(height: AppSpacing.cardGap),
+                      ],
+                      RouteRequestsSection(
+                        key: _routeSection,
+                        client: widget.client,
+                        initialRequest: widget.initialRouteRequest,
+                        onChanged: ({required editing, required hasRequests}) {
+                          if (editing == _editingRoute &&
+                              hasRequests == _hasRouteRequests) {
+                            return;
+                          }
+                          setState(() {
+                            _editingRoute = editing;
+                            _hasRouteRequests = hasRequests;
+                          });
+                        },
+                        onRefresh: _refresh,
+                      ),
+                      if (canPlan && !planning) ...[
+                        const SizedBox(height: AppSpacing.cardGap),
+                        FilledButton(
+                          onPressed: () {
+                            setState(() => _planSelected = true);
+                            Scrollable.ensureVisible(_top.currentContext!);
+                          },
+                          child: const Text('Plan on an existing route'),
+                        ),
+                      ],
+                      if (planning || (waiting && !_editingRoute)) ...[
+                        const SizedBox(height: AppSpacing.sectionGap),
+                        if (planning) _howItWorks() else _requestProgress(),
+                      ],
+                    ],
+                  ),
                 ],
               ),
             ),
@@ -1051,14 +1106,14 @@ class _StandbyPageState extends State<StandbyPage> {
         ? 'Your offer is here'
         : expiredOffer
         ? 'Your offer has expired'
-        : 'You’re on the list.';
+        : 'Waitlist & offers';
     final description = active.isEmpty
         ? 'Tell us when and where you travel. We will send a price for you to review.'
         : hasOffer
         ? 'Review the journeys, dates and price before deciding.'
         : expiredOffer
         ? 'You’re still on the waitlist. Our team can send a new offer without you applying again.'
-        : 'We will let you know when we can offer your commute.';
+        : 'We’ll let you know when your offer is ready.';
     return AppPageHeading(title: title, subtitle: description);
   }
 
@@ -1482,8 +1537,12 @@ class _StandbyPageState extends State<StandbyPage> {
           if (application.state == wire.StandbyApplicationStateEnum.submitted ||
               application.state == wire.StandbyApplicationStateEnum.offered)
             TextButton(
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.zero,
+                alignment: Alignment.centerLeft,
+              ),
               onPressed: _busy ? null : () => _withdraw(application),
-              child: const Text('Withdraw request'),
+              child: const Text('Withdraw waitlist request'),
             ),
           if (payment != null) ...[
             if (_completedNotification(_applications) != null)

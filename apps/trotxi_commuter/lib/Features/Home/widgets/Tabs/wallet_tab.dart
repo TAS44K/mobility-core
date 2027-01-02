@@ -307,14 +307,8 @@ class _WalletTabState extends State<WalletTab> {
       ),
       const SizedBox(height: 10),
       _PlanAction(
-        title: waitingForStart
-            ? 'Waitlist and offers'
-            : coverage == null
-            ? 'Get a commute plan'
-            : 'Change plan',
-        subtitle: waitingForStart
-            ? 'Review your requests and offers'
-            : 'Request a route, schedule or plan through Trotxi',
+        title: 'My requests',
+        subtitle: 'Waitlist, offers and route requests',
         onTap: _openOffers,
       ),
       if (coverage != null) ...[

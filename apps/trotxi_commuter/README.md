@@ -5,17 +5,22 @@ Flutter commuter app over `trotxi_client` and the canonical generated
 
 ## Implemented flow
 
-Before registration, **Browse routes** shows public routes, ordered stops and
-departure times for the selected date. **How it works** explains the steps
-without a network request. Prices, plan requests, offers and live tracking
-stay behind sign-in.
+**Routes** on Home, **Browse routes** before sign-in and **All routes** in
+search open the published route list, including routes with no scheduled
+departures. **View departures by date** opens a separate screen. Guests can
+search the public timetable there without accessing live trips, prices,
+requests or offers. **How it works** is available offline.
 
-**Routes** on Home and **All routes** in search show the published catalogue,
-including routes with no trips today. Open a route to see its stops, map and
-weekly timetable in each direction. Published stops remain visible before a
-timetable is available. Signed-in riders can plan a commute on routes with
-both directions, request a new route, or view departures by date. The picker
-checks the latest timetable before the rider chooses departures and stops.
+Open a route to see its stops, map and weekly timetable in each direction.
+Published stops remain visible before a timetable is available. Signed-in
+riders can plan a commute on routes with both directions or request a new
+route. The picker checks the timetable again before the rider chooses
+departures and stops.
+
+Signed-in riders can open **My requests** from Routes, Wallet or search.
+The page shows waitlist status, offers and pending requests for new routes.
+Riders can withdraw either type of request separately or plan a published
+route while another route is under review.
 
 Phone and password signup collects full name and contact email, verifies the
 phone by SMS, then signs in with the password. Contact email verification is

@@ -283,7 +283,7 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
     return Scaffold(
       backgroundColor: colors.backgroundDefault,
       appBar: AppBar(
-        title: Text(_browsing ? 'Browse routes' : 'Find your commute'),
+        title: Text(_browsing ? 'Find departures' : 'Find your commute'),
       ),
       bottomNavigationBar: createAccountBar(widget.onCreateAccount),
       body: SafeArea(
@@ -294,7 +294,7 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
               padding: const AppPageInsets(top: 16),
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               children: [
-                if (_browsing || (_canPlan && widget.onAppSearch != null))
+                if (_canPlan && widget.onAppSearch != null)
                   Wrap(
                     alignment: WrapAlignment.spaceBetween,
                     children: [
@@ -303,19 +303,15 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
                         label: const Text('All routes'),
                         onPressed: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(
-                            builder: (_) => RoutesPage(
-                              client: widget.client,
-                              onCreateAccount: widget.onCreateAccount,
-                            ),
+                            builder: (_) => RoutesPage(client: widget.client),
                           ),
                         ),
                       ),
-                      if (widget.onAppSearch != null)
-                        TextButton.icon(
-                          icon: const Icon(Icons.manage_search_rounded),
-                          label: const Text('Search the app'),
-                          onPressed: widget.onAppSearch,
-                        ),
+                      TextButton.icon(
+                        icon: const Icon(Icons.manage_search_rounded),
+                        label: const Text('Search the app'),
+                        onPressed: widget.onAppSearch,
+                      ),
                     ],
                   ),
                 const SizedBox(height: 8),
@@ -453,7 +449,7 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
                       ),
                   ] else ...[
                     Text(
-                      'Explore our routes',
+                      'Departures for this date',
                       style: AppTypography.title.copyWith(
                         color: colors.textPrimary,
                       ),
@@ -489,9 +485,9 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
                   AppSettingsGroup(
                     children: [
                       AppSettingsRow(
-                        icon: Icons.hourglass_empty_rounded,
-                        title: 'My waitlist & offers',
-                        subtitle: 'Check requests you’ve already made',
+                        icon: Icons.inbox_outlined,
+                        title: 'My requests',
+                        subtitle: 'Waitlist, offers and route requests',
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(
                             builder: (_) => StandbyPage(client: widget.client),
