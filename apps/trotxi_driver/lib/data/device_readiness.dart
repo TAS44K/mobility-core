@@ -64,8 +64,9 @@ Future<PermissionStatus?> notificationAccess({required bool request}) async {
     return switch (settings.authorizationStatus) {
       AuthorizationStatus.authorized ||
       AuthorizationStatus.provisional => PermissionStatus.granted,
-      AuthorizationStatus.notDetermined => PermissionStatus.denied,
-      AuthorizationStatus.denied => PermissionStatus.permanentlyDenied,
+      AuthorizationStatus.notDetermined ||
+      AuthorizationStatus.denied => PermissionStatus.denied,
+      AuthorizationStatus.deniedPermanently => PermissionStatus.permanentlyDenied,
     };
   } catch (_) {
     // Missing push support must not prevent location and camera setup.
