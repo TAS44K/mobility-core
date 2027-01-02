@@ -1,7 +1,7 @@
 name: Driver screen review
 on:
   push:
-    branches: [codex/driver-onboarding-preview]
+    branches: [codex/driver-preview-a83c36a]
 permissions:
   contents: read
 jobs:
@@ -28,7 +28,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: driver-preview-a83c36a
+          name: driver-onboarding-preview
           path: ${{ runner.temp }}/screens/*.png
           if-no-files-found: error
           retention-days: 3
