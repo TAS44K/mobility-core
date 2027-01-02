@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:trotxi_driver/core/config/corridor_time.dart';
+import 'package:trotxi_driver/core/widgets/trip_heading.dart';
 import 'package:trotxi_driver/core/config/theme/app_colors.dart';
 import 'package:trotxi_driver/core/config/theme/app_typography.dart';
 import 'package:trotxi_driver/core/state/today_controller.dart';
@@ -42,8 +42,8 @@ class NextRunCard extends StatelessWidget {
                 style: AppTypography.chipLabel.copyWith(color: colors.onAction),
               ),
               const SizedBox(height: 8),
-              Text(
-                '${CorridorTime.hhmm(run.scheduledAt)} ${run.routeName}',
+              TripHeading(
+                run: run,
                 style: AppTypography.heading3.copyWith(color: colors.onAction),
               ),
               if (registration != null || run.wasRecentlyChanged) ...[

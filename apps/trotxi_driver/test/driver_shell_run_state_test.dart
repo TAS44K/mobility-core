@@ -178,6 +178,10 @@ void main() {
     expect(find.byType(RunPage), findsOneWidget);
     await tester.tap(find.text('Riders').last);
     await tester.pumpAndSettle();
+    expect(find.textContaining('Nobody has confirmed'), findsOneWidget);
+    expect(find.text('all aboard'), findsNothing);
+    expect(find.text('0 of 0 boarded'), findsNothing);
+    expect(find.text('Search by name or stop'), findsNothing);
     expect(find.text('Scan pass'), findsNothing);
     expect(find.text('Enter code'), findsNothing);
     trips.failure = const OfflineException();
