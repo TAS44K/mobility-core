@@ -23,7 +23,10 @@ enum SessionStage {
   /// Identity confirmed; acknowledge that this device is now linked.
   linked,
 
-  /// Device linked; review trip permissions without starting any tracking.
+  /// Explain device setup after the first private PIN is saved.
+  deviceSetup,
+
+  /// Review trip permissions without starting any tracking.
   readiness,
 
   /// Through. Show the app.
@@ -116,7 +119,7 @@ class SessionController extends ChangeNotifier {
         // The server refuses work to a temporary PIN whatever this app does;
         // going to setup is how a reopened app stays useful, not the guard.
         if (driver.mustChangePin == true) {
-          _set(SessionStage.pinSetup);
+          _set(SessionStage.confirming);
         } else {
           notifyListeners();
         }
@@ -148,14 +151,9 @@ class SessionController extends ChangeNotifier {
     _temporaryPin = pin;
   }
 
-  /// The driver confirmed the account is theirs. A temporary PIN from
-  /// operations goes to PIN setup first; the server requires it either way.
+  /// Acknowledge the identity before asking the driver to choose a PIN.
   void confirm() {
-    _set(
-      _session?.mustChangePin == true
-          ? SessionStage.pinSetup
-          : SessionStage.linked,
-    );
+    if (_stage == SessionStage.confirming) _set(SessionStage.linked);
   }
 
   /// A confirmed PIN change revoked the temporary session on every device.
@@ -170,7 +168,6 @@ class SessionController extends ChangeNotifier {
       return;
     }
     final revision = ++_revision;
-    final confirmed = _temporaryPin != null;
     _temporaryPin = null;
     final DriverSession fresh;
     try {
@@ -186,8 +183,7 @@ class SessionController extends ChangeNotifier {
     if (revision != _revision) return;
     _session = fresh;
     _notice = null;
-    // On restore the driver has not confirmed this account in this launch.
-    _set(confirmed ? SessionStage.linked : SessionStage.confirming);
+    _set(SessionStage.deviceSetup);
   }
 
   /// A change may have gone through without the answer arriving, and the
@@ -218,14 +214,23 @@ class SessionController extends ChangeNotifier {
   }
 
   /// Finish the link acknowledgement and review device readiness.
-  void completeLinking() {
-    _set(SessionStage.readiness);
+  void completeLinking({bool deviceReady = false}) {
+    if (_stage != SessionStage.linked || _session == null) return;
+    if (_session!.mustChangePin == true) {
+      _set(SessionStage.pinSetup);
+      return;
+    }
+    _set(deviceReady ? SessionStage.ready : SessionStage.readiness);
+  }
+
+  void startDeviceSetup() {
+    if (_stage == SessionStage.deviceSetup) _set(SessionStage.readiness);
   }
 
   /// Finish the non-blocking readiness review and open assigned work.
   /// Location is enforced again at the actual trip-start boundary.
   void completeReadiness() {
-    _set(SessionStage.ready);
+    if (_stage == SessionStage.readiness) _set(SessionStage.ready);
   }
 
   /// Discard the session, whether from "Not my account", an explicit sign-out,

@@ -14,11 +14,13 @@ class DeviceReadinessPage extends StatefulWidget {
   const DeviceReadinessPage({
     super.key,
     this.beforeTrip = false,
+    this.alertAccess = notificationAccess,
     this.onContinue,
     this.service = const NativeDeviceReadinessService(),
   });
 
   final bool beforeTrip;
+  final Future<PermissionStatus?> Function({required bool request}) alertAccess;
   final VoidCallback? onContinue;
   final DeviceReadinessService service;
 
@@ -29,6 +31,9 @@ class DeviceReadinessPage extends StatefulWidget {
 class _DeviceReadinessPageState extends State<DeviceReadinessPage>
     with WidgetsBindingObserver {
   DeviceReadiness? _state;
+  PermissionStatus? _alerts;
+  bool _requestedAlerts = false;
+  bool get _onboarding => !widget.beforeTrip && widget.onContinue != null;
   bool _busy = false;
   bool _checkAgain = false;
   String? _error;
@@ -74,7 +79,14 @@ class _DeviceReadinessPageState extends State<DeviceReadinessPage>
         _checkAgain = false;
         final result = await widget.service.check();
         if (!mounted) return;
-        setState(() => _state = result);
+        final alerts = _onboarding
+            ? await widget.alertAccess(request: false)
+            : null;
+        if (!mounted) return;
+        setState(() {
+          _state = result;
+          _alerts = alerts;
+        });
       } while (_checkAgain);
     } catch (_) {
       if (!mounted) return;
@@ -268,6 +280,10 @@ class _DeviceReadinessPageState extends State<DeviceReadinessPage>
                 'Scan boarding passes. Without camera access, use Board by code.',
                 DevicePermission.camera,
               ),
+              if (_onboarding) ...[
+                Divider(color: colors.border, height: 1),
+                _alertRow(),
+              ],
             ],
           ),
         ),
@@ -278,6 +294,34 @@ class _DeviceReadinessPageState extends State<DeviceReadinessPage>
           ),
         ),
       ],
+    );
+  }
+
+  Widget _alertRow() {
+    final allowed = _alerts == PermissionStatus.granted;
+    final settings = _requestedAlerts ||
+        (_alerts == PermissionStatus.permanentlyDenied &&
+            Theme.of(context).platform == TargetPlatform.iOS);
+    return _row(
+      icon: Icons.notifications_none,
+      title: 'Notifications (recommended)',
+      detail: 'Get assignment and trip updates. You can also refresh Today.',
+      ready: allowed,
+      status: allowed ? 'Allowed' : _alerts == null ? 'Unavailable' : 'Off',
+      action: allowed || _alerts == null
+          ? null
+          : OutlinedButton(
+              style: authRowButton(context.driverColors),
+              onPressed: _busy
+                  ? null
+                  : () => settings
+                        ? _settings()
+                        : _perform(() async {
+                            _requestedAlerts = true;
+                            await widget.alertAccess(request: true);
+                          }),
+              child: Text(settings ? 'Open notification settings' : 'Allow notifications'),
+            ),
     );
   }
 

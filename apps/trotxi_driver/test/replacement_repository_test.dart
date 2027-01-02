@@ -201,7 +201,8 @@ void main() {
         session
           ..holdTemporaryPin('481205')
           ..onSignedIn(driver)
-          ..confirm();
+          ..confirm()
+          ..completeLinking();
         await auth.changePin(
           currentPin: session.temporaryPin!,
           newPin: '483920',
@@ -218,7 +219,7 @@ void main() {
           'pin': '483920',
           'ownDevice': remember,
         });
-        expect(session.stage, SessionStage.linked);
+        expect(session.stage, SessionStage.deviceSetup);
         expect(await api.store.getAccessToken(), 'access-private');
         expect(await api.store.getRefreshToken(), 'refresh-private');
       },
