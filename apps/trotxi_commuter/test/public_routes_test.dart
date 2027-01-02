@@ -73,7 +73,7 @@ Future<void> follow(WidgetTester tester, String label) async {
 void readOnly() {
   for (final label in [
     'Request a new route',
-    'My waitlist & offers',
+    'My requests',
     'Plan this commute',
     'Choose this journey',
     'Search the app',

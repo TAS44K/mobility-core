@@ -30,6 +30,19 @@ void main() {
     f = Fixture();
     f.transport.dio.interceptors.removeWhere((i) => i is wire.AuthInterceptor);
     f.reply = (r) {
+      if (r.path == '/v1/me/verification') {
+        return jsonResponse({
+          'data': {
+            'phone': {
+              'status': 'verified',
+              'maskedNumber': null,
+              'verifiedAt': timestamp,
+            },
+            'standbyEligible': true,
+            'missing': <String>[],
+          },
+        });
+      }
       if (r.method == 'GET') return jsonResponse(page([]));
       if (r.path.endsWith('/withdraw')) {
         return jsonResponse({
@@ -81,11 +94,10 @@ void main() {
   testWidgets(
     'a route search with no matches carries both areas to a request',
     (t) async {
+      final requests = f.reply;
       catalogReplies(f);
       final source = f.reply;
-      f.reply = (r) => r.path == '/v1/me/route-interests'
-          ? jsonResponse(page([]))
-          : source(r);
+      f.reply = (r) => r.path.startsWith('/v1/me/') ? requests(r) : source(r);
       await t.pumpWidget(
         MaterialApp(
           theme: AppTheme.darkTheme,
@@ -122,7 +134,7 @@ void main() {
     expect(post.path, '/v1/me/route-interests');
     expect(bodyOf(post), preferences);
     expect(find.text('Under review'), findsOneWidget);
-    expect(find.text('Okponglo → Circle'), findsOneWidget);
+    expect(find.text('Okponglo to Circle'), findsOneWidget);
     expect(find.text('Going 7:00 AM · Coming back 5:00 PM'), findsOneWidget);
     expect(t.takeException(), isNull);
   });
@@ -141,13 +153,14 @@ void main() {
     'withdraw a previously saved route request only after confirming',
     (t) async {
       final respond = f.reply;
-      f.reply = (r) =>
-          r.method == 'GET' ? jsonResponse(page([request])) : respond(r);
+      f.reply = (r) => r.path == '/v1/me/route-interests'
+          ? jsonResponse(page([request]))
+          : respond(r);
       await open(t);
-      await tap(t, 'Withdraw request');
+      await tap(t, 'Withdraw route request');
       await tap(t, 'Keep request');
       expect(f.requests.where((r) => r.method == 'POST'), isEmpty);
-      await tap(t, 'Withdraw request');
+      await tap(t, 'Withdraw route request');
       await tap(t, 'Withdraw');
       expect(f.requests.last.path, '/v1/me/route-interests/req/withdraw');
       expect(find.text('Under review'), findsNothing);

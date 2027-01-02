@@ -34,6 +34,9 @@ void main() {
             },
           });
         }
+        if (request.path == '/v1/me/route-interests') {
+          return jsonResponse(page([]));
+        }
         if (request.path == '/v1/me/standby') {
           return jsonResponse(
             page(
@@ -131,11 +134,11 @@ void main() {
       expect(find.text('Verify phone'), findsOneWidget);
       expect(find.text('Choose a route'), findsNothing);
       verified = true;
-      await drain(() => tester.tap(find.byTooltip('Refresh waitlist')));
+      await drain(() => tester.tap(find.byTooltip('Refresh requests')));
       expect(find.text('Choose a route'), findsOneWidget);
       expect(find.byType(FilterChip), findsNWidgets(7));
       offered = true;
-      await drain(() => tester.tap(find.byTooltip('Refresh waitlist')));
+      await drain(() => tester.tap(find.byTooltip('Refresh requests')));
       expect(find.text('Your offer is here'), findsOneWidget);
       expect(
         find.text('Review the journeys, dates and price before deciding.'),

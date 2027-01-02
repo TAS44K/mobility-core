@@ -553,7 +553,7 @@ class _CheckoutPageState extends State<CheckoutPage>
                       builder: (_) => StandbyPage(client: widget.client),
                     ),
                   ),
-            child: const Text('Waitlist & offers'),
+            child: const Text('My requests'),
           ),
         ),
       ],

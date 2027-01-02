@@ -86,6 +86,12 @@ void main() {
     expect(find.text('Wallet'), findsOneWidget);
     expect(find.textContaining('Going'), findsNothing);
 
+    for (final query in ['waitlist', 'route requests', 'offers']) {
+      await tester.enterText(find.byType(TextField), query);
+      await tester.pumpAndSettle();
+      expect(find.text('My requests'), findsOneWidget);
+    }
+
     for (final label in ['morning', 'going', 'outbound']) {
       await tester.enterText(find.byType(TextField), label);
       await tester.pumpAndSettle();

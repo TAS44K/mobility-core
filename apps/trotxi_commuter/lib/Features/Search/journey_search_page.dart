@@ -489,9 +489,9 @@ class _JourneySearchPageState extends State<JourneySearchPage> {
                   AppSettingsGroup(
                     children: [
                       AppSettingsRow(
-                        icon: Icons.hourglass_empty_rounded,
-                        title: 'My waitlist & offers',
-                        subtitle: 'Check requests you’ve already made',
+                        icon: Icons.inbox_outlined,
+                        title: 'My requests',
+                        subtitle: 'Waitlist, offers and route requests',
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(
                             builder: (_) => StandbyPage(client: widget.client),

@@ -14,6 +14,7 @@ import 'package:trotxi_commuter/core/api/commuter_api.dart';
 import 'package:trotxi_commuter/core/config/theme/app_colors.dart';
 import 'package:trotxi_commuter/core/config/theme/app_typography.dart';
 import 'package:trotxi_commuter/core/utils/money_format.dart';
+import '../Home/widgets/Tabs/standby_page.dart';
 import 'journey_search_page.dart';
 import 'journey_search.dart';
 
@@ -274,6 +275,14 @@ class _SearchPanelState extends State<_SearchPanel> {
         'Profile',
         Icons.person_outline_rounded,
         'account name photo picture appearance theme dark light personal information sign out delete',
+      ),
+      SearchEntry(
+        group: 'Go to',
+        title: 'My requests',
+        subtitle: 'Waitlist, offers and route requests',
+        icon: Icons.inbox_outlined,
+        keywords: 'waitlist offers request new route requests pending review',
+        onSelected: () => push((_) => StandbyPage(client: widget.client)),
       ),
       SearchEntry(
         group: 'Go to',
