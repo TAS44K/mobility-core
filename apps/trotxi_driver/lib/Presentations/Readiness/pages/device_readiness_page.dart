@@ -300,8 +300,7 @@ class _DeviceReadinessPageState extends State<DeviceReadinessPage>
   Widget _alertRow() {
     final allowed = _alerts == PermissionStatus.granted;
     final settings = _requestedAlerts ||
-        (_alerts == PermissionStatus.permanentlyDenied &&
-            Theme.of(context).platform == TargetPlatform.iOS);
+        _alerts == PermissionStatus.permanentlyDenied;
     return _row(
       icon: Icons.notifications_none,
       title: 'Notifications (recommended)',
