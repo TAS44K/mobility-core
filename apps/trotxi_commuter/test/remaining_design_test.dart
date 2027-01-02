@@ -581,23 +581,6 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  final pendingRoute = {
-    'id': 'new-route',
-    'riderId': 'rider',
-    'riderName': 'Ama Mensah',
-    'state': 'pending',
-    'createdAt': timestamp,
-    'preferences': {
-      'origin': 'Ablekuma',
-      'destination': 'Mile 7',
-      'travelDays': [1, 3, 5],
-      'outboundTime': '07:00',
-      'returnTime': '17:00',
-      'plan': 'weekly',
-      'notes': '',
-    },
-  };
-
   testWidgets(
     'a pending route comes before a blank plan and planning keeps it visible',
     (t) async {

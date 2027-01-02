@@ -180,7 +180,7 @@ class _RoutesPageState extends State<RoutesPage> {
                     ..._detail(route)
                   else
                     const Text('This route is no longer published.'),
-                // Neither signed-in action requires a successful catalogue read.
+                // Signed-in actions work even when the catalogue is unavailable.
                 if (widget.onCreateAccount == null) ...[
                   const SizedBox(height: 20),
                   OutlinedButton.icon(
@@ -189,13 +189,20 @@ class _RoutesPageState extends State<RoutesPage> {
                     icon: const Icon(Icons.add_road_rounded),
                     label: const Text('Request a new route'),
                   ),
-                  if (id == null)
+                  if (id == null) ...[
+                    TextButton.icon(
+                      onPressed: () =>
+                          _open(StandbyPage(client: widget.client)),
+                      icon: const Icon(Icons.inbox_outlined),
+                      label: const Text('My requests'),
+                    ),
                     TextButton.icon(
                       onPressed: () =>
                           _open(DeparturesPage(client: widget.client)),
                       icon: const Icon(Icons.calendar_month_outlined),
                       label: const Text('View departures by date'),
                     ),
+                  ],
                 ],
               ],
             ),

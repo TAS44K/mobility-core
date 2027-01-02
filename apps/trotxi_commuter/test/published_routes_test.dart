@@ -202,6 +202,37 @@ void main() {
     },
   );
 
+  testWidgets('Routes opens My requests without starting another request', (
+    t,
+  ) async {
+    final original = f.reply;
+    f.reply = (r) => r.path == '/v1/me/route-interests'
+        ? jsonResponse(page([pendingRoute]))
+        : original(r);
+    await open(t);
+    expect(f.requests.map((r) => r.path), ['/v1/route-catalog']);
+    await tap(t, 'My requests');
+    expect(find.text('Ablekuma to Mile 7'), findsOneWidget);
+    expect(find.text('Send route request'), findsNothing);
+    expect(f.requests.every((r) => r.method == 'GET'), isTrue);
+  });
+
+  testWidgets(
+    'planning a published route still starts with the chosen route when another request is pending',
+    (t) async {
+      final original = f.reply;
+      f.reply = (r) => r.path == '/v1/me/route-interests'
+          ? jsonResponse(page([pendingRoute]))
+          : original(r);
+      await open(t, routeId: 'route');
+      await tap(t, 'Plan this commute');
+      expect(find.text('Continue with this route'), findsOneWidget);
+      expect(find.text('Circle to Madina'), findsOneWidget);
+      expect(find.text('Ablekuma to Mile 7'), findsOneWidget);
+      expect(find.text('Send route request'), findsNothing);
+    },
+  );
+
   testWidgets('find routes by stop and open daily trips only on request', (
     t,
   ) async {

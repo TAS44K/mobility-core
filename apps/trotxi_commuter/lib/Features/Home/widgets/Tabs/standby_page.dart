@@ -771,6 +771,7 @@ class _StandbyPageState extends State<StandbyPage> {
         (!_hasRouteRequests ||
             _planSelected ||
             _requestAnother ||
+            widget.initialRoute != null ||
             widget.initialJourney != null ||
             _draft != null);
     final waiting =
