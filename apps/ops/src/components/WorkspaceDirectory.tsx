@@ -135,7 +135,9 @@ export function DirectoryMap({
         )}
       </div>
       <Suspense fallback={<MapLoading />}>
-        {children ?? <MapPanel markers={markers} positionsAvailable={available} line={line} />}
+        {children ?? (
+          <MapPanel fullscreen markers={markers} positionsAvailable={available} line={line} />
+        )}
       </Suspense>
       {expand?.active && (
         <div className="rk-map-return">

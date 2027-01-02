@@ -48,8 +48,8 @@ const geometry = {
   ],
   '/profile': [
     ['My profile', 114, 228, 379, 764],
-    ['Personal details', 509, 228, 904, 480],
-    ['Account controls', 509, 724, 904, 268],
+    ['Personal details', 509, 228, 904, 374],
+    ['Account controls', 509, 618, 904, 374],
   ],
   '/audit': [
     ['People with activity', 114, 228, 379, 764],
@@ -93,6 +93,27 @@ const allRoutes = {
   '/payments': 'Payments & subscriptions',
 };
 const differences = [];
+async function checkProfileTiles(page, label) {
+  const tiles = await page.locator('.rk-profile-content').evaluate((column) => {
+    const limit = column.closest('main').getBoundingClientRect().bottom;
+    return Array.from(column.children, (panel) => {
+      const { height, bottom } = panel.getBoundingClientRect();
+      return {
+        height,
+        inView: bottom <= limit + 1,
+        overflow: panel.scrollHeight - panel.clientHeight,
+      };
+    });
+  });
+  assert.equal(tiles.length, 2, label + ' shows both profile tiles');
+  assert.ok(Math.abs(tiles[0].height - tiles[1].height) <= 1, label + ' equal tile heights');
+  assert.ok(
+    tiles.every((tile) => tile.overflow === 0),
+    label + ' no inner scrollbars',
+  );
+  assert.ok(tiles[1].inView, label + ' account controls in view');
+}
+
 async function checkDispatchScroll(page, label) {
   const panel = page.getByRole('main', { name: 'Dispatch' });
   const state = await panel.evaluate((main) => {
@@ -199,6 +220,7 @@ try {
           rect,
           theme + ' ' + path + ' ' + label,
         );
+      if (path === '/profile') await checkProfileTiles(page, theme + ' ' + path);
     }
     await page.goto(origin + '/#/access');
     await page.getByRole('heading', { name: 'Sign in to Routekeeper HQ', exact: true }).waitFor();
@@ -252,6 +274,7 @@ try {
           assert.ok(reachable, label + ' page controls must stay inside the scrollable panel');
         }
         if (path === '/trips') await checkDispatchScroll(page, label);
+        if (path === '/profile') await checkProfileTiles(page, label);
         if (path === '/trips?view=console') {
           assert.equal(
             await page.locator('.rk-console-page').evaluate((el) => el.scrollTop),

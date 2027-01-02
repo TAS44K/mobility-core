@@ -8,6 +8,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { attachStopPin } from './stop-pin';
 import './stop-pin.css';
 import { setMapCreditDefault } from './map-credits';
+import { addMapFullscreen } from './map-fullscreen';
 import { routePlaceLabels } from './route-place-labels';
 import { MapLoading } from './MapLoading';
 import { OpsArtwork } from './OpsArtwork';
@@ -145,6 +146,7 @@ function updatePreview(instance: MapLibreMap, preview: Point[], dark: boolean) {
 
 export function LiveMap({
   markers,
+  fullscreen = false,
   line = emptyLine,
   previewLine = emptyLine,
   previewEdge,
@@ -300,6 +302,7 @@ export function LiveMap({
     instance.on('moveend', recordCamera);
     instance.on('idle', recordCamera);
     instance.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+    if (fullscreen) addMapFullscreen(instance, container.current.parentElement!);
     instance.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
     const releaseCredits = setMapCreditDefault(
       container.current.querySelector('details.maplibregl-ctrl-attrib'),
@@ -435,7 +438,7 @@ export function LiveMap({
       instance.remove();
       map.current = null;
     };
-  }, [configReady, styleUrl, appearance, styleKey, failed]);
+  }, [configReady, styleUrl, appearance, styleKey, failed, fullscreen]);
 
   useEffect(() => {
     const source = map.current?.getSource(sourceId) as GeoJSONSource | undefined;

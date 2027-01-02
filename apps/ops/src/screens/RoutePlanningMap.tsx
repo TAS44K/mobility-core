@@ -70,6 +70,7 @@ export function RoutePlanningMap({
       <Suspense fallback={<MapLoading />}>
         <LiveMap
           {...mapProps}
+          fullscreen
           markers={markers}
           positionsAvailable={stops !== null && vehicles !== null}
           placeLabels={layers.places}

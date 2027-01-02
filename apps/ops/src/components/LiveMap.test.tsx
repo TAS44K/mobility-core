@@ -2,6 +2,9 @@ import { act, render, screen, waitFor } from '@testing-library/react';
 import * as maplibregl from 'maplibre-gl';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LiveMap } from './LiveMap';
+import { addMapFullscreen } from './map-fullscreen';
+
+vi.mock('./map-fullscreen', () => ({ addMapFullscreen: vi.fn() }));
 
 const maps = vi.hoisted(() => {
   const instances: MockMap[] = [];
@@ -112,6 +115,17 @@ describe('live map degradation', () => {
     await waitFor(() => expect(maps.instances).toHaveLength(1));
     expect(maplibregl.setWorkerUrl).toHaveBeenCalledWith(expect.stringContaining('worker'));
     expect(maps.events).toEqual(['worker', 'map']);
+    expect(addMapFullscreen).not.toHaveBeenCalled();
+  });
+
+  it('enlarges the whole HQ map shell and keeps the instance when positions change', async () => {
+    const { rerender } = render(<LiveMap fullscreen markers={[]} />);
+    await waitFor(() => expect(maps.instances).toHaveLength(1));
+    const shell = screen.getByLabelText('Live vehicle map').parentElement;
+    expect(addMapFullscreen).toHaveBeenCalledWith(maps.instances[0], shell);
+    rerender(<LiveMap fullscreen markers={[{ id: 'bus', latitude: 5.6, longitude: -0.2 }]} />);
+    expect(addMapFullscreen).toHaveBeenCalledTimes(1);
+    expect(maps.instances).toHaveLength(1);
   });
 
   it('updates a single stop pin, consumes its drag and only zooms for new focus requests', async () => {

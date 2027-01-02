@@ -11,6 +11,8 @@ export type MapMarker = MapPoint & {
 
 export type LiveMapProps = {
   markers: MapMarker[];
+  /** Allow HQ operators to enlarge the map without changing the selected records. */
+  fullscreen?: boolean;
   positionsAvailable?: boolean;
   line?: MapPoint[];
   /** Temporary suggestion, kept separate from the draft until accepted. */

@@ -816,6 +816,7 @@ export function Trips() {
                 </div>
                 <Suspense fallback={<MapLoading />}>
                   <LiveMap
+                    fullscreen
                     markers={[...liveMarkers, ...stopMarkers]}
                     line={selectedLine?.points}
                     positionsAvailable={Boolean(liveQuery.data)}
