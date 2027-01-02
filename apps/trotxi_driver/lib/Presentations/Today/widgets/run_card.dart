@@ -21,7 +21,6 @@ class RunCard extends StatelessWidget {
     this.primaryLabel,
     this.isBusy = false,
     this.onTap,
-    this.driverName,
   });
 
   final DriverRun run;
@@ -30,7 +29,6 @@ class RunCard extends StatelessWidget {
   final String? primaryLabel;
   final bool isBusy;
   final VoidCallback? onTap;
-  final String? driverName;
 
   @override
   Widget build(BuildContext context) {
@@ -58,65 +56,11 @@ class RunCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (!run.isFinished) ...[
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: colors.page,
-                      borderRadius: BorderRadius.circular(28),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'LATER TODAY',
-                          style: AppTypography.chipLabel.copyWith(
-                            color: colors.textPrimary,
-                          ),
-                        ),
-                        if (driverName != null ||
-                            run.vehicleRegistration != null)
-                          Text(
-                            [
-                              driverName,
-                              run.vehicleRegistration,
-                            ].whereType<String>().join(' · '),
-                            style: AppTypography.bodySmall.copyWith(
-                              color: colors.textSecondary,
-                              fontSize: 12,
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                ],
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      CorridorTime.hhmm(run.scheduledAt),
-                      style: AppTypography.runTitle.copyWith(
-                        color: colors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.space8),
-                    Expanded(
-                      child: Text(
-                        run.routeName,
-                        style: AppTypography.label.copyWith(
-                          color: colors.textPrimary,
-                        ),
-                      ),
-                    ),
-                    if (emphasis == RunCardEmphasis.active)
-                      _LivePill(colors: colors),
-                  ],
+                Text(
+                  '${CorridorTime.hhmm(run.scheduledAt)} ${run.routeName}',
+                  style: AppTypography.runTitle.copyWith(color: colors.textPrimary),
                 ),
+                if (emphasis == RunCardEmphasis.active) _LivePill(colors: colors),
                 if (run.isFinished) ...[
                   const SizedBox(height: AppSpacing.space4),
                   Text(
@@ -129,17 +73,18 @@ class RunCard extends StatelessWidget {
                   ),
                 ],
                 if (!run.isFinished && onTap != null) ...[
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 8),
                   Text(
-                    run.vehicleId == null
-                        ? 'Scheduled · vehicle pending'
-                        : 'Scheduled · vehicle assigned',
+                    run.vehicleRegistration ??
+                        (run.vehicleId == null
+                            ? 'Scheduled · vehicle pending'
+                            : 'Scheduled · vehicle assigned'),
                     style: AppTypography.bodySmall.copyWith(
                       color: colors.textSecondary,
                       fontSize: 12,
                     ),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 8),
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton(

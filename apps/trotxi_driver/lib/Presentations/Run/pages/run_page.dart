@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:trotxi_driver/core/widgets/sync_warning.dart';
 import 'package:trotxi_driver/core/state/foreground_refresh.dart';
 import 'package:trotxi_driver/core/api/driver_api.dart';
 import 'package:trotxi_driver/Presentations/Readiness/pages/device_readiness_page.dart';
@@ -289,20 +290,10 @@ class _RunPageState extends State<RunPage> {
       ),
       children: [
         if (detail is Failure<RunDetail>) ...[
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(AppSpacing.space12),
-            decoration: BoxDecoration(
-              color: colors.surface,
-              borderRadius: AppRadii.circular(AppRadii.md),
-              border: Border.all(color: colors.warning),
-            ),
-            child: Text(
-              detail.message,
-              style: AppTypography.bodySmall.copyWith(
-                color: colors.textSecondary,
-              ),
-            ),
+          SyncWarning(
+            title: 'Trip sync failed',
+            message: detail.message,
+            retry: controller.load,
           ),
           const SizedBox(height: AppSpacing.space16),
         ],

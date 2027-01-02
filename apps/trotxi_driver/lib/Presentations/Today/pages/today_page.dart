@@ -13,8 +13,10 @@ import 'package:trotxi_driver/core/state/loadable.dart';
 import 'package:trotxi_driver/core/state/run_controller.dart';
 import 'package:trotxi_driver/core/state/today_controller.dart';
 import 'package:trotxi_driver/core/state/driver_notifications.dart';
-import 'package:trotxi_driver/core/state/session_controller.dart';
+import 'package:trotxi_driver/Presentations/Run/widgets/run_map.dart';
 import 'package:trotxi_driver/Presentations/Today/widgets/location_status.dart';
+import 'package:trotxi_driver/data/route_map_repository.dart';
+import 'package:trotxi_driver/core/widgets/sync_warning.dart';
 import 'package:trotxi_driver/data/trips_repository.dart';
 
 /// Today (prototype frames 14 to 18).
@@ -171,7 +173,11 @@ class _TodayPageState extends State<TodayPage> {
         ),
         const SizedBox(height: AppSpacing.space16),
         if (board is Failure<TodayBoard>) ...[
-          _StaleBanner(message: board.message, colors: colors),
+          SyncWarning(
+            title: 'Schedule sync failed',
+            message: board.message,
+            retry: controller.load,
+          ),
           const SizedBox(height: AppSpacing.space16),
         ],
         if (data.isEmpty)
@@ -186,17 +192,18 @@ class _TodayPageState extends State<TodayPage> {
             NextRunCard(
               run: (data.active ?? data.next)!,
               headline: data.headline,
-              driverName: context
-                  .watch<SessionController?>()
-                  ?.session
-                  ?.fullName,
               isBusy: controller.busyRunId == (data.active ?? data.next)!.id,
               // Starting belongs to pre-trip, including required location
               // checks and the publisher. Do not bypass it from the Today card.
               onPrimary: () => _openRun(context, (data.active ?? data.next)!),
               onTap: () => _openRun(context, (data.active ?? data.next)!),
             ),
-            const SizedBox(height: AppSpacing.space24),
+            const SizedBox(height: AppSpacing.space12),
+            if (context.read<RouteMapRepository?>() != null)
+              _TodayMap(run: (data.active ?? data.next)!)
+            else
+              TodayLocationStatus(activeRun: data.active),
+            const SizedBox(height: AppSpacing.space16),
           ],
           if (data.later.isNotEmpty) ...[
             _SectionLabel(text: 'Later today', colors: colors),
@@ -204,10 +211,6 @@ class _TodayPageState extends State<TodayPage> {
             for (final run in data.later) ...[
               RunCard(
                 run: run,
-                driverName: context
-                    .watch<SessionController?>()
-                    ?.session
-                    ?.fullName,
                 onTap: () => _openRun(context, run),
               ),
               const SizedBox(height: AppSpacing.space8),
@@ -223,10 +226,73 @@ class _TodayPageState extends State<TodayPage> {
             ],
           ],
         ],
-        const SizedBox(height: 20),
-        TodayLocationStatus(activeRun: data.active),
+        if (data.active == null && data.next == null)
+          const TodayLocationStatus(),
         const SizedBox(height: 12),
       ],
+    );
+  }
+}
+
+class _TodayMap extends StatelessWidget {
+  const _TodayMap({required this.run});
+
+  final DriverRun run;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.driverColors;
+    return Material(
+      color: colors.surface,
+      borderRadius: AppRadii.circular(AppRadii.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  'Route map',
+                  style: AppTypography.label.copyWith(color: colors.textPrimary),
+                ),
+                if (run.isActive)
+                  TodayLocationStatus(activeRun: run, compact: true)
+                else
+                  Text(
+                    'GPS off until trip starts',
+                    style: AppTypography.caption.copyWith(color: colors.textSecondary),
+                  ),
+              ],
+            ),
+          ),
+          RunMap(
+            key: ValueKey(run.id),
+            routeId: run.routeId,
+            runId: run.id,
+            isActive: run.isActive,
+            height: 168,
+            onExpand: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => Scaffold(
+                  appBar: AppBar(title: Text(run.routeName)),
+                  body: SafeArea(
+                    child: RunMap(
+                      routeId: run.routeId,
+                      runId: run.id,
+                      isActive: run.isActive,
+                      interactive: true,
+                      height: double.infinity,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -347,32 +413,6 @@ class _DayDone extends StatelessWidget {
             style: AppTypography.body.copyWith(color: colors.textSecondary),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// A failure banner shown ABOVE content that is still on screen, for a refresh
-/// that failed while the day is already loaded.
-class _StaleBanner extends StatelessWidget {
-  const _StaleBanner({required this.message, required this.colors});
-
-  final String message;
-  final AppColors colors;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.space12),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: AppRadii.circular(AppRadii.md),
-        border: Border.all(color: colors.warning),
-      ),
-      child: Text(
-        message,
-        style: AppTypography.bodySmall.copyWith(color: colors.textSecondary),
       ),
     );
   }

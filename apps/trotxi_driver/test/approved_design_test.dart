@@ -743,7 +743,7 @@ void main() {
     checkTrip();
   });
 
-  testWidgets('next trip uses singular rider and stop labels', (tester) async {
+  testWidgets('next trip shows each count once', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.lightTheme,
@@ -761,7 +761,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('1 rider'), findsOneWidget);
+    expect(find.text('1 rider'), findsNothing);
     expect(find.text('1 stop · 1 booked'), findsOneWidget);
   });
   const pages = [

@@ -12,116 +12,62 @@ class NextRunCard extends StatelessWidget {
     required this.run,
     required this.onPrimary,
     this.headline,
-    this.driverName,
     this.isBusy = false,
     this.onTap,
   });
   final DriverRun run;
   final VoidCallback onPrimary;
   final RunHeadline? headline;
-  final String? driverName;
   final bool isBusy;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.driverColors;
-    final identity = [
-      driverName,
-      run.vehicleRegistration,
-    ].whereType<String>().join(' · ');
+    final counts = headline;
+    final registration = run.vehicleRegistration;
     return Material(
       color: colors.action,
       borderRadius: BorderRadius.circular(24),
       child: InkWell(
-        onTap: onTap,
+        onTap: isBusy ? null : onTap,
         borderRadius: BorderRadius.circular(24),
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
+                run.isActive ? 'TRIP IN PROGRESS' : 'NEXT TRIP · ${_timing(run)}',
+                style: AppTypography.chipLabel.copyWith(color: colors.onAction),
+              ),
+              const SizedBox(height: 8),
+              Text(
                 '${CorridorTime.hhmm(run.scheduledAt)} ${run.routeName}',
                 style: AppTypography.heading3.copyWith(color: colors.onAction),
               ),
-              const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: colors.page,
-                  borderRadius: BorderRadius.circular(28),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            run.isActive
-                                ? 'TRIP IN PROGRESS'
-                                : 'NEXT · ${_timing(run)}',
-                            style: AppTypography.chipLabel.copyWith(
-                              color: colors.textPrimary,
-                              letterSpacing: 0,
-                            ),
-                          ),
-                          if (identity.isNotEmpty)
-                            Text(
-                              identity,
-                              style: AppTypography.bodySmall.copyWith(
-                                color: colors.textSecondary,
-                                fontSize: 12,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                    if (headline != null) ...[
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 7,
-                        ),
-                        decoration: BoxDecoration(
-                          color: colors.surfaceStrong,
-                          borderRadius: BorderRadius.circular(24),
-                        ),
-                        child: Text(
-                          '${headline!.riders} ${headline!.riders == 1 ? 'rider' : 'riders'}',
-                          style: AppTypography.label.copyWith(
-                            color: colors.textPrimary,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              if (run.wasRecentlyChanged) ...[
-                const SizedBox(height: 10),
+              if (registration != null || run.wasRecentlyChanged) ...[
+                const SizedBox(height: 4),
                 Text(
-                  'Assignment updated',
+                  [
+                    if (run.wasRecentlyChanged) 'Assignment updated',
+                    if (registration != null) registration,
+                  ].join(' · '),
                   style: AppTypography.caption.copyWith(color: colors.onAction),
                 ),
               ],
-              if (headline != null) ...[
-                const SizedBox(height: 14),
+              if (counts != null) ...[
+                const SizedBox(height: 8),
                 Text(
-                  '${headline!.stops} ${headline!.stops == 1 ? 'stop' : 'stops'} · ${headline!.riders} booked',
-                  style: AppTypography.bodySmall.copyWith(
-                    color: colors.onAction,
-                    fontSize: 12,
-                  ),
+                  [
+                    '${counts.stops} ${counts.stops == 1 ? 'stop' : 'stops'}',
+                    '${counts.riders} booked',
+                    if (counts.standby > 0) '${counts.standby} from standby',
+                  ].join(' · '),
+                  style: AppTypography.bodySmall.copyWith(color: colors.onAction),
                 ),
               ],
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
               FilledButton(
                 onPressed: isBusy ? null : onPrimary,
                 style: FilledButton.styleFrom(

@@ -23,8 +23,7 @@ enum DriverTab { today, trip, scan, manifest, me }
 /// against a trip that never started leaves a run with no start time and no
 /// GPS trace, which the lifecycle then refuses to complete.
 ///
-/// Disabled tabs are drawn rather than hidden so the bar never changes shape
-/// mid-shift, which is what lets a driver hit a target without looking.
+/// Empty tabs explain prerequisites. The shell gates the camera separately.
 class DriverNav extends StatelessWidget {
   const DriverNav({
     super.key,
@@ -106,7 +105,7 @@ class DriverNav extends StatelessWidget {
                   current: current,
                   onSelect: onSelect,
                   colors: colors,
-                  enabled: hasRun,
+                  available: hasRun,
                   alert: tripHasAlert,
                 ),
                 _Item(
@@ -116,7 +115,7 @@ class DriverNav extends StatelessWidget {
                   current: current,
                   onSelect: onSelect,
                   colors: colors,
-                  enabled: canScan,
+                  available: canScan,
                 ),
                 _Item(
                   tab: DriverTab.manifest,
@@ -125,7 +124,7 @@ class DriverNav extends StatelessWidget {
                   current: current,
                   onSelect: onSelect,
                   colors: colors,
-                  enabled: hasRun,
+                  available: hasRun,
                 ),
                 _Item(
                   tab: DriverTab.me,
@@ -152,7 +151,7 @@ class _Item extends StatelessWidget {
     required this.current,
     required this.onSelect,
     required this.colors,
-    this.enabled = true,
+    this.available = true,
     this.alert = false,
   });
 
@@ -162,13 +161,13 @@ class _Item extends StatelessWidget {
   final DriverTab current;
   final ValueChanged<DriverTab> onSelect;
   final AppColors colors;
-  final bool enabled;
+  final bool available;
   final bool alert;
 
   @override
   Widget build(BuildContext context) {
     final selected = tab == current;
-    final tone = !enabled
+    final tone = !available && !selected
         ? colors.textMuted
         : selected
         ? colors.action
@@ -177,9 +176,9 @@ class _Item extends StatelessWidget {
     return Semantics(
       selected: selected,
       button: true,
-      enabled: enabled,
+      enabled: true,
       child: InkWell(
-        onTap: enabled ? () => onSelect(tab) : null,
+        onTap: () => onSelect(tab),
         borderRadius: AppRadii.circular(AppRadii.full),
         child: Container(
           // 56dp-class target, per the file's "touch under motion" rule:
@@ -199,7 +198,7 @@ class _Item extends StatelessWidget {
                 clipBehavior: Clip.none,
                 children: [
                   Icon(icon, size: 20, color: tone),
-                  if (alert && enabled)
+                  if (alert && available)
                     Positioned(
                       right: -4,
                       top: -2,
