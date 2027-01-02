@@ -31,10 +31,18 @@ jobs:
           export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$PATH"
           sudo chown "$(id -u)" /dev/kvm
           sdkmanager 'platform-tools' 'emulator' 'system-images;android-34;default;x86_64'
-          echo no | avdmanager create avd -n review -k 'system-images;android-34;default;x86_64' --force
-          emulator -avd review -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 2048 > "$RUNNER_TEMP/boot.log" 2>&1 &
-          ls -l "$ANDROID_HOME/platform-tools/adb"
-          timeout 180 "$ANDROID_HOME/platform-tools/adb" wait-for-device || { tail -50 "$RUNNER_TEMP/boot.log"; exit 1; }
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          avdmanager create avd --device pixel_6 -p "$ANDROID_AVD_HOME/review.avd" -n review -k 'system-images;android-34;default;x86_64' --force
+          test -f "$ANDROID_AVD_HOME/review.avd/config.ini"
+          printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-34\n' "$ANDROID_AVD_HOME/review.avd" > "$ANDROID_AVD_HOME/review.ini"
+          emulator -list-avds
+          emulator -avd review -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -memory 2048 > "$RUNNER_TEMP/boot.log" 2>&1 &
+
+          pid=$!
+          sleep 8
+          kill -0 "$pid" || { tail -50 "$RUNNER_TEMP/boot.log"; exit 1; }
+          timeout 95 "$ANDROID_HOME/platform-tools/adb" wait-for-device || { tail -50 "$RUNNER_TEMP/boot.log"; exit 1; }
       - name: Build isolated setup with staging definitions
         run: |
           flutter pub get
