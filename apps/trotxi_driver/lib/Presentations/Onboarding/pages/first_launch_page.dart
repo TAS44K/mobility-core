@@ -8,69 +8,150 @@ import 'package:trotxi_driver/core/config/theme/app_spacing.dart';
 import 'package:trotxi_driver/core/config/theme/app_typography.dart';
 import 'package:trotxi_driver/core/widgets/trotxi_wordmark.dart';
 
-/// The timed first-install splash from design page 04.
+/// Launch artwork from Driver page 04. Each background contains just the
+/// map, skyline and road. Keep the foreground independent of aspect ratio.
 class DriverLaunchSplash extends StatelessWidget {
   const DriverLaunchSplash({super.key});
 
   @override
   Widget build(BuildContext context) {
     final colors = context.driverColors;
+    final tone = Theme.of(context).brightness == Brightness.dark
+        ? 'dark'
+        : 'light';
     return Scaffold(
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final wide = constraints.maxWidth >= 800;
-            return Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: wide ? AppSpacing.space64 : AppSpacing.space24,
-                vertical: AppSpacing.space32,
+      body: LayoutBuilder(
+        builder: (context, box) {
+          final size = box.biggest;
+          final landscape = size.width > size.height;
+          final tablet = size.shortestSide >= 600;
+          final (layout, logo, van, headingEnd, road, footer) =
+              switch ((landscape, tablet)) {
+                (false, false) => ('phone', 86.0, 122.0, .511, .803, .851),
+                (true, false) => ('wide', 69.0, 144.0, .575, .736, .833),
+                (false, true) => ('tablet', 126.0, 194.0, .465, .829, .886),
+                (true, true) => ('mount', 134.0, 190.0, .422, .826, .892),
+              };
+          final insets = MediaQuery.paddingOf(context);
+          final compact = landscape && !tablet;
+          final h = size.height;
+          final vanWidth = math.min(van, h * (compact ? .37 : tablet ? .23 : .16));
+          // Cover can crop the top and bottom on short or square screens.
+          // Keep the caption above the skyline even after that crop.
+          final (aspect, skyline) = switch (layout) {
+            'phone' => (390 / 844, .56),
+            'tablet' => (834 / 1112, .50),
+            'mount' => (1194 / 834, .44),
+            _ => (844 / 390, .59),
+          };
+          final artHeight = math.max(h, size.width / aspect);
+          final skylineTop = h * road - artHeight * (road - skyline);
+          final titleEnd = math.min(h * headingEnd, skylineTop - (compact ? 4 : 14));
+          final bottom = math.max(insets.bottom + 4, h * (compact ? .04 : .05));
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              Image.asset(
+                'assets/brand/splash-$layout-$tone.webp',
+                excludeFromSemantics: true,
+                fit: BoxFit.cover,
+                alignment: Alignment(0, road * 2 - 1),
               ),
-              child: Column(
-                children: [
-                  const Spacer(flex: 2),
-                  const TrotxiWordmark(height: 72),
-                  const SizedBox(height: AppSpacing.space16),
-                  const _DriverPill(),
-                  const SizedBox(height: AppSpacing.space24),
-                  Text(
-                    'Drive smart, move better.',
-                    textAlign: TextAlign.center,
-                    style: AppTypography.heading2.copyWith(
-                      color: colors.textPrimary,
-                    ),
+              Positioned(
+                top: insets.top + 6,
+                left: insets.left + 16,
+                right: insets.right + 16,
+                bottom: h - math.max(h * .25, titleEnd),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.bottomCenter,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TrotxiWordmark(height: logo),
+                      SizedBox(height: compact ? 6 : 10),
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: colors.action,
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 24,
+                            vertical: 6,
+                          ),
+                          child: Text(
+                            'DRIVER',
+                            style: AppTypography.chipLabel.copyWith(
+                              color: colors.onAction,
+                            ),
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: compact ? 6 : 14),
+                      Text(
+                        'Drive smart, move better.',
+                        style: AppTypography.heading2.copyWith(
+                          fontSize: tablet ? 23 : 18,
+                          color: colors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Your Trotxi driver workspace.',
+                        style: AppTypography.body.copyWith(
+                          fontSize: tablet ? 14 : 12,
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: AppSpacing.space4),
-                  Text(
-                    'Your Trotxi driver workspace.',
-                    textAlign: TextAlign.center,
-                    style: AppTypography.body.copyWith(
-                      color: colors.textSecondary,
-                    ),
-                  ),
-                  const Spacer(),
-                  SizedBox(
-                    width: wide ? 620 : double.infinity,
-                    height: wide ? 210 : 150,
-                    child: const _RouteIllustration(showSkyline: true),
-                  ),
-                  const Spacer(),
-                  Text(
-                    'Preparing today’s assignments…',
-                    style: AppTypography.caption.copyWith(
-                      color: colors.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.space12),
-                  SizedBox(
-                    width: wide ? 360 : double.infinity,
-                    child: const LinearProgressIndicator(),
-                  ),
-                  const SizedBox(height: AppSpacing.space24),
-                ],
+                ),
               ),
-            );
-          },
-        ),
+              Positioned(
+                top: h * road - vanWidth / 4,
+                left: 0,
+                right: 0,
+                height: vanWidth / 2,
+                child: Image.asset(
+                  'assets/brand/splash-van-$tone.webp',
+                  fit: BoxFit.contain,
+                  excludeFromSemantics: true,
+                ),
+              ),
+              Positioned(
+                top: h * footer,
+                bottom: math.min(bottom, h * (1 - footer) * .75),
+                left: insets.left + 12,
+                right: insets.right + 12,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.topCenter,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Preparing today’s assignments…',
+                        style: AppTypography.caption.copyWith(
+                          fontSize: tablet ? 15 : 12,
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                      SizedBox(height: compact ? 8 : 14),
+                      SizedBox(
+                        width: tablet ? 320 : 220,
+                        child: LinearProgressIndicator(
+                          borderRadius: BorderRadius.circular(4),
+                          color: colors.action,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -301,88 +382,6 @@ class _DriverPill extends StatelessWidget {
       ),
     );
   }
-}
-
-class _RouteIllustration extends StatelessWidget {
-  const _RouteIllustration({this.showSkyline = false});
-
-  final bool showSkyline;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.driverColors;
-    return CustomPaint(
-      painter: _RoutePainter(colors: colors, showSkyline: showSkyline),
-      child: Align(
-        alignment: const Alignment(0.12, 0.1),
-        child: Image.asset(_vanAsset, width: 104, excludeFromSemantics: true),
-      ),
-    );
-  }
-}
-
-class _RoutePainter extends CustomPainter {
-  const _RoutePainter({required this.colors, required this.showSkyline});
-
-  final AppColors colors;
-  final bool showSkyline;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (showSkyline) {
-      final skyline = Paint()
-        ..color = colors.border
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.4;
-      final buildings = Path()
-        ..moveTo(0, size.height * 0.72)
-        ..lineTo(size.width * 0.08, size.height * 0.72)
-        ..lineTo(size.width * 0.08, size.height * 0.48)
-        ..lineTo(size.width * 0.16, size.height * 0.48)
-        ..lineTo(size.width * 0.16, size.height * 0.65)
-        ..lineTo(size.width * 0.28, size.height * 0.65)
-        ..lineTo(size.width * 0.28, size.height * 0.36)
-        ..lineTo(size.width * 0.39, size.height * 0.36)
-        ..lineTo(size.width * 0.39, size.height * 0.7)
-        ..lineTo(size.width * 0.62, size.height * 0.7)
-        ..lineTo(size.width * 0.62, size.height * 0.42)
-        ..lineTo(size.width * 0.74, size.height * 0.42)
-        ..lineTo(size.width * 0.74, size.height * 0.62)
-        ..lineTo(size.width * 0.88, size.height * 0.62)
-        ..lineTo(size.width * 0.88, size.height * 0.5)
-        ..lineTo(size.width, size.height * 0.5);
-      canvas.drawPath(buildings, skyline);
-    }
-
-    final route = Paint()
-      ..color = colors.info
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3
-      ..strokeCap = StrokeCap.round;
-    final path = Path()
-      ..moveTo(size.width * 0.04, size.height * 0.82)
-      ..cubicTo(
-        size.width * 0.24,
-        size.height * 0.25,
-        size.width * 0.68,
-        size.height * 1.05,
-        size.width * 0.96,
-        size.height * 0.28,
-      );
-    canvas.drawPath(path, route);
-    final stop = Paint()..color = colors.success;
-    for (final point in [
-      Offset(size.width * 0.04, size.height * 0.82),
-      Offset(size.width * 0.96, size.height * 0.28),
-    ]) {
-      canvas.drawCircle(point, 6, stop);
-      canvas.drawCircle(point, 2.5, Paint()..color = colors.surface);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _RoutePainter oldDelegate) =>
-      oldDelegate.colors != colors || oldDelegate.showSkyline != showSkyline;
 }
 
 /// The branded van from the design file (page 04, "Welcome / Van"), exported
