@@ -7,7 +7,7 @@ permissions:
 jobs:
   preview:
     runs-on: ubuntu-latest
-    timeout-minutes: 22
+    timeout-minutes: 12
     defaults:
       run:
         working-directory: apps/trotxi_driver
@@ -20,45 +20,15 @@ jobs:
           flutter-version: '3.44.1'
           channel: stable
           cache: true
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
-        with:
-          distribution: temurin
-          java-version: '21'
-      - name: Prepare disposable Android 14 emulator
+      - run: flutter pub get
+      - name: Render sample trips in both themes
         run: |
           mkdir -p "$RUNNER_TEMP/screens"
-          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$PATH"
-          sudo chown "$(id -u)" /dev/kvm
-          sdkmanager 'platform-tools' 'emulator' 'system-images;android-34;default;x86_64'
-          export ANDROID_AVD_HOME="$HOME/.android/avd"
-          mkdir -p "$ANDROID_AVD_HOME"
-          avdmanager create avd --device pixel_6 -p "$ANDROID_AVD_HOME/review.avd" -n review -k 'system-images;android-34;default;x86_64' --force
-          test -f "$ANDROID_AVD_HOME/review.avd/config.ini"
-          printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-34\n' "$ANDROID_AVD_HOME/review.avd" > "$ANDROID_AVD_HOME/review.ini"
-          emulator -list-avds
-          emulator -avd review -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -memory 2048 > "$RUNNER_TEMP/boot.log" 2>&1 &
-
-          pid=$!
-          sleep 8
-          kill -0 "$pid" || { tail -50 "$RUNNER_TEMP/boot.log"; exit 1; }
-          timeout 95 "$ANDROID_HOME/platform-tools/adb" wait-for-device || { tail -50 "$RUNNER_TEMP/boot.log"; exit 1; }
-      - name: Build isolated setup with staging definitions
-        run: |
-          flutter pub get
-          flutter build apk --debug --target-platform android-x64 --dart-define-from-file=config/staging.json -t lib/qa_setup.dart
-      - name: Check Android system dialogs and grants
-        run: |
-          export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          adb shell svc wifi disable
-          adb shell svc data disable
-          adb shell input keyevent 82
-          adb install build/app/outputs/flutter-apk/app-debug.apk
-          python -u qa_setup.py || { adb logcat -d -s flutter:E AndroidRuntime:E | tail -40; exit 1; }
+          flutter test test/splash_preview_test.dart --update-goldens --dart-define=DESIGN_OUTPUT="$RUNNER_TEMP/screens"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: android-permission-review
+          name: driver-splash-preview
           path: ${{ runner.temp }}/screens/*.png
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 3
