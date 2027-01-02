@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:trotxi_driver/Presentations/Readiness/pages/device_setup_page.dart';
 import 'package:provider/provider.dart';
 import 'package:trotxi_driver/Presentations/Auth/pages/account_linked_page.dart';
 import 'package:trotxi_driver/Presentations/Auth/pages/confirm_account_page.dart';
@@ -62,14 +63,11 @@ class _AuthGateState extends State<AuthGate> {
   /// sign-in. Checked again at the tap: access can change while this screen
   /// is open, and trip start enforces it regardless.
   Future<void> _finishLinking(SessionController session) async {
+    final driver = session.session;
     final ready = await _checkDevice();
-    if (!mounted) return;
+    if (!mounted || !identical(driver, session.session)) return;
     _deviceReady = null;
-    if (ready) {
-      session.completeReadiness();
-    } else {
-      session.completeLinking();
-    }
+    session.completeLinking(deviceReady: ready);
   }
 
   @override
@@ -146,6 +144,7 @@ class _AuthGateState extends State<AuthGate> {
       }
     }
 
+    if (session.stage != SessionStage.linked) _deviceReady = null;
     return switch (session.stage) {
       SessionStage.restoring => const DriverLaunchSplash(),
       SessionStage.storageFailed => Scaffold(
@@ -191,6 +190,11 @@ class _AuthGateState extends State<AuthGate> {
         onConfirmed: session.confirm,
         onRejected: session.signOut,
       ),
+      SessionStage.linked when session.session!.mustChangePin == true =>
+        AccountLinkedPage(
+          session: session.session!,
+          onContinue: () => session.completeLinking(),
+        ),
       SessionStage.linked => FutureBuilder<bool>(
         future: _deviceReady ??= _checkDevice(),
         builder: (context, snapshot) => AccountLinkedPage(
@@ -198,6 +202,9 @@ class _AuthGateState extends State<AuthGate> {
           showDeviceSetup: snapshot.data != true,
           onContinue: () => _finishLinking(session),
         ),
+      ),
+      SessionStage.deviceSetup => DeviceSetupPage(
+        onStart: session.startDeviceSetup,
       ),
       SessionStage.readiness => DeviceReadinessPage(
         onContinue: session.completeReadiness,

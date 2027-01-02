@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:trotxi_driver/Presentations/Boarding/pages/scan_page.dart';
+import 'package:trotxi_driver/Presentations/Run/widgets/run_map.dart';
 import 'package:trotxi_map/trotxi_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -122,6 +124,79 @@ class _Trips implements TripsRepository {
 }
 
 void main() {
+  testWidgets('empty tabs recover without opening a camera', (tester) async {
+    final trips = _Trips()..assigned = false;
+    final today = TodayController(
+      trips: trips,
+      now: () => DateTime.utc(2026, 9, 13, 5),
+    );
+    await today.load();
+    addTearDown(today.dispose);
+    final positions = PositionPublisher(client: _Client());
+    addTearDown(positions.dispose);
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          Provider<TripsRepository>.value(value: trips),
+          ChangeNotifierProvider<TodayController>.value(value: today),
+          ChangeNotifierProvider(create: (_) => AppThemeController()),
+          ChangeNotifierProvider(
+            create: (_) => ConfigController(config: _Config()),
+          ),
+          ChangeNotifierProvider<PositionPublisher>.value(value: positions),
+          Provider<RouteMapRepository>.value(value: _Maps()),
+          ChangeNotifierProvider(
+            create: (_) => SessionController(auth: _Auth()),
+          ),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: const DriverShell(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    for (final (tab, message) in [
+      ('Trip', 'No upcoming trip'),
+      ('Riders', 'No rider list yet'),
+      ('Scan', 'No trip to scan for'),
+    ]) {
+      await tester.tap(find.text(tab).last);
+      await tester.pumpAndSettle();
+      expect(find.text(message), findsOneWidget);
+      expect(find.byType(ScanPage), findsNothing);
+    }
+    trips.assigned = true;
+    await tester.tap(find.text('Refresh assignments'));
+    await tester.pumpAndSettle();
+    expect(find.text('Scanning is off'), findsOneWidget);
+    expect(find.byType(ScanPage), findsNothing);
+    await tester.tap(find.text('View trip'));
+    await tester.pumpAndSettle();
+    expect(find.byType(RunPage), findsOneWidget);
+    await tester.tap(find.text('Riders').last);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Nobody has confirmed'), findsOneWidget);
+    expect(find.text('all aboard'), findsNothing);
+    expect(find.text('0 of 0 boarded'), findsNothing);
+    expect(find.text('Search by name or stop'), findsNothing);
+    expect(find.text('Scan pass'), findsNothing);
+    expect(find.text('Enter code'), findsNothing);
+    trips.failure = const OfflineException();
+    await today.load();
+    await tester.pumpAndSettle();
+    expect(find.text('Rider list sync failed'), findsOneWidget);
+    trips.failure = null;
+    await tester.tap(find.text('Retry sync'));
+    await tester.pumpAndSettle();
+    expect(find.text('Retry sync'), findsNothing);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+
   testWidgets('accepted start enables Scan without waiting for Today to refresh', (
     tester,
   ) async {
@@ -158,6 +233,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.byType(RunMap));
+    expect(tester.widget<RunMap>(find.byType(RunMap)).isActive, isFalse);
+    expect(find.text('GPS off until trip starts'), findsOneWidget);
     final idleReads = trips.reads;
     await tester.pump(const Duration(minutes: 10));
     expect(

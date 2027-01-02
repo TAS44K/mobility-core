@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:trotxi_driver/core/widgets/sync_warning.dart';
 import 'package:provider/provider.dart';
 import 'package:trotxi_driver/Presentations/Boarding/pages/board_by_code_page.dart';
 import 'package:trotxi_driver/Presentations/Boarding/pages/scan_page.dart';
@@ -83,6 +84,7 @@ class _ManifestPageState extends State<ManifestPage> {
       onRefresh: controller.refreshManifest,
       child: ListView(
         key: const PageStorageKey('passenger-scroll'),
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.space16,
           vertical: AppSpacing.space12,
@@ -101,82 +103,98 @@ class _ManifestPageState extends State<ManifestPage> {
           ),
           const SizedBox(height: AppSpacing.space16),
 
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final scan = FilledButton.icon(
-                onPressed: () => _openBoarding(context, controller, scan: true),
-                icon: const Icon(Icons.qr_code_scanner, size: 18),
-                label: const Text('Scan pass'),
-              );
-              final code = OutlinedButton.icon(
-                onPressed: () =>
-                    _openBoarding(context, controller, scan: false),
-                icon: const Icon(Icons.dialpad, size: 18),
-                label: const Text('Enter code'),
-              );
-              if (constraints.maxWidth < 340 ||
-                  MediaQuery.textScalerOf(context).scale(14) > 18) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [scan, const SizedBox(height: 8), code],
-                );
-              }
-              return Row(
-                children: [
-                  Expanded(child: scan),
-                  const SizedBox(width: 10),
-                  Expanded(child: code),
-                ],
-              );
-            },
-          ),
-          const SizedBox(height: AppSpacing.space16),
-          TextField(
-            controller: _searchController,
-            onChanged: (value) {
-              PageStorage.maybeOf(context)?.writeState(context, value);
-              setState(() {});
-            },
-            decoration: InputDecoration(
-              hintText: 'Search by name or stop',
-              prefixIcon: Icon(Icons.search, color: colors.textSecondary),
-              filled: true,
-              fillColor: colors.surface,
-              border: OutlineInputBorder(
-                borderRadius: AppRadii.circular(AppRadii.full),
-                borderSide: BorderSide.none,
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.space12),
-
-          if (stop != null && boardingHere.isNotEmpty) ...[
-            Align(
-              alignment: Alignment.centerLeft,
-              child: FilterChip(
-                label: Text('${boardingHere.length} boarding at ${stop.name}'),
-                selected: atStopOnly,
-                backgroundColor: colors.surface,
-                selectedColor: colors.surfaceStrong,
-                checkmarkColor: colors.textPrimary,
-                side: BorderSide(color: colors.border),
-                labelStyle: AppTypography.label.copyWith(
-                  color: colors.textPrimary,
-                ),
-                onSelected: (value) => setState(() => _atStopOnly = value),
-              ),
+          if (controller.detail case Failure<RunDetail>(:final message)) ...[
+            SyncWarning(
+              title: 'Rider list sync failed',
+              message: message,
+              retry: controller.load,
             ),
             const SizedBox(height: AppSpacing.space12),
           ],
+          if (controller.currentRun.isActive) ...[
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final scan = FilledButton.icon(
+                  onPressed: () => _openBoarding(context, controller, scan: true),
+                  icon: const Icon(Icons.qr_code_scanner, size: 18),
+                  label: const Text('Scan pass'),
+                );
+                final code = OutlinedButton.icon(
+                  onPressed: () =>
+                      _openBoarding(context, controller, scan: false),
+                  icon: const Icon(Icons.dialpad, size: 18),
+                  label: const Text('Enter code'),
+                );
+                if (constraints.maxWidth < 340 ||
+                    MediaQuery.textScalerOf(context).scale(14) > 18) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [scan, const SizedBox(height: 8), code],
+                  );
+                }
+                return Row(
+                  children: [
+                    Expanded(child: scan),
+                    const SizedBox(width: 10),
+                    Expanded(child: code),
+                  ],
+                );
+              },
+            ),
+            const SizedBox(height: AppSpacing.space16),
+          ] else
+            const Padding(
+              padding: EdgeInsets.only(bottom: 12),
+              child: Text('Start the trip before scanning passes or entering codes.'),
+            ),
+          if (data.riders.isNotEmpty) ...[
+            TextField(
+              controller: _searchController,
+              onChanged: (value) {
+                PageStorage.maybeOf(context)?.writeState(context, value);
+                setState(() {});
+              },
+              decoration: InputDecoration(
+                hintText: 'Search by name or stop',
+                prefixIcon: Icon(Icons.search, color: colors.textSecondary),
+                filled: true,
+                fillColor: colors.surface,
+                border: OutlineInputBorder(
+                  borderRadius: AppRadii.circular(AppRadii.full),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.space12),
 
-          _Progress(
-            boarded: data.boarded,
-            expected: data.expected,
-            standby: data.standby,
-            colors: colors,
-          ),
-          const SizedBox(height: AppSpacing.space12),
+            if (stop != null && boardingHere.isNotEmpty) ...[
+              Align(
+                alignment: Alignment.centerLeft,
+                child: FilterChip(
+                  label: Text('${boardingHere.length} boarding at ${stop.name}'),
+                  selected: atStopOnly,
+                  backgroundColor: colors.surface,
+                  selectedColor: colors.surfaceStrong,
+                  checkmarkColor: colors.textPrimary,
+                  side: BorderSide(color: colors.border),
+                  labelStyle: AppTypography.label.copyWith(
+                    color: colors.textPrimary,
+                  ),
+                  onSelected: (value) => setState(() => _atStopOnly = value),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.space12),
+            ],
 
+            _Progress(
+              boarded: data.boarded,
+              expected: data.expected,
+              standby: data.standby,
+              colors: colors,
+            ),
+            const SizedBox(height: AppSpacing.space12),
+
+          ],
           if (data.riders.isEmpty)
             _Empty(
               text: 'Nobody has confirmed a seat on this trip yet.',
@@ -230,6 +248,7 @@ class _ManifestPageState extends State<ManifestPage> {
     RunController controller, {
     required bool scan,
   }) {
+    if (!controller.currentRun.isActive) return;
     final runId = controller.currentRun.id;
     Navigator.of(context).push(
       MaterialPageRoute<void>(

@@ -1,3 +1,4 @@
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -50,4 +51,25 @@ class NativeDeviceReadinessService implements DeviceReadinessService {
 
   @override
   Future<bool> openLocationSettings() => Geolocator.openLocationSettings();
+}
+
+/// Check OS authorization separately from registering a device for a driver.
+/// Registration stays with DriverNotifications after sign-in is complete.
+Future<PermissionStatus?> notificationAccess({required bool request}) async {
+  try {
+    final messaging = FirebaseMessaging.instance;
+    final settings = request
+        ? await messaging.requestPermission(alert: true, badge: true, sound: true)
+        : await messaging.getNotificationSettings();
+    return switch (settings.authorizationStatus) {
+      AuthorizationStatus.authorized ||
+      AuthorizationStatus.provisional => PermissionStatus.granted,
+      AuthorizationStatus.notDetermined ||
+      AuthorizationStatus.denied => PermissionStatus.denied,
+      AuthorizationStatus.deniedPermanently => PermissionStatus.permanentlyDenied,
+    };
+  } catch (_) {
+    // Missing push support must not prevent location and camera setup.
+    return null;
+  }
 }
