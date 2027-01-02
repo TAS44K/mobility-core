@@ -17,6 +17,11 @@ timetable is available. Signed-in riders can plan a commute on routes with
 both directions, request a new route, or view departures by date. The picker
 checks the latest timetable before the rider chooses departures and stops.
 
+Signed-in riders can open **My requests** from Routes, Wallet or search.
+The page shows waitlist status, offers and pending requests for new routes.
+Riders can withdraw either type of request separately or plan a published
+route while another route is under review.
+
 Phone and password signup collects full name and contact email, verifies the
 phone by SMS, then signs in with the password. Contact email verification is
 separate and enables recovery. Riders choose a route, outbound/return journeys
