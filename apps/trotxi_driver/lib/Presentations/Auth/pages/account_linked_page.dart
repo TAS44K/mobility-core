@@ -25,11 +25,13 @@ class AccountLinkedPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.driverColors;
     final code = session.driverCode;
+    final needsPin = session.mustChangePin == true;
     return AuthLayout(
       hero: AuthStatusMark(color: colors.success, icon: Icons.check_rounded),
       title: 'Account linked',
-      subtitle:
-          'This device can now access ${session.fullName}\u2019s assigned Trotxi trips.',
+      subtitle: needsPin
+          ? 'This device is linked to ${session.fullName}’s driver account.'
+          : 'This device can now access ${session.fullName}\u2019s assigned Trotxi trips.',
       footer: [
         FilledButton(
           style: authPrimaryButton(colors),
@@ -37,7 +39,9 @@ class AccountLinkedPage extends StatelessWidget {
           child: const AuthButtonLabel('Continue'),
         ),
         AuthCaption(
-          showDeviceSetup
+          needsPin
+              ? 'Keep your new PIN private. Operations will never need it.'
+              : showDeviceSetup
               ? 'You can review camera and location access later in Profile & settings.'
               : 'You can review device permissions in Profile & settings.',
         ),
@@ -52,7 +56,24 @@ class AccountLinkedPage extends StatelessWidget {
                 : 'Driver ID \u00b7 $code',
           ),
         ),
-        if (showDeviceSetup) ...[
+        if (needsPin) ...[
+          const SizedBox(height: AppSpacing.space24),
+          Text(
+            'NEXT · CREATE YOUR PIN',
+            textAlign: TextAlign.center,
+            style: AppTypography.chipLabel.copyWith(color: colors.textSecondary),
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          AuthCard(
+            raised: true,
+            padding: const EdgeInsets.all(AppSpacing.space16),
+            child: Text(
+              'Replace your temporary PIN with a private six-digit PIN. '
+              'Then set up this device for trips.',
+              style: AppTypography.authRowDetail.copyWith(color: colors.textPrimary),
+            ),
+          ),
+        ] else if (showDeviceSetup) ...[
           const SizedBox(height: AppSpacing.space24),
           Text(
             'NEXT: DEVICE SETUP',

@@ -140,6 +140,8 @@ void main() {
         session.onSignedIn(_temporary);
         expect(session.stage, SessionStage.confirming);
         session.confirm();
+        expect(session.stage, SessionStage.linked);
+        session.completeLinking();
         expect(session.stage, SessionStage.pinSetup);
         expect(session.temporaryPin, '481205');
 
@@ -147,7 +149,7 @@ void main() {
         expect(auth.newPinSignIns, 1);
         expect(auth.signOutCalls, 0);
         expect(session.session, same(_private));
-        expect(session.stage, SessionStage.linked);
+        expect(session.stage, SessionStage.deviceSetup);
         expect(session.temporaryPin, isNull);
         expect(session.notice, isNull);
       },
@@ -160,7 +162,8 @@ void main() {
         final auth = _Auth()..resume = () => reply.future;
         final session = SessionController(auth: auth)
           ..onSignedIn(_temporary)
-          ..confirm();
+          ..confirm()
+          ..completeLinking();
         final pending = session.onPinChanged('483920');
         session.onSessionRevoked();
         reply.complete(_private);
@@ -177,7 +180,8 @@ void main() {
       final session = SessionController(auth: auth)
         ..holdTemporaryPin('481205')
         ..onSignedIn(_temporary)
-        ..confirm();
+        ..confirm()
+        ..completeLinking();
       await _setup(tester, auth, onChanged: session.onPinChanged);
       await _type(tester, 'New PIN', '483920');
       await _type(tester, 'Confirm new PIN', '483920');
@@ -195,13 +199,16 @@ void main() {
     test('a restored temporary-PIN session cannot skip setup', () async {
       final session = SessionController(auth: _Auth(restored: _temporary));
       await session.restore();
-      expect(session.stage, SessionStage.pinSetup);
-      // No identity confirmation yet on this launch.
       expect(session.temporaryPin, isNull);
-      await session.onPinChanged('483920');
       expect(session.stage, SessionStage.confirming);
       session.confirm();
       expect(session.stage, SessionStage.linked);
+      session.completeLinking();
+      expect(session.stage, SessionStage.pinSetup);
+      await session.onPinChanged('483920');
+      expect(session.stage, SessionStage.deviceSetup);
+      session.startDeviceSetup();
+      expect(session.stage, SessionStage.readiness);
     });
   });
 

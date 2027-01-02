@@ -85,6 +85,34 @@ Future<void> _tap(WidgetTester tester, String label) async {
 }
 
 void main() {
+  testWidgets('assignment alerts require an explicit tap', (tester) async {
+    var requests = 0;
+    var continued = false;
+    final device = _Device();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: DeviceReadinessPage(
+          service: device,
+          onContinue: () => continued = true,
+          alertAccess: ({required bool request}) async {
+            if (request) requests++;
+            return requests == 0 ? PermissionStatus.denied : PermissionStatus.granted;
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(requests, 0);
+    await _tap(tester, 'Allow notifications');
+    expect(requests, 1);
+    expect(device.requests, isEmpty);
+    expect(find.text('Allow notifications'), findsNothing);
+    await _tap(tester, 'Continue to today');
+    expect(continued, isTrue);
+    expect(requests, 1);
+  });
+
   test(
     'only granted location with services on permits a trip; camera is optional',
     () {

@@ -1,3 +1,4 @@
+import 'package:trotxi_driver/Presentations/Readiness/pages/device_setup_page.dart';
 import 'package:intl/intl.dart';
 import 'package:built_value/serializer.dart';
 import 'package:flutter/material.dart';
@@ -53,7 +54,7 @@ const _driver = DriverSession(
   driverId: 'preview',
   driverCode: 'DR-B7K9',
   fullName: 'Kwame Asare',
-  mustChangePin: false,
+  mustChangePin: true,
 );
 
 class _Auth implements DriverAuthRepository {
@@ -304,7 +305,9 @@ Future<_Trips> _show(
       service: const _Readiness(true),
       onContinue: () {},
     ),
+    'setup-intro' => DeviceSetupPage(onStart: () {}),
     'permissions' => DeviceReadinessPage(
+      alertAccess: ({required bool request}) async => PermissionStatus.denied,
       service: const _Readiness(false),
       onContinue: () {},
     ),
@@ -323,6 +326,7 @@ Future<_Trips> _show(
     'connectivity' => LocationConnectivityPage(run: trips.run),
     'linked' => AccountLinkedPage(session: _driver, onContinue: () {}),
     'pin-setup' => PinSetupPage(
+      temporaryPin: '000000',
       changePin:
           ({
             required currentPin,
@@ -782,7 +786,7 @@ void main() {
     expect(find.text('1 rider'), findsNothing);
     expect(find.text('1 stop · 1 booked'), findsOneWidget);
   });
-  const pages = ['empty-trip','empty-riders','empty-scan','empty-manifest','sync-failed',
+  const pages = ['setup-intro','empty-trip','empty-riders','empty-scan','empty-manifest','sync-failed',
     'readiness',
     'permissions',
     'scan',

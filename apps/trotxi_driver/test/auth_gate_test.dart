@@ -164,7 +164,11 @@ void main() {
       'sign-in reaches Today, through PIN setup only when operations issued the PIN, operator-issued=$operatorIssued',
       (tester) async {
         final auth = _Auth(operatorIssued);
-        await _pump(tester, auth);
+        await _pump(
+          tester,
+          auth,
+          location: operatorIssued ? PermissionStatus.granted : PermissionStatus.denied,
+        );
         expect(find.text('Today test destination'), findsNothing);
         if (operatorIssued) {
           await tester.ensureVisible(find.text('Remember this device'));
@@ -183,6 +187,17 @@ void main() {
         expect(find.text('Confirm your account'), findsOneWidget);
         expect(find.text('Today test destination'), findsNothing);
         await tester.tap(find.text('Yes, link account'));
+        await tester.pumpAndSettle();
+        expect(find.text('Choose your PIN'), findsNothing);
+        expect(find.text('Account linked'), findsOneWidget);
+        await tester.scrollUntilVisible(
+          find.text('Continue'),
+          300,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tester.ensureVisible(find.text('Continue'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Continue'));
         await tester.pumpAndSettle();
         if (operatorIssued) {
           // A temporary PIN goes to setup; the server refuses work until then.
@@ -215,17 +230,18 @@ void main() {
           expect(auth.lastPin, '483920');
           expect(find.text('Confirm your account'), findsNothing);
         }
-        expect(find.text('Account linked'), findsOneWidget);
-        await tester.scrollUntilVisible(
-          find.text('Continue'),
-          300,
-          scrollable: find.byType(Scrollable).last,
-        );
-        await tester.ensureVisible(find.text('Continue'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Continue'));
-        await tester.pumpAndSettle();
+        if (operatorIssued) {
+          expect(find.text('Account linked'), findsNothing);
+          expect(find.text('Set up this device'), findsOneWidget);
+          expect(find.text('Today test destination'), findsNothing);
+          await tester.ensureVisible(find.text('Start setup'));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Start setup'));
+          await tester.pumpAndSettle();
+        }
         expect(find.byType(DeviceReadinessPage), findsOneWidget);
+        expect(find.text('Camera (optional)'), findsOneWidget);
+        expect(find.text('Notifications (recommended)'), findsOneWidget);
         await tester.scrollUntilVisible(
           find.text('Continue to today'),
           300,
