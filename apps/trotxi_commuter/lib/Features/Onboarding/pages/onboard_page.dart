@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:trotxi_commuter/core/api/commuter_api.dart';
 import 'package:trotxi_commuter/core/config/theme/app_typography.dart';
 import 'package:trotxi_commuter/core/widgets/public_information_links.dart';
+import '../../Home/widgets/Tabs/published_routes_page.dart';
 import '../../Search/journey_search_page.dart';
 import '../widgets/splash_view.dart';
 import 'how_it_works_page.dart';
@@ -19,9 +20,17 @@ class OnBoardPage extends StatelessWidget {
 
   void _browse(BuildContext context) => Navigator.of(context).push(
     MaterialPageRoute<void>(
-      builder: (page) => JourneySearchPage.browse(
+      builder: (page) => RoutesPage(
         client: client,
         onCreateAccount: () => _open(page, true),
+        onSearchByDate: () => Navigator.of(page).push(
+          MaterialPageRoute<void>(
+            builder: (search) => JourneySearchPage.browse(
+              client: client,
+              onCreateAccount: () => _open(search, true),
+            ),
+          ),
+        ),
       ),
     ),
   );
