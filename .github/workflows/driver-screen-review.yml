@@ -24,11 +24,11 @@ jobs:
       - name: Render sample trips in both themes
         run: |
           mkdir -p "$RUNNER_TEMP/screens"
-          flutter test test/approved_design_test.dart --update-goldens --dart-define=DESIGN_OUTPUT="$RUNNER_TEMP/screens" --name 'render (today|today-active|pre-trip|trip-shell|manifest|scan) dark='
+          flutter test test/approved_design_test.dart --update-goldens --dart-define=DESIGN_OUTPUT="$RUNNER_TEMP/screens" --name 'render (today|today-active|pre-trip|trip-shell|manifest|scan|empty-trip|empty-riders|empty-scan|sync-failed|empty-manifest) dark='
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: driver-preview-a83c36a
+          name: driver-review-extended
           path: ${{ runner.temp }}/screens/*.png
           if-no-files-found: error
           retention-days: 3

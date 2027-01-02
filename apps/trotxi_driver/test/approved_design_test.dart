@@ -166,9 +166,12 @@ class _Trips implements TripsRepository {
         assignmentChangedAt: scheduledAt != null
             ? DateTime.now().toUtc()
             : null,
-        scheduledAt: scheduledAt ?? DateTime.utc(2026, 10, 12, 6, 30),
+        scheduledAt: scheduledAt ?? DateTime.now().toUtc().add(Duration(minutes: active ? -12 : 51)),
         status: active ? RunStatus.active : RunStatus.scheduled,
       );
+  bool empty = false;
+  bool noRiders = false;
+  bool failed = false;
   DriverRun run;
   int completions = 0;
   final arrivals = <int>[];
@@ -197,9 +200,12 @@ class _Trips implements TripsRepository {
     String? date,
     String? from,
     String? to,
-  }) async => [run];
+  }) async {
+    if (failed) throw const OfflineException();
+    return empty ? [] : [run, DriverRun(id: 'later', routeId: 'return', routeName: 'Madina → Circle', scheduledAt: run.scheduledAt.add(const Duration(hours: 3)), status: RunStatus.scheduled)];
+  }
   @override
-  Future<List<ManifestRider>> manifest(String runId) async => [
+  Future<List<ManifestRider>> manifest(String runId) async => noRiders ? [] : [
     for (final (index, name) in [
       'Ama Mensah',
       'Kojo Asante',
@@ -275,15 +281,17 @@ Future<_Trips> _show(
   );
   final serviceDay = CorridorTime.todayDate();
   final trips = _Trips(
-    active: page != 'today' && page != 'pre-trip' && page != 'schedule',
+    active: page != 'sync-failed' && page != 'today' && page != 'pre-trip' && page != 'schedule',
     scheduledAt: page == 'schedule'
         ? DateTime.utc(serviceDay.year, serviceDay.month, serviceDay.day, 6, 30)
         : null,
   );
+  trips.empty = page.startsWith('empty-') && page != 'empty-manifest';
+  trips.noRiders = page == 'empty-manifest';
   final run = RunController(trips: trips, run: trips.run);
   final today = TodayController(
     trips: trips,
-    now: () => DateTime.utc(2026, 10, 12, 5),
+    now: () => trips.run.scheduledAt,
   );
   final positions = PositionPublisher(client: _Api());
   await run.load();
@@ -339,8 +347,8 @@ Future<_Trips> _show(
       onConfirmed: () {},
       onRejected: () async {},
     ),
-    'today' || 'today-active' => const DriverShell(),
-    'pre-trip' || 'trip' => _frame('Trip', RunPage(run: trips.run)),
+    'today' || 'today-active' || 'empty-trip' || 'empty-scan' || 'empty-riders' || 'empty-manifest' || 'sync-failed' || 'pre-trip' => const DriverShell(),
+    'trip' => _frame('Trip', RunPage(run: trips.run)),
     'manifest' => _frame('Passengers', const ManifestPage()),
     'boarding' => BoardByCodePage(runId: trips.run.id),
     'summary' => const RunSummaryPage(),
@@ -408,6 +416,16 @@ Future<_Trips> _show(
   await tester.pumpAndSettle();
   if (page == 'profile' || page == 'trip-shell') {
     await tester.tap(find.text(page == 'profile' ? 'Me' : 'Trip').last);
+    await tester.pumpAndSettle();
+  }
+  final target = {'empty-trip':'Trip','empty-scan':'Scan','empty-riders':'Riders','empty-manifest':'Riders','pre-trip':'Trip'}[page];
+  if (target != null) {
+    await tester.tap(find.text(target).last);
+    await tester.pumpAndSettle();
+  }
+  if (page == 'sync-failed') {
+    trips.failed = true;
+    await today.load();
     await tester.pumpAndSettle();
   }
   return trips;
@@ -764,7 +782,7 @@ void main() {
     expect(find.text('1 rider'), findsNothing);
     expect(find.text('1 stop · 1 booked'), findsOneWidget);
   });
-  const pages = [
+  const pages = ['empty-trip','empty-riders','empty-scan','empty-manifest','sync-failed',
     'readiness',
     'permissions',
     'scan',
