@@ -35,7 +35,18 @@ class DriverLaunchSplash extends StatelessWidget {
           final insets = MediaQuery.paddingOf(context);
           final compact = landscape && !tablet;
           final h = size.height;
-          final vanWidth = math.min(van, h * (compact ? .37 : .16));
+          final vanWidth = math.min(van, h * (compact ? .37 : tablet ? .23 : .16));
+          // Cover can crop the top and bottom on short or square screens.
+          // Keep the caption above the skyline even after that crop.
+          final (aspect, skyline) = switch (layout) {
+            'phone' => (390 / 844, .56),
+            'tablet' => (834 / 1112, .50),
+            'mount' => (1194 / 834, .44),
+            _ => (844 / 390, .59),
+          };
+          final artHeight = math.max(h, size.width / aspect);
+          final skylineTop = h * road - artHeight * (road - skyline);
+          final titleEnd = math.min(h * headingEnd, skylineTop - (compact ? 4 : 14));
           final bottom = math.max(insets.bottom + 4, h * (compact ? .04 : .05));
           return Stack(
             fit: StackFit.expand,
@@ -50,7 +61,7 @@ class DriverLaunchSplash extends StatelessWidget {
                 top: insets.top + 6,
                 left: insets.left + 16,
                 right: insets.right + 16,
-                bottom: h * (1 - headingEnd),
+                bottom: h - math.max(h * .25, titleEnd),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.bottomCenter,
