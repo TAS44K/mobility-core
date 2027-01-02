@@ -43,83 +43,22 @@ class TripSummary extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
+            _departure(run.scheduledAt),
+            style: AppTypography.tileLabel.copyWith(color: ink),
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          Text(
             '${CorridorTime.hhmm(run.scheduledAt)} ${run.routeName}',
             style: AppTypography.heading3.copyWith(color: ink),
           ),
-          const SizedBox(height: AppSpacing.space12),
-
-          // The departure strip: a lighter panel inside the fill, so the one
-          // time-critical fact is not competing with the route name.
-          Container(
-            // The file draws 42 exactly. A minimum instead: the upper line is
-            // a computed phrase, and "DEPARTS IN 1H 20MIN" at a large text
-            // scale has to be allowed to grow rather than be clipped.
-            constraints: const BoxConstraints(minHeight: 42),
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.space14,
-              vertical: AppSpacing.space4,
-            ),
-            decoration: BoxDecoration(
-              color: colors.surface,
-              borderRadius: AppRadii.circular(21),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  _departure(run.scheduledAt),
-                  style: AppTypography.tileLabel.copyWith(
-                    color: colors.textPrimary,
-                  ),
-                ),
-                Text(
-                  data.vehicleRegistration == null
-                      // No plate is a real state before operations
-                      // assigns a van, and saying so is the point of the
-                      // readiness card below.
-                      ? 'No vehicle assigned yet'
-                      : '${data.vehicleRegistration} · assigned vehicle',
-                  style: AppTypography.tileCaption.copyWith(
-                    color: colors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.space4),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.space12,
-                  ),
-                  constraints: const BoxConstraints(minHeight: 28),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: colors.surfaceStrong,
-                    borderRadius: AppRadii.circular(AppRadii.button),
-                  ),
-                  child: Text(
-                    '${data.expected} riders',
-                    style: AppTypography.tileLabel.copyWith(
-                      color: colors.textPrimary,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.space12),
-
-          Row(
-            children: [
-              _Stat(
-                value: '${data.stops.length} stops',
-                label: 'Route',
-                ink: ink,
-              ),
-              _Stat(
-                value: '${data.expected} booked',
-                label: 'Confirmed',
-                ink: ink,
-              ),
-            ],
+          const SizedBox(height: AppSpacing.space8),
+          Text(
+            [
+              '${data.stops.length} ${data.stops.length == 1 ? 'stop' : 'stops'}',
+              '${data.expected} booked',
+              if (data.standby > 0) '${data.standby} from standby',
+            ].join(' · '),
+            style: AppTypography.bodySmall.copyWith(color: ink),
           ),
         ],
       ),
@@ -153,39 +92,19 @@ class TripSummary extends StatelessWidget {
   }
 }
 
-/// One of the three figures along the bottom of [TripSummary].
-class _Stat extends StatelessWidget {
-  const _Stat({required this.value, required this.label, required this.ink});
-
-  final String value;
-  final String label;
-  final Color ink;
-
-  @override
-  Widget build(BuildContext context) => Expanded(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          value,
-          style: AppTypography.caption.copyWith(
-            fontWeight: FontWeight.w600,
-            color: ink,
-          ),
-        ),
-        Text(label, style: AppTypography.footnote.copyWith(color: ink)),
-      ],
-    ),
-  );
-}
-
 /// "Ready to depart?" and what that answer rests on.
 ///
 /// The file draws all three rows green. They are rendered from the run's actual
 /// state instead: a pre-trip check that always says ready is a decoration, and
 /// the one morning it matters is the morning a van was never assigned.
 class ReadinessCard extends StatelessWidget {
-  const ReadinessCard({super.key, required this.data});
+  const ReadinessCard({
+    super.key,
+    required this.data,
+    this.synced = true,
+  });
+
+  final bool synced;
 
   final RunDetail data;
 
@@ -204,9 +123,13 @@ class ReadinessCard extends StatelessWidget {
         data.stops.isEmpty ? 'No stops' : '${data.stops.length} stops',
       ),
       (
-        data.riders.isNotEmpty,
-        'Passenger list synced',
-        data.riders.isEmpty ? 'Nobody booked' : '${data.expected} riders',
+        synced,
+        synced ? 'Passenger list synced' : 'Passenger list unverified',
+        !synced
+            ? 'Waiting for confirmation'
+            : data.riders.isEmpty
+            ? 'Nobody booked'
+            : '${data.expected} ${data.expected == 1 ? 'rider' : 'riders'}',
       ),
     ];
     final ready = rows.every((r) => r.$1);

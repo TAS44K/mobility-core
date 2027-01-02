@@ -51,7 +51,7 @@ class NextRunCard extends StatelessWidget {
                 Text(
                   [
                     if (run.wasRecentlyChanged) 'Assignment updated',
-                    if (registration != null) registration,
+                    ?registration,
                   ].join(' · '),
                   style: AppTypography.caption.copyWith(color: colors.onAction),
                 ),

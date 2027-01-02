@@ -141,7 +141,7 @@ class _TodayPageState extends State<TodayPage> {
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.phoneEdge,
+        horizontal: AppSpacing.space16,
         vertical: AppSpacing.space8,
       ),
       children: [

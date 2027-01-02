@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:trotxi_driver/core/config/theme/app_colors.dart';
 import 'package:provider/provider.dart';
 import 'package:trotxi_driver/core/state/driver_location_controller.dart';
 import 'package:trotxi_driver/Presentations/Run/pages/location_connectivity_page.dart';
@@ -82,12 +83,30 @@ class TodayLocationStatus extends StatelessWidget {
             ),
       borderRadius: BorderRadius.circular(20),
       child: compact && state == GpsState.live
-          ? Container(
+          ? ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 48),
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              child: Text(
-                'GPS LIVE · $detail',
-                style: Theme.of(context).textTheme.labelSmall,
+              child: Wrap(
+                spacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: context.driverColors.live.withValues(alpha: .16),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      child: Text(
+                        'GPS LIVE',
+                        style: Theme.of(context).textTheme.labelSmall,
+                      ),
+                    ),
+                  ),
+                  Text(detail, style: Theme.of(context).textTheme.labelSmall),
+                ],
               ),
             )
           : GpsIndicator(state: state, detail: detail),

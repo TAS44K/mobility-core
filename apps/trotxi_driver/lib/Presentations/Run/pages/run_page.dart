@@ -277,6 +277,11 @@ class _RunPageState extends State<RunPage> {
             textAlign: TextAlign.center,
             style: AppTypography.body.copyWith(color: colors.textSecondary),
           ),
+          TextButton.icon(
+            onPressed: controller.load,
+            icon: const Icon(Icons.refresh),
+            label: const Text('Retry sync'),
+          ),
         ],
       );
     }
@@ -318,7 +323,7 @@ class _RunPageState extends State<RunPage> {
           const SizedBox(height: AppSpacing.space12),
           TripSummary(data: data),
           const SizedBox(height: AppSpacing.space12),
-          ReadinessCard(data: data),
+          ReadinessCard(data: data, synced: detail is Data<RunDetail>),
           const SizedBox(height: AppSpacing.space12),
           Text(
             'Location is checked before starting. Sharing begins with the trip.',

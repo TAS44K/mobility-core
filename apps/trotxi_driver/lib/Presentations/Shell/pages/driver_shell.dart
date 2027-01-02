@@ -85,6 +85,7 @@ class _DriverShellState extends State<DriverShell> {
   PageStorageBucket _manifest = PageStorageBucket();
 
   void _onRunChanged() {
+    if (_run?.currentRun.isActive != true) _scanRequest = null;
     if (mounted) setState(() {});
   }
 
@@ -158,9 +159,12 @@ class _DriverShellState extends State<DriverShell> {
         child: Column(
           children: [
             if (_tab != DriverTab.me)
-              DriverHeader(
-                vehicleRegistration: leading?.vehicleRegistration,
-                photoUrl: _photoUrl,
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1080),
+                child: DriverHeader(
+                  vehicleRegistration: leading?.vehicleRegistration,
+                  photoUrl: _photoUrl,
+                ),
               ),
             Expanded(
               child: Center(

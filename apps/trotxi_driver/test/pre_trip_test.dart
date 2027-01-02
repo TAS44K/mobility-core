@@ -89,8 +89,7 @@ void main() {
 
     expect(find.text('READY'), findsOneWidget);
     expect(find.text('GT 4821-22'), findsOneWidget);
-    // Once in the summary, once in the check.
-    expect(find.text('3 stops'), findsNWidgets(2));
+    expect(find.text('3 stops'), findsOneWidget);
   });
 
   testWidgets('a departure already past is not still counted down to', (
@@ -107,14 +106,29 @@ void main() {
     expect(find.textContaining('DEPARTS IN'), findsNothing);
   });
 
-  testWidgets('confirmed total does not invent a standby breakdown', (
+  testWidgets('standby is a subset of confirmed bookings', (
     tester,
   ) async {
     await _pump(tester, _detail(riders: 5, standby: 2));
     await tester.pump();
 
-    expect(find.text('5 booked'), findsOneWidget);
+    expect(find.text('3 stops · 5 booked · 2 from standby'), findsOneWidget);
+    expect(find.text('5 riders'), findsOneWidget);
+  });
+
+  testWidgets('an empty synced list is different from a failed sync', (t) async {
+    await _pump(t, _detail(riders: 0));
+    expect(find.text('Nobody booked'), findsOneWidget);
+    expect(find.text('Passenger list synced'), findsOneWidget);
     expect(find.textContaining('standby'), findsNothing);
-    expect(find.text('5 riders'), findsNWidgets(2));
+    await t.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: Scaffold(body: ReadinessCard(data: _detail(), synced: false)),
+      ),
+    );
+    expect(find.text('CHECK'), findsOneWidget);
+    expect(find.text('Passenger list unverified'), findsOneWidget);
+    expect(find.text('READY'), findsNothing);
   });
 }
